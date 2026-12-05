@@ -98,7 +98,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <div class="dater thump" aria-label="No. 002, 6 December 2026"><small>No.</small><b>002</b><small>6 Dec 2026</small></div>
   <h1>Shards</h1>
   <p>Coloured glass, leaded together and lit from behind. Break it to make it.</p>
-  <div class="hint"><i></i>Tap the glass to crack it · drag to slide it past the sun</div>
+  <div class="hint"><i></i>Tap the glass to crack it · drag to turn the pattern</div>
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
@@ -133,7 +133,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Tap the glass</b> to strike it. A crack runs out from where you hit, stops at the lead, and the new pieces are glazed in fresh colours.</li>
     <li><b>Drag</b> to slide the glass. The window goes on forever, in panels joined by lead bars, and the sun stays put, so the light falls through new glass as you go. Flick it and it glides.</li>
     <li><b>Move the sun</b> with Shift-drag. On a phone, <b>tilt</b> it: the light follows and the world outside shifts behind the glass. The tilt button turns that off.</li>
-    <li><b>Kaleidoscope</b> mirrors the window into a ring of 6, 8 or 12 and turns it slowly. Slide the glass underneath to change the pattern; strikes and colours show in every mirror.</li>
+    <li><b>Kaleidoscope</b> is how it opens: the window mirrored into a ring of 8, turning slowly. Press it for 12, then the plain window, then 6. Slide the glass underneath to change the pattern; strikes and colours show in every mirror.</li>
     <li><b>Hold</b> on a piece to swap its colour.</li>
     <li><b>Symmetry</b> repeats every strike around the centre, 4, 6, 8 or 12 times, so you can build a rose window.</li>
     <li><b>Glass</b> changes the whole palette, from cathedral glass to opal, sea glass, cut paper and midnight blue. <b>Time of day</b> runs from dawn to moonlight, and starts at the hour where you are.</li>
@@ -217,7 +217,8 @@ let LAYOUT = params.get('layout') === 'rose' ? 'rose' : params.get('layout') ===
 let SYM = SYMS.includes(+params.get('sym')) ? +params.get('sym') : 1;
 let RAYS = params.get('rays') !== '0';
 const KALS = [0, 6, 8, 12];
-let KAL = KALS.includes(+params.get('kal')) ? +params.get('kal') : 0;
+const KAL_DEFAULT = 8;                                    // opens as a kaleidoscope; ?kal=0 for the plain window
+let KAL = params.has('kal') && KALS.includes(+params.get('kal')) ? +params.get('kal') : KAL_DEFAULT;
 const kal = { rot: 0, base: 0 };
 // the glass slides, the sky stays: view is the world position of the screen's top-left corner
 const view = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -1103,7 +1104,7 @@ let urlT = 0;
 function shareURL() {
   const u = new URL(location.origin + location.pathname), q = u.searchParams;
   q.set('seed', SEED.toString(36)); if (LAYOUT !== 'shatter') q.set('layout', LAYOUT);
-  q.set('pal', PAL); q.set('time', TIME); if (SYM > 1) q.set('sym', SYM); if (KAL) q.set('kal', KAL);
+  q.set('pal', PAL); q.set('time', TIME); if (SYM > 1) q.set('sym', SYM); if (KAL !== KAL_DEFAULT) q.set('kal', KAL);
   if (Math.abs(view.x) > .001 || Math.abs(view.y) > .001) q.set('at', `${view.x.toFixed(3)},${view.y.toFixed(3)}`);
   if (actions.length) q.set('b', encodeActions(actions));
   return u.toString();
@@ -1192,7 +1193,7 @@ async function toggleTilt() {
   setTilt(!tilt.on);
 }
 if (canTilt) {
-  $('#title .hint').lastChild.textContent = 'Tap the glass to crack it · tilt your phone to move the light';
+  $('#title .hint').lastChild.textContent = 'Tap to crack the glass · drag to turn the pattern · tilt to move the light';
   $('#bTilt').hidden = false; $('#bFull').hidden = !document.documentElement.requestFullscreen;
   window.addEventListener('deviceorientation', onTilt);
   addEventListener('orientationchange', () => { tilt.x0 = null; });
