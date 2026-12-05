@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Shards — Dailies No. 002</title>
 <meta name="description" content="A window of coloured glass, leaded together and lit from behind. Tap to crack it into new shards, drag the sun, and watch the light come through.">
 <meta property="og:type" content="website">
@@ -18,6 +18,7 @@
 :root{--ink:#f6f1ea;--mute:rgba(246,241,234,.66);--glass:rgba(14,10,12,.46);--line:rgba(255,255,255,.16);--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--dockH:56px}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#08070a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}
 body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#0b0a0c}
 #scene{display:block;width:100%;height:100%;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 5v6M14 17v6M5 14h6M17 14h6' stroke='white' stroke-opacity='.9' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='white'/%3E%3C/svg%3E") 14 14,crosshair}
@@ -83,7 +84,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #info .foot{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 #info .foot button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
 #info .foot button:hover{background:rgba(255,255,255,.16)}
-#info .foot input{flex:1 1 100%;font:inherit;font-size:12px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+#info .foot input{flex:1 1 100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 #info .close:focus-visible,#info button:focus-visible,#info a:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 #nogl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--serif);font-size:22px;color:var(--mute);text-align:center;display:none}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
@@ -1283,6 +1284,33 @@ window.__shards = {
   sun: (u, v) => { sun.ux = u; sun.uy = v; sun.x = sun.tx = u * A; sun.y = sun.ty = v; sun.hold = 1e9; },
   get gl() { return glOK; }, get half() { return HALF; }, get now() { return now; }, get total() { let n = 0; for (const c of chunks.values()) n += c.list.length; return n; }, rebuild: () => { rebuild(); gather(); }, view, shareURL, photo, stampDater,
 };
+})();
+</script>
+<script>
+// zoom guard: a phone browser can zoom the page on a double tap, a pinch or a focused text field.
+// The canvas blocks pinching, so a zoom would trap you; block it, and if one slips through, zoom straight back out.
+(() => {
+  const meta = document.querySelector('meta[name=viewport]'), base = meta.content, vv = window.visualViewport;
+  const zoomed = () => vv && vv.scale > 1.02;
+  const stop = e => { if (!document.body.classList.contains('zoomed')) e.preventDefault(); };
+  for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, stop, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) stop(e); }, { passive: false });
+  let busy = 0, hinted = 0;
+  function unzoom() {
+    if (!zoomed() || busy) return;
+    busy = 1;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
+    meta.content = base.replace(/,?\s*(minimum|maximum)-scale=[\d.]+/g, '') + ',minimum-scale=1,maximum-scale=1.0001,user-scalable=no';
+    setTimeout(() => {
+      meta.content = base; busy = 0;
+      // still zoomed (some browsers ignore the reset): let pinching through until the page is back to normal
+      if (zoomed()) { document.body.classList.add('zoomed'); if (!hinted++ && window.toastMsg) toastMsg('Pinch to zoom back out'); }
+    }, 350);
+  }
+  function check() { if (zoomed()) unzoom(); else document.body.classList.remove('zoomed'); }
+  if (vv) { vv.addEventListener('resize', check); vv.addEventListener('scroll', check); }
+  document.addEventListener('focusout', () => setTimeout(check, 60));
+  window.__zoomGuard = { check, unzoom };
 })();
 </script>
 </body>
