@@ -51,6 +51,7 @@ Phones: `viewport-fit=cover`, `env(safe-area-inset-*)` on the brand and dock, `t
 ### URL parameters (read once with `new URLSearchParams(location.search)`)
 
 - `?clean`: start with the UI hidden and `started` set; skip the loader and any prompts.
+- `?embed`: everything `?clean` does, plus no `history.replaceState`, and `DPR` capped at 1.25. The gallery hangs the newest piece live in an iframe with it (pointer events off, removed when scrolled away), so it must look good with no interaction and no sound.
 - `?frame=4x5` / `?frame=9x16`: letterbox the canvas to that ratio inside the window (Instagram feed / Reel).
 - `?hd`: force device pixel ratio 2.
 - Piece-specific switches make captures reproducible. Reef has `?region=redsea`, `?night=1` and `?visitor=…`. Add the same kind of switch for any random or stateful choice you'll want to screenshot.
@@ -253,7 +254,7 @@ EOF
 - [ ] Every variant screenshotted at 1280×800 and at 390×844@2, with no errors printed.
 - [ ] Portrait composition looks deliberate, and nothing overlaps the dock or the brand mark.
 - [ ] `perf` stays comfortably inside the 16 ms frame budget.
-- [ ] `?clean`, `?frame=4x5`, `?frame=9x16` and `?hd` work. `H`, `P` and `R` work.
+- [ ] `?clean`, `?embed`, `?frame=4x5`, `?frame=9x16` and `?hd` work. The `PIECES` entry has `medium` and `how`. `H`, `P` and `R` work.
 - [ ] The About panel names the techniques.
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the dock auto-hides.

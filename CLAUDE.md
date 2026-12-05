@@ -3,7 +3,7 @@
 Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art/dailies-art.github.io`, a separate personal account). `werth-code` is the default gh login and pushes as a collaborator; for repo settings use `GH_TOKEN=$(gh auth token --user dailies-art) gh api ...`. One self-contained piece per day, shown as an art piece, plus Instagram posts.
 
 ## Layout
-- `index.html` — gallery. New pieces go at the **top** of the `PIECES` array (and set `INSTAGRAM` once the account exists).
+- `index.html` — gallery, laid out as an exhibition on a plaster wall: today's piece hangs live in a frame (an iframe of `NNN-slug/?embed`) with a museum wall label, then the framed collection, a stamped calendar ("The run") and a colophon. New pieces go at the **top** of the `PIECES` array with `medium` (wall-label line) and `how` (one line on playing it); bump `v` if a live thumbnail is replaced. Set `INSTAGRAM` once the account exists.
 - `NNN-slug/index.html` — one folder per piece, fully self-contained (inline CSS/JS, no build step, no images unless essential).
 - `assets/thumbs/NNN-slug.jpg` — 1200×750 gallery/OG thumbnail.
 - `instagram/NNN-slug/` — 1080×1350 stills, branded cover/end/story cards, clips and `caption.md` for that day's post.
@@ -15,7 +15,7 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - Title card on load (dater stamp with number and date that thumps in, big serif title, one-line description, one interaction hint), fades after first interaction.
 - Instagram post: cover card → stills → end card, made with `scripts/cards.mjs`.
 - Frosted pill dock at bottom, auto-hides when idle. Keyboard shortcuts. An About panel naming the techniques used.
-- `H` hides UI; `?clean` starts with UI hidden; `?frame=4x5` / `?frame=9x16` letterboxes to Instagram ratios; `?hd` forces 2× pixels.
+- `H` hides UI; `?clean` starts with UI hidden; `?embed` = clean, no URL rewriting, DPR ≤ 1.25 (the gallery hangs today's piece live with it); `?frame=4x5` / `?frame=9x16` letterboxes to Instagram ratios; `?hd` forces 2× pixels.
 - Photo (`P`) and 15-second clip recording (`R`, MediaRecorder → MP4 where supported) built in, for Instagram.
 - Fonts: Instrument Serif + IM Fell English SC (small caps labels) + Inter. Numbers always in Instrument Serif. Must work on phones (touch, portrait) and keep 60 fps.
 - Each day should use a *different* interesting technique and be interactive and fun.

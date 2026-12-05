@@ -4,105 +4,311 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dailies — a new web artwork every day</title>
-<meta name="description" content="Dailies: one small, living artwork for the browser, every day. Each piece is built around a technique.">
+<meta name="description" content="Dailies: one small, living artwork for the browser, every day. Each piece is built around a technique and made to be played with.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dailies">
 <meta property="og:description" content="A new web artwork every day.">
 <meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/002-shards.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#ece4d5">
 <link rel="icon" href="assets/brand/logo/favicon.svg"><link rel="apple-touch-icon" href="assets/brand/logo/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/brand/brand.css">
 <style>
-:root{--bg:#0b0b0c;--ink:#f2efe8;--mute:#8d8a83;--line:#26252a;--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,sans-serif}
+/* The gallery is an exhibition: a warm plaster wall, today's work hung live under a picture light with a
+   museum label beside it, the collection framed and mounted, a stamped calendar of days, a colophon. */
+:root{
+  --wall:#ece4d5; --wall2:#e4dac8; --ink:var(--b-ink); --mute:#6e6457; --faint:#a89c8a; --red:var(--b-red);
+  --rule:rgba(31,26,21,.2); --serif:var(--b-serif); --fell:var(--b-fell); --sans:var(--b-sans);
+  --pad:clamp(20px,5vw,80px);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;padding:0 clamp(20px,5vw,72px) 80px}
+html{background:var(--wall);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100vh;background:var(--b-grain),radial-gradient(120% 70% at 50% -10%,#f6f0e4 0%,rgba(246,240,228,0) 60%),var(--wall);overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
-header .logo{font:400 26px/1 var(--serif);letter-spacing:0;color:var(--ink);padding:6px 12px 5px;border:1.5px solid;border-radius:7px;outline:1px solid;outline-offset:-5.5px;display:inline-block;text-decoration:none}
-header nav{display:flex;gap:22px}
-header nav a:hover{color:var(--ink)}
-.hero{position:relative;padding:clamp(60px,12vh,140px) 0 clamp(40px,8vh,90px);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(64px,12vw,184px);line-height:.86;letter-spacing:-.02em}
-.hero h1 i{color:var(--mute)}
-.hero .seal{position:absolute;right:0;top:clamp(36px,7vh,90px);width:clamp(170px,22vw,340px);pointer-events:none}
-.hero p{max-width:34ch;color:var(--mute);line-height:1.6;font-size:15px}
-.hero p b{color:var(--ink);font-weight:500}
-.count{font-family:var(--serif);font-size:20px;color:var(--ink);margin-top:14px;display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:56px 36px}
-.card{display:block}
-.card .img{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:4px;background:#151518}
-.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),filter .6s}
-.card:hover img{transform:scale(1.035)}
-.card .live{position:absolute;left:14px;top:14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(10,10,12,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;gap:7px;align-items:center}
-.card .live i{width:6px;height:6px;border-radius:50%;background:#7fe3a0;box-shadow:0 0 10px #7fe3a0}
-.meta{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:baseline;padding:16px 0 0}
-.meta .no{font:400 15px/1 var(--b-fell);letter-spacing:.16em;color:var(--b-vermilion)}
-.meta .no .num{font-size:17px}
-.meta h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
-.meta time{font-size:13px;color:var(--mute)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.tags span{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.card p{margin-top:10px;color:var(--mute);font-size:14px;line-height:1.55;max-width:56ch}
-.soon{border:1px dashed var(--line);border-radius:4px;aspect-ratio:16/10;display:grid;place-items:center;color:var(--mute);font-family:var(--serif);font-size:26px;font-style:italic}
-footer{margin-top:110px;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-footer a:hover{color:var(--ink)}
-@media (max-width:720px){.hero{grid-template-columns:1fr}.hero .seal{top:18px;width:150px}}
+.fell{font-family:var(--fell);letter-spacing:.2em}
+.num{font-family:var(--serif);letter-spacing:.04em}
+.wrap{padding:0 var(--pad)}
+
+/* ── masthead: a catalogue cover line, double rule underneath */
+.mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:22px var(--pad) 18px;font:400 12px/1 var(--fell);letter-spacing:.24em;color:var(--mute)}
+.mast .logo{justify-self:start;font:400 26px/1 var(--serif);letter-spacing:0;color:var(--ink);padding:6px 12px 5px;border:1.5px solid;border-radius:7px;outline:1px solid;outline-offset:-5.5px}
+.mast nav{display:flex;gap:clamp(14px,2.4vw,32px)}
+.mast nav a:hover,.mast nav a:focus-visible{color:var(--red)}
+.mast .issue{justify-self:end;text-align:right}
+.mast .issue .num{font-size:14px;letter-spacing:.08em;color:var(--ink)}
+.rule2{margin:0 var(--pad);border:0;border-top:1.5px solid var(--ink);height:5px;border-bottom:.75px solid var(--ink);opacity:.8}
+
+/* ── title */
+.intro{position:relative;display:grid;grid-template-columns:1fr auto;gap:30px;align-items:end;padding:clamp(40px,8vh,96px) var(--pad) clamp(28px,5vh,56px)}
+.intro h1{font:400 clamp(66px,12vw,188px)/.84 var(--serif);letter-spacing:-.025em}
+.intro h1 i{color:var(--red)}
+.intro .side{max-width:30ch;padding-bottom:12px}
+.intro .stamp{width:clamp(170px,19vw,290px);display:block;margin:0 0 26px -6px;transform:rotate(-4deg);opacity:0;animation:stampIn .7s cubic-bezier(.3,1.5,.5,1) .25s forwards}
+@keyframes stampIn{0%{opacity:0;transform:rotate(-4deg) scale(1.7)}60%{opacity:1}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
+.intro p{font-size:15px;line-height:1.6;color:var(--mute)}
+.intro p b{color:var(--ink);font-weight:500}
+
+.kicker{display:flex;align-items:baseline;gap:16px;margin:0 var(--pad) 26px;padding-top:16px;border-top:1px solid var(--rule)}
+.kicker h2{font:400 12px/1 var(--fell);letter-spacing:.3em;color:var(--ink)}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(168,56,42,.15);align-self:center;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(168,56,42,.05)}}
+.kicker .aside{margin-left:auto;font:italic 400 17px/1 var(--serif);color:var(--mute)}
+
+/* ── frames: dark wood, a white mount with a bevelled window, a shadow on the wall */
+.frame{position:relative;padding:clamp(9px,1.1vw,16px);background:linear-gradient(140deg,#3a2f27 0%,#1c1612 38%,#0e0b09 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,235,210,.07),inset 1px 1px 0 rgba(255,235,210,.12),0 2px 3px rgba(40,25,10,.25),0 26px 50px -22px rgba(50,30,12,.6),0 60px 90px -60px rgba(50,30,12,.5);
+  transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s}
+.mount{background:#f8f4ec;padding:var(--mat,clamp(14px,2.6vw,44px));box-shadow:inset 0 1px 4px rgba(0,0,0,.35)}
+.art{position:relative;overflow:hidden;background:#141110;aspect-ratio:16/10;box-shadow:0 0 0 3px #fffdf7,0 0 0 4px rgba(0,0,0,.08),inset 0 2px 6px rgba(0,0,0,.45)}
+.art img,.art iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
+.art iframe{pointer-events:none;opacity:0;transition:opacity 1.4s ease}
+.art iframe.on{opacity:1}
+.art::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 35%)}  /* glazing */
+a.hang:hover .frame,a.hang:focus-visible .frame{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(255,235,210,.07),inset 1px 1px 0 rgba(255,235,210,.12),0 2px 3px rgba(40,25,10,.25),0 36px 60px -22px rgba(50,30,12,.65),0 80px 110px -60px rgba(50,30,12,.5)}
+a.hang:focus-visible{outline:none}
+a.hang:focus-visible .mount{outline:2px solid var(--red);outline-offset:-8px}
+.enter{position:absolute;right:14px;bottom:14px;font:400 11px/1 var(--fell);letter-spacing:.22em;color:#f6f1e7;padding:9px 12px 8px;border-radius:999px;background:rgba(18,14,12,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transform:translateY(6px);transition:.4s}
+a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
+
+/* ── on view: today's piece, live, under a picture light */
+.onview{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(28px,4vw,64px);align-items:end;padding:0 var(--pad);margin-bottom:clamp(70px,12vh,150px)}
+.onview .hangwrap{position:relative;padding-top:54px}
+.onview .glow{position:absolute;left:8%;right:8%;top:-30px;height:70%;pointer-events:none;background:radial-gradient(50% 60% at 50% 0%,rgba(255,244,214,.85),rgba(255,244,214,0) 75%);filter:blur(6px)}
+.lamp{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(38%,340px);height:54px;pointer-events:none}
+.lamp i{position:absolute;left:0;right:0;top:12px;height:12px;border-radius:7px;background:linear-gradient(#e9cf8f,#a9843f 55%,#6f5427);box-shadow:0 3px 6px rgba(60,40,10,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.lamp b{position:absolute;left:50%;top:22px;width:4px;height:34px;margin-left:-2px;background:linear-gradient(90deg,#7c5f2b,#d4b46e,#7c5f2b);border-radius:2px}
+.lamp i::after{content:'';position:absolute;left:4%;right:4%;top:100%;height:10px;background:radial-gradient(50% 100% at 50% 0%,rgba(255,240,200,.95),rgba(255,240,200,0));filter:blur(2px)}
+.onview .frame{--mat:clamp(12px,2vw,30px)}
+.onview .art{aspect-ratio:16/10}
+
+/* museum wall label */
+.label{position:relative;background:#faf7f0;padding:24px 24px 22px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 1px 2px rgba(40,25,10,.15),0 10px 24px -14px rgba(40,25,10,.35);font-size:13.5px;line-height:1.55;color:#3d352c}
+.label .no{font:400 12px/1 var(--fell);letter-spacing:.24em;color:var(--red)}
+.label .no .num{font-size:15px;letter-spacing:.06em}
+.label h3{font:400 52px/.92 var(--serif);letter-spacing:-.01em;color:var(--ink);margin:12px 0 6px}
+.label .date{font:italic 400 18px/1.2 var(--serif);color:var(--mute)}
+.label .medium{margin:16px 0 14px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font:400 11.5px/1.7 var(--fell);letter-spacing:.14em;color:#4c4238}
+.label .go{display:inline-flex;gap:10px;align-items:center;margin-top:16px;font:400 12px/1 var(--fell);letter-spacing:.24em;color:var(--ink);border-bottom:1px solid var(--red);padding-bottom:6px}
+.label .go:hover{color:var(--red)}
+.label .dater{position:absolute;right:-18px;top:-30px;font-size:13px;--tilt:8deg}
+
+/* ── the collection */
+.collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:clamp(48px,7vw,96px) clamp(28px,4vw,60px);padding:12px var(--pad) 0;margin-bottom:clamp(80px,13vh,160px)}
+.work .frame{--mat:clamp(12px,1.8vw,26px)}
+.work .cap{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:baseline;margin-top:24px;padding-left:2px}
+.work .cap .n{grid-row:span 3;font:400 46px/.8 var(--serif);color:var(--red);letter-spacing:-.01em}
+.work .cap h3{font:400 30px/1 var(--serif)}
+.work .cap .d{font:italic 400 15px/1.2 var(--serif);color:var(--mute)}
+.work .cap .m{font:400 10.5px/1.6 var(--fell);letter-spacing:.16em;color:var(--mute);margin-top:4px}
+.work.empty .art{background:repeating-linear-gradient(135deg,#e9e1d1 0 10px,#e4dbca 10px 20px);display:grid;place-items:center}
+.work.empty .art span{font:italic 400 clamp(20px,2vw,26px)/1.25 var(--serif);color:var(--mute);text-align:center;padding:0 20px}
+.work.empty .frame{background:none;box-shadow:none;padding:0}
+.work.empty .mount{background:none;box-shadow:none;border:1.5px dashed rgba(31,26,21,.3);padding:clamp(12px,1.8vw,26px)}
+.work.empty .art{box-shadow:none}
+.nail{position:absolute;left:50%;top:-28px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d2c4,#6c645a);box-shadow:0 2px 3px rgba(0,0,0,.3)}
+.nail::after{content:'';position:absolute;left:4px;top:8px;width:1px;height:22px;background:linear-gradient(rgba(60,50,40,.5),rgba(60,50,40,0))}
+
+/* ── the run: a calendar of days, stamped when a work is made */
+.run{padding:0 var(--pad);margin-bottom:clamp(80px,13vh,150px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(30px,5vw,80px);align-items:start}
+.run .lead h3{font:400 clamp(44px,6vw,86px)/.9 var(--serif);letter-spacing:-.02em}
+.run .lead h3 i{color:var(--red)}
+.run .lead p{margin-top:18px;max-width:34ch;color:var(--mute);font-size:14.5px;line-height:1.6}
+.cal{border-top:1.5px solid var(--ink)}
+.cal .mon{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 12px;border-bottom:1px solid var(--rule)}
+.cal .mon b{font:400 32px/1 var(--serif)}
+.cal .mon span{font:400 11px/1 var(--fell);letter-spacing:.24em;color:var(--mute)}
+.cal .grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal .wd{font:400 10.5px/1 var(--fell);letter-spacing:.22em;color:var(--faint);padding:12px 0 8px;text-align:center}
+.cal .day{position:relative;aspect-ratio:1/.86;border-top:1px solid var(--rule);display:grid;place-items:center;font:400 clamp(16px,1.8vw,22px)/1 var(--serif);color:var(--faint)}
+.cal .day.past{color:var(--mute)}
+.cal .day.made{color:var(--ink)}
+.cal .day .s{position:absolute;inset:12%;display:grid;place-items:center;border:2px solid var(--red);border-radius:50%;color:var(--red);transform:rotate(var(--r,-8deg));-webkit-mask:var(--b-wear);mask:var(--b-wear);font:400 clamp(9px,.85vw,11px)/1.05 var(--fell);letter-spacing:.12em;text-align:center}
+.cal .day .s b{display:block;font:400 clamp(15px,1.6vw,21px)/1 var(--serif);letter-spacing:.02em}
+.cal .day a{position:absolute;inset:0}
+.cal .day.next::after{content:'';position:absolute;inset:18%;border:1.5px dashed rgba(168,56,42,.5);border-radius:50%}
+.cal .day.made a:hover~.s,.cal .day.made a:focus-visible~.s{background:rgba(168,56,42,.08)}
+
+/* ── colophon */
+.colophon{margin:0 var(--pad);padding:34px 0 60px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:auto 1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start}
+.colophon img{width:clamp(92px,10vw,130px);transform:rotate(-6deg)}
+.colophon h4{font:400 12px/1 var(--fell);letter-spacing:.26em;margin-bottom:14px}
+.colophon p{font-size:13.5px;line-height:1.65;color:var(--mute);max-width:44ch}
+.colophon p+p{margin-top:10px}
+.colophon a{border-bottom:1px solid var(--rule)}
+.colophon a:hover{color:var(--red);border-color:var(--red)}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .onview{grid-template-columns:1fr}
+  .onview .art{aspect-ratio:4/5}
+  .label{max-width:440px}
+  .run{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .mast{grid-template-columns:1fr auto;padding-top:16px}
+  .mast nav{display:none}
+  .intro{grid-template-columns:1fr}
+  .intro .side{max-width:none;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:0}
+  .intro .stamp{width:136px;margin:0}
+  .kicker .aside{display:none}
+  .label .dater{right:-6px}
+  .colophon{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.intro .stamp{animation:none;opacity:1}.kicker .dot{animation:none}*{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <a class="logo" href="./">Dailies</a>
-  <nav><a href="#work">Work</a><a id="ig" href="#" hidden>Instagram</a></nav>
+<header class="mast">
+  <a class="logo" href="./" aria-label="Dailies, home">Dailies</a>
+  <nav aria-label="Sections"><a href="#onview">On view</a><a href="#collection">Collection</a><a href="#run">The run</a><a id="ig" href="#" hidden>Instagram</a></nav>
+  <div class="issue" id="issue"></div>
 </header>
+<hr class="rule2">
 
-<section class="hero">
-  <img class="seal" src="assets/brand/logo/dailies-stamp-vermilion-worn.svg" alt="">
+<section class="intro">
   <h1>One page,<br><i>every day.</i></h1>
-  <div>
-    <p>Small living artworks for the browser. Each piece is built around <b>one technique</b> and made to be played with, not just looked at.</p>
-    <span class="count" id="count"></span>
+  <div class="side">
+    <img class="stamp" src="assets/brand/logo/dailies-stamp-red-worn.svg" alt="Dailies — one page every day, issued daily since 2026">
+    <p>Small living artworks for the browser. Each piece is built around <b>one technique</b>, made in a day, and meant to be played with, not just looked at.</p>
   </div>
 </section>
 
-<main class="grid" id="work"></main>
+<div class="kicker" id="onview"><span class="dot"></span><h2>ON VIEW TODAY</h2><span class="aside">Hung live — it's running, not a picture</span></div>
+<section class="onview" id="hero"></section>
 
-<footer>
-  <span>Dailies · <span id="yr"></span></span>
-  <span>Made with code, nothing else. Best viewed full screen.</span>
+<div class="kicker" id="collection"><h2>THE COLLECTION</h2><span class="aside" id="ccount"></span></div>
+<section class="collection" id="works"></section>
+
+<div class="kicker" id="run"><h2>THE RUN</h2><span class="aside">A stamp for every day a work is made</span></div>
+<section class="run">
+  <div class="lead rv"><h3>Every day,<br><i>a new one.</i></h3><p id="runText"></p></div>
+  <div class="cal rv" id="cal"></div>
+</section>
+
+<footer class="colophon">
+  <img src="assets/brand/logo/dailies-mark-red-worn.svg" alt="">
+  <div><h4>COLOPHON</h4><p>Dailies is a daily practice: one small, living artwork for the browser, every day. Each is a single page of code, with no images, no libraries and no build step, drawn fresh sixty times a second on your screen.</p></div>
+  <div><h4>VISITING</h4><p>Every work runs on phones and computers. Most have sound, so turn it up; most make a still or a short clip of what you've made.</p><p>Set in Instrument Serif and IM Fell English. Dailies · <span id="yr"></span><span id="igf"></span></p></div>
 </footer>
 
 <script>
-// ── Add each new piece to the top of this list. ──────────────────────
+// ── Add each new piece to the top of this list. medium: what it's made of, for the wall label; how: one line on playing it.
+//    v: bump when a live thumbnail is replaced, so browsers fetch the new one.
 const INSTAGRAM = ''; // e.g. 'https://instagram.com/dailies.web'
 const PIECES = [
   {
     no: '002', slug: '002-shards', title: 'Shards', date: '2026-12-06', v: 2,
+    medium: 'Coloured light, polygon fracture, a WebGL2 shader, mirrors, Web Audio',
+    how: 'Tap to crack the glass, drag to turn the kaleidoscope, tilt your phone to move the sun.',
     blurb: 'A stained-glass window lit from behind that goes on forever. Tap to crack it into new shards, slide the glass past the sun, tilt your phone to move the light, and turn the light from dawn to moonlight. Build a rose window, or fold it all into a kaleidoscope.',
     tags: ['WebGL2', 'Polygon fracture', 'Kaleidoscope', 'Refraction', 'God rays', 'Web Audio'],
   },
   {
-    no: '001', slug: '001-reef', title: 'Reef', date: '2026-12-05',
+    no: '001', slug: '001-reef', title: 'Reef',  date: '2026-12-05',
+    medium: 'Procedural fish, boids, WebGL caustics, Canvas 2D, geolocation, Web Audio',
+    how: 'Tap anything to meet it, feed the fish, take a night dive by torchlight.',
     blurb: 'A living reef stocked with fish, corals and water from the reef nearest you. Tap anything to meet it and log it, take a night dive by torchlight, make the corals glow under blue light, and see what a heatwave does to a reef.',
     tags: ['Canvas 2D', 'WebGL shader', 'Boids', 'Real-time lighting', 'Geolocation', 'Web Audio'],
   },
 ];
 // ─────────────────────────────────────────────────────────────────────
-const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const grid = document.getElementById('work');
-grid.innerHTML = PIECES.map((p, i) => `
-  <a class="card" href="${p.slug}/">
-    <div class="img"><img src="assets/thumbs/${p.slug}.jpg${p.v ? `?v=${p.v}` : ''}" alt="${p.title}" loading="${i < 4 ? 'eager' : 'lazy'}">${i === 0 ? '<span class="live"><i></i>Today</span>' : ''}</div>
-    <div class="meta"><span class="no">No. <span class="num">${p.no}</span></span><h2>${p.title}</h2><time datetime="${p.date}">${fmt(p.date)}</time></div>
-    <p>${p.blurb}</p>
-    <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
-  </a>`).join('') + `<div><div class="soon">No. ${String(PIECES.length + 1).padStart(3, '0')} — tomorrow</div></div>`;
-document.getElementById('count').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'piece' : 'pieces'} so far`;
-document.getElementById('yr').textContent = new Date().getFullYear();
-if (INSTAGRAM) { const a = document.getElementById('ig'); a.href = INSTAGRAM; a.hidden = false; }
+const $ = s => document.querySelector(s);
+const D = d => new Date(d + 'T12:00:00');
+const longDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const thumb = p => `assets/thumbs/${p.slug}.jpg${p.v ? `?v=${p.v}` : ''}`;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const today = PIECES[0];
+
+// masthead issue line
+$('#issue').innerHTML = `ISSUE&nbsp;<span class="num">No. ${today.no}</span><br><span style="display:inline-block;margin-top:6px">${D(today.date).toLocaleDateString('en-GB', { weekday: 'long' }).toUpperCase()} · <span class="num">${shortDate(today.date)}</span></span>`;
+
+// on view: hung live
+$('#hero').innerHTML = `
+  <div class="hangwrap rv">
+    <div class="glow"></div><div class="lamp"><b></b><i></i></div>
+    <a class="hang" href="${today.slug}/" aria-label="Enter No. ${today.no}, ${today.title}">
+      <div class="frame"><div class="mount"><div class="art" id="live">
+        <img src="${thumb(today)}" alt="${today.title}">
+        <span class="enter">ENTER THE WORK ↗</span>
+      </div></div></div>
+    </a>
+  </div>
+  <aside class="label rv" aria-label="Wall label">
+    <div class="dater on-paper"><small>No.</small><b>${today.no}</b><small>${shortDate(today.date)}</small></div>
+    <div class="no">No. <span class="num">${today.no}</span></div>
+    <h3>${today.title}</h3>
+    <div class="date">${longDate(today.date)}</div>
+    <div class="medium">${today.medium.toUpperCase()}</div>
+    <p>${today.how}</p>
+    <a class="go" href="${today.slug}/">ENTER THE WORK <span aria-hidden="true">→</span></a>
+  </aside>`;
+
+// the collection, newest first, with an empty frame waiting for tomorrow's
+const next = new Date(D(today.date).getTime() + 864e5);
+const nextNo = String(+today.no + 1).padStart(3, '0');
+$('#works').innerHTML = PIECES.map(p => `
+  <a class="hang work rv" href="${p.slug}/">
+    <div class="frame"><div class="mount"><div class="art"><img src="${thumb(p)}" alt="${p.title}" loading="lazy"><span class="enter">ENTER ↗</span></div></div></div>
+    <div class="cap"><span class="n">${p.no}</span><h3>${p.title}</h3><span class="d">${longDate(p.date)}</span><span class="m">${p.medium.toUpperCase()}</span></div>
+  </a>`).join('') + `
+  <div class="work empty rv" aria-label="No. ${nextNo}, hanging tomorrow">
+    <div class="frame" style="position:relative"><span class="nail"></span><div class="mount"><div class="art"><span>No. ${nextNo}<br>hangs here on ${next.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</span></div></div></div>
+    <div class="cap"><span class="n" style="color:var(--faint)">${nextNo}</span><h3 style="color:var(--mute)">Tomorrow</h3><span class="d">${longDate(iso(next))}</span><span class="m">IN THE STUDIO</span></div>
+  </div>`;
+$('#ccount').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'work' : 'works'}, newest first`;
+
+// the run: this month, a stamp on every day a work was made
+(function calendar() {
+  const d0 = D(today.date), y = d0.getFullYear(), m = d0.getMonth(), days = new Date(y, m + 1, 0).getDate();
+  const made = new Map(PIECES.map(p => [p.date, p]));
+  const key = d => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7, nextKey = iso(next);
+  let h = `<div class="mon"><b>${d0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b><span>${[...made.keys()].filter(k => k.startsWith(key(1).slice(0, 7))).length} OF ${days} DAYS</span></div><div class="grid">`;
+  h += ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(w => `<div class="wd">${w}</div>`).join('');
+  for (let i = 0; i < lead; i++) h += '<div class="day"></div>';
+  for (let d = 1; d <= days; d++) {
+    const k = key(d), p = made.get(k), past = k <= today.date;
+    if (p) h += `<div class="day made" style="--r:${(d * 37 % 17) - 9}deg"><a href="${p.slug}/" aria-label="${d} ${d0.toLocaleDateString('en-GB', { month: 'long' })}: No. ${p.no}, ${p.title}"></a><span class="s" aria-hidden="true">No.<b>${p.no}</b></span></div>`;
+    else h += `<div class="day${past ? ' past' : ''}${k === nextKey ? ' next' : ''}">${d}</div>`;
+  }
+  $('#cal').innerHTML = h + '</div>';
+  const first = PIECES[PIECES.length - 1];
+  $('#runText').textContent = `Started on ${longDate(first.date)}. ${PIECES.length} ${PIECES.length === 1 ? 'work' : 'works'} so far, each one made in a day, then hung here. The next goes up on ${next.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
+})();
+
+// today's work runs live in its frame while it's on screen, and stops when it isn't (no UI, no sound inside)
+(function live() {
+  const art = $('#live'); if (!art || REDUCED || (navigator.connection && navigator.connection.saveData)) return;
+  let fr = null, t = 0;
+  new IntersectionObserver(([e]) => {
+    clearTimeout(t);
+    if (e.isIntersecting && !fr) {
+      t = setTimeout(() => {
+        fr = document.createElement('iframe');
+        fr.title = `${today.title}, running live`; fr.tabIndex = -1; fr.setAttribute('aria-hidden', 'true'); fr.loading = 'eager';
+        fr.addEventListener('load', () => setTimeout(() => fr && fr.classList.add('on'), 900));
+        fr.src = `${today.slug}/?embed`; art.insertBefore(fr, art.querySelector('.enter'));
+      }, 250);
+    } else if (!e.isIntersecting && fr) { t = setTimeout(() => { fr.remove(); fr = null; }, 1500); }
+  }, { threshold: .15 }).observe(art);
+})();
+
+// reveal as you walk down the wall
+if (!REDUCED && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; io.observe(el); });
+} else document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
+setTimeout(() => { const d = document.querySelector('.label .dater'); if (d) d.classList.add('thump'); }, 900);
+
+$('#yr').textContent = new Date().getFullYear();
+if (INSTAGRAM) { const a = $('#ig'); a.href = INSTAGRAM; a.hidden = false; $('#igf').innerHTML = ` · <a href="${INSTAGRAM}">Instagram</a>`; }
 </script>
 </body>
 </html>

@@ -338,6 +338,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 // ───────────────────────────────────────────── utilities
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed'); if (EMBED) params.set('clean', '');   // ?embed: hung live in the gallery — no UI, gentler on the GPU
 let SEED = params.has('seed') ? (parseInt(params.get('seed'), 36) || 0) : 0;   // ?seed= regrows a shared reef
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FRAME = params.get('frame');
@@ -3146,7 +3147,7 @@ function layout() {
     let w = vw, h = vw / r; if (h > vh) { h = vh; w = vh * r; }
     W = Math.round(w); H = Math.round(h);
   } else { W = vw; H = vh; }
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, EMBED ? 1.25 : 2);
   if (params.has('hd')) DPR = Math.max(DPR, 2);
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   frameEl.style.width = W + 'px'; frameEl.style.height = H + 'px';
