@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dailies — Instagram card</title>
+<!--
+  One template, four cards. Render with shoot.mjs or cards.mjs (see the web-art-piece skill).
+  ?card=cover   1080×1350  first slide: the still as a mounted print, stamped with the number
+  ?card=end     1080×1350  last slide: the logo and where to play
+  ?card=story   1080×1920  story: today's piece, room for a link sticker
+  ?card=avatar  1080×1080  profile picture (add &dark for the night version)
+  Params: no=001 title=Reef date=2026-12-05 img=<still, relative to this page> sub=<one line>
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/brand/brand.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;overflow:hidden}
+body{font-family:var(--b-sans)}
+.card{position:relative;width:1080px;display:none}
+body[data-card=cover] .cover,body[data-card=end] .end,body[data-card=story] .story,body[data-card=avatar] .avatar{display:block}
+
+/* mounted print */
+.print{position:absolute;left:64px;right:64px;top:64px;background:#111 center/cover no-repeat;box-shadow:0 1px 0 rgba(0,0,0,.08),0 18px 40px -18px rgba(60,40,20,.45)}
+.print::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.dater{position:absolute;font-size:34px}
+
+.cover{height:1350px}
+.cover .print{height:950px}
+.cover .dater{right:30px;top:22px;--tilt:7deg}
+.cover .meta{position:absolute;left:64px;right:64px;bottom:58px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px}
+.cover h1{font:400 150px/.82 var(--b-serif);letter-spacing:-.01em}
+.cover .sub{font:400 27px/1.3 var(--b-fell);letter-spacing:.12em;margin-top:24px;color:#5b5045;max-width:40ch}
+.cover .logo{width:220px;display:block;margin-bottom:6px}
+
+.end{height:1350px;text-align:center}
+.end .logo{position:absolute;left:150px;width:780px;top:250px}
+.end .line{position:absolute;left:0;right:0;top:770px;font:italic 400 66px/1.1 var(--b-serif)}
+.end .play{position:absolute;left:0;right:0;top:930px;font:400 28px/1.6 var(--b-fell);letter-spacing:.2em;color:#5b5045}
+.end .play b{color:var(--b-red);font-weight:400}
+.end .url{position:absolute;left:0;right:0;bottom:84px;font:400 24px var(--b-fell);letter-spacing:.3em;color:#5b5045}
+.end .rule{position:absolute;left:340px;right:340px;top:900px;border-top:2px solid rgba(31,26,21,.35)}
+
+.story{height:1920px}
+.story .top{position:absolute;left:64px;right:64px;top:110px;display:flex;justify-content:space-between;align-items:center}
+.story .top img{width:250px}
+.story .top span{font:400 26px var(--b-fell);letter-spacing:.24em;color:#5b5045}
+.story .print{top:270px;height:1080px}
+.story .dater{right:96px;top:1290px;font-size:38px;--tilt:-6deg}
+.story h1{position:absolute;left:64px;top:1420px;font:400 170px/.85 var(--b-serif)}
+.story .sub{position:absolute;left:68px;top:1600px;font:400 30px/1.35 var(--b-fell);letter-spacing:.12em;color:#5b5045;max-width:34ch}
+.story .tap{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:400 26px var(--b-fell);letter-spacing:.3em;color:var(--b-red)}
+
+.avatar{height:1080px}
+.avatar img{position:absolute;left:190px;top:190px;width:700px}
+body.dark .avatar{background:var(--b-night)}
+</style>
+</head>
+<body class="paper">
+<section class="card cover paper">
+  <div class="print"></div>
+  <div class="dater on-paper"><small>No.</small><b class="no"></b><small class="date"></small></div>
+  <div class="meta"><div><h1 class="title"></h1><p class="sub"></p></div><img class="logo" src="../../assets/brand/logo/dailies-stamp-red-worn.svg" alt=""></div>
+</section>
+<section class="card end paper">
+  <img class="logo" src="../../assets/brand/logo/dailies-stamp-red-worn.svg" alt="Dailies">
+  <p class="line">A new web artwork, every day.</p>
+  <div class="rule"></div>
+  <p class="play">Play <b>No. <span class="no num"></span> — <span class="title"></span></b><br>link in bio</p>
+  <p class="url">dailies-art.github.io</p>
+</section>
+<section class="card story paper">
+  <div class="top"><img src="../../assets/brand/logo/dailies-stamp-red.svg" alt="Dailies"><span>Today's piece</span></div>
+  <div class="print"></div>
+  <div class="dater on-paper"><small>No.</small><b class="no"></b><small class="date"></small></div>
+  <h1 class="title"></h1>
+  <p class="sub"></p>
+  <p class="tap">Play it ↓</p>
+</section>
+<section class="card avatar paper"><img alt="Dailies"></section>
+<script>
+const q = new URLSearchParams(location.search);
+const card = q.get('card') || 'cover', dark = q.has('dark');
+document.body.dataset.card = card;
+if (dark) document.body.classList.add('dark');
+const fmt = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const set = (sel, v) => document.querySelectorAll(sel).forEach(e => e.textContent = v);
+set('.no', q.get('no') || '001');
+set('.title', q.get('title') || 'Reef');
+set('.date', fmt(q.get('date') || '2026-12-05'));
+set('.sub', q.get('sub') || '');
+const img = q.get('img');
+if (img) document.querySelectorAll('.print').forEach(e => e.style.backgroundImage = `url("${img}")`);
+document.querySelector('.avatar img').src = `../../assets/brand/logo/dailies-mark-${dark ? 'vermilion' : 'red'}-worn.svg`;
+document.documentElement.style.height = document.body.style.height = { cover: 1350, end: 1350, story: 1920, avatar: 1080 }[card] + 'px';
+</script>
+</body>
+</html>

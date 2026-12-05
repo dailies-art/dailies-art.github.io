@@ -50,11 +50,12 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pend[i]
 await send('Runtime.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: +w, height: +h, deviceScaleFactor: +dpr, mobile: +w < 600 });
 if (+w < 600) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+if (process.env.SHOOT_CLEAR) await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); // SHOOT_CLEAR=1: transparent PNG
 await send('Page.navigate', { url });
 await sleep(+waitms);
 if (pre) {
   const r = (await send('Runtime.evaluate', { expression: pre, awaitPromise: true, returnByValue: true })).result;
-  logs.push('pre: ' + JSON.stringify(r.result?.value ?? r.exceptionDetails?.exception?.description).slice(0, 600));
+  logs.push('pre: ' + String(JSON.stringify(r.result?.value ?? r.exceptionDetails?.exception?.description)).slice(0, 600));
   await sleep(1500);
 }
 const shot = await send('Page.captureScreenshot', { format: 'png' });

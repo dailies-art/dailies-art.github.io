@@ -1,6 +1,6 @@
 # Instagram — No. 001 · Reef
 
-**Post:** a carousel of the nine stills in this folder, in order:
+**Post:** a carousel of eleven slides, in order: the cover `001-reef-00-cover.jpg`, the nine stills, then the end card `001-reef-99-end.jpg`. Stills:
 
 1. `001-reef-01-indopacific-day.jpg` — feeding time on an Indo-Pacific reef
 2. `001-reef-02-redsea-day.jpg` — Red Sea wall
@@ -13,6 +13,10 @@
 9. `001-reef-09-hawaii-deep.jpg` — the deep reef at 40 m, with masked angelfish
 
 To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/001-reef/ instagram/001-reef/variants.json`.
+
+To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 001-reef Reef 2026-12-05 001-reef-01-indopacific-day.jpg "A living aquarium, grown from code"`.
+
+**Story:** `001-reef-story.jpg`, with a link sticker to https://dailies-art.github.io/001-reef/ in the empty space at the bottom.
 
 **Reel:** open `…/001-reef/?frame=9x16&clean`, turn on sound (S), press R, then feed the fish, switch to night (N) and sweep the torch around while it records.
 
@@ -33,6 +37,7 @@ Made with: canvas, a WebGL caustics shader, boids, steering behaviours, a diver'
 ## Account setup (do this yourself)
 
 - **Handle ideas:** `dailies.web` · `web.dailies` · `dailies.art` · `onepage.everyday`
+- **Profile picture:** `instagram/brand/avatar.png` (or `avatar-dark.png`)
 - **Name:** Dailies
 - **Bio:** A new web artwork every day. Tap the link and play. ↓
 - **Link:** https://dailies-art.github.io/

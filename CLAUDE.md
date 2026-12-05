@@ -6,16 +6,18 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - `index.html` — gallery. New pieces go at the **top** of the `PIECES` array (and set `INSTAGRAM` once the account exists).
 - `NNN-slug/index.html` — one folder per piece, fully self-contained (inline CSS/JS, no build step, no images unless essential).
 - `assets/thumbs/NNN-slug.jpg` — 1200×750 gallery/OG thumbnail.
-- `instagram/NNN-slug/` — 1080×1350 stills, clips and `caption.md` for that day's post.
+- `instagram/NNN-slug/` — 1080×1350 stills, branded cover/end/story cards, clips and `caption.md` for that day's post.
+- `brand/` — the brand kit page; `assets/brand/` — logo SVG/PNGs, `brand.css` (tokens, `.dater`); `instagram/templates/card.html` — Instagram card template; `instagram/brand/` — profile pictures.
 
 ## Conventions every piece follows
 - Number is 3 digits (`001`), dated, titled in one word or two.
-- Brand mark top-left: `Dailies` + `No. NNN — Title`, linking to `../`.
-- Title card on load (number · date, big serif title, one-line description, one interaction hint), fades after first interaction.
+- Brand: the rubber-stamp logo (red #a8382a on paper, vermilion #d9583f on dark). Mark top-left: `Dailies` in a small double-ruled box + `No. NNN — Title`, linking to `../`.
+- Title card on load (dater stamp with number and date that thumps in, big serif title, one-line description, one interaction hint), fades after first interaction.
+- Instagram post: cover card → stills → end card, made with `scripts/cards.mjs`.
 - Frosted pill dock at bottom, auto-hides when idle. Keyboard shortcuts. An About panel naming the techniques used.
 - `H` hides UI; `?clean` starts with UI hidden; `?frame=4x5` / `?frame=9x16` letterboxes to Instagram ratios; `?hd` forces 2× pixels.
 - Photo (`P`) and 15-second clip recording (`R`, MediaRecorder → MP4 where supported) built in, for Instagram.
-- Fonts: Instrument Serif + Inter. Must work on phones (touch, portrait) and keep 60 fps.
+- Fonts: Instrument Serif + IM Fell English SC (small caps labels) + Inter. Numbers always in Instrument Serif. Must work on phones (touch, portrait) and keep 60 fps.
 - Each day should use a *different* interesting technique and be interactive and fun.
 
 ## How pieces are built, rendered and published
