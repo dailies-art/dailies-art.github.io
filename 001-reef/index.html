@@ -3356,10 +3356,32 @@ function sfxSwish() {
   n.buffer = b; const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(1400, t + .3); bp.Q.value = 1.2;
   const g = A.createGain(); g.gain.value = .12; n.connect(bp).connect(g).connect(audio.master); n.start(t);
 }
+// Phones (iOS above all): Web Audio is silent while the ringer switch is on mute unless the page asks for
+// "playback" audio, and a context only starts, or restarts after the phone sleeps, inside a tap.
+function unlockAudio(on) {
+  const A = audio.A; if (!A) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; } catch (e) {}
+  if (!navigator.audioSession && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) {
+    if (!unlockAudio.el) {                                   // older iOS: a silent looping <audio> switches the session to playback
+      const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      const el = unlockAudio.el = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); el.loop = true; el.setAttribute('playsinline', '');
+    }
+    if (on) unlockAudio.el.play().catch(() => {}); else unlockAudio.el.pause();
+  }
+  if (on) {
+    try { const s = A.createBufferSource(); s.buffer = A.createBuffer(1, 1, A.sampleRate); s.connect(A.destination); s.start(0); } catch (e) {}
+    if (A.state !== 'running') A.resume().catch(() => {});
+  }
+}
+for (const ev of ['touchend', 'pointerup', 'click', 'keydown'])                // wake a sleeping context on the next tap
+  addEventListener(ev, () => { if (audio.on && audio.A && audio.A.state !== 'running') unlockAudio(true); }, { passive: true, capture: true });
 function toggleSound(force) {
   if (!audio.A && !initAudio()) { toastMsg('Sound isn’t available here'); return; }
   audio.on = force === undefined ? !audio.on : force;
-  audio.A.resume();
+  unlockAudio(audio.on);
   audio.master.gain.setTargetAtTime(audio.on ? .85 : 0, audio.A.currentTime, .35);
   $('#bSound').setAttribute('aria-pressed', audio.on);
   $('#bSound .x').style.display = audio.on ? 'none' : ''; $('#bSound .w').style.display = audio.on ? '' : 'none';
