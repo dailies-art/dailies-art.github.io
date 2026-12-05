@@ -4,6 +4,7 @@ A new web artwork every day. Each piece is a single page built around one techni
 
 | No. | Piece | Techniques |
 | --- | --- | --- |
+| 002 | [Shards](002-shards/) — a stained-glass window you break with a tap | Convex polygon fracture by half-plane clipping (radial cracks and rings that stop at the lead), rotational symmetry for rose windows, per-pane edge data in a float texture so one shader draws lead came, solder and cement, six glass types from height fields (cathedral, antique, hammered, seedy, opal, frosted) refracting a procedural sky, Beer–Lambert colour, HDR god rays and bloom with ACES tone mapping, light-catching dust, Web Audio glass bells, device tilt |
 | 001 | [Reef](001-reef/) — a living reef, stocked from your nearest reef | Procedural fish on flexing 3D spines, boids, steering and reef behaviours (dens, cleaning stations, territories), WebGL caustics and sun shafts, a seeded generative reef per region, night dive with diver's lamp lit in the shader and coral fluorescence, depth and heat-stress (bleaching) sliders with deep-reef species below 25 m, five food types with per-species preferences, field-guide cards with food webs, logbook, Web Audio soundscape |
 
 ## Running locally
