@@ -115,7 +115,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <button id="bRec" data-tip="Record 15s clip · R" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></button>
   <span class="sep"></span>
   <button id="bInfo" data-tip="About · I" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
-  <button id="bTilt" data-tip="Tilt to move the sun" aria-pressed="false" aria-label="Move the sun by tilting your phone" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)"/><path d="M3 8.5a10 10 0 0 0 0 7M21 8.5a10 10 0 0 1 0 7"/></svg></button>
+  <button id="bTilt" data-tip="Tilt to move the light" aria-pressed="false" aria-label="Move the light by tilting your phone" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)"/><path d="M3 8.5a10 10 0 0 0 0 7M21 8.5a10 10 0 0 1 0 7"/></svg></button>
   <button id="bFull" data-tip="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
 
@@ -130,7 +130,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <h3>How to play</h3>
   <ul>
     <li><b>Tap the glass</b> to strike it. A crack runs out from where you hit, stops at the lead, and the new pieces are glazed in fresh colours.</li>
-    <li><b>Drag</b> anywhere to move the sun behind the window. On a phone you can also tilt it.</li>
+    <li><b>Drag</b> anywhere to move the sun behind the window. On a phone, <b>tilt</b> it: the light follows and the world outside shifts behind the glass. The tilt button turns that off.</li>
     <li><b>Hold</b> on a piece to swap its colour.</li>
     <li><b>Symmetry</b> repeats every strike around the centre, 4, 6, 8 or 12 times, so you can build a rose window.</li>
     <li><b>Glass</b> changes the whole palette, from cathedral glass to opal, sea glass, cut paper and midnight blue. <b>Time of day</b> runs from dawn to moonlight, and starts at the hour where you are.</li>
@@ -456,7 +456,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vP; flat in int vId; out vec4 o;
 uniform sampler2D uData;
 uniform float uT, uL, uPx, uOut, uRoom, uAmb, uCloud, uNight, uSunR, uSunI, uLeaf, uA;
-uniform vec2 uSun; uniform vec3 uSunC, uSkyT, uSkyB;
+uniform vec2 uSun, uPar; uniform vec3 uSunC, uSkyT, uSkyB;
 const float AMP[6] = float[6](.0045, .0011, .00034, .0045, .0016, .00016);
 const float DIF[6] = float[6](.05, .14, .5, .16, .86, .93);
 ${NOISE}
@@ -497,7 +497,7 @@ void main(){
   float D=DIF[ty];
   float bub=0.;
   if(ty==3||ty==1){ vec2 c=cellN((p+sd)*vec2(64.,64.)); float r=.09+.14*c.y; bub=smoothstep(r,r*.55,c.x)*step(ty==3?.7:.93,c.y); nrm+=(vec2(hash(vec2(c.y,1.)),hash(vec2(c.y,2.)))-.5)*.02*bub; }
-  vec2 q=p+nrm;
+  vec2 q0=p+nrm, q=q0+uPar;                                // uPar: the world outside shifts as you tilt
   // what's behind the glass: sky, clouds, the sun, a few leaves
   float cl=smoothstep(.42,.9,fbm(q*vec2(1.5,2.5)+vec2(uT*.010,uT*.0025)))*uCloud;
   vec3 sky=mix(uSkyT,uSkyB,smoothstep(-.15,1.15,q.y));
@@ -507,7 +507,7 @@ void main(){
   float lf=smoothstep(.52,.58,fbm2((q+sw)*vec2(8.5)))*reg*uLeaf;
   vec3 skyAvg=mix(uSkyT,uSkyB,.62);
   vec3 Ls=mix(sky,skyAvg,D*.75)*uAmb*(1.-.4*lf);
-  float ds=length(q-uSun);
+  float ds=length(q0-uSun);
   float disk=smoothstep(uSunR,uSunR*.8,ds);
   float spread=mix(.035,.24,D);
   float halo=exp(-ds*ds/(spread*spread))*mix(.9,.3,D);
@@ -659,7 +659,7 @@ function upload() {
 
 // ───────────────────────────────────────────── light, sun and dust
 const cur = { top: [...TIMES[TIME].topL], bot: [...TIMES[TIME].botL], sun: [...TIMES[TIME].sunL], sunI: TIMES[TIME].sunI, amb: TIMES[TIME].amb, sunR: TIMES[TIME].sunR, cloud: TIMES[TIME].cloud, room: TIMES[TIME].room, leaf: TIMES[TIME].leaf, night: TIME === 'moon' ? 1 : 0, rays: RAYS ? 1 : 0 };
-const sun = { x: 0, y: 0, tx: 0, ty: 0, hold: 0, user: false, tiltX: 0, tiltY: 0 };
+const sun = { x: 0, y: 0, tx: 0, ty: 0, hold: 0, user: false, tiltX: 0, tiltY: 0, px: 0, py: 0 };
 if (params.get('sun')) { const [x, y] = params.get('sun').split(',').map(Number); if (isFinite(x) && isFinite(y)) { sun.ux = x; sun.uy = y; sun.user = true; sun.hold = 1e9; } }
 function autoSun(t) { return [A * (.5 + .3 * Math.sin(t * .045 + .6)), .3 + .14 * Math.sin(t * .031 + 2.1)]; }
 let dust = null;
@@ -692,7 +692,7 @@ function renderGL() {
   gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uL, 4.3 * U / H); gl.uniform1f(p.u.uPx, 1 / (H * DPR * Q)); gl.uniform1f(p.u.uOut, OUT);
   gl.uniform1f(p.u.uRoom, cur.room); gl.uniform1f(p.u.uAmb, cur.amb); gl.uniform1f(p.u.uCloud, cur.cloud); gl.uniform1f(p.u.uNight, cur.night);
   gl.uniform1f(p.u.uSunR, cur.sunR); gl.uniform1f(p.u.uSunI, cur.sunI); gl.uniform1f(p.u.uLeaf, cur.leaf); gl.uniform1f(p.u.uA, A);
-  gl.uniform2f(p.u.uSun, sun.x, sun.y); gl.uniform3fv(p.u.uSunC, cur.sun); gl.uniform3fv(p.u.uSkyT, cur.top); gl.uniform3fv(p.u.uSkyB, cur.bot);
+  gl.uniform2f(p.u.uSun, sun.x, sun.y); gl.uniform2f(p.u.uPar, sun.px, sun.py); gl.uniform3fv(p.u.uSunC, cur.sun); gl.uniform3fv(p.u.uSkyT, cur.top); gl.uniform3fv(p.u.uSkyB, cur.bot);
   gl.bindVertexArray(vao.glass); gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   gl.bindVertexArray(vao.full);
   // 2. bright light, quarter size
@@ -759,9 +759,11 @@ function update(dt) {
   sun.hold -= dt;
   if (sun.ux !== undefined) { sun.tx = sun.ux * A; sun.ty = sun.uy; }
   else if (!drag.on && sun.hold <= 0) { const b = ke(dt, .25); sun.tx = lerp(sun.tx, ax, b); sun.ty = lerp(sun.ty, ay, b); }
-  const tx = sun.tx + sun.tiltX * A * .35, ty = sun.ty + sun.tiltY * .3;
-  const ks = ke(dt, drag.on ? 9 : 2.5);
+  let tx = sun.tx + sun.tiltX * A * .42, ty = sun.ty + sun.tiltY * .34;
+  if (tilt.on) { tx = clamp(tx, A * .08, A * .92); ty = clamp(ty, .08, .92); }   // tilting never loses the sun off the edge
+  const ks = ke(dt, drag.on ? 9 : tilt.on ? 5 : 2.5);
   sun.x = lerp(sun.x, tx, ks); sun.y = lerp(sun.y, ty, ks);
+  const kp = ke(dt, 6); sun.px = lerp(sun.px, -sun.tiltX * .07, kp); sun.py = lerp(sun.py, -sun.tiltY * .06, kp);
   if (dust) stepDust(dt);
   if (rec) { rec.t += dt; toastMsg(`<span class="dot"></span>Recording ${Math.max(0, Math.ceil(rec.dur - rec.t))}s`, true); if (rec.t >= rec.dur) stopRec(); }
 }
@@ -1018,22 +1020,51 @@ function strikeSomewhere() {
   userStrike(clamp(s.cx + Math.cos(a) * d, .02, A - .02), clamp(s.cy + Math.sin(a) * d, .02, .98));
 }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
-// tilt a phone to move the sun
-const tilt = { on: false, b0: null, g0: null };
+// Tilt a phone to move the light. On by default on phones: it switches on as soon as motion readings arrive
+// (Android sends them freely); iOS sends none until a page asks from a tap, so then it asks on the first tap.
+// The dock button turns it off and on.
+const tilt = { on: false, x0: null, y0: null, asked: false, auto: true, seen: false };
 const canTilt = 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches;
+const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+function tiltAxes(e) {                                     // beta/gamma turned into screen x/y for the way the phone is held
+  const a = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
+  if (a === 90) return [e.beta, -e.gamma];
+  if (a === 270 || a === -90) return [-e.beta, e.gamma];
+  if (a === 180 || a === -180) return [-e.gamma, -e.beta];
+  return [e.gamma, e.beta];
+}
 function onTilt(e) {
-  if (!tilt.on || e.beta == null) return;
-  if (tilt.b0 === null) { tilt.b0 = e.beta; tilt.g0 = e.gamma; }
-  sun.tiltX = clamp((e.gamma - tilt.g0) / 35, -1, 1); sun.tiltY = clamp((e.beta - tilt.b0) / 35, -1, 1);
+  if (e.beta == null || e.gamma == null) return;
+  tilt.seen = true;
+  if (!tilt.on) { if (!tilt.auto) return; setTilt(true, true); }
+  const [x, y] = tiltAxes(e);
+  if (tilt.x0 === null) { tilt.x0 = x; tilt.y0 = y; }
+  tilt.x0 += (x - tilt.x0) * .003; tilt.y0 += (y - tilt.y0) * .003;   // slowly re-centre on however you hold it
+  sun.tiltX = clamp((x - tilt.x0) / 28, -1, 1); sun.tiltY = clamp((y - tilt.y0) / 28, -1, 1);
+}
+function setTilt(on, quiet) {
+  tilt.on = on; tilt.auto = on; tilt.x0 = null; if (!on) sun.tiltX = sun.tiltY = 0;
+  $('#bTilt').setAttribute('aria-pressed', on); if (!quiet) toastMsg(on ? 'Tilt your phone to move the light' : 'Tilt off');
+}
+async function askTilt() {
+  tilt.asked = true;
+  try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { toastMsg('Motion access was declined'); return false; } } catch (e) { toastMsg('Motion access isn’t available'); return false; }
+  return true;
 }
 async function toggleTilt() {
-  if (!tilt.on && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { toastMsg('Motion access was declined'); return; } } catch (e) { toastMsg('Motion access isn’t available'); return; }
-  }
-  tilt.on = !tilt.on; tilt.b0 = null; if (!tilt.on) { sun.tiltX = sun.tiltY = 0; }
-  $('#bTilt').setAttribute('aria-pressed', tilt.on); toastMsg(tilt.on ? 'Tilt your phone to move the sun' : 'Tilt off');
+  if (!tilt.on && needsAsk && !(await askTilt())) return;
+  setTilt(!tilt.on);
 }
-if (canTilt) { $('#bTilt').hidden = false; $('#bFull').hidden = !document.documentElement.requestFullscreen; window.addEventListener('deviceorientation', onTilt); }
+if (canTilt) {
+  $('#title .hint').lastChild.textContent = 'Tap the glass to crack it · tilt your phone to move the light';
+  $('#bTilt').hidden = false; $('#bFull').hidden = !document.documentElement.requestFullscreen;
+  window.addEventListener('deviceorientation', onTilt);
+  addEventListener('orientationchange', () => { tilt.x0 = null; });
+  if (needsAsk) addEventListener('pointerup', async e => {  // no readings yet (iOS): ask on the first tap anywhere but the tilt button
+    if (tilt.asked || tilt.seen || tilt.on || !tilt.auto || e.pointerType === 'mouse' || e.target.closest('#bTilt')) return;
+    if (await askTilt()) setTilt(true);
+  });
+}
 
 $('#bPal').onclick = cyclePalette; $('#bTime').onclick = cycleTime; $('#bSym').onclick = cycleSym; $('#bRays').onclick = () => setRays(!RAYS);
 $('#bRose').onclick = () => setLayout(LAYOUT === 'rose' ? 'shatter' : 'rose'); $('#bNew').onclick = newWindow; $('#bUndo').onclick = undo;
