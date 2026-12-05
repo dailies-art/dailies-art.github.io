@@ -7,7 +7,7 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - `NNN-slug/index.html` — one folder per piece, fully self-contained (inline CSS/JS, no build step, no images unless essential).
 - `assets/thumbs/NNN-slug.jpg` — 1200×750 gallery/OG thumbnail.
 - `instagram/NNN-slug/` — 1080×1350 stills, branded cover/end/story cards, clips and `caption.md` for that day's post.
-- `brand/` — the brand kit page; `assets/brand/` — logo SVG/PNGs, `brand.css` (tokens, `.dater`); `instagram/templates/card.html` — Instagram card template; `instagram/brand/` — profile pictures.
+- `brand/` — the brand kit page (private: never link it from public pages or the README; it carries `noindex`); `assets/brand/` — logo SVG/PNGs, `brand.css` (tokens, `.dater`); `instagram/templates/card.html` — Instagram card template; `instagram/brand/` — profile pictures.
 
 ## Conventions every piece follows
 - Number is 3 digits (`001`), dated, titled in one word or two.
