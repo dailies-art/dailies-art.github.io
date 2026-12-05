@@ -3378,14 +3378,15 @@ function unlockAudio(on) {
 }
 for (const ev of ['touchend', 'pointerup', 'click', 'keydown'])                // wake a sleeping context on the next tap
   addEventListener(ev, () => { if (audio.on && audio.A && audio.A.state !== 'running') unlockAudio(true); }, { passive: true, capture: true });
-function toggleSound(force) {
+function toggleSound(force, msg) {
   if (!audio.A && !initAudio()) { toastMsg('Sound isn’t available here'); return; }
   audio.on = force === undefined ? !audio.on : force;
+  soundPref = audio.on; try { localStorage.setItem('dailies-sound', audio.on ? 'on' : 'off'); } catch (e) {}
   unlockAudio(audio.on);
   audio.master.gain.setTargetAtTime(audio.on ? .85 : 0, audio.A.currentTime, .35);
   $('#bSound').setAttribute('aria-pressed', audio.on);
   $('#bSound .x').style.display = audio.on ? 'none' : ''; $('#bSound .w').style.display = audio.on ? '' : 'none';
-  toastMsg(audio.on ? 'Sound on' : 'Sound off');
+  toastMsg(msg || (audio.on ? 'Sound on' : 'Sound off'));
 }
 
 // ───────────────────────────────────────────── capture
@@ -3536,12 +3537,11 @@ function visitorBtn() { const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit =
 function feedBtn() { feed(R(.25, .75) * W, surfaceY + R(30, 80) * U); start(); }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 $('#bDive').onclick = () => diveOpen() ? closeDive() : openDive();
-$('#bFeed').onclick = () => { feedBtn(); openFood(); }; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound();
+$('#bFeed').onclick = () => { feedBtn(); openFood(); }; $('#bNight').onclick = toggleNight; $('#bBlue').onclick = toggleBlue; $('#bVisit').onclick = visitorBtn; $('#bSound').onclick = () => toggleSound(!soundPref);
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iSeed').onclick = newReef;
 $('#iLog').onclick = e => { if (e.target.id === 'iShare') shareLog(); };
 if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('#bFull').style.display = 'none';
-$('#bSound .w').style.display = 'none';
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase(), tg = e.target;
@@ -3549,7 +3549,7 @@ window.addEventListener('keydown', e => {
   if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (k === ' ') { e.preventDefault(); feedBtn(); }
   else if (k >= '1' && k <= '5') chooseFood(FOOD_ORDER[+k - 1]);
-  else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'd') diveOpen() ? closeDive() : openDive(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound();
+  else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'd') diveOpen() ? closeDive() : openDive(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound(!soundPref);
   else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); closeDive(); stopQuest(); closeFood(); }
   else if (k === 'g') guideBtn(); else if (k === 'l') whereOpen() ? closeWhere() : openWhere();
@@ -3558,6 +3558,22 @@ window.addEventListener('keydown', e => {
   start();
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+
+// Sound is on by default. Browsers only let a page make sound after a tap, click or key press, so it starts with the
+// first one; muting is remembered for every Dailies piece.
+let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
+$('#bSound').setAttribute('aria-pressed', soundPref);
+$('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
+function soundFirstGesture(e) {
+  if (!audio.on && soundPref) {
+    if (e.target && e.target.closest && e.target.closest('#bSound')) return;          // the button decides for itself
+    if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() === 's')) return;
+    toggleSound(true, matchMedia('(pointer: coarse)').matches ? 'Sound on · tap the speaker to mute' : 'Sound on · S to mute');
+  }
+  for (const ev of soundStartEvents) removeEventListener(ev, soundFirstGesture, true);
+}
+for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true);
 
 // ───────────────────────────────────────────── food tray: pick a food, then tap the water
 const FOODSVG = {

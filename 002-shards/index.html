@@ -970,14 +970,15 @@ function unlockAudio(on) {
 }
 for (const ev of ['touchend', 'pointerup', 'click', 'keydown'])                // wake a sleeping context on the next tap
   addEventListener(ev, () => { if (audio.on && audio.A && audio.A.state !== 'running') unlockAudio(true); }, { passive: true, capture: true });
-function toggleSound(force) {
+function toggleSound(force, msg) {
   if (!audio.A && !initAudio()) { toastMsg('Sound isn’t available here'); return; }
   audio.on = force === undefined ? !audio.on : force;
+  soundPref = audio.on; try { localStorage.setItem('dailies-sound', audio.on ? 'on' : 'off'); } catch (e) {}
   unlockAudio(audio.on);
   audio.master.gain.setTargetAtTime(audio.on ? .9 : 0, audio.A.currentTime, .3);
   $('#bSound').setAttribute('aria-pressed', audio.on);
   $('#bSound .x').style.display = audio.on ? 'none' : ''; $('#bSound .w').style.display = audio.on ? '' : 'none';
-  toastMsg(audio.on ? 'Sound on' : 'Sound off');
+  toastMsg(msg || (audio.on ? 'Sound on' : 'Sound off'));
 }
 
 // ───────────────────────────────────────────── capture
@@ -1104,7 +1105,7 @@ let urlT = 0;
 function shareURL() {
   const u = new URL(location.origin + location.pathname), q = u.searchParams;
   q.set('seed', SEED.toString(36)); if (LAYOUT !== 'shatter') q.set('layout', LAYOUT);
-  q.set('pal', PAL); q.set('time', TIME); if (SYM > 1) q.set('sym', SYM); if (KAL !== KAL_DEFAULT) q.set('kal', KAL);
+  q.set('pal', PAL); q.set('time', TIME); if (SYM > 1) q.set('sym', SYM); if (glOK && KAL !== KAL_DEFAULT) q.set('kal', KAL);   // no WebGL: leave the link's kaleidoscope alone
   if (Math.abs(view.x) > .001 || Math.abs(view.y) > .001) q.set('at', `${view.x.toFixed(3)},${view.y.toFixed(3)}`);
   if (actions.length) q.set('b', encodeActions(actions));
   return u.toString();
@@ -1205,7 +1206,7 @@ if (canTilt) {
 
 $('#bPal').onclick = cyclePalette; $('#bTime').onclick = cycleTime; $('#bSym').onclick = cycleSym; $('#bRays').onclick = () => setRays(!RAYS);
 $('#bRose').onclick = () => setLayout(LAYOUT === 'rose' ? 'shatter' : 'rose'); $('#bKal').onclick = cycleKal; $('#bNew').onclick = newWindow; $('#bUndo').onclick = undo;
-$('#bSound').onclick = () => toggleSound(); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
+$('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; $('#bTilt').onclick = toggleTilt;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iClear').onclick = () => { closeInfo(); setLayout('blank'); };
 for (const b of document.querySelectorAll('#dock button')) b.addEventListener('click', () => { start(); wake(); });
@@ -1217,12 +1218,28 @@ window.addEventListener('keydown', e => {
   if (k === ' ') { e.preventDefault(); strikeSomewhere(); }
   else if (k === 'c') cyclePalette(); else if (k === 't') cycleTime(); else if (k === 'm') cycleSym(); else if (k === 'g') setRays(!RAYS);
   else if (k === 'l') setLayout(LAYOUT === 'rose' ? 'shatter' : 'rose'); else if (k === 'n') newWindow(); else if (k === 'z') undo(); else if (k === 'x') setLayout('blank');
-  else if (k === 's') toggleSound(); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
+  else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (k === 'k') cycleKal(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') closeInfo();
   else return;
   start(); wake();
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+
+// Sound is on by default. Browsers only let a page make sound after a tap, click or key press, so it starts with the
+// first one; muting is remembered for every Dailies piece.
+let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
+$('#bSound').setAttribute('aria-pressed', soundPref);
+$('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
+function soundFirstGesture(e) {
+  if (!audio.on && soundPref) {
+    if (e.target && e.target.closest && e.target.closest('#bSound')) return;          // the button decides for itself
+    if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() === 's')) return;
+    toggleSound(true, matchMedia('(pointer: coarse)').matches ? 'Sound on · tap the speaker to mute' : 'Sound on · S to mute');
+  }
+  for (const ev of soundStartEvents) removeEventListener(ev, soundFirstGesture, true);
+}
+for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true);
 // accessibility: focus into the About panel and back; closed panel is inert; Tab stays inside while open
 let focusBack = null;
 infoEl.inert = true;
