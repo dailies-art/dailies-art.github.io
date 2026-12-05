@@ -258,6 +258,7 @@ EOF
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the dock auto-hides.
 - [ ] `og:image` is an **absolute** URL to the thumbnail.
+- [ ] Replacing a thumbnail that is already live? GitHub Pages serves it with `max-age=600` and phones keep it longer, so bump the piece's `v:` in `PIECES` (the gallery adds `?v=N`) and add the same `?v=N` to its `og:image`. Point the gallery's own `og:image` at the newest piece.
 - [ ] Accessibility: panels are `role="dialog"`, `inert` while closed, take focus on open, give it back on close, and trap Tab. Shortcuts ignore keys typed into sliders and Space/Enter on focused buttons. `prefers-reduced-motion` slows time (dt × .65) and thins particles. Focus rings are visible (`:focus-visible`), even on buttons styled with `all:unset`.
 
 ## 8. Publish (GitHub Pages)
