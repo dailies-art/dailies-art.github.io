@@ -59,6 +59,7 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 .flip.on::before{opacity:1;filter:brightness(1.35) saturate(1.2)}
 .flip em{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:400 11px/1 'IM Fell English SC',var(--serif);letter-spacing:.2em;color:var(--mute);white-space:nowrap;font-style:normal;pointer-events:none;transition:color .3s}
 #fR.go em{color:#fff;animation:pulse 1s ease-in-out infinite}
+@media (max-width:600px){#fL em{left:-2px;transform:none}#fR em{left:auto;right:-2px;transform:none}}
 .flip:focus-visible{outline:2px solid #fff;outline-offset:6px}
 #title{position:fixed;left:clamp(22px,4.5vw,72px);top:calc(max(18px,env(safe-area-inset-top)) + 74px);pointer-events:none;transition:opacity 1.8s ease,transform 1.8s ease;text-shadow:0 2px 30px rgba(0,0,0,.6);z-index:2;max-width:min(420px,calc(100vw - 44px))}
 #title .dater{--c:rgba(244,241,255,.94);--tilt:-5deg;display:inline-grid;justify-items:center;gap:.22em;padding:.5em 1.05em .46em;margin:0 0 10px -4px;font-size:16px;color:var(--c);border:.15em solid;border-radius:.4em;outline:.055em solid;outline-offset:-.36em;font-family:'IM Fell English SC',var(--serif);line-height:1;letter-spacing:.18em;text-shadow:none;transform:rotate(var(--tilt));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.8'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23w)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.8'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23w)'/%3E%3C/svg%3E")}
@@ -145,6 +146,8 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Red, green and blue.</b> Knock down the three targets on the left. Mixed together, red, green and blue light make white, and white light holds every colour, so that lights the next colour too.</li>
     <li><b>The tunnel.</b> Shoot the turning rainbow ring at the top left (the right flipper's shot, or a lucky bounce). The ball drops into a glass tube under the table, rides it over the top and down the right, and comes out onto your right flipper. Every trip scores more than the last and puts the multiplier up one.</li>
     <li><b>Spinner and stars.</b> The spinner across the right-hand lane scores for every turn, so the faster the ball goes through, the more it scores. Roll over the three stars at the top to light them; light all three for Starlight, and the bumpers score double for twenty seconds.</li>
+    <li><b>The table shifts.</b> Every thirty seconds something new arrives and something goes: a black hole that bends the ball's path, a drifting bumper, two little bumpers, a centre post between the flippers, or the tunnel, spinner, stars and targets coming and going. Whatever is about to change blinks for three seconds first. With every shift the whole table runs 1% faster.</li>
+    <li><b>Tilt.</b> Tilt your phone and the light changes: the table's colour turns round the spectrum, and a streak of light slides across the glass. (On a computer, move the mouse.)</li>
     <li><b>Prism.</b> Light all seven and the table breaks into the whole spectrum: a second ball joins the first, everything scores double, and every lap is a jackpot, for thirty seconds.</li>
     <li><b>Three balls</b> a game, and a short ball save after every launch. Until you press a button, the table plays itself.</li>
   </ul>
@@ -156,6 +159,8 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>The rainbow road</b> is one curve, sampled every few units, offset sideways seven times, one for each colour, with dashes of light running along it the way the ball goes.</li>
     <li><b>The tunnel</b> is a smooth curve (a Catmull-Rom spline through nine points) measured along its length. Inside it the ball leaves the physics and is carried along the curve at a steady speed, then handed back at the far end, moving the way the tube points.</li>
     <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit.</li>
+    <li><b>The shifts</b> fade each piece in or out over half a second; a piece only becomes solid once it is mostly there. The black hole pulls the ball toward its middle, harder the nearer it gets but never as hard as gravity, so it can bend a shot but never hold the ball. Speed is the length of each physics step: at 105% the same seven hundred steps a second each cover 5% more time.</li>
+    <li><b>Tilt</b> comes from the phone's orientation sensor (on an iPhone it asks first). Left and right turn the hue of every light with the same colour matrix CSS uses for hue-rotate; forward and back brighten the rays.</li>
     <li><b>The camera.</b> On a wide screen, once a game starts, the view comes in closer than the whole table and glides up and down after the lowest ball, looking ahead the way it is moving, so the flippers are always in view when the ball comes down.</li>
     <li><b>Colour.</b> The table's light eases from colour to colour as you light them; in Prism it runs round the whole spectrum. The ball leaves a trail in every colour at once.</li>
     <li><b>Sound.</b> All synthesised with Web Audio: the thud of the flippers, a note for each bumper in the colour's place in the scale, the hum of the road under the ball, and a rising run of seven notes for every lap.</li>
@@ -192,6 +197,11 @@ const WHITE = [255, 255, 255];
 const SPEC = [['Red', '#ff3b47'], ['Orange', '#ff8a2a'], ['Yellow', '#ffd52e'], ['Green', '#3ee07a'], ['Blue', '#2fa8ff'], ['Indigo', '#6a5cff'], ['Violet', '#c04dff']]
   .map(([n, c]) => ({ n, c, rgb: hexRGB(c) }));
 function rainbow(t) { t = ((t % 1) + 1) % 1 * 7; const i = Math.floor(t), f = t - i; return mix(SPEC[i].rgb, SPEC[(i + 1) % 7].rgb, f * f * (3 - 2 * f)); }
+function hueRot(c, f) {                                          // turn a colour's hue by a fraction of the circle (the CSS hue-rotate matrix)
+  if (!f) return c; const a = f * TAU, co = Math.cos(a), si = Math.sin(a);
+  const m = [.213 + co * .787 - si * .213, .715 - co * .715 - si * .715, .072 - co * .072 + si * .928, .213 - co * .213 + si * .143, .715 + co * .285 + si * .140, .072 - co * .072 - si * .283, .213 - co * .213 - si * .787, .715 - co * .715 + si * .715, .072 + co * .928 + si * .072];
+  return [0, 1, 2].map(i => clamp(m[i * 3] * c[0] + m[i * 3 + 1] * c[1] + m[i * 3 + 2] * c[2], 0, 255));
+}
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1174.66];   // one note for each colour
 
 // ───────────────────────────────────────────── the table, in table units (600 × 1040, y down)
@@ -223,6 +233,15 @@ const LAMP = { x: 285, y: 648, R: 108 };                         // the arc of s
 const RAYS = { x: 285, y: 666 };                                 // the glass prism under the lamps, and the seven rays it throws across the floor
 const SPIN = { x0: 496, x1: 540, y: 296, a: 0, w: 0, acc: 0 };   // the spinner across the right-hand lane
 const STARS = [[238, 206], [300, 184], [362, 206]].map(([x, y], k) => ({ x, y, k, on: false, f: 0 }));   // three rollovers at the top
+// things that come and go: every thirty seconds the table shifts
+const POST = { x: 285, y: 947, r: 6, f: 0 };                     // a centre post between the flippers
+const HOLE = { x: 180, y: 470, R: 115, cd: 0, f: 0 };            // a black hole that pulls the ball round
+const MINIS = [{ x: 140, y: 642, r: 15, f: 0, cd: 0, h: 1 }, { x: 448, y: 470, r: 15, f: 0, cd: 0, h: 5 }];
+const DRIFT = { x: 285, y: 516, r: 22, vx: 0, ph: 0, f: 0, cd: 0, h: 3 };   // a bumper that drifts from side to side
+const ELS = [['targets', 'RGB targets', 1], ['tunnel', 'Tunnel', 1], ['spinner', 'Spinner', 1], ['stars', 'Stars', 1],
+  ['post', 'Centre post', 0], ['hole', 'Black hole', 0], ['minis', 'Little bumpers', 0], ['drift', 'Drifting bumper', 0]].map(([id, n, on]) => ({ id, n, on: !!on, a: on, pend: 0, on0: !!on }));
+const EL = Object.fromEntries(ELS.map(e => [e.id, e]));
+function elA(e) { let a = e.a; if (e.pend < 0) a *= .55 + .45 * Math.sin(T * 16); else if (e.pend > 0) a = Math.max(a, .2 + .14 * Math.sin(T * 10)); return a; }
 // the tunnel: a glass tube under the table, from a mouth at the top left, over the top and down to the right inlane
 const TUN = (() => {
   const C = [[142, 226], [146, 150], [222, 98], [322, 86], [418, 126], [468, 200], [478, 330], [478, 560], [488, 676]], P = [];
@@ -263,12 +282,14 @@ const RAYP = SPEC.map((_, k) => { const a0 = (196 - k * 212 / 7) * D2R, a1 = (19
 const TABLEPATH = new Path2D(); TABLEPATH.moveTo(20, 1040); TABLEPATH.lineTo(20, 260); TABLEPATH.arc(300, 260, 280, Math.PI, TAU); TABLEPATH.lineTo(580, 1040); TABLEPATH.closePath();
 
 // ───────────────────────────────────────────── the game
-const game = { mode: 'attract', score: 0, ball: 1, total: 3, mult: 1, lit: 0, prism: 0, save: 0, over: 0, laps: 0, lastLap: -99, flash: 0, shake: 0, reset: 0, hi: 0, star: 0, starReset: 0 };
+const game = { mode: 'attract', score: 0, ball: 1, total: 3, mult: 1, lit: 0, prism: 0, save: 0, over: 0, laps: 0, lastLap: -99, flash: 0, shake: 0, reset: 0, hi: 0, star: 0, starReset: 0, shiftT: 0, shifts: 0, speed: 1, plan: null };
 try { game.hi = +localStorage.getItem('dailies-prism-hi') || 0; } catch (e) {}
 const balls = [], parts = [], pops = [], msgs = [];
 let auto = true, T = 0;
 if (params.has('lit')) game.lit = clamp(+params.get('lit') | 0, 0, 7);
-let TINT = [170, 150, 255];
+let TINT = [170, 150, 255], HUE = 0, FA = 1;
+const tilt = { x: 0, y: 0, tx: 0, ty: 0, dev: false, fixed: params.has('tilt') };
+if (tilt.fixed) tilt.x = tilt.tx = clamp(+params.get('tilt') || 0, -1, 1);
 const tintTarget = () => game.prism > 0 ? rainbow(T * .22) : game.lit ? SPEC[game.lit - 1].rgb : [170, 150, 255];
 
 function newBall(x = 560, y = PL.y - BR - .5) { const b = { x, y, vx: 0, vy: 0, top: -99, trail: [], still: 0, road: 0, tun: -1, cool: 0 }; balls.push(b); return b; }
@@ -277,7 +298,7 @@ const laneBall = () => balls.find(b => inLane(b) && b.y > PL.y - BR - 10);
 function serve() { if (!balls.some(inLane)) newBall(); }
 function newGame() {
   Object.assign(game, { mode: 'play', score: 0, ball: 1, mult: 1, lit: params.has('lit') ? game.lit : 0, prism: 0, save: 0, over: 0, laps: 0, lastLap: -99, star: 0, starReset: 0 });
-  TUN.n = 0; for (const s of STARS) s.on = false;
+  TUN.n = 0; for (const s of STARS) s.on = false; resetTable();
   balls.length = 0; parts.length = 0; msgs.length = 0; resetTargets(); serve(); auto = false; hudDirty = true;
   say('Ball 1', 'hold the right button to launch', TINT, 2.2);
 }
@@ -331,6 +352,24 @@ function leaveTunnel(b) {
 function starHit(s) {
   s.on = true; s.f = 1; add(500, s.x, s.y - 22, rainbow(s.k / 3 + T * .2)); sfx.star(s.k); burst(s.x, s.y, rainbow(s.k / 3 + T * .2), 8, 160);
   if (STARS.every(q => q.on)) { game.star = 20; game.starReset = 1.2; add(5000, 300, 150, WHITE); say('Starlight', 'bumpers score double for 20 seconds', [255, 236, 150], 2); sfx.starlight(); }
+}
+function resetTable() { for (const e of ELS) { e.on = e.on0; e.pend = 0; } Object.assign(game, { plan: null, shiftT: 0, shifts: 0, speed: 1 }); }
+function planShift() {                                           // choose what comes and what goes, and let them blink for three seconds first
+  const busy = balls.some(b => b.tun >= 0), shuffle = a => a.map(e => [Math.random(), e]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+  const on = ELS.filter(e => e.on && !(e.id === 'tunnel' && busy)), off = ELS.filter(e => !e.on), count = ELS.filter(e => e.on).length;
+  const nIn = Math.min(off.length, Math.random() < .4 ? 2 : 1); let nOut = Math.min(on.length, Math.random() < .4 ? 2 : 1);
+  nOut = clamp(nOut, count + nIn - 6, count + nIn - 3);
+  const ins = shuffle(off).slice(0, nIn), outs = shuffle(on).slice(0, Math.max(0, nOut));
+  ins.forEach(e => e.pend = 1); outs.forEach(e => e.pend = -1); game.plan = { ins, outs };
+}
+function doShift() {
+  if (!game.plan) planShift(); const p = game.plan; game.plan = null;
+  for (const e of p.outs) { e.pend = 0; if (e.id === 'tunnel' && balls.some(b => b.tun >= 0)) continue; e.on = false; if (e.id === 'stars') for (const s of STARS) s.on = false; }
+  for (const e of p.ins) { e.pend = 0; e.on = true; if (e.id === 'targets') resetTargets(); }
+  game.shifts++; game.speed = Math.min(1.5, 1 + game.shifts * .01); hudDirty = true;
+  const c = rainbow(game.shifts * .14 + .05);
+  say(p.ins[0] ? p.ins[0].n : 'Shift', `${p.ins[1] ? 'and ' + p.ins[1].n.toLowerCase() + ' · ' : ''}speed ${Math.round(game.speed * 100)}%`, c, 2.2);
+  game.flash = Math.max(game.flash, .6); sfx.shift();
 }
 function spinHit(vy) { const w = clamp(-vy * .035, -70, 70); if (Math.abs(w) > Math.abs(SPIN.w)) SPIN.w = w; }
 function resetTargets() { for (const t of TARGETS) { t.up = true; t.f = .6; } }
@@ -404,16 +443,32 @@ function step(h) {
       const c = hitSeg(b, s.a[0], s.a[1], s.b[0], s.b[1], 3, .5);
       if (c && c.vn < -70 && c.t > .06 && c.t < .94) { const out = b.vx * c.nx + b.vy * c.ny; if (out < 720) { b.vx += c.nx * (720 - out); b.vy += c.ny * (720 - out); } s.f = 1; add(50, b.x, b.y - 20); sfx.sling(); }
     }
-    for (const t of TARGETS) if (t.up) { const c = hitSeg(b, t.x, t.y0, t.x, t.y1, 4, .35); if (c && c.vn < -140) knock(t, b); }
+    if (EL.targets.a > .6) for (const t of TARGETS) if (t.up) { const c = hitSeg(b, t.x, t.y0, t.x, t.y1, 4, .35); if (c && c.vn < -140) knock(t, b); }
     for (const k of BUMPERS) {
       const c = hitCircle(b, k.x, k.y, k.r, .4);
       if (c) { const out = b.vx * c.nx + b.vy * c.ny, kick = 780 + Math.random() * 120; if (out < kick) { b.vx += c.nx * (kick - out); b.vy += c.ny * (kick - out); }
         if (k.cd <= 0) { k.cd = .08; k.f = 1; k.h = (k.h + 1) % 7; add(game.star > 0 ? 500 : 250, k.x, k.y - k.r - 12, SPEC[k.h].rgb); sfx.bumper(k.h); burst(b.x - c.nx * BR, b.y - c.ny * BR, SPEC[k.h].rgb, 8, 220); game.shake = Math.max(game.shake, .5); } }
     }
+    if (EL.minis.a > .6) for (const m of MINIS) {
+      const c = hitCircle(b, m.x, m.y, m.r, .4);
+      if (c) { const out = b.vx * c.nx + b.vy * c.ny; if (out < 620) { b.vx += c.nx * (620 - out); b.vy += c.ny * (620 - out); }
+        if (m.cd <= 0) { m.cd = .08; m.f = 1; m.h = (m.h + 1) % 7; add(150, m.x, m.y - 28, rainbow(m.h / 7 + HUE)); sfx.bumper(m.h); } }
+    }
+    if (EL.drift.a > .6) {
+      const d = DRIFT, c = hitCircle(b, d.x, d.y, d.r, .4);
+      if (c) { const out = b.vx * c.nx + b.vy * c.ny, kick = 760 + Math.max(0, d.vx * c.nx); if (out < kick) { b.vx += c.nx * (kick - out); b.vy += c.ny * (kick - out); }
+        if (d.cd <= 0) { d.cd = .08; d.f = 1; d.h = (d.h + 1) % 7; add(300, d.x, d.y - 36, rainbow(d.h / 7 + HUE)); sfx.bumper(d.h); game.shake = Math.max(game.shake, .4); } }
+    }
+    if (EL.post.a > .6) { const c = hitCircle(b, POST.x, POST.y, POST.r, .35); if (c && c.vn < -150) { POST.f = 1; sfx.wall(-c.vn); } }
+    if (EL.hole.a > .3) {                                          // the black hole pulls, more strongly nearer the middle, never as hard as gravity
+      const dx = HOLE.x - b.x, dy = HOLE.y - b.y, r = Math.hypot(dx, dy);
+      if (r < HOLE.R && r > 2) { const acc = 900 * (1 - r / HOLE.R) * EL.hole.a; b.vx += dx / r * acc * h; b.vy += dy / r * acc * h;
+        if (r < 24 && HOLE.cd <= 0) { HOLE.cd = 1.2; HOLE.f = 1; add(500, HOLE.x, HOLE.y - 40, rainbow(T * .3 + HUE)); sfx.hole(); } }
+    }
     for (const f of FLIPS) hitFlip(b, f);
-    if (b.x > SPIN.x0 - 4 && b.x < SPIN.x1 + 2 && (py - SPIN.y) * (b.y - SPIN.y) < 0) spinHit(b.vy);
-    for (const s of STARS) if (!s.on && (b.x - s.x) ** 2 + (b.y - s.y) ** 2 < 256) starHit(s);
-    if (!(b.cool > 0) && (b.x - TUN.E[0]) ** 2 + (b.y - TUN.E[1]) ** 2 < 225) { enterTunnel(b); continue; }
+    if (EL.spinner.a > .6 && b.x > SPIN.x0 - 4 && b.x < SPIN.x1 + 2 && (py - SPIN.y) * (b.y - SPIN.y) < 0) spinHit(b.vy);
+    if (EL.stars.a > .6) for (const s of STARS) if (!s.on && (b.x - s.x) ** 2 + (b.y - s.y) ** 2 < 256) starHit(s);
+    if (!(b.cool > 0) && EL.tunnel.a > .6 && (b.x - TUN.E[0]) ** 2 + (b.y - TUN.E[1]) ** 2 < 225) { enterTunnel(b); continue; }
     // the rainbow: over the top, then down the return lane on the left
     if (b.y < 64 && Math.abs(b.x - 300) < 22) b.top = T;
     if (b.x < 80 && b.y > 600 && b.y < 690 && b.vy > 0 && T - b.top < 4) { b.top = -99; lap(b); }
@@ -488,6 +543,8 @@ const sfx = {
   spin: () => tone(1900 + Math.random() * 300, .025, 'square', .025),
   star: k => { tone(NOTES[k * 2 + 1] * 2, .3, 'triangle', .1); tone(NOTES[k * 2 + 1] * 3, .2, 'sine', .04, .03); },
   starlight: () => [0, 2, 4, 6].forEach((k, i) => tone(NOTES[k] * 2, .6, 'triangle', .08, i * .07)),
+  shift: () => { tone(220, .7, 'sawtooth', .04, 0, 880); [0, 2, 4].forEach((k, i) => tone(NOTES[k], .5, 'triangle', .07, .25 + i * .06)); },
+  hole: () => { tone(90, .8, 'sine', .25, 0, 40); tone(600, .5, 'sine', .05, 0, 150); },
   drain: () => { tone(300, .9, 'sawtooth', .07, 0, 60); noise(.5, .1, 'lowpass', 400); },
 };
 function toggleSound(on, msg) {
@@ -587,7 +644,7 @@ const hEl = { s: $('#hScore'), l: $('#hLine'), p: $('#hPips') };
 hEl.p.innerHTML = SPEC.map(s => `<i style="--c:${s.c}"></i>`).join('');
 function hud() {
   hudDirty = false;
-  if (game.mode === 'play' || game.mode === 'over') { hEl.s.textContent = game.score.toLocaleString('en'); hEl.l.textContent = game.mode === 'over' ? 'Game over · press a button' : `Ball ${game.ball} of ${game.total}${game.mult > 1 ? ` · ×${game.mult}` : ''}${game.prism > 0 ? ' · Prism' : ''}`; }
+  if (game.mode === 'play' || game.mode === 'over') { hEl.s.textContent = game.score.toLocaleString('en'); hEl.l.textContent = game.mode === 'over' ? 'Game over · press a button' : `Ball ${game.ball} of ${game.total}${game.mult > 1 ? ` · ×${game.mult}` : ''}${game.prism > 0 ? ' · Prism' : ''}${game.speed > 1.001 ? ` · speed ${Math.round(game.speed * 100)}%` : ''}`; }
   else { hEl.s.textContent = game.hi.toLocaleString('en'); hEl.l.textContent = game.hi ? 'High score' : 'Press a button to play'; }
   [...hEl.p.children].forEach((el, i) => el.classList.toggle('on', game.prism > 0 || i < game.lit));
 }
@@ -615,7 +672,7 @@ function drawFloor() {                                           // seven rays o
   g.save(); g.clip(FIELD); g.globalCompositeOperation = 'lighter';
   const pr = game.prism > 0;
   for (let k = 0; k < 7; k++) {
-    const lit = pr || k < game.lit, c = pr ? rainbow(k / 7 - T * .3) : SPEC[k].rgb, a = (lit ? .17 : .06) + game.flash * .1, p = (T * .22 + k * .13) % 1;
+    const lit = pr || k < game.lit, c = pr ? rainbow(k / 7 - T * .3 + HUE) : rainbow(k / 7 + HUE), a = ((lit ? .17 : .06) + game.flash * .1) * (1 + tilt.y * .35), p = (T * .22 + k * .13) % 1;
     const gr = g.createRadialGradient(RAYS.x, RAYS.y, 6, RAYS.x, RAYS.y, 820);
     gr.addColorStop(0, rgba(c, a * 2.2)); gr.addColorStop(Math.max(.01, p - .09), rgba(c, a * (1.4 - p * .6)));
     gr.addColorStop(Math.max(.02, p), rgba(c, a * (lit ? 2.1 : 1.6) * (1.2 - p * .7))); gr.addColorStop(Math.min(1, p + .09), rgba(c, a * (1.3 - p * .7))); gr.addColorStop(1, rgba(c, 0));
@@ -633,13 +690,14 @@ function drawPrism() {                                           // a little gla
   g.globalCompositeOperation = 'source-over';
 }
 function drawTunnel() {
+  const TA = elA(EL.tunnel); FA = .18 + .82 * TA; g.globalAlpha = FA;
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
   // the glass, glowing every colour along its length, the colours flowing through it (fast while a ball is inside)
   const busy = balls.some(b => b.tun >= 0); TUN.ph = (TUN.ph || 0) + (busy ? 1.6 : .12) / 60;
   const P = TUN.P, seg = 8, a = .16 + TUN.f * .2;
   g.lineCap = 'butt';
   for (let i = 0; i < P.length - 1; i += seg) {
-    const j = Math.min(P.length - 1, i + seg), c = rainbow(TUN.D[i] / TUN.L * 1.6 - TUN.ph);
+    const j = Math.min(P.length - 1, i + seg), c = rainbow(TUN.D[i] / TUN.L * 1.6 - TUN.ph + HUE);
     g.beginPath(); g.moveTo(P[i][0], P[i][1]); for (let k = i + 1; k <= j; k++) g.lineTo(P[k][0], P[k][1]);
     g.strokeStyle = rgba(c, a); g.lineWidth = 26; g.stroke(); g.strokeStyle = rgba(c, a * 1.3); g.lineWidth = 12; g.stroke();
   }
@@ -647,40 +705,92 @@ function drawTunnel() {
   for (const e of TUN.edges) { g.strokeStyle = rgba(WHITE, .3 + TUN.f * .4); g.lineWidth = 1.3; g.stroke(e); }
   g.strokeStyle = rgba(WHITE, .1 + TUN.f * .2); g.lineWidth = 2; g.stroke(TUN.hi);
   for (const b of balls) if (b.tun >= 0) {                       // the ball seen through the glass
-    g.globalAlpha = .8; g.drawImage(glowOf(rainbow(T * .8)), b.x - 30, b.y - 30, 60, 60); g.globalAlpha = .85;
-    g.globalCompositeOperation = 'source-over'; g.drawImage(BALL, b.x - BR * .9, b.y - BR * .9, BR * 1.8, BR * 1.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+    g.globalAlpha = FA * (.8); g.drawImage(glowOf(rainbow(T * .8)), b.x - 30, b.y - 30, 60, 60); g.globalAlpha = FA * (.85);
+    g.globalCompositeOperation = 'source-over'; g.drawImage(BALL, b.x - BR * .9, b.y - BR * .9, BR * 1.8, BR * 1.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = FA * (1);
   }
   // the mouth: a ring of all seven colours turning round a dark hole
   const [ex, ey] = TUN.E;
-  g.globalAlpha = .55 + TUN.f * .45; g.drawImage(glowOf(rainbow(T * .4)), ex - 44, ey - 44, 88, 88); g.globalAlpha = 1;
+  g.globalAlpha = FA * (.55 + TUN.f * .45); g.drawImage(glowOf(rainbow(T * .4)), ex - 44, ey - 44, 88, 88); g.globalAlpha = FA * (1);
   g.lineCap = 'round';
-  for (let k = 0; k < 7; k++) { const a = -T * 2.4 + k * TAU / 7; g.strokeStyle = rgba(SPEC[k].rgb, .95); g.lineWidth = 4.5; g.beginPath(); g.arc(ex, ey, 21, a, a + TAU / 7 - .14); g.stroke(); }
+  for (let k = 0; k < 7; k++) { const a = -T * 2.4 + k * TAU / 7; g.strokeStyle = rgba(rainbow(k / 7 + HUE), .95); g.lineWidth = 4.5; g.beginPath(); g.arc(ex, ey, 21, a, a + TAU / 7 - .14); g.stroke(); }
   g.globalCompositeOperation = 'source-over';
   const gr = g.createRadialGradient(ex, ey, 2, ex, ey, 18); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(20,12,50,.75)'); g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, 17.5, 0, TAU); g.fill();
   g.font = '400 12px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = rgba(mix(TINT, WHITE, .6), .55 + TUN.f * .4);
   g.fillText('T U N N E L', ex + 6, ey + 38);
   // where it comes out
-  const [xx, xy] = TUN.X; g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + TUN.f * .6; g.drawImage(glowOf(rainbow(T * .4 + .5)), xx - 22, xy - 30, 44, 44); g.globalAlpha = 1;
+  const [xx, xy] = TUN.X; g.globalCompositeOperation = 'lighter'; g.globalAlpha = FA * (.35 + TUN.f * .6); g.drawImage(glowOf(rainbow(T * .4 + .5)), xx - 22, xy - 30, 44, 44); g.globalAlpha = FA * (1);
   g.globalCompositeOperation = 'source-over';
+  if (TA < 1) {                                                   // closed: a cap over the mouth
+    g.globalAlpha = 1 - TA; g.fillStyle = 'rgba(26,20,58,.96)'; g.beginPath(); g.arc(ex, ey, 25, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(200,190,255,.45)'; g.lineWidth = 1.5; g.stroke();
+    g.beginPath(); g.moveTo(ex - 9, ey - 9); g.lineTo(ex + 9, ey + 9); g.moveTo(ex + 9, ey - 9); g.lineTo(ex - 9, ey + 9); g.stroke();
+  }
+  g.globalAlpha = 1; FA = 1;
 }
 function drawSpinStars() {
+  FA = elA(EL.spinner); g.globalAlpha = FA;
   // the spinner: a plate on an axle across the lane, seen edge-on as it turns
   const { x0, x1, y, a, w } = SPIN, ca = Math.cos(a), c = rainbow(a / TAU * .25 + .1), h = 8 * Math.abs(ca);
   g.globalCompositeOperation = 'lighter';
-  if (Math.abs(w) > 2) { g.globalAlpha = Math.min(1, Math.abs(w) / 30); g.drawImage(glowOf(c), x0 - 6, y - 26, x1 - x0 + 12, 52); g.globalAlpha = 1; }
+  if (Math.abs(w) > 2) { g.globalAlpha = FA * (Math.min(1, Math.abs(w) / 30)); g.drawImage(glowOf(c), x0 - 6, y - 26, x1 - x0 + 12, 52); g.globalAlpha = FA * (1); }
   g.globalCompositeOperation = 'source-over';
   g.fillStyle = ca > 0 ? rgba(c, .9) : 'rgba(46,34,100,.95)'; g.fillRect(x0 + 4, y - h, x1 - x0 - 8, 2 * h + 1);
   g.strokeStyle = 'rgba(230,225,255,.75)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
   g.fillStyle = 'rgba(230,225,255,.9)'; g.beginPath(); g.arc(x0 + 1, y, 2.5, 0, TAU); g.arc(x1 - 1, y, 2.5, 0, TAU); g.fill();
+  FA = elA(EL.stars); g.globalAlpha = FA;
   // the stars
   for (const s of STARS) {
     const c = s.on ? rainbow(s.k / 3 + T * .2) : [200, 190, 255], rr = 11 + s.f * 5;
     g.globalCompositeOperation = 'lighter';
-    if (s.on || game.star > 0) { g.globalAlpha = .7 + s.f * .3; g.drawImage(glowOf(c), s.x - rr * 2.6, s.y - rr * 2.6, rr * 5.2, rr * 5.2); g.globalAlpha = 1; }
+    if (s.on || game.star > 0) { g.globalAlpha = FA * (.7 + s.f * .3); g.drawImage(glowOf(c), s.x - rr * 2.6, s.y - rr * 2.6, rr * 5.2, rr * 5.2); g.globalAlpha = FA * (1); }
     g.beginPath(); for (let j = 0; j < 10; j++) { const an = -Math.PI / 2 + j * Math.PI / 5, r = j % 2 ? rr * .45 : rr; g.lineTo(s.x + Math.cos(an) * r, s.y + Math.sin(an) * r); } g.closePath();
     g.fillStyle = rgba(c, s.on ? .95 : .12); g.fill(); g.strokeStyle = rgba(c, s.on ? 1 : .55); g.lineWidth = 1.3; g.stroke();
     g.globalCompositeOperation = 'source-over';
   }
+  g.globalAlpha = 1; FA = 1;
+}
+function bumperArt(x, y, r, c, f, A) {
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * (.45 + f * .55); g.drawImage(glowOf(c), x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
+  g.globalAlpha = A; g.globalCompositeOperation = 'source-over';
+  const gr = g.createRadialGradient(x - r * .3, y - r * .35, 1, x, y, r); gr.addColorStop(0, rgba(mix(c, WHITE, .75 + f * .2))); gr.addColorStop(.45, rgba(c)); gr.addColorStop(1, rgba(mix(c, [10, 5, 30], .7)));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba(mix(c, WHITE, .5), .9); g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 2.5, 0, TAU); g.stroke();
+  if (f > 0) { g.strokeStyle = rgba(c, f * .8); g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r + 5 + (1 - f) * 20, 0, TAU); g.stroke(); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+}
+function drawHole() {                                            // the black hole: seven arms of colour spiralling in, under the glass
+  const A = elA(EL.hole); if (A < .01) return;
+  const { x, y } = HOLE; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.globalAlpha = A;
+  for (let k = 0; k < 7; k++) {
+    g.strokeStyle = rgba(rainbow(k / 7 + HUE), .42 + HOLE.f * .4); g.lineWidth = 3.2; g.beginPath();
+    for (let i = 0; i <= 26; i++) { const t = i / 26, r = 14 + t * 62, an = k * TAU / 7 - T * 1.7 + t * 3.4; g.lineTo(x + Math.cos(an) * r, y + Math.sin(an) * r); }
+    g.stroke();
+  }
+  g.globalAlpha = A * (.5 + HOLE.f * .5); g.drawImage(glowOf(mix(TINT, WHITE, .5)), x - 34, y - 34, 68, 68);
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = A;
+  g.fillStyle = '#020108'; g.beginPath(); g.arc(x, y, 13, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.4; g.stroke();
+  g.font = '400 12px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(244,241,255,.6)'; g.fillText('B L A C K   H O L E', x, y + 88);
+  g.globalAlpha = 1;
+}
+function drawExtras() {
+  let A = elA(EL.post);
+  if (A > .01) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * (.6 + POST.f * .4); g.drawImage(glowOf(TINT), POST.x - 20, POST.y - 20, 40, 40);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = A; g.fillStyle = rgba(mix(TINT, WHITE, .7)); g.beginPath(); g.arc(POST.x, POST.y, POST.r * (.5 + .5 * EL.post.a), 0, TAU); g.fill(); g.globalAlpha = 1; }
+  A = elA(EL.minis);
+  if (A > .01) for (const m of MINIS) bumperArt(m.x, m.y, m.r * (.5 + .5 * EL.minis.a), rainbow(m.h / 7 + HUE), m.f, A);
+  A = elA(EL.drift);
+  if (A > .01) {
+    g.globalAlpha = A * .3; g.strokeStyle = rgba(mix(TINT, WHITE, .4)); g.lineWidth = 1.5; g.setLineDash([3, 7]); g.beginPath(); g.moveTo(175, DRIFT.y); g.lineTo(395, DRIFT.y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    bumperArt(DRIFT.x, DRIFT.y, DRIFT.r * (.5 + .5 * EL.drift.a), rainbow(DRIFT.h / 7 + HUE), DRIFT.f, A);
+  }
+}
+function drawGlare() {                                           // light on the glass, sliding across as the phone tilts, split at its edges like light through a prism
+  g.save(); g.clip(TABLEPATH); g.globalCompositeOperation = 'lighter';
+  const gx = 300 - tilt.x * 420, gy = 500 - tilt.y * 380, k = .07 + .07 * Math.min(1, Math.hypot(tilt.x, tilt.y));
+  const gr = g.createLinearGradient(gx - 170, gy - 280, gx + 170, gy + 280);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.43, 'rgba(255,60,90,0)'); gr.addColorStop(.47, `rgba(255,90,90,${k * .5})`); gr.addColorStop(.5, `rgba(255,255,255,${k})`);
+  gr.addColorStop(.53, `rgba(90,140,255,${k * .5})`); gr.addColorStop(.57, 'rgba(120,80,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(-20, -40, 640, 1100); g.restore();
 }
 function drawLamps() {
   const next = game.lit < 7 ? SPEC[game.lit].rgb : WHITE;
@@ -711,19 +821,21 @@ function drawTable() {
   g.strokeStyle = rgba(mix(TINT, WHITE, .5), .7); g.lineWidth = 2; g.beginPath(); g.moveTo(...GATE.a); g.lineTo(...GATE.b); g.stroke();
   for (let k = 0; k < 2; k++) {
     const s = SLINGS[k], c = mix(TINT, WHITE, s.f * .7);
-    const sg = g.createLinearGradient(k ? 470 : 100, 700, k ? 402 : 168, 826); for (let j = 0; j < 7; j++) sg.addColorStop(j / 6, rgba(game.prism > 0 ? rainbow(j / 7 - T * .4) : SPEC[k ? 6 - j : j].rgb, .2 + s.f * .35));
+    const sg = g.createLinearGradient(k ? 470 : 100, 700, k ? 402 : 168, 826); for (let j = 0; j < 7; j++) sg.addColorStop(j / 6, rgba(game.prism > 0 ? rainbow(j / 7 - T * .4) : rainbow((k ? 6 - j : j) / 7 + HUE), .2 + s.f * .35));
     g.fillStyle = sg; g.fill(SLINGPATH[k]); neon(SLINGPATH[k], c, 2.4, .8);
     const p = new Path2D(); p.moveTo(...s.a); p.lineTo(...s.b); neon(p, c, 3.4 + s.f * 2);
   }
+  FA = elA(EL.targets); g.globalAlpha = FA;
   for (const t of TARGETS) {
     const c = t.c, a = t.up ? 1 : .18;
-    if (t.up || t.f > 0) { g.globalAlpha = (t.up ? .55 : 0) + t.f * .6; g.drawImage(glowOf(c), t.x - 20, t.y0 - 6, 40, t.y1 - t.y0 + 12); g.globalAlpha = 1; }
+    if (t.up || t.f > 0) { g.globalAlpha = FA * ((t.up ? .55 : 0) + t.f * .6); g.drawImage(glowOf(c), t.x - 20, t.y0 - 6, 40, t.y1 - t.y0 + 12); g.globalAlpha = FA; }
     g.fillStyle = rgba(c, t.up ? .9 : .15); g.fillRect(t.x - 4, t.y0, 8, t.y1 - t.y0);
     g.globalCompositeOperation = 'source-over'; g.font = '400 13px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = rgba(c, t.up ? .9 : .3); g.fillText(t.n, t.x + 18, (t.y0 + t.y1) / 2); g.globalCompositeOperation = 'lighter';
   }
+  g.globalAlpha = 1; FA = 1;
   for (const k of BUMPERS) {
-    const c = SPEC[k.h].rgb, rr = k.r + k.f * 4;
+    const c = hueRot(SPEC[k.h].rgb, HUE), rr = k.r + k.f * 4;
     g.globalAlpha = .45 + k.f * .55; g.drawImage(glowOf(c), k.x - rr * 2.2, k.y - rr * 2.2, rr * 4.4, rr * 4.4); g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
     const gr = g.createRadialGradient(k.x - rr * .3, k.y - rr * .35, 2, k.x, k.y, rr); gr.addColorStop(0, rgba(mix(c, WHITE, .75 + k.f * .2))); gr.addColorStop(.45, rgba(c)); gr.addColorStop(1, rgba(mix(c, [10, 5, 30], .7)));
@@ -775,7 +887,8 @@ function drawFx() {
     const a = Math.min(1, m.t * 5, (m.dur - m.t) * 3), sc = 1 + (1 - Math.min(1, m.t * 4)) * .25;
     g.save(); g.translate(285, 548); g.scale(sc, sc); g.globalAlpha = clamp(a, 0, 1);
     g.fillStyle = 'rgba(6,3,20,.5)'; g.beginPath(); g.ellipse(0, 8, 190, 62, 0, 0, TAU); g.fill();
-    g.font = 'italic 400 66px "Instrument Serif", Georgia, serif'; g.shadowColor = rgba(m.c, .95); g.shadowBlur = 22 * DPR * S; g.fillStyle = rgba(mix(m.c, WHITE, .55)); g.fillText(m.big, 0, -4);
+    g.font = 'italic 400 66px "Instrument Serif", Georgia, serif'; g.shadowColor = rgba(m.c, .95); g.shadowBlur = 22 * DPR * S; g.fillStyle = rgba(mix(m.c, WHITE, .55));
+    { const fw = Math.min(1, 380 / g.measureText(m.big).width); g.save(); g.scale(fw, fw); g.fillText(m.big, 0, -4 / fw); g.restore(); }
     g.shadowBlur = 0; g.font = '400 14px "IM Fell English SC", Georgia, serif'; g.fillStyle = 'rgba(244,241,255,.85)'; g.fillText(m.small.toUpperCase().split('').join(' '), 0, 42);
     g.restore();
   } else if (game.mode !== 'play' && !CLEAN && document.body.classList.contains('started') && (T % 2.4) < 1.7) {
@@ -796,7 +909,7 @@ function render() {
   const sh = REDUCED ? 0 : game.shake * 3, sx = (Math.random() - .5) * sh, sy = (Math.random() - .5) * sh;
   g.setTransform(DPR * S, 0, 0, DPR * S, DPR * (ox + sx), DPR * (oy + sy));
   g.drawImage(TB, -TBM, -TBM - 30, TB.width / (S1 * DPR), TB.height / (S1 * DPR));
-  drawFloor(); drawRoad(); drawTunnel(); drawPrism(); drawLamps(); drawSpinStars(); drawTable(); drawBalls(); drawFx();
+  drawFloor(); drawHole(); drawRoad(); drawTunnel(); drawPrism(); drawLamps(); drawSpinStars(); drawExtras(); drawTable(); drawBalls(); drawGlare(); drawFx();
 }
 
 // ───────────────────────────────────────────── the loop
@@ -808,11 +921,11 @@ function update(dt) {
   if (PL.hold) PL.pull = Math.min(1, PL.pull + dt / .85); else PL.pull = Math.max(0, PL.pull - dt * 6);
   PL.kick = Math.max(0, PL.kick - dt);
   for (const b of balls) if (b.tun >= 0) {                       // riding the tunnel
-    b.tun += dt * 800;
+    b.tun += dt * 800 * game.speed;
     if (b.tun >= TUN.L) leaveTunnel(b);
     else { const [x, y] = tunAt(b.tun); b.vx = (x - b.x) / dt; b.vy = (y - b.y) / dt; b.x = x; b.y = y; }
   }
-  const n = Math.ceil(dt * 720), h = dt / n;
+  const pdt = dt * game.speed, n = Math.ceil(pdt * 720), h = pdt / n;   // the whole table runs a little faster with every shift
   for (let i = 0; i < n; i++) step(h);
   for (const b of balls.slice()) {
     b.trail.push([b.x, b.y]); if (b.trail.length > 16) b.trail.shift();
@@ -830,6 +943,14 @@ function update(dt) {
   while (SPIN.acc >= Math.PI) { SPIN.acc -= Math.PI; add(100); sfx.spin(); }
   if (Math.abs(SPIN.w) < .8) { SPIN.w = 0; SPIN.acc = 0; SPIN.a = lerp(SPIN.a, Math.round(SPIN.a / Math.PI) * Math.PI, Math.min(1, dt * 8)); }
   for (const s of STARS) s.f = Math.max(0, s.f - dt * 2.5);
+  game.shiftT += dt;
+  if (game.shiftT >= 27 && !game.plan) planShift();
+  if (game.shiftT >= 30) { game.shiftT = 0; doShift(); }
+  for (const e of ELS) e.a = clamp(e.a + (e.on ? 1 : -1) * dt * 1.6, 0, 1);
+  if (EL.drift.a > 0) { DRIFT.ph += dt * .7 * game.speed; const nx = 285 + 110 * Math.sin(DRIFT.ph); DRIFT.vx = (nx - DRIFT.x) / dt; DRIFT.x = nx; }
+  for (const m of [...MINIS, DRIFT]) { m.f = Math.max(0, m.f - dt * 3.5); m.cd -= dt; }
+  HOLE.cd -= dt; HOLE.f = Math.max(0, HOLE.f - dt * 2); POST.f = Math.max(0, POST.f - dt * 4);
+  tilt.x += (tilt.tx - tilt.x) * Math.min(1, dt * 5); tilt.y += (tilt.ty - tilt.y) * Math.min(1, dt * 5); HUE = tilt.x * .22;
   if (game.starReset > 0 && (game.starReset -= dt) <= 0) for (const s of STARS) { s.on = false; s.f = .6; }
   if (game.star > 0) game.star -= dt;
   TUN.f = Math.max(0, TUN.f - dt * 1.5);
@@ -844,7 +965,7 @@ function update(dt) {
   for (let i = parts.length - 1; i >= 0; i--) if (parts[i].t > parts[i].life) parts.splice(i, 1);
   for (const p of pops) p.t += dt; while (pops.length && pops[0].t > 1) pops.shift();
   if (msgs[0] && (msgs[0].t += dt) > msgs[0].dur) msgs.shift();
-  const tt = tintTarget(), k = Math.min(1, dt * 3); TINT = mix(TINT, tt, k);
+  const tt = hueRot(tintTarget(), HUE), k = Math.min(1, dt * 3); TINT = mix(TINT, tt, k);
   document.documentElement.style.setProperty('--tint', rgba(TINT));
   $('#fR').classList.toggle('go', !!laneBall() && game.mode === 'play');
   $('#fR em').textContent = laneBall() && game.mode === 'play' ? 'Hold to launch' : 'Flip';
@@ -966,6 +1087,19 @@ function openInfo() { infoEl.classList.add('open'); infoEl.setAttribute('aria-hi
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
 function fullscreen() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
 addEventListener('pointermove', wake, { passive: true });
+// tilt: the phone's orientation turns the colour of the light; on a computer the mouse stands in for it
+addEventListener('deviceorientation', e => {
+  if (tilt.fixed || e.gamma == null) return; tilt.dev = true;
+  const ang = (screen.orientation && screen.orientation.angle) || +window.orientation || 0; let lr = e.gamma, fb = e.beta;
+  if (ang === 90) { lr = e.beta; fb = -e.gamma; } else if (ang === 270 || ang === -90) { lr = -e.beta; fb = e.gamma; }
+  tilt.tx = clamp(lr / 30, -1, 1); tilt.ty = clamp((fb - 35) / 30, -1, 1);
+});
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || tilt.dev || tilt.fixed) return; tilt.tx = clamp((e.clientX / innerWidth - .5) * 1.4, -1, 1); tilt.ty = clamp((e.clientY / innerHeight - .5) * 1.4, -1, 1); }, { passive: true });
+function askTilt() {                                              // iPhones ask once, on the first touch
+  for (const ev of ['touchend', 'click']) removeEventListener(ev, askTilt, true);
+  const D = window.DeviceOrientationEvent; if (D && typeof D.requestPermission === 'function' && !tilt.fixed) D.requestPermission().catch(() => {});
+}
+for (const ev of ['touchend', 'click']) addEventListener(ev, askTilt, true);
 $('#bNew').onclick = () => { start(); newGame(); };
 $('#bSound').onclick = () => toggleSound(!soundPref);
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
@@ -996,7 +1130,7 @@ requestAnimationFrame(t => { last = t; frame(t); });
 wake();
 
 window.__prism = {
-  game, balls, FLIPS, BUMPERS, TARGETS, PL, perf, ROAD, TUN, SPIN, STARS, get W() { return W; }, get H() { return H; }, get S() { return S; }, get T() { return T; },
+  game, balls, FLIPS, BUMPERS, TARGETS, PL, perf, ROAD, TUN, SPIN, STARS, ELS, EL, HOLE, DRIFT, tilt, planShift, doShift, get W() { return W; }, get H() { return H; }, get S() { return S; }, get T() { return T; },
   get auto() { return auto; }, set auto(v) { auto = v; }, get paused() { return paused; }, set paused(v) { paused = v; },
   press: (side, on) => press(side, 'dbg', on), launch: p => { if (p !== undefined) PL.pull = p; launch(); }, newGame, lap: () => lap(balls[0]), light, startPrism, step, newBall, serve, say,
   toScreen: (x, y) => [ox + x * S, oy + y * S], photo, stampDater,
