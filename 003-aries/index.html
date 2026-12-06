@@ -95,6 +95,15 @@ body.started #title{opacity:0;transform:translateY(-10px)}
 @media (max-width:560px){#sign{left:10px;right:10px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 12px);padding:12px 14px 11px;font-size:12px}#sign h2{font-size:30px}#sign .gl{width:36px;height:36px}#sign .fact{font-size:14.5px}#sign dl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 6px}#sign dl dt{display:none}#sign .ph{display:inline}#sign dd{font-size:12.5px}#sign dd+dd::before{content:'';}#sign .sun{margin-top:6px;font-size:11.5px}#sign .sub{font-size:12px}}
 #toast{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,8px);padding:9px 16px;border-radius:999px;background:rgba(20,12,8,.86);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;white-space:nowrap;max-width:calc(100vw - 24px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+body.popside #toast{left:auto;right:var(--popR,22px);top:112px;bottom:auto;transform:translate(0,-6px)}
+body.popside #toast.on{transform:none}
+body.popside #toast.long{max-width:var(--popW,340px);text-align:right;justify-content:flex-end}
+body.popside #sign{left:var(--popL,22px);width:var(--popW,340px)}
+body.popside #sign h2{font-size:clamp(27px,calc(var(--popW,340px) / 8.4),40px)}
+body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 46px);bottom:auto;transform:translate(-50%,-6px)}
+body:not(.popside) #toast.on{transform:translate(-50%,0)}
+@media (max-width:560px){body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 88px);font-size:12.5px}}
+#goal.on{pointer-events:auto;cursor:pointer}
 #toast.long{white-space:normal;border-radius:16px;width:max-content;max-width:min(470px,calc(100vw - 32px));text-align:center;justify-content:center;line-height:1.4;padding:10px 18px}
 #toast i{font-family:var(--serif);font-style:normal;font-size:16px;color:#ffcf8a}
 #toast .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1s infinite}
@@ -188,7 +197,7 @@ body.started #title{opacity:0;transform:translateY(-10px)}
   <p class="lede">The Sun goes once round the zodiac every year, and the sign it stands in on the day you were born is your star sign. Here the Sun is a light at the top of a zodiac wheel that turns through the year beneath it, and your sign is a shadow puppet standing in front of the Earth at the middle. Its shadow falls across the wheel away from the Sun, just as the night does, and the stars it covers are the ones that are up all night at that time of year.</p>
   <h3>How to play</h3>
   <ul>
-    <li><b>Turn the wheel.</b> Grab it anywhere and turn it: clockwise runs the year on, anticlockwise back; fling it and it spins and slows. The date is over the Sun. When the Sun crosses into the next sign, one creature walks off and the next walks on. Tap a sign to bring it round under the Sun; tap the sign under the Sun for its card.</li>
+    <li><b>Turn the wheel.</b> Grab it anywhere and turn it: clockwise runs the year on, anticlockwise back; fling it and it spins and slows. The date is over the Sun. When the Sun crosses into the next sign, one creature walks off and the next walks on. Tap a sign to bring it round under the Sun; tap the sign under the Sun, or the pill at the top, for its card.</li>
     <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
     <li><b>Light and shadow.</b> Over the Sun, in red, are the sign’s three gifts as the old almanacs gave them; round the night, in blue, its three faults. Tap a word to see where it comes from: the sign’s element, its mode, its ruling planet or its creature. Near the edge of a sign the line over the words says you are on the cusp, and at the equinoxes and solstices it says so.</li>
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
@@ -400,7 +409,14 @@ function layout() {
   canvas.width = Math.round(W * DPR * RS); canvas.height = Math.round(H * DPR * RS);
   over.width = canvas.width; over.height = canvas.height;
   SW = SH * W / H; portrait = H > W * 1.1; U1 = SH / H;
-  geometry(); placeSky(); sizeLayers(); drawPrint(); drawWheel(); buildGlow();
+  geometry(); placeSky(); sizeLayers(); drawPrint(); drawWheel(); buildGlow(); placePops();
+}
+function placePops() {                                           // messages and the sign card go where they cover nothing: beside the wheel, or above it
+  const k = W / SW, fb = $('#frame').getBoundingClientRect(), fl = fb.left, edge = (G.C[0] - G.Ro - 70) * k;
+  document.body.classList.toggle('popside', !portrait);
+  document.documentElement.style.setProperty('--popW', Math.round(clamp(edge - 44, 220, 340)) + 'px');
+  document.documentElement.style.setProperty('--popL', Math.round(fl + 22) + 'px');
+  document.documentElement.style.setProperty('--popR', Math.round(innerWidth - fb.right + 22) + 'px');
 }
 
 // ───────────────────────────────────────────── shapes
@@ -924,7 +940,6 @@ function updateYear(dt) {
     sun.snap = false; const e = ECLIPSES.find(e => Math.abs(sun.day - e.day) < 1.1 && Math.abs(sun.day - e.day) > .04); if (e) sunTo(e.lam, .8);
   }
   updateQuest(dt);
-  if (sun.still > .9 && sun.moved && sun.shown !== sel && !EMBED) { sun.shown = sel; showSign(sel); }
   placeTags();
 }
 const goalEl = document.getElementById('goal'), sunTag = $('#sunTag'), nightTag = $('#nightTag');
@@ -1722,7 +1737,7 @@ canvas.addEventListener('pointermove', e => {
   if (pinch) return;
   if (tap && tap.id === e.pointerId && Math.hypot(x - tap.sx, y - tap.sy) > 10) tap.moved = true;
   if (drag && drag.id === e.pointerId) {                         // turn the wheel by hand: clockwise runs the year on
-    if (!drag.on && Math.hypot(x - drag.x0, y - drag.y0) > 7) { drag.on = true; drag.lam0 = sun.lam; sun.drag = true; sun.to = null; sun.arrive = null; sun.moved = true; canvas.classList.add('grab'); }
+    if (!drag.on && Math.hypot(x - drag.x0, y - drag.y0) > 7) { signEl.classList.remove('on'); drag.on = true; drag.lam0 = sun.lam; sun.drag = true; sun.to = null; sun.arrive = null; sun.moved = true; canvas.classList.add('grab'); }
     if (!drag.on) return;
     if (Math.hypot(x - G.C[0], y - G.C[1]) > 24) { const p = Math.atan2(y - G.C[1], x - G.C[0]); drag.acc += mod(p - drag.phi + Math.PI, TAU) - Math.PI; drag.phi = p; }
     sun.goal = drag.lam0 + drag.acc / DEG; drag.t = performance.now();
@@ -1797,6 +1812,7 @@ $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = pho
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
 $('#sign .x').onclick = () => { signEl.classList.remove('on'); };
+goalEl.addEventListener('click', () => { if (signEl.classList.contains('on')) signEl.classList.remove('on'); else showSign(sel); });
 for (const b of document.querySelectorAll('#dock button')) b.addEventListener('click', () => { start(); wake(); });
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
