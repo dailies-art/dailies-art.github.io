@@ -212,7 +212,7 @@ const ROOF = arc(300, 260, 222, 180, 40, 40);                    // the inner ra
 const WALLS = [
   { pts: [[193, 882], [20, 800], ...DOME, [580, 1040]], e: .42 },           // (the inlane guides end on the flippers' top edges, so the ball rolls straight on)                  // outer wall, round the dome and down the launch lane
   { pts: [[540, 1040], [540, 340]], e: .42 },                                      // the launch lane's inner wall
-  { pts: [[100, 700], [78, 700], ...ROOF], e: .42 },                               // the inner rail, down the left as the return lane
+  { pts: [[100, 700], [78, 686], ...ROOF], e: .42 },                               // the inner rail, down the left as the return lane (its foot slopes, so no ball can rest on it)
   { pts: [[505, 700], [505, 800], [377, 882]], e: .42 },                           // between the right outlane and inlane
   { pts: [[100, 700], [100, 776], [168, 826]], e: .5 },                            // left slingshot's back
   { pts: [[470, 700], [470, 776], [402, 826]], e: .5 },                            // right slingshot's back
@@ -933,7 +933,16 @@ function update(dt) {
     if (b.y > TH + 24) { lose(b); continue; }
     if (b.x < -30 || b.x > TW + 30 || b.y < -80) { balls.splice(balls.indexOf(b), 1); serve(); continue; }   // never lost in space
     const sp = Math.hypot(b.vx, b.vy);
-    if (!inLane(b) && sp < 22 && !FLIPS.some(f => f.on)) { b.still += dt; if (b.still > 3) { b.vy = -500; b.vx = (Math.random() - .5) * 400; b.still = 0; } } else b.still = 0;
+    // a ball that has stopped somewhere is nudged toward the middle; after three nudges it goes back to the lane (a ball cradled on a held flipper is left alone)
+    const cradled = FLIPS.some(f => f.on && Math.hypot(b.x - f.x, b.y - f.y) < f.L + 34);
+    if (!inLane(b) && sp < 22 && !cradled) {
+      b.still += dt;
+      if (b.still > 2) {
+        b.still = 0; b.nudge = (b.nudge || 0) + 1; b.sx = b.x; b.sy = b.y;
+        if (b.nudge >= 3) { balls.splice(balls.indexOf(b), 1); serve(); say('Ball returned', 'it was stuck · launch again', TINT, 1.8); continue; }
+        b.vy = -520; b.vx = Math.sign(300 - b.x) * (180 + Math.random() * 160);
+      }
+    } else { b.still = 0; if (b.nudge && Math.hypot(b.x - b.sx, b.y - b.sy) > 150) b.nudge = 0; }
     const r = Math.hypot(b.x - 300, b.y - 260); b.road = (b.y < 262 && r > 220 && r < 282) || (b.x < 80 && b.y < 744) ? Math.min(1, sp / 1600) : 0;
   }
   if (audio.road && audio.on) { const v = balls.reduce((m, b) => Math.max(m, b.road), 0), t = audio.A.currentTime; audio.road.g.gain.setTargetAtTime(v * .09, t, .05); audio.road.f.frequency.setTargetAtTime(500 + v * 900, t, .05); audio.road.o.frequency.setTargetAtTime(NOTES[Math.max(0, game.lit - 1)] / 4 * (1 + v * .5), t, .1); }
