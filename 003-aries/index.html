@@ -105,7 +105,19 @@ body:not(.popside) #toast.on{transform:translate(-50%,0)}
 body:not(.popside):has(#toast.on) #goal{opacity:0;pointer-events:none}
 body:not(.popside) #sign{left:10px;right:10px;width:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:var(--cardMax,45vh);overflow-y:auto;overscroll-behavior:contain;padding:11px 14px 16px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
-@media (max-width:560px){body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 46px);font-size:12.5px;padding:7px 14px}body:not(.popside) #toast.long{padding:8px 14px;line-height:1.35}body:not(.popside) #sign h2{font-size:26px}body:not(.popside) #sign .gl{width:32px;height:32px}body:not(.popside) #sign .fact{font-size:14px}}
+#sign .grab,#sign .chev{display:none}
+body:not(.popside) #sign{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:0;background:rgba(26,17,11,.95);border-radius:20px 20px 16px 16px;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+body:not(.popside) #sign .hd{position:relative;padding:18px 84px 14px 16px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+body:not(.popside) #sign .grab{display:block;position:absolute;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(243,233,214,.3)}
+body:not(.popside) #sign .chev{display:block;position:absolute;right:50px;top:50%;width:22px;height:22px;margin-top:-9px;stroke:var(--mute);stroke-width:1.8;transition:transform .35s ease}
+body:not(.popside) #sign.open .chev{transform:rotate(180deg)}
+body:not(.popside) #sign .x{top:14px;right:10px}
+body:not(.popside) #sign .more{max-height:0;overflow:hidden;padding:0 16px;transition:max-height .45s cubic-bezier(.2,.8,.2,1),padding .45s ease}
+body:not(.popside) #sign.open .more{max-height:calc(100svh - 150px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding:0 16px 18px;touch-action:pan-y}
+body:not(.popside) #sign .more dd{font-size:14.5px}
+body:not(.popside) #sign .more .fact{font-size:17px;line-height:1.45}
+body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:10px}
+@media (max-width:560px){body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 46px);font-size:12.5px;padding:7px 14px}body:not(.popside) #toast.long{padding:8px 14px;line-height:1.35}body:not(.popside) #sign h2{font-size:28px}body:not(.popside) #sign .gl{width:34px;height:34px}}
 #goal.on{pointer-events:auto;cursor:pointer}
 #toast.long{white-space:normal;border-radius:16px;width:max-content;max-width:min(470px,calc(100vw - 32px));text-align:center;justify-content:center;line-height:1.4;padding:10px 18px}
 #toast i{font-family:var(--serif);font-style:normal;font-size:16px;color:#ffcf8a}
@@ -171,10 +183,12 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
 
 <section id="sign" class="ui" aria-live="polite" aria-label="Zodiac sign">
   <button class="x" aria-label="Close">×</button>
-  <div class="hd"><svg class="gl" viewBox="0 0 20 20"><path/></svg><div><h2></h2><div class="sub"></div></div></div>
+  <div class="hd" aria-expanded="false"><i class="grab"></i><svg class="gl" viewBox="0 0 20 20"><path/></svg><div><h2></h2><div class="sub"></div></div><svg class="chev" viewBox="0 0 20 20"><path d="M5 12.5l5-5 5 5"/></svg></div>
+  <div class="more">
   <dl></dl>
   <p class="fact"></p>
   <p class="sun"></p>
+  </div>
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
@@ -1711,8 +1725,8 @@ function fillSign(i) {
   signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first} That night <b>${tn.n}</b> is up from dusk to dawn; ${SIGNCONS[i]}’s own stars are up all night around <b>${fmtDay(dayOf(own.mid + 180))}</b>.`;
 }
 function showSign(i) {
-  fillSign(i); signEl.classList.add('on'); signShown = true;
-  clearTimeout(signT); signT = setTimeout(() => signEl.classList.remove('on'), 30000);
+  fillSign(i); if (!signEl.classList.contains('on')) sheet(false); signEl.classList.add('on'); signShown = true;
+  clearTimeout(signT); signT = setTimeout(() => { if (!signEl.classList.contains('open')) signEl.classList.remove('on'); }, 30000);
 }
 
 // ───────────────────────────────────────────── capture
@@ -1793,6 +1807,7 @@ const nearSun = (x, y) => Math.hypot(x - sun.x, y - sun.y) < 48 && Math.hypot(x 
 canvas.addEventListener('pointerdown', e => {
   const [x, y] = toStage(e); ptrs.set(e.pointerId, [x, y]); start(); wake(); closeBday();
   if (infoEl.classList.contains('open')) { closeInfo(); tap = null; return; }
+  if (signEl.classList.contains('open') && !document.body.classList.contains('popside')) { sheet(false); tap = null; return; }
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   if (ptrs.size >= 2) { pinch = true; drag = null; tap = null; return; }
   tap = { id: e.pointerId, sx: x, sy: y, st: performance.now(), moved: false };
@@ -1889,6 +1904,15 @@ $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = pho
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
 $('#sign .x').onclick = () => { signEl.classList.remove('on'); };
+// on a phone the card is a sheet: its header peeks out under the wheel; tap it or swipe up to read it all, tap or swipe down to tuck it away
+function sheet(open) { signEl.classList.toggle('open', open); signEl.querySelector('.hd').setAttribute('aria-expanded', String(open)); if (open) { clearTimeout(signT); signEl.querySelector('.more').scrollTop = 0; } }
+{ const hd = signEl.querySelector('.hd'); let y0 = null;
+  hd.addEventListener('pointerdown', e => { if (document.body.classList.contains('popside') || e.target.closest('.x')) return; y0 = e.clientY; });
+  hd.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0, open = signEl.classList.contains('open'); y0 = null;
+    if (dy < -24) sheet(true); else if (dy > 24) open ? sheet(false) : signEl.classList.remove('on'); else sheet(!open); });
+  hd.addEventListener('pointercancel', () => { y0 = null; });
+  hd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sheet(!signEl.classList.contains('open')); } });
+  if (!document.body.classList.contains('popside')) hd.tabIndex = 0; }
 goalEl.addEventListener('click', () => { if (signEl.classList.contains('on')) signEl.classList.remove('on'); else showSign(sel); });
 for (const b of document.querySelectorAll('#dock button')) b.addEventListener('click', () => { start(); wake(); });
 window.addEventListener('keydown', e => {
