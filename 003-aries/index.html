@@ -55,6 +55,9 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #title .dater small:last-child{font:400 .86em/1 var(--serif);text-transform:uppercase;letter-spacing:.2em}
 #title .dater.thump{animation:thump .55s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes thump{0%{opacity:0;transform:rotate(var(--tilt)) scale(1.9)}55%{opacity:1}100%{transform:rotate(var(--tilt)) scale(1)}}
+#title{isolation:isolate}
+#title::before{content:'';position:absolute;inset:-16px -22px -18px -22px;z-index:-1;border-radius:6px;background:rgba(244,236,222,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(34,20,11,.16);box-shadow:0 14px 44px rgba(40,24,10,.2),inset 0 0 0 4px rgba(244,236,222,.9),inset 0 0 0 5px rgba(34,20,11,.1)}
+@media (max-width:560px){#title{left:26px;right:26px}#title::before{inset:-12px -14px -14px -14px}}
 #title h1{font-family:var(--serif);font-weight:400;font-size:clamp(76px,11vw,150px);line-height:.86;letter-spacing:-.01em;margin:.1em 0 .14em}
 #title p{font-size:15px;color:var(--uim);max-width:30ch;line-height:1.55}
 #title .hint{margin-top:18px;display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none;max-width:min(440px,calc(100vw - 44px))}
@@ -2026,47 +2029,62 @@ function drawSky(t = 1) {
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  const fs = clamp(13 * u, 11.5, 17), lh = fs * 1.25, placed = [], cent = [];
-  g.font = `${fs}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  CONS.forEach((c, ci) => {
-    let x = 0, y = 0, n = 0; for (const st of SKYS) if (st.c === ci) { const q2 = pos(st); x += q2[0]; y += q2[1]; n++; }
-    if (!n) return; x /= n; y /= n; cent[ci] = [x, y];
-    const t = c.n.toUpperCase().split('').join(' '), w = g.measureText(t).width + fs * .6;
-    const hit = oy => placed.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - (y + oy)) < lh);
-    let oy = 0; if (hit(0)) for (const o of [lh, -lh, 2 * lh, -2 * lh]) if (!hit(o)) { oy = o; break; }
-    placed.push({ x, y: y + oy, w });
-    g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6; g.globalAlpha = skySel >= 0 ? (ci === skySel ? 1 - e : .3) : ci === sc ? .5 : .95;
-    g.fillStyle = ci === own ? '#ff9c84' : ci === nc ? '#fff1cc' : '#f3d79a'; g.fillText(t, x, y + oy);
-    g.globalAlpha = 1; g.shadowBlur = 0;
-  });
+  // every word on the sky is placed in turn, most important first, and only where it overlaps nothing already placed
+  const cent = [], sel = skySel >= 0 && e > .5 ? skySel : -1, boxes = [];
+  CONS.forEach((c, ci) => { let x = 0, y = 0, n = 0; for (const st of SKYS) if (st.c === ci) { const q2 = pos(st); x += q2[0]; y += q2[1]; n++; } if (n) cent[ci] = [x / n, y / n]; });
   skyHit = { pts: SKYS.map(pos), cent, r: 30 * u + 6 };
-  if (skySel >= 0) {                                              // the tapped constellation's stars, each with its name beside it
-    const fs2 = clamp(12.5 * u, 12, 16), cen = cent[skySel], boxes = SKYS.filter(st => st.c === skySel).map(st => { const [x, y] = pos(st); return [x - 6, y - 6, 12, 12]; }); g.globalAlpha = e;
-    g.font = `italic ${fs2}px "Instrument Serif", Georgia, serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
-    for (const st of SKYS.filter(st => st.c === skySel).sort((a, b) => a.m - b.m)) {
-      const [x, y] = pos(st); let ax = x - cen[0], ay = y - cen[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
-      const w = g.measureText(st.n).width; let best = null;
-      for (const [ux, uy, f] of [1, 2].flatMap(f => [[ax, ay], [1, 0], [-1, 0], [0, -1], [0, 1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]].map(v => [...v, f]))) {
-        const d = (8 * u * zk + 5) * f, lx = x + ux * d, ly = y + uy * d, left = ux < -.3 ? lx - w : ux > .3 ? lx : lx - w / 2, box = [left - 2, ly - fs2 * .55, w + 4, fs2 * 1.1];
-        const clash = boxes.some(o => o[0] < box[0] + box[2] && box[0] < o[0] + o[2] && o[1] < box[1] + box[3] && box[1] < o[1] + o[3]) || box[0] < 4 || box[0] + box[2] > W2 - 4;
-        if (!clash) { best = box; break; } if (!best) best = box;
-      }
-      boxes.push(best);
-      g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 6; g.fillStyle = st.m < 2.6 ? '#fff4d8' : '#ecd6a8'; g.fillText(st.n, best[0] + 2, best[1] + best[3] / 2); g.shadowBlur = 0;
-    }
-    g.textAlign = 'center'; g.globalAlpha = 1;
-  }
-  // where the Sun is (its stars lost in daylight), and the far side, up all night
-  const mark = (lam, label, col, sunny) => {
+  const cap = skyEl.querySelector('.cap'), inf = skyEl.querySelector('.info');
+  boxes.push([0, 0, W2, cap.offsetTop + cap.offsetHeight + 4], [0, inf.offsetTop - 6, W2, H2]);   // the title above and the caption below
+  const taken = bx => boxes.some(o => o[0] < bx[0] + bx[2] && bx[0] < o[0] + o[2] && o[1] < bx[1] + bx[3] && bx[1] < o[1] + o[3]) || bx[0] < 4 || bx[0] + bx[2] > W2 - 4;
+  const place = (cands, w, h, force) => {                         // the first spot that is free; or, if it must be shown, the first spot
+    for (const [x, y] of cands) { const bx = [x - w / 2, y - h / 2, w, h]; if (!taken(bx)) { boxes.push(bx); return [x, y]; } }
+    if (!force) return null; const [x, y] = cands[0]; boxes.push([x - w / 2, y - h / 2, w, h]); return [x, y];
+  };
+  const spaced = t => t.split('').join(' ');
+  // the markers: where the Sun is (its stars lost in daylight), and the far side, up all night
+  const marks = [[L, `THE SUN · ${fmtDay(sun.day, true).toUpperCase()}`, '#ffd99a', true], [L + 180, 'UP ALL NIGHT', '#cfdcff', false]].map(([lam, label, col, sunny]) => {
     const a = signAng(lam) + rot, r = Rs * .87, [x, y] = T(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     if (sunny) { const gr = g.createRadialGradient(x, y, 0, x, y, 26 * u); gr.addColorStop(0, 'rgba(255,240,200,.95)'); gr.addColorStop(.25, 'rgba(255,200,120,.5)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 26 * u, 0, TAU); g.fill(); }
     else { g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, 5 * u, 0, TAU); g.stroke(); }
-    g.font = `${clamp(10.5 * u, 9.5, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 5;
-    const lr = r - 24 * u / V.k, [lx, ly] = T(cx + Math.cos(a) * lr, cy + Math.sin(a) * lr); g.fillText(label.split('').join(' '), clamp(lx, 70, W2 - 70), ly); g.shadowBlur = 0;
-  };
-  mark(L, `THE SUN · ${fmtDay(sun.day, true).toUpperCase()}`, '#ffd99a', true);
-  mark(L + 180, 'UP ALL NIGHT', '#cfdcff', false);
-  g.font = `${clamp(11 * u, 10, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = 'rgba(243,215,154,.7)'; g.fillText('⊕', C0[0], C0[1] - 9); g.fillText('T H E E A R T H', C0[0], C0[1] + 9);
+    boxes.push([x - 6 * u, y - 6 * u, 12 * u, 12 * u]);
+    return { a, r, x, y, label: spaced(label), col };
+  });
+  if (skySel >= 0) for (const st of SKYS) if (st.c === skySel) { const [x, y] = pos(st), hw = Math.max(6, 15 * u * clamp(1.3 - (st.m - 2) * .2, .45, 1.6) * zk * .42); boxes.push([x - hw, y - hw, 2 * hw, 2 * hw]); }   // its stars stay uncovered
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  const ink = (t, x, y, col, al, blur = 6) => { g.globalAlpha = al; g.shadowColor = 'rgba(0,0,0,.92)'; g.shadowBlur = blur; g.fillStyle = col; g.fillText(t, x, y); g.shadowBlur = 0; g.globalAlpha = 1; };
+  // 1. the tapped constellation's stars, each named beside it
+  if (skySel >= 0) {
+    const fs2 = clamp(12.5 * u, 12, 16), cen = cent[skySel], h = fs2 * 1.1;
+    g.font = `italic ${fs2}px "Instrument Serif", Georgia, serif`;
+    for (const st of SKYS.filter(st => st.c === skySel).sort((a, b) => a.m - b.m)) {
+      const [x, y] = pos(st); let ax = x - cen[0], ay = y - cen[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+      const w = g.measureText(st.n).width + 4, cands = [];
+      for (const f of [1, 1.6, 2.3, 3.2]) for (const [ux, uy] of [[ax, ay], [1, 0], [-1, 0], [0, -1], [0, 1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]]) {
+        const d = (Math.max(8 * u * zk + 5, 15 * u * clamp(1.3 - (st.m - 2) * .2, .45, 1.6) * zk * .42 + 3)) * f; cands.push([x + ux * d + (ux < -.3 ? -w / 2 : ux > .3 ? w / 2 : 0), y + uy * d]);
+      }
+      const at = place(cands, w, h, true); ink(st.n, at[0], at[1], st.m < 2.6 ? '#fff4d8' : '#ecd6a8', e);
+    }
+  }
+  // 2. the constellations' names, at the middle of their stars, nudged aside if need be; where there is no room at all it is left out
+  { const fs = clamp(13 * u, 11.5, 17), lh = fs * 1.25; g.font = `${fs}px "IM Fell English SC", Georgia, serif`;
+    const order = CONS.map((c, ci) => ci).sort((p2, q2) => (q2 === own) - (p2 === own));       // your own first
+    for (const ci of order) {
+      const c = CONS[ci], p2 = cent[ci]; if (!p2 || ci === sel) continue;
+      const al = skySel >= 0 ? (ci === skySel ? 1 - e : .3) : ci === sc ? .5 : .95; if (al < .02) continue;
+      const t = spaced(c.n.toUpperCase()), w = g.measureText(t).width + fs * .6;
+      const at = place([[0, 0], [0, lh], [0, -lh], [w * .45, 0], [-w * .45, 0], [0, 2 * lh], [0, -2 * lh], [w * .45, lh], [-w * .45, lh], [w * .45, -lh], [-w * .45, -lh], [0, 3 * lh], [0, -3 * lh]].map(([ox, oy]) => [p2[0] + ox, p2[1] + oy]), w, lh, false);
+      if (at) ink(t, at[0], at[1], ci === own ? '#ff9c84' : ci === nc ? '#fff1cc' : '#f3d79a', al);
+    } }
+  // 3. the markers' words: just outside the ring, else inside or beside
+  { const fs3 = clamp(10.5 * u, 9.5, 13); g.font = `${fs3}px "IM Fell English SC", Georgia, serif`;
+    for (const m of marks) {
+      const w = g.measureText(m.label).width + 6, h = fs3 * 1.3, at2 = rr => T(cx + Math.cos(m.a) * rr, cy + Math.sin(m.a) * rr);
+      const cands = [at2(m.r + 22 * u / V.k), at2(m.r - 24 * u / V.k), [m.x + w / 2 + 10 * u, m.y], [m.x - w / 2 - 10 * u, m.y], [m.x, m.y - 16 * u], [m.x, m.y + 16 * u]];
+      const at = place(cands, w, h, false); if (at) ink(m.label, at[0], at[1], m.col, 1, 5);
+    } }
+  // 4. the Earth, at the middle, if there is room
+  { const fs4 = clamp(11 * u, 10, 13); g.font = `${fs4}px "IM Fell English SC", Georgia, serif`; const t = ' ' + spaced('THE') + ' ' + spaced('EARTH') + ' ', w = g.measureText(t).width;
+    const C1 = T(cx, cy); if (place([[C1[0], C1[1] + 1]], w, fs4 * 3, false)) { g.fillStyle = 'rgba(243,215,154,.7)'; g.fillText('⊕', C1[0], C1[1] - 9); g.fillText(t.trim(), C1[0], C1[1] + 9); } }
   skyPaint(performance.now());
 }
 function skyPaint(now) {                                          // the drawn sky, and over it the stars glimmering
