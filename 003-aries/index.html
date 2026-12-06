@@ -826,7 +826,7 @@ function updateLamps(dt) {
 }
 const firstLit = () => LAMPS.findIndex((L, i) => lampOn(i) && L.I > .15);
 function shadowHit(x, y) {                                      // is (x, y) on the wall inside the shadow?
-  const i = firstLit(); if (i < 0) return false;
+  const i = firstLit(); if (i < 0 || NV.v > .5) return false;
   const L = LAMPS[i], k = (LL - depth) / LL;
   return inHands(L.x + (x - L.x) * k, L.y + (y - L.y) * k);
 }
@@ -849,7 +849,7 @@ function updateSky(dt) {                                         // the shadow i
   turnSky();
   const k = (LL - depth) / LL, X = sun.x, Y = sun.y, check = (fc = (fc + 1) % 2) === 0;
   for (const st of SKYS) {
-    if (check) st.cov = inHands(X + (st.x - X) * k, Y + (st.y - Y) * k);
+    if (check) st.cov = NV.v < .5 && inHands(X + (st.x - X) * k, Y + (st.y - Y) * k);
     const mine = quest.up && st.c === quest.ci, on = st.cov || mine || (moon.dark > .5 && st.m < 3.2), tg = st.cov || mine ? 1 : on ? .6 : 0;
     st.g += (tg - st.g) * Math.min(1, dt * (on ? 4 : 2.2)); if (st.boost) st.boost = Math.max(0, st.boost - dt * .22);
   }
@@ -931,7 +931,7 @@ const goalEl = document.getElementById('goal'), sunTag = $('#sunTag'), nightTag 
 function placeTags() {                                           // the night's name in the shadow, below the middle
   const sx = W / SW, sy = H / SH, nx = G.C[0] * sx, ny = (G.C[1] + G.sN) * sy;
   nightTag.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px) translate(-50%,-50%)`;
-  nightTag.classList.toggle('on', anim.form > .92 && anim.leave < 0 && fig === sel);
+  nightTag.classList.toggle('on', anim.form > .92 && anim.leave < 0 && fig === sel && !NV.on);
 }
 function updateGoal() {
   const real = realOf(), same = real === SIGNCONS[sel];
@@ -1193,8 +1193,9 @@ function drawShadowLayer() {
   const ly = LY.shad, g = ly.g, k = ly.k;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ly.c.width, ly.c.height);
   g.setTransform(k, 0, 0, k, -ly.rect[0] * k, -ly.rect[1] * k);
-  g.fillStyle = '#000';
-  for (const t of tubes) g.fill(t.path);
+  g.fillStyle = '#000'; g.globalAlpha = 1 - NV.v;                 // in the night view the puppet steps away, so the sky is clear
+  if (NV.v < .995) for (const t of tubes) g.fill(t.path);
+  g.globalAlpha = 1;
   g.globalCompositeOperation = 'destination-out'; for (const q of eyes) if (q.ry > .2) { g.beginPath(); g.ellipse(q.x, q.y, q.rx, q.ry, q.a, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
   ly.dirty = true;
 }
