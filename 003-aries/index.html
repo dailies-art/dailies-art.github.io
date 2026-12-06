@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Aries — Dailies No. 003</title>
-<meta name="description" content="Twelve shadow puppets for the twelve signs of the zodiac, starting with the ram. Spin the zodiac wheel to choose a sign, then move three coloured lights until the puppet’s shadow covers its constellation, and it goes up into the night sky.">
+<meta name="description" content="Your star sign is where the Sun stood on the day you were born. Drag the Sun round a zodiac wheel: your sign’s shadow puppet stands in its light, its shadow falls across the wheel like the night, and the stars that are up all night come out in it. With the thirteen constellations as they really lie, and your birthday.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aries — Dailies No. 003">
-<meta property="og:description" content="Spin the zodiac wheel, then move the light until each sign’s shadow puppet covers its stars.">
-<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/003-aries.jpg?v=4">
+<meta property="og:description" content="Drag the Sun round the year: your sign’s shadow is the night, and it fills with the stars that are up.">
+<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/003-aries.jpg?v=5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0806">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23efe4c9'/%3E%3Cpath d='M50 86V46C50 18 17 13 15 34c-1 13 12 19 20 10M50 46C50 18 83 13 85 34c1 13-12 19-20 10' fill='none' stroke='%23a8382a' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -22,7 +22,7 @@ html,body{height:100%;overflow:hidden;background:#0c0806;color:var(--ink);font-f
 html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#0c0806}
-#scene{display:block;width:100%;height:100%;cursor:pointer}
+#scene{display:block;width:100%;height:100%;cursor:default}
 #scene.grab{cursor:grabbing}
 #over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ui{transition:opacity .7s ease}
@@ -118,22 +118,38 @@ body.started #title{opacity:0;transform:translateY(-10px)}
 #info .foot button:hover{background:rgba(255,255,255,.16)}
 #info .foot input{flex:1 1 100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 #info .close:focus-visible,#info button:focus-visible,#info a:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
+.tag{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;will-change:transform}
+#sunTag{font:italic 400 18px/1 var(--serif);color:#4a2e06;text-shadow:0 0 10px rgba(255,240,210,.95),0 0 3px rgba(255,240,210,.95)}
+#nightTag{display:grid;justify-items:center;gap:4px;font:italic 400 21px/1 var(--serif);color:#f6ecd4;text-shadow:0 0 10px rgba(0,0,12,.95),0 0 3px rgba(0,0,12,.9);opacity:0;transition:opacity .9s ease}
+#nightTag small{font:400 10.5px/1 'IM Fell English SC',var(--serif);letter-spacing:.24em;text-transform:uppercase;color:rgba(246,236,212,.72)}
+#nightTag.on{opacity:1}
+#goal i{display:none}
+#bday{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 22px);transform:translate(-50%,8px);display:grid;gap:10px;padding:14px 16px 15px;border-radius:16px;background:rgba(22,14,9,.88);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;box-shadow:0 14px 44px rgba(0,0,0,.3)}
+#bday.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#bday label{font:400 13.5px/1 'IM Fell English SC',var(--serif);letter-spacing:.14em;color:var(--mute)}
+#bday div{display:flex;gap:8px}
+#bday select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+#bday select option{color:#1a0f08}
+#bday button{font:inherit;font-size:15px;font-weight:500;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+#bday button:focus-visible,#bday select:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
+#sign .sun{font-size:12.5px;line-height:1.5}
+@media (max-width:560px){#sunTag{font-size:15.5px}#nightTag{font-size:17px}#nightTag small{font-size:9.5px}#sign .sun{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
 </style>
 </head>
 <body>
-<div id="frame"><canvas id="scene" role="img" aria-label="The shadow of a shadow puppet on a wall printed with a zodiac wheel: the ram, or whichever sign the wheel is turned to. The sign’s constellation is drawn on the wall inside the wheel, with its dates around the ring. Three coloured lights, red, green and blue, throw three overlapping shadows. Move the light until the shadow covers every star and it fills with night sky."></canvas><canvas id="over" aria-hidden="true"></canvas></div>
+<div id="frame"><canvas id="scene" role="img" aria-label="A zodiac wheel printed on a wall, with the months round its rim and the stars of the thirteen constellations along the Sun’s path. The Sun is a light on the rim; a shadow puppet of the Sun’s sign stands in front of the Earth at the middle, and its shadow falls across the wheel away from the Sun, like the night, lighting up the stars that are up all night at that time of year."></canvas><canvas id="over" aria-hidden="true"></canvas><div id="sunTag" class="tag ui" aria-hidden="true"></div><div id="nightTag" class="tag ui" aria-hidden="true"></div></div>
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 003 — Aries</span></a>
 
 <section id="title" class="ui">
   <div class="dater thump" aria-label="No. 003, 7 December 2026"><small>No.</small><b>003</b><small>7 Dec 2026</small></div>
   <h1>Aries</h1>
-  <p>A shadow puppet for every sign. Spin the wheel to choose one, then move the light until its shadow covers the stars, and it goes up into the sky.</p>
-  <div class="hint"><i></i><span>Move the mouse to move the light · drag the wheel to change the sign</span></div>
+  <p>Your star sign is where the Sun stood on the day you were born. Drag the Sun round the year: your sign stands in its light, and its shadow is the night, full of the stars that are up.</p>
+  <div class="hint"><i></i><span>Drag the Sun round the wheel · press B for your birthday</span></div>
 </section>
 
-<div id="goal" class="ui" aria-live="polite"><b></b><em></em><span></span><i aria-hidden="true"><u></u></i></div>
+<div id="goal" class="ui"><b></b><em></em><span></span></div>
 <div id="act" class="ui" aria-live="polite"></div>
 
 <section id="sign" class="ui" aria-live="polite" aria-label="Zodiac sign">
@@ -145,17 +161,21 @@ body.started #title{opacity:0;transform:translateY(-10px)}
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
-  <button id="bLights" data-tip="Three lights or one candle · L" aria-label="Switch between three coloured lights and one candle"><svg viewBox="0 0 24 24"><path d="M9.5 3.5h5M12 3.5V2M8 6h8l-1 2v9l1 2H8l1-2V8z"/><path d="M12 11c1.1 1.3 1.4 2.2 0 3.6-1.4-1.4-1.1-2.3 0-3.6z"/></svg><span class="badge" id="lightsBadge">3</span></button>
-  <button id="bMic" data-tip="Blow on the light · M" aria-pressed="false" aria-label="Use the microphone: blow to make the lights flicker"><svg viewBox="0 0 24 24"><path d="M3 9h10a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg></button>
+  <button id="bBday" data-tip="Your birthday · B" aria-pressed="false" aria-label="Go to your birthday"><svg viewBox="0 0 24 24"><path d="M4 20h16M5.5 20v-7.5h13V20M5.5 16.2c2.2 1.3 3.9 1.3 6.5 0s4.3-1.3 6.5 0M12 12.5V9.5"/><path d="M12 7.2c1-.9 1-2 0-3.4-1 1.4-1 2.5 0 3.4z"/></svg></button>
+  <button id="bToday" data-tip="Today · T" aria-label="Go to today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button>
   <span class="sep"></span>
   <button id="bSound" data-tip="Sound · S" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   <button id="bPhoto" data-tip="Save photo · P" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <button id="bRec" data-tip="Record 15s clip · R" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></button>
   <span class="sep"></span>
   <button id="bInfo" data-tip="About · I" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
-  <button id="bTilt" data-tip="Tilt to move the light" aria-pressed="false" aria-label="Move the light by tilting your phone" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)"/><path d="M3 8.5a10 10 0 0 0 0 7M21 8.5a10 10 0 0 1 0 7"/></svg></button>
   <button id="bFull" data-tip="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
+
+<form id="bday" class="ui" aria-hidden="true" aria-label="Your birthday">
+  <label for="bdD">Your birthday</label>
+  <div><select id="bdD" aria-label="Day"></select><select id="bdM" aria-label="Month"></select><button type="submit">Show me</button></div>
+</form>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -163,43 +183,40 @@ body.started #title{opacity:0;transform:translateY(-10px)}
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 003 · 7 December 2026</div>
   <h2>Aries</h2>
-  <p class="lede">Twelve shadow puppets, one for each sign of the zodiac, cut from card and held up on a rod between three lights and the wall. Each sign’s constellation is printed on the wall inside the wheel, and the wheel gives each sign its dates. Put the creature back in the sky: move the light until its shadow covers the stars, and the shadow fills with night.</p>
+  <p class="lede">The Sun goes once round the zodiac every year, and the sign it stands in on the day you were born is your star sign. Here the Sun is a light on the rim of a zodiac wheel, and your sign is a shadow puppet standing in front of the Earth at the middle. Its shadow falls across the wheel away from the Sun, just as the night does, and the stars it covers are the ones that are up all night at that time of year.</p>
   <h3>How to play</h3>
   <ul>
-    <li><b>Spin the wheel.</b> Drag the ring of signs round, or fling it, and it clicks into place: the sign under the red pointer at the top is the one on the rod. One puppet walks off and the next walks on. Tap a sign, scroll, or use the arrow keys to turn it one sign at a time.</li>
-    <li><b>Move the light.</b> Move the mouse, or on a phone tilt it or drag inside the wheel. The shadow moves the other way, the way a real shadow does.</li>
-    <li><b>Cover the stars.</b> Each star rings as the shadow covers it, and the count is kept at the top of the screen. Get close and the light pulls itself the rest of the way: hold it there and the shadow settles over every star, the creature fills with night sky, and the sign’s card tells you its dates, element, mode, ruling planet, the part of the body it rules, its brightest star and a story. A gilded star on the wheel marks every sign you have put back in the sky.</li>
-    <li><b>Three lights, three shadows.</b> Red, green and blue light add up to white. Where the puppet blocks one light you see the other two: the red light’s shadow is cyan, the green one’s magenta, the blue one’s yellow, and black where all three are blocked. Press L for a single candle instead.</li>
+    <li><b>Drag the Sun.</b> Drag anywhere on the wheel and the Sun follows you round the year; fling it and it coasts. The date is beside it. When it crosses into the next sign, one creature walks off and the next walks on. Tap the wheel to send the Sun there.</li>
+    <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
+    <li><b>Read the night.</b> The shadow is the night side of the Earth, and the stars in it come out in gold, with the constellation that is up all night named in it. Your own sign’s stars are always hidden by the Sun on your birthday: they are up all night half a year later.</li>
     <li><b>Tap the shadow</b> and the creature calls: the ram bleats, the bull lows, the lion roars, the archer looses an arrow, the scales tip. Shake your phone, or press Space, to do the same.</li>
-    <li><b>Blow on the light.</b> Turn on the microphone and blow toward the screen: the lights shiver, and blow hard and they go out. Without a microphone, press B. Air is the one element without a light here: it is your breath.</li>
   </ul>
-  <h3>The zodiac</h3>
-  <p>The zodiac is the belt of sky the sun, moon and planets travel through, cut into twelve signs of 30° each. Every sign has one of four <i>elements</i>, fire, earth, air and water, written as triangles: pointing up for fire and air, which rise, down for water and earth, which sink. And each has one of three <i>modes</i>: cardinal signs begin a season, fixed signs hold it, mutable signs turn it into the next. Aries is cardinal fire, the spark that starts the spring.</p>
-  <p>The signs begin at the <i>First Point of Aries</i>, where the sun crosses the equator at the March equinox. It was named some two thousand years ago, when that point lay among the stars of the Ram. The earth's axis wobbles once every 26,000 years, and that slow precession has carried the point into Pisces, so the signs no longer line up with the constellations behind them.</p>
-  <p>Medieval almanacs drew a <i>zodiac man</i>, each sign ruling a part of the body from Aries at the head to Pisces at the feet. The ☉ on the wheel marks where the sun stands today.</p>
+  <h3>Signs and stars</h3>
+  <p>The wheel has two rings. The outer one is the twelve signs, 30° each, counted from the <i>First Point of Aries</i>, where the Sun crosses the equator at the March equinox. The signs were named about two thousand years ago, when each lay over its constellation.</p>
+  <p>The inner band is the constellations as they lie along the Sun’s path today: unequal in size, and shifted by almost a whole sign. The Earth’s axis wobbles once every 26,000 years, and that slow <i>precession</i> has carried the sky round, so on most birthdays the Sun is really in the constellation before your sign. The band also holds a thirteenth, <i>Ophiuchus</i>, the serpent-bearer, which the Sun crosses from 30 November to 17 December.</p>
+  <p>Every sign has one of four <i>elements</i>, fire, earth, air and water, and one of three <i>modes</i>: cardinal signs begin a season, fixed signs hold it, mutable signs turn it into the next. Medieval almanacs gave each sign a part of the body, from Aries at the head to Pisces at the feet.</p>
   <h3>What's going on</h3>
   <ul>
-    <li><b>Coloured shadows.</b> Each light is a light of its own. For every point on the wall a fragment shader works out how much of each light reaches it past the puppet, and adds the three lights together, so overlapping shadows mix to cyan, magenta, yellow and black.</li>
-    <li><b>Soft shadows from geometry.</b> The puppet is <i>d</i> from the wall and a light <i>L</i> from it, so the shadow is its outline projected from the flame and enlarged <i>L / (L − d)</i>. The flame has a size, so the shadow's edge blurs by <i>flame × d / (L − d)</i>: the shader takes Poisson-disc samples of the outline at the mipmap level that matches.</li>
-    <li><b>The puppets.</b> Each is built from tapered tubes along Catmull–Rom splines (legs, horns, tails, arms, a bow) and closed outlines (a fleece, a mane, a shell, a dress), each in its own frame so it can turn on its pivot, the way a shadow puppet is jointed card on pins. Every one is scaled to the same size, walks on, blinks and breathes, and has a move of its own.</li>
-    <li><b>The creatures in the stars.</b> Each constellation comes from the real right ascension and declination of its stars, turned and scaled so they fall on the creature where the atlases put them: Aldebaran the bull’s eye, Regulus the lion’s heart, Antares the scorpion’s, Spica the maiden’s ear of wheat. The outline is the shadow the puppet would throw from a light somewhere you can reach, engraved onto the paper with hatching. The stars are traced back through the light onto the puppet’s plane and tested with <code>isPointInPath</code>, and inside the shadow the shader paints the night sky.</li>
-    <li><b>The wheel.</b> It turns with your finger, keeps its momentum when you let go, slows with friction and clicks into the nearest sign.</li>
-    <li><b>Sound.</b> All Web Audio: a lute plucked by the Karplus–Strong algorithm in the key of the sign you choose, bells built from inharmonic partials, the flames' crackle, and the creatures’ calls made from a buzzing tone shaped by formant filters, from a bleat to a bull’s low. Your breath is heard by an AnalyserNode.</li>
-    <li><b>Tilt and shake.</b> DeviceOrientation moves the light; DeviceMotion catches a shake.</li>
+    <li><b>The Sun’s place.</b> For every day of the year its ecliptic longitude comes from a short solar formula, the mean longitude plus the equation of centre. Dragging runs that backwards: the angle on the wheel gives the date.</li>
+    <li><b>The stars.</b> 120 stars of the thirteen constellations, from their real right ascension and declination, turned into ecliptic longitude and latitude: longitude sets where each sits round the wheel, latitude how far in or out.</li>
+    <li><b>The night.</b> The Sun is a light on the rim and the puppet stands in front of the middle, at just the distance that throws its shadow onto the far side. Each star is traced back through the light onto the puppet’s plane and tested with <code>isPointInPath</code>; inside the shadow a fragment shader paints the night sky and lights the stars.</li>
+    <li><b>Soft shadows from geometry.</b> The puppet is <i>d</i> from the wall and the Sun <i>L</i> from it, so the shadow is its outline projected and enlarged <i>L / (L − d)</i>. The Sun has a size, so the shadow's edge blurs by <i>size × d / (L − d)</i>: the shader takes Poisson-disc samples of the outline at the matching mipmap level.</li>
+    <li><b>The puppets.</b> Each is built from tapered tubes along Catmull–Rom splines (legs, horns, tails, arms, a bow) and closed outlines (a fleece, a mane, a shell, a dress), each in its own frame so it can turn on its pivot, the way a shadow puppet is jointed card on pins. Every one walks on, blinks and breathes, and has a move of its own.</li>
+    <li><b>Sound.</b> All Web Audio: a lute plucked by the Karplus–Strong algorithm in the key of the Sun’s sign, a bell as it crosses into each sign and a tick for each month, and the creatures’ calls made from a buzzing tone shaped by formant filters, from a bleat to a bull’s low.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>A day back or on (with Shift, a week)</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>A month on or back</dd>
+    <dt><kbd>B</kbd> <kbd>T</kbd></dt><dd>Your birthday · today</dd>
     <dt><kbd>Space</kbd></dt><dd>The creature calls</dd>
-    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Turn the wheel a sign</dd>
-    <dt><kbd>L</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Three lights or a candle · put out or light one</dd>
-    <dt><kbd>B</kbd> <kbd>M</kbd></dt><dd>Blow on the light · microphone</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
   </dl>
   <div class="foot">
-    <button id="iLink">Share this sign</button>
-    <input id="iURL" readonly hidden aria-label="Link to this sign">
+    <button id="iLink">Share this date</button>
+    <input id="iURL" readonly hidden aria-label="Link to this date">
   </div>
   <p style="margin-top:26px">Made for <a href="../">Dailies</a>, a new web artwork every day.</p>
 </aside>
@@ -214,7 +231,7 @@ const FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
-const TAU = Math.PI * 2, DEG = Math.PI / 180, ease = t => t * t * (3 - 2 * t);
+const TAU = Math.PI * 2, DEG = Math.PI / 180, ease = t => t * t * (3 - 2 * t), mod = (a, n) => ((a % n) + n) % n;
 function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const NZ = (() => { const r = mulberry32(7), p = new Float32Array(1024); for (let i = 0; i < 1024; i++) p[i] = r() * 2 - 1; return p; })();
 const nz = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(NZ[i & 1023], NZ[(i + 1) & 1023], u); };
@@ -258,11 +275,55 @@ const SIGNS = [
 ].map((s, i) => ({ n: s[0], sym: s[1], ruler: s[2], dates: s[3], body: s[4], star: s[5], fact: s[6], el: i % 4, mode: MODES[i % 3] }));
 const SLUG = SIGNS.map(s => s.n.toLowerCase());
 let sel = Math.max(0, SLUG.indexOf((params.get('sign') || '').toLowerCase()));
-const today = new Date();
-const doy = (() => { const s = Date.UTC(today.getFullYear(), 0, 1), d = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()); return (d - s) / 864e5 + 1; })();
-const SUN = (((doy - 79.6) / 365.2422 * 360) % 360 + 360) % 360;      // the sun's ecliptic longitude today, near enough
-const SUN_SIGN = Math.floor(SUN / 30);
-const daysToAries = (() => { let y = today.getFullYear(), t = new Date(y, 2, 21); if (t <= today) t = new Date(y + 1, 2, 21); return Math.ceil((t - today) / 864e5); })();
+
+// ───────────────────────────────────────────── the year: where the sun stands on each day
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const Y0 = Date.UTC(2026, 0, 1), J2000 = Date.UTC(2000, 0, 1, 12);
+function lamAt(day) {                                           // the sun's ecliptic longitude on a day of the year (0 = 1 January), from its mean longitude and the equation of centre
+  const n = (Y0 - J2000) / 864e5 + day, g = (357.528 + .9856003 * n) * DEG;
+  return mod(280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g), 360);
+}
+const DAYL = []; for (let d = 0; d <= 366; d++) { let l = lamAt(d); while (d && l < DAYL[d - 1]) l += 360; DAYL.push(l); }
+function dayOf(lam) {                                           // and back: the day the sun stands at lam
+  let l = mod(lam, 360); if (l < DAYL[0]) l += 360;
+  let lo = 0, hi = 366; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (DAYL[m] <= l) lo = m; else hi = m; }
+  return lo + (l - DAYL[lo]) / (DAYL[hi] - DAYL[lo]);
+}
+const dateOf = day => { const d = new Date(Y0 + Math.floor(mod(day, 365)) * 864e5); return [d.getUTCDate(), d.getUTCMonth()]; };
+const dayFor = (m, d) => (Date.UTC(2026, m, d) - Y0) / 864e5 + .5;
+const fmtDay = (day, short) => { const [d, m] = dateOf(day); return `${d} ${short ? MONTHS[m].slice(0, 3) : MONTHS[m]}`; };
+const today = new Date(), TODAY = dayFor(today.getMonth(), today.getDate()), SUN0 = lamAt(TODAY);
+
+// The constellations the sun really passes through now, by the day it enters each (IAU boundaries): thirteen, not twelve.
+const CONS = [['Sagittarius', 11, 18], ['Capricornus', 0, 19], ['Aquarius', 1, 16], ['Pisces', 2, 12], ['Aries', 3, 19], ['Taurus', 4, 14], ['Gemini', 5, 20],
+  ['Cancer', 6, 21], ['Leo', 7, 10], ['Virgo', 8, 16], ['Libra', 9, 31], ['Scorpius', 10, 23], ['Ophiuchus', 10, 30]]
+  .map(([n, m, d]) => ({ n, lam: lamAt(dayFor(m, d) - .5) })).sort((a, b) => a.lam - b.lam);
+CONS.forEach((c, i) => { const nx = CONS[(i + 1) % CONS.length]; c.end = c.lam + mod(nx.lam - c.lam, 360); c.mid = (c.lam + c.end) / 2; });
+const consAt = l => { l = mod(l, 360); let k = CONS.length - 1; for (let i = 0; i < CONS.length; i++) if (CONS[i].lam <= l) k = i; return k; };
+const SIGNCONS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpius', 'Sagittarius', 'Capricornus', 'Aquarius', 'Pisces'];
+// Their brighter stars: name, right ascension and declination (J2000, degrees), magnitude; and the lines between them.
+const SKYDATA = {
+  Aries: { s: [['Hamal', 31.79, 23.46, 2.0], ['Sheratan', 28.66, 20.81, 2.6], ['Mesarthim', 28.38, 19.29, 3.9], ['41 Arietis', 42.50, 27.26, 3.6]], l: [[3, 0], [0, 1], [1, 2]] },
+  Taurus: { s: [['Aldebaran', 68.98, 16.51, .9], ['Elnath', 81.57, 28.61, 1.7], ['Tianguan', 84.41, 21.14, 3.0], ['Ain', 67.15, 19.18, 3.5], ['Prima Hyadum', 64.95, 15.63, 3.6], ['δ Tauri', 65.73, 17.54, 3.8], ['θ Tauri', 67.17, 15.87, 3.4], ['λ Tauri', 60.17, 12.49, 3.4], ['Pleiades', 56.87, 24.11, 2.9]], l: [[1, 3], [3, 5], [5, 4], [4, 6], [6, 0], [0, 2], [4, 7]] },
+  Gemini: { s: [['Pollux', 116.33, 28.03, 1.1], ['Castor', 113.65, 31.89, 1.6], ['Alhena', 99.43, 16.40, 1.9], ['Mebsuta', 100.98, 25.13, 3.0], ['Tejat', 95.74, 22.51, 2.9], ['Propus', 93.72, 22.51, 3.3], ['Wasat', 110.03, 21.98, 3.5], ['Mekbuda', 106.03, 20.57, 3.9], ['Alzirr', 101.32, 12.90, 3.4]], l: [[1, 3], [3, 4], [4, 5], [0, 6], [6, 7], [7, 2], [1, 0], [7, 8]] },
+  Cancer: { s: [['Acubens', 134.62, 11.86, 4.3], ['Asellus Australis', 131.17, 18.15, 3.9], ['Asellus Borealis', 130.82, 21.47, 4.7], ['Tarf', 124.13, 9.19, 3.5], ['ι Cancri', 131.67, 28.76, 4.0], ['Praesepe', 130.10, 19.67, 3.7]], l: [[4, 2], [2, 1], [1, 0], [1, 3]] },
+  Leo: { s: [['Regulus', 152.09, 11.97, 1.35], ['η Leonis', 151.83, 16.76, 3.5], ['Algieba', 154.99, 19.84, 2.0], ['Adhafera', 154.17, 23.42, 3.4], ['Rasalas', 148.19, 26.01, 3.9], ['ε Leonis', 146.46, 23.77, 3.0], ['Zosma', 168.53, 20.52, 2.6], ['Chertan', 168.56, 15.43, 3.3], ['Denebola', 177.26, 14.57, 2.1]], l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]] },
+  Virgo: { s: [['Spica', 201.30, -11.16, 1.0], ['Porrima', 190.42, -1.45, 2.7], ['Vindemiatrix', 195.54, 10.96, 2.8], ['Zavijava', 177.67, 1.76, 3.6], ['Zaniah', 184.98, -.67, 3.9], ['Minelauva', 193.90, 3.40, 3.4], ['Heze', 203.67, -.60, 3.4], ['Syrma', 214.00, -6.00, 4.1], ['μ Virginis', 220.77, -5.66, 3.9]], l: [[3, 4], [4, 1], [1, 0], [1, 5], [5, 2], [5, 6], [6, 7], [7, 8]] },
+  Libra: { s: [['Zubeneschamali', 229.25, -9.38, 2.6], ['Zubenelgenubi', 222.72, -16.04, 2.75], ['Zubenelhakrabi', 233.88, -14.79, 3.9], ['Brachium', 226.02, -25.28, 3.3], ['υ Librae', 234.26, -28.14, 3.6], ['τ Librae', 234.66, -29.78, 3.7]], l: [[3, 1], [1, 0], [0, 2], [2, 4], [4, 5]] },
+  Scorpius: { s: [['Antares', 247.35, -26.43, 1.0], ['Acrab', 241.36, -19.81, 2.6], ['Dschubba', 240.08, -22.62, 2.3], ['π Scorpii', 239.71, -26.11, 2.9], ['σ Scorpii', 245.30, -25.59, 2.9], ['τ Scorpii', 248.97, -28.22, 2.8], ['Larawag', 252.54, -34.29, 2.3], ['μ Scorpii', 252.97, -38.05, 3.0], ['ζ Scorpii', 254.66, -42.36, 3.6], ['η Scorpii', 258.04, -43.24, 3.3], ['Sargas', 264.33, -43.00, 1.9], ['ι Scorpii', 266.90, -40.13, 3.0], ['Girtab', 265.62, -39.03, 2.4], ['Shaula', 263.40, -37.10, 1.6]], l: [[1, 2], [2, 3], [2, 4], [4, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13]] },
+  Ophiuchus: { s: [['Sabik', 257.59, -15.72, 2.4], ['Yed Prior', 243.59, -3.69, 2.7], ['Yed Posterior', 244.58, -4.69, 3.2], ['ζ Ophiuchi', 249.29, -10.57, 2.6], ['ξ Ophiuchi', 260.25, -21.11, 4.4], ['θ Ophiuchi', 260.50, -24.99, 3.3], ['44 Ophiuchi', 261.59, -24.18, 4.2], ['ν Ophiuchi', 269.76, -9.77, 3.3]], l: [[1, 2], [2, 3], [3, 0], [0, 4], [4, 5], [5, 6], [0, 7]] },
+  Sagittarius: { s: [['Kaus Australis', 276.04, -34.38, 1.85], ['Kaus Media', 275.25, -29.83, 2.7], ['Kaus Borealis', 276.99, -25.42, 2.8], ['Alnasl', 271.45, -30.42, 3.0], ['Nunki', 283.82, -26.30, 2.0], ['φ Sagittarii', 281.41, -26.99, 3.2], ['τ Sagittarii', 286.74, -27.67, 3.3], ['Ascella', 285.65, -29.88, 2.6], ['η Sagittarii', 274.41, -36.76, 3.1]], l: [[3, 1], [1, 0], [0, 3], [1, 2], [2, 5], [5, 1], [5, 4], [4, 6], [6, 7], [7, 5], [7, 0], [0, 8]] },
+  Capricornus: { s: [['Deneb Algedi', 326.76, -16.13, 2.85], ['Algedi', 304.51, -12.54, 3.6], ['Dabih', 305.25, -14.78, 3.1], ['ψ Capricorni', 311.52, -25.27, 4.1], ['ω Capricorni', 312.96, -26.92, 4.1], ['ζ Capricorni', 321.67, -22.41, 3.7], ['Nashira', 325.02, -16.66, 3.7], ['ι Capricorni', 320.56, -16.83, 4.3], ['θ Capricorni', 316.49, -17.23, 4.1]], l: [[1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6], [6, 7], [7, 8], [8, 2]] },
+  Aquarius: { s: [['Sadalsuud', 322.89, -5.57, 2.9], ['Sadalmelik', 331.45, -.32, 2.95], ['Sadachbia', 335.41, -1.39, 3.8], ['ζ Aquarii', 337.21, -.02, 3.6], ['η Aquarii', 338.84, -.12, 4.0], ['Ancha', 334.21, -7.78, 4.2], ['λ Aquarii', 343.15, -7.58, 3.7], ['Skat', 343.66, -15.82, 3.3], ['Albali', 311.92, -9.50, 3.8], ['88 Aquarii', 346.67, -21.17, 3.7]], l: [[8, 0], [0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [7, 9]] },
+  Pisces: { s: [['Alrescha', 30.51, 2.76, 3.8], ['η Piscium', 22.87, 15.35, 3.6], ['ο Piscium', 26.35, 9.16, 4.3], ['ν Piscium', 25.36, 5.49, 4.4], ['ε Piscium', 15.74, 7.89, 4.3], ['δ Piscium', 12.17, 7.59, 4.4], ['ω Piscium', 359.83, 6.86, 4.0], ['ι Piscium', 354.99, 5.63, 4.1], ['θ Piscium', 351.99, 6.38, 4.3], ['γ Piscium', 349.29, 3.28, 3.7], ['κ Piscium', 351.73, 1.26, 4.9], ['λ Piscium', 355.51, 1.78, 4.5]], l: [[9, 10], [10, 11], [11, 7], [7, 8], [8, 9], [7, 6], [6, 5], [5, 4], [4, 3], [3, 0], [0, 2], [2, 1]] },
+};
+const EPS = 23.4393 * DEG;
+function ecl(ra, de) {                                          // right ascension and declination to ecliptic longitude and latitude
+  ra *= DEG; de *= DEG;
+  return [mod(Math.atan2(Math.sin(ra) * Math.cos(EPS) + Math.tan(de) * Math.sin(EPS), Math.cos(ra)) / DEG, 360), Math.asin(Math.sin(de) * Math.cos(EPS) - Math.cos(de) * Math.sin(EPS) * Math.sin(ra)) / DEG];
+}
+const SKYS = [], SKYL = [];
+CONS.forEach((c, ci) => { const d = SKYDATA[c.n], o = SKYS.length; d.s.forEach(([n, ra, de, m]) => { const [l, b] = ecl(ra, de); SKYS.push({ n, c: ci, lam: l, b, m, x: 0, y: 0, g: 0, cov: false }); }); d.l.forEach(([a, b]) => SKYL.push([o + a, o + b])); });
 
 // ───────────────────────────────────────────── the stage
 // Stage units: the wall is SH = 1000 high and SW wide, y down. The lights hang LL in front of it,
@@ -285,22 +346,19 @@ function sizeLayers() {
 function geometry() {
   const g = G;
   g.LS = portrait ? clamp(SW / 560, .66, .85) : clamp(Math.min(SW / 1500, 1), .8, 1.05);
-  g.sp = portrait ? .4 : .64;   // light spread: the phone puppet is smaller, so the three shadows sit closer
-  g.home = portrait ? [SW * .66, SH * .2] : [SW * .82, SH * .24];     // the light that throws the shadow onto the middle of the wheel
-  g.rest = portrait ? [SW * .8, SH * .13] : g.home;                // where the light waits: on a phone, off in the corner, so there is somewhere to go
-  g.d0 = portrait ? 650 : 680;
-  g.S0 = portrait ? [SW * .42, SH * .56] : [SW * .42, SH * .56];
-  g.C = portrait ? [SW * .5, SH * .55] : [g.S0[0], SH * .53];
-  g.R = portrait ? Math.min(SW * .46, SH * .3) : Math.min(SH * .41, SW * .3);
+  g.C = portrait ? [SW * .5, SH * .52] : [SW * .42, SH * .52];
+  g.R = portrait ? Math.min(SW * .44, SH * .3) : Math.min(SH * .39, SW * .3);
   g.f = clamp(g.R / 430, .55, 1.1);
   g.Ro = g.R + 46 * g.f;
-  g.m0 = LL / (LL - g.d0);
-  const tw = portrait ? SW * .56 : Math.min(SW * .3, SH * .45);
-  g.HS = tw / (400 * g.m0);
-  const f0 = g.home;
-  g.Hb = [f0[0] + (g.S0[0] - f0[0]) / g.m0, f0[1] + (g.S0[1] - f0[1]) / g.m0];
-  g.sol = targetFor(sel * 7 + tries[sel]);
-  if (depthU == null || !userDepth) depthU = depth = g.d0;
+  g.ri = g.R - 118 * g.f;                                       // the inner edge of the ring of signs
+  g.rho = g.R + 4 * g.f;                                         // the sun's path, on the rim
+  g.sN = g.ri * .46;                                              // the shadow falls this far past the middle, on the far side from the sun
+  g.m0 = 1 + g.sN / g.rho;                                       // which sets how far the puppet stands from the wall
+  g.d0 = LL * (1 - 1 / g.m0);
+  g.HS = g.ri * (portrait ? 1.15 : 1.02) / (400 * g.m0);         // and its size, so the shadow fits the disc
+  g.Hb = [g.C[0] - 30 * g.HS, g.C[1] - 30 * g.HS];             // the puppet stands in front of the middle of the wheel
+  g.rest = g.C;
+  depthU = depth = g.d0;
 }
 function layout() {
   let w = innerWidth, h = innerHeight;
@@ -312,7 +370,7 @@ function layout() {
   canvas.width = Math.round(W * DPR * RS); canvas.height = Math.round(H * DPR * RS);
   over.width = canvas.width; over.height = canvas.height;
   SW = SH * W / H; portrait = H > W * 1.1; U1 = SH / H;
-  geometry(); placeStars(); sizeLayers(); drawPrint(); drawWheel();
+  geometry(); placeSky(); sizeLayers(); drawPrint(); drawWheel();
 }
 
 // ───────────────────────────────────────────── shapes
@@ -683,7 +741,7 @@ function blob(pts, kind, smooth = true) {
 function pose(fi, av, ox, oy) {                                // the puppet's outlines on the stage, and its eyes
   const F = prepFig(FIGS[fi]), s = G.HS, ks = F.k * s;
   const S = p => { const q = toP(F, p); return [G.Hb[0] + (q[0] + ox) * s, G.Hb[1] + (q[1] + oy) * s]; };
-  const A = S(F.rod), out = [tube([A, [A[0] + 22 * s, A[1] + 650 * s], [A[0] + 44 * s, A[1] + 1350 * s]], [4 * s, 3.6 * s, 3.6 * s], 'rod')], ey = [];
+  const A = S(F.rod), out = [tube([A, [A[0] + 10 * s, A[1] + 300 * s], [A[0] + 18 * s, A[1] + 560 * s]], [4 * s, 3.6 * s, 3 * s], 'rod')], ey = [];
   for (const q of F.build(av)) {
     if (q.t === 1) out.push(tube(q.p.map(S), q.r.map(r => r * ks), q.kind, q.opt));
     else if (q.t === 0) out.push(blob(q.p.map(S), q.kind, q.smooth));
@@ -700,177 +758,106 @@ function buildPose() {
 const HG = document.createElement('canvas').getContext('2d');
 const inHands = (x, y) => { for (const t of tubes) { const b = t.bb; if (t.kind === 'rod' || t.kind === 'string' || x < b[0] || x > b[2] || y < b[1] || y > b[3]) continue; if (HG.isPointInPath(t.path, x, y)) return true; } return false; };
 
-// ───────────────────────────────────────────── the lights: fire, earth and water, round one centre
+// ───────────────────────────────────────────── the sun: one light on the rim of the wheel
 const LAMPS = [
-  { key: 'fire', n: 'Fire', col: [1, .15, .055], off: [0, -58], on: true, I: 0, boost: 0, x: 0, y: 0, fl: 1 },
-  { key: 'earth', n: 'Earth', col: [.1, .9, .17], off: [-100, 29], on: true, I: 0, boost: 0, x: 0, y: 0, fl: 1 },
-  { key: 'water', n: 'Water', col: [.08, .27, 1], off: [100, 29], on: true, I: 0, boost: 0, x: 0, y: 0, fl: 1 },
+  { key: 'sun', n: 'Sun', col: [1, .8, .52], I: 0, x: 0, y: 0, fl: 1, flame: 8, eI: 0 },
+  { key: 'b', n: '', col: [0, 0, 0], I: 0, x: 0, y: 0, fl: 1, flame: 1, eI: 0 },
+  { key: 'c', n: '', col: [0, 0, 0], I: 0, x: 0, y: 0, fl: 1, flame: 1, eI: 0 },
 ];
-const lightPad = () => 100 * G.LS * G.sp + 30, lightTop = () => 34 + 62 * G.LS;   // keep all three lights on the paper
-const CANDLE = [1, .6, .28];
-let candle = params.get('lights') === 'candle';
-const grp = { user: false, lock: 0, x: 0, y: 0, off: [0, 0], mouse: null, tiltX: 0, tiltY: 0, fixed: null, blow: 0, puff: 0, gutter: 0, gutT: 0, hiT: 0 };
-if (params.get('lamp')) { const [u, v] = params.get('lamp').split(',').map(Number); if (isFinite(u) && isFinite(v)) grp.fixed = [u, v]; }
-const lampOn = i => candle ? i === 0 : LAMPS[i].on;
+let candle = true;
+const CANDLE = LAMPS[0].col;
+const grp = { x: 0, y: 0, blow: 0, puff: 0 };
+const lampOn = i => i === 0;
+const sun = { lam: SUN0, vel: 0, goal: 0, to: null, from: 0, t: 0, dur: 1, drag: false, x: 0, y: 0, day: TODAY, dayI: -1, mon: -1, cons: -1, still: 0, shown: -1, arrive: null, moved: false };
+function sunTo(lam, dur, forward, then) {                         // glide the sun to a place on the wheel
+  const c = sun.lam, d = forward ? mod(lam - c, 360) : mod(lam - c + 180, 360) - 180;
+  sun.from = c; sun.to = c + d; sun.t = 0; sun.dur = dur || clamp(.5 + Math.abs(d) / 150, .5, 2.8); sun.vel = 0; sun.arrive = then || null;
+}
+function nudge(days) { sun.to = null; sun.arrive = null; sun.vel = 0; sun.moved = true; sun.lam += days * .9856; }
+function goToday() { sun.moved = true; sunTo(SUN0); }
 function updateLamps(dt) {
-  const [rx, ry] = G.rest;
-  let tx, ty;
-  if (grp.fixed) { tx = grp.fixed[0] * SW; ty = grp.fixed[1] * SH; }
-  else if (EMBED && !night.done) {                              // hung in the gallery: it plays itself
-    const e = ease(clamp((night.age - 2.5) / 4.5, 0, 1)), f = night.from || G.rest;
-    tx = lerp(f[0], G.sol[0], e) + Math.sin(time * .6) * 14 * (1 - e); ty = lerp(f[1], G.sol[1], e) + Math.sin(time * .5 + 1) * 10 * (1 - e);
-  } else {
-    tx = rx + grp.off[0]; ty = ry + grp.off[1];
-    if (tilt.on) { tx += grp.tiltX * SW * (portrait ? .45 : .3); ty += grp.tiltY * 260; }
-    else if (drag && drag.kind === 'wheel') { tx = grp.x || tx; ty = grp.y || ty; }      // turning the wheel: the light waits
-    else if (grp.mouse && !drag) { tx = grp.mouse[0]; ty = grp.mouse[1]; }          // the mouse holds the light
-    else if (!drag && !EMBED) { tx += Math.sin(time * .21) * SW * .05 + Math.sin(time * .077 + 2) * SW * .03; ty += Math.sin(time * .16 + 1) * 34; }
-  }
-  const sp = lightPad();
-  tx = clamp(tx, sp, SW - sp); ty = clamp(ty, lightTop(), SH * .92);
-  if (ready() && !grp.fixed && (grp.user || EMBED)) {           // close enough: hold there and the shadow settles into its stars
-    const dx = G.sol[0] - tx, dy = G.sol[1] - ty, d = Math.hypot(dx, dy), R = snapR() * (night.done ? 1.6 : 1);
-    grp.lock = d < R ? Math.min(1, grp.lock + dt * 1.5) : Math.max(0, grp.lock - dt * 4);
-    if (d < R) { const k = Math.max(Math.pow(1 - d / R, 1.1) * .96, ease(grp.lock) * .98); tx += dx * k; ty += dy * k; }
-  }
-  if (!grp.x && !grp.y) { grp.x = tx; grp.y = ty; }
-  const f = Math.min(1, dt * (tilt.on ? 6 : drag ? 14 : 3.4)); grp.x += (tx - grp.x) * f; grp.y += (ty - grp.y) * f;
-  const micB = mic.on ? micLevel() : 0;
-  grp.puff = Math.max(0, grp.puff - dt * 1.1);
-  const b = Math.max(micB, Math.min(1, grp.puff));
-  grp.blow += (b - grp.blow) * Math.min(1, dt * (b > grp.blow ? 10 : 3));
-  if (grp.blow > .62 && !grp.gutT) { grp.hiT += dt; if (grp.hiT > (mic.on ? .9 : .5)) { grp.gutT = 2.4; grp.hiT = 0; gutterSound(); } } else grp.hiT = Math.max(0, grp.hiT - dt);
-  if (grp.gutT > 0) { grp.gutT -= dt; if (grp.gutT <= 0) { grp.gutT = 0; relight(); } }
-  grp.gutter += ((grp.gutT > .7 ? .96 : 0) - grp.gutter) * Math.min(1, dt * (grp.gutT > .7 ? 7 : 3));
-  const bl = grp.blow, ls = G.LS;
+  if (sun.to != null) {
+    sun.t += dt / sun.dur; sun.lam = lerp(sun.from, sun.to, ease(Math.min(1, sun.t)));
+    if (sun.t >= 1) { sun.lam = sun.to; sun.to = null; const f = sun.arrive; sun.arrive = null; if (f) f(); }
+  } else if (sun.drag) {                                         // it follows your finger round
+    const nl = lerp(sun.lam, sun.goal, Math.min(1, dt * 18));
+    sun.vel = lerp(sun.vel, (nl - sun.lam) / Math.max(dt, .001), .35); sun.lam = nl;
+  } else if (EMBED) sun.lam += dt * 4;                            // hung in the gallery: the year goes round by itself
+  else if (sun.vel) { sun.lam += sun.vel * dt; sun.vel *= Math.exp(-dt * 2.2); if (Math.abs(sun.vel) < .4) sun.vel = 0; }   // flung, it coasts and slows
+  const a = signAng(mod(sun.lam, 360));
+  sun.x = G.C[0] + Math.cos(a) * G.rho; sun.y = G.C[1] + Math.sin(a) * G.rho; grp.x = sun.x; grp.y = sun.y;
   LAMPS.forEach((L, i) => {
-    const on = lampOn(i);
-    L.boost = Math.max(0, L.boost - dt * .45);
-    const target = on ? (candle ? 1.5 : .8 + L.boost * .55) : 0;
-    L.I += (target - L.I) * Math.min(1, dt * (target > L.I ? 2.6 : 5));
-    L.fl = 1 + fbm(time * 6.5 + i * 17) * .06 + fbm(time * 23 + i * 5) * .02 + bl * (fbm(time * 17 + 2 + i * 3) * .45 - .3);
-    const ox = candle ? 0 : L.off[0] * ls * G.sp, oy = candle ? 0 : L.off[1] * ls * (portrait ? .8 : 1);
-    L.bx = grp.x + ox; L.by = grp.y + oy;
-    L.x = L.bx + fbm(time * 2.3 + 9 + i * 7) * 1.5 + bl * (fbm(time * 11 + i) * 22 + 10);
-    L.y = L.by + fbm(time * 1.9 + 3 + i * 7) * 1 + bl * (fbm(time * 9 + 4 + i) * 8 - 6);
-    L.flame = (candle ? 3.4 : 4.4) * (1 + bl * 1.2) * clamp(G.HS / .52, .5, 1.2);  // flame size follows the puppet's scale
-    L.eI = L.I * L.fl * (1 - grp.gutter);
+    L.I += ((i === 0 ? 1.6 : 0) - L.I) * Math.min(1, dt * 2.6);
+    L.fl = 1 + fbm(time * 1.7 + i * 17) * .03;
+    L.x = sun.x; L.y = sun.y; L.flame = 9 * clamp(G.f, .6, 1.1); L.eI = L.I * L.fl;
   });
 }
 const firstLit = () => LAMPS.findIndex((L, i) => lampOn(i) && L.I > .15);
-function shadowHit(x, y) {                                      // is (x, y) on the wall inside the shadow of the first lit light?
+function shadowHit(x, y) {                                      // is (x, y) on the wall inside the shadow?
   const i = firstLit(); if (i < 0) return false;
   const L = LAMPS[i], k = (LL - depth) / LL;
   return inHands(L.x + (x - L.x) * k, L.y + (y - L.y) * k);
 }
 
-// ───────────────────────────────────────────── the stars of each sign
-// Each puppet carries its constellation where the old atlases drew it: the stars in puppet units, turned and scaled from the sky.
-let STARS = [], LINES = [];
-const cons = { line: 0 };
-// Where the light must be for the puppet's shadow to fit its stars: the outline the puppet would throw from G.sol.
+// ───────────────────────────────────────────── the sky along the sun's path
+// Each star sits round the wheel at its ecliptic longitude, and in or out by its latitude: the band the sun, moon and planets travel.
+function placeSky() {
+  const C = G.C, r0 = G.ri;
+  for (const st of SKYS) { const a = signAng(st.lam), r = r0 * (.62 + st.b * .0135); st.x = C[0] + Math.cos(a) * r; st.y = C[1] + Math.sin(a) * r; }
+}
+const ringIn = () => G.ri;
 let fc = 0;
-const night = { n: 0, done: false, doneT: 0, hold: 0, age: 0, fit: 0, sky: 0, wins: 0, from: null };
-const tries = new Array(12).fill(0);
-const found = (() => { try { return new Set(JSON.parse(localStorage.getItem('dailies-003-found') || '[]')); } catch (e) { return new Set(); } })();
-function setStars(i) {
-  const F = prepFig(FIGS[i]);
-  STARS = F.stars.map(s => ({ n: s[0], h: toP(F, [s[1], s[2]]), m: s[3], x: 0, y: 0, g: 0, cov: false, last: -9 }));
-  LINES = F.lines;
-}
-const headK = () => {                                          // the point on the puppet under the middle of its stars
-  let x = 0, y = 0; for (const st of STARS) { x += st.h[0] / STARS.length; y += st.h[1] / STARS.length; }
-  return [G.Hb[0] + x * G.HS, G.Hb[1] + y * G.HS];
-};
-function targetFor(n) {                                        // the constellation inside the wheel, the light somewhere you can reach
-  const g = G, m = g.m0, K = headK(), C = g.C, R = g.R, pad = lightPad(), kk = (LL - g.d0) / LL;
-  const top = Math.max(lightTop() + 8, portrait ? SH * .08 : 0);
-  const boxes = [portrait ? [pad, SW - pad, top, SH * .4] : [SW * .5, SW - pad, top, SH * .8], [pad, SW - pad, top, SH * (portrait ? .62 : .86)]];
-  const near = portrait ? 60 : 110, W = STARS.map(st => [g.Hb[0] + st.h[0] * g.HS, g.Hb[1] + st.h[1] * g.HS]);
-  const P0 = grp.x || grp.y ? [grp.x, grp.y] : g.rest, rest = pose(sel, NEUTRAL, 0, 0).t;
-  const hit = (x, y) => { for (const t of rest) { const b = t.bb; if (t.kind === 'rod' || x < b[0] - 20 || x > b[2] + 20 || y < b[1] - 20 || y > b[3] + 20) continue; if (HG.isPointInPath(t.path, x, y)) return true; } return false; };
-  const already = T => W.reduce((c, w) => { const sx = T[0] + (w[0] - T[0]) * m, sy = T[1] + (w[1] - T[1]) * m; return c + (hit(P0[0] + (sx - P0[0]) * kk, P0[1] + (sy - P0[1]) * kk) ? 1 : 0); }, 0);
-  const inner = ringIn() - (portrait ? 14 : 22);
-  let best = null, bestC = 1e9, bc = 0;
-  for (const [lim, bi, far] of [[inner, 0, 1], [inner, 1, 1], [inner, 1, 0], [R - 46 * g.f, 1, 0], [R + 30, 1, 0]]) {
-    const [x0, x1, y0, y1] = boxes[bi];
-    for (const rr of [[.16, .24, .08, .3, .2][n % 5], .12, .22, 0, .3, .38]) for (let k = 0; k < 72; k += 2) {
-      const th = (196 + n * 137.5 + k * 5) * DEG, A = [C[0] + Math.cos(th) * R * rr, C[1] + Math.sin(th) * R * rr];
-      const T = [(A[0] - m * K[0]) / (1 - m), (A[1] - m * K[1]) / (1 - m)];
-      if (T[0] < x0 || T[0] > x1 || T[1] < y0 || T[1] > y1 || Math.hypot(T[0] - K[0], T[1] - K[1]) < near) continue;
-      if (!W.every(w => Math.hypot(T[0] + (w[0] - T[0]) * m - C[0], T[1] + (w[1] - T[1]) * m - C[1]) < lim)) continue;
-      const dl = Math.hypot(T[0] - P0[0], T[1] - P0[1]);
-      if (dl < (far ? snapR() + 40 : 50)) continue;                          // you have to go and find it
-      const c = already(T);                                     // and its stars are not already in the shadow
-      if (c === 0 && dl > snapR() + 90) return T;
-      const sc = c * 1000 - Math.min(dl, snapR() + 90);          // fewest stars already covered, then furthest away
-      if (sc < bestC) { bestC = sc; best = T; bc = c; }
-    }
-    if (best && bc <= STARS.length * .25) return best;
+const night = { sky: 1 };
+function updateSky(dt) {                                         // the shadow is the night: the stars it covers come out
+  const k = (LL - depth) / LL, X = sun.x, Y = sun.y, check = (fc = (fc + 1) % 2) === 0;
+  for (const st of SKYS) {
+    if (check) st.cov = inHands(X + (st.x - X) * k, Y + (st.y - Y) * k);
+    st.g += ((st.cov ? 1 : 0) - st.g) * Math.min(1, dt * (st.cov ? 4 : 2.2));
   }
-  return best || [g.rest[0] - 60, g.rest[1] + 60];
-}
-const snapR = () => portrait ? 120 : 170;                        // how close the light must come before the shadow is drawn in
-const ringIn = () => G.R - 118 * G.f;                          // the inner edge of the ring of signs
-function placeStars() {
-  const g = G, s = g.HS, m = g.m0;
-  for (const st of STARS) {
-    const wx = g.Hb[0] + st.h[0] * s, wy = g.Hb[1] + st.h[1] * s;
-    st.x = g.sol[0] + (wx - g.sol[0]) * m; st.y = g.sol[1] + (wy - g.sol[1]) * m;
-  }
-}
-const ready = () => anim.form > .98 && anim.leave < 0 && fig === sel;
-function updateStars(dt) {
-  const formed = ready(), P = [grp.x, grp.y], k = (LL - depth) / LL;
-  const lit = LAMPS.some(L => L.eI > .1);
-  const tol = (portrait ? 12 : 18) * k, check = !night.done && formed && lit && (fc = (fc + 1) % 2) === 0;
-  let n = 0;
-  STARS.forEach((st, j) => {
-    let cov = st.cov;
-    if (check) {                                               // a star counts once the shadow is within a whisker of it
-      const x = P[0] + (st.x - P[0]) * k, y = P[1] + (st.y - P[1]) * k;
-      cov = inHands(x, y);
-      for (let a = 0; a < 6 && !cov; a++) cov = inHands(x + Math.cos(a * TAU / 6) * tol, y + Math.sin(a * TAU / 6) * tol);
-    } else if (!(formed && lit)) cov = false;
-    if (cov) n++;
-    if (cov && !st.cov && time - st.last > 1.4 && !night.done) { st.last = time; bell(SCALE[(5 + j) % 10] * 2, .4); }
-    st.cov = cov;
-    st.g += ((cov || night.done ? 1 : 0) - st.g) * Math.min(1, dt * (cov ? 5 : 2.5));
-  });
-  const d = Math.hypot(P[0] - G.sol[0], P[1] - G.sol[1]);
-  night.age += dt;
-  night.fit += ((night.done ? 1 : formed ? n / STARS.length * .7 + clamp(1 - d / (portrait ? 330 : 480), 0, 1) * .3 : 0) - night.fit) * Math.min(1, dt * 6);
-  if (!night.done && n !== night.n) { night.n = n; updateGoal(); }
-  if (!night.done) { if ((n === STARS.length || d < 30) && formed && lit && (grp.user || EMBED || grp.fixed)) { night.hold += dt; if (night.hold > .25) win(); } else night.hold = 0; }
-  else { night.doneT += dt; if (EMBED && night.doneT > 7 && !wheel.free) selectSign(sel + 1); }
-  night.sky += ((night.done ? 1 : 0) - night.sky) * Math.min(1, dt * (night.done ? 1.1 : 2.2));
-  cons.line = night.sky;
-  goalEl.style.setProperty('--fit', night.fit.toFixed(3));
 }
 const ROMAN = n => { let r = '', v = n; for (const [a, b] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (v >= a) { r += b; v -= a; } return r; };
 const NARROW = matchMedia('(max-width: 560px)');
 const shortDates = i => SIGNS[i].dates.replace(/([A-Z][a-z]{2})[a-z]+/g, '$1');
 const beast = i => SIGNS[i].sym.replace(/^The /, '').toLowerCase();
 const ORD = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-function win() {
-  night.done = true; night.doneT = 0; night.wins++; tries[sel]++;
-  found.add(sel); try { localStorage.setItem('dailies-003-found', JSON.stringify([...found])); } catch (e) {}
-  [0, 2, 4, 7, 9].forEach((n, k) => bell(SCALE[n] * 2 * keyMul(), .9, .05 + k * .14));
-  setTimeout(() => voice(), 900);
-  drawWheel(); showSign(sel); updateGoal();
-  if (navigator.vibrate && COARSE) try { navigator.vibrate([20, 60, 20]); } catch (e) {}
+const realOf = () => CONS[consAt(sun.lam)].n, tonightOf = () => CONS[consAt(sun.lam + 180)].n;
+function setSign(i, quiet) {                                     // the sun crosses into a new sign: one creature walks off, the next walks on
+  if (i === sel) return; sel = i;
+  drawWheel(); drawPrint();
+  if (anim.leave < 0) { if (anim.form < .5) { fig = i; anim.form = 0; anim.formed = false; } else anim.leave = 0; }
+  signEl.classList.remove('on'); sun.shown = -1;
+  if (!quiet) { bell(261.63 * Math.pow(2, i / 12), .5); retuneDrone(); }
 }
-function resetNight() {
-  grp.lock = 0; night.n = 0; night.done = false; night.doneT = 0; night.hold = 0; night.age = 0; night.from = [grp.x, grp.y];
-  STARS.forEach(s => { s.g = 0; s.cov = false; });
+function updateYear(dt) {
+  const L = mod(sun.lam, 360), si = Math.floor(L / 30);
+  if (si !== sel) setSign(si);
+  sun.day = dayOf(L);
+  const di = Math.floor(sun.day), mo = dateOf(sun.day)[1], ci = consAt(L);
+  if (mo !== sun.mon) { if (sun.mon >= 0) tick(1.1); sun.mon = mo; }
+  if (ci !== sun.cons) { sun.cons = ci; drawWheel(); }
+  if (di !== sun.dayI) { sun.dayI = di; updateGoal(); syncURL(); }
+  const moving = sun.drag || sun.to != null || sun.vel !== 0 || EMBED;
+  sun.still = moving ? 0 : sun.still + dt;
+  if (sun.still > .9 && sun.moved && sun.shown !== sel && !EMBED) { sun.shown = sel; showSign(sel); }
+  placeTags();
 }
-const goalEl = document.getElementById('goal');
-function updateGoal(fresh) {
-  goalEl.classList.toggle('done', night.done);
+const goalEl = document.getElementById('goal'), sunTag = $('#sunTag'), nightTag = $('#nightTag');
+function placeTags() {                                           // the date beside the sun, and the night's name in the shadow
+  const sx = W / SW, sy = H / SH, a = signAng(mod(sun.lam, 360)), r = G.R + (portrait ? 34 : 50 * G.f);
+  const x = clamp((G.C[0] + Math.cos(a) * r) * sx, 40, W - 40), y = clamp((G.C[1] + Math.sin(a) * r) * sy, 16, H - 16);
+  sunTag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+  const nx = (G.C[0] - Math.cos(a) * G.sN) * sx, ny = (G.C[1] - Math.sin(a) * G.sN) * sy;
+  nightTag.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px) translate(-50%,-50%)`;
+  nightTag.classList.toggle('on', anim.form > .92 && anim.leave < 0 && fig === sel);
+}
+function updateGoal() {
+  const real = realOf(), same = real === SIGNCONS[sel];
   goalEl.querySelector('b').textContent = SIGNS[sel].n;
-  goalEl.querySelector('em').textContent = shortDates(sel);
-  goalEl.querySelector('span').textContent = night.done ? `In the sky · ${found.size} of 12` : NARROW.matches ? `${night.n}/${STARS.length} stars` : `${night.n} of ${STARS.length} stars in the shadow`;
-  if (fresh && !CLEAN) { goalEl.classList.remove('on'); void goalEl.offsetWidth; }
+  goalEl.querySelector('em').textContent = fmtDay(sun.day, true);
+  goalEl.querySelector('span').textContent = NARROW.matches ? (same ? `in its stars too` : `really ${real}`) : `${same ? 'the Sun in its stars too' : `the Sun really in ${real}`} · night: ${tonightOf()}`;
+  sunTag.textContent = fmtDay(sun.day, true);
+  nightTag.innerHTML = `<small>Up all night</small>${tonightOf()}`;
+  if (signEl.classList.contains('on')) fillSign(sel);
   if (document.body.classList.contains('started')) goalEl.classList.add('on');
 }
 
@@ -896,55 +883,53 @@ function drawPrint() {
   if (!portrait) {
     const S0 = SIGNS[sel];
     g.textAlign = 'right'; g.globalAlpha = .82; g.fillText(`PLATE ${ROMAN(sel + 1)}.`, SW - inset - 22, inset + 34);
-    g.font = `italic ${fs + 2}px "Instrument Serif", Georgia, serif`; g.fillText(`${S0.sym}, by ${candle ? 'candlelight' : 'three lights'}.`, SW - inset - 22, inset + 56);
+    g.font = `italic ${fs + 2}px "Instrument Serif", Georgia, serif`; g.fillText(`The Sun in ${S0.sym.replace(/^The/, 'the')}.`, SW - inset - 22, inset + 56);
     g.textAlign = 'center'; g.font = `${fs}px "IM Fell English SC", Georgia, serif`;
-    g.fillText(`${S0.n}  ·  the ${ORD[sel]} sign  ·  ${S0.mode} ${ELEMENTS[S0.el].n}  ·  ruled by ${S0.ruler}`.toUpperCase(), G.C[0], SH - inset - 20);
+    g.fillText(`${S0.n}  ·  the ${ORD[sel]} sign  ·  ${S0.mode} ${ELEMENTS[S0.el].n}  ·  ruled by ${S0.ruler}`.toUpperCase(), G.C[0], SH - inset - 16);
   } else {
     g.textAlign = 'center'; g.globalAlpha = .82;
-    g.fillText(`PLATE ${ROMAN(sel + 1)}.  ·  ${SIGNS[sel].sym.toUpperCase()}`, SW / 2, G.C[1] + G.Ro + 26);
+    g.fillText(`PLATE ${ROMAN(sel + 1)}.  ·  THE SUN IN ${SIGNS[sel].sym.replace(/^The /, 'the ').toUpperCase()}`, SW / 2, G.C[1] + G.Ro + 30);
   }
   g.globalAlpha = 1;
-  { const r4 = ringIn(), z = 9 * G.f, y = G.C[1] - r4;      // the pointer: the sign at the top is the one on the rod
-    g.beginPath(); g.moveTo(G.C[0], y - 4 * G.f); g.lineTo(G.C[0] - z, y + z * 1.5); g.lineTo(G.C[0] + z, y + z * 1.5); g.closePath(); g.fillStyle = RED; g.globalAlpha = .9; g.fill(); g.globalAlpha = 1; g.fillStyle = INK; }
-  // the constellation: its figure and engraved stars
-  g.save(); g.setLineDash([5, 4]); g.lineWidth = portrait ? 1 : 1.3; g.globalAlpha = .62; g.beginPath();
-  for (const [a, b] of LINES) { g.moveTo(STARS[a].x, STARS[a].y); g.lineTo(STARS[b].x, STARS[b].y); } g.stroke(); g.restore();
-  const named = new Set(STARS.map((s, i) => [s.m, i]).sort((a, b) => a[0] - b[0]).slice(0, portrait ? 4 : 6).map(q => q[1]));
-  const mx = STARS.reduce((t, s) => t + s.x, 0) / STARS.length, my = STARS.reduce((t, s) => t + s.y, 0) / STARS.length;
-  g.font = `italic ${portrait ? 12 : 15}px "Instrument Serif", Georgia, serif`; g.textAlign = 'left'; g.globalAlpha = .9;
-  STARS.forEach((s, i) => {
-    const r = (portrait ? 6.5 : 9) * clamp(1.25 - (s.m - 2) * .2, .6, 1.5);
+  // the stars along the sun's path, engraved where they really lie
+  g.save(); g.setLineDash([4, 4]); g.lineWidth = portrait ? .8 : 1.1; g.globalAlpha = .5; g.beginPath();
+  for (const [a, b] of SKYL) { g.moveTo(SKYS[a].x, SKYS[a].y); g.lineTo(SKYS[b].x, SKYS[b].y); } g.stroke(); g.restore();
+  g.globalAlpha = .86;
+  for (const st of SKYS) {
+    const r = (portrait ? 4 : 6.2) * clamp(1.25 - (st.m - 2) * .2, .5, 1.5);
     g.beginPath();
-    for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4 - Math.PI / 2, rr = j % 2 ? r * .32 : r * (j % 4 ? .7 : 1); g.lineTo(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr); }
+    for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4 - Math.PI / 2, rr = j % 2 ? r * .32 : r * (j % 4 ? .7 : 1); g.lineTo(st.x + Math.cos(a) * rr, st.y + Math.sin(a) * rr); }
     g.closePath(); g.fill();
-    g.beginPath(); g.arc(s.x, s.y, r * 1.55, 0, TAU); g.lineWidth = .6; g.stroke();
-    if (!named.has(i)) return;
-    const L = [s.x < mx ? -1 : 1, s.y < my - 30 ? -1 : s.y > my + 30 ? 1 : 0], fs = portrait ? 12 : 15;
-    g.textAlign = L[0] < 0 ? 'right' : 'left'; g.fillText(s.n, s.x + L[0] * r * 2, s.y + 4 + L[1] * fs * .9);
-  });
+  }
+  // the earth in the middle: we look out from here, and the sun goes round us once a year
+  { const z = (portrait ? 6 : 9) * Math.max(G.f, .8), x = G.C[0], y = G.C[1];
+    g.globalAlpha = .85; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, z, 0, TAU); g.moveTo(x - z, y); g.lineTo(x + z, y); g.moveTo(x, y - z); g.lineTo(x, y + z); g.stroke();
+    g.font = `${portrait ? 10 : 12}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.fillText('THE EARTH', x, y + z + (portrait ? 13 : 17)); }
   g.globalAlpha = 1;
   ly.dirty = true;
 }
-const signAng = lam => -Math.PI / 2 - (lam - 15) * DEG;      // the wheel as drawn, Aries at the top; turned by wheel.rot
-const wheel = { rot: 0, to: 0, vel: 0, free: false, idx: 0 };
+const signAng = lam => -Math.PI / 2 - (lam - 15) * DEG;      // the wheel as drawn, Aries at the top, the year running anticlockwise
+const wheel = { rot: 0 };
+let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && v.length === 2 ? v : null; } catch (e) { return null; } })();
 function drawWheel() {
   const ly = LY.wheel, g = ly.g, k = ly.k, R = G.R, f = G.f, Ro = G.Ro;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ly.c.width, ly.c.height);
   g.setTransform(k, 0, 0, k, Ro * k, Ro * k);
-  const big = f > .78, r1 = R - 5 * f, r2 = R - 19 * f, r3 = R - (big ? 92 : 92) * f, r4 = R - 118 * f;
+  const big = f > .78, r1 = R - 5 * f, r2 = R - 19 * f, r3 = R - 92 * f, r4 = R - 118 * f;
   g.strokeStyle = INK; g.fillStyle = INK; g.lineCap = 'round';
-  // the chosen sign's sector
-  g.beginPath(); g.arc(0, 0, r2, signAng(30 * sel), signAng(30 * sel + 30), true); g.arc(0, 0, r3, signAng(30 * sel + 30), signAng(30 * sel), false); g.closePath();
-  g.fillStyle = 'rgba(168,56,42,.13)'; g.fill(); g.fillStyle = INK;
-  // the sun's sign, faintly
-  if (SUN_SIGN !== sel) { g.beginPath(); g.arc(0, 0, r3, signAng(30 * SUN_SIGN), signAng(30 * SUN_SIGN + 30), true); g.arc(0, 0, r4, signAng(30 * SUN_SIGN + 30), signAng(30 * SUN_SIGN), false); g.closePath(); g.fillStyle = 'rgba(200,150,40,.16)'; g.fill(); g.fillStyle = INK; }
+  const sector = (l0, l1, ra, rb, col) => { g.beginPath(); g.arc(0, 0, ra, signAng(l0), signAng(l1), true); g.arc(0, 0, rb, signAng(l1), signAng(l0), false); g.closePath(); g.fillStyle = col; g.fill(); g.fillStyle = INK; };
+  sector(30 * sel, 30 * sel + 30, r2, r3, 'rgba(168,56,42,.13)');                 // the sun's sign
+  const ci = consAt(sun.lam), tn = consAt(sun.lam + 180);
+  sector(CONS[ci].lam, CONS[ci].end, r3, r4, 'rgba(214,150,30,.34)');              // the constellation the sun is really in
+  sector(CONS[tn].lam, CONS[tn].end, r3, r4, 'rgba(30,38,90,.2)');                 // and the one up all night
   const ring = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); };
   ring(R, 2.2 * Math.max(f, .7)); ring(r1, .8); ring(r2, .9); ring(r3, 1.4); ring(r3 - 3 * f, .6); ring(r4, .8);
   g.beginPath();
   for (let d = 0; d < 360; d++) { const a = signAng(d), len = (d % 10 === 0 ? 11 : d % 5 === 0 ? 7.5 : 4) * f; g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); g.lineTo(Math.cos(a) * (r1 - len), Math.sin(a) * (r1 - len)); }
   g.lineWidth = .7; g.stroke();
   g.beginPath();
-  for (let i = 0; i < 12; i++) { const a = signAng(30 * i); g.moveTo(Math.cos(a) * r2, Math.sin(a) * r2); g.lineTo(Math.cos(a) * r4, Math.sin(a) * r4); }
+  for (let i = 0; i < 12; i++) { const a = signAng(30 * i); g.moveTo(Math.cos(a) * r2, Math.sin(a) * r2); g.lineTo(Math.cos(a) * r3, Math.sin(a) * r3); }
+  for (const c of CONS) { const a = signAng(c.lam); g.moveTo(Math.cos(a) * (r3 - 3 * f), Math.sin(a) * (r3 - 3 * f)); g.lineTo(Math.cos(a) * r4, Math.sin(a) * r4); }
   g.lineWidth = 1; g.stroke();
   const gz = (big ? 27 : 34) * f, rg = big ? R - 40 * f : (r2 + r3) / 2;
   for (let i = 0; i < 12; i++) {
@@ -955,38 +940,35 @@ function drawWheel() {
     if (big) { g.fillStyle = on ? RED : INK; g.font = `${10.5 * f}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SIGNS[i].n.toUpperCase(), 0, gz * .5 + 11 * f);
       g.font = `italic ${12 * f}px "Instrument Serif", Georgia, serif`; g.globalAlpha = on ? 1 : .85; g.fillText(shortDates(i), 0, gz * .5 + 24.5 * f); g.globalAlpha = 1; }
     g.restore();
-    // element triangle in the inner band
-    const re = (r3 + r4) / 2 - 1.5 * f, ez = (big ? 13 : 15) * f, el = ELEMENTS[SIGNS[i].el];
-    g.save(); g.translate(Math.cos(a) * re, Math.sin(a) * re); g.rotate(a + Math.PI / 2); g.scale(ez / 20, ez / 20); g.translate(-10, -10);
-    g.strokeStyle = el.c; g.lineWidth = 1.8 * 20 / ez * Math.max(f, .7); g.stroke(new Path2D(el.tri)); g.restore();
-    if (found.has(i)) {                                         // a gilded star for each sign put back in the sky
-      const fa = signAng(30 * i + 15 - 9), fz = 6.5 * f; g.save(); g.translate(Math.cos(fa) * re, Math.sin(fa) * re); g.beginPath();
-      for (let j = 0; j < 8; j++) { const b = j * Math.PI / 4, rr = j % 2 ? fz * .38 : fz; g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); }
-      g.closePath(); g.fillStyle = '#b07a1c'; g.fill(); g.restore(); g.fillStyle = INK;
-    }
   }
-  // equinoxes and solstices
-  if (big) {
-    g.font = `${8.6 * f}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK;
-    [[0, 'FIRST POINT OF ARIES · SPRING EQUINOX'], [90, 'SUMMER SOLSTICE'], [180, 'AUTUMN EQUINOX'], [270, 'WINTER SOLSTICE']].forEach(([lam, t]) => {
-      const a = signAng(lam); g.save(); g.translate(Math.cos(a) * (R + 13 * f), Math.sin(a) * (R + 13 * f)); g.rotate(a + Math.PI / 2); g.fillText(t, 0, 0); g.restore();
-      g.beginPath(); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (R + 5 * f), Math.sin(a) * (R + 5 * f)); g.lineWidth = 1.2; g.stroke();
+  // the constellations as they lie now, in the inner band: thirteen, unequal, and a sign behind
+  { const cz = Math.max(8.4 * f, 7.6), rc = (r3 - 3 * f + r4) / 2;
+    g.font = `${cz}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    CONS.forEach((c, i) => {
+      const arc = (c.end - c.lam) * DEG * rc - 6, full = c.n.toUpperCase(), t = g.measureText(full).width < arc ? full : g.measureText(full.slice(0, 3)).width < arc ? full.slice(0, 3) : '';
+      if (!t) return;
+      const a = signAng(c.mid); g.save(); g.translate(Math.cos(a) * rc, Math.sin(a) * rc); g.rotate(a + Math.PI / 2);
+      g.fillStyle = i === ci ? '#7a4a06' : i === tn ? '#1c2450' : INK; g.globalAlpha = i === ci || i === tn ? 1 : .78; g.fillText(t, 0, 0); g.restore();
     });
-  }
-  // the sun today
-  { const a = signAng(SUN), rs = R + (big ? 30 : 16) * f, z = (big ? 8 : 9) * f;
-    g.beginPath(); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (rs - z), Math.sin(a) * (rs - z)); g.strokeStyle = '#9a6a10'; g.lineWidth = 1.2; g.stroke();
-    g.beginPath(); g.arc(Math.cos(a) * rs, Math.sin(a) * rs, z, 0, TAU); g.fillStyle = 'rgba(240,190,70,.55)'; g.fill(); g.lineWidth = 1.3; g.stroke();
-    g.beginPath(); g.arc(Math.cos(a) * rs, Math.sin(a) * rs, z * .22, 0, TAU); g.fillStyle = '#9a6a10'; g.fill();
-    for (let j = 0; j < 12; j++) { const b = j / 12 * TAU, cx = Math.cos(a) * rs, cy = Math.sin(a) * rs; g.moveTo(cx + Math.cos(b) * z * 1.3, cy + Math.sin(b) * z * 1.3); g.lineTo(cx + Math.cos(b) * z * 1.75, cy + Math.sin(b) * z * 1.75); }
-    g.lineWidth = 1; g.stroke(); g.strokeStyle = INK; g.fillStyle = INK; }
+    g.globalAlpha = 1; g.fillStyle = INK; }
+  // the months round the outside
+  { g.font = `${Math.max(9.5 * f, 9)}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.beginPath();
+    for (let m = 0; m < 12; m++) {
+      const a = signAng(lamAt(dayFor(m, 1) - .5)); g.moveTo(Math.cos(a) * R, Math.sin(a) * R); g.lineTo(Math.cos(a) * (R + 6 * f), Math.sin(a) * (R + 6 * f));
+      const b = signAng(lamAt(dayFor(m, 16))), rm = R + 15 * f; g.save(); g.translate(Math.cos(b) * rm, Math.sin(b) * rm); g.rotate(b + Math.PI / 2); g.globalAlpha = .8; g.fillText(MONTHS[m].slice(0, 3).toUpperCase(), 0, 0); g.restore();
+    }
+    g.globalAlpha = 1; g.lineWidth = 1; g.stroke(); }
+  // today, and your birthday
+  const mark = (lam, col, label) => {
+    const a = signAng(lam), r0 = R + 26 * f, z = 5.5 * Math.max(f, .8);
+    g.save(); g.translate(Math.cos(a) * r0, Math.sin(a) * r0); g.rotate(a + Math.PI / 2);
+    g.beginPath(); g.moveTo(0, z); g.lineTo(-z * .8, -z * .5); g.lineTo(z * .8, -z * .5); g.closePath(); g.fillStyle = col; g.fill();
+    if (big) { g.font = `${7.6 * f}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 0, -z - 6 * f); }
+    g.restore(); g.fillStyle = INK;
+  };
+  mark(SUN0, '#9a6a10', 'TODAY');
+  if (bday) mark(lamAt(dayFor(bday[0], bday[1])), RED, 'YOU');
   ly.dirty = true;
-}
-function wheelHit(x, y) {
-  const dx = x - G.C[0], dy = y - G.C[1], r = Math.hypot(dx, dy), R = G.R;
-  if (r > R + 12 * G.f || r < R - 120 * G.f) return -1;
-  const lam = 15 - ((Math.atan2(dy, dx) - wheel.rot) / DEG + 90);
-  return Math.floor((((lam % 360) + 360) % 360) / 30);
 }
 
 // ───────────────────────────────────────────── light: the wall, lit by the three lights
@@ -997,7 +979,7 @@ const FS = `#version 300 es
 precision highp float;
 in vec2 vUV; out vec4 o;
 uniform sampler2D uPrint, uWheel, uShad;
-uniform vec4 uRS, uLamp[3], uStar[16], uSeg[16];
+uniform vec4 uRS, uLamp[3], uStar[48], uSeg[48];
 uniform int uNS, uNG;
 uniform vec3 uCol[3], uWC;
 uniform vec2 uStage;
@@ -1035,7 +1017,7 @@ void main() {
     halo += uCol[i] * lp.z * (exp(-dd / 70.) * 2.4 + exp(-dd / 900.) * .55 + exp(-dd / 5200.) * .5 + exp(-dd / 52000.) * .07) + vec3(1., .95, .85) * lp.z * exp(-dd / 18.) * 1.6;
   }
   vec3 col = base * light;
-  if (uWin > .001 && nl > .01) {                       // the ram goes up into the night sky
+  if (uWin > .001 && nl > .01) {                       // the shadow is the night
     float sh = 1. - tsum / nl;
     vec2 gq = S / 9.; vec2 id = floor(gq); float h = hash(id + 3.1);
     vec2 off = vec2(hash(id + 7.3), hash(id + 1.9)) * .7 + .15;
@@ -1045,16 +1027,16 @@ void main() {
   }
   col += halo;
   vec3 gold = vec3(1., .74, .3);
-  for (int i = 0; i < 16; i++) {
+  for (int i = 0; i < 48; i++) {
     if (i >= uNS) break;
     vec4 st = uStar[i]; if (st.z <= .001) continue;
     float d = length(S - st.xy); if (d > st.w * 16.) continue;
     float tw = .85 + .15 * sin(uTime * 3.1 + float(i) * 2.3);
-    col += gold * st.z * tw * (exp(-d * d / (st.w * st.w)) * 2.2 + exp(-d / (st.w * 3.5)) * .32);
+    col += gold * st.z * tw * (exp(-d * d / (st.w * st.w)) * 2.2 + exp(-d / (st.w * 2.5)) * .12);
   }
   if (uLine > .001) {
     float d = 1e9;
-    for (int i = 0; i < 16; i++) { if (i >= uNG) break; d = min(d, seg(S, uSeg[i].xy, uSeg[i].zw)); }
+    for (int i = 0; i < 48; i++) { if (i >= uNG) break; d = min(d, seg(S, uSeg[i].xy, uSeg[i].zw)); }
     col += gold * uLine * (exp(-d * d / 6.) * .9 + exp(-d / 14.) * .12);
   }
   col *= 1. - .22 * pow(length((vUV - .5) * vec2(1., .85)) * 1.3, 2.6);
@@ -1101,20 +1083,21 @@ function drawShadowLayer() {
   g.globalCompositeOperation = 'destination-out'; for (const q of eyes) if (q.ry > .2) { g.beginPath(); g.ellipse(q.x, q.y, q.rx, q.ry, q.a, 0, TAU); g.fill(); } g.globalCompositeOperation = 'source-over';
   ly.dirty = true;
 }
-const LA = new Float32Array(12), LC = new Float32Array(9), SA = new Float32Array(64), SG = new Float32Array(64);
+const LA = new Float32Array(12), LC = new Float32Array(9), SA = new Float32Array(192), SG = new Float32Array(192);
 function render() {
   LAMPS.forEach((L, i) => { const on = lampOn(i) || L.I > .01; LA.set([L.x, L.y, on ? L.eI : 0, L.flame], i * 4); LC.set(candle && i === 0 ? CANDLE : L.col, i * 3); });
-  STARS.forEach((s, i) => { if (i < 16) SA.set([s.x, s.y, Math.max(s.g, cons.line) * (.8 + .2 * Math.sin(time * 2 + i)) * clamp(1.25 - (s.m - 2) * .18, .5, 1.4), (portrait ? 5 : 7) * clamp(1.3 - (s.m - 2) * .15, .8, 1.5)], i * 4); });
-  LINES.forEach(([a, b], i) => { if (i < 16) SG.set([STARS[a].x, STARS[a].y, STARS[b].x, STARS[b].y], i * 4); });
+  let ns = 0, ng = 0;                                          // the stars in the shadow come out, and the lines between them
+  for (let i = 0; i < SKYS.length && ns < 48; i++) { const st = SKYS[i]; if (st.g < .02) continue; SA.set([st.x, st.y, st.g * (.82 + .18 * Math.sin(time * 2 + i)) * clamp(1.25 - (st.m - 2) * .18, .45, 1.4), (portrait ? 2.8 : 5) * clamp(1.3 - (st.m - 2) * .15, .7, 1.5)], ns * 4); ns++; }
+  for (const [a, b] of SKYL) { if (ng >= 48) break; const A = SKYS[a], B = SKYS[b]; if (A.g < .6 || B.g < .6) continue; SG.set([A.x, A.y, B.x, B.y], ng * 4); ng++; }
   if (glOK) {
     if (LY.print.dirty) upload(0, LY.print, false, false);
     if (LY.wheel.dirty) upload(1, LY.wheel, false, true);
     upload(2, LY.shad, true, false);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform4fv(U.uRS, LY.shad.rect); gl.uniform4fv(U.uLamp, LA); gl.uniform3fv(U.uCol, LC); gl.uniform4fv(U.uStar, SA); gl.uniform4fv(U.uSeg, SG); gl.uniform1i(U.uNS, Math.min(16, STARS.length)); gl.uniform1i(U.uNG, Math.min(16, LINES.length));
+    gl.uniform4fv(U.uRS, LY.shad.rect); gl.uniform4fv(U.uLamp, LA); gl.uniform3fv(U.uCol, LC); gl.uniform4fv(U.uStar, SA); gl.uniform4fv(U.uSeg, SG); gl.uniform1i(U.uNS, ns); gl.uniform1i(U.uNG, ng);
     gl.uniform3f(U.uWC, G.C[0], G.C[1], G.Ro); gl.uniform2f(U.uStage, SW, SH);
     gl.uniform1f(U.uL, LL); gl.uniform1f(U.uD, depth); gl.uniform1f(U.uTW, LY.shad.c.width); gl.uniform1f(U.uRot, wheel.rot);
-    gl.uniform1f(U.uLine, cons.line); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uWin, night.sky);
+    gl.uniform1f(U.uLine, .8); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uWin, night.sky);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   } else if (ctx2) {                                        // no WebGL: one warm light and a hard shadow
     const g = ctx2, s = canvas.width / SW; g.setTransform(s, 0, 0, s, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -1217,7 +1200,7 @@ function updateSound(dt) {
   const a = audio.A, now = a.currentTime;
   audio.breath.gain.setTargetAtTime(grp.blow * .14, now, .04);
   const lit = LAMPS.reduce((s, L) => s + L.eI, 0);
-  if (Math.random() < dt * (1 + grp.blow * 14) * Math.min(1, lit)) noiseHit(now + Math.random() * .02, 2200 + Math.random() * 2000, 1.5, .025 + Math.random() * .08 * (1 + grp.blow * 2), .012 + Math.random() * .02);
+  if (false) noiseHit(now + Math.random() * .02, 2200 + Math.random() * 2000, 1.5, .025 + Math.random() * .08 * (1 + grp.blow * 2), .012 + Math.random() * .02);
   if (music.next < now) music.next = now + .15;
   const km = keyMul();
   while (music.next < now + .3) {
@@ -1329,29 +1312,16 @@ function fillSign(i) {
     `<dt>Mode</dt><dd>${s.mode}</dd><dt>Ruler</dt><dd><i class="ph">Ruled by&nbsp;</i>${s.ruler.replace(/^the /, '').replace(/^./, c => c.toUpperCase())}</dd>` +
     `<dt>Rules</dt><dd><i class="ph">Rules&nbsp;</i>${s.body}</dd><dt>Star</dt><dd><i class="ph">Brightest star&nbsp;</i>${s.star}</dd>`;
   signEl.querySelector('.fact').textContent = s.fact;
-  const sunTxt = i === SUN_SIGN ? `<b>☉ The sun is in ${s.n} today.</b>` : `☉ The sun is in ${SIGNS[SUN_SIGN].n} today.`;
-  signEl.querySelector('.sun').innerHTML = i === 0 && SUN_SIGN !== 0 ? `${sunTxt} Aries season begins in <b>${daysToAries} days</b>, on 21 March.` : i === 0 ? `${sunTxt} Happy Aries season.` : s.el === 2 ? `${sunTxt} Air has no light here: it is your breath. Blow on the light.` : sunTxt;
+  const L = mod(sun.lam, 360), real = CONS[consAt(L)], tn = CONS[consAt(L + 180)], own = CONS.find(c => c.n === SIGNCONS[i]);
+  const isB = bday && Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6;
+  const day = `<b>${fmtDay(sun.day)}</b>`;
+  const first = real.n === SIGNCONS[i] ? `On ${day} the Sun is in ${s.n} by the calendar, and by the stars too.`
+    : `On ${day} the Sun is in ${s.n} by the calendar, but by the stars it is in <b>${real.n}</b>. The signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
+  signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first} That night <b>${tn.n}</b> is up from dusk to dawn; ${SIGNCONS[i]}’s own stars are up all night around <b>${fmtDay(dayOf(own.mid + 180))}</b>.`;
 }
 function showSign(i) {
   fillSign(i); signEl.classList.add('on'); signShown = true;
-  clearTimeout(signT); signT = setTimeout(() => signEl.classList.remove('on'), 22000);
-}
-function selectSign(i, quiet) {
-  i = ((i % 12) + 12) % 12;
-  const prev = sel; sel = i;
-  const d = ((30 * i * DEG - wheel.rot + Math.PI) % TAU + TAU) % TAU - Math.PI;   // the short way round from where the wheel is now
-  wheel.to = wheel.rot + d; wheel.free = false; wheel.vel = 0;
-  if (i !== prev) {
-    drawWheel(); setStars(i); G.sol = targetFor(i * 7 + tries[i]); placeStars(); drawPrint(); resetNight();
-    if (anim.leave < 0) { if (anim.form < .5) { fig = i; anim.form = 0; anim.formed = false; } else anim.leave = 0; }   // the last puppet walks off
-    signEl.classList.remove('on'); updateGoal(true); syncURL();
-  }
-  if (!quiet) {
-    bell(261.63 * Math.pow(2, i / 12), .8); retuneDrone();
-    const el = SIGNS[i].el;
-    if (el === 0 || el === 1 || el === 3) { const L = LAMPS[[0, 1, null, 2][el]]; if (!candle && !L.on) L.on = true; L.boost = 1; }
-    else puff();
-  }
+  clearTimeout(signT); signT = setTimeout(() => signEl.classList.remove('on'), 30000);
 }
 
 // ───────────────────────────────────────────── capture
@@ -1375,10 +1345,9 @@ function photo() {
     const small = t => t.split('').join(String.fromCharCode(8202));
     g.globalAlpha = .82; g.fillText(small('DAILIES  ·  NO. 003 — ARIES'), pad, h - pad - 96 * s);
     g.textAlign = 'right'; g.fillText('dailies-art.github.io/003-aries', w - pad, h - pad - 96 * s); g.textAlign = 'left'; g.globalAlpha = 1;
-    g.font = `400 ${54 * s}px "Instrument Serif", Georgia, serif`; g.fillText(`${SIGNS[sel].sym}, by ${candle ? 'candlelight' : 'three lights'}`, pad, h - pad - 40 * s);
+    g.font = `400 ${54 * s}px "Instrument Serif", Georgia, serif`; g.fillText(`${fmtDay(sun.day)}: the Sun in ${SIGNS[sel].n}`, pad, h - pad - 40 * s);
     g.font = `400 ${14 * s}px Inter, system-ui, sans-serif`; g.globalAlpha = .86;
-    const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    g.fillText(`${date}  ·  ${SIGNS[sel].n}${night.done ? `, the ${beast(sel)} in the sky` : ''}`, pad, h - pad); g.globalAlpha = 1;
+    g.fillText(`By the stars, ${realOf()}  ·  up all night, ${tonightOf()}`, pad, h - pad); g.globalAlpha = 1;
     save(c, `${SLUG[sel]}-postcard-${stamp()}.png`);
   };
 }
@@ -1426,169 +1395,106 @@ function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('ari
 const toStage = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * SW, (e.clientY - r.top) / r.height * SH]; };
 const ptrs = new Map();
 let drag = null, pinch = null, tap = null;
+const inWheel = (x, y) => Math.hypot(x - G.C[0], y - G.C[1]) < G.Ro + 30;
+const lamAtPt = (x, y) => mod(15 - (Math.atan2(y - G.C[1], x - G.C[0]) + Math.PI / 2) / DEG, 360);
+const nearSun = (x, y) => Math.hypot(x - sun.x, y - sun.y) < 48;
 canvas.addEventListener('pointerdown', e => {
-  const [x, y] = toStage(e); ptrs.set(e.pointerId, [x, y]); start(); wake();
-  if (e.pointerType === 'mouse') grp.mouse = [x, y];
+  const [x, y] = toStage(e); ptrs.set(e.pointerId, [x, y]); start(); wake(); closeBday();
   if (infoEl.classList.contains('open')) { closeInfo(); tap = null; return; }
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   if (ptrs.size >= 2) { pinch = true; drag = null; tap = null; return; }
   tap = { id: e.pointerId, sx: x, sy: y, st: performance.now(), moved: false };
-  if (wheelHit(x, y) >= 0) { drag = { kind: 'wheel', id: e.pointerId, x0: x, y0: y, a: Math.atan2(y - G.C[1], x - G.C[0]), t: performance.now(), on: false }; wheel.vel = 0; canvas.classList.add('grab'); }
-  else if (e.pointerType !== 'mouse') drag = { kind: 'group', id: e.pointerId, x0: x, y0: y, o0: [...grp.off], on: false };
+  if (inWheel(x, y) || nearSun(x, y)) drag = { kind: 'sun', id: e.pointerId, x0: x, y0: y, t: performance.now(), on: false };
 });
 canvas.addEventListener('pointermove', e => {
   const [x, y] = toStage(e); if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [x, y]);
-  if (e.pointerType === 'mouse') { if (!(drag && drag.kind === 'wheel')) { grp.mouse = [x, y]; grp.user = true; } wake(); canvas.style.cursor = drag && drag.kind === 'wheel' ? 'grabbing' : wheelHit(x, y) >= 0 ? 'grab' : shadowHit(x, y) ? 'pointer' : 'crosshair'; }
+  if (e.pointerType === 'mouse') { wake(); canvas.style.cursor = drag && drag.on ? 'grabbing' : shadowHit(x, y) ? 'pointer' : inWheel(x, y) || nearSun(x, y) ? 'grab' : 'default'; }
   if (pinch) return;
   if (tap && tap.id === e.pointerId && Math.hypot(x - tap.sx, y - tap.sy) > 10) tap.moved = true;
-  if (drag && drag.id === e.pointerId && drag.kind === 'wheel') {          // spin the wheel: it follows the finger round
-    const an = Math.atan2(y - G.C[1], x - G.C[0]), d = ((an - drag.a + Math.PI) % TAU + TAU) % TAU - Math.PI, now = performance.now();
-    drag.a = an;
-    if (!drag.on && Math.hypot(x - drag.x0, y - drag.y0) > 7) { drag.on = true; wheel.free = true; }
+  if (drag && drag.id === e.pointerId) {                         // drag the sun round the year
+    if (!drag.on && Math.hypot(x - drag.x0, y - drag.y0) > 7) { drag.on = true; sun.drag = true; sun.to = null; sun.arrive = null; sun.moved = true; canvas.classList.add('grab'); }
     if (!drag.on) return;
-    wheel.rot += d; wheel.vel = lerp(wheel.vel, d / Math.max(.008, (now - drag.t) / 1000), .45); drag.t = now;
-    return;
-  }
-  if (drag && drag.id === e.pointerId) {
-    const dx = x - drag.x0, dy = y - drag.y0;
-    if (!drag.on && Math.hypot(dx, dy) > 8) { drag.on = true; grp.user = true; }
-    if (!drag.on) return;
-    grp.off = [drag.o0[0] + dx, drag.o0[1] + dy];
+    sun.goal = sun.lam + mod(lamAtPt(x, y) - sun.lam + 180, 360) - 180; drag.t = performance.now();
   }
 });
 function endPointer(e) {
   ptrs.delete(e.pointerId);
-  if (pinch) { if (ptrs.size < 2) pinch = null; tap = null; drag = null; return; }
+  if (pinch) { if (ptrs.size < 2) pinch = null; tap = null; drag = null; sun.drag = false; return; }
   const [x, y] = toStage(e);
   const d = drag && drag.id === e.pointerId ? drag : null; if (d) drag = null;
   canvas.classList.remove('grab');
-  if (d && d.kind === 'wheel' && d.on) {                       // let it go: it spins on, slows, and clicks into a sign
-    if (performance.now() - d.t > 90) wheel.vel = 0;
-    wheel.vel = clamp(wheel.vel, -16, 16); wheel.free = true; tap = null; return;
-  }
-  if (d && d.kind === 'group' && d.on) {                    // keep the lights on the paper
-    const sp = lightPad(), gx = clamp(G.rest[0] + grp.off[0], sp, SW - sp), gy = clamp(G.rest[1] + grp.off[1], lightTop(), SH * .92);
-    grp.off = [gx - G.rest[0], gy - G.rest[1]];
+  if (d && d.on) {                                               // let go: the year coasts on and slows
+    sun.drag = false; sun.vel = performance.now() - d.t > 90 ? 0 : clamp(sun.vel, -260, 260); tap = null; return;
   }
   if (tap && tap.id === e.pointerId && !tap.moved && performance.now() - tap.st < 700 && e.type === 'pointerup') {
-    const w = wheelHit(x, y);
     if (shadowHit(x, y)) voice();
-    else if (w >= 0) { if (w === sel) { if (night.done && !signEl.classList.contains('on')) showSign(w); else signEl.classList.remove('on'); bell(261.63 * Math.pow(2, w / 12), .5); } else selectSign(w); }
-    else { anim.earAt = time; anim.blinkAt = time; tick(1.4); }
+    else if (nearSun(x, y)) { if (signEl.classList.contains('on')) signEl.classList.remove('on'); else showSign(sel); }
+    else if (inWheel(x, y)) { sun.moved = true; sunTo(lamAtPt(x, y)); }
+    else { anim.blinkAt = time; tick(1.4); }
   }
   tap = null;
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs.size) grp.mouse = null; });
-let wheelAcc = 0, wheelAt = 0;
-canvas.addEventListener('wheel', e => {                          // scroll turns the wheel a sign at a time
+canvas.addEventListener('wheel', e => {                          // scroll runs the days on or back
   e.preventDefault(); start(); wake();
-  wheelAcc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-  const now = performance.now();
-  if (Math.abs(wheelAcc) > 40 && now - wheelAt > 260) { selectSign(sel + Math.sign(wheelAcc)); wheelAcc = 0; wheelAt = now; tick(1.2); }
-  if (now - wheelAt > 600) wheelAcc *= .5;
+  const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  nudge(clamp(d, -120, 120) * .05);
 }, { passive: false });
-function setDepth(v) { depthU = clamp(v, 240, 1040); userDepth = true; }
-function toggleLamp(i) {
-  if (candle) { puff(); return; }
-  const L = LAMPS[i]; L.on = !L.on;
-  if (L.on) { whoosh(.5); toastMsg(`<i>${['△', '▽', '▽'][i]}</i> ${L.n} lit`, true); }
-  else { gutterSound(); toastMsg(`${L.n} light out`, true); }
-  syncURL();
-}
-function setCandle(on) {
-  candle = on; $('#lightsBadge').textContent = on ? '1' : '3';
-  if (!on) LAMPS.forEach(L => { L.on = true; });
-  toastMsg(on ? 'One candle · a single warm shadow' : 'Three lights · fire, earth and water');
-  whoosh(.5); syncURL();
+// your birthday
+const bdayEl = $('#bday'), bdD = $('#bdD'), bdM = $('#bdM');
+MONTHS.forEach((m, i) => bdM.add(new Option(m, i)));
+function fillDays() { const m = +bdM.value, n = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], v = +bdD.value || 1; bdD.innerHTML = ''; for (let d = 1; d <= n; d++) bdD.add(new Option(d, d)); bdD.value = Math.min(v, n); }
+bdM.value = bday ? bday[0] : today.getMonth(); fillDays(); bdD.value = bday ? bday[1] : today.getDate();
+bdM.onchange = fillDays;
+function openBday() { bdayEl.classList.add('on'); bdayEl.setAttribute('aria-hidden', 'false'); bdayEl.inert = false; $('#bBday').setAttribute('aria-pressed', 'true'); signEl.classList.remove('on'); wake(); setTimeout(() => bdD.focus({ preventScroll: true }), 60); }
+function closeBday() { if (!bdayEl.classList.contains('on')) return; bdayEl.classList.remove('on'); bdayEl.setAttribute('aria-hidden', 'true'); bdayEl.inert = true; $('#bBday').setAttribute('aria-pressed', 'false'); }
+const toggleBday = () => bdayEl.classList.contains('on') ? closeBday() : openBday();
+bdayEl.inert = true;
+bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); goBirthday(+bdM.value, +bdD.value); });
+function goBirthday(m, d) {                                      // the sun runs round to your birthday, and your sign walks on
+  bday = [m, d]; try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
+  drawWheel(); sun.moved = true; signEl.classList.remove('on');
+  sunTo(lamAt(dayFor(m, d)), null, true, () => { sun.shown = sel; showSign(sel); [0, 2, 4, 7, 9].forEach((n, k) => bell(SCALE[n] * 2 * keyMul(), .7, .05 + k * .14)); setTimeout(voice, 2900); });
 }
 let urlT = 0;
-function shareURL() {
-  const u = new URL(location.origin + location.pathname);
-  if (sel) u.searchParams.set('sign', SLUG[sel]);
-  if (candle) u.searchParams.set('lights', 'candle');
-  return u.toString();
-}
-function syncURL() { if (EMBED) return; clearTimeout(urlT); urlT = setTimeout(() => { try { const u = new URL(location.href); u.searchParams.delete('sign'); u.searchParams.delete('lights'); if (sel) u.searchParams.set('sign', SLUG[sel]); if (candle) u.searchParams.set('lights', 'candle'); history.replaceState(null, '', u.toString()); } catch (e) {} }, 300); }
+const mmdd = () => { const [d, m] = dateOf(sun.day); return `${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
+function shareURL() { const u = new URL(location.origin + location.pathname); u.searchParams.set('date', mmdd()); return u.toString(); }
+function syncURL() { if (EMBED || !sun.moved) return; clearTimeout(urlT); urlT = setTimeout(() => { try { const u = new URL(location.href); u.searchParams.delete('sign'); u.searchParams.delete('lights'); u.searchParams.set('date', mmdd()); history.replaceState(null, '', u.toString()); } catch (e) {} }, 400); }
 function shareLink() {
-  const url = shareURL(), title = `${SIGNS[sel].n} · Dailies No. 003`;
+  const url = shareURL(), title = `${fmtDay(sun.day)}, the Sun in ${SIGNS[sel].n} · Dailies No. 003`;
   const show = () => { const i = $('#iURL'); i.hidden = false; i.value = url; i.focus(); i.select(); toastMsg('Copy the link below'); };
   const copy = () => navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toastMsg('Link copied'), show) : show();
   if (navigator.share && COARSE) navigator.share({ title, url }).catch(() => {}); else copy();
 }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 
-// Tilt a phone to move the light. On by default on phones: it switches on as soon as readings arrive
-// (Android sends them freely); iOS sends none until a page asks from a tap, so then it asks on the first tap.
-const tilt = { on: false, x0: null, y0: null, asked: false, auto: true, seen: false };
-const canTilt = 'DeviceOrientationEvent' in window && COARSE;
-const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
-function tiltAxes(e) {
-  const a = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
-  if (a === 90) return [e.beta, -e.gamma];
-  if (a === 270 || a === -90) return [-e.beta, e.gamma];
-  if (a === 180 || a === -180) return [-e.gamma, -e.beta];
-  return [e.gamma, e.beta];
-}
-function onTilt(e) {
-  if (e.beta == null || e.gamma == null) return;
-  tilt.seen = true;
-  if (!tilt.on) { if (!tilt.auto) return; setTilt(true, true); }
-  const [x, y] = tiltAxes(e);
-  if (tilt.x0 === null) { tilt.x0 = x; tilt.y0 = y; }
-  tilt.x0 += (x - tilt.x0) * .003; tilt.y0 += (y - tilt.y0) * .003;
-  if (Math.abs(x - tilt.x0) > 3 || Math.abs(y - tilt.y0) > 3) grp.user = true;
-  grp.tiltX = clamp((x - tilt.x0) / 24, -1, 1); grp.tiltY = clamp((y - tilt.y0) / 24, -1, 1);
-}
+// Shake a phone and the creature calls (where the browser sends motion without asking).
 let accPrev = null, lastShake = 0;
 function onMotion(e) {
   const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
-  if (accPrev) { const d = Math.abs(a.x - accPrev[0]) + Math.abs(a.y - accPrev[1]) + Math.abs(a.z - accPrev[2]); if (d > 28 && time - lastShake > 1.2) { lastShake = time; start(); voice(); grp.puff = .7; } }
+  if (accPrev) { const d = Math.abs(a.x - accPrev[0]) + Math.abs(a.y - accPrev[1]) + Math.abs(a.z - accPrev[2]); if (d > 28 && time - lastShake > 1.2) { lastShake = time; start(); voice(); } }
   accPrev = [a.x, a.y, a.z];
 }
-function setTilt(on, quiet) {
-  tilt.on = on; tilt.auto = on; tilt.x0 = null; if (!on) grp.tiltX = grp.tiltY = 0;
-  $('#bTilt').setAttribute('aria-pressed', on); if (!quiet) toastMsg(on ? 'Tilt your phone to move the light' : 'Tilt off');
-}
-async function askTilt() {
-  tilt.asked = true;
-  try {
-    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {});
-    if (await DeviceOrientationEvent.requestPermission() !== 'granted') { toastMsg('Motion access was declined'); return false; }
-  } catch (e) { toastMsg('Motion access isn’t available'); return false; }
-  return true;
-}
-async function toggleTilt() { if (!tilt.on && needsAsk && !(await askTilt())) return; setTilt(!tilt.on); }
-if (canTilt) {
-  $('#title .hint span').textContent = 'Tilt or drag to move the light · spin the ring to change the sign';
-  $('#bTilt').hidden = false; $('#bFull').hidden = true;
-  window.addEventListener('deviceorientation', onTilt);
-  window.addEventListener('devicemotion', onMotion);
-  addEventListener('orientationchange', () => { tilt.x0 = null; });
-  if (needsAsk) addEventListener('pointerup', async e => {
-    if (tilt.asked || tilt.seen || tilt.on || !tilt.auto || e.pointerType === 'mouse' || e.target.closest('#bTilt')) return;
-    if (await askTilt()) setTilt(true);
-  });
-} else if (COARSE) $('#title .hint span').textContent = 'Drag inside the wheel to move the light · spin the ring to change the sign';
+if (COARSE) { $('#title .hint span').textContent = 'Drag the Sun round the wheel · tap the cake for your birthday'; window.addEventListener('devicemotion', onMotion); $('#bFull').hidden = true; }
 
-$('#bLights').onclick = () => setCandle(!candle); $('#bMic').onclick = toggleMic;
+$('#bBday').onclick = toggleBday; $('#bToday').onclick = goToday;
 $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
-$('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; $('#bTilt').onclick = toggleTilt;
+$('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
 $('#sign .x').onclick = () => { signEl.classList.remove('on'); };
 for (const b of document.querySelectorAll('#dock button')) b.addEventListener('click', () => { start(); wake(); });
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase(), tg = e.target;
-  if (k !== 'escape' && tg.closest && tg.closest('input,select,textarea')) return;
+  if (k !== 'escape' && tg.closest && tg.closest('input,select,textarea,#bday')) return;
   if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (k === ' ' || k === 'c') { e.preventDefault(); voice(); }
-  else if (k === 'arrowleft' || k === 'arrowright') { e.preventDefault(); selectSign(sel + (k === 'arrowright' ? 1 : -1)); }
-  else if (k === 'l') setCandle(!candle); else if (k === '1' || k === '2' || k === '3') toggleLamp(+k - 1);
-  else if (k === 'b') puff(); else if (k === 'm') toggleMic();
+  else if (k === 'arrowleft' || k === 'arrowright') { e.preventDefault(); nudge((k === 'arrowright' ? 1 : -1) * (e.shiftKey ? 7 : 1)); }
+  else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); sun.moved = true; sunTo(sun.lam + (k === 'arrowup' ? 30 : -30), .7); }
+  else if (k === 't') goToday(); else if (k === 'b') toggleBday();
   else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
-  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); signEl.classList.remove('on'); }
+  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); signEl.classList.remove('on'); closeBday(); }
   else return;
   start(); wake();
 });
@@ -1636,14 +1542,7 @@ function frame(now) {
   time += dt;
   const t0 = performance.now();
   depth += (depthU - depth) * Math.min(1, dt * 6);
-  if (wheel.free) {
-    if (!(drag && drag.kind === 'wheel')) {
-      wheel.rot += wheel.vel * dt; wheel.vel *= Math.exp(-dt * 2.4);
-      if (Math.abs(wheel.vel) < 1.1) selectSign(Math.round(wheel.rot / (30 * DEG)));
-    }
-  } else wheel.rot += (wheel.to - wheel.rot) * Math.min(1, dt * 4);
-  { const ix = Math.round(wheel.rot / (30 * DEG)); if (ix !== wheel.idx) { wheel.idx = ix; tick(1.3); } }   // a click for every sign that passes the pointer
-  updateLamps(dt); updateAnim(dt); buildPose(); drawShadowLayer(); updateStars(dt); updateSound(dt);
+  updateLamps(dt); updateAnim(dt); buildPose(); drawShadowLayer(); updateSky(dt); updateYear(dt); updateSound(dt);
   const t1 = performance.now();
   render();
   const t2 = performance.now();
@@ -1665,13 +1564,12 @@ canvas.addEventListener('webglcontextrestored', () => { glOK = initGL(); });
 glOK = initGL();
 if (!glOK) ctx2 = canvas.getContext('2d');
 if (CLEAN) document.body.classList.add('clean', 'started');
-if (candle) $('#lightsBadge').textContent = '1';
-fig = sel; setStars(sel);
+{ const dp = /^(\d\d?)-(\d\d?)$/.exec(params.get('date') || ''), si = SLUG.indexOf((params.get('sign') || '').toLowerCase());
+  if (dp) sun.lam = lamAt(dayFor(+dp[1] - 1, +dp[2])); else if (si >= 0) sun.lam = si * 30 + 15; }
+sel = Math.floor(mod(sun.lam, 360) / 30); fig = sel;
 layout();
-wheel.rot = wheel.to = 30 * sel * DEG; wheel.idx = sel;
-if (params.get('depth')) { depthU = depth = clamp(+params.get('depth') || G.d0, 240, 1040); userDepth = true; }
 if (params.has('formed')) { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }
-updateGoal();
+updateLamps(0); updateYear(0); updateGoal();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawPrint(); drawWheel(); });
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
@@ -1679,11 +1577,9 @@ requestAnimationFrame(t => { last = t; frame(t); });
 wake();
 
 window.__aries = {
-  get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, get STARS() { return STARS; }, cons, anim, grp, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
-  get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, wheelHit,
-  lampAt: (u, v) => { grp.fixed = [u, v]; }, lampFree: () => { grp.fixed = null; }, solve: () => { grp.fixed = [G.sol[0] / SW, G.sol[1] / SH]; }, night, win, wheel, FIGS, targetFor, get fig() { return fig; }, get sel() { return sel; },
-  depthTo: d => { setDepth(d); depth = depthU; }, select: (i, q) => selectSign(i, q), showSign, voice, puff, setCandle, toggleLamp,
-  reroll: n => { tries[sel] = n; layout(); },
+  get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, SKYS, SKYL, CONS, sun, anim, night, FIGS, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
+  get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
+  setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d) => goBirthday(m - 1, d), sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
   formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
 };
 })();
