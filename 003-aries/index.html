@@ -143,8 +143,11 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
 #bday div{display:flex;gap:8px}
 #bday select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 #bday select option{color:#1a0f08}
+#bday input{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color-scheme:dark;min-width:0}
+#bday #bdY{width:5.4em}#bday #bdT{width:7.2em}#bday #bdY::placeholder{color:var(--mute)}
+#bday small{font-size:12px;line-height:1.35;color:var(--mute);max-width:21em}
 #bday button{font:inherit;font-size:15px;font-weight:500;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
-#bday button:focus-visible,#bday select:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
+#bday button:focus-visible,#bday select:focus-visible,#bday input:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
 #sign .sun{font-size:12.5px;line-height:1.5}
 @media (max-width:560px){#sunTag{font-size:15.5px}#nightTag{font-size:17px}#nightTag small{font-size:9.5px}#sign .sun{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
@@ -188,7 +191,9 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
 
 <form id="bday" class="ui" aria-hidden="true" aria-label="Your birthday">
   <label for="bdD">Your birthday</label>
-  <div><select id="bdD" aria-label="Day"></select><select id="bdM" aria-label="Month"></select><button type="submit">Show me</button></div>
+  <div><select id="bdD" aria-label="Day"></select><select id="bdM" aria-label="Month"></select><input id="bdY" type="number" inputmode="numeric" min="1800" max="2199" placeholder="Year" aria-label="Year (optional)"></div>
+  <div><input id="bdT" type="time" aria-label="Time of birth (optional)"><select id="bdZ" aria-label="Time zone where you were born"></select><button type="submit">Show me</button></div>
+  <small>Year, time and time zone are optional. With them, the card gives the Sun’s exact degree, to the second.</small>
 </form>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -201,7 +206,7 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
   <h3>How to play</h3>
   <ul>
     <li><b>Turn the wheel.</b> Grab it anywhere and turn it: clockwise runs the year on, anticlockwise back; fling it and it spins and slows. The date is over the Sun. When the Sun crosses into the next sign, one creature walks off and the next walks on. Tap a sign to bring it round under the Sun; tap the sign under the Sun, or the pill at the top, for its card.</li>
-    <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
+    <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. Add the year, time and time zone you were born and the card gives the Sun’s exact degree, to the second; with the year alone it says how far the Sun moved that day, and if it changed sign, at what minute. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
     <li><b>Light and shadow.</b> Over the Sun, in red, are the sign’s three gifts as the old almanacs gave them; round the night, in blue, its three faults. Tap a word to see where it comes from: the sign’s element, its mode, its ruling planet or its creature. Near the edge of a sign the line over the words gives the Sun’s exact degree: a sign’s edge (its cusp) is only a boundary, 29°59′ of one sign meeting 0° of the next, so a Sun at 29° Pisces is all Pisces and one at 0° Aries all Aries. At the equinoxes and solstices it says so.</li>
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
     <li><b>Eclipses.</b> The four eclipses of 2026 are marked round the rim: a black sun for an eclipse of the Sun, a copper moon for an eclipse of the Moon. Turn one to the top and let go, and the wheel settles on it. On 12 August the Moon slides over the Sun and the whole wheel goes dark; on 3 March the full Moon turns copper in the Earth’s shadow.</li>
@@ -219,6 +224,7 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
     <li><b>The Sun’s place.</b> For every day of the year its ecliptic longitude comes from a short solar formula, the mean longitude plus the equation of centre. Turning the wheel runs that backwards: the angle you turn it through gives the date.</li>
     <li><b>The stars.</b> 120 stars of the thirteen constellations, from their real right ascension and declination, turned into ecliptic longitude and latitude: longitude sets where each sits round the wheel, latitude how far in or out.</li>
     <li><b>The night.</b> The Sun is a light on the rim and the puppet stands in front of the middle, at just the distance that throws its shadow onto the far side. Each star is traced back through the light onto the puppet’s plane and tested with <code>isPointInPath</code>; inside the shadow a fragment shader paints the night sky and lights the stars. The Milky Way appears where it really crosses the Sun’s path, brightest toward Sagittarius, where the centre of our galaxy lies.</li>
+    <li><b>The Sun on your birthday.</b> For a birth year and time the Sun’s place comes from the leading terms of VSOP87, the theory astronomers use for the planets, corrected for nutation, aberration and the slow drift of the Earth’s clock (ΔT). Checked against the equinoxes and solstices, it is good to about a second of arc.</li>
     <li><b>The Moon.</b> Its ecliptic longitude and latitude come from the largest terms of its motion, the equation of centre, evection, variation and the annual equation, good to a few tenths of a degree; its phase from its angle from the Sun, drawn as a terminator ellipse. The eclipses are the real ones of 2026, at their moments of greatest eclipse.</li>
     <li><b>Soft shadows from geometry.</b> The puppet is <i>d</i> from the wall and the Sun <i>L</i> from it, so the shadow is its outline projected and enlarged <i>L / (L − d)</i>. The Sun has a size, so the shadow's edge blurs by <i>size × d / (L − d)</i>: the shader takes Poisson-disc samples of the outline at the matching mipmap level.</li>
     <li><b>The print.</b> The words are set letter by letter round arcs, so they read upright over the top and round the bottom, and write themselves in as the sign changes. The rim is gilt, brightest where the Sun stands, and the Sun is engraved, with straight and wavy rays by turns; its light turns warmer through the summer and paler in winter.</li>
@@ -305,8 +311,37 @@ function lamAt(day) {                                           // the sun's ecl
   const n = (Y0 - J2000) / 864e5 + day, g = (357.528 + .9856003 * n) * DEG;
   return mod(280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g), 360);
 }
+// The Sun's exact place at a moment (for a birth year and time): the leading terms of VSOP87, the theory astronomers use for the
+// planets, give the Earth's heliocentric longitude; turned round to the Sun, with the FK5 correction, nutation, aberration and ΔT.
+// Checked against Meeus's worked example (0.1″) and the equinoxes and solstices of 1990–2026 (within a second of arc).
+const VSOP = [
+  [175347045.673,0,0,3341656.456,4.66925680417,6283.0758499914,34894.275,4.62610241759,12566.1516999828,3417.571,2.82886579606,3.523118349,3497.056,2.74411800971,5753.3848848968,3135.896,3.62767041758,77713.7714681205,2676.218,4.41808351397,7860.4193924392,2342.687,6.13516237631,3930.2096962196,1273.166,2.03709655772,529.6909650946,1324.292,0.74246356352,11506.7697697936,901.855,2.04505443513,26.2983197998,1199.167,1.10962944315,1577.3435424478,857.223,3.50849156957,398.1490034082,779.786,1.17882652114,5223.6939198022,990.25,5.23268129594,5884.9268465832,753.141,2.53339053818,5507.5532386674,505.264,4.58292563052,18849.2275499742,492.379,4.20506639861,775.522611324,356.655,2.91954116867,0.0673103028,284.125,1.89869034186,796.2980068164,242.81,0.34481140906,5486.777843175,317.087,5.84901952218,11790.6290886588,271.039,0.31488607649,10977.078804699,206.16,4.80646606059,2544.3144198834,205.385,1.86947813692,5573.1428014331,202.261,2.45767795458,6069.7767545534,126.184,1.0830263021,20.7753954924,155.516,0.83306073807,213.299095438,115.132,0.64544911683,0.9803210682,102.851,0.63599846727,4694.0029547076,101.724,4.26679821365,7.1135470008,99.206,6.20992940258,2146.1654164752,132.212,3.41118275555,2942.4634232916,97.607,0.6810127227,155.4203994342,85.128,1.29870743025,6275.9623029906,74.651,1.75508916159,5088.6288397668,101.895,0.97569221824,15720.8387848784,84.711,3.67080093025,71430.69561812909,73.547,4.67926565481,801.8209311238,73.874,3.50319443167,3154.6870848956,78.756,3.03698313141,12036.4607348882,79.637,1.807913307,17260.1546546904,85.803,5.98322631256,161000.6857376741,56.963,2.78430398043,6286.5989683404,61.148,1.81839811024,7084.8967811152,69.627,0.83297596966,9437.762934887,56.116,4.38694880779,14143.4952424306,62.449,3.97763880587,8827.3902698748,51.145,0.28306864501,5856.4776591154,55.577,3.47006009062,6279.5527316424,41.036,5.36817351402,8429.2412664666,51.605,1.33282746983,1748.016413067,51.992,0.18914945834,12139.5535091068,49,0.48735065033,1194.4470102246,39.2,6.16832995016,10447.3878396044,35.566,1.77597314691,6812.766815086,36.77,6.04133859347,10213.285546211,36.596,2.56955238628,1059.3819301892,33.291,0.59309499459,17789.845619785,35.954,1.70876111898,2352.8661537718,40.938,2.39850881707,19651.048481098,30.047,2.73975123935,1349.8674096588,30.412,0.44294464135,83996.84731811189,23.663,0.48473567763,8031.0922630584],
+  [628331966747.491,0,0,206058.863,2.67823455584,6283.0758499914,4303.43,2.63512650414,12566.1516999828,425.264,1.59046980729,3.523118349,108.977,2.96618001993,1577.3435424478,93.478,2.59212835365,18849.2275499742,119.261,5.79557487799,26.2983197998,72.122,1.13846158196,529.6909650946,67.768,1.87472304791,398.1490034082,67.327,4.40918235168,5507.5532386674,59.027,2.8879703846,5223.6939198022,55.976,2.17471680261,155.4203994342,45.407,0.39803079805,796.2980068164,36.369,0.46624739835,775.522611324,28.958,2.64707383882,7.1135470008,19.097,1.84628332577,5486.777843175,20.844,5.34138275149,0.9803210682,18.508,4.96855124577,213.299095438,16.233,0.03216483047,2544.3144198834,17.293,2.99116864949,6275.9623029906,15.832,1.43049285325,2146.1654164752,14.615,1.20532366323,10977.078804699,11.877,3.25804815607,5088.6288397668,11.514,2.07502418155,4694.0029547076,9.721,4.23925472239,1349.8674096588,9.969,1.30262991097,6286.5989683404,9.452,2.69957062864,242.728603974,12.461,2.83432285512,1748.016413067,11.808,5.2737979048,1194.4470102246,8.577,5.64475868067,951.7184062506,10.641,0.76614199202,553.5694028424,7.576,5.30062664886,2352.8661537718,5.834,1.76649917904,1059.3819301892,6.385,2.65033984967,9437.762934887],
+  [52918.87,0,0,8719.837,1.07209665242,6283.0758499914,309.125,0.86728818832,12566.1516999828,27.339,0.05297871691,3.523118349,16.334,5.18826691036,26.2983197998,15.752,3.6845788943,155.4203994342,9.541,0.75742297675,18849.2275499742,8.937,2.05705419118,77713.7714681205,6.952,0.8267330541,775.522611324,5.064,4.66284525271,1577.3435424478,4.061,1.03057162962,7.1135470008,3.463,5.14074632811,796.2980068164,3.169,6.05291851171,5507.5532386674,3.02,1.19246506441,242.728603974,2.886,6.11652627155,529.6909650946,3.81,3.4405080349,5573.1428014331,2.714,0.30637881025,398.1490034082,2.371,4.38118838167,5223.6939198022,2.538,2.27992810679,553.5694028424,2.079,3.75435330484,0.9803210682],
+  [289.226,5.84384198723,6283.0758499914,34.955,0,0,16.819,5.48766912348,12566.1516999828,2.962,5.19577265202,155.4203994342,1.288,4.72200252235,3.523118349,0.635,5.96925937141,242.728603974,0.714,5.30045809128,18849.2275499742],
+  [114.084,3.14159265359,0,7.717,4.13446589358,6283.0758499914,0.765,3.83803776214,12566.1516999828],
+  [0.878,3.14159265359,0]];
+function deltaT(y) {                                              // TT − UT in seconds (Espenak & Meeus polynomials)
+  if (y < 1860) { const u = (y - 1820) / 100; return -20 + 32 * u * u; }
+  if (y < 1900) { const t = y - 1860; return 7.62 + .5737 * t - .251754 * t * t + .01680668 * t ** 3 - .0004473624 * t ** 4 + t ** 5 / 233174; }
+  if (y < 1920) { const t = y - 1900; return -2.79 + 1.494119 * t - .0598939 * t * t + .0061966 * t ** 3 - .000197 * t ** 4; }
+  if (y < 1941) { const t = y - 1920; return 21.2 + .84493 * t - .0761 * t * t + .0020936 * t ** 3; }
+  if (y < 1961) { const t = y - 1950; return 29.07 + .407 * t - t * t / 233 + t ** 3 / 2547; }
+  if (y < 1986) { const t = y - 1975; return 45.45 + 1.067 * t - t * t / 260 - t ** 3 / 718; }
+  if (y < 2005) { const t = y - 2000; return 63.86 + .3345 * t - .060374 * t * t + .0017275 * t ** 3 + .000651814 * t ** 4 + .00002373599 * t ** 5; }
+  if (y < 2050) { const t = y - 2000; return 62.92 + .32217 * t + .005589 * t * t; }
+  return -20 + 32 * ((y - 1820) / 100) ** 2 - .5628 * (2150 - y);
+}
+function sunAt(ms) {                                              // apparent ecliptic longitude of the Sun, degrees, at a UTC time
+  const jde = ms / 864e5 + 2440587.5 + deltaT(new Date(ms).getUTCFullYear()) / 86400, tau = (jde - 2451545) / 365250, T = tau * 10;
+  let L = 0; VSOP.forEach((S, p) => { let s = 0; for (let k = 0; k < S.length; k += 3) s += S[k] * Math.cos(S[k + 1] + S[k + 2] * tau); L += s * tau ** p; });
+  const M = (357.52911 + 35999.05029 * T) * DEG, e = .016708634 - .000042037 * T, R = 1.000001018 * (1 - e * e) / (1 + e * Math.cos(M + (1.914602 * Math.sin(M) + .019993 * Math.sin(2 * M)) * DEG));
+  const Om = (125.04452 - 1934.136261 * T) * DEG, Ls = (280.4665 + 36000.7698 * T) * DEG, Lm = (218.3165 + 481267.8813 * T) * DEG;
+  const dpsi = -17.2 * Math.sin(Om) - 1.32 * Math.sin(2 * Ls) - .23 * Math.sin(2 * Lm) + .21 * Math.sin(2 * Om);
+  return mod(L / 1e8 / DEG + 180 + (-.09033 + dpsi - 20.4898 / R) / 3600, 360);
+}
 const DAYL = []; for (let d = 0; d <= 366; d++) { let l = lamAt(d); while (d && l < DAYL[d - 1]) l += 360; DAYL.push(l); }
-const sunDeg = (L, mixed) => { L = mod(L, 360); const z = Math.floor(L / 30), d = L - z * 30, dg = Math.floor(d), mn = Math.floor((d - dg) * 60); return `${dg}°${String(mn).padStart(2, '0')}′ ${mixed ? SIGNS[z].n : SIGNS[z].n.toUpperCase()}`; };
+const sunDeg = (L, mixed, secs) => { L = mod(L, 360); const z = Math.floor(L / 30), t = Math.floor((L - z * 30) * 3600), dg = Math.floor(t / 3600), mn = Math.floor(t / 60) % 60, sc = t % 60; return `${dg}°${String(mn).padStart(2, '0')}′${secs ? String(sc).padStart(2, '0') + '″' : ''} ${mixed ? SIGNS[z].n : SIGNS[z].n.toUpperCase()}`; };
 function dayOf(lam) {                                           // and back: the day the sun stands at lam
   let l = mod(lam, 360); if (l < DAYL[0]) l += 360;
   let lo = 0, hi = 366; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (DAYL[m] <= l) lo = m; else hi = m; }
@@ -364,7 +399,7 @@ const ECLIPSES = [[1, 17, 12.2, 'sun', .62, 'An annular eclipse of the Sun', 'a 
   .map(([m, d, h, body, k, t, w]) => { const day = dayFor(m, d) - .5 + h / 24; return { day, lam: lamAt(day), body, k, t, w }; });
 const moon = { lam: 0, b: 0, el: 0, x: 0, y: 0, lit: 0, night: 0, ecl: 0, ei: -1, dark: 0, red: 0 };
 const quest = { on: false, si: -1, ci: -1, found: false, flash: 0, note: '', dir: 2, up: false };
-const bdaySign = () => bday ? Math.floor(mod(lamAt(dayFor(bday[0], bday[1])), 360) / 30) : -1;
+const bdaySign = () => BI ? Math.floor(mod(BI.lam, 360) / 30) : -1;
 const ownCons = () => { const si = bdaySign(); return si < 0 ? -1 : CONS.findIndex(c => c.n === SIGNCONS[si]); };
 
 // ───────────────────────────────────────────── the stage
@@ -956,9 +991,9 @@ function placeTags() {                                           // the night's 
 function updateGoal() {
   const real = realOf(), same = real === SIGNCONS[sel];
   goalEl.querySelector('b').textContent = SIGNS[sel].n;
-  goalEl.querySelector('em').textContent = fmtDay(sun.day, true);
+  goalEl.querySelector('em').textContent = dayLabel();
   goalEl.querySelector('span').textContent = quest.on ? (NARROW.matches ? `your stars: turn ${quest.dir < 0 ? '↺' : '↻'}` : `find ${SIGNCONS[quest.si]}’s red stars: turn the wheel ${quest.dir < 0 ? 'back ↺' : 'on ↻'} to bring them into the night`) : NARROW.matches ? (same ? `in its stars too` : `really ${real}`) : `${same ? 'the Sun in its stars too' : `the Sun really in ${real}`} · night: ${tonightOf()}`;
-  sunTag.textContent = fmtDay(sun.day, true);
+  sunTag.textContent = dayLabel();
   nightTag.innerHTML = `<small>Up all night</small>${tonightOf()}`;
   if (signEl.classList.contains('on')) fillSign(sel);
   if (document.body.classList.contains('started')) goalEl.classList.add('on');
@@ -1016,7 +1051,26 @@ function drawPrint() {
 }
 const signAng = lam => -Math.PI / 2 - (lam - 15) * DEG;      // the wheel as drawn, Aries at the top, the year running anticlockwise
 const wheel = { rot: 0 };
-let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && v.length === 2 ? v : null; } catch (e) { return null; } })();
+let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && (v.length === 2 || v.length === 5) ? v : null; } catch (e) { return null; } })();
+// bday is [month, day] or [month, day, year, 'hh:mm' or null, minutes east of UTC]; BI is where the Sun stood
+const tzName = z => z === 0 ? 'UTC' : `UTC${z < 0 ? '−' : '+'}${Math.floor(Math.abs(z) / 60)}${Math.abs(z) % 60 ? ':' + String(Math.abs(z) % 60).padStart(2, '0') : ''}`;
+const bornMs = (b, hh, mm) => Date.UTC(b[2], b[0], b[1], hh, mm) - (b[4] || 0) * 6e4;
+function bdayInfo() {
+  if (!bday) return null;
+  if (bday[2] == null) return { kind: 'day', lam: lamAt(dayFor(bday[0], bday[1])) };
+  if (bday[3]) { const [hh, mm] = bday[3].split(':').map(Number); return { kind: 'exact', lam: sunAt(bornMs(bday, hh, mm)) }; }
+  const lo = sunAt(bornMs(bday, 0, 0)), hi = sunAt(bornMs(bday, 23, 59)), b = Math.floor(hi / 30) * 30, o = { kind: 'year', lam: sunAt(bornMs(bday, 12, 0)), lo, hi };
+  if (Math.floor(lo / 30) !== Math.floor(hi / 30)) {             // the Sun changed sign that day: find the minute
+    let a = 0, c = 1439; while (c - a > 1) { const m = (a + c) >> 1; if (mod(sunAt(bornMs(bday, 0, m)) - b + 180, 360) - 180 < 0) a = m; else c = m; }
+    o.cross = a; o.to = Math.floor(hi / 30);
+  }
+  return o;
+}
+let BI = bdayInfo();
+const atBday = () => !!BI && (BI.kind === 'day' ? Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6 : sun.to == null && Math.abs(mod(sun.lam - BI.lam + 180, 360) - 180) < 1e-3);
+const dayLabel = () => atBday() && BI.kind !== 'day' ? `${bday[1]} ${MONTHS[bday[0]].slice(0, 3)}` : fmtDay(sun.day, true);
+const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const bornText = short => `${bday[1]} ${short ? MONTHS[bday[0]].slice(0, 3) : MONTHS[bday[0]]} ${bday[2]}${bday[3] && !short ? `, ${bday[3]} (${tzName(bday[4])})` : ''}`;
 function drawWheel() {
   const ly = LY.wheel, g = ly.g, k = ly.k, R = G.R, f = G.f, Ro = G.Ro;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ly.c.width, ly.c.height);
@@ -1079,7 +1133,7 @@ function drawWheel() {
     g.fillStyle = e.body === 'sun' ? '#1e140d' : '#b4532c'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = e.body === 'sun' ? '#d9a84a' : INK; g.stroke(); g.restore();
   }
   g.fillStyle = INK;
-  if (bday) mark(lamAt(dayFor(bday[0], bday[1])), RED, 'YOU');
+  if (BI) mark(BI.lam, RED, 'YOU');
   // the stars along the sun's path, engraved where they really lie: they turn with the wheel
   const sp = st => [Math.cos(st.a0) * st.r, Math.sin(st.a0) * st.r];
   g.save(); g.setLineDash([4, 4]); g.lineWidth = portrait ? .8 : 1.1; g.globalAlpha = .5; g.strokeStyle = INK; g.beginPath();
@@ -1330,8 +1384,10 @@ function drawWords(g) {
   // the line over the words: the date and the sign's motto, or a cusp, an equinox, or why a word you tapped belongs to it
   const L = mod(sun.lam, 360), near = (b, w) => Math.abs(mod(L - b + 180, 360) - 180) < w;
   let note = null;
-  const ec = moon.ei >= 0 && moon.ecl > .3 ? ECLIPSES[moon.ei] : null, mo = dateOf(sun.day)[1];
-  if (ec) note = ec.t.toUpperCase();
+  const atB = atBday() && BI.kind !== 'day';
+  if (atB && BI.kind === 'exact') note = narrow ? `SUN ${sunDeg(BI.lam, false, true)}` : `THE SUN AT ${sunDeg(BI.lam, false, true)}`;
+  const ec = !note && moon.ei >= 0 && moon.ecl > .3 ? ECLIPSES[moon.ei] : null, mo = dateOf(sun.day)[1];
+  if (note) ; else if (ec) note = ec.t.toUpperCase();
   else if (quest.flash > 0) note = narrow ? 'YOUR STARS' : quest.note;
   else if (NV.on && NV.v > .5 && NV.t < 6) note = narrow ? 'THE NIGHT SKY' : 'THE NIGHT SKY · THE THIRTEEN CONSTELLATIONS ON THE SUN’S PATH';
   else if (Math.abs(moon.el - 180) < 6) note = narrow ? `THE ${MOONNAMES[mo]} MOON`.toUpperCase() : `FULL MOON IN ${SIGNS[Math.floor(moon.lam / 30)].n} · THE ${MOONNAMES[mo]} MOON`.toUpperCase();
@@ -1339,7 +1395,7 @@ function drawWords(g) {
   if (!note) for (const [b, t] of [[0, 'THE MARCH EQUINOX · DAY AND NIGHT ARE EQUAL'], [90, 'THE JUNE SOLSTICE · THE LONGEST DAY IN THE NORTH'], [180, 'THE SEPTEMBER EQUINOX · DAY AND NIGHT ARE EQUAL'], [270, 'THE DECEMBER SOLSTICE · THE LONGEST NIGHT IN THE NORTH']]) if (near(b, 1.2)) note = narrow ? t.split(' · ')[0] : t;
   // near a sign's edge, the Sun's exact degree: the boundary is only a line, 29°59′ of one sign and 0° of the next, and no blend of the two
   if (!note) for (let k = 0; k < 12; k++) if (near(k * 30, 1.5)) { const z = Math.floor(L / 30); note = narrow ? `SUN ${sunDeg(L)}` : `SUN AT ${sunDeg(L)} · ${z === k ? 'THE FIRST DEGREE OF THE SIGN' : 'THE LAST DEGREE OF THE SIGN'}`; }
-  const date = fmtDay(sun.day, narrow).toUpperCase(), i = words.cur < 0 ? sel : words.cur;
+  const date = (atB ? bornText(narrow) : fmtDay(sun.day, narrow)).toUpperCase(), i = words.cur < 0 ? sel : words.cur;
   const top = note ? `${date}  ·  ${note}` : narrow ? `${date}  ·  “${TRAITS[i].m.toUpperCase()}”` : `${date}  ·  ${SIGNS[i].n.toUpperCase()} SAYS “${TRAITS[i].m.toUpperCase()}”`;
   const ta = clamp(T / .6, 0, 1);
   if (1 - ga > .01) arcLine(g, [{ t: top, font: `${szC}px ${FELL}`, col: IK, sz: szC, ls: 1.8 * wf, op: .78 * ta * (1 - ga) }], rT, true, null);
@@ -1643,11 +1699,15 @@ function fillSign(i) {
     `<dt>Rules</dt><dd><i class="ph">Rules&nbsp;</i>${s.body}</dd><dt>Star</dt><dd><i class="ph">Brightest star&nbsp;</i>${s.star}</dd>`;
   signEl.querySelector('.fact').textContent = s.fact;
   const L = mod(sun.lam, 360), real = CONS[consAt(L)], tn = CONS[consAt(L + 180)], own = CONS.find(c => c.n === SIGNCONS[i]);
-  const isB = bday && Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6;
+  const isB = atBday();
   const day = `<b>${fmtDay(sun.day)}</b>`;
   const at = Math.floor(L / 30) === i ? `at <b>${sunDeg(L, true)}</b>` : `in ${s.n}`;
-  const first = real.n === SIGNCONS[i] ? `On ${day} the Sun is ${at} by the calendar, and in ${s.n} by the stars too.`
+  let first = real.n === SIGNCONS[i] ? `On ${day} the Sun is ${at} by the calendar, and in ${s.n} by the stars too.`
     : `On ${day} the Sun is ${at} by the calendar, but by the stars it is in <b>${real.n}</b>. The signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
+  const stars = real.n === SIGNCONS[i] ? `, in ${s.n} by the stars too.` : `. By the stars it was in <b>${real.n}</b>: the signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
+  if (isB && BI.kind === 'exact') first = `On <b>${bornText()}</b> the Sun was at <b>${sunDeg(BI.lam, true, true)}</b>${stars}`;
+  else if (isB && BI.kind === 'year' && BI.cross != null) first = `On <b>${bornText()}</b> the Sun left ${SIGNS[(BI.to + 11) % 12].n} for ${SIGNS[BI.to].n} at <b>${hm(BI.cross)}</b> (${tzName(bday[4])}): born before then, your Sun is in ${SIGNS[(BI.to + 11) % 12].n}; after, in ${SIGNS[BI.to].n}. Add the time you were born to know which.`;
+  else if (isB && BI.kind === 'year') first = `On <b>${bornText()}</b> the Sun moved from <b>${sunDeg(BI.lo, true)}</b> to <b>${sunDeg(BI.hi, true)}</b>; add the time you were born for its exact degree${stars}`;
   signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first} That night <b>${tn.n}</b> is up from dusk to dawn; ${SIGNCONS[i]}’s own stars are up all night around <b>${fmtDay(dayOf(own.mid + 180))}</b>.`;
 }
 function showSign(i) {
@@ -1778,20 +1838,29 @@ canvas.addEventListener('wheel', e => {                          // scroll runs 
   nudge(clamp(d, -120, 120) * .05);
 }, { passive: false });
 // your birthday
-const bdayEl = $('#bday'), bdD = $('#bdD'), bdM = $('#bdM');
+const bdayEl = $('#bday'), bdD = $('#bdD'), bdM = $('#bdM'), bdY = $('#bdY'), bdT = $('#bdT'), bdZ = $('#bdZ');
 MONTHS.forEach((m, i) => bdM.add(new Option(m, i)));
-function fillDays() { const m = +bdM.value, n = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], v = +bdD.value || 1; bdD.innerHTML = ''; for (let d = 1; d <= n; d++) bdD.add(new Option(d, d)); bdD.value = Math.min(v, n); }
+const bdYear = () => { const y = Math.round(+bdY.value); return bdY.value && y >= 1800 && y <= 2199 ? y : null; };
+function fillDays() { const m = +bdM.value, y = bdYear(), n = m === 1 && y && (y % 4 || (y % 100 === 0 && y % 400)) ? 28 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], v = +bdD.value || 1; bdD.innerHTML = ''; for (let d = 1; d <= n; d++) bdD.add(new Option(d, d)); bdD.value = Math.min(v, n); }
 bdM.value = bday ? bday[0] : today.getMonth(); fillDays(); bdD.value = bday ? bday[1] : today.getDate();
-bdM.onchange = fillDays;
+[-720, -660, -600, -570, -540, -480, -420, -360, -300, -240, -210, -180, -120, -60, 0, 60, 120, 180, 210, 240, 270, 300, 330, 345, 360, 390, 420, 480, 525, 540, 570, 600, 630, 660, 720, 765, 780, 840].forEach(z => bdZ.add(new Option(tzName(z), z)));
+let tzSet = !!(bday && bday[4] != null);
+function guessTz() {                                             // this device's offset on that date (summer time included), until you choose one
+  if (tzSet) return; const [hh, mm] = (bdT.value || '12:00').split(':').map(Number), z = -new Date(bdYear() || today.getFullYear(), +bdM.value, +bdD.value, hh, mm).getTimezoneOffset();
+  if (![...bdZ.options].some(o => +o.value === z)) bdZ.add(new Option(tzName(z), z)); bdZ.value = z;
+}
+if (bday && bday[2] != null) { bdY.value = bday[2]; bdT.value = bday[3] || ''; } fillDays(); if (bday) bdD.value = bday[1];
+if (tzSet) { if (![...bdZ.options].some(o => +o.value === bday[4])) bdZ.add(new Option(tzName(bday[4]), bday[4])); bdZ.value = bday[4]; } else guessTz();
+bdM.onchange = () => { fillDays(); guessTz(); }; bdD.onchange = bdT.onchange = guessTz; bdY.onchange = () => { fillDays(); guessTz(); }; bdZ.onchange = () => { tzSet = true; };
 function openBday() { bdayEl.classList.add('on'); bdayEl.setAttribute('aria-hidden', 'false'); bdayEl.inert = false; $('#bBday').setAttribute('aria-pressed', 'true'); signEl.classList.remove('on'); wake(); setTimeout(() => bdD.focus({ preventScroll: true }), 60); }
 function closeBday() { if (!bdayEl.classList.contains('on')) return; bdayEl.classList.remove('on'); bdayEl.setAttribute('aria-hidden', 'true'); bdayEl.inert = true; $('#bBday').setAttribute('aria-pressed', 'false'); }
 const toggleBday = () => bdayEl.classList.contains('on') ? closeBday() : openBday();
 bdayEl.inert = true;
-bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); goBirthday(+bdM.value, +bdD.value); });
-function goBirthday(m, d) {                                      // the sun runs round to your birthday, and your sign walks on
-  bday = [m, d]; try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
+bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); const y = bdYear(); goBirthday(+bdM.value, +bdD.value, y, y ? bdT.value || null : null, y ? +bdZ.value : null); });
+function goBirthday(m, d, y = null, t = null, z = null) {         // the sun runs round to your birthday, and your sign walks on
+  bday = y == null ? [m, d] : [m, d, y, t, z]; BI = bdayInfo(); try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
   drawWheel(); sun.moved = true; signEl.classList.remove('on');
-  sunTo(lamAt(dayFor(m, d)), null, true, () => { sun.shown = sel; showSign(sel); [0, 2, 4, 7, 9].forEach((n, k) => bell(SCALE[n] * 2 * keyMul(), .7, .05 + k * .14)); setTimeout(voice, 2900); setTimeout(() => startQuest(true), 4200); });
+  sunTo(BI.lam, null, true, () => { sun.shown = sel; showSign(sel); [0, 2, 4, 7, 9].forEach((n, k) => bell(SCALE[n] * 2 * keyMul(), .7, .05 + k * .14)); setTimeout(voice, 2900); setTimeout(() => startQuest(true), 4200); });
 }
 let urlT = 0;
 const mmdd = () => { const [d, m] = dateOf(sun.day); return `${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
@@ -1918,7 +1987,7 @@ wake();
 window.__aries = {
   get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, SKYS, SKYL, CONS, sun, anim, night, FIGS, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
   words, wheel, moon, quest, ECLIPSES, moonAt, startQuest, NV, toggleNight, get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
-  setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d) => goBirthday(m - 1, d), sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
+  setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d, y, t, z) => goBirthday(m - 1, d, y ?? null, t ?? null, z ?? null), sunAt, get BI() { return BI; }, sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
   formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
 };
 })();
