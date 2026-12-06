@@ -161,6 +161,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit.</li>
     <li><b>The shifts</b> fade each piece in or out over half a second; a piece only becomes solid once it is mostly there. The black hole pulls the ball toward its middle, harder the nearer it gets but never as hard as gravity, so it can bend a shot but never hold the ball. Speed is the length of each physics step: at 105% the same seven hundred steps a second each cover 5% more time.</li>
     <li><b>Tilt</b> comes from the phone's orientation sensor (on an iPhone it asks first). Left and right turn the hue of every light with the same colour matrix CSS uses for hue-rotate; forward and back brighten the rays.</li>
+    <li><b>The sky.</b> The stars are drawn once; the brighter quarter of them then twinkle, each at its own pace, and the brightest few catch the light with a four-pointed glint at the top of each twinkle, warm, cool or, now and then, in every colour. Behind them three soft washes of neighbouring colours wander across space and turn slowly round the spectrum, once every two and a half minutes.</li>
     <li><b>The camera.</b> On a wide screen, once a game starts, the view comes in closer than the whole table and glides up and down after the lowest ball, looking ahead the way it is moving, so the flippers are always in view when the ball comes down.</li>
     <li><b>Colour.</b> The table's light eases from colour to colour as you light them; in Prism it runs round the whole spectrum. The ball leaves a trail in every colour at once.</li>
     <li><b>Sound.</b> All synthesised with Web Audio: the thud of the flippers, a note for each bumper in the colour's place in the scale, the hum of the road under the ball, and a rising run of seven notes for every lap.</li>
@@ -599,6 +600,20 @@ function view(dt) {                                              // the whole ta
 }
 function glowSprite() { const c = document.createElement('canvas'), n = 64; c.width = c.height = n; const q = c.getContext('2d'), gr = q.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, n, n); return c; }
 const GLOW = glowSprite(), GCACHE = new Map();
+const SPARK = (() => {                                            // a four-pointed glint, like a star caught through a lens
+  const c = document.createElement('canvas'), n = 64; c.width = c.height = n; const q = c.getContext('2d'); q.translate(n / 2, n / 2); q.globalCompositeOperation = 'lighter';
+  for (const [w, l, a, rot] of [[1.4, 31, .95, 0], [1.4, 31, .95, Math.PI / 2], [3.4, 16, .35, 0], [3.4, 16, .35, Math.PI / 2], [1, 11, .4, Math.PI / 4], [1, 11, .4, -Math.PI / 4]]) {
+    q.save(); q.rotate(rot); const gr = q.createLinearGradient(-l, 0, l, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    q.fillStyle = gr; q.fillRect(-l, -w / 2, 2 * l, w); q.restore();
+  }
+  const gr = q.createRadialGradient(0, 0, 0, 0, 0, 7); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(-7, -7, 14, 14);
+  return c;
+})(), SCACHE = new Map(), STINT = [[255, 255, 255], [255, 214, 172], [188, 208, 255]];
+function sparkOf(c) {
+  const k = ((c[0] >> 4) << 8) | ((c[1] >> 4) << 4) | (c[2] >> 4); let s = SCACHE.get(k); if (s) return s;
+  s = document.createElement('canvas'); s.width = s.height = 64; const q = s.getContext('2d'); q.drawImage(SPARK, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = rgba(mix(c, WHITE, .25)); q.fillRect(0, 0, 64, 64);
+  q.globalCompositeOperation = 'lighter'; q.globalAlpha = .6; q.drawImage(SPARK, 16, 16, 32, 32); SCACHE.set(k, s); return s;
+}
 function glowOf(c) {                                              // a soft round light in one colour (rounded to keep the cache small)
   const k = ((c[0] >> 4) << 8) | ((c[1] >> 4) << 4) | (c[2] >> 4); let s = GCACHE.get(k); if (s) return s;
   s = document.createElement('canvas'); s.width = s.height = 64; const q = s.getContext('2d'); q.drawImage(GLOW, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = rgba(c); q.fillRect(0, 0, 64, 64);
@@ -620,9 +635,9 @@ function bake() {
   let gr = b.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, '#0b0627'); gr.addColorStop(.5, '#120a35'); gr.addColorStop(1, '#05031a'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
   b.globalCompositeOperation = 'lighter';
   const neb = [[150, 50, 220], [40, 110, 230], [230, 60, 160], [40, 190, 210], [255, 120, 60]];
-  for (let i = 0; i < 18; i++) { const x = rnd() * W, y = rnd() * H, r = Math.max(W, H) * (.12 + rnd() * .3), c = neb[(rnd() * neb.length) | 0]; gr = b.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(c, .1 + rnd() * .08)); gr.addColorStop(1, rgba(c, 0)); b.fillStyle = gr; b.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 18; i++) { const x = rnd() * W, y = rnd() * H, r = Math.max(W, H) * (.12 + rnd() * .3), c = neb[(rnd() * neb.length) | 0]; gr = b.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rgba(c, .05 + rnd() * .05)); gr.addColorStop(1, rgba(c, 0)); b.fillStyle = gr; b.fillRect(x - r, y - r, 2 * r, 2 * r); }
   const n = Math.round(W * H / 520); TWINK = [];
-  for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * H, m = rnd(), r = .3 + m * m * 1.3, hue = rnd(); b.fillStyle = hue < .12 ? `rgba(255,200,170,${.25 + m * .6})` : hue < .3 ? `rgba(180,200,255,${.25 + m * .6})` : `rgba(240,238,255,${.2 + m * .6})`; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); if (m > .9) TWINK.push([x, y, r, rnd() * TAU, 1 + rnd() * 2]); }
+  for (let i = 0; i < n; i++) { const x = rnd() * W, y = rnd() * H, m = rnd(), r = .3 + m * m * 1.3, hue = rnd(); b.fillStyle = hue < .12 ? `rgba(255,200,170,${.25 + m * .6})` : hue < .3 ? `rgba(180,200,255,${.25 + m * .6})` : `rgba(240,238,255,${.2 + m * .6})`; b.beginPath(); b.arc(x, y, r, 0, TAU); b.fill(); if (m > .72) TWINK.push([x, y, r, rnd() * TAU, 1 + rnd() * 2.5, hue < .12 ? 1 : hue < .3 ? 2 : rnd() < .18 ? 3 : 0, m > .93]); }   // the brighter quarter twinkle; the brightest few sparkle
   // the table, on its own layer so the camera can move it: dark glass floating in space
   TB.width = Math.ceil((TW + 2 * TBM) * S * DPR); TB.height = Math.ceil((TH + 2 * TBM + 30) * S * DPR);
   b = TB.getContext('2d'); b.setTransform(DPR * S, 0, 0, DPR * S, DPR * S * TBM, DPR * S * (TBM + 30));
@@ -900,7 +915,18 @@ function render() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.drawImage(BG, 0, 0);
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'lighter';
-  for (const [x, y, r, ph, f] of TWINK) { const a = .5 + .5 * Math.sin(T * f + ph); if (a < .3) continue; g.globalAlpha = a * .7; g.drawImage(GLOW, x - r * 4, y - r * 4, r * 8, r * 8); }
+  // the colour of space drifts slowly round the spectrum: three soft washes of neighbouring colours, wandering, one turn every two and a half minutes
+  const hz = T / 150 + .7, R0 = Math.max(W, H) * .8;
+  for (let i = 0; i < 3; i++) {
+    const c = rainbow(hz + i * .07), px = W * (.5 + .45 * Math.cos(T * .011 + i * 2.1)), py = H * (.5 + .4 * Math.sin(T * .015 + i * 1.7)), wg = g.createRadialGradient(px, py, 0, px, py, R0);
+    wg.addColorStop(0, rgba(c, .2)); wg.addColorStop(.5, rgba(c, .08)); wg.addColorStop(1, rgba(c, 0)); g.fillStyle = wg; g.fillRect(0, 0, W, H);
+  }
+  // the stars twinkle, and the brightest catch the light now and then
+  for (const [x, y, r, ph, f, tn, big] of TWINK) {
+    const v = .5 + .5 * Math.sin(T * f + ph);
+    if (v > .3) { g.globalAlpha = v * .7; g.drawImage(GLOW, x - r * 4, y - r * 4, r * 8, r * 8); }
+    if (big) { const sp = v ** 14; if (sp > .04) { const L = r * (9 + 10 * sp); g.globalAlpha = sp; g.drawImage(sparkOf(tn === 3 ? rainbow(T * .15 + ph) : STINT[tn]), x - L, y - L, 2 * L, 2 * L); } }
+  }
   g.globalAlpha = 1;
   // the whole scene takes the table's colour
   const cx = ox + 285 * S, cy = oy + 520 * S, R = Math.max(W, H) * .75, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);
@@ -1139,7 +1165,7 @@ requestAnimationFrame(t => { last = t; frame(t); });
 wake();
 
 window.__prism = {
-  game, balls, FLIPS, BUMPERS, TARGETS, PL, perf, ROAD, TUN, SPIN, STARS, ELS, EL, HOLE, DRIFT, tilt, planShift, doShift, get W() { return W; }, get H() { return H; }, get S() { return S; }, get T() { return T; },
+  game, balls, FLIPS, BUMPERS, TARGETS, PL, perf, ROAD, TUN, SPIN, STARS, ELS, EL, HOLE, DRIFT, tilt, planShift, doShift, get W() { return W; }, get H() { return H; }, get S() { return S; }, get T() { return T; }, set T(v) { T = v; },
   get auto() { return auto; }, set auto(v) { auto = v; }, get paused() { return paused; }, set paused(v) { paused = v; },
   press: (side, on) => press(side, 'dbg', on), launch: p => { if (p !== undefined) PL.pull = p; launch(); }, newGame, lap: () => lap(balls[0]), light, startPrism, step, newBall, serve, say,
   toScreen: (x, y) => [ox + x * S, oy + y * S], photo, stampDater,
