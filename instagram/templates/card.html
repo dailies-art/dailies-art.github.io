@@ -9,7 +9,7 @@
   ?card=end     1080×1350  last slide: the logo and where to play
   ?card=story   1080×1920  story: today's piece, room for a link sticker
   ?card=avatar  1080×1080  profile picture (add &dark for the night version)
-  Params: no=001 title=Reef date=2026-12-05 img=<still, relative to this page> sub=<one line>
+  Params: no=001 title=Reef date=2026-12-05 img=<still, relative to this page> sub=<one line> pos=<optional CSS background-position for the still's crop>
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ set('.title', q.get('title') || 'Reef');
 set('.date', fmt(q.get('date') || '2026-12-05'));
 set('.sub', q.get('sub') || '');
 const img = q.get('img');
-if (img) document.querySelectorAll('.print').forEach(e => e.style.backgroundImage = `url("${img}")`);
+if (img) document.querySelectorAll('.print').forEach(e => { e.style.backgroundImage = `url("${img}")`; if (q.get('pos')) e.style.backgroundPosition = q.get('pos'); });
 document.querySelector('.avatar img').src = `../../assets/brand/logo/dailies-mark-${dark ? 'vermilion' : 'red'}-worn.svg`;
 document.documentElement.style.height = document.body.style.height = { cover: 1350, end: 1350, story: 1920, avatar: 1080 }[card] + 'px';
 </script>
