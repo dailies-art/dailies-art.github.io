@@ -89,10 +89,27 @@ body.started #title{opacity:0;transform:translateY(-10px)}
 #sign .fact{font-family:var(--serif);font-size:16.5px;line-height:1.34;color:var(--ink)}
 #sign .sun{margin-top:9px;font-size:12px;color:var(--mute)}
 #sign .sun b{color:#ffcf8a;font-weight:500}
+#sign .about{margin:0 0 6px;color:var(--ink)}#sign .about q{font-family:var(--serif);font-style:italic;font-size:1.18em;color:#ffcf8a;quotes:'“' '”'}
+#sign .traits{margin:0 0 9px}#sign .traits b{font-weight:500;color:#ef8a72}#sign .traits i{font-style:normal;font-weight:500;color:#9fb0e8}
+body:not(.popside) #sign .more .about,body:not(.popside) #sign .more .traits{font-size:14px;line-height:1.5}
 #sign .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-size:19px}
 #sign .x:hover{background:rgba(255,255,255,.1)}
 #sign .x:focus-visible{outline:2px solid #ffb45a}
 @media (max-width:560px){#sign{left:10px;right:10px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 12px);padding:12px 14px 11px;font-size:12px}#sign h2{font-size:30px}#sign .gl{width:36px;height:36px}#sign .fact{font-size:14.5px}#sign dl{display:flex;flex-wrap:wrap;gap:2px 12px;margin:8px 0 6px}#sign dl dt{display:none}#sign .ph{display:inline}#sign dd{font-size:12.5px}#sign dd+dd::before{content:'';}#sign .sun{margin-top:6px;font-size:11.5px}#sign .sub{font-size:12px}}
+#sky{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,#101c3c 0%,#091129 55%,#04070f 100%);visibility:hidden;pointer-events:none;touch-action:none;clip-path:circle(var(--r0,10px) at var(--cx,50%) var(--cy,50%));transition:clip-path .75s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.3,.7,.3,1),opacity .45s ease,visibility 0s linear .75s}
+#sky.on{visibility:visible;pointer-events:auto;clip-path:circle(160% at var(--cx,50%) var(--cy,50%));transition:clip-path .75s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.3,.7,.3,1),opacity .45s ease,visibility 0s}
+#sky.drag,#sky.drag canvas,#sky.notr,#sky.notr canvas,#sky.notr .cap,#sky.notr .x,#sky.notr .hint{transition:none!important}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;transform:var(--t0,none);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+#sky.on canvas{transform:none}
+#sky .cap{position:absolute;left:0;right:0;top:max(26px,env(safe-area-inset-top));text-align:center;pointer-events:none;opacity:0;transition:opacity .5s ease}
+#sky h3{font:400 34px/1 var(--serif);color:#f3e9d6;margin:0}
+#sky .cap p{font:400 13px/1.3 'IM Fell English SC',var(--serif);letter-spacing:.14em;color:rgba(243,215,154,.78);margin:7px 0 0}
+#sky .x{all:unset;cursor:pointer;position:absolute;top:max(16px,env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#f3e9d6;background:rgba(255,255,255,.08);opacity:0;transition:opacity .5s ease}
+#sky .x:focus-visible{outline:2px solid #ffb45a}
+#sky .hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:rgba(243,233,214,.55);pointer-events:none;opacity:0;transition:opacity .5s ease}
+#sky.on .cap,#sky.on .x,#sky.on .hint{opacity:1;transition-delay:.35s}
+#sky .hint::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:rgba(243,233,214,.28);margin:0 auto 8px}
+@media (max-width:560px){#sky h3{font-size:28px}#sky .cap p{font-size:11.5px}}
 #toast{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,8px);padding:9px 16px;border-radius:999px;background:rgba(20,12,8,.86);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;white-space:nowrap;max-width:calc(100vw - 24px)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 body.popside #toast{left:auto;right:var(--popR,22px);top:112px;bottom:auto;transform:translate(0,-6px)}
@@ -186,9 +203,18 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
   <div class="hd" aria-expanded="false"><i class="grab"></i><svg class="gl" viewBox="0 0 20 20"><path/></svg><div><h2></h2><div class="sub"></div></div><svg class="chev" viewBox="0 0 20 20"><path d="M5 12.5l5-5 5 5"/></svg></div>
   <div class="more">
   <dl></dl>
+  <p class="about"></p>
+  <p class="traits"></p>
   <p class="fact"></p>
   <p class="sun"></p>
   </div>
+</section>
+
+<section id="sky" aria-hidden="true" aria-label="The night sky">
+  <canvas></canvas>
+  <div class="cap"><h3>The night sky</h3><p>The thirteen constellations on the Sun’s path</p></div>
+  <button class="x" aria-label="Close the night sky">×</button>
+  <div class="hint">Swipe down to put the sky away</div>
 </section>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
@@ -221,12 +247,12 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
   <h3>How to play</h3>
   <ul>
     <li><b>Turn the wheel.</b> Grab it anywhere and turn it: clockwise runs the year on, anticlockwise back; fling it and it spins and slows. The date is over the Sun. When the Sun crosses into the next sign, one creature walks off and the next walks on. Tap a sign to bring it round under the Sun; tap the sign under the Sun, or the pill at the top, for its card.</li>
-    <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. Add the year, time and time zone you were born and the card gives the Sun’s exact degree, to the second; with the year alone it says how far the Sun moved that day, and if it changed sign, at what minute. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
+    <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. Add the year, time and time zone you were born and the card gives the Sun’s exact degree, to the second; with the year alone it says how far the Sun moved that day, and if it changed sign, at what minute. The card tells you your sign: its element, mode and ruler, the part of the body it rules, its brightest star, its opposite sign and natural house, its motto, its gifts and shadows, and a story.</li>
     <li><b>Light and shadow.</b> Over the Sun, in red, are the sign’s three gifts as the old almanacs gave them; round the night, in blue, its three faults. Tap a word to see where it comes from: the sign’s element, its mode, its ruling planet or its creature. Near the edge of a sign the line over the words gives the Sun’s exact degree: a sign’s edge (its cusp) is only a boundary, 29°59′ of one sign meeting 0° of the next, so a Sun at 29° Pisces is all Pisces and one at 0° Aries all Aries. At the equinoxes and solstices it says so.</li>
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
     <li><b>Eclipses.</b> The four eclipses of 2026 are marked round the rim: a black sun for an eclipse of the Sun, a copper moon for an eclipse of the Moon. Turn one to the top and let go, and the wheel settles on it. On 12 August the Moon slides over the Sun and the whole wheel goes dark; on 3 March the full Moon turns copper in the Earth’s shadow.</li>
     <li><b>Find your own stars.</b> Once you have given your birthday, your sign’s stars are engraved in red. On your birthday they are behind the Sun, so you can never see them; turn the wheel until they are in the night and they come out in gold.</li>
-    <li><b>The night sky.</b> The middle of the wheel opens dark: all thirteen constellations along the Sun’s path shine in gold, figures and names, and turn with the wheel. Your own is in red. Tap the Sun (or press N) for daylight: your sign’s shadow puppet steps in front of the Earth, and its shadow is the night. Tap it again for the whole sky.</li>
+    <li><b>The night sky.</b> The middle of the wheel opens dark: all thirteen constellations along the Sun’s path shine in gold, figures and names, and turn with the wheel. Your own is in red. Tap the Sun (or press N) for daylight: your sign’s shadow puppet steps in front of the Earth, and its shadow is the night. Tap it again for the whole sky. Tap the stars in the middle and the sky opens out to fill the screen, larger and named, with the Milky Way, where the Sun is, and what is up all night; swipe it down (or press Esc) to put it away.</li>
     <li><b>Read the night.</b> The shadow is the night side of the Earth, and the stars in it come out in gold, with the constellation that is up all night named in it. Your own sign’s stars are always hidden by the Sun on your birthday: they are up all night half a year later.</li>
     <li><b>Tap the shadow</b> and the creature calls: the ram bleats, the bull lows, the lion roars, the archer looses an arrow, the scales tip. Shake your phone, or press Space, to do the same.</li>
   </ul>
@@ -317,6 +343,12 @@ const SIGNS = [
   ['Pisces', 'The Fishes', 'Jupiter', '19 February – 20 March', 'the feet', 'Alpherg', 'Two fishes tied by a cord. The spring equinox now lies among their stars, carried there by the slow wobble of the earth.'],
 ].map((s, i) => ({ n: s[0], sym: s[1], ruler: s[2], dates: s[3], body: s[4], star: s[5], fact: s[6], el: i % 4, mode: MODES[i % 3] }));
 const SLUG = SIGNS.map(s => s.n.toLowerCase());
+// what each sign stands for in a chart: its natural house, and the modern co-rulers of the last three water and air signs
+const HOUSES = ['the self, the body and first impressions', 'money, possessions and what you value', 'talk, learning, siblings and short journeys', 'home, family and roots',
+  'creativity, play, romance and children', 'daily work, health and service', 'partners, marriage and open rivals', 'shared resources, intimacy, death and rebirth',
+  'faith, philosophy, long journeys and higher learning', 'career, reputation and public life', 'friends, groups, hopes and causes', 'the hidden, solitude and the unconscious'];
+const MODERN = { 7: 'Pluto', 10: 'Uranus', 11: 'Neptune' };
+const ordN = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 let sel = Math.max(0, SLUG.indexOf((params.get('sign') || '').toLowerCase()));
 
 // ───────────────────────────────────────────── the year: where the sun stands on each day
@@ -1711,20 +1743,24 @@ function fillSign(i) {
   signEl.querySelector('.sub').textContent = `${s.sym} · ${s.dates}`;
   signEl.querySelector('dl').innerHTML =
     `<dt>Element</dt><dd style="--c:${el.c}"><span style="color:${el.c};display:flex">${svgPath(el.tri).replace('<svg', '<svg stroke="currentColor"')}</span>${el.n}</dd>` +
-    `<dt>Mode</dt><dd>${s.mode}</dd><dt>Ruler</dt><dd><i class="ph">Ruled by&nbsp;</i>${s.ruler.replace(/^the /, '').replace(/^./, c => c.toUpperCase())}</dd>` +
-    `<dt>Rules</dt><dd><i class="ph">Rules&nbsp;</i>${s.body}</dd><dt>Star</dt><dd><i class="ph">Brightest star&nbsp;</i>${s.star}</dd>`;
+    `<dt>Mode</dt><dd>${s.mode}</dd><dt>Ruler</dt><dd><i class="ph">Ruled by&nbsp;</i>${s.ruler.replace(/^the /, '').replace(/^./, c => c.toUpperCase())}${MODERN[i] ? ` <i class="ph" style="display:inline">(modern: ${MODERN[i]})</i>` : ''}</dd>` +
+    `<dt>Rules</dt><dd><i class="ph">Rules&nbsp;</i>${s.body}</dd><dt>Star</dt><dd><i class="ph">Brightest star&nbsp;</i>${s.star}</dd>` +
+    `<dt>Opposite</dt><dd><i class="ph">Opposite&nbsp;</i>${SIGNS[(i + 6) % 12].n}</dd>`;
+  const SEAS = ['spring', 'summer', 'autumn', 'winter'], q = Math.floor(i / 3), m = i % 3, el2 = ELEMENTS[s.el].n.toLowerCase();
+  const season = m === 0 ? `opening ${SEAS[q]}` : m === 1 ? `the heart of ${SEAS[q]}` : `turning ${SEAS[q]} to ${SEAS[(q + 1) % 4]}`;
+  signEl.querySelector('.about').innerHTML = `<q>${TRAITS[i].m}.</q> ${s.mode} ${el2}, ${season}; ${s.el === 0 || s.el === 2 ? 'an active (yang)' : 'a receptive (yin)'} sign. Its natural house is the ${ordN(i + 1)}: ${HOUSES[i]}.`;
+  signEl.querySelector('.traits').innerHTML = `Its gifts: <b>${TRAITS[i].l.map(t => t[0]).join(', ')}</b>. Its shadows: <i>${TRAITS[i].s.map(t => t[0]).join(', ')}</i>.`;
   signEl.querySelector('.fact').textContent = s.fact;
   const L = mod(sun.lam, 360), real = CONS[consAt(L)], tn = CONS[consAt(L + 180)], own = CONS.find(c => c.n === SIGNCONS[i]);
   const isB = atBday();
   const day = `<b>${fmtDay(sun.day)}</b>`;
   const at = Math.floor(L / 30) === i ? `at <b>${sunDeg(L, true)}</b>` : `in ${s.n}`;
-  let first = real.n === SIGNCONS[i] ? `On ${day} the Sun is ${at} by the calendar, and in ${s.n} by the stars too.`
-    : `On ${day} the Sun is ${at} by the calendar, but by the stars it is in <b>${real.n}</b>. The signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
-  const stars = real.n === SIGNCONS[i] ? `, in ${s.n} by the stars too.` : `. By the stars it was in <b>${real.n}</b>: the signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
+  let first = `On ${day} the Sun is ${at}.`;
+  const stars = '.';
   if (isB && BI.kind === 'exact') first = `On <b>${bornText()}</b> the Sun was at <b>${sunDeg(BI.lam, true, true)}</b>${stars}`;
   else if (isB && BI.kind === 'year' && BI.cross != null) first = `On <b>${bornText()}</b> the Sun left ${SIGNS[(BI.to + 11) % 12].n} for ${SIGNS[BI.to].n} at <b>${hm(BI.cross)}</b> (${tzName(bday[4])}): born before then, your Sun is in ${SIGNS[(BI.to + 11) % 12].n}; after, in ${SIGNS[BI.to].n}. Add the time you were born to know which.`;
   else if (isB && BI.kind === 'year') first = `On <b>${bornText()}</b> the Sun moved from <b>${sunDeg(BI.lo, true)}</b> to <b>${sunDeg(BI.hi, true)}</b>; add the time you were born for its exact degree${stars}`;
-  signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first} That night <b>${tn.n}</b> is up from dusk to dawn; ${SIGNCONS[i]}’s own stars are up all night around <b>${fmtDay(dayOf(own.mid + 180))}</b>.`;
+  signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first}`;
 }
 function showSign(i) {
   fillSign(i); if (!signEl.classList.contains('on')) sheet(false); signEl.classList.add('on'); signShown = true;
@@ -1842,6 +1878,7 @@ function endPointer(e) {
     if (wd) glossWord(wd);
     else if (shadowHit(x, y)) voice();
     else if (nearSun(x, y)) toggleNight();
+    else if (Math.hypot(x - G.C[0], y - G.C[1]) < G.ri * .97) openSky();
     else if (inWheel(x, y)) { const l = lamAtPt(x, y), r = Math.hypot(x - G.C[0], y - G.C[1]); if (Math.floor(l / 30) === sel && r > G.ri) { if (signEl.classList.contains('on')) signEl.classList.remove('on'); else showSign(sel); } else { sun.moved = true; sunTo(l); } }
     else { anim.blinkAt = time; tick(1.4); }
   }
@@ -1907,6 +1944,95 @@ $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : op
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
 $('#sign .x').onclick = () => { signEl.classList.remove('on'); };
 // on a phone the card is a sheet: its header peeks out under the wheel; tap it or swipe up to read it all, tap or swipe down to tuck it away
+// Tap the middle and the night sky opens out of it to fill the screen: the thirteen constellations of the Sun's path, larger and named,
+// over a field of fainter stars and the Milky Way where it crosses. Swipe it down (or ×, or Esc) to put it away.
+const skyEl = $('#sky'), skyC = skyEl.querySelector('canvas');
+function drawSky() {
+  const W2 = innerWidth, H2 = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), g = skyC.getContext('2d');
+  skyC.width = Math.round(W2 * dpr); skyC.height = Math.round(H2 * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W2, H2);
+  const top = W2 < 561 ? 92 : 96, bot = 64, cx = W2 / 2, cy = top + (H2 - top - bot) / 2, Rs = Math.min(W2 / 2 - 4, (H2 - top - bot) / 2) / .9, rot = wheel.rot, u = clamp(Rs / 320, .62, 1.35);
+  skyEl.dataset.cx = cx; skyEl.dataset.cy = cy; skyEl.dataset.rs = Rs;
+  const rnd = mulberry32(20261207);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const mwA = signAng(266) + rot, dx = Math.cos(mwA), dy = Math.sin(mwA), span = Math.hypot(W2, H2) * .6;   // the Milky Way crosses the Sun's path by Sagittarius and Gemini
+  for (let k = 0; k < 90; k++) { const t = (rnd() * 2 - 1) * span, o = (rnd() - .5) * Rs * .5, x = cx + dx * t - dy * o, y = cy + dy * t + dx * o, r = Rs * (.16 + rnd() * .22) * (t > 0 ? 1.15 : .8);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,165,220,${.035 + rnd() * .03})`); gr.addColorStop(1, 'rgba(150,165,220,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  const nF = Math.round(W2 * H2 / 650);
+  for (let k = 0; k < nF; k++) { const x = rnd() * W2, y = rnd() * H2, m = rnd(), r = .35 + m * m * 1.15, a = .18 + m * .6, hue = rnd();
+    g.fillStyle = hue < .15 ? `rgba(255,210,170,${a})` : hue < .3 ? `rgba(190,210,255,${a})` : `rgba(240,240,255,${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  g.restore();
+  const own = ownCons(), L = mod(sun.lam, 360), sc = consAt(L), nc = consAt(L + 180), pos = st => { const a = signAng(st.lam) + rot, r = Rs * (.62 + st.b * .0135); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  g.strokeStyle = 'rgba(243,215,154,.14)'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.arc(cx, cy, Rs * .62, 0, TAU); g.stroke(); g.setLineDash([]);   // the Sun's path
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const pass of [0, 1]) for (const [a, b] of SKYL) {
+    const A = SKYS[a], mine = A.c === own, dim = A.c === sc ? .45 : 1, p = pos(A), q2 = pos(SKYS[b]);
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q2[0], q2[1]);
+    if (pass === 0) { g.lineWidth = 7 * u; g.strokeStyle = mine ? `rgba(255,110,80,${.18 * dim})` : `rgba(255,196,110,${.14 * dim})`; }
+    else { g.lineWidth = 1.4 * u; g.strokeStyle = mine ? `rgba(255,150,120,${.9 * dim})` : `rgba(255,214,150,${.78 * dim})`; }
+    g.stroke();
+  }
+  g.globalCompositeOperation = 'lighter';
+  for (const st of SKYS) {
+    const [x, y] = pos(st), b = clamp(1.3 - (st.m - 2) * .2, .45, 1.6), r = 15 * u * b, mine = st.c === own, dim = st.c === sc ? .5 : 1;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(255,250,235,${dim})`); gr.addColorStop(.12, mine ? `rgba(255,170,140,${.9 * dim})` : `rgba(255,226,170,${.85 * dim})`);
+    gr.addColorStop(.35, mine ? `rgba(255,100,70,${.28 * dim})` : `rgba(255,190,100,${.24 * dim})`); gr.addColorStop(1, 'rgba(255,170,80,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  g.globalCompositeOperation = 'source-over';
+  const fs = clamp(13 * u, 11.5, 17), lh = fs * 1.25, placed = [];
+  g.font = `${fs}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  CONS.forEach((c, ci) => {
+    let x = 0, y = 0, n = 0; for (const st of SKYS) if (st.c === ci) { const q2 = pos(st); x += q2[0]; y += q2[1]; n++; }
+    if (!n) return; x /= n; y /= n;
+    const t = c.n.toUpperCase().split('').join(' '), w = g.measureText(t).width + fs * .6;
+    const hit = oy => placed.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - (y + oy)) < lh);
+    let oy = 0; if (hit(0)) for (const o of [lh, -lh, 2 * lh, -2 * lh]) if (!hit(o)) { oy = o; break; }
+    placed.push({ x, y: y + oy, w });
+    g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6; g.globalAlpha = ci === sc ? .5 : .95;
+    g.fillStyle = ci === own ? '#ff9c84' : ci === nc ? '#fff1cc' : '#f3d79a'; g.fillText(t, x, y + oy);
+    g.globalAlpha = 1; g.shadowBlur = 0;
+  });
+  // where the Sun is (its stars lost in daylight), and the far side, up all night
+  const mark = (lam, label, col, sunny) => {
+    const a = signAng(lam) + rot, r = Rs * .87, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    if (sunny) { const gr = g.createRadialGradient(x, y, 0, x, y, 26 * u); gr.addColorStop(0, 'rgba(255,240,200,.95)'); gr.addColorStop(.25, 'rgba(255,200,120,.5)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 26 * u, 0, TAU); g.fill(); }
+    else { g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, 5 * u, 0, TAU); g.stroke(); }
+    g.font = `${clamp(10.5 * u, 9.5, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 5;
+    const lr = r - 24 * u, lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr; g.fillText(label.split('').join(' '), clamp(lx, 70, W2 - 70), ly); g.shadowBlur = 0;
+  };
+  mark(L, `THE SUN · ${fmtDay(sun.day, true).toUpperCase()}`, '#ffd99a', true);
+  mark(L + 180, 'UP ALL NIGHT', '#cfdcff', false);
+  g.font = `${clamp(11 * u, 10, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = 'rgba(243,215,154,.7)'; g.fillText('⊕', cx, cy - 9); g.fillText('T H E E A R T H', cx, cy + 9);
+}
+function openSky() {
+  if (skyEl.classList.contains('on')) return;
+  signEl.classList.remove('on'); closeBday(); drawSky(); tick(1.2);
+  const r = canvas.getBoundingClientRect(), k = r.width / SW, ox = r.left + G.C[0] * k, oy = r.top + G.C[1] * k, ri = G.ri * k;
+  const cx = +skyEl.dataset.cx, cy = +skyEl.dataset.cy, Rs = +skyEl.dataset.rs, sc = ri / Rs;
+  skyEl.classList.add('notr'); skyEl.style.transform = ''; skyEl.style.opacity = '';
+  skyEl.style.setProperty('--cx', ox + 'px'); skyEl.style.setProperty('--cy', oy + 'px'); skyEl.style.setProperty('--r0', ri + 'px');
+  skyEl.style.setProperty('--t0', `translate(${ox - cx - (1 - sc) * 0}px,${oy - cy}px) scale(${sc})`);
+  skyC.style.transformOrigin = `${cx}px ${cy}px`;
+  void skyEl.offsetWidth; skyEl.classList.remove('notr');
+  requestAnimationFrame(() => { skyEl.classList.add('on'); skyEl.setAttribute('aria-hidden', 'false'); });
+  [9, 7, 4].forEach((n, k2) => bell(SCALE[n] * 2 * keyMul(), .25, .1 + k2 * .12));
+}
+function closeSky(slide) {
+  if (!skyEl.classList.contains('on')) return;
+  skyEl.setAttribute('aria-hidden', 'true');
+  if (!slide) { skyEl.classList.remove('on'); return; }
+  skyEl.style.transform = 'translateY(100%)'; skyEl.style.opacity = '0';
+  setTimeout(() => { skyEl.classList.add('notr'); skyEl.classList.remove('on'); skyEl.style.transform = ''; skyEl.style.opacity = ''; void skyEl.offsetWidth; skyEl.classList.remove('notr'); }, 470);
+}
+skyEl.querySelector('.x').onclick = () => closeSky(false);
+{ let y0 = null, t0 = 0, dy = 0;
+  skyEl.addEventListener('pointerdown', e => { if (e.target.closest('.x')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; try { skyEl.setPointerCapture(e.pointerId); } catch (er) {} skyEl.classList.add('drag'); });
+  skyEl.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); skyEl.style.transform = `translateY(${dy}px)`; skyEl.style.opacity = String(1 - Math.min(.5, dy / 900)); });
+  const up = () => { if (y0 == null) return; y0 = null; skyEl.classList.remove('drag'); const fast = dy / Math.max(1, performance.now() - t0) > .5;
+    if (dy > 90 || (dy > 30 && fast)) closeSky(true); else { skyEl.style.transform = ''; skyEl.style.opacity = ''; } };
+  skyEl.addEventListener('pointerup', up); skyEl.addEventListener('pointercancel', up); }
+window.addEventListener('resize', () => { if (skyEl.classList.contains('on')) drawSky(); });
 function sheet(open) { signEl.classList.toggle('open', open); signEl.querySelector('.hd').setAttribute('aria-expanded', String(open)); if (open) { clearTimeout(signT); signEl.querySelector('.more').scrollTop = 0; } }
 { const hd = signEl.querySelector('.hd'); let y0 = null;
   hd.addEventListener('pointerdown', e => { if (document.body.classList.contains('popside') || e.target.closest('.x')) return; y0 = e.clientY; });
@@ -1927,7 +2053,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); sun.moved = true; sunTo(sun.lam + (k === 'arrowup' ? 30 : -30), .7); }
   else if (k === 't') goToday(); else if (k === 'b') toggleBday(); else if (k === 'n') toggleNight();
   else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
-  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); signEl.classList.remove('on'); closeBday(); if (NV.on) toggleNight(false); }
+  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (skyEl.classList.contains('on')) { closeSky(false); return; } closeInfo(); signEl.classList.remove('on'); closeBday(); if (NV.on) toggleNight(false); }
   else return;
   start(); wake();
 });
@@ -2014,7 +2140,7 @@ window.__aries = {
   get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, SKYS, SKYL, CONS, sun, anim, night, FIGS, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
   words, wheel, moon, quest, ECLIPSES, moonAt, startQuest, NV, toggleNight, get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
   setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d, y, t, z) => goBirthday(m - 1, d, y ?? null, t ?? null, z ?? null), sunAt, get BI() { return BI; }, sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
-  formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
+  openSky, closeSky, formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
 };
 })();
 </script>
