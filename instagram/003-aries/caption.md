@@ -2,32 +2,34 @@
 
 **Post:** a carousel of nine slides, in order: the cover `003-aries-00-cover.jpg`, the seven stills, then the end card `003-aries-99-end.jpg`. Stills:
 
-1. `003-aries-01-leo-sky.jpg` — the lion by candlelight, over its stars and full of night sky
-2. `003-aries-02-taurus-three-lights.jpg` — the bull under three lights, cyan, magenta, yellow and black, nearly over its stars
-3. `003-aries-03-scorpio-sky.jpg` — the scorpion in the sky, Antares at its heart
-4. `003-aries-04-aries-sky.jpg` — the ram, first sign, by candlelight
-5. `003-aries-05-sagittarius-three-lights.jpg` — the archer drawing his bow, three shadows
-6. `003-aries-06-pisces-sky.jpg` — the two fishes tied by their cord
-7. `003-aries-07-cancer-sky.jpg` — the crab with its great claw raised
+1. `003-aries-01-leo-night.jpg` — 1 August: the Sun in Leo (by the stars, Cancer); the lion's shadow lights up Capricornus
+2. `003-aries-02-aries-night.jpg` — 5 April: the Sun at the top of the wheel in Aries, really in Pisces; the ram's shadow full of Virgo
+3. `003-aries-03-sagittarius-ophiuchus.jpg` — 7 December, the day of the piece: the Sun in Sagittarius, really in Ophiuchus, the thirteenth
+4. `003-aries-04-scorpio-night.jpg` — 10 November: the scorpion, with Taurus up all night
+5. `003-aries-05-taurus-night.jpg` — 5 May: the bull, with Libra and Scorpius in its shadow
+6. `003-aries-06-pisces-night.jpg` — 5 March: the two fishes tied by their cord
+7. `003-aries-07-cancer-night.jpg` — 5 July: the crab, with Sagittarius in its shadow
 
 To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/003-aries/ instagram/003-aries/variants.json`, then copy each JPEG in as `003-aries-<name>.jpg`.
 
-To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 003-aries Aries 2026-12-07 003-aries-01-leo-sky.jpg "Twelve shadow puppets for the zodiac"`.
+To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 003-aries Aries 2026-12-07 003-aries-01-leo-night.jpg "Your sign, and the night it casts"`.
 
 **Story:** `003-aries-story.jpg`, with a link sticker to https://dailies-art.github.io/003-aries/ in the empty space at the bottom.
 
-**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean`, turn on sound (S), press R, fling the ring of signs so it spins and clicks into place, watch the next creature walk on, then tilt until its shadow covers the stars and they ring. Spin again for a second sign if there's time.
+**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean`, turn on sound (S), press R, and drag the Sun slowly round the wheel from spring to winter: the creatures walk off and on as it crosses each sign, and the shadow sweeps round the far side lighting up the night's stars. End on a birthday.
 
 ## Caption
 
-No. 003 — Aries ♈︎ and the eleven that follow
+No. 003 — Aries ♈︎, and the night it casts
 
-A shadow puppet for every sign of the zodiac. Spin the wheel and the ram walks off; the bull walks on, then the twins, the crab, the lion, the maiden, the scales, the scorpion, the archer, the sea-goat, the water-bearer and the fishes. Each sign's real constellation waits inside the wheel, with its dates around the ring. Move the light until the shadow covers every star (Aldebaran becomes the bull's eye, Regulus the lion's heart, Spica the maiden's ear of wheat), and the creature fills with night sky and tells you about its sign.
+Your star sign is where the Sun stood on the day you were born. Here the Sun is a light on the rim of a zodiac wheel, and the creature of its sign stands in front of the Earth. Drag the Sun round the year: the ram walks off, the bull walks on. Its shadow falls across the wheel away from the Sun, just as the night does, and lights up the stars that are up all night.
 
-There are three lights, red for fire, green for earth, blue for water. Where one is blocked the shadow is cyan, magenta or yellow; where all three are, it's black. Tap a shadow and the creature calls: a bleat, a low, a roar.
+The inner band shows the constellations as they really lie today. The signs were fixed two thousand years ago, and the Earth's slow wobble has shifted the sky by almost a sign since, so on most birthdays the Sun is really in the constellation before yours. And there's a thirteenth: Ophiuchus, the serpent-bearer, which the Sun crosses from 30 November to 17 December. Today it's there.
+
+Put in your birthday and see where the Sun really was.
 
 Live in your browser → link in bio
 
-Made with: a WebGL2 shader for soft shadows from three coloured lights, twelve puppets built from spline tubes, star positions from their real coordinates, device tilt, the microphone and the Web Audio API.
+Made with: a WebGL2 shader for soft shadows, the Sun's position from a short solar formula, 120 stars from their real coordinates, twelve puppets built from spline tubes, and the Web Audio API.
 
-#zodiac #astrology #constellations #shadowpuppets #shadowplay #creativecoding #generativeart #webgl #interactiveart #dailyart
+#zodiac #astrology #constellations #ophiuchus #precession #shadowpuppets #creativecoding #generativeart #webgl #interactiveart
