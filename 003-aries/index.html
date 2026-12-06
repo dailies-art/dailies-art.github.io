@@ -202,7 +202,7 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
   <ul>
     <li><b>Turn the wheel.</b> Grab it anywhere and turn it: clockwise runs the year on, anticlockwise back; fling it and it spins and slows. The date is over the Sun. When the Sun crosses into the next sign, one creature walks off and the next walks on. Tap a sign to bring it round under the Sun; tap the sign under the Sun, or the pill at the top, for its card.</li>
     <li><b>Find your birthday.</b> Press the cake (or B), choose the day, and the Sun runs round to it. The card tells you your sign, its element, mode, ruler, brightest star and a story; which constellation the Sun is really in that day; and which stars are up that night.</li>
-    <li><b>Light and shadow.</b> Over the Sun, in red, are the sign’s three gifts as the old almanacs gave them; round the night, in blue, its three faults. Tap a word to see where it comes from: the sign’s element, its mode, its ruling planet or its creature. Near the edge of a sign the line over the words says you are on the cusp, and at the equinoxes and solstices it says so.</li>
+    <li><b>Light and shadow.</b> Over the Sun, in red, are the sign’s three gifts as the old almanacs gave them; round the night, in blue, its three faults. Tap a word to see where it comes from: the sign’s element, its mode, its ruling planet or its creature. Near the edge of a sign the line over the words gives the Sun’s exact degree: a sign’s edge (its cusp) is only a boundary, 29°59′ of one sign meeting 0° of the next, so a Sun at 29° Pisces is all Pisces and one at 0° Aries all Aries. At the equinoxes and solstices it says so.</li>
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
     <li><b>Eclipses.</b> The four eclipses of 2026 are marked round the rim: a black sun for an eclipse of the Sun, a copper moon for an eclipse of the Moon. Turn one to the top and let go, and the wheel settles on it. On 12 August the Moon slides over the Sun and the whole wheel goes dark; on 3 March the full Moon turns copper in the Earth’s shadow.</li>
     <li><b>Find your own stars.</b> Once you have given your birthday, your sign’s stars are engraved in red. On your birthday they are behind the Sun, so you can never see them; turn the wheel until they are in the night and they come out in gold.</li>
@@ -306,6 +306,7 @@ function lamAt(day) {                                           // the sun's ecl
   return mod(280.46 + .9856474 * n + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g), 360);
 }
 const DAYL = []; for (let d = 0; d <= 366; d++) { let l = lamAt(d); while (d && l < DAYL[d - 1]) l += 360; DAYL.push(l); }
+const sunDeg = (L, mixed) => { L = mod(L, 360); const z = Math.floor(L / 30), d = L - z * 30, dg = Math.floor(d), mn = Math.floor((d - dg) * 60); return `${dg}°${String(mn).padStart(2, '0')}′ ${mixed ? SIGNS[z].n : SIGNS[z].n.toUpperCase()}`; };
 function dayOf(lam) {                                           // and back: the day the sun stands at lam
   let l = mod(lam, 360); if (l < DAYL[0]) l += 360;
   let lo = 0, hi = 366; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (DAYL[m] <= l) lo = m; else hi = m; }
@@ -1336,7 +1337,8 @@ function drawWords(g) {
   else if (Math.abs(moon.el - 180) < 6) note = narrow ? `THE ${MOONNAMES[mo]} MOON`.toUpperCase() : `FULL MOON IN ${SIGNS[Math.floor(moon.lam / 30)].n} · THE ${MOONNAMES[mo]} MOON`.toUpperCase();
   else if (moon.el < 5 || moon.el > 355) note = narrow ? 'NEW MOON' : 'NEW MOON · LOST IN THE SUN’S LIGHT';
   if (!note) for (const [b, t] of [[0, 'THE MARCH EQUINOX · DAY AND NIGHT ARE EQUAL'], [90, 'THE JUNE SOLSTICE · THE LONGEST DAY IN THE NORTH'], [180, 'THE SEPTEMBER EQUINOX · DAY AND NIGHT ARE EQUAL'], [270, 'THE DECEMBER SOLSTICE · THE LONGEST NIGHT IN THE NORTH']]) if (near(b, 1.2)) note = narrow ? t.split(' · ')[0] : t;
-  if (!note) for (let k = 0; k < 12; k++) if (near(k * 30, 1.5)) note = `ON THE CUSP OF ${SIGNS[(k + 11) % 12].n} AND ${SIGNS[k].n}`.toUpperCase();
+  // near a sign's edge, the Sun's exact degree: the boundary is only a line, 29°59′ of one sign and 0° of the next, and no blend of the two
+  if (!note) for (let k = 0; k < 12; k++) if (near(k * 30, 1.5)) { const z = Math.floor(L / 30); note = narrow ? `SUN ${sunDeg(L)}` : `SUN AT ${sunDeg(L)} · ${z === k ? 'THE FIRST DEGREE OF THE SIGN' : 'THE LAST DEGREE OF THE SIGN'}`; }
   const date = fmtDay(sun.day, narrow).toUpperCase(), i = words.cur < 0 ? sel : words.cur;
   const top = note ? `${date}  ·  ${note}` : narrow ? `${date}  ·  “${TRAITS[i].m.toUpperCase()}”` : `${date}  ·  ${SIGNS[i].n.toUpperCase()} SAYS “${TRAITS[i].m.toUpperCase()}”`;
   const ta = clamp(T / .6, 0, 1);
@@ -1643,8 +1645,9 @@ function fillSign(i) {
   const L = mod(sun.lam, 360), real = CONS[consAt(L)], tn = CONS[consAt(L + 180)], own = CONS.find(c => c.n === SIGNCONS[i]);
   const isB = bday && Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6;
   const day = `<b>${fmtDay(sun.day)}</b>`;
-  const first = real.n === SIGNCONS[i] ? `On ${day} the Sun is in ${s.n} by the calendar, and by the stars too.`
-    : `On ${day} the Sun is in ${s.n} by the calendar, but by the stars it is in <b>${real.n}</b>. The signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
+  const at = Math.floor(L / 30) === i ? `at <b>${sunDeg(L, true)}</b>` : `in ${s.n}`;
+  const first = real.n === SIGNCONS[i] ? `On ${day} the Sun is ${at} by the calendar, and in ${s.n} by the stars too.`
+    : `On ${day} the Sun is ${at} by the calendar, but by the stars it is in <b>${real.n}</b>. The signs were fixed two thousand years ago, and the earth’s slow wobble has carried the sky round by almost a sign since.`;
   signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first} That night <b>${tn.n}</b> is up from dusk to dawn; ${SIGNCONS[i]}’s own stars are up all night around <b>${fmtDay(dayOf(own.mid + 180))}</b>.`;
 }
 function showSign(i) {
