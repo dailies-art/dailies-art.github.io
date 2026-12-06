@@ -165,6 +165,7 @@ body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
   <div class="hint"><i></i><span>Turn the wheel · tap the Sun for daylight · B for your birthday</span></div>
 </section>
 
+<style>#goal span:empty{display:none}</style>
 <div id="goal" class="ui"><b></b><em></em><span></span></div>
 <div id="act" class="ui" aria-live="polite"></div>
 
@@ -989,10 +990,9 @@ function placeTags() {                                           // the night's 
   nightTag.classList.toggle('on', anim.form > .92 && anim.leave < 0 && fig === sel && !NV.on);
 }
 function updateGoal() {
-  const real = realOf(), same = real === SIGNCONS[sel];
   goalEl.querySelector('b').textContent = SIGNS[sel].n;
   goalEl.querySelector('em').textContent = dayLabel();
-  goalEl.querySelector('span').textContent = quest.on ? (NARROW.matches ? `your stars: turn ${quest.dir < 0 ? '↺' : '↻'}` : `find ${SIGNCONS[quest.si]}’s red stars: turn the wheel ${quest.dir < 0 ? 'back ↺' : 'on ↻'} to bring them into the night`) : NARROW.matches ? (same ? `in its stars too` : `really ${real}`) : `${same ? 'the Sun in its stars too' : `the Sun really in ${real}`} · night: ${tonightOf()}`;
+  goalEl.querySelector('span').textContent = quest.on ? (NARROW.matches ? `your stars: turn ${quest.dir < 0 ? '↺' : '↻'}` : `find ${SIGNCONS[quest.si]}’s red stars: turn the wheel ${quest.dir < 0 ? 'back ↺' : 'on ↻'} to bring them into the night`) : '';
   sunTag.textContent = dayLabel();
   nightTag.innerHTML = `<small>Up all night</small>${tonightOf()}`;
   if (signEl.classList.contains('on')) fillSign(sel);
@@ -1738,7 +1738,7 @@ function photo() {
     g.textAlign = 'right'; g.fillText('dailies-art.github.io/003-aries', w - pad, h - pad - 96 * s); g.textAlign = 'left'; g.globalAlpha = 1;
     g.font = `400 ${54 * s}px "Instrument Serif", Georgia, serif`; g.fillText(`${fmtDay(sun.day)}: the Sun in ${SIGNS[sel].n}`, pad, h - pad - 40 * s);
     g.font = `400 ${14 * s}px Inter, system-ui, sans-serif`; g.globalAlpha = .86;
-    g.fillText(`By the stars, ${realOf()}  ·  up all night, ${tonightOf()}`, pad, h - pad); g.globalAlpha = 1;
+    g.fillText(`Up all night, ${tonightOf()}`, pad, h - pad); g.globalAlpha = 1;
     save(c, `${SLUG[sel]}-postcard-${stamp()}.png`);
   };
 }
