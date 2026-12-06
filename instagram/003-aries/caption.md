@@ -10,13 +10,13 @@
 6. `003-aries-06-copper-moon.jpg` — 3 March, the total eclipse of the Moon: the full Moon copper in the night, between the two fishes
 7. `003-aries-07-cancer-solstice.jpg` — 21 June, the solstice: the crab, tender · protective · nurturing, with the Milky Way's heart in its shadow
 
-To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/003-aries/ instagram/003-aries/variants.json`, then copy each JPEG in as `003-aries-<name>.jpg`.
+The stills are in daylight (`variants.json` adds `day`). To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/003-aries/ instagram/003-aries/variants.json`, then copy each JPEG in as `003-aries-<name>.jpg`.
 
 To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 003-aries Aries 2026-12-07 003-aries-01-leo-night.jpg "Your sign, in light and shadow"`.
 
 **Story:** `003-aries-story.jpg`, with a link sticker to https://dailies-art.github.io/003-aries/ in the empty space at the bottom.
 
-**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean`, turn on sound (S), press R, and turn the wheel slowly under the Sun from spring to winter: the creatures walk off and on as each sign comes round, the words over the Sun and round the night write themselves in, and the shadow fills with that night's stars. Then turn on to 12 August and let go: the Moon slides over the Sun and the wheel goes dark.
+**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean&day` (the piece opens at night; `&day` starts it in daylight), turn on sound (S), press R, and turn the wheel slowly under the Sun from spring to winter: the creatures walk off and on as each sign comes round, the words over the Sun and round the night write themselves in, and the shadow fills with that night's stars. Then turn on to 12 August and let go: the Moon slides over the Sun and the wheel goes dark. End by tapping the Sun: the middle of the wheel turns to night and all thirteen constellations glow.
 
 ## Caption
 
