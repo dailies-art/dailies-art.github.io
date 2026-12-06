@@ -107,6 +107,9 @@ body:not(.popside) #sign .more .about,body:not(.popside) #sign .more .traits{fon
 #sky .x{all:unset;cursor:pointer;position:absolute;top:max(16px,env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#f3e9d6;background:rgba(255,255,255,.08);opacity:0;transition:opacity .5s ease}
 #sky .x:focus-visible{outline:2px solid #ffb45a}
 #sky .hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;font-size:12.5px;color:rgba(243,233,214,.55);pointer-events:none;opacity:0;transition:opacity .5s ease}
+#sky .info{position:absolute;left:12px;right:12px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 34px);text-align:center;font-size:13.5px;line-height:1.4;color:rgba(243,233,214,.8);pointer-events:none;opacity:0;transition:opacity .5s ease}
+#sky .info b{font:400 19px/1 var(--serif);color:#ffd99a;letter-spacing:.01em}
+#sky.on .info{opacity:1;transition-delay:.35s}
 #sky.on .cap,#sky.on .x,#sky.on .hint{opacity:1;transition-delay:.35s}
 #sky .hint::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:rgba(243,233,214,.28);margin:0 auto 8px}
 @media (max-width:560px){#sky h3{font-size:28px}#sky .cap p{font-size:11.5px}}
@@ -214,6 +217,7 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
   <canvas></canvas>
   <div class="cap"><h3>The night sky</h3><p>The thirteen constellations on the Sun’s path</p></div>
   <button class="x" aria-label="Close the night sky">×</button>
+  <div class="info" aria-live="polite"></div>
   <div class="hint">Swipe down to put the sky away</div>
 </section>
 
@@ -252,7 +256,7 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
     <li><b>Eclipses.</b> The four eclipses of 2026 are marked round the rim: a black sun for an eclipse of the Sun, a copper moon for an eclipse of the Moon. Turn one to the top and let go, and the wheel settles on it. On 12 August the Moon slides over the Sun and the whole wheel goes dark; on 3 March the full Moon turns copper in the Earth’s shadow.</li>
     <li><b>Find your own stars.</b> Once you have given your birthday, your sign’s stars are engraved in red. On your birthday they are behind the Sun, so you can never see them; turn the wheel until they are in the night and they come out in gold.</li>
-    <li><b>The night sky.</b> The middle of the wheel opens dark: all thirteen constellations along the Sun’s path shine in gold, figures and names, and turn with the wheel. Your own is in red. Tap the Sun (or press N) for daylight: your sign’s shadow puppet steps in front of the Earth, and its shadow is the night. Tap it again for the whole sky. Tap the stars in the middle and the sky opens out to fill the screen, larger and named, with the Milky Way, where the Sun is, and what is up all night; swipe it down (or press Esc) to put it away.</li>
+    <li><b>The night sky.</b> The middle of the wheel opens dark: all thirteen constellations along the Sun’s path shine in gold, figures and names, and turn with the wheel. Your own is in red. Tap the Sun (or press N) for daylight: your sign’s shadow puppet steps in front of the Earth, and its shadow is the night. Tap it again for the whole sky. Tap the stars in the middle and the sky opens out to fill the screen, larger and named, with the Milky Way, where the Sun is, and what is up all night. Tap a constellation and it comes to the middle, enlarged, with the name of each of its stars; tap the empty sky to step back. Swipe it down (or press Esc) to put it away.</li>
     <li><b>Read the night.</b> The shadow is the night side of the Earth, and the stars in it come out in gold, with the constellation that is up all night named in it. Your own sign’s stars are always hidden by the Sun on your birthday: they are up all night half a year later.</li>
     <li><b>Tap the shadow</b> and the creature calls: the ram bleats, the bull lows, the lion roars, the archer looses an arrow, the scales tip. Shake your phone, or press Space, to do the same.</li>
   </ul>
@@ -1947,25 +1951,41 @@ $('#sign .x').onclick = () => { signEl.classList.remove('on'); };
 // Tap the middle and the night sky opens out of it to fill the screen: the thirteen constellations of the Sun's path, larger and named,
 // over a field of fainter stars and the Milky Way where it crosses. Swipe it down (or ×, or Esc) to put it away.
 const skyEl = $('#sky'), skyC = skyEl.querySelector('canvas');
-function drawSky() {
+let skySel = -1, skyHit = null, skyCur = { k: 1, ox: 0, oy: 0 }, skyFrom = null, skyRaf = 0;                                 // the constellation you tapped, and where everything was drawn
+function drawSky(t = 1) {
   const W2 = innerWidth, H2 = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), g = skyC.getContext('2d');
-  skyC.width = Math.round(W2 * dpr); skyC.height = Math.round(H2 * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W2, H2);
-  const top = W2 < 561 ? 92 : 96, bot = 64, cx = W2 / 2, cy = top + (H2 - top - bot) / 2, Rs = Math.min(W2 / 2 - 4, (H2 - top - bot) / 2) / .9, rot = wheel.rot, u = clamp(Rs / 320, .62, 1.35);
+  if (skyC.width !== Math.round(W2 * dpr) || skyC.height !== Math.round(H2 * dpr)) { skyC.width = Math.round(W2 * dpr); skyC.height = Math.round(H2 * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W2, H2);
+  const top = W2 < 561 ? 92 : 96, bot = W2 < 561 ? 64 : 112, cx = W2 / 2, cy = top + (H2 - top - bot) / 2, Rs = Math.min(W2 / 2 - 4, (H2 - top - bot) / 2) / .9, rot = wheel.rot, u = clamp(Rs / 320, .62, 1.35);
   skyEl.dataset.cx = cx; skyEl.dataset.cy = cy; skyEl.dataset.rs = Rs;
+  // a tapped constellation is brought to the middle and enlarged, so its stars have room for their names
+  const pos0 = st => { const a = signAng(st.lam) + rot, r = Rs * (.62 + st.b * .0135); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  let aim = { k: 1, ox: 0, oy: 0 };
+  if (skySel >= 0) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const st of SKYS) if (st.c === skySel) { const [x, y] = pos0(st); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const fw = W2 - 2 * Math.min(120, W2 * .22), fh = (H2 - top - bot) * .6;
+    const k = clamp(Math.min(fw / Math.max(1, x1 - x0), fh / Math.max(1, y1 - y0)), 1, W2 < 561 ? 4 : 2.4);
+    aim = { k, ox: cx - (x0 + x1) / 2 * k, oy: cy - (y0 + y1) / 2 * k };
+  }
+  const e = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3), F = skyFrom || aim;
+  const V = skyCur = { k: F.k + (aim.k - F.k) * e, ox: F.ox + (aim.ox - F.ox) * e, oy: F.oy + (aim.oy - F.oy) * e };
+  const T = (x, y) => [x * V.k + V.ox, y * V.k + V.oy], zk = 1 + (V.k - 1) * .35;
   const rnd = mulberry32(20261207);
-  g.save(); g.globalCompositeOperation = 'lighter';
+  g.save(); g.globalCompositeOperation = 'lighter'; g.setTransform(dpr * V.k, 0, 0, dpr * V.k, dpr * V.ox, dpr * V.oy);
   const mwA = signAng(266) + rot, dx = Math.cos(mwA), dy = Math.sin(mwA), span = Math.hypot(W2, H2) * .6;   // the Milky Way crosses the Sun's path by Sagittarius and Gemini
   for (let k = 0; k < 90; k++) { const t = (rnd() * 2 - 1) * span, o = (rnd() - .5) * Rs * .5, x = cx + dx * t - dy * o, y = cy + dy * t + dx * o, r = Rs * (.16 + rnd() * .22) * (t > 0 ? 1.15 : .8);
     const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,165,220,${.035 + rnd() * .03})`); gr.addColorStop(1, 'rgba(150,165,220,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const nF = Math.round(W2 * H2 / 650);
   for (let k = 0; k < nF; k++) { const x = rnd() * W2, y = rnd() * H2, m = rnd(), r = .35 + m * m * 1.15, a = .18 + m * .6, hue = rnd();
     g.fillStyle = hue < .15 ? `rgba(255,210,170,${a})` : hue < .3 ? `rgba(190,210,255,${a})` : `rgba(240,240,255,${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
   g.restore();
-  const own = ownCons(), L = mod(sun.lam, 360), sc = consAt(L), nc = consAt(L + 180), pos = st => { const a = signAng(st.lam) + rot, r = Rs * (.62 + st.b * .0135); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-  g.strokeStyle = 'rgba(243,215,154,.14)'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.arc(cx, cy, Rs * .62, 0, TAU); g.stroke(); g.setLineDash([]);   // the Sun's path
+  const own = ownCons(), L = mod(sun.lam, 360), sc = consAt(L), nc = consAt(L + 180), pos = st => T(...pos0(st)), C0 = T(cx, cy);
+  g.strokeStyle = 'rgba(243,215,154,.14)'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.arc(C0[0], C0[1], Rs * .62 * V.k, 0, TAU); g.stroke(); g.setLineDash([]);   // the Sun's path
   g.lineCap = 'round'; g.lineJoin = 'round';
   for (const pass of [0, 1]) for (const [a, b] of SKYL) {
-    const A = SKYS[a], mine = A.c === own, dim = A.c === sc ? .45 : 1, p = pos(A), q2 = pos(SKYS[b]);
+    const A = SKYS[a], mine = A.c === own, dim = skySel >= 0 ? (A.c === skySel ? 1.15 : .25) : A.c === sc ? .45 : 1, p = pos(A), q2 = pos(SKYS[b]);
     g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q2[0], q2[1]);
     if (pass === 0) { g.lineWidth = 7 * u; g.strokeStyle = mine ? `rgba(255,110,80,${.18 * dim})` : `rgba(255,196,110,${.14 * dim})`; }
     else { g.lineWidth = 1.4 * u; g.strokeStyle = mine ? `rgba(255,150,120,${.9 * dim})` : `rgba(255,214,150,${.78 * dim})`; }
@@ -1973,40 +1993,74 @@ function drawSky() {
   }
   g.globalCompositeOperation = 'lighter';
   for (const st of SKYS) {
-    const [x, y] = pos(st), b = clamp(1.3 - (st.m - 2) * .2, .45, 1.6), r = 15 * u * b, mine = st.c === own, dim = st.c === sc ? .5 : 1;
+    const [x, y] = pos(st), b = clamp(1.3 - (st.m - 2) * .2, .45, 1.6), r = 15 * u * b * zk * (st.c === skySel ? 1.25 : 1), mine = st.c === own, dim = skySel >= 0 ? (st.c === skySel ? 1 : .3) : st.c === sc ? .5 : 1;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, `rgba(255,250,235,${dim})`); gr.addColorStop(.12, mine ? `rgba(255,170,140,${.9 * dim})` : `rgba(255,226,170,${.85 * dim})`);
     gr.addColorStop(.35, mine ? `rgba(255,100,70,${.28 * dim})` : `rgba(255,190,100,${.24 * dim})`); gr.addColorStop(1, 'rgba(255,170,80,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  const fs = clamp(13 * u, 11.5, 17), lh = fs * 1.25, placed = [];
+  const fs = clamp(13 * u, 11.5, 17), lh = fs * 1.25, placed = [], cent = [];
   g.font = `${fs}px "IM Fell English SC", Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   CONS.forEach((c, ci) => {
     let x = 0, y = 0, n = 0; for (const st of SKYS) if (st.c === ci) { const q2 = pos(st); x += q2[0]; y += q2[1]; n++; }
-    if (!n) return; x /= n; y /= n;
+    if (!n) return; x /= n; y /= n; cent[ci] = [x, y];
     const t = c.n.toUpperCase().split('').join(' '), w = g.measureText(t).width + fs * .6;
     const hit = oy => placed.some(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - (y + oy)) < lh);
     let oy = 0; if (hit(0)) for (const o of [lh, -lh, 2 * lh, -2 * lh]) if (!hit(o)) { oy = o; break; }
     placed.push({ x, y: y + oy, w });
-    g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6; g.globalAlpha = ci === sc ? .5 : .95;
+    g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6; g.globalAlpha = skySel >= 0 ? (ci === skySel ? 1 - e : .3) : ci === sc ? .5 : .95;
     g.fillStyle = ci === own ? '#ff9c84' : ci === nc ? '#fff1cc' : '#f3d79a'; g.fillText(t, x, y + oy);
     g.globalAlpha = 1; g.shadowBlur = 0;
   });
+  skyHit = { pts: SKYS.map(pos), cent, r: 30 * u + 6 };
+  if (skySel >= 0) {                                              // the tapped constellation's stars, each with its name beside it
+    const fs2 = clamp(12.5 * u, 12, 16), cen = cent[skySel], boxes = SKYS.filter(st => st.c === skySel).map(st => { const [x, y] = pos(st); return [x - 6, y - 6, 12, 12]; }); g.globalAlpha = e;
+    g.font = `italic ${fs2}px "Instrument Serif", Georgia, serif`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (const st of SKYS.filter(st => st.c === skySel).sort((a, b) => a.m - b.m)) {
+      const [x, y] = pos(st); let ax = x - cen[0], ay = y - cen[1]; const al = Math.hypot(ax, ay) || 1; ax /= al; ay /= al;
+      const w = g.measureText(st.n).width; let best = null;
+      for (const [ux, uy, f] of [1, 2].flatMap(f => [[ax, ay], [1, 0], [-1, 0], [0, -1], [0, 1], [.7, -.7], [-.7, -.7], [.7, .7], [-.7, .7]].map(v => [...v, f]))) {
+        const d = (8 * u * zk + 5) * f, lx = x + ux * d, ly = y + uy * d, left = ux < -.3 ? lx - w : ux > .3 ? lx : lx - w / 2, box = [left - 2, ly - fs2 * .55, w + 4, fs2 * 1.1];
+        const clash = boxes.some(o => o[0] < box[0] + box[2] && box[0] < o[0] + o[2] && o[1] < box[1] + box[3] && box[1] < o[1] + o[3]) || box[0] < 4 || box[0] + box[2] > W2 - 4;
+        if (!clash) { best = box; break; } if (!best) best = box;
+      }
+      boxes.push(best);
+      g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 6; g.fillStyle = st.m < 2.6 ? '#fff4d8' : '#ecd6a8'; g.fillText(st.n, best[0] + 2, best[1] + best[3] / 2); g.shadowBlur = 0;
+    }
+    g.textAlign = 'center'; g.globalAlpha = 1;
+  }
   // where the Sun is (its stars lost in daylight), and the far side, up all night
   const mark = (lam, label, col, sunny) => {
-    const a = signAng(lam) + rot, r = Rs * .87, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    const a = signAng(lam) + rot, r = Rs * .87, [x, y] = T(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
     if (sunny) { const gr = g.createRadialGradient(x, y, 0, x, y, 26 * u); gr.addColorStop(0, 'rgba(255,240,200,.95)'); gr.addColorStop(.25, 'rgba(255,200,120,.5)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 26 * u, 0, TAU); g.fill(); }
     else { g.strokeStyle = col; g.lineWidth = 1.4; g.beginPath(); g.arc(x, y, 5 * u, 0, TAU); g.stroke(); }
     g.font = `${clamp(10.5 * u, 9.5, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = col; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 5;
-    const lr = r - 24 * u, lx = cx + Math.cos(a) * lr, ly = cy + Math.sin(a) * lr; g.fillText(label.split('').join(' '), clamp(lx, 70, W2 - 70), ly); g.shadowBlur = 0;
+    const lr = r - 24 * u / V.k, [lx, ly] = T(cx + Math.cos(a) * lr, cy + Math.sin(a) * lr); g.fillText(label.split('').join(' '), clamp(lx, 70, W2 - 70), ly); g.shadowBlur = 0;
   };
   mark(L, `THE SUN · ${fmtDay(sun.day, true).toUpperCase()}`, '#ffd99a', true);
   mark(L + 180, 'UP ALL NIGHT', '#cfdcff', false);
-  g.font = `${clamp(11 * u, 10, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = 'rgba(243,215,154,.7)'; g.fillText('⊕', cx, cy - 9); g.fillText('T H E E A R T H', cx, cy + 9);
+  g.font = `${clamp(11 * u, 10, 13)}px "IM Fell English SC", Georgia, serif`; g.fillStyle = 'rgba(243,215,154,.7)'; g.fillText('⊕', C0[0], C0[1] - 9); g.fillText('T H E E A R T H', C0[0], C0[1] + 9);
+}
+function skyInfo() {
+  const el = skyEl.querySelector('.info');
+  if (skySel < 0) { el.textContent = 'Tap a constellation to see the names of its stars'; return; }
+  const c = CONS[skySel], sts = SKYS.filter(st => st.c === skySel), br = sts.reduce((a, b) => b.m < a.m ? b : a), si = SIGNCONS.indexOf(c.n);
+  el.innerHTML = `<b>${c.n}</b><br>${si >= 0 ? `the stars of ${SIGNS[si].n}, ${SIGNS[si].sym.replace(/^The /, 'the ')}` : 'the serpent-bearer, the thirteenth on the Sun’s path'} · its brightest star, ${br.n}`;
+}
+function skyTap(x, y) {                                           // the nearest star picks its constellation; or the nearest name; or clear
+  if (!skyHit) return; let best = -1, bd = skyHit.r;
+  skyHit.pts.forEach((p, k) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = SKYS[k].c; } });
+  if (best < 0) skyHit.cent.forEach((p, ci) => { if (!p) return; const d = Math.hypot(p[0] - x, p[1] - y); if (d < skyHit.r * 1.6 && d < bd * 1.6) { bd = d / 1.6; best = ci; } });
+  skySel = best === skySel ? -1 : best; skyInfo();
+  skyFrom = { ...skyCur }; cancelAnimationFrame(skyRaf); const t0 = performance.now();
+  const step = now => { const t = Math.min(1, (now - t0) / 650); drawSky(t); if (t < 1) skyRaf = requestAnimationFrame(step); else skyFrom = null; };
+  drawSky(0); skyRaf = requestAnimationFrame(step); tick(skySel >= 0 ? 1.3 : .8);
+  if (skySel >= 0) bell(SCALE[(skySel * 3) % 10] * 2 * keyMul(), .2, 0);
 }
 function openSky() {
   if (skyEl.classList.contains('on')) return;
+  skySel = -1; skyInfo(); cancelAnimationFrame(skyRaf); skyFrom = null;
   signEl.classList.remove('on'); closeBday(); drawSky(); tick(1.2);
   const r = canvas.getBoundingClientRect(), k = r.width / SW, ox = r.left + G.C[0] * k, oy = r.top + G.C[1] * k, ri = G.ri * k;
   const cx = +skyEl.dataset.cx, cy = +skyEl.dataset.cy, Rs = +skyEl.dataset.rs, sc = ri / Rs;
@@ -2026,10 +2080,12 @@ function closeSky(slide) {
   setTimeout(() => { skyEl.classList.add('notr'); skyEl.classList.remove('on'); skyEl.style.transform = ''; skyEl.style.opacity = ''; void skyEl.offsetWidth; skyEl.classList.remove('notr'); }, 470);
 }
 skyEl.querySelector('.x').onclick = () => closeSky(false);
-{ let y0 = null, t0 = 0, dy = 0;
-  skyEl.addEventListener('pointerdown', e => { if (e.target.closest('.x')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; try { skyEl.setPointerCapture(e.pointerId); } catch (er) {} skyEl.classList.add('drag'); });
+{ let y0 = null, x0 = 0, t0 = 0, dy = 0;
+  skyEl.addEventListener('pointerdown', e => { if (e.target.closest('.x')) return; y0 = e.clientY; x0 = e.clientX; t0 = performance.now(); dy = 0; try { skyEl.setPointerCapture(e.pointerId); } catch (er) {} skyEl.classList.add('drag'); });
   skyEl.addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); skyEl.style.transform = `translateY(${dy}px)`; skyEl.style.opacity = String(1 - Math.min(.5, dy / 900)); });
-  const up = () => { if (y0 == null) return; y0 = null; skyEl.classList.remove('drag'); const fast = dy / Math.max(1, performance.now() - t0) > .5;
+  const up = e => { if (y0 == null) return; const tapped = e.type === 'pointerup' && Math.hypot(e.clientX - x0, e.clientY - y0) < 9 && performance.now() - t0 < 600; y0 = null; skyEl.classList.remove('drag');
+    if (tapped) { skyEl.style.transform = ''; skyEl.style.opacity = ''; skyTap(e.clientX, e.clientY); return; }
+    const fast = dy / Math.max(1, performance.now() - t0) > .5;
     if (dy > 90 || (dy > 30 && fast)) closeSky(true); else { skyEl.style.transform = ''; skyEl.style.opacity = ''; } };
   skyEl.addEventListener('pointerup', up); skyEl.addEventListener('pointercancel', up); }
 window.addEventListener('resize', () => { if (skyEl.classList.contains('on')) drawSky(); });
@@ -2140,7 +2196,7 @@ window.__aries = {
   get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, SKYS, SKYL, CONS, sun, anim, night, FIGS, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
   words, wheel, moon, quest, ECLIPSES, moonAt, startQuest, NV, toggleNight, get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
   setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d, y, t, z) => goBirthday(m - 1, d, y ?? null, t ?? null, z ?? null), sunAt, get BI() { return BI; }, sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
-  openSky, closeSky, formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
+  openSky, closeSky, skyTap, get skyHit() { return skyHit; }, formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
 };
 })();
 </script>
