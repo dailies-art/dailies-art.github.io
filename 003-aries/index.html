@@ -100,9 +100,12 @@ body.popside #toast.on{transform:none}
 body.popside #toast.long{max-width:var(--popW,340px);text-align:right;justify-content:flex-end}
 body.popside #sign{left:var(--popL,22px);width:var(--popW,340px)}
 body.popside #sign h2{font-size:clamp(27px,calc(var(--popW,340px) / 8.4),40px)}
-body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 46px);bottom:auto;transform:translate(-50%,-6px)}
+body:not(.popside) #toast{top:max(18px,env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-6px)}
 body:not(.popside) #toast.on{transform:translate(-50%,0)}
-@media (max-width:560px){body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 88px);font-size:12.5px}}
+body:not(.popside):has(#toast.on) #goal{opacity:0;pointer-events:none}
+body:not(.popside) #sign{left:10px;right:10px;width:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:var(--cardMax,45vh);overflow-y:auto;overscroll-behavior:contain;padding:11px 14px 16px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+body:not(.popside):has(#sign.on) #dock{opacity:0!important;pointer-events:none}
+@media (max-width:560px){body:not(.popside) #toast{top:calc(max(18px,env(safe-area-inset-top)) + 46px);font-size:12.5px;padding:7px 14px}body:not(.popside) #toast.long{padding:8px 14px;line-height:1.35}body:not(.popside) #sign h2{font-size:26px}body:not(.popside) #sign .gl{width:32px;height:32px}body:not(.popside) #sign .fact{font-size:14px}}
 #goal.on{pointer-events:auto;cursor:pointer}
 #toast.long{white-space:normal;border-radius:16px;width:max-content;max-width:min(470px,calc(100vw - 32px));text-align:center;justify-content:center;line-height:1.4;padding:10px 18px}
 #toast i{font-family:var(--serif);font-style:normal;font-size:16px;color:#ffcf8a}
@@ -414,6 +417,7 @@ function layout() {
 function placePops() {                                           // messages and the sign card go where they cover nothing: beside the wheel, or above it
   const k = W / SW, fb = $('#frame').getBoundingClientRect(), fl = fb.left, edge = (G.C[0] - G.Ro - 70) * k;
   document.body.classList.toggle('popside', !portrait);
+  if (portrait) document.documentElement.style.setProperty('--cardMax', Math.round(Math.max(130, H - (G.C[1] + G.Ro + 30) * k - 12)) + 'px');   // on a phone the card takes the dock's place, under the wheel
   document.documentElement.style.setProperty('--popW', Math.round(clamp(edge - 44, 220, 340)) + 'px');
   document.documentElement.style.setProperty('--popL', Math.round(fl + 22) + 'px');
   document.documentElement.style.setProperty('--popR', Math.round(innerWidth - fb.right + 22) + 'px');
@@ -1722,7 +1726,7 @@ const ptrs = new Map();
 let drag = null, pinch = null, tap = null;
 const inWheel = (x, y) => Math.hypot(x - G.C[0], y - G.C[1]) < G.Ro + 30;
 const lamAtPt = (x, y) => mod(15 - (Math.atan2(y - G.C[1], x - G.C[0]) - wheel.rot + Math.PI / 2) / DEG, 360);
-const nearSun = (x, y) => Math.hypot(x - sun.x, y - sun.y) < 48;
+const nearSun = (x, y) => Math.hypot(x - sun.x, y - sun.y) < 48 && Math.hypot(x - G.C[0], y - G.C[1]) > G.R - 30 * G.f;   // the Sun, but not the sign beneath it
 canvas.addEventListener('pointerdown', e => {
   const [x, y] = toStage(e); ptrs.set(e.pointerId, [x, y]); start(); wake(); closeBday();
   if (infoEl.classList.contains('open')) { closeInfo(); tap = null; return; }
@@ -1753,7 +1757,8 @@ function endPointer(e) {
     sun.drag = false; sun.vel = performance.now() - d.t > 90 ? 0 : clamp(sun.vel, -260, 260); sun.snap = true; tap = null; return;
   }
   if (tap && tap.id === e.pointerId && !tap.moved && performance.now() - tap.st < 700 && e.type === 'pointerup') {
-    const wd = wordAt(x, y);
+    const wd = wordAt(x, y), onSector = inWheel(x, y) && !nearSun(x, y) && Math.floor(lamAtPt(x, y) / 30) === sel && Math.hypot(x - G.C[0], y - G.C[1]) > G.ri;
+    if (!onSector) signEl.classList.remove('on');
     if (wd) glossWord(wd);
     else if (shadowHit(x, y)) voice();
     else if (nearSun(x, y)) toggleNight();
