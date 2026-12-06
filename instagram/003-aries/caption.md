@@ -1,31 +1,33 @@
 # Instagram — No. 003 · Aries
 
-**Post:** a carousel of seven slides, in order: the cover `003-aries-00-cover.jpg`, the five stills, then the end card `003-aries-99-end.jpg`. Stills:
+**Post:** a carousel of nine slides, in order: the cover `003-aries-00-cover.jpg`, the seven stills, then the end card `003-aries-99-end.jpg`. Stills:
 
-1. `003-aries-05-candle-sky.jpg` — by one candle, the ram's shadow fits the stars and fills with night sky
-2. `003-aries-04-candle.jpg` — the same candle, the shadow not there yet, the engraved ram waiting round the four stars
-3. `003-aries-01-three-lights.jpg` — three lights for fire, earth and water: the ram in cyan, magenta, yellow and black
-4. `003-aries-02-in-the-sky.jpg` — three lights, fitted: the ram goes up among the stars
-5. `003-aries-06-leo.jpg` — the wheel turned to Leo, the other fire sign
+1. `003-aries-01-leo-sky.jpg` — the lion by candlelight, fitted to its stars and full of night sky
+2. `003-aries-02-taurus-three-lights.jpg` — the bull under three lights, cyan, magenta, yellow and black, nearly fitted
+3. `003-aries-03-scorpio-sky.jpg` — the scorpion in the sky, Antares at its heart
+4. `003-aries-04-aries-sky.jpg` — the ram, first sign, by candlelight
+5. `003-aries-05-sagittarius-three-lights.jpg` — the archer drawing his bow, three shadows
+6. `003-aries-06-pisces-sky.jpg` — the two fishes tied by their cord
+7. `003-aries-07-cancer-sky.jpg` — the crab with its great claw raised
 
 To re-render them: `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/003-aries/ instagram/003-aries/variants.json`, then copy each JPEG in as `003-aries-<name>.jpg`.
 
-To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 003-aries Aries 2026-12-07 003-aries-05-candle-sky.jpg "Fit the ram’s shadow to the stars"`.
+To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 003-aries Aries 2026-12-07 003-aries-01-leo-sky.jpg "Twelve shadow puppets for the zodiac"`.
 
 **Story:** `003-aries-story.jpg`, with a link sticker to https://dailies-art.github.io/003-aries/ in the empty space at the bottom.
 
-**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean`, turn on sound (S), press R, wait for the ram to trot in, then tilt the phone slowly until its shadow slides over the engraved ram and the stars ring. Switch to the candle (L) for a second night if there is time.
+**Reel:** on a phone, open `…/003-aries/?frame=9x16&clean`, turn on sound (S), press R, fling the ring of signs so it spins and clicks into place, watch the next creature walk on, then tilt until its shadow fits and the stars ring. Spin again for a second sign if there's time.
 
 ## Caption
 
-No. 003 — Aries ♈︎
+No. 003 — Aries ♈︎ and the eleven that follow
 
-A shadow puppet for the ram, first sign of the zodiac. A cut-out ram on a rod trots onto a zodiac wheel; you only ever see its shadow. The four stars of Aries (Hamal, Sheratan, Mesarthim and 41 Arietis) wait in the sky, drawn round with the outline of a ram. Move the light until the shadow fits the outline, and the ram fills with night sky and goes up among the stars. Each night it waits somewhere new.
+A shadow puppet for every sign of the zodiac. Spin the wheel and the ram walks off; the bull walks on, then the twins, the crab, the lion, the maiden, the scales, the scorpion, the archer, the sea-goat, the water-bearer and the fishes. Each sign's real stars wait on the wall inside the outline of its creature: Aldebaran the bull's eye, Regulus the lion's heart, Spica the maiden's ear of wheat. Move the light until the shadow fits, and the creature fills with night sky and tells you about its sign.
 
-There are three lights, red for fire, green for earth, blue for water. Where one is blocked the shadow is cyan, magenta or yellow; where all three are, it's black. Air is the fourth element, and it's your breath: blow on the flames and they shiver.
+There are three lights, red for fire, green for earth, blue for water. Where one is blocked the shadow is cyan, magenta or yellow; where all three are, it's black. Tap a shadow and the creature calls: a bleat, a low, a roar.
 
 Live in your browser → link in bio
 
-Made with: a WebGL2 shader for soft shadows from three coloured lights, a ram puppet built from spline tubes, device tilt, the microphone and the Web Audio API.
+Made with: a WebGL2 shader for soft shadows from three coloured lights, twelve puppets built from spline tubes, star positions from their real coordinates, device tilt, the microphone and the Web Audio API.
 
-#zodiac #aries #shadowpuppet #shadowplay #creativecoding #generativeart #webgl #interactiveart #astrology #dailyart
+#zodiac #astrology #constellations #shadowpuppets #shadowplay #creativecoding #generativeart #webgl #interactiveart #dailyart
