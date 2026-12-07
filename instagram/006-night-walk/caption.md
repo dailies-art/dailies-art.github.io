@@ -28,7 +28,9 @@ Hold the light on an animal and it's yours: a field card opens with where it liv
 
 Then press the sun, and day breaks over the same forest: shafts of light through the canopy, and a different cast, with macaws, toucans, squirrel monkeys, giant otters, hummingbirds and blue morphos.
 
-Every reload is a new forest: a forest stream, a riverbank, flooded forest or dry ground, in clear air, mist or rain, under tonight's real moon, with different trees, plants and animals. Turn the sound up for the night chorus: insects, tree frogs, owls, potoos and, if you're lucky, howler monkeys far off. By day it's cicadas, doves and the screaming piha.
+Find everyone in one place and a star rises, lights up the whole forest and is yours to keep. Then you walk on.
+
+Every forest is new: a forest stream, a riverbank, flooded forest or dry ground, in clear air, mist or rain, under tonight's real moon, with different trees, plants and animals. Turn the sound up for the night chorus: insects, tree frogs, owls, potoos and, if you're lucky, howler monkeys far off. By day it's cicadas, doves and the screaming piha.
 
 Live in your browser → link in bio
 

@@ -84,6 +84,34 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #tag.on{opacity:1}
 #tag i{width:6px;height:6px;border-radius:50%;background:var(--rc,#9fd39a)}
 #tag span{color:var(--mute)}
+/* the star for finding everyone */
+#star{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:5}
+#star.on{opacity:1}
+#star svg{position:absolute;width:132px;height:132px;overflow:visible;filter:drop-shadow(0 0 14px rgba(255,214,130,.75)) drop-shadow(0 0 46px rgba(255,190,90,.5))}
+#star p{position:absolute;left:0;top:84px;width:300px;margin-left:-150px;text-align:center;opacity:0;transform:translateY(8px);transition:.7s;text-shadow:0 1px 4px rgba(0,8,2,.9),0 0 24px rgba(0,8,2,.9)}
+#star.say p{opacity:1;transform:none}
+#star b{display:block;font:400 40px/1.05 var(--serif);color:#fff3d0}
+#star span{font-size:13px;color:rgba(246,248,236,.9)}
+body.clean #star p{display:none}
+#hStars{color:#ffd88a;margin-right:.7em;font:400 17px/1 var(--serif);letter-spacing:0;display:inline-block}
+#hStars:empty{display:none}
+#hStars svg{width:13px;height:13px;fill:currentColor;vertical-align:-1px;margin-right:4px}
+#hStars.pop{animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.7)}100%{transform:scale(1)}}
+#jStars{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:12px;font-size:12px;color:var(--mute)}
+#jStars i{display:inline-flex}#jStars svg{width:17px;height:17px;fill:#ffd88a}#jStars span{flex-basis:100%;margin-top:2px}
+#card .all{all:unset;box-sizing:border-box;cursor:pointer;display:flex;width:100%;justify-content:center;align-items:center;gap:8px;margin:0 0 12px;padding:11px 14px;border-radius:999px;background:#ffd88a;color:#2a1c04;font-size:14px;font-weight:500;touch-action:manipulation}
+#card .all svg{width:16px;height:16px;fill:currentColor}#card .all:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* which way to the next one */
+#near{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;z-index:2}
+#near.on{opacity:1}
+#near::before{content:'';position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,222,150,.6),rgba(255,206,120,.18) 55%,rgba(255,206,120,0));animation:pulse 2.4s ease-in-out infinite}
+#near i{position:absolute;left:-16px;top:-16px;width:32px;height:32px;box-sizing:border-box;border-radius:50%;background:rgba(6,10,6,.62);border:1px solid rgba(255,222,150,.7);transform:rotate(var(--a,0rad))}
+#near i::before{content:'';position:absolute;left:12px;top:10px;width:8px;height:8px;border:solid #ffe2a0;border-width:2px 2px 0 0;transform:rotate(45deg);filter:drop-shadow(0 0 3px rgba(40,24,0,.8))}
+#near i::after{content:'';position:absolute;left:8px;top:14px;width:13px;height:2px;border-radius:1px;background:#ffe2a0}
+#near.here i{display:none}
+#near.here::before{left:-46px;top:-46px;width:92px;height:92px;background:radial-gradient(closest-side,rgba(255,222,150,0) 60%,rgba(255,222,150,.34) 80%,rgba(255,222,150,0))}
+#loader.slow{transition-duration:1.3s}
 /* the creature card */
 #card{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 92px);width:min(360px,calc(100vw - 24px));max-height:calc(100% - 206px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px 22px 20px;border-radius:18px;background:rgba(5,9,7,.84);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:4;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1);font-size:13.5px;line-height:1.55;color:var(--mute);-webkit-user-select:text;user-select:text}
 #card.L{left:22px}#card.R{right:22px}
@@ -169,7 +197,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 006 — Night Walk</span></a>
 
-<div id="hud" class="ui" aria-live="polite"><small>Found tonight</small><b id="hCount">0</b><div class="line" id="hLine"></div></div>
+<div id="hud" class="ui" aria-live="polite"><small><span id="hStars"></span><span id="hLbl">Found tonight</span></small><b id="hCount">0</b><div class="line" id="hLine"></div></div>
 
 <section id="title" class="ui">
   <div class="dater thump" aria-label="No. 006, 10 December 2026"><small>No.</small><b>006</b><small>10 Dec 2026</small></div>
@@ -178,6 +206,8 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <div class="hint"><i></i><span>Move the mouse to shine the torch · drag to look around</span></div>
 </section>
 
+<div id="star" role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#ffdf95"/><stop offset="1" stop-color="#e9a94c"/></linearGradient></defs><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z" fill="url(#sg)" stroke="#fff6d8" stroke-width=".35" stroke-linejoin="round"/><path d="M12 1.8V12M22.15 9.2 12 12M18.25 21.2 12 12M5.75 21.2 12 12M1.85 9.2 12 12" stroke="rgba(150,88,20,.35)" stroke-width=".3" fill="none"/></svg><p><b></b><span></span></p></div>
+<div id="near" class="ui" aria-hidden="true"><i></i></div>
 <div id="tag" aria-hidden="true"><i></i><b></b><span></span></div>
 
 <aside id="card" role="dialog" aria-label="About this animal" aria-hidden="true"></aside>
@@ -204,6 +234,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <h2>Amazon, night and day</h2>
   <div class="sum" id="jSum"></div>
   <div class="bar"><i id="jBar"></i></div>
+  <div id="jStars"></div>
   <div id="jList"></div>
   <div class="foot" id="jFoot"></div>
 </aside>
@@ -219,6 +250,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Shine the torch.</b> On a computer the light follows the mouse. On a phone, tap where you want it to point, or hold your finger still for a moment and then slide to sweep it. Dragging the forest moves it past the light.</li>
     <li><b>Look for eyes.</b> Many night animals have a mirror at the back of their eyes (the <i>tapetum lucidum</i>) that bounces light straight back at you, so eyes shine long before you can see the animal: red for a caiman, orange for a kinkajou or a potoo, green and gold for cats, and tiny sparkles like dew for spiders.</li>
     <li><b>Find them.</b> Hold the light on an animal for a moment and it goes in your field journal, with a card on where it lives, what it eats and how it lives. Tap an animal you have found to read its card again.</li>
+    <li><b>Earn a star.</b> The count at the top right is how many kinds of animal are out here. Find them all and a star rises over the forest, and you walk on to somewhere new. If you've been looking for a while, a soft glow at the edge of the view, and a rustle, lead you to the nearest one you haven't met.</li>
     <li><b>Listen.</b> With sound on, frogs, owls and insects call from where they are in the forest, so you can turn toward a call and look for its maker.</li>
     <li><b>Day and night.</b> The sun button (T) brings the day. The same forest fills with light, the night animals go to sleep, and macaws, toucans, squirrel monkeys, hummingbirds and butterflies come out. By day there is no torch: just look, and rest your gaze on an animal to note it.</li>
     <li><b>Ultraviolet.</b> Switch the torch to ultraviolet (U) and scorpions, and the polka-dot tree frog, glow blue-green, the way biologists find them in the field.</li>
@@ -1474,6 +1506,7 @@ MODEL.butterbody = { yaw: .1, pitch: .9, sc: 1.6, make({ v }) { const C = v ? [2
 for (const [id, k] of Object.entries({ poisonfrog: .56, glassfrog: .6, polkadot: .68, maptree: .88, milkfrog: .92, canetoad: 1.08, monkeyfrog: .85, gecko: .62, whipspider: .72, pinktoe: .8, scorpion: .68, wanderer: .85, goliath: 1, centipede: .75, katydid: .7, stick: .85, lanternbug: .7, hercules: .72, clickbeetle: .6, hummingbird: .8, macaw: .9, hoatzin: .9, treeboa: 1.15, iguana: 1.05, batbody: 1 })) MODEL[id].k = k;
 
 // ───────────────────────────────────────────── the animals out tonight
+let STAR = null, NUDGE = null;                                      // the star being given; the animal you are being led to
 let CRE = [];                                                       // every animal in the forest tonight
 const forced = new Set((params.get('spawn') || '').split(',').filter(Boolean));
 function polyAt(pts, u) {                                           // a point part way along a polyline (u from 0 to 1), with its angle
@@ -1577,7 +1610,7 @@ function updateCreature(c, dt) {
       break;
     }
     case 'prowl': {                                                 // the jaguar: crosses the forest now and then; freezes in your light, then walks on
-      if (c.wait > 0) { c.wait -= dt; c.a = 0; if (c.wait <= 0) { c.x = c.dir > 0 ? 40 : WW - 40; } break; }
+      if (c.wait > 0) { c.wait -= dt; c.a = 0; if (c.wait <= 0) { c.x = c.dir > 0 ? 40 : WW - 40; while (!f.dry(c.x) && c.x > 20 && c.x < WW - 20) c.x += c.dir * 20; c.x += c.dir * 20; } break; }   // in from the edge, or up out of the water
       c.a = Math.min(1, c.a + dt);
       c.stare = (c.stare || 0) + (litNow ? dt : 0);
       const frozen = litNow && c.stare < 3.2;
@@ -1585,7 +1618,8 @@ function updateCreature(c, dt) {
       c.x += c.dir * c.v * dt; c.y = f.gy(c.x); c.walk = (c.walk || 0) + c.v * dt / 60; c.face = c.dir;
       c.look = lerp(c.look, frozen ? 1 : 0, Math.min(1, dt * 3));
       if (!litNow) c.stare = Math.max(0, c.stare - dt * .3);
-      if (c.x < 20 || c.x > WW - 20 || !f.dry(c.x)) { c.dir *= -1; c.wait = 60 + Math.random() * 60; c.stare = 0; }
+      if (!c.found && c.x > 20 && c.x < WW - 20 && !f.dry(c.x)) { c.x -= c.dir * c.v * dt * 2; c.dir *= -1; }   // paces the water's edge until you've met
+      else if (c.x < 20 || c.x > WW - 20 || !f.dry(c.x)) { c.dir *= -1; c.wait = c.found ? 60 + Math.random() * 60 : 12 + Math.random() * 14; c.stare = 0; }
       break;
     }
     case 'hop': { c.hop = Math.max(0, (c.hop || 0) - dt); c.pause -= dt; if (c.pause < 0) { c.pause = 4 + Math.random() * 8; c.hop = .45; if (Math.random() < .3) c.dir *= -1; }
@@ -1593,7 +1627,8 @@ function updateCreature(c, dt) {
     case 'crawl': { c.v = 9; const nx = c.x + c.dir * 9 * dt; if (s.where === 'log' && f.LOG[0]) { const l = f.LOG[0]; if (nx < l.x0 + 30 || nx > l.x1 - 30) c.dir *= -1; else c.x = nx; c.y = l.y; } else { if (!f.dry(nx) || Math.abs(nx - (c.x0 || c.x)) > 200) c.dir *= -1; else c.x = nx; c.y = f.gy(c.x); } c.face = c.dir; c.walk = (c.walk || 0) + dt * 3; break; }
     case 'bat': case 'skim': {
       if (c.wait > 0) { c.wait -= dt; c.a = 0; break; } c.a = 1;
-      c.x += c.vx * dt; c.face = Math.sign(c.vx);
+      if (NUDGE === c) { const dx = TORCH.wx - c.x; if (Math.abs(dx) > 520 && dx * c.vx < 0) c.vx *= -1; if (s.act === 'bat') c.y0 = lerp(c.y0, TORCH.wy, Math.min(1, dt * .8)); }   // the last ones out circle back past your light
+      c.x += c.vx * (NUDGE === c ? .6 : 1) * dt; c.face = Math.sign(c.vx);
       c.y = s.act === 'skim' ? f.WY - 30 + Math.sin(c.t * 2.1) * 14 : c.y0 + Math.sin(c.t * 1.3 + c.ph) * 120 + Math.sin(c.t * 3.7) * 30;
       if (c.x < -100 || c.x > WW + 100) { c.vx *= -1; c.wait = 2 + Math.random() * 7; c.y0 = 300 + Math.random() * 1100; }
       if (s.act === 'skim' && NIGHT.hab === 'river' && c.x < f.bankEnd - 250) c.vx = Math.abs(c.vx);
@@ -1633,7 +1668,7 @@ function updateCreature(c, dt) {
       c.x += Math.sin(c.t * .05 + c.ph) * 3 * dt; c.y = f.WY; c.face = c.dir; break;
     }
     case 'surface': {                                               // the river dolphin comes up to breathe somewhere near where you are looking
-      if (c.surf < 0) { c.wait -= dt; if (c.wait <= 0) { c.surf = 0; const a = NIGHT.hab === 'river' ? f.bankEnd : 60; c.x = clamp(VIEW.cx + (Math.random() - .5) * VIEW.w * .9, a + 100, WW - 120); c.dir = Math.random() < .5 ? -1 : 1; sfx.puff(c.x, f.WY); } }
+      if (c.surf < 0) { c.wait -= NUDGE === c ? dt * 2 : dt; if (c.wait <= 0) { c.surf = 0; const a = NIGHT.hab === 'river' ? f.bankEnd : 60; c.x = clamp(VIEW.cx + (Math.random() - .5) * VIEW.w * .9, a + 100, WW - 120); c.dir = Math.random() < .5 ? -1 : 1; sfx.puff(c.x, f.WY); } }
       else { c.surf += dt / 2.6; if (c.surf >= 1) { c.surf = -1; c.wait = 9 + Math.random() * 14; } }
       c.y = f.WY; c.face = c.dir; c.a = c.surf >= 0 ? 1 : 0; break;
     }
@@ -1951,8 +1986,8 @@ function renderGL() {
   gl.uniform2f(U.uHand, HAND.x, HAND.y); gl.uniform1f(U.uTime, perf.t);
   gl.uniform1f(U.uMist, NIGHT.mist); gl.uniform1f(U.uRain, NIGHT.rain); gl.uniform1f(U.uWY, F.WY < Infinity ? (F.WY - cam.y) * Z : 1e6);
   gl.uniform1f(U.uSkyK, NIGHT.sky); gl.uniform1f(U.uOpen, NIGHT.hab === 'river' ? 1 : 0);
-  const a = NIGHT.amb; gl.uniform3f(U.uAmb, a[0], a[1], a[2]);
-  EB.fill(0); GB.fill(0);
+  const a = NIGHT.amb, sk = 1 + (STAR ? STAR.k * 2.4 : 0); gl.uniform3f(U.uAmb, a[0] * sk * (STAR ? 1 + STAR.k * .25 : 1), a[1] * sk, a[2] * sk);   // a star lights the whole forest
+  EB.fill(0); GB.fill(0); if (STAR && STAR.k > 0) { if (GL_GLOWS.length > 15) GL_GLOWS.length = 15; GL_GLOWS.push([STAR.x, STAR.y, 46 + 60 * STAR.k, STAR.k * .55, [255, 214, 140]]); }
   GL_EYES.forEach((e, i) => { EB.set([e[0], e[1], e[2], e[3]], i * 4); EC.set(e[4].map(v => v / 255), i * 3); });
   GL_GLOWS.forEach((e, i) => { GB.set([e[0], e[1], e[2], e[3]], i * 4); GC.set(e[4].map(v => v / 255), i * 3); });
   gl.uniform4fv(U.uEye, EB); gl.uniform3fv(U.uEyeC, EC); gl.uniform4fv(U.uGlow, GB); gl.uniform3fv(U.uGlowC, GC);
@@ -2165,6 +2200,10 @@ const sfx = {
   found(isNew) { if (!snd()) return; const o = near(0, .4, -1, .4), t = audio.A.currentTime + .02;   // two soft notes, a third if it's new, then it's written in
     tone(o, t, 523, 1.8, { v: .032, a: .035, h2: .1 }); tone(o, t + .17, 784, 2, { v: .026, a: .04, h2: .08 });
     if (isNew) { tone(o, t + .34, 1047, 2.2, { v: .018, a: .05 }); CALL.pencil(near(.35, -.55, -.35, .06), t + .8); } },
+  star() { if (!snd()) return; const t = audio.A.currentTime + .03;   // a slow rise of soft glass bells around your head, and air moving in the leaves
+    [392, 523, 587, 784, 880, 1175].forEach((f, i) => tone(near(Math.sin(i * 1.9) * .9, .3 + i * .1, -Math.cos(i * 1.9) * .7, .5), t + i * .24, f, 3.4, { v: .026 - i * .002, a: .06, h2: .07 }));
+    tone(near(0, 0, -1, .5), t + .1, 196, 5, { v: .035, a: .9 }); CALL.gust(near(0, .6, .5, .3), t + .3); CALL.pencil(near(.35, -.55, -.35, .06), t + 4.9); },
+  walk() { if (!snd()) return; const t = audio.A.currentTime + .02; for (let i = 0; i < 6; i++) CALL.step(near((i % 2 ? .32 : -.32), -.95, -.25, .08), t + i * .46); },
   torch() { if (!snd()) return; const o = near(.25, -.6, -.3, .05), t = audio.A.currentTime + .01; nburst(o, t, .012, { type: 'highpass', f: 2200, v: .06, a: .001 }); nburst(o, t + .07, .01, { type: 'highpass', f: 2600, v: .035, a: .001 }); },
   close(kind, x, y, z, send) { if (snd()) CALL[kind](near(x, y, z, send), audio.A.currentTime + .015); },
 };
@@ -2225,6 +2264,7 @@ function toggleSound(on, msg) {
 const JKEY = 'dailies-006-journal';
 let J = (() => { try { const j = JSON.parse(localStorage.getItem(JKEY)); if (j && j.found) return j; } catch (e) {} return { found: {}, nights: 0 }; })();
 const saveJ = () => { if (EMBED) return; try { localStorage.setItem(JKEY, JSON.stringify(J)); } catch (e) {} };
+const STARSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z"/></svg>';
 const tonight = new Set(), present = () => new Set(CRE.map(c => c.sp.id));
 let nightCounted = false;
 function found(c) {
@@ -2237,15 +2277,19 @@ function found(c) {
   if (first) { const e = J.found[s.id] || (J.found[s.id] = { first: new Date().toISOString().slice(0, 10), n: 0 }); e.n++; saveJ(); }
   if (!first) return;
   sfx.found(isNew); if (s.call && CALL[s.call]) setTimeout(() => sfx.at(s.call, c.x, c.y, .5), 700);
+  stuck = 0; NUDGE = null;
+  if (tonight.size === present().size) {                            // that's everyone: the star is yours, and it rises when you've finished reading
+    (J.stars || (J.stars = [])).push({ d: new Date().toISOString().slice(0, 10), h: NIGHT.hab, t: castDay ? 'day' : 'night', n: tonight.size }); saveJ(); due = { c, t: 0 };
+  }
   openCard(s, c, isNew);
   hud();
-  if (tonight.size === present().size) setTimeout(() => toastMsg(castDay ? `Everyone out today is in your journal · <b>T</b> for nightfall` : `Everyone out tonight is in your journal · <b>N</b> for another night`, 5200), 1600);
 }
 function hud() {
   const p = present();
   $('#hCount').innerHTML = `${tonight.size}<em> of ${p.size}</em>`;
   $('#hLine').textContent = `${HABITATS[NIGHT.hab].n} · ${NIGHT.weather === 'rain' ? 'drizzle' : NIGHT.weather === 'mist' ? 'mist' : 'clear'} · ${castDay ? 'morning' : moonName(NIGHT.moon).toLowerCase()}`;
   const n = Object.keys(J.found).length; $('#jBadge').textContent = n ? n : '';
+  const st = (J.stars || []).length - (due || (STAR && !STAR.in) ? 1 : 0); $('#hStars').innerHTML = st > 0 ? `${STARSVG}${st}` : ''; $('#hStars').setAttribute('aria-label', st > 0 ? `${st} star${st === 1 ? '' : 's'}` : '');
 }
 
 // portraits, for the cards and the journal: the animal drawn by itself, cropped and fitted
@@ -2270,12 +2314,59 @@ function paintPortrait(cv, s, known = true) {
   if (!known) { g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(120,135,125,.16)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
 }
 
+// ── a star for finding everyone, and then on to somewhere new
+const starEl = $('#star'), nearEl = $('#near'); let due = null, stuck = 0, nudgeT = 0, told = false;
+const busy = () => cardEl.classList.contains('open') || jEl.classList.contains('open') || infoEl.classList.contains('open');
+const ease3 = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3), STARP = { rise: 1.9, hold: 4.4, go: 5.3 };
+function starTime(dt) {
+  if (due && !STAR) {
+    if (busy()) { due.t = 0; return; }
+    if ((due.t += dt) < .55) return;
+    const b = bodyOf(due.c) || [TORCH.wx, TORCH.wy], [sx, sy] = toScreen(b[0], b[1]), on = sx > 0 && sx < W && sy > 0 && sy < H;
+    STAR = { t: 0, k: 0, x0: on ? sx : W / 2, y0: on ? sy : H * .6, x: 0, y: 0, in: false }; due = null; sfx.star();
+    starEl.querySelector('b').textContent = 'Everyone found'; starEl.querySelector('span').textContent = `${tonight.size} animals · ${HABITATS[NIGHT.hab].n.toLowerCase()} by ${castDay ? 'day' : 'night'}`; hud();
+  }
+  if (!STAR) return;
+  const S = STAR, fr = frameEl.getBoundingClientRect(); S.t += dt;
+  const u = ease3(S.t / STARP.rise), mx = W / 2, my = H * .34, v = clamp((S.t - STARP.hold) / (STARP.go - STARP.hold), 0, 1), q = v * v * (3 - 2 * v);
+  const he = $('#hStars'), h = (he.firstChild ? he : $('#hLbl')).getBoundingClientRect(), hx = h.left - fr.left + (he.firstChild ? 7 : -14), hy = h.top - fr.top + h.height / 2;
+  S.x = lerp(lerp(S.x0, mx, u), hx, q); S.y = lerp(lerp(S.y0, my, u) + Math.sin(S.t * 1.7) * 4 * u, hy, q); S.k = u * (1 - q);
+  const sc = lerp(.12 + .88 * u, .14, q);
+  starEl.style.transform = `translate(${fr.left + S.x}px,${fr.top + S.y}px)`; starEl.firstElementChild.style.transform = `translate(-50%,-50%) scale(${sc}) rotate(${(1 - u) * -80 + Math.sin(S.t * 1.1) * 4}deg)`;
+  starEl.classList.add('on'); starEl.classList.toggle('say', S.t > 1.3 && S.t < STARP.hold);
+  if (v >= 1 && !S.in) { S.in = true; hud(); starEl.classList.remove('on', 'say'); const e = $('#hStars'); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+  if (S.t > STARP.go + .9 && !S.left) { S.left = true; walkOn(); }
+}
+function clearStar() { STAR = due = NUDGE = null; stuck = 0; starEl.classList.remove('on', 'say'); nearEl.classList.remove('on'); }
+// if you've been looking a while, the edge of the view glows toward the nearest one you haven't met, and it rustles
+function nudge(dt) {
+  const left = present().size - tonight.size;
+  if (auto || EMBED || !left || due || STAR || !document.body.classList.contains('started')) { NUDGE = null; nearEl.classList.remove('on'); return; }
+  if (busy()) { nearEl.classList.remove('on'); return; }
+  stuck += dt; if (stuck < (left <= 3 ? 12 : 35)) { NUDGE = null; nearEl.classList.remove('on'); return; }
+  const cx = cam.x + VW / 2, cy = cam.y + VH / 2;
+  const at = c => {
+    if (c.sp.act === 'surface' && c.a < .5) return [clamp(cx, (NIGHT.hab === 'river' ? F.bankEnd : 60) + 100, WW - 120), F.WY];
+    if (c.a < .5) return null;
+    if (c.sp.act === 'trail') { let b = null, bd = 1e9; for (const a of c.ants) { const p = polyAt(F.TRAIL, a.s), d = Math.hypot(p.x - cx, p.y - cy); if (d < bd) { bd = d; b = [p.x, p.y]; } } return b; }
+    return bodyOf(c);
+  };
+  if (!NUDGE || NUDGE.found || !CRE.includes(NUDGE)) { let bd = 1e9; NUDGE = null; for (const c of CRE) { if (c.found) continue; const b = at(c); if (!b) continue; const d = Math.hypot(b[0] - cx, b[1] - cy); if (d < bd) { bd = d; NUDGE = c; } } nudgeT = 0; }
+  const b = NUDGE && at(NUDGE); if (!b) { nearEl.classList.remove('on'); return; }
+  const fr = frameEl.getBoundingClientRect(), [sx, sy] = toScreen(b[0], b[1]), L = 30, R = W - 30, T = Math.min(128, H * .2), B = H - Math.min(104, H * .18), inside = sx > 12 && sx < W - 12 && sy > 16 && sy < H - 16;
+  let x = sx, y = sy; if (!inside) { const mx = W / 2, my = (T + B) / 2, dx = sx - mx, dy = sy - my, k = Math.min(1, Math.abs(dx) > .01 ? (R - L) / 2 / Math.abs(dx) : 9, Math.abs(dy) > .01 ? (B - T) / 2 / Math.abs(dy) : 9); x = mx + dx * k; y = my + dy * k; }
+  nearEl.style.transform = `translate(${fr.left + x}px,${fr.top + y}px)`; nearEl.style.setProperty('--a', Math.atan2(sy - y, sx - x) + 'rad'); nearEl.classList.toggle('here', inside); nearEl.classList.add('on');
+  if (!told) { told = true; toastMsg(`${left} still to find · follow the glow`, 4200); }
+  if ((nudgeT -= dt) <= 0) { nudgeT = 6 + Math.random() * 4; sfx.at(NUDGE.sp.call && CALL[NUDGE.sp.call] && Math.random() < .5 ? NUDGE.sp.call : 'brush', b[0], b[1], .3); }
+}
+
 // ── the card
 const cardEl = $('#card'); let cardSp = null, cardC = null;
 const rar = (s, c) => (c ? castDay : !s.p) ? s.rd || s.r : s.r;
 function openCard(s, c, isNew) {
   cardSp = s; cardC = c;
   cardEl.innerHTML = `<button class="x" aria-label="Close">×</button><canvas class="por" aria-hidden="true"></canvas>
+    ${due ? `<button class="all" data-a="star">${STARSVG}That's everyone · take your star</button>` : ''}
     <span class="stamp" style="--rc:${rar(s, c).c}">${rar(s, c).t}</span>${isNew ? '<span class="new">New to your journal</span>' : ''}
     <h2>${s.n}</h2><div class="sci">${s.sci}</div><div class="meta">${GROUPS[s.g]} · ${s.size} · ${rar(s, c).d}</div>
     ${c ? `<div class="now">${castDay && s.nowd || s.now}</div>` : ''}
@@ -2297,7 +2388,7 @@ function openCard(s, c, isNew) {
 function closeCard() { if (cardEl.classList.contains('open')) sfx.close('slide', .3, -.4, -.6, .04); cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); cardSp = null; cardC = null; }
 cardEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.classList.contains('x')) closeCard();
+  if (b.classList.contains('x') || b.dataset.a === 'star') closeCard();
   else if (b.dataset.a === 'listen' && cardSp) { if (!audio.on) toggleSound(true, false); const c = cardC; sfx.at(cardSp.call, c ? c.x : null, c ? c.y : null, .5); }
   else if (b.dataset.a === 'journal') { closeCard(); openJournal(); }
 });
@@ -2309,6 +2400,7 @@ function openJournal() {
   closeCard(); closeInfo();
   const n = Object.keys(J.found).length, tot = SPECIES.length, here = present();
   $('#jSum').innerHTML = `<b>${n}</b> of ${tot} species found · ${J.nights || 0} walk${J.nights === 1 ? '' : 's'}`;
+  const st = J.stars || []; $('#jStars').innerHTML = st.length ? st.slice(-30).map(s => `<i title="${HABITATS[s.h] ? HABITATS[s.h].n : ''} by ${s.t}, all ${s.n} found">${STARSVG}</i>`).join('') + `<span>${st.length} star${st.length === 1 ? '' : 's'}, one for each place where you found everyone</span>` : '<span>Find every animal in one place for a star</span>';
   $('#jBar').style.width = (n / tot * 100) + '%';
   let html = '';
   for (const [k, name] of Object.entries(GROUPS)) {
@@ -2327,7 +2419,7 @@ function openJournal() {
 function closeJournal() { if (jEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5, .04); jEl.classList.remove('open'); jEl.setAttribute('aria-hidden', 'true'); }
 jEl.addEventListener('click', e => {
   if (e.target.closest('.close')) return closeJournal();
-  if (e.target.id === 'jReset') { if (e.target.dataset.sure) { J = { found: {}, nights: 0 }; saveJ(); tonight.clear(); hud(); openJournal(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to clear it'; } return; }
+  if (e.target.id === 'jReset') { if (e.target.dataset.sure) { J = { found: {}, nights: 0, stars: [] }; saveJ(); tonight.clear(); hud(); openJournal(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to clear it'; } return; }
   const b = e.target.closest('.sp'); if (b && J.found[b.dataset.id]) { closeJournal(); openCard(SP[b.dataset.id], null, false); }
 });
 jEl.addEventListener('pointerdown', e => e.stopPropagation());
@@ -2388,16 +2480,16 @@ function update(dt) {
     c.bx = sx; c.by = sy; c.brad = b[2] * Z;
     const need = c.sp.need || (c.sp.act === 'bat' || c.sp.act === 'skim' ? .18 : c.sp.act === 'surface' ? .25 : .45);
     if (c.light > .5) c.seen += dt; else c.seen = Math.max(0, c.seen - dt * .6);
-    if (!c.found && c.seen >= need) found(c);
+    if (!c.found && c.seen >= need && !STAR) found(c);
     if (c.found && c.light > bl) { bl = c.light; best = c; }
   }
-  tagFor(best);
+  starTime(dt); nudge(dt); tagFor(best);
   if (!auto && !ptr.drag && !keys.size && !cardEl.classList.contains('open') && (idleIn += dt) > 60 && (CLEAN || FRAME)) auto = true;
 }
 const tagEl = $('#tag'); let tagC = null;
 function tagFor(c) {
   if (c !== tagC) { tagC = c; if (c) { tagEl.querySelector('b').textContent = c.sp.n; tagEl.querySelector('span').textContent = cardSp === c.sp ? '' : COARSE ? 'tap for notes' : 'click for notes'; tagEl.style.setProperty('--rc', rar(c.sp, c).c); } }
-  tagEl.classList.toggle('on', !!c && !auto && !document.body.classList.contains('clean'));
+  tagEl.classList.toggle('on', !!c && !auto && !STAR && !document.body.classList.contains('clean'));
   if (c) { const r = tagEl.getBoundingClientRect(), fr = frameEl.getBoundingClientRect(); let x = fr.left + c.bx - r.width / 2, y = fr.top + c.by - c.brad * .7 - r.height - 8; if (y < fr.top + 60) y = fr.top + c.by + c.brad * .6 + 10; x = clamp(x, fr.left + 8, fr.right - r.width - 8); tagEl.style.transform = `translate(${x}px,${y}px)`; }
 }
 function frame(now) {
@@ -2419,7 +2511,8 @@ function hitAnimal(x, y) {
   for (const c of CRE) { if (!c.vis || !c.found || c.bx == null) continue; const d = Math.hypot(c.bx - x, c.by - y); if (d < Math.max(28, c.brad * .8) && d < bd && torchAt(c.bx, c.by) > .15) { bd = d; best = c; } }
   return best;
 }
-function interact() { if (auto) { auto = false; cam.tx = cam.ty = null; } idleIn = 0; start(); wake(); }
+function interact() { if (auto) { auto = false; cam.tx = cam.ty = null; for (const c of CRE) { c.found = tonight.has(c.sp.id); c.seen = 0; } }   // whatever the page showed itself is still yours to find
+  idleIn = 0; start(); wake(); }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); const [x, y] = local(e);
   if (jEl.classList.contains('open')) closeJournal(); if (infoEl.classList.contains('open')) closeInfo();
@@ -2549,7 +2642,7 @@ function newNight(seed) {
   NIGHT = { hab, weather, moon, ml, mist: weather === 'mist' ? 1 : weather === 'rain' ? .6 : .25, rain: weather === 'rain' ? 1 : 0, amb: [.175 * k, .235 * k, .32 * k], sky: (1.7 + 1.1 * ml) * (weather === 'rain' ? .4 : 1) * (hab === 'river' ? 1.5 : 1) };
   if (params.has('bright')) NIGHT.amb = [1, 1, 1].map(v => v * (+params.get('bright') || 1));
   growForest(); bake(); for (const [k, e] of SHOP) if (!e.s || SHOP.size > 160) SHOP.delete(k); CASTS = {}; castDay = DAYON; DAYK = DAYON ? 1 : 0; spawnNight(castDay); prebuild(CRE); buildCallers();
-  tonight.clear(); nightCounted = false; closeCard();
+  tonight.clear(); nightCounted = false; clearStar(); closeCard();
   // start at eye level, near something worth finding
   const pool = CRE.filter(c => ['leaf', 'ground', 'trunk', 'log', 'trail'].includes(c.sp.where)), c0 = pool.length ? pool[Math.floor(r() * pool.length)] : null;
   cam.x = c0 ? c0.x - VW * (.3 + r() * .4) : (WW - VW) / 2; cam.y = WH - VH; cam.vx = cam.vy = 0; cam.tx = cam.ty = null; clampCam();
@@ -2569,10 +2662,20 @@ function setDay(on, quiet) {
   if (on === DAYON) return; DAYON = on; dayUI(); if (on && TORCH.uv) setUV(false, true); closeCard(); if (quiet) { DAYK = on ? 1 : 0; if (castDay !== on) swapCast(); return; }
   sfx.close('gust', 0, .5, -1, .3); toastMsg(on ? 'Day breaks: a different forest wakes' : 'Night falls: the torch comes out', 3200);
 }
-function dayUI() { document.body.classList.toggle('day', DAYON); const b = $('#bDay'); b.setAttribute('aria-pressed', DAYON); b.dataset.tip = DAYON ? 'Night · T' : 'Day · T'; b.setAttribute('aria-label', DAYON ? 'Switch to night' : 'Switch to day'); $('#bNight').dataset.tip = DAYON ? 'Another day · N' : 'Another night · N'; $('#hud small').textContent = DAYON ? 'Found today' : 'Found tonight'; }
+function dayUI() { document.body.classList.toggle('day', DAYON); const b = $('#bDay'); b.setAttribute('aria-pressed', DAYON); b.dataset.tip = DAYON ? 'Night · T' : 'Day · T'; b.setAttribute('aria-label', DAYON ? 'Switch to night' : 'Switch to day'); $('#bNight').dataset.tip = DAYON ? 'Another day · N' : 'Another night · N'; $('#hLbl').textContent = DAYON ? 'Found today' : 'Found tonight'; }
 dayUI();
 const loaderEl = $('#loader');
+let moving = 0;
+function walkOn() {                                                  // everyone's been found here: a short walk in the dark, and out somewhere different
+  if (moving) return; moving = 1; const was = NIGHT.hab; sfx.walk(); loaderEl.querySelector('p').textContent = 'Walking on…'; loaderEl.classList.add('slow'); loaderEl.classList.remove('off');
+  setTimeout(() => {
+    let sd = 0; for (let i = 0; i < 40; i++) { sd = (Math.random() * 1e9) | 0; const u = mulberry32(sd * 13 + 7)(); if ((u < .3 ? 'terra' : u < .6 ? 'stream' : u < .8 ? 'flooded' : 'river') !== was) break; }
+    newNight(sd); loaderEl.querySelector('p').textContent = HABITATS[NIGHT.hab].n;
+    setTimeout(() => { loaderEl.classList.add('off'); moving = 0; setTimeout(() => loaderEl.classList.remove('slow'), 1300); }, 1100);
+  }, 1500);
+}
 function anotherNight() {
+  if (moving) return;
   loaderEl.classList.remove('off'); loaderEl.querySelector('p').textContent = DAYON ? 'Another day…' : 'Another night…';
   setTimeout(() => { newNight((Math.random() * 1e9) | 0); setTimeout(() => loaderEl.classList.add('off'), 120); toastMsg(`${HABITATS[NIGHT.hab].n} · ${HABITATS[NIGHT.hab].d.toLowerCase()}`); }, 380);
 }
@@ -2594,8 +2697,8 @@ requestAnimationFrame(() => setTimeout(() => {
 window.__nw = {
   get CRE() { return CRE; }, get F() { return F; }, get NIGHT() { return NIGHT; }, cam, TORCH, perf, J, SP, get W() { return W; }, get H() { return H; }, get Z() { return Z; }, get glOK() { return glOK; },
   get auto() { return auto; }, set auto(v) { auto = v; }, get paused() { return paused; }, set paused(v) { paused = v; },
-  audio, portrait, setDay, get DAYK() { return DAYK; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, SPECIES, MODEL, sprite, finish, SHOP, workshop, newNight, openCard, closeCard, openJournal, closeJournal, setUV, found, toScreen, bodyOf, hud, tonight, present, interact,
-  focus(id, torch = true) { const c = CRE.find(c => c.sp.id === id); if (!c) return false; auto = false; const b = bodyOf(c) || [c.x, c.y]; cam.x = b[0] - VW * .5; cam.y = b[1] - VH * .5; cam.tx = cam.ty = null; clampCam(); if (torch) { const [sx, sy] = toScreen(b[0], b[1]); TORCH.x = TORCH.tx = sx; TORCH.y = TORCH.ty = sy; TORCH.set = true; } return true; },
+  audio, portrait, setDay, get DAYK() { return DAYK; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, SPECIES, MODEL, sprite, finish, SHOP, workshop, newNight, walkOn, get STAR() { return STAR; }, get due() { return due; }, get NUDGE() { return NUDGE; }, set stuck(v) { stuck = v; }, openCard, closeCard, openJournal, closeJournal, setUV, found, toScreen, bodyOf, hud, tonight, present, interact,
+  focus(id, torch = true) { const c = CRE.find(c => c.sp.id === id); if (!c) return false; interact(); const b = bodyOf(c) || [c.x, c.y]; cam.x = b[0] - VW * .5; cam.y = b[1] - VH * .5; cam.tx = cam.ty = null; clampCam(); if (torch) { const [sx, sy] = toScreen(b[0], b[1]); TORCH.x = TORCH.tx = sx; TORCH.y = TORCH.ty = sy; TORCH.set = true; } return true; },
 };
 })();
 </script>
