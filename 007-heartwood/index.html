@@ -202,6 +202,24 @@ body:not(.started) #say{opacity:0}
 #ctl .rb small{position:absolute;top:63px;left:50%;transform:translateX(-50%);font:400 12px/1 var(--sans);color:var(--mute);white-space:nowrap;text-shadow:0 1px 4px #000}
 #ctl #bLens{left:14px}#ctl #bGuests{right:14px}
 body.toasting #say{opacity:0}
+#ctl .sb{all:unset;box-sizing:border-box;position:absolute;top:0;width:42px;height:42px;border-radius:50%;cursor:pointer;pointer-events:auto;display:grid;place-items:center;background:rgba(20,14,8,.66);border:1px solid rgba(255,226,170,.3);color:var(--ink);touch-action:manipulation;transition:opacity .3s,transform .15s}
+#ctl .sb::before{content:'';position:absolute;inset:-5px}
+#ctl .sb:active{transform:scale(.93)}#ctl .sb:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#ctl .sb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#ctl .sb small{position:absolute;top:46px;left:50%;transform:translateX(-50%);font:400 11px/1 var(--sans);color:var(--mute);white-space:nowrap;text-shadow:0 1px 4px #000}
+#ctl #bWx{left:22px}#ctl #bPl{right:22px}
+#ctl .rb{top:72px}
+/* what weather to send: it takes the place of the rings, so it covers nothing */
+#wx{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .3s;visibility:hidden}
+#wx button{all:unset;box-sizing:border-box;cursor:pointer;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;position:relative;background:rgba(20,14,8,.78);border:1px solid rgba(255,226,170,.4);color:var(--ink);touch-action:manipulation;margin-top:-14px}
+#wx button:active{transform:scale(.93)}#wx button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#wx button svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#wx button small{position:absolute;top:82px;left:50%;transform:translateX(-50%);font:400 13px/1 var(--sans);color:var(--ink);text-shadow:0 1px 4px #000}
+#wx .no{width:42px;height:42px;font-size:20px;color:var(--mute)}
+body.wxpick #wx{opacity:1;pointer-events:auto;visibility:visible}
+body.wxpick #ctl>:not(#wx),body.wxon #ctl .rb,body.wxon #ctl .sb{opacity:0!important;pointer-events:none!important}
+body.wxpick #ctl>:not(#wx){visibility:hidden}
+body.wxon #disc{pointer-events:none}
 #bLens[aria-pressed=true]{background:#e9bf78;color:#2a1a06}
 #bGuests b{font:400 22px/1 var(--serif);font-variant-numeric:tabular-nums}#bGuests b em{font-style:normal;opacity:.65;font-size:.8em}
 #ctl .call{border-color:#ffd88a;animation:call 1.5s ease-in-out infinite}
@@ -251,6 +269,8 @@ body.idle #ctl .rb{opacity:1}
 <div id="ctl" class="ui">
   <button class="rb" id="bLens" aria-pressed="false" aria-label="Look inside with the lens"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.300 15.300 21 21"/><path d="M8 8.200c.7-.7 1.500-1 2.500-1"/></svg><small>Look inside</small></button>
   <canvas id="disc" role="slider" tabindex="0" aria-label="Tree rings: turn to move through time" aria-valuemin="0" aria-valuemax="950" aria-valuenow="0"></canvas>
+  <button class="sb" id="bWx" aria-label="Send some weather"><svg viewBox="0 0 24 24"><path d="M7 15.500a4 4 0 0 1 .4-8 5.200 5.200 0 0 1 9.900 1.300A3.400 3.400 0 0 1 17 15.500"/><path d="M12.600 11.500 10 16h3.600L11.500 20.500"/></svg><small>Weather</small></button>
+  <div id="wx" role="group" aria-label="Send some weather"><button data-w="storm"><svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 .4-8 5.200 5.200 0 0 1 9.900 1.300A3.400 3.400 0 0 1 17 14M8 17l-1.500 3.500M12.500 17 11 20.500M17 17l-1.500 3.500"/></svg><small>Storm</small></button><button data-w="drought"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M12 1.500V3M4.500 9H6M18 9h1.500M6.700 3.700l1 1M17.300 3.700l-1 1M2.500 17.500h6l1.500 4M8.500 17.500l2.500-1.500h4l1.500 1.500h5M16.500 17.500 15 21.500"/></svg><small>Drought</small></button><button data-w="fire"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 3.500 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.500 1.200-4 2.200-5.200.4 1.700 1.100 2.500 2 2.900C10.200 8.500 10.500 5 12 2.500z"/><path d="M12 19.500a2.300 2.300 0 0 1-2.300-2.400c0-1.600 1.500-2.300 2.300-3.900.8 1.600 2.300 2.300 2.300 3.900A2.300 2.300 0 0 1 12 19.500z"/></svg><small>Fire</small></button><button class="no" aria-label="Never mind">×</button></div>
   <button class="rb" id="bGuests" aria-label="Who has come to the tree"><b id="gCount">0</b><small>Guests met</small></button>
 </div>
 
@@ -287,6 +307,7 @@ body.idle #ctl .rb{opacity:1}
     <li><b>Meet the guests.</b> Tap an animal, insect, plant or fungus. Its card says what it gets from the tree, what it gives back, and what changes because it came. Close the card and the years pass until the next one arrives.</li>
     <li><b>Turn the rings.</b> The slice of wood at the bottom is the tree itself, one line for every few years. Turn it, or swipe across it, to move time. Tap one of the eight dots to go to that age. Nothing is locked, so go back whenever you like.</li>
     <li><b>Touch a scar.</b> When something hurts the tree, it stays in the wood: a bear in its youth, a fire in its old age. Tap the mark to go back to that year.</li>
+    <li><b>Send some weather.</b> A storm, a drought or a fire. Each does something different to a seedling, a giant and a log, and while the tree is alive each one leaves its own mark in the rings. Be careful with fire while the tree is young.</li>
     <li><b>Climb.</b> Drag the picture (or scroll, or use the arrow keys) to go up into the crown or along the fallen log.</li>
     <li><b>Look inside.</b> The lens shows what is under the bark and in the soil. Some guests can only be met through it. Drag it over the tree, and tap whoever you find.</li>
     <li><b>Earn a star.</b> Meet all five guests of an age and it turns to a star, and the tree moves on to the next. If you can't see anyone new, follow the arrow.</li>
@@ -310,6 +331,7 @@ body.idle #ctl .rb{opacity:1}
     <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Turn the rings back or on</dd>
     <dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Go to an age</dd>
     <dt><kbd>L</kbd> <kbd>G</kbd></dt><dd>Lens · guest book</dd>
+    <dt><kbd>V</kbd></dt><dd>Send some weather</dd>
     <dt><kbd>W</kbd></dt><dd>Watch its whole life</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
@@ -1017,7 +1039,7 @@ const toWorld = (sx, sy) => [cam.cx + (sx - W / 2) / Z, cam.cy + (sy - H / 2) / 
 
 function treeUniforms(u, lens) {
   gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform4f(u.C, cam.cx, cam.cy, Z * canvas.width / W, 0); const f = (k, v) => u[k] && gl.uniform1f(u[k], v);
-  f('T', TM); f('H', TR.H); f('R0', TR.R); f('CUT', TR.cut); f('AN', TR.an); f('FK', TR.fk); f('SAG', TR.sag); f('MO', TR.moss); f('FU', kFur(S)); f('LOSS', kLoss(S)); f('DK', TR.dull); f('HEART', kHeart(S)); f('ROT', kRot(S)); f('ANTS', kAnts(S)); f('HOLE', kHole(S)); f('FRASS', kFrass(S)); f('GALL', kGall(S)); f('TERM', kTerm(S)); f('BEAR', kBear(S)); f('CHAR', kChar(S)); f('LENS', lens ? 1 : 0); f('SOIL', 1); f('WT', LT.w); f('SK', LT.k);
+  f('T', TM); f('H', TR.H); f('R0', TR.R); f('CUT', TR.cut); f('AN', TR.an); f('FK', TR.fk); f('SAG', TR.sag); f('MO', TR.moss * (1 - dryness() * .55)); f('FU', kFur(S)); f('LOSS', kLoss(S)); f('DK', TR.dull); f('HEART', kHeart(S)); f('ROT', kRot(S)); f('ANTS', kAnts(S)); f('HOLE', kHole(S)); f('FRASS', kFrass(S)); f('GALL', kGall(S)); f('TERM', kTerm(S)); f('BEAR', kBear(S)); f('CHAR', charred()); f('LENS', lens ? 1 : 0); f('SOIL', 1); f('WT', LT.w); f('SK', LT.k);
   gl.uniform2f(u.PV, TR.px, TR.py); c3(u.ch, LT.h); c3(u.cs, LT.s); c3(u.cg, LT.g); const lx = (LT.sx - .5) * 1.5, l = Math.hypot(lx, .8); gl.uniform2f(u.LD, lx / l * .78, -.8 / l * .78);
 }
 function drawSky(g) {
@@ -1040,9 +1062,10 @@ function drawBG(g, p0, p1) {
   } }
 }
 function drawPlants(g, p0, p1, front) {
+  const bn = p0 >= .6 ? burnt() : burnt() * .5, bl = blow();
   for (const q of PLN) {
-    if (q.p < p0 || q.p >= p1 || (front !== undefined && q.front !== front)) continue; const a = Math.min(clamp((S - q.s0) / .35, 0, 1), clamp((q.s1 - S) / .3, 0, 1)); if (a <= 0) continue; const half = VW / 2 / q.p + 160 * q.k, n0 = Math.ceil((cam.cx - half - q.x) / 2400), n1 = Math.floor((cam.cx + half - q.x) / 2400); if (Z < .3 && (q.n[0] === 'l' || q.n[0] === 'm' || q.n[0] === 's') && q.f > 0) continue; for (let n = n0; n <= n1; n++) { const qx = q.x + n * 2400;
-    const [sx, sy] = toScreen(qx, 0, q.p), k = Z * q.p; if (Math.abs(sx - W / 2) > W / 2 + 160 * k * q.k || sy > H + 30) continue; const e = smooth(a), sw = q.p === 1 || q.p > .6 ? Math.sin(TM * .9 + q.t + q.x * .01) * .018 : 0, fl = q.n[0] === 'm' || q.n[0] === 'l' || q.n[0] === 'a';
+    if (q.p < p0 || q.p >= p1 || (front !== undefined && q.front !== front)) continue; const a = Math.min(clamp((S - q.s0) / .35, 0, 1), clamp((q.s1 - S) / .3, 0, 1)) * (1 - bn * .96); if (a <= .02) continue; const half = VW / 2 / q.p + 160 * q.k, n0 = Math.ceil((cam.cx - half - q.x) / 2400), n1 = Math.floor((cam.cx + half - q.x) / 2400); if (Z < .3 && (q.n[0] === 'l' || q.n[0] === 'm' || q.n[0] === 's') && q.f > 0) continue; for (let n = n0; n <= n1; n++) { const qx = q.x + n * 2400;
+    const [sx, sy] = toScreen(qx, 0, q.p), k = Z * q.p; if (Math.abs(sx - W / 2) > W / 2 + 160 * k * q.k || sy > H + 30) continue; const e = smooth(a), sw = q.p === 1 || q.p > .6 ? Math.sin(TM * .9 + q.t + q.x * .01) * .018 + bl * (.2 + .07 * Math.sin(TM * 6 + q.t + q.x * .02)) : 0, fl = q.n[0] === 'm' || q.n[0] === 'l' || q.n[0] === 'a';
     place(g, qx, (q.p === 1 ? gnd(qx) : 0) + 3 + (q.front ? 5 : 0), q.p, q.k * q.f * (.4 + .6 * e), q.k * (fl ? .5 + .5 * e : e), fl ? 0 : sw); if (fl) g.globalAlpha = e; put(g, SPR[q.n]); g.globalAlpha = 1;
   } }
   g.setTransform(DR, 0, 0, DR, 0, 0);
@@ -1051,7 +1074,7 @@ function branchAt(b) {                                                 // where 
   if (b.m >= TR.M) return null; const h = b.m / TR.M * TR.H; if (h > TR.cut - 24) return null; const f = (h / TR.H - TR.crown) / (1 - TR.crown); let dead = 0; if (f < 0) { if (TR.S < 1.8) return null; dead = clamp(-f * 12 / (TR.crown + .05), 0, 1); if (dead >= 1 || b.o < .4) return null; }
   if (TR.H < 1500 && b.o * .9 > .13 + h / TR.H * 2.5) return null; const ff = Math.max(0, f), wc = Math.min(430, TR.H * (TR.H < 700 ? .36 : .3)), L = wc * Math.pow(Math.max(0, 1 - ff), .78) * Math.min(1, .5 + ff * 2.6) * b.l * (1 - dead * .6); return L < 2 ? null : { h, f: ff, L, dead };
 }
-const branchTilt = (b, q, young) => lerp(.2, -.72, Math.pow(q.f, 1.5)) + b.d + (young ? -.22 : 0) + q.dead * .2 + Math.sin(TM * .8 + b.t) * .012 * (2 - q.L / 300) + Math.sin(TM * .31 + q.h * .004) * .008, isYoung = b => TR.S < 2.6 && (TR.S < 2 || b.o < (2.6 - TR.S) / .6);
+const branchTilt = (b, q, young) => lerp(.2, -.72, Math.pow(q.f, 1.5)) + b.d + (young ? -.22 : 0) + q.dead * .2 + Math.sin(TM * .8 + b.t) * .012 * (2 - q.L / 300) + Math.sin(TM * .31 + q.h * .004) * .008 + (b.c < 0 ? .1 : -.1) * blow() * (.7 + .5 * Math.sin(TM * 5 + b.t * 3)), isYoung = b => TR.S < 2.6 && (TR.S < 2 || b.o < (2.6 - TR.S) / .6);
 const PERCH = new Map();
 function perch(h, side, t) {                                          // a spot on top of a real bough near this height, which moves as the bough does
   const id = h + '|' + side; let b = PERCH.get(id), q = b && branchAt(b); if (!q || q.dead || Math.abs(q.h - h) > 150) { b = null; let best = 1e9; for (const c of BR) { if (c.c * side < .7) continue; const e = branchAt(c); if (!e || e.dead) continue; const d = Math.abs(e.h - h) - c.l * 60 + (c.z > 0 ? 0 : 40); if (d < best) { best = d; b = c; } } PERCH.set(id, b); q = b && branchAt(b); }
@@ -1059,15 +1082,15 @@ function perch(h, side, t) {                                          // a spot 
 }
 function drawBranches(g, front) {
   const s = TR.S, fallen = TR.fk, lost = clamp((s - 5.35) * 1.15, 0, 1.2); if (fallen >= .999) return; if (TR.H < 120 && s < .9) return;
-  const fade = clamp((s - .78) / .25, 0, 1), px = DR;
+  const fade = clamp((s - .78) / .25, 0, 1), px = DR, dull = Math.max(TR.dull, dryness() * .34, WX.t === 'fire' && S < 2.3 ? smooth(clamp((WX.u - 2.4) / 3, 0, 1)) : 0);
   for (const b of BR) {
-    if ((b.z > .25) !== front) continue; if (lost > b.o + .15) continue; const q = branchAt(b); if (!q) continue;
+    if ((b.z > .25) !== front || limbLost(b)) continue; if (lost > b.o + .15) continue; const q = branchAt(b); if (!q) continue;
     const r = trunkR(q.h), u = b.c * .72, [x, y] = onTrunk(q.h, u), dir = b.c >= 0 ? 1 : -1, fx = .34 + .66 * Math.abs(b.c), sc = q.L / 300, [sx, sy] = toScreen(x, y); if (sx < -q.L * Z * 1.2 || sx > W + q.L * Z * 1.2 || sy < -q.L * Z || sy > H + q.L * Z) continue;
     const young = isYoung(b), nm = young ? 'y' + (b.v & 1) : 'o' + b.v;
     const an = branchTilt(b, q, young) ;
     g.setTransform(px, 0, 0, px, 0, 0); g.translate(sx, sy); if (TR.an) g.rotate(TR.an); g.scale(Z * dir, Z); g.rotate(an); g.scale(sc * fx, sc); g.globalAlpha = fade * (q.dead ? 1 - q.dead * .5 : 1) * (fallen > .6 ? 1 - (fallen - .6) / .4 : 1);
     const gone = q.dead > 0 || TR.bare >= 1;
-    if (gone) put(g, SPR[nm + 'b']); else if (TR.dull <= 0) put(g, SPR[nm + (b.z < -.2 ? 'k' : 'g')]); else { const al = g.globalAlpha; put(g, SPR[nm + 'b']); const left = clamp(1.25 - TR.bare * 1.25 - b.o * .25 * TR.bare, 0, 1); if (TR.dull < 1) { g.globalAlpha = al * (1 - TR.dull * .9); put(g, SPR[nm + (b.z < -.2 ? 'k' : 'g')]); } g.globalAlpha = al * left * TR.dull; if (left > 0) put(g, SPR[nm + 'r']); g.globalAlpha = al; }
+    if (gone) put(g, SPR[nm + 'b']); else if (dull <= 0) put(g, SPR[nm + (b.z < -.2 ? 'k' : 'g')]); else { const al = g.globalAlpha; put(g, SPR[nm + 'b']); const left = clamp(1.25 - TR.bare * 1.25 - b.o * .25 * TR.bare, 0, 1); if (dull < 1) { g.globalAlpha = al * (1 - dull * .9); put(g, SPR[nm + (b.z < -.2 ? 'k' : 'g')]); } g.globalAlpha = al * left * dull; if (left > 0) put(g, SPR[nm + 'r']); g.globalAlpha = al; }
     if (TR.moss > .25 && q.L > 170 && !young) { g.globalAlpha *= clamp((TR.moss - .25) * 2.2, 0, 1) * (b.o < .75 ? 1 : .4); put(g, SPR[nm + 'm']); }
     g.globalAlpha = 1;
   }
@@ -1107,7 +1130,7 @@ function drawTrunk(g) {
 const AIR = Array.from({ length: 130 }, (_, i) => { const R = mulberry32(900 + i); return { x: R(), y: R(), z: .4 + R() * .8, t: R() * 20, r: R() }; });
 function drawAir(g) {
   const w = s => clamp(1 - Math.abs(S - s) * 1.25 + .35, 0, 1), N = COARSE ? 80 : 120; g.lineCap = 'round';
-  const smoke = clamp(.8 - S, 0, 1), rain = Math.max(clamp(1 - Math.abs(S - 2.35) * 3, 0, 1) * .5, clamp((S - 6.16) * 6, 0, 1) * clamp((6.98 - S) * 5, 0, 1)), motes = Math.max(w(3.5), w(7.5), w(1.5) * .5), ned = clamp((S - 5.2) * 5, 0, 1) * clamp((5.75 - S) * 5, 0, 1), dusk = w(4.5);
+  const smoke = clamp(.8 - S, 0, 1), rain = Math.max(clamp(1 - Math.abs(S - 2.35) * 3, 0, 1) * .5, clamp((S - 6.16) * 6, 0, 1) * clamp((6.98 - S) * 5, 0, 1)) * (1 - dryness()) * (1 - live('fire')), motes = Math.max(w(3.5), w(7.5), w(1.5) * .5), ned = clamp((S - 5.2) * 5, 0, 1) * clamp((5.75 - S) * 5, 0, 1), dusk = w(4.5);
   if (rain > 0) { const ry = toScreen(0, 4)[1]; g.save(); g.beginPath(); g.rect(0, 0, W, ry); g.clip(); g.strokeStyle = `rgba(226,238,236,${.36 * rain})`; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < N; i++) { const a = AIR[i], x = ((a.x * 1.2 - cam.cx * .0004 * a.z + TM * .03) % 1 + 1) % 1 * W, y = ((a.y + TM * 1.35 * a.z) % 1) * H * 1.05, l = 22 * a.z; g.moveTo(x, y); g.lineTo(x - l * .09, y + l); } g.stroke(); g.restore(); }
   if (motes > 0 || dusk > .2) { for (let i = 0; i < 60; i++) { const a = AIR[i], x = ((a.x + Math.sin(TM * .1 + a.t) * .05 + TM * .004 * a.z) % 1 + 1) % 1 * W, y = ((a.y + Math.sin(TM * .13 + a.t * 2) * .04 + TM * .003) % 1 + 1) % 1 * H, k = .5 + .5 * Math.sin(TM * .7 + a.t); g.fillStyle = `rgba(255,246,200,${(.1 + .4 * k) * Math.max(motes, dusk * .3)})`; const r = (.6 + a.r * 1.3) * a.z; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }
   if (smoke > 0) { for (let i = 0; i < 40; i++) { const a = AIR[i], x = ((a.x + TM * .012 * a.z + Math.sin(TM * .4 + a.t) * .02) % 1) * W, y = H * (1 - ((a.y + TM * .025 * a.z) % 1)) * .78, k = .5 + .5 * Math.sin(TM * 5 * a.z + a.t); if (i % 3 === 0) { g.fillStyle = `rgba(255,${130 + 70 * k | 0},60,${.65 * k * smoke})`; g.beginPath(); g.arc(x, y, 1 + a.r, 0, TAU); g.fill(); } else { g.fillStyle = `rgba(90,84,80,${.4 * smoke})`; g.save(); g.translate(x, y); g.rotate(TM * a.z + a.t); g.fillRect(-1.6, -.6, 3.2, 1.2); g.restore(); } } }
@@ -1115,11 +1138,11 @@ function drawAir(g) {
 }
 function drawRays(g) { if (!glOK || LT.sh < .05) return; const w = canvas.width >> 2, h = canvas.height >> 2; pass(PG.ray, w, h, u => { gl.uniform2f(u.R, w, h); gl.uniform2f(u.SP, LT.sx, LT.sy); gl.uniform1f(u.T, TM * .25); gl.uniform1f(u.SH, LT.sh); c3(u.cs, LT.s); }); g.save(); g.beginPath(); g.rect(0, 0, W, toScreen(0, 6)[1]); g.clip(); g.globalCompositeOperation = 'screen'; g.drawImage(glc, 0, glc.height - h, w, h, 0, 0, W, H); g.restore(); }
 function render() {
-  const g = ctx; DR = canvas.width / W; setCam(); setLight(S); g.setTransform(DR, 0, 0, DR, 0, 0); g.imageSmoothingEnabled = true;
+  const g = ctx; DR = canvas.width / W; setCam(); setLight(S); weatherLight(); g.setTransform(DR, 0, 0, DR, 0, 0); g.imageSmoothingEnabled = true;
   drawSky(g); const hz = 1 + clamp(S - 2.6, 0, 1) * .75; drawBG(g, 0, .26); haze(g, .26, .42 * hz); drawBG(g, .26, .38); drawPlants(g, 0, .46); haze(g, .38, .3 * hz); drawBG(g, .38, .56); drawPlants(g, .46, .64); haze(g, .56, .2 * hz); drawBG(g, .56, 1); drawPlants(g, .64, 1);
-  guests(g, 'back'); drawBranches(g, false); guests(g, 'behind'); drawPlants(g, 1, 2, false);
+  guests(g, 'back'); drawBranches(g, false); guests(g, 'behind'); drawPlants(g, 1, 2, false); drawFire(g, false);
   drawTrunk(g); drawSeedling(g); drawRoots(g, false); extras(g, 'trunk'); guests(g, 'trunk'); drawBranches(g, true); guests(g, 'branch'); extras(g, 'front');
-  guests(g, 'ground', false); drawPlants(g, 1, 2, true); guests(g, 'ground', true); guests(g, 'over'); drawAir(g); drawRays(g); 
+  guests(g, 'ground', false); drawPlants(g, 1, 2, true); guests(g, 'ground', true); guests(g, 'over'); drawFire(g, true); drawAir(g); drawRays(g); drawWeather(g); 
   const v = g.createRadialGradient(W / 2, H * .46, Math.min(W, H) * .45, W / 2, H * .5, Math.hypot(W, H) * .62); v.addColorStop(0, 'rgba(8,14,10,0)'); v.addColorStop(1, 'rgba(8,14,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'multiply'; g.fillStyle = rgb(mixc([255, 255, 255], LT.h, .34 + LT.w * .08)); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
   drawLens(g); parts(g);
@@ -1133,7 +1156,7 @@ const PT = [];                                                          // speck
 function speck(x, y, o) { if (PT.length > 260) PT.shift(); PT.push({ x, y, vx: 0, vy: 0, g: 120, l: 1.6, t: 0, r: 2, c: '#d8b484', a: Math.random() * 6, va: (Math.random() - .5) * 8, ...o }); }
 function stepGuests(dt) {
   for (const c of G) {
-    const here = isHere(c); if (here && !c.here) { c.t = 0; c.here = true; } if (!here) c.here = false; c.sh = clamp(c.sh + (here ? dt * 1.6 : -dt * 3), 0, 1); if (c.sh <= 0) continue; c.t += dt; const p = c.at(TM + c.seed); c.x = p[0]; c.y = p[1]; c.ox = 0; c.oy = 0; c.r2 = 0; c.fr = 's'; c.pv = c.v; c.fl = c.f; const t = c.t, T = TM + c.seed;
+    const here = isHere(c) && (c.lens || !hide()); if (here && !c.here) { c.t = 0; c.here = true; } if (!here) c.here = false; c.sh = clamp(c.sh + (here ? dt * 1.6 : -dt * 3), 0, 1); if (c.sh <= 0) continue; c.t += dt; const p = c.at(TM + c.seed); c.x = p[0]; c.y = p[1]; c.ox = 0; c.oy = 0; c.r2 = 0; c.fr = 's'; c.pv = c.v; c.fl = c.f; const t = c.t, T = TM + c.seed;
     if (c.walk === 1 && !cam.snap) { const D = 360, k = clamp(t / 7, 0, 1); if (k < 1) { c.ox = -c.f * D * (1 - k) * (1 + (1 - k) * .4); c.dist = -c.ox; c.fr = Math.floor((((D * 2 - Math.abs(c.ox)) / (MODEL[c.id].walk * c.k) * 1.0) % 1 + 1) % 1 * NF); } else { const q = T % 13; c.pv = q < 6 ? 0 : 1; c.fr = q > 8.5 && q < 11.5 ? 'l' : 's'; } if (sel === c) { c.ox = Math.min(0, Math.abs(c.ox)) * 0 + c.ox; if (k >= 1) { c.pv = 1; c.fr = 'l'; } } }
     else if (c.act === 'peck') { const q = T % 4.6; c.pv = q < 1.5 && (q * 3.2 % 1) < .55 ? 1 : 0; if (sel === c) { c.pv = 0; c.fr = 'l'; } else if (q > 3.2 && q < 4.2) c.fr = 'l'; if (t < .9) c.oy = -90 * (1 - t / .9) ** 2; }
     else if (c.act === 'hop') { const q = (T % 7) / 7, n = Math.floor(T / 7), hp = q < .12 ? Math.sin(q / .12 * Math.PI) : 0; c.oy = -hp * 12 - (t < .9 ? 120 * (1 - t / .9) ** 2 : 0); c.fl = n % 2 ? c.f : -c.f; if (q < .12) c.fl = n % 2 ? c.f : -c.f; c.ox = (n % 2 ? 1 : -1) * (q < .12 ? lerp(-5, 5, q / .12) : 5); c.fr = q > .45 && q < .7 ? 'l' : 's'; }
@@ -1226,6 +1249,65 @@ function drawLens(g) {
 }
 function crowd(g, c) { const R = mulberry32(c.i); for (let i = 0; i < 9; i++) { const sp = .3 + R() * .5, o = R() * 9, x = c.x - 30 + R() * 60 + Math.sin(TM * sp + o) * 18, y = c.y - 90 + R() * 180, d = Math.cos(TM * sp + o) > 0 ? 1 : -1, vt = c.id === 'cant', s = spr1(c.m, Math.floor((TM * 2.6 + o) % 1 * NF), c.k, c.id === 'termite' && i % 3 ? 1 : 0, 3) || spr1(c.m, 's', c.k, 0, 3); if (!s) continue; const k = c.k * (.6 + R() * .25); if (vt) { const yy = c.y - 80 + ((R() * 160 + TM * 14 * (i % 2 ? 1 : -1)) % 160 + 160) % 160; place(g, c.x - 34 + R() * 68, yy, 1, k, k, i % 2 ? 1.57 : -1.57); } else place(g, c.x - 80 + ((R() * 160 + TM * 9 * (i % 2 ? 1 : -1)) % 160 + 160) % 160, c.y - 40 + R() * 80, 1, k * (i % 2 ? 1 : -1), k); g.globalAlpha = c.sh; paint(g, s); g.globalAlpha = 1; } }
 function brood(g, c) { const R = mulberry32(5); for (let i = 0; i < 12; i++) { const yy = c.y - 60 + i * 11, x = trunkX(230) + trunkR(230) * .9 - 9 - R() * 12; place(g, x, yy, 1, 1, 1, R() - .5); g.globalAlpha = c.sh; g.fillStyle = '#6b3a20'; g.beginPath(); g.ellipse(3, 0, 11, 2.4, 0, 0, TAU); g.fill(); const w = Math.sin(TM * 2 + i) * .6; g.strokeStyle = '#f6e8c6'; g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(-4, w); g.quadraticCurveTo(0, -1.6 - w, 4, w); g.stroke(); g.fillStyle = '#a8662e'; g.beginPath(); g.arc(-5, w, 1.3, 0, TAU); g.fill(); g.globalAlpha = 1; } }
+// ───────────────────────────────────────────── weather you send: a storm, a drought or a fire. It passes, and the wood remembers
+const WX = { t: null, u: 0, k: 0, dur: 10, flash: 0, n: 0, kill: false, fell: false };
+const WXN = { storm: 'The storm', drought: 'The drought', fire: 'The fire' };
+const WXT = {
+  storm: [[1, 'The seedling lies flat, and springs up again. It is too small for the wind to hold.', 'Nothing broke. Where it bent, the wood grew a little thicker on one side.'],
+    [2.3, 'The young stem whips about. Bending makes it stronger.', 'A season of wind makes a thicker trunk and wider roots.'],
+    [5.1, 'Gusts come over the ridge from the sea. Limbs crack high up.', 'Some limbs are gone. Resin sealed the wounds, and the light reaches the ground where they were.'],
+    [5.6, 'Dead wood cannot bend. Pieces come down.', 'A dead tree makes no more rings, so this storm is not in the wood.'],
+    [6, 'The roots are soft now. This is the wind it has been waiting for.', ''],
+    [9, 'Rain drums on the moss. The log drinks it.', 'The log holds water like a sponge, and lets it out slowly all summer.']],
+  drought: [[1, 'No rain for weeks. The seedling sends its root straight down.', 'Many seedlings died. This one had reached damp soil.'],
+    [5.1, 'Dry summers, one after another. The moss goes brown and the tree stops growing.', 'The rain is back. Look for the thin, tight rings: the years it barely grew.'],
+    [6, 'The dead wood splits and silvers in the heat.', 'A dead tree makes no more rings, so this drought is not in the wood.'],
+    [9, 'The forest floor is dust, but under the bark the log is still wet.', 'Salamanders and slugs sat it out inside. In a dry year, a log like this is a well.']],
+  fire: [[2.3, 'Its bark is still thin as card. It cannot live through this.', ''],
+    [5.1, 'A ground fire. The bark is thick and corky, and the crown is out of reach.', 'It lived. The wood keeps a black mark, and the ash feeds the roots.'],
+    [6, 'Flames lick up the dry snag, and go out in the damp.', 'The shell is charred hard. It may stand a little longer for it.'],
+    [9, 'The log smoulders along its dry edge, and no further.', 'Too wet to burn. The seedlings on top came through.']] };
+const wxText = (t, s) => WXT[t].find(q => s < q[0]);
+const wxScar = t => t === 'storm' ? 'A storm tore limbs from the crown. The tree sealed the wound with resin, and grew thicker on the side that took the strain.' : t === 'drought' ? 'Dry years. The tree hardly grew, and the rings are as thin as paper. People who study tree rings read old droughts this way.' : 'You sent a fire. It ran along the ground and scorched one side, and the tree grew new wood over the black.';
+const wxOf = t => (J.wx || []).filter(w => w.t === t), after = (w, d) => S < w.s ? 0 : clamp(1 - (S - w.s) / d, 0, 1), live = t => WX.t === t ? WX.k : 0;
+const wxMax = (t, d) => { let m = 0; for (const w of J.wx || []) if (w.t === t && w !== WX.w) m = Math.max(m, after(w, d)); return m; };
+const burnt = () => Math.max(WX.t === 'fire' ? smooth(clamp((WX.u - 2) / 5, 0, 1)) : 0, wxMax('fire', .34)), charred = () => Math.max(kChar(S), WX.t === 'fire' ? smooth(clamp((WX.u - 2.5) / 4, 0, 1)) : 0, ...wxOf('fire').map(w => w === WX.w || S < w.s ? 0 : Math.max(.25, 1 - (S - w.s) * .9)));
+const dryness = () => Math.max(live('drought'), wxMax('drought', .16) * .4), hide = () => (WX.t === 'storm' || WX.t === 'fire') && WX.u > .5 && WX.u < WX.dur - 1.6;
+const limbLost = b => { for (const w of J.wx || []) if (w.t === 'storm' && S >= w.s && S < w.s + 1.1 && w.s > 2) { const h = (b.t * 7.31 + w.s * 13.7) % 1; if (h < .26 * (w === WX.w ? clamp((WX.u - 2.5) / 4, 0, 1) : clamp((w.s + 1.1 - S) * 3, 0, 1))) return true; } return false; };
+const blow = () => live('storm') * (1 + .5 * Math.sin(TM * 1.7) + .3 * Math.sin(TM * 4.1));
+function sendWeather(t) {
+  if (WX.t || planting || STAR || due) return; closeCard(true); setLens(false, null, true); play = auto = false; playUI(); trip = null; ST = S; J.wx = J.wx || []; const q = wxText(t, S); Object.assign(WX, { t, u: 0, k: 0, n: 0, flash: 0, kill: t === 'fire' && S < 2.3, fell: t === 'storm' && S >= 5.6 && S < 6, txt: q, w: null });
+  if (S < 5.1 && !WX.kill || t === 'fire' && !WX.kill) { WX.w = { t, s: +S.toFixed(3) }; if (J.wx.length > 11) J.wx.shift(); J.wx.push(WX.w); saveJ(); } cam.tcl = t === 'fire' ? 0 : cam.tcl; saidAge = ageNow(); sayHold = 1e9; say(WXN[t], q[1]); stuck = 0; document.body.classList.add('wxon'); sfx.weather(t);
+}
+function stepWeather(dt) {
+  if (!WX.t) return; const u = WX.u += dt, D = WX.dur; WX.k = smooth(clamp(u / 1.8, 0, 1)) * smooth(clamp((D - u) / 2.2, 0, 1)); WX.flash = Math.max(0, WX.flash - dt * 2.6); stuck = 0; holdZ = 0; sayT = 5; sayEl.classList.remove('quiet');
+  if (WX.t === 'storm') { for (const [i, at] of [2.6, 4.1, 6.3].entries()) if (u > at && WX.n === i) { WX.n = i + 1; WX.flash = REDUCED ? 0 : .75; sfx.thunder(.4 + i * .5); } if (Math.random() < dt * 22 * WX.k) { const g = S > 1.4 && S < 5.3; speck(cam.cx - VW * .6, cam.cy - VH * .5 + Math.random() * VH * .8, { leaf: 1, free: 1, vx: 420 + Math.random() * 380, vy: 30 + Math.random() * 90, g: 60, l: 2.6, r: 3 + Math.random() * 3, c: g ? ['#4f7a44', '#7d9a52', '#9a8a4a'][Math.random() * 3 | 0] : '#8a6a44', va: 9 }); }
+    if (S > 2.3 && S < 6 && Math.random() < dt * 1.6 * WX.k) { const h = Math.min(TR.H, 1500) * (.3 + Math.random() * .5); speck((Math.random() - .3) * 260, -h, { vx: 120 + Math.random() * 120, vy: 40, g: 420, l: 4, r: 9 + Math.random() * 8, c: '#4a3a2a', va: 3 }); } }
+  if (WX.fell && u > 4.6) { WX.fell = false; WX.dur = u + 3.4; go(6.2, false); say(WXN.storm, 'The roots let go. It comes down.'); }
+  if (WX.kill && u > 6.2) { WX.kill = false; WX.burn = 1; }
+  if (WX.burn) { FADE = clamp(FADE + dt * .9, 0, 1); if (FADE >= 1) { WX.burn = 0; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .06; J.S = .1; saveJ(); cam.zb = 0; dirtyDisc = true; WX.t = null; WX.k = 0; document.body.classList.remove('wxon'); saidAge = 0; sayHold = 9; say('Seed', 'The young tree is gone. But fire clears the ground, and bare ground in the sun is what these seeds need. Another one lands.'); sayT = 9; planting = 2; plantT = 0; } return; }
+  if (u >= D) { const q = WX.txt, t = WX.t; WX.t = null; WX.k = 0; WX.w = null; document.body.classList.remove('wxon'); dirtyDisc = true; sayHold = 8; saidAge = ageNow(); if (q[2]) { say(WXN[t], q[2]); sayT = 9; } else { sayHold = 0; saidAge = -1; } if (S < 5.1) ringGlow = 3; }
+}
+let ringGlow = 0;
+function weatherLight() {                                              // the sky and the light while it lasts
+  const s = live('storm'), d = dryness(), f = live('fire'), to = (k, c, a) => { LT[k] = mixc(LT[k], c, a); };
+  if (s > 0) { for (const [k, c] of [['t', [52, 62, 74]], ['l', [98, 110, 118]], ['h', [112, 124, 128]], ['g', [62, 74, 64]], ['s', [150, 164, 176]]]) to(k, c, s * .78); LT.sh *= 1 - s; }
+  if (d > 0) { for (const [k, c] of [['t', [168, 178, 176]], ['l', [246, 222, 168]], ['h', [240, 208, 148]], ['g', [186, 150, 92]], ['s', [255, 226, 160]]]) to(k, c, d * .62); LT.w *= 1 - d; }
+  if (f > 0) { for (const [k, c] of [['t', [92, 66, 54]], ['l', [206, 116, 62]], ['h', [214, 124, 66]], ['g', [96, 58, 38]], ['s', [255, 170, 90]]]) to(k, c, f * .7); LT.sh *= 1 - f * .6; }
+}
+const FL = Array.from({ length: 110 }, (_, i) => { const R = mulberry32(4400 + i); return { x: (i + R() * 1.4) / 110, y: R(), h: .35 + R() * R() * 1.25, w: .45 + R() * .75, t: R() * 9, f: R() }; });
+function drawFire(g, front) {
+  const f = live('fire'); if (f <= 0) return; const fx = lerp(-.75, .75, clamp((WX.u - .6) / 7.6, 0, 1)) * VW, sp = VW * .34; g.save(); g.globalCompositeOperation = 'lighter';
+  FL.forEach((q, i) => { if ((i & 1) !== (front ? 1 : 0)) return; const x = (q.x - .5) * VW * 1.25 + cam.cx, n = Math.exp(-(((x - cam.cx - fx) / sp) ** 2)) * f, hh = (20 + 96 * q.h) * n * (S < 1 ? .62 : 1) * (front ? .8 : 1.25) * (.78 + .3 * Math.sin(TM * 9 * q.w + q.t) + .14 * Math.sin(TM * 17 + q.t * 3)); if (hh < 5) return; const w = 15 * q.w * (.5 + n * .6), ln = Math.sin(TM * 3.1 + q.t) * .16 + .12; place(g, x, gnd(x) + (front ? 2 + q.y * 9 : -6 + q.y * 5), 1, 1, 1);
+    for (const [k, c, a] of [[1, '255,84,20', .3], [.66, '255,150,44', .3], [.34, '255,226,150', .34]]) { const H2 = hh * k, W2 = w * (.5 + k * .5), gr = g.createLinearGradient(0, 2, 0, -H2); gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(.14, `rgba(${c},${a})`); gr.addColorStop(.5, `rgba(${c},${a * .55})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; const tx = ln * H2; g.beginPath(); g.moveTo(-W2, 2); const c1 = Math.sin(TM * 6 + q.t) * W2 * .7; g.bezierCurveTo(-W2 * 1.5, -H2 * .34, tx - W2 * .9 + c1, -H2 * .52, tx, -H2); g.bezierCurveTo(tx + W2 * .1 + c1, -H2 * .7, W2 * 1.5 + c1 * .4, -H2 * .3, W2, 2); g.closePath(); g.fill(); } });
+  g.setTransform(DR, 0, 0, DR, 0, 0); if (front) { const [sx, sy] = toScreen(cam.cx + fx, 0), r = VW * .5 * Z, gr = g.createRadialGradient(sx, sy, 0, sx, sy, r); gr.addColorStop(0, `rgba(255,130,44,${.34 * f})`); gr.addColorStop(1, 'rgba(255,110,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); } g.restore(); g.setTransform(DR, 0, 0, DR, 0, 0);
+}
+function drawWeather(g) {                                              // in front of everything: slanting rain, smoke and sparks, dust
+  const s = live('storm'), f = live('fire'), d = live('drought'), gy = toScreen(0, 4)[1];
+  if (s > 0) { g.save(); g.beginPath(); g.rect(0, 0, W, gy); g.clip(); g.lineCap = 'round'; for (const [q, al, w] of [[1, .3, 1], [1.7, .42, 1.5]]) { g.strokeStyle = `rgba(214,228,236,${al * s})`; g.lineWidth = w; g.beginPath(); for (let i = 0; i < AIR.length; i++) { const a = AIR[i], y = ((a.y * 1.7 + a.r + TM * 1.9 * a.z * q) % 1) * H * 1.1, x = ((a.x + a.t * .37 * q + TM * .5 * a.z) % 1.25 - .12) * W, l = 30 * a.z * q; g.moveTo(x, y); g.lineTo(x + l * .42, y + l); } g.stroke(); } g.restore(); if (WX.flash > 0) { g.fillStyle = `rgba(226,236,255,${WX.flash * .3})`; g.fillRect(0, 0, W, H); } }
+  if (f > 0) { for (let i = 0; i < 16; i++) { const a = AIR[i], u = (a.y + TM * .045 * a.z) % 1, x = ((a.x + TM * .015) % 1.2 - .1) * W + u * 60, y = lerp(gy, -60, u), r = (70 + 150 * u) * Math.max(.7, W / 900), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(74,62,56,${.34 * f * Math.sin(u * 3.14)})`); gr.addColorStop(1, 'rgba(74,62,56,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 70; i++) { const a = AIR[i], u = (a.y + TM * .16 * a.z) % 1, x = ((a.x + Math.sin(TM * 1.3 + a.t) * .03 + u * .12) % 1) * W, y = gy - u * H * .72, k = .5 + .5 * Math.sin(TM * 8 * a.z + a.t); g.fillStyle = `rgba(255,${140 + 80 * k | 0},60,${f * (1 - u) * (.4 + .6 * k)})`; g.beginPath(); g.arc(x, y, 1 + a.r * 1.4, 0, TAU); g.fill(); } g.restore(); }
+  if (d > 0) { for (let i = 0; i < 60; i++) { const a = AIR[i], x = ((a.x + TM * .02 * a.z) % 1) * W, y = gy - ((a.y + Math.sin(TM * .3 + a.t) * .03) % 1) * H * .5; g.fillStyle = `rgba(236,206,150,${.4 * d * (.4 + a.r * .6)})`; g.beginPath(); g.arc(x, y, .7 + a.r * 1.5, 0, TAU); g.fill(); } g.fillStyle = `rgba(255,214,130,${.1 * d})`; g.fillRect(0, 0, W, gy); }
+}
 // ───────────────────────────────────────────── sound: rain, wood, wings and small mouths, all made live
 const audio = { A: null, on: false, m: null, dest: null, verb: null, nb: null, pink: null, brown: null, beds: {}, fr: 0, spin: 0 };
 function initAudio() {
@@ -1297,8 +1379,8 @@ function startBeds() {                                              // what neve
 }
 const rainK = s => Math.max(clamp(1 - Math.abs(s - 2.35) * 3, 0, 1) * .5, clamp((s - 6.16) * 6, 0, 1) * clamp((6.98 - s) * 5, 0, 1));
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = rainK(S), breath = .6 + .4 * Math.sin(t * .13) + .25 * Math.sin(t * .31 + 1);
-  lvl(B.river, .75 - up * .4); lvl(B.river2, .55 - up * .35); lvl(B.wind, (.25 + open * .35 + up * .9) * breath, 1.4); lvl(B.needles, (tall * (.35 + up * .9) + clamp(S - 6, 0, 1) * .25) * breath, 1.4); lvl(B.rain, ry, 1.5); lvl(B.rain2, ry, 1.5); lvl(B.crickle, open * .6 * Math.max(0, Math.sin(t * .4)), .8);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = .6 + .4 * Math.sin(t * .13) + .25 * Math.sin(t * .31 + 1);
+  lvl(B.river, .75 - up * .4); lvl(B.river2, .55 - up * .35); lvl(B.wind, (.25 + open * .35 + up * .9 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.needles, (tall * (.35 + up * .9) + clamp(S - 6, 0, 1) * .25) * breath, 1.4); lvl(B.rain, ry, 1.5); lvl(B.rain2, ry, 1.5); lvl(B.crickle, Math.max(open * .6, dr * 1.5) * Math.max(dr * .4, Math.sin(t * .4)), .8);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
   const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); lvl(B.turn2, clamp(sp * .4, 0, .7), .05); B.turn.fl.frequency.setTargetAtTime(220 + sp * 130, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
@@ -1371,6 +1453,8 @@ const sfx = {
     tone(R, th, 62, 2.4, { v: .42, f2: 34, a: .012 }); nburst(R, th, 2.8, { type: 'lowpass', f: 360, f2: 70, v: .5, a: .02, buf: audio.brown, loop: 1 }); nburst(R, th + .05, 1.8, { f: 1500, f2: 500, q: .5, v: .11, a: .06, buf: audio.pink, loop: 1 }); tone(R, th + .42, 54, 1.4, { v: .18, f2: 36, a: .02 });
     for (let i = 0; i < 46; i++) { const a = th + .5 + Math.pow(Math.random(), 1.5) * 5; CALL.leafdrop(i % 2 ? C : R, a); if (i % 3 === 0) nburst(L, a, .012, { f: 2600 + Math.random() * 2600, q: 1.5, v: .03, a: .001 }); } CALL.gust(C, th + 1.2);
   },
+  thunder(d = .5) { if (!snd()) return; const t = audio.A.currentTime + d; for (const [x, o] of [[-.8, 0], [.7, .7], [0, 1.6]]) { const v = near(x, .7, -.9, .7); nburst(v, t + o, 3.6, { type: 'lowpass', f: 190, f2: 60, v: .34, a: .25 + o * .2, buf: audio.brown, loop: 1 }); tone(v, t + o, 52, 2.2, { v: .09, f2: 34, a: .2 }); } },       // a long way off, rolling round the valley
+  weather(t) { if (!snd()) return; const A = audio.A.currentTime; if (t === 'storm') { for (let i = 0; i < 4; i++) CALL.gust(near(i % 2 ? .8 : -.8, .4, -.7, .4), A + i * 2); if (S > 2) for (let i = 0; i < 5; i++) CALL.creak(near((Math.random() - .5) * 1.4, .4, -.7, .4), A + 1 + i * 1.5, 1.2); } else if (t === 'fire') { const side = [-.9, -.5, 0, .5, .9].map(x => near(x, -.4, -.6, .15)); for (let i = 0; i < 130; i++) { const a = A + .8 + Math.random() * 8, x = clamp((a - A) / 9 * 5 + Math.random() - .5, 0, 4.9) | 0; nburst(side[x], a, .006 + Math.random() * .02, { f: 900 + Math.random() * 4200, q: 2.4, v: .05 + Math.random() * .1, a: .001 }); } nburst(near(0, -.5, -.7, .2), A + .3, 9, { type: 'lowpass', f: 420, f2: 300, v: .12, a: 3, buf: audio.brown, loop: 1 }); } else for (let i = 0; i < 9; i++) { CALL.tiny(near(Math.sin(i * 2) * .9, -.4, -.7, .2), A + .6 + i); if (S > 2 && i % 4 === 1) CALL.creak(near(.4, .2, -.6, .3), A + i, .7); } },
   snap() { if (!snd()) return; const t = audio.A.currentTime + .02, o = near(.3, .9, -.6, .6); for (let i = 0; i < 6; i++) nburst(o, t + i * .05 + Math.random() * .03, .06, { f: 700 + Math.random() * 600, q: 2, v: .14, a: .001 }); nburst(o, t + .3, 1.3, { f: 900, f2: 1700, q: .6, v: .07, a: .8, buf: audio.pink }); tone(near(.6, -.8, -.6, .5), t + 1.6, 78, .8, { v: .18, f2: 45, a: .01 }); },
 };
 function peckSound(c) { if (snd()) CALL.knock(voice(c.px + 50, c.py - 70, .55), audio.A.currentTime + .01, .55); }
@@ -1411,7 +1495,7 @@ function flow(dt) {
   if (scrub) S += d * (1 - Math.exp(-dt * 10));
   else if (play || auto) { const v = S > 5.99 && S < FALL1 ? .0285 : S < .9 ? .085 : S > 5.3 && S < 6 ? .1 : .13; S += v * dt; ST = S; if (S >= 7.97) { S = ST = 7.97; endT += dt; if (endT > 4) { if (auto) { FADE = Math.min(1, FADE + dt * .8); if (FADE >= 1) { reseed(J.seed + 1); S = ST = .04; endT = 0; } } else { play = false; playUI(); endT = 0; } } } else { endT = 0; } }
   else if (d) { let v = Math.min(rate, Math.max(.02, Math.abs(d) * 2.6)); if (d > 0 && S >= FALL0 - .003 && S < FALL1) v = .0285; const st = v * dt; S = Math.abs(d) <= st ? ST : S + Math.sign(d) * st; if (S === ST) trip = null; }
-  if (FADE > 0 && endT === 0 && !planting) FADE = Math.max(0, FADE - dt * .8);
+  if (FADE > 0 && endT === 0 && !planting && !WX.burn) FADE = Math.max(0, FADE - dt * .8);
   const sp = (S - S0) / dt; audio.flow = scrub ? 0 : Math.abs(sp) * (S < 5.2 ? 1 : .4);
   if (S0 < FALL0 && S >= FALL0 && !scrub && sp < .6) { fell = true; sfx.fall(); } if (S0 < 5.37 && S >= 5.37 || S0 < 5.81 && S >= 5.81) if (Math.abs(sp) < 1.5) sfx.snap();
   const hit = lerp(FALL0, FALL1, .82); if (S0 < hit && S >= hit) { shakeT = REDUCED ? 0 : .9; if (scrub) sfx.close('knock', .6, -.6, -.6, .6, 1.3); for (let i = 0; i < 90; i++) { const x = 200 + Math.random() * 1300; speck(x, gnd(x) - 4, { vx: (Math.random() - .5) * 160, vy: -60 - Math.random() * 190, g: 190, r: 1.6 + Math.random() * 2.6, c: ['#8a9a4a', '#6a4a30', '#c8a878', '#5f7a34'][i & 3], l: 1.6 + Math.random() * 1.6 }); } }
@@ -1428,7 +1512,8 @@ function moveCam(dt) {
 }
 
 // ───────────────────────────────────────────── the cut end of the trunk: every line is years
-const disc = $('#disc'), dg = disc.getContext('2d'), DC = { x: 100, y: 98, r: 60, a: 82 }, dotA = k => -Math.PI / 2 + (k - 3.5) * .372, SCARS = [{ s: 2.46, a: -.7, w: .42, n: 'The bear' }, { s: 4.12, a: 2.3, w: .62, n: 'The fire' }];
+const disc = $('#disc'), dg = disc.getContext('2d'), DC = { x: 100, y: 98, r: 60, a: 82 }, dotA = k => -Math.PI / 2 + (k - 3.5) * .372, SCARS = [{ s: 2.46, a: -.7, w: .42, n: 'The bear' }, { s: 4.12, a: 2.3, w: .62, n: 'The fire', k: 'fire' }];
+const scars = () => { const l = J.wx || [], e = l.filter(w => w.s < 5.1); return SCARS.concat(e.map((w, i) => w.o || Object.defineProperty(w, 'o', { value: { s: w.s, k: w.t, a: (1.1 + i * 2.4) % TAU, w: w.t === 'fire' ? .5 : .3, n: WXN[w.t], mine: 1 } }).o).map((o, i) => (o.last = i === e.length - 1, o))); };
 const sOfYear = y => { let k = 0; while (k < 7 && y > YR[k + 1]) k++; return k + (y - YR[k]) / (YR[k + 1] - YR[k]); }, discR = s => lerp(17, DC.r, smooth(clamp(s / 3.2, 0, 1))), discRot = s => s * 1.75;
 const lobe = a => 1 + .035 * Math.sin(3 * a + 1) + .02 * Math.sin(5 * a + 4) + .012 * Math.sin(11 * a);
 function drawDisc() {
@@ -1443,7 +1528,7 @@ function drawDisc() {
   // rings: one line for every 1, 2, 4, 8… years, the finer ones fading away as the trunk fills up
   const Y = Math.floor(yearAt(live)), lv = Math.max(0, Math.log2(Math.max(1, Y) / 24)), st = 1 << Math.floor(lv), r5 = kR(live); for (let y = st; y <= Y; y += st) { let rank = 0, q = y; while (q % 2 === 0 && rank < 10) { q /= 2; rank++; } const al = clamp(rank - lv + 1, 0, 1); if (al <= 0) continue; const r = Rw * kR(sOfYear(y)) / r5; if (r < .7) continue; const nar = .5 + .5 * Math.sin(y * 1.7) * Math.sin(y * .37); ring(r, r / Rw); g.strokeStyle = rgb(mixc([146, 84, 44], [66, 36, 22], dead), al * (.5 + .4 * nar)); g.lineWidth = .6 + nar * .7; g.stroke(); }
   g.fillStyle = rgb([110, 62, 36]); g.beginPath(); g.arc(-R * .07, R * .05, Math.min(1.8, R * .1), 0, TAU); g.fill();
-  for (const c of SCARS) { if (s < c.s) continue; const r = Rw * kR(c.s) / r5; g.save(); const px = -(1 - r / R) * R * .07, py = (1 - r / R) * R * .05; g.translate(px, py); g.lineCap = 'round'; g.strokeStyle = c.n === 'The fire' ? '#17100c' : '#4a2413'; g.lineWidth = Math.max(2.4, R * .055); g.beginPath(); g.arc(0, 0, r, c.a - c.w, c.a + c.w); g.stroke(); g.fillStyle = '#ffd88a'; g.strokeStyle = 'rgba(40,20,8,.8)'; g.beginPath(); g.arc(Math.cos(c.a) * r, Math.sin(c.a) * r, 3, 0, TAU); g.fill(); g.stroke(); c.x = px + Math.cos(c.a) * r; c.y = py + Math.sin(c.a) * r; g.restore(); }
+  for (const c of scars()) { if (s < c.s) continue; const r = Rw * kR(c.s) / r5; g.save(); const px = -(1 - r / R) * R * .07, py = (1 - r / R) * R * .05; g.translate(px, py); g.lineCap = 'round'; if (c.k === 'drought') { for (let i = -2; i < 3; i++) { g.strokeStyle = 'rgba(74,34,14,.82)'; g.lineWidth = .9; g.beginPath(); g.arc(0, 0, Math.max(.5, r + i * 1.35), 0, TAU); g.stroke(); } } else { g.strokeStyle = c.k === 'fire' ? '#17100c' : c.k === 'storm' ? '#e08a1e' : '#4a2413'; g.lineWidth = Math.max(2.4, R * .055); g.beginPath(); g.arc(0, 0, r, c.a - c.w, c.a + c.w); g.stroke(); } if (c.last && ringGlow > 0) { g.strokeStyle = `rgba(255,232,170,${.5 + .5 * Math.sin(ringGlow * 7)})`; g.lineWidth = 2; g.beginPath(); g.arc(Math.cos(c.a) * r, Math.sin(c.a) * r, 7.5, 0, TAU); g.stroke(); } g.fillStyle = '#ffd88a'; g.strokeStyle = 'rgba(40,20,8,.8)'; g.beginPath(); g.arc(Math.cos(c.a) * r, Math.sin(c.a) * r, 3, 0, TAU); g.fill(); g.stroke(); c.x = px + Math.cos(c.a) * r; c.y = py + Math.sin(c.a) * r; g.restore(); }
   if (s > 4.55) { const R3 = mulberry32(12), n = 90 * kHeart(s); for (let i = 0; i < n; i++) { const a = R3() * TAU, r = Math.sqrt(R3()) * Rw * .7; g.fillStyle = 'rgba(255,244,220,.75)'; g.save(); g.rotate(a); g.beginPath(); g.ellipse(r, 0, .8, 2.1, 0, 0, TAU); g.fill(); g.restore(); } }
   if (s > 5.2) { g.strokeStyle = 'rgba(24,12,6,.85)'; const cr = clamp((s - 5.2) / 1.6, 0, 1); for (const [a, l] of [[.4, .95], [1.9, .7], [3.3, 1], [4.6, .8], [5.5, .6]]) { g.lineWidth = .7 + cr * 2.4 * l; g.beginPath(); g.moveTo(Math.cos(a) * Rw, Math.sin(a) * Rw); g.quadraticCurveTo(Math.cos(a + .1) * Rw * .6, Math.sin(a + .1) * Rw * .6, Math.cos(a) * Rw * (1 - cr * l), Math.sin(a) * Rw * (1 - cr * l)); g.stroke(); } }
   if (s > 5.45) { const hl = kRot(s) * .62 + kAnts(s) * .06; g.fillStyle = '#1c100a'; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = Rw * hl * (1 + .22 * Math.sin(3 * a + 2) + .12 * Math.sin(7 * a)); g.lineTo(Math.cos(a) * r - 3, Math.sin(a) * r + 2); } g.fill(); }
@@ -1465,7 +1550,7 @@ let tickAt = 0; function turned(d) { stuck = 0; audio.spin = lerp(audio.spin, Ma
 function endDisc(e) {
   if (!DP || e.pointerId !== DP.id) return; const tap = DP.m < 8 && e.type === 'pointerup', p = DP.s; DP = null; dirtyDisc = true; if (scrub) { scrub = null; holdZ = 1.1; const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; due = due && ageNow() === due.k ? due : due; return; }
   if (!tap) return; let bk = -1, bd = 22; for (let k = 0; k < 8; k++) { const a = dotA(k), q = Math.hypot(p[0] - Math.cos(a) * DC.a, p[1] - Math.sin(a) * DC.a); if (q < bd) { bd = q; bk = k; } } if (bk >= 0 && Math.hypot(...p) > DC.r + 4) { sfx.close('tap', 0, -.4, -.4); goAge(bk); return; }
-  const r = discRot(S), c = Math.cos(r), s = Math.sin(r); for (const q of SCARS) if (S >= q.s && q.x != null && Math.hypot(p[0] - (q.x * c - q.y * s), p[1] - (q.x * s + q.y * c)) < 17) { sfx.close('tap', 0, -.4, -.4); go(q.s + .1); say(q.n === 'The fire' ? 'The fire' : 'The bear', q.n === 'The fire' ? `Year ${Math.round(yearAt(q.s))}. A fire ran along the ground. Thick bark saved the tree, and the black mark stayed in the wood.` : `Year ${Math.round(yearAt(q.s))}. A bear pulled off a strip of bark. The tree grew over it, and the scar stayed in the wood.`); saidAge = ageNow(); sayHold = 9; return; }
+  const r = discRot(S), c = Math.cos(r), s = Math.sin(r); for (const q of scars().reverse()) if (S >= q.s && q.x != null && Math.hypot(p[0] - (q.x * c - q.y * s), p[1] - (q.x * s + q.y * c)) < 17) { sfx.close('tap', 0, -.4, -.4); go(q.s + .1); say(q.n, q.mine ? `Year ${Math.max(1, Math.round(yearAt(q.s)))}. ${wxScar(q.k)}` : q.n === 'The fire' ? `Year ${Math.round(yearAt(q.s))}. A fire ran along the ground. Thick bark saved the tree, and the black mark stayed in the wood.` : `Year ${Math.round(yearAt(q.s))}. A bear pulled off a strip of bark. The tree grew over it, and the scar stayed in the wood.`); saidAge = ageNow(); sayHold = 9; return; }
   toastMsg('Turn the rings to move through time', 2600);
 }
 disc.addEventListener('pointerup', endDisc); disc.addEventListener('pointercancel', endDisc);
@@ -1540,12 +1625,12 @@ function starTime(dt) {
 }
 function plant(reset) { if (planting) return; planting = 1; sfx.at('seed', null, null, .5); closeCard(true); setLens(false, null, true); for (let i = 0; i < 30; i++) speck(cam.cx + (Math.random() - .5) * VW * .8, cam.cy + VH * .2 * Math.random(), { seed: 1, free: 1, vx: 40 + Math.random() * 120, vy: -90 - Math.random() * 130, g: -20, l: 4, va: 14 }); plantT = 0; plantR = reset; }
 let plantT = 0, plantR = false;
-function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1) { FADE = clamp((plantT - 1.4) / 1, 0, 1); if (FADE >= 1) { if (!plantR) J.lives++; else J.book = {}; J.met = {}; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .03; J.S = .1; saveJ(); trip = null; cam.zb = 0; holdZ = 0; saidAge = -1; planting = 2; plantT = 0; dirtyDisc = true; } } else { FADE = clamp(1 - plantT / 1.2, 0, 1); if (FADE <= 0) { planting = 0; go(.11, false); } } }
+function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1) { FADE = clamp((plantT - 1.4) / 1, 0, 1); if (FADE >= 1) { if (!plantR) J.lives++; else J.book = {}; J.met = {}; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .03; J.S = .1; saveJ(); trip = null; cam.zb = 0; holdZ = 0; saidAge = -1; planting = 2; plantT = 0; dirtyDisc = true; } } else { FADE = clamp(1 - plantT / 1.2, 0, 1); if (FADE <= 0) { planting = 0; go(.11, false); } } }
 
 // ── if you can't see who is next, a glow or an arrow shows you
 function nudge(dt) {
   const k = ageNow(), un = G.filter(c => c.st === k && !met(c) && c.sh > .6), off = () => { nearEl.classList.remove('on'); $('#bLens').classList.remove('call'); };
-  if (auto || play || EMBED || scrub || trip || due || STAR || planting || busy() || !document.body.classList.contains('started') || !un.length || cam.zb > .2) { off(); if (!un.length && !busy() && !due && !STAR && !trip && !scrub && !play && !full(k) && ST - S < .01) { stuck += dt; if (stuck > 2.2) { stuck = 0; go(entry(k), false); } } return; }
+  if (WX.t || auto || play || EMBED || scrub || trip || due || STAR || planting || busy() || !document.body.classList.contains('started') || !un.length || cam.zb > .2) { off(); if (!un.length && !busy() && !due && !STAR && !trip && !scrub && !play && !full(k) && ST - S < .01) { stuck += dt; if (stuck > 2.2) { stuck = 0; go(entry(k), false); } } return; }
   stuck += dt; const seen = un.filter(c => !c.lens || LENS.on), pool = seen.length ? seen : null; if (!pool) { nearEl.classList.remove('on'); if (stuck > 1.2) { $('#bLens').classList.add('call'); if (!toldLens || stuck > 14) { toldLens = true; if (stuck > 14) stuck = 2; say(null, un[0].por === 'threads' || un[0].id === 'truffle' ? 'Someone is under the ground. Tap Look inside.' : un[0].id === 'beetle' ? 'Someone is under the bark. Tap Look inside.' : 'Someone is inside the wood. Tap Look inside.'); } } return; } $('#bLens').classList.remove('call');
   if (!NUDGE || !pool.includes(NUDGE)) { let bd = 1e9; for (const c of pool) { const b = toScreen(...bodyAt(c)), d = Math.hypot(b[0] - W / 2, b[1] - H * .45); if (d < bd) { bd = d; NUDGE = c; } } nudgeT = 3; }
   const b = toScreen(...bodyAt(NUDGE)), T = Math.min(150, H * .19), B = H * .7, L = 34, Rr = W - 34, inside = b[0] > 14 && b[0] < W - 14 && b[1] > T * .55 && b[1] < H - 250; if (stuck < (inside ? (Object.keys(J.met).length ? 7 : 4) : 1.6)) { nearEl.classList.remove('on'); return; }
@@ -1566,7 +1651,7 @@ function lensTime(dt) { LENS.a = clamp(LENS.a + (LENS.on ? dt : -dt) * 4, 0, 1);
 let last = 0, slowT = 0; const keys = new Set(), ptr = { id: null, x: 0, y: 0, sx: 0, sy: 0, drag: false, lens: false, lt: 0, vx: 0, vy: 0 };
 perf.ms = 16;
 function update(dt) {
-  TM += dt; perf.t++; flow(dt); planting_(dt); setTree(S); moveCam(dt); if (shakeT > 0) { shakeT -= dt; } setCam(); stepGuests(dt); if (cardC && LENS.on && cardC.lens) { const p = toScreen(cardC.px, cardC.py), k = 1 - Math.exp(-dt * 7); LENS.x += (p[0] - LENS.x) * k; LENS.y += (p[1] - LENS.y) * k; } lensTime(dt); starTime(dt); nudge(dt); hud(dt); audio.spin *= Math.exp(-dt * 9); if (dirtyDisc && !EMBED) drawDisc();
+  TM += dt; perf.t++; stepWeather(dt); if (ringGlow > 0) { ringGlow -= dt; dirtyDisc = true; } flow(dt); planting_(dt); setTree(S); moveCam(dt); if (shakeT > 0) { shakeT -= dt; } setCam(); stepGuests(dt); if (cardC && LENS.on && cardC.lens) { const p = toScreen(cardC.px, cardC.py), k = 1 - Math.exp(-dt * 7); LENS.x += (p[0] - LENS.x) * k; LENS.y += (p[1] - LENS.y) * k; } lensTime(dt); starTime(dt); nudge(dt); hud(dt); audio.spin *= Math.exp(-dt * 9); if (dirtyDisc && !EMBED) drawDisc();
   if (SHOP.size > 150 && perf.t % 120 === 0) for (const [q, e] of SHOP) if (perf.t - e.want > 900 && !G.some(c => c.was === e.s && e.s)) SHOP.delete(q);
   if (KEEP && perf.t % 300 === 0 && Math.abs(J.S - S) > .02 && !planting && !play) { J.S = S; saveJ(); }
 }
@@ -1601,7 +1686,7 @@ window.addEventListener('keydown', e => {
   if (e.target === disc && (KEYMAP[k] || k === 'home' || k === 'end')) { e.preventDefault(); if (k === 'home') go(.05); else if (k === 'end') go(7.95); else wheelT(k === 'arrowright' || k === 'arrowup' ? .08 : -.08); return; }
   if (k === ',' || k === '.') { wheelT(k === '.' ? .06 : -.06); return; } if (KEYMAP[k]) { e.preventDefault(); keys.add(KEYMAP[k]); interact(); return; } if (e.repeat) return;
   if (k >= '1' && k <= '8' && k.length === 1) goAge(+k - 1); else if (k === 's') toggleSound(!audio.on); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'l') setLens(!LENS.on); else if (k === 'g') gEl.classList.contains('open') ? closeBook() : openBook(); else if (k === 'w') { interact(); togglePlay(); return; }
-  else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
+  else if (k === 'v') wxPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
 });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.key.toLowerCase()]; if (k) keys.delete(k); }); window.addEventListener('blur', () => keys.clear());
 function playUI() { $('#bPlay').setAttribute('aria-pressed', play); $('#bPlay .pl').style.display = play ? 'none' : ''; $('#bPlay .pa').style.display = play ? '' : 'none'; }
@@ -1645,6 +1730,9 @@ function fullscreen() { const d = document; if (d.fullscreenElement) d.exitFulls
 addEventListener('pointermove', wake, { passive: true });
 $('#iAges').innerHTML = AGES.map((a, k) => `<li><b>${a.n}</b>, years ${YR[k]} to ${YR[k + 1]}. ${a.t}</li>`).join('');
 $('#bLens').onclick = () => { interact(); closeCard(true); setLens(!LENS.on); }; $('#bGuests').onclick = () => { interact(); openBook(); }; $('#bPlay').onclick = () => { interact(); togglePlay(); }; $('#bPlant').onclick = () => { interact(); plant(); };
+const wxOpen = () => document.body.classList.contains('wxpick');
+function wxPanel(on = !wxOpen()) { if (on) { if (WX.t || STAR || due || planting) return; closeCard(true); setLens(false, null, true); } document.body.classList.toggle('wxpick', on); sfx.close('tap', -.3, -.4, -.4); }
+$('#bWx').onclick = () => { interact(); wxPanel(true); }; $('#wx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; interact(); wxPanel(false); if (b.dataset.w) sendWeather(b.dataset.w); });
 $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 for (const el of [infoEl, gEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
 if (COARSE) { $('#title .hint span').textContent = 'Tap an animal to meet it · turn the rings to move time'; $('#bFull').hidden = true; }
@@ -1666,7 +1754,7 @@ requestAnimationFrame(() => setTimeout(() => {
   sow(J.seed); glOK = !params.has('nogl') && initGL(); S = ST = params.has('s') ? +params.get('s') : auto ? .04 : clamp(J.S, .1, 7.97); const h = homeOf(S); setTree(S); cam.x = +(params.get('x') ?? h[0]); cam.cl = +(params.get('cl') ?? h[1]); cam.zb = +(params.get('zb') || 0); if (params.has('zb')) holdZ = 1e9; layout(); if (params.has('s') || S > .2) { cam.snap = true; setTimeout(() => { cam.snap = false; }, 600); }
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 200); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30));
-window.__hw = { scars: () => SCARS, get S() { return S; }, set S(v) { S = ST = v; }, get ST() { return ST; }, get W() { return W; }, get H() { return H; }, get Z() { return Z; }, cam, perf, G, BYID, J, TR, LENS, audio, CALL, sfx, MODEL, get glOK() { return glOK; }, get STAR() { return STAR; }, get due() { return due; }, get trip() { return trip; }, get NUDGE() { return NUDGE; }, set stuck(v) { stuck = v; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, go, goAge, meet, openCard, closeCard, openBook, closeBook, setLens, look, visit, plant, toScreen, inLens, bodyAt, hit, interact, met, full, togglePlay, portrait, set paused(v) { paused = v; } };
+window.__hw = { scars, WX, sendWeather, get S() { return S; }, set S(v) { S = ST = v; }, get ST() { return ST; }, get W() { return W; }, get H() { return H; }, get Z() { return Z; }, cam, perf, G, BYID, J, TR, LENS, audio, CALL, sfx, MODEL, get glOK() { return glOK; }, get STAR() { return STAR; }, get due() { return due; }, get trip() { return trip; }, get NUDGE() { return NUDGE; }, set stuck(v) { stuck = v; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, go, goAge, meet, openCard, closeCard, openBook, closeBook, setLens, look, visit, plant, toScreen, inLens, bodyAt, hit, interact, met, full, togglePlay, portrait, set paused(v) { paused = v; } };
 })();
 </script>
 <script>
