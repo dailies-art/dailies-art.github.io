@@ -18,7 +18,7 @@
 :root{--ink:#f3f1ea;--mute:rgba(243,241,234,.68);--glass:rgba(10,18,16,.5);--line:rgba(255,255,255,.16);--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--dockH:56px}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#0b1412;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}body.zoomed #studio,body.zoomed #studio *{touch-action:pan-y!important}body.zoomed #kCan{touch-action:none!important}
+html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}body.zoomed :is(#studio,#pond),body.zoomed :is(#studio,#pond) *{touch-action:pan-y!important}body.zoomed #kCan{touch-action:none!important}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#0b1412}
 #scene{display:block;width:100%;height:100%;cursor:default}
@@ -76,44 +76,59 @@ body.started #title{opacity:0;transform:translateY(12px)}
 body:has(#toast.on) #tag{opacity:0;pointer-events:none}
 @media (max-width:560px){#toast,#tag{top:calc(max(18px,env(safe-area-inset-top)) + 46px)}#tag span{display:none}#tag b{font-size:19px}}
 /* the studio: design a koi */
-#studio{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,24px);width:min(780px,calc(100vw - 24px));max-height:calc(100% - 28px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 16px;border-radius:22px;background:rgba(9,15,13,.84);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);box-shadow:0 20px 60px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
-#studio.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-body:has(#studio.open) #dock,body:has(#studio.open) #tag,body:has(#studio.open) #title{opacity:0!important;pointer-events:none!important}
-#studio header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-#studio header .k{font:400 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+:is(#studio,#pond){position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translate(-50%,24px);width:min(780px,calc(100vw - 24px));max-height:calc(100% - 28px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 18px 16px;border-radius:22px;background:rgba(9,15,13,.84);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%);box-shadow:0 20px 60px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+:is(#studio,#pond).open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body:has(:is(#studio,#pond).open) #dock,body:has(:is(#studio,#pond).open) #tag,body:has(:is(#studio,#pond).open) #title{opacity:0!important;pointer-events:none!important}
+:is(#studio,#pond) header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+:is(#studio,#pond) header .k{font:400 11px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
 #kName{all:unset;flex:1;min-width:0;font:400 26px/1.1 var(--serif);color:var(--ink);border-bottom:1px dashed rgba(255,255,255,.25);padding:2px 0;-webkit-user-select:text;user-select:text}
 #kName::placeholder{color:rgba(243,241,234,.4)}
-#studio .x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none}
-#studio .x:hover{background:rgba(255,255,255,.1)}
-#studio *,#studio button,#studio input,#studio .sw,#studio .tb,#studio .x{touch-action:manipulation!important}#studio .chips,#studio .chips *{touch-action:pan-x!important}   /* all:unset resets touch-action, so say it again */
+:is(#studio,#pond) .x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:none}
+:is(#studio,#pond) .x:hover{background:rgba(255,255,255,.1)}
+:is(#studio,#pond) *,:is(#studio,#pond) button,:is(#studio,#pond) input,:is(#studio,#pond) .sw,:is(#studio,#pond) .tb,:is(#studio,#pond) .x{touch-action:manipulation!important}:is(#studio,#pond) .chips,:is(#studio,#pond) .chips *{touch-action:pan-x!important}   /* all:unset resets touch-action, so say it again */
 #kCan{display:block;width:100%;border-radius:14px;touch-action:none!important;cursor:crosshair;background:#0e2622}
 #kVarRow{display:flex;align-items:baseline;gap:4px 12px;margin:10px 2px 2px;flex-wrap:wrap}
 #kVar{font:400 26px/1.05 var(--serif);color:var(--ink)}
 #kVarK{font:400 11px/1 'IM Fell English SC',var(--serif);letter-spacing:.2em;color:#ffb08a}
 #kDesc{font-size:13px;line-height:1.45;color:var(--mute);margin:3px 2px 10px;min-height:2.9em}
-#studio .row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
-#studio .row>.lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);width:64px;flex:none}
-#studio .sw{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.2);transition:transform .15s;position:relative}
-#studio .sw[aria-pressed=true]{transform:scale(1.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 2px #0e1a17,0 0 0 4px var(--ink)}
-#studio .cname{font-size:12.5px;color:var(--mute);margin-left:4px;white-space:nowrap}
-#studio .cname b{font:400 17px/1 var(--serif);color:var(--ink);margin-right:5px}
-#studio .tb{all:unset;cursor:pointer;height:32px;min-width:32px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
-#studio .tb:hover{background:rgba(255,255,255,.16)}
-#studio .tb[aria-pressed=true]{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.4)}
-#studio .tb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#studio .dot{display:block;border-radius:50%;background:currentColor}
-#studio .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x}
-#studio .chips::-webkit-scrollbar{display:none}
-#studio .seg{display:inline-flex;border-radius:999px;background:rgba(255,255,255,.06);padding:2px;gap:2px}
-#studio .seg .tb{background:none;border-color:transparent;height:28px}
-#studio .seg .tb[aria-pressed=true]{background:rgba(255,255,255,.2)}
-#studio .act{justify-content:space-between;margin-top:12px}
+:is(#studio,#pond) .row{display:flex;align-items:center;gap:8px;margin:8px 0;flex-wrap:wrap}
+:is(#studio,#pond) .row>.lab{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);width:64px;flex:none}
+:is(#studio,#pond) .sw{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.2);transition:transform .15s;position:relative}
+:is(#studio,#pond) .sw[aria-pressed=true]{transform:scale(1.12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 0 2px #0e1a17,0 0 0 4px var(--ink)}
+:is(#studio,#pond) .cname{font-size:12.5px;color:var(--mute);margin-left:4px;white-space:nowrap}
+:is(#studio,#pond) .cname b{font:400 17px/1 var(--serif);color:var(--ink);margin-right:5px}
+:is(#studio,#pond) .tb{all:unset;cursor:pointer;height:32px;min-width:32px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+:is(#studio,#pond) .tb:hover{background:rgba(255,255,255,.16)}
+:is(#studio,#pond) .tb[aria-pressed=true]{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.4)}
+:is(#studio,#pond) .tb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:is(#studio,#pond) .dot{display:block;border-radius:50%;background:currentColor}
+:is(#studio,#pond) .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;touch-action:pan-x}
+:is(#studio,#pond) .chips::-webkit-scrollbar{display:none}
+:is(#studio,#pond) .seg{display:inline-flex;border-radius:999px;background:rgba(255,255,255,.06);padding:2px;gap:2px}
+:is(#studio,#pond) .seg .tb{background:none;border-color:transparent;height:28px}
+:is(#studio,#pond) .seg .tb[aria-pressed=true]{background:rgba(255,255,255,.2)}
+:is(#studio,#pond) .act{justify-content:space-between;margin-top:12px}
 #kRelease{all:unset;cursor:pointer;padding:11px 20px;border-radius:999px;background:#d8401f;color:#fff;font-weight:500;font-size:14px;display:inline-flex;gap:9px;align-items:center;box-shadow:0 6px 24px rgba(216,64,31,.35)}
 #kRelease:hover{background:#e65230}
-#studio .fine{font-size:12px;color:var(--mute)}
+:is(#studio,#pond) .fine{font-size:12px;color:var(--mute)}
 #kSize .tb{width:34px;min-width:0;padding:0}#kTools{flex-wrap:nowrap}
-#studio :focus-visible{outline:2px solid #ffb08a;outline-offset:2px}
-@media (max-width:560px){#studio{width:calc(100vw - 12px);bottom:max(6px,env(safe-area-inset-bottom));padding:12px 12px 12px;border-radius:18px;max-height:calc(100% - 12px)}#kName{font-size:22px}#kVar{font-size:22px}#kDesc{font-size:12px;margin-bottom:6px}#studio .row{gap:6px;margin:6px 0}#studio .row>.lab{display:none}#studio .sw{width:29px;height:29px}#studio .cname{display:none}#studio .tb{height:30px;padding:0 9px;font-size:12px}#studio .fine{display:none}#studio .act{justify-content:center}}
+:is(#studio,#pond) :focus-visible{outline:2px solid #ffb08a;outline-offset:2px}
+@media (max-width:560px){:is(#studio,#pond){width:calc(100vw - 12px);bottom:max(6px,env(safe-area-inset-bottom));padding:12px 12px 12px;border-radius:18px;max-height:calc(100% - 12px)}#kName{font-size:22px}#kVar{font-size:22px}#kDesc{font-size:12px;margin-bottom:6px}:is(#studio,#pond) .row{gap:6px;margin:6px 0}:is(#studio,#pond) .row>.lab{display:none}:is(#studio,#pond) .sw{width:29px;height:29px}:is(#studio,#pond) .cname{display:none}:is(#studio,#pond) .tb{height:30px;padding:0 9px;font-size:12px}:is(#studio,#pond) .fine{display:none}:is(#studio,#pond) .act{justify-content:center}}
+/* the pond designer: to one side on a wide screen, so the pond stays in view */
+#pond{left:auto;right:18px;transform:translate(0,24px);width:min(560px,calc(100vw - 36px));padding:14px 16px 14px}
+#pond.open{transform:translate(0,0)}
+#pond header{margin-bottom:4px}
+#pond header .pt{font:400 22px/1 var(--serif);color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pond .row{margin:6px 0;flex-wrap:nowrap}
+#pond .row>.lab{width:84px}
+#pond .row.chips,#pond .row.chips *{touch-action:pan-x pan-y!important}
+#pond .tog .tb{gap:7px}#pond .tog .tb i{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;display:block;opacity:.7}
+#pond .tog .tb[aria-pressed=true] i{background:#ffb08a;border-color:#ffb08a;opacity:1}
+#pond .act{margin-top:10px;justify-content:flex-start;gap:8px}
+#pDone{all:unset;cursor:pointer;margin-left:auto;padding:9px 20px;border-radius:999px;background:#d8401f;color:#fff;font-weight:500;font-size:14px;box-shadow:0 6px 24px rgba(216,64,31,.35);touch-action:manipulation!important}
+#pDone:hover{background:#e65230}
+@media (max-width:560px){#pond{left:50%;right:auto;transform:translate(-50%,24px);width:calc(100vw - 12px);padding:10px 10px 10px}#pond.open{transform:translate(-50%,0)}#pond header .pt{font-size:19px}#pond .row{margin:4px 0}#pond .row>.lab{display:block;width:46px;font-size:9px;letter-spacing:.1em}#pond .tb{height:29px;padding:0 9px;font-size:12px}#pond .seg .tb{height:26px}#pond .act{justify-content:flex-start}}
+@media (max-height:520px) and (min-width:561px){#pond .row{margin:3px 0}#pond .tb{height:28px}#pond .seg .tb{height:24px}}
 /* about */
 #info{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:rgba(8,14,12,.84);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
 #info.open{transform:none}
@@ -145,13 +160,14 @@ body:has(#studio.open) #dock,body:has(#studio.open) #tag,body:has(#studio.open) 
   <h1>Koi</h1>
   <p>Look down into a garden pond. Hold a finger in the water and the koi come to see. Paint your own, and let it go.</p>
   <p class="wx" id="wxLine" hidden></p>
-  <div class="hint"><i></i><span>Hold a finger in the water · press D to design a koi</span></div>
+  <div class="hint"><i></i><span>Hold a finger in the water · D designs a koi, G the pond</span></div>
 </section>
 
 <div id="tag" class="ui" role="status" aria-live="polite"><b></b><em></em><span></span><button id="tEdit" hidden>Repaint</button></div>
 
 <nav id="dock" class="ui auto" aria-label="Controls">
   <button id="bDesign" data-tip="Design a koi · D" aria-label="Design your own koi"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 8-6.5 12.5-4.5L21 5v14l-5.5-2.5C11 18.5 6 17 3 12z"/><circle cx="7.5" cy="11" r=".9" fill="currentColor"/><path d="M11 9.5c1.2 1 1.2 3.5 0 5"/></svg></button>
+  <button id="bPond" data-tip="Design the pond · G" aria-label="Design the pond: plants, tree, water and light"><svg viewBox="0 0 24 24"><path d="M12 13.5 19.6 9.2A8.2 8.2 0 1 0 20.2 13.5z"/><circle cx="17" cy="5.2" r="2.1"/><path d="M8 11.5c1.5-1.2 3.4-1.6 5-1"/></svg></button>
   <button id="bFeed" data-tip="Feed them · Space" aria-label="Scatter some food"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="1.6"/><circle cx="13" cy="7" r="1.6"/><circle cx="16.5" cy="11.5" r="1.6"/><circle cx="11" cy="13" r="1.6"/><path d="M4 17.5c3 2.4 13 2.4 16 0"/></svg></button>
   <button id="bWx" data-tip="Weather · W" aria-label="Change the weather"><svg viewBox="0 0 24 24"><path d="M9 4.5v1.2M4.2 9.3h1.2M5.6 5.9l.9.9M12.4 5.9l-.9.9"/><path d="M6.4 11a3 3 0 0 1 5.4-2.6"/><path d="M8 19.5a3.6 3.6 0 0 1-.3-7.2 5 5 0 0 1 9.6 1.3 3 3 0 0 1-.6 5.9z"/></svg></button>
   <span class="sep"></span>
@@ -186,6 +202,12 @@ body:has(#studio.open) #dock,body:has(#studio.open) #tag,body:has(#studio.open) 
   <div class="row act"><span class="fine">Paint on the koi. It keeps swimming here next time you visit.</span><button id="kRelease">Let it go in the pond</button></div>
 </section>
 
+<section id="pond" role="dialog" aria-label="Design the pond" aria-hidden="true">
+  <header><span class="k">Your pond</span><span class="pt">Plants, tree, water &amp; light</span><button class="x" aria-label="Close">×</button></header>
+  <div id="pRows"></div>
+  <div class="row act"><button class="tb" id="pDice" aria-label="Surprise me"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg>Surprise me</button><button class="tb" id="pReset">Start again</button><button id="pDone">Done</button></div>
+</section>
+
 <aside id="info" role="dialog" aria-label="About this piece" aria-hidden="true">
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 004 · 8 December 2026</div>
@@ -199,6 +221,7 @@ body:has(#studio.open) #dock,body:has(#studio.open) #tag,body:has(#studio.open) 
     <li><b>Tap a koi</b> to see its name and variety.</li>
     <li><b>The sky is yours too.</b> The sun sits where it really is for you now, the moon is today’s moon, and the season is yours: cherry petals in spring, lilies and dragonflies in summer, maple leaves in autumn, bare branches in winter. Press Y to see the others.</li>
     <li><b>Design a koi.</b> Start from a real variety or a blank fish, paint it with the colours breeders use (hi, red; sumi, black; shiro, white; ki, yellow), choose its scales, shine and fins, and see what a judge would call it. Name it and let it go: it stays in your pond on this device. Tap it later to repaint it.</li>
+    <li><b>Design the pond.</b> The lily-pad button (or G) opens the pond itself: how many lily pads and what colour their flowers, lotus, irises at the edge, drifting duckweed, the waterweed on the bottom; the tree overhead (maple, cherry, ginkgo, pine, bamboo, or open sky); clear, jade, tea-dark or blue water over pebbles, sand, slate or moss; the time of day; and lamps: the stone lantern, paper lanterns floating on the water, fireflies, and lights under the water. It all changes as you choose, and your pond is kept on this device.</li>
     <li><b>The weather is yours.</b> The pond opens in the weather outside right now: sun and moving cloud shadows, rain, a thunderstorm, snow settling on the lily pads, fog, wind ruffling the water, and at night a stone lantern. Below freezing, ice creeps in from the edges, and the koi go deep and slow and hardly eat, as real koi do in winter. Press the weather button (or W) to try the others; go round to Live again to use exactly where you are.</li>
   </ul>
   <h3>The varieties</h3>
@@ -213,13 +236,14 @@ body:has(#studio.open) #dock,body:has(#studio.open) #tag,body:has(#studio.open) 
     <li><b>The sky and the seasons.</b> In live weather the sun is where it really is for you: a short solar formula gives its height and direction from your place and the time, so the shadows of the koi and the lily pads point away from it and stretch at dawn and dusk, the light turns gold low in the sky and blue at twilight, and the night is lit by the real phase of the moon. The season follows the date and your hemisphere: cherry petals in spring, lilies in bloom and dragonflies in summer, maple leaves in autumn, and in winter bare branches over brown pads.</li>
     <li><b>The heron.</b> Now and then a heron flies over. You never see it, only its shadow crossing the stones, and the koi dart down and away from it, as they do from the birds that hunt them.</li>
     <li><b>The weather.</b> The pond asks <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> for the current weather at the main city of your time zone, or, if you allow it, where you are (rounded to about a kilometre, and never stored). Cloud cover sets the light and drifts cloud shadows over the bottom; rain and snow fall toward you in perspective; wind ruffles the surface and blows the leaves; below freezing the grid's edge cells are frozen still, so ripples stop at the ice.</li>
+    <li><b>Lamps.</b> Every lantern and pond light is a soft pool of light added in the same shader that lights the bottom and the koi, so they light the stones, the fish swimming through them, and the pads floating near them; they glow more as the sun goes down. The paper lanterns drift on the real ripples. Fireflies blink on their own rhythm, only after dark.</li>
     <li><b>Sound.</b> All synthesised: drips, gulps, rain, wind, thunder, birds by day and an owl at night, and now and then the clack of a bamboo deer-scarer filling and tipping.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
     <dt><kbd>Space</kbd></dt><dd>Feed them</dd>
     <dt><kbd>D</kbd> <kbd>W</kbd></dt><dd>Design a koi · weather (live, sun, golden hour, cloud, rain, storm, snow, frost, fog, night)</dd>
-    <dt><kbd>Y</kbd></dt><dd>Season</dd>
+    <dt><kbd>G</kbd> <kbd>Y</kbd></dt><dd>Design the pond · season</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
@@ -474,6 +498,26 @@ function seasonFor(date, lat) {
   return k;
 }
 const SEASON = { k: SEASONS.includes(params.get('season')) ? params.get('season') : 'autumn', fixed: SEASONS.includes(params.get('season')) };
+// the pond you design: plants, the tree, the water, the bottom, the light and the lamps. Kept on this device.
+const POND_DEF = { pads: 'some', flowers: 'both', lotus: false, iris: false, duck: false, weed: true, tree: 'maple', water: 'clear', bed: 'pebbles', time: 'live', stone: true, floating: false, flies: false, lights: 'off' };
+const POND_KEY = 'dailies-004-koi-pond';
+const POND = { ...POND_DEF };
+if (!(CLEAN && !params.has('mine'))) { try { const o = JSON.parse(localStorage.getItem(POND_KEY) || 'null'); if (o) for (const k in POND_DEF) if (k in o && typeof o[k] === typeof POND_DEF[k]) POND[k] = o[k]; } catch (e) {} }
+if (params.has('pondset')) for (const kv of params.get('pondset').split(',')) { const [k, v] = kv.split(':'); if (k in POND_DEF) POND[k] = typeof POND_DEF[k] === 'boolean' ? v === '1' || v === 'true' : v; }
+const TREES = {   // the tree overhead, by season: its canopy (colour, how thick), what falls from it, how often, how many on the water
+  maple: { can: { spring: [.3, .48, .12, .85], summer: [.12, .24, .08, 1], autumn: [.36, .08, .04, 1], winter: [.2, .17, .15, .35] }, fall: { spring: ['mapleG'], summer: ['mapleG'], autumn: ['mapleR', 'mapleR', 'mapleO', 'mapleY', 'ginkgo'], winter: ['mapleB', 'mapleB', 'mapleB', 'mapleY'] }, t: { spring: [40, 40], summer: [30, 40], autumn: [12, 16], winter: [28, 30] }, n: { spring: 2, summer: 4, autumn: 9, winter: 5 }, n0: { spring: 1, summer: 2, autumn: 6, winter: 4 } },
+  cherry: { can: { spring: [.9, .56, .66, .95], summer: [.15, .27, .09, 1], autumn: [.52, .2, .08, .9], winter: [.22, .17, .16, .3] }, fall: { spring: ['petal'], summer: ['ovalG'], autumn: ['ovalO', 'ovalO', 'ovalG'], winter: ['ovalO'] }, t: { spring: [1.2, 2.5], summer: [30, 40], autumn: [9, 14], winter: [40, 40] }, n: { spring: 42, summer: 4, autumn: 10, winter: 2 }, n0: { spring: 14, summer: 2, autumn: 6, winter: 1 } },
+  ginkgo: { can: { spring: [.4, .56, .16, .8], summer: [.2, .36, .1, 1], autumn: [.86, .66, .1, 1], winter: [.2, .18, .14, .3] }, fall: { spring: [], summer: [], autumn: ['ginkgo'], winter: ['ginkgo'] }, t: { spring: [60, 60], summer: [60, 60], autumn: [3, 7], winter: [40, 40] }, n: { spring: 0, summer: 0, autumn: 24, winter: 3 }, n0: { spring: 0, summer: 0, autumn: 14, winter: 3 } },
+  pine: { can: { spring: [.06, .14, .07, 1], summer: [.06, .13, .07, 1], autumn: [.07, .13, .07, 1], winter: [.06, .12, .08, .95] }, fall: { spring: ['needle'], summer: ['needle'], autumn: ['needle'], winter: ['needle'] }, t: { spring: [14, 20], summer: [14, 20], autumn: [10, 16], winter: [16, 20] }, n: { spring: 6, summer: 6, autumn: 8, winter: 5 }, n0: { spring: 4, summer: 4, autumn: 5, winter: 4 } },
+  bamboo: { can: { spring: [.28, .44, .15, .75], summer: [.24, .4, .13, .8], autumn: [.3, .4, .14, .75], winter: [.26, .36, .15, .7] }, fall: { spring: ['bamboo'], summer: ['bamboo'], autumn: ['bamboo'], winter: ['bamboo'] }, t: { spring: [8, 12], summer: [12, 16], autumn: [8, 12], winter: [14, 18] }, n: { spring: 8, summer: 6, autumn: 8, winter: 6 }, n0: { spring: 5, summer: 4, autumn: 5, winter: 4 } },
+  open: { can: { spring: [0, 0, 0, -1], summer: [0, 0, 0, -1], autumn: [0, 0, 0, -1], winter: [0, 0, 0, -1] }, fall: { spring: [], summer: [], autumn: [], winter: [] }, t: { spring: [60, 60], summer: [60, 60], autumn: [60, 60], winter: [60, 60] }, n: { spring: 0, summer: 0, autumn: 0, winter: 0 }, n0: { spring: 0, summer: 0, autumn: 0, winter: 0 } },
+};
+const tree = () => TREES[POND.tree] || TREES.maple;
+const WATERS = { clear: { c: [.05, .12, .11, .3], f: [.14, .3, .34] }, jade: { c: [.06, .19, .09, .5], f: [.16, .36, .2] }, tea: { c: [.17, .1, .035, .46], f: [.32, .21, .09] }, blue: { c: [.02, .1, .19, .4], f: [.08, .24, .44] } };
+const TIMES = { dawn: { alt: 7, az: 100, night: 0 }, day: { alt: 55, az: 175, night: 0 }, golden: { alt: 4.5, az: 252, night: 0 }, night: { alt: -25, night: 1 } };
+const timedT = (() => { const o = {}; return () => POND.time === 'live' || !TIMES[POND.time] ? WX.t : Object.assign(o, WX.t, TIMES[POND.time]); })();
+const lanterns = [], flies = [];
+let glowK = .12;                                                 // how much the lamps show: little by day, all of it at night
 const come = { on: false, x: 0, y: 0, t: 0 };
 let sel = null, D = 70;
 const NAMES = ['Hana', 'Sora', 'Kumo', 'Yuki', 'Kin', 'Momo', 'Tora', 'Hoshi', 'Kaze', 'Mizu', 'Tama', 'Rin', 'Sakura', 'Haru', 'Natsu', 'Aki', 'Fuyu', 'Mochi', 'Nori', 'Ume', 'Koko', 'Sumi', 'Taro', 'Tsuki'];
@@ -537,36 +581,59 @@ function stone(g, x, y, rx, ry, rot, c, rng, sh = 1) {
   for (let i = 0; i <= n; i++) { const a = i / n * TAU, k = 1 + .07 * Math.sin(a * 3 + ph) + .04 * Math.sin(a * 5 + ph * 2); const px = Math.cos(a) * rx * k, py = Math.sin(a) * ry * k; i ? g.lineTo(px, py) : g.moveTo(px, py); }
   g.fill(); g.restore();
 }
+const BEDS = {
+  pebbles: { base: ['#22302a', '#2e3a2e', '#434836'], silt: ['rgba(8,16,12,.22)', 'rgba(110,112,84,.10)'], peb: 1, big: 16 },
+  sand: { base: ['#4a4433', '#575039', '#6a6044'], silt: ['rgba(30,24,12,.16)', 'rgba(210,190,140,.10)'], tones: [[168, 150, 118], [150, 134, 104], [186, 170, 136], [132, 120, 98]], peb: .2, big: 10, ripples: 1 },
+  slate: { base: ['#1b2124', '#242b2e', '#343a39'], silt: ['rgba(4,8,10,.25)', 'rgba(120,130,135,.08)'], tones: [[58, 64, 68], [68, 74, 78], [50, 56, 60], [78, 82, 84]], peb: .3, big: 14, slabs: 1 },
+  moss: { base: ['#192414', '#21301a', '#313d21'], silt: ['rgba(6,14,6,.25)', 'rgba(110,150,60,.12)'], tones: [[90, 98, 76], [104, 110, 86], [76, 84, 64]], peb: .45, big: 16, moss: 1 },
+};
 function bakeFloor() {
-  const s = Math.min(DPR, EMBED ? 1 : 1.5), fw = Math.round(W * s), fh = Math.round(H * s);
+  const s = Math.min(DPR, EMBED ? 1 : 1.5), fw = Math.round(W * s), fh = Math.round(H * s), BED = BEDS[POND.bed] || BEDS.pebbles;
   floorC.width = fw; floorC.height = fh;
   const g = floorC.getContext('2d'), rng = mulberry32(SEED * 7 + 3);
   g.setTransform(s, 0, 0, s, 0, 0);
   const md = Math.min(W, H);
   let gr = g.createRadialGradient(W * .5, H * .5, md * .1, W * .5, H * .5, Math.hypot(W, H) * .6);
-  gr.addColorStop(0, '#22302a'); gr.addColorStop(.6, '#2e3a2e'); gr.addColorStop(1, '#434836');
+  gr.addColorStop(0, BED.base[0]); gr.addColorStop(.6, BED.base[1]); gr.addColorStop(1, BED.base[2]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) {                                // silt, darker and lighter in soft patches
     const x = rng() * W, y = rng() * H, r = (40 + rng() * 160) * U, dark = rng() < .55;
-    gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, dark ? 'rgba(8,16,12,.22)' : 'rgba(110,112,84,.10)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, BED.silt[dark ? 0 : 1]); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
   for (let i = 0; i < W * H / 260; i++) { g.fillStyle = rng() < .5 ? 'rgba(150,150,120,.08)' : 'rgba(0,0,0,.12)'; g.fillRect(rng() * W, rng() * H, 1.3, 1.3); }
   const edge = (x, y) => 1 - clamp(Math.min(x, y, W - x, H - y) / (md * .34), 0, 1);
-  const TONES = [[109, 104, 92], [138, 128, 112], [92, 90, 80], [156, 146, 126], [78, 75, 68], [124, 112, 98], [104, 98, 86], [150, 120, 96]];
-  const nPeb = Math.round(1500 * W * H / 1.3e6);
+  const TONES = BED.tones || [[109, 104, 92], [138, 128, 112], [92, 90, 80], [156, 146, 126], [78, 75, 68], [124, 112, 98], [104, 98, 86], [150, 120, 96]];
+  if (BED.ripples) {                                            // sand: ripple marks left by the water
+    g.lineCap = 'round';
+    for (let y = -20; y < H + 20; y += 13 * U) { g.strokeStyle = rng() < .5 ? 'rgba(255,236,190,.07)' : 'rgba(20,14,4,.09)'; g.lineWidth = (2 + rng() * 2.5) * U; g.beginPath(); const ph = rng() * TAU, a = (3 + rng() * 4) * U; for (let x = -20; x <= W + 20; x += 12) g.lineTo(x, y + Math.sin(x / (38 * U) + ph) * a + Math.sin(x / (97 * U)) * 6 * U); g.stroke(); }
+  }
+  if (BED.slabs) {                                              // slate: flat slabs laid on the bottom, dark joints between
+    const cs = 92 * U;                                            // laid edge to edge on a loose grid, so they cover the bottom
+    for (let gy = -1; gy * cs < H + cs; gy++) for (let gx = -1; gx * cs < W + cs; gx++) {
+      const x = (gx + .5 + (rng() - .5) * .5) * cs + (gy % 2) * cs * .5, y = (gy + .5 + (rng() - .5) * .5) * cs, r = cs * (.56 + rng() * .14), n = 5 + (rng() * 3 | 0), a0 = rng() * TAU, c = TONES[rng() * TONES.length | 0];
+      g.beginPath(); for (let k = 0; k < n; k++) { const a = a0 + k / n * TAU + (rng() - .5) * .5, rr = r * (.8 + rng() * .25); k ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath();
+      const sg = g.createLinearGradient(x - r, y - r, x + r, y + r); sg.addColorStop(0, `rgb(${c[0] + 8},${c[1] + 8},${c[2] + 8})`); sg.addColorStop(1, `rgb(${c[0] * .82 | 0},${c[1] * .82 | 0},${c[2] * .82 | 0})`);
+      g.fillStyle = sg; g.fill(); g.strokeStyle = 'rgba(6,10,12,.55)'; g.lineWidth = 3.5 * U; g.stroke();
+    }
+  }
+  if (BED.moss) {                                               // moss: soft green cushions over everything
+    for (let i = 0; i < 90; i++) { const x = rng() * W, y = rng() * H, r = (30 + rng() * 120) * U; gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${70 + rng() * 40 | 0},${110 + rng() * 50 | 0},${34 + rng() * 20 | 0},${.16 + rng() * .16})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < W * H / 90; i++) { g.fillStyle = rng() < .6 ? 'rgba(120,170,60,.12)' : 'rgba(10,30,8,.16)'; g.fillRect(rng() * W, rng() * H, 1.6, 1.6); }
+  }
+  const nPeb = Math.round(1500 * W * H / 1.3e6 * BED.peb);
   for (let i = 0; i < nPeb; i++) {                              // pebbles, thicker on the shallow shelf round the edge
     const x = rng() * W, y = rng() * H; if (rng() > .12 + .88 * edge(x, y) ** 1.4) continue;
     const rx = (2.5 + rng() * rng() * 9) * U, c = TONES[rng() * TONES.length | 0].map(v => v * (.8 + rng() * .3) | 0);
     stone(g, x, y, rx, rx * (.6 + rng() * .35), rng() * TAU, c, rng, .8);
   }
-  for (let i = 0; i < 16; i++) {                                // big stones round the rim, half under the edge
+  for (let i = 0; i < BED.big; i++) {                           // big stones round the rim, half under the edge
     const side = rng() * 4 | 0, t = rng(), r = (24 + rng() * 40) * U;
     const x = side === 0 ? t * W : side === 1 ? W + r * .2 : side === 2 ? t * W : -r * .2, y = side === 0 ? -r * .2 : side === 1 ? t * H : side === 2 ? H + r * .2 : t * H;
     stone(g, x, y, r, r * (.65 + rng() * .3), rng() * TAU, TONES[rng() * TONES.length | 0], rng, 1.2);
   }
   g.lineCap = 'round';
-  for (let i = 0; i < 22; i++) {                                // waterweed in the shallows
+  for (let i = 0; i < (POND.weed ? 22 : 0); i++) {              // waterweed in the shallows
     const side = rng() * 4 | 0, t = rng(), x0 = side === 0 ? t * W : side === 1 ? W - rng() * 60 * U : side === 2 ? t * W : rng() * 60 * U, y0 = side === 0 ? rng() * 60 * U : side === 1 ? t * H : side === 2 ? H - rng() * 60 * U : t * H;
     const toward = Math.atan2(H / 2 - y0, W / 2 - x0);
     for (let k = 0; k < 7; k++) {
@@ -582,8 +649,8 @@ function bakeFloor() {
 }
 
 // ───────────────────────────────────────────── sprites on the surface: lily pads, flowers, leaves, food
-const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 1280;
-const CELL = 256, SPR = { padA: [0, 0], padB: [1, 0], padC: [2, 0], lily: [3, 0], lilyW: [0, 1], mapleR: [1, 1], mapleO: [2, 1], mapleY: [3, 1], ginkgo: [0, 2], pellet: [1, 2], bud: [2, 2], flake: [3, 2], drop: [0, 3], petal: [1, 3], mapleG: [2, 3], mapleB: [3, 3], padW: [0, 4], dfly: [1, 4], bird: [2, 4] };
+const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 2048;
+const CELL = 256, SPR = { padA: [0, 0], padB: [1, 0], padC: [2, 0], lily: [3, 0], lilyW: [0, 1], mapleR: [1, 1], mapleO: [2, 1], mapleY: [3, 1], ginkgo: [0, 2], pellet: [1, 2], bud: [2, 2], flake: [3, 2], drop: [0, 3], petal: [1, 3], mapleG: [2, 3], mapleB: [3, 3], padW: [0, 4], dfly: [1, 4], bird: [2, 4], lotusL: [3, 4], lotusF: [0, 5], iris: [1, 5], irisF: [2, 5], duck: [3, 5], lanternF: [0, 6], glowW: [1, 6], glowF: [2, 6], needle: [3, 6], bamboo: [0, 7], ovalG: [1, 7], ovalO: [2, 7] };
 function drawMaple(g, x, y, r, rot, c1, c2, lobes = 7) {
   g.save(); g.translate(x, y); g.rotate(rot);
   const gr = g.createRadialGradient(0, r * .1, 0, 0, 0, r); gr.addColorStop(0, c2); gr.addColorStop(1, c1);
@@ -610,7 +677,7 @@ function drawMaple(g, x, y, r, rot, c1, c2, lobes = 7) {
 }
 function bakeAtlas() {
   const g = atlas.getContext('2d'), rng = mulberry32(77);
-  g.clearRect(0, 0, 1024, 1280);
+  g.clearRect(0, 0, atlas.width, atlas.height);
   const at = ([i, j]) => [i * CELL + CELL / 2, j * CELL + CELL / 2];
   const pad = (key, notch, tint) => {
     const [cx, cy] = at(SPR[key]), r = CELL * .45;
@@ -694,7 +761,78 @@ function bakeAtlas() {
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.restore(); }
   { const [cx, cy] = at(SPR.flake), gr = g.createRadialGradient(cx, cy, 0, cx, cy, CELL * .46); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(250,252,255,.9)'); gr.addColorStop(.6, 'rgba(244,248,255,.35)'); gr.addColorStop(1, 'rgba(240,245,255,0)'); g.fillStyle = gr; g.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL); }
   { const [cx, cy] = at(SPR.drop), gr = g.createLinearGradient(cx - CELL * .46, 0, cx + CELL * .46, 0); gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.3, 'rgba(230,240,255,.6)'); gr.addColorStop(1, 'rgba(230,240,255,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, CELL * .46, CELL * .16, 0, 0, TAU); g.fill(); }
+  bakePondAtlas(g, at, rng);
   atlas.dirty = true;
+}
+// the pond designer's plants and lamps
+function bakePondAtlas(g, at, rng) {
+  { const [cx, cy] = at(SPR.lotusL), r = CELL * .46; g.save(); g.translate(cx, cy);   // a lotus leaf: round, unnotched, waxy blue-green, veins from a pale centre
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.arc(3, 5, r, 0, TAU); g.fill();
+    const path = () => { g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, k = 1 + .035 * Math.sin(a * 7 + 1.3) + .02 * Math.sin(a * 13); i ? g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k) : g.moveTo(Math.cos(a) * r * k, Math.sin(a) * r * k); } g.closePath(); };
+    const gr = g.createRadialGradient(-r * .15, -r * .2, r * .05, 0, 0, r); gr.addColorStop(0, '#8fb27a'); gr.addColorStop(.6, '#5a8a5a'); gr.addColorStop(.93, '#3f6c48'); gr.addColorStop(1, '#9cc092');
+    path(); g.fillStyle = gr; g.fill(); g.save(); path(); g.clip();
+    g.strokeStyle = 'rgba(210,235,190,.3)'; g.lineWidth = 2.2;
+    for (let i = 0; i < 19; i++) { const a = i / 19 * TAU + .1; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * .55, Math.sin(a) * r * .55); g.lineTo(Math.cos(a - .09) * r, Math.sin(a - .09) * r); g.moveTo(Math.cos(a) * r * .55, Math.sin(a) * r * .55); g.lineTo(Math.cos(a + .1) * r, Math.sin(a + .1) * r); g.stroke(); }
+    const ce = g.createRadialGradient(0, 0, 0, 0, 0, r * .16); ce.addColorStop(0, '#d8e0a0'); ce.addColorStop(1, 'rgba(160,190,120,0)'); g.fillStyle = ce; g.fillRect(-r, -r, 2 * r, 2 * r);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(r * .3, r * .22, r * .07, r * .05, .5, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(r * .28, r * .2, r * .018, 0, TAU); g.fill();   // a bead of water
+    g.restore(); g.restore(); }
+  { const [cx, cy] = at(SPR.lotusF); g.save(); g.translate(cx, cy);   // a lotus flower from above: broad pointed petals round a flat seed pod
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(4, 6, CELL * .36, 0, TAU); g.fill();
+    for (const [n, L, w, off] of [[9, .46, .5, 0], [8, .36, .55, .35], [6, .25, .6, .1]]) for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + off; g.save(); g.rotate(a); const l = CELL * L, gr = g.createLinearGradient(0, 0, l, 0); gr.addColorStop(0, '#fff3ec'); gr.addColorStop(.55, '#f6b8cb'); gr.addColorStop(1, '#de5a86');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(l * .1, 0); g.bezierCurveTo(l * .35, -l * w * .6, l * .8, -l * w * .4, l, 0); g.bezierCurveTo(l * .8, l * w * .4, l * .35, l * w * .6, l * .1, 0); g.fill();
+      g.strokeStyle = 'rgba(190,60,100,.22)'; g.lineWidth = 1.1; for (const k of [-.15, 0, .15]) { g.beginPath(); g.moveTo(l * .15, 0); g.quadraticCurveTo(l * .6, k * l, l * .95, k * l * .2); g.stroke(); } g.restore(); }
+    g.fillStyle = '#f3c544'; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, rr = CELL * (.1 + .02 * (i % 3)); g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 2.4, 0, TAU); g.fill(); }
+    const pg = g.createRadialGradient(-6, -6, 0, 0, 0, CELL * .085); pg.addColorStop(0, '#e2e488'); pg.addColorStop(1, '#a6b44a'); g.fillStyle = pg; g.beginPath(); g.arc(0, 0, CELL * .085, 0, TAU); g.fill();
+    g.fillStyle = '#6e7a2c'; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, rr = i ? CELL * .05 : 0; g.beginPath(); g.arc(Math.cos(a) * rr, Math.sin(a) * rr, 3.2, 0, TAU); g.fill(); }
+    g.restore(); }
+  const iris = (key, bloom) => { const [cx, cy] = at(SPR[key]); g.save(); g.translate(cx, cy);   // an iris clump from above: sword leaves fanning out from the root
+    const r2 = mulberry32(bloom ? 41 : 41), blades = [];
+    for (let i = 0; i < 22; i++) blades.push([r2() * TAU, CELL * (.26 + r2() * .22), (r2() - .5) * .5, 5 + r2() * 5]);
+    for (const sh of [1, 0]) for (const [a, L, bend, w] of blades) {
+      g.save(); g.rotate(a); if (sh) g.translate(3, 5);
+      const gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, sh ? 'rgba(0,0,0,.3)' : '#3d5e2a'); gr.addColorStop(1, sh ? 'rgba(0,0,0,.3)' : '#86ad52');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(0, -w * .5); g.quadraticCurveTo(L * .55, -w * .7 + bend * L * .3, L, bend * L * .25); g.quadraticCurveTo(L * .55, w * .7 + bend * L * .3, 0, w * .5); g.fill();
+      if (!sh) { g.strokeStyle = 'rgba(200,230,150,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(2, 0); g.quadraticCurveTo(L * .55, bend * L * .3, L * .95, bend * L * .24); g.stroke(); }
+      g.restore(); }
+    if (bloom) for (const [a, d] of [[.6, .3], [2.9, .34], [4.6, .27]]) {        // three flowers on their stems: purple falls with a yellow blaze
+      g.save(); g.translate(Math.cos(a) * CELL * d, Math.sin(a) * CELL * d); g.rotate(a);
+      for (let k = 0; k < 3; k++) { g.save(); g.rotate(k / 3 * TAU); const fg = g.createLinearGradient(0, 0, CELL * .11, 0); fg.addColorStop(0, '#f2d24a'); fg.addColorStop(.35, '#6a46b8'); fg.addColorStop(1, '#3c2380');
+        g.fillStyle = fg; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(CELL * .06, -CELL * .06, CELL * .12, 0); g.quadraticCurveTo(CELL * .06, CELL * .06, 0, 0); g.fill(); g.restore(); }
+      for (let k = 0; k < 3; k++) { g.save(); g.rotate(k / 3 * TAU + Math.PI / 3); g.fillStyle = '#8a6ad6'; g.beginPath(); g.ellipse(CELL * .035, 0, CELL * .04, CELL * .018, 0, 0, TAU); g.fill(); g.restore(); }
+      g.restore(); }
+    g.restore(); };
+  iris('iris', false); iris('irisF', true);
+  { const [cx, cy] = at(SPR.duck), r = CELL * .46; g.save(); g.translate(cx, cy);   // a raft of duckweed: hundreds of tiny floating fronds
+    const r2 = mulberry32(5);
+    for (let i = 0; i < 520; i++) { const a = r2() * TAU, d = Math.sqrt(r2()) * r * (.85 + .15 * Math.sin(a * 3 + 1) + .08 * Math.sin(a * 7)); if (d > r * .97) continue;
+      const x = Math.cos(a) * d, y = Math.sin(a) * d, s2 = 3.4 + r2() * 3.2, rot = r2() * TAU, gc = [[122, 182, 58], [150, 200, 74], [100, 160, 48], [168, 206, 86]][r2() * 4 | 0];
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x + 1.2, y + 1.8, s2, s2 * .7, rot, 0, TAU); g.fill();
+      g.fillStyle = `rgb(${gc[0]},${gc[1]},${gc[2]})`; g.beginPath(); g.ellipse(x, y, s2, s2 * .7, rot, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(255,255,220,.35)'; g.beginPath(); g.ellipse(x - s2 * .25, y - s2 * .2, s2 * .35, s2 * .2, rot, 0, TAU); g.fill(); }
+    g.restore(); }
+  { const [cx, cy] = at(SPR.lanternF), h = CELL * .27; g.save(); g.translate(cx, cy);   // a floating paper lantern from above: a lit paper box on a wooden float
+    g.fillStyle = '#3a2414'; g.fillRect(-h * 1.12, -h * 1.12, h * 2.24, h * 2.24);
+    const pg = g.createRadialGradient(0, 0, h * .1, 0, 0, h * 1.25); pg.addColorStop(0, '#fff6d8'); pg.addColorStop(.45, '#ffd98a'); pg.addColorStop(1, '#f09a3a');
+    g.fillStyle = pg; g.fillRect(-h, -h, h * 2, h * 2);
+    g.strokeStyle = 'rgba(90,50,20,.55)'; g.lineWidth = 3; g.strokeRect(-h, -h, h * 2, h * 2); g.beginPath(); g.moveTo(-h, -h); g.lineTo(h, h); g.moveTo(h, -h); g.lineTo(-h, h); g.lineWidth = 1.4; g.strokeStyle = 'rgba(120,70,30,.28)'; g.stroke();
+    const cg = g.createRadialGradient(0, 0, 0, 0, 0, h * .45); cg.addColorStop(0, 'rgba(255,255,240,1)'); cg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = cg; g.fillRect(-h, -h, h * 2, h * 2);
+    g.restore(); }
+  const glow = (key, c) => { const [cx, cy] = at(SPR[key]), gr = g.createRadialGradient(cx, cy, 0, cx, cy, CELL * .48); gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(.08, `rgba(${c},.75)`); gr.addColorStop(.3, `rgba(${c},.22)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL); };
+  glow('glowW', '255,190,110'); glow('glowF', '214,255,120');
+  { const [cx, cy] = at(SPR.needle); g.save(); g.translate(cx, cy); g.lineCap = 'round';   // a pair of pine needles
+    for (const [dx, dy, c] of [[3, 5, 'rgba(0,0,0,.3)'], [0, 0, '#6e7a3a']]) { g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); g.moveTo(dx, dy + CELL * .4); g.quadraticCurveTo(dx - CELL * .1, dy, dx - CELL * .14, dy - CELL * .42); g.moveTo(dx, dy + CELL * .4); g.quadraticCurveTo(dx + CELL * .08, dy, dx + CELL * .16, dy - CELL * .4); g.stroke(); }
+    g.fillStyle = '#5a3a20'; g.fillRect(-5, CELL * .32, 10, CELL * .1); g.restore(); }
+  const oval = (key, L, w, c1, c2, mid) => { const [cx, cy] = at(SPR[key]); g.save(); g.translate(cx, cy);   // a long or oval leaf, pointed, with a midrib
+    const sh = (dx, dy) => { g.beginPath(); g.moveTo(dx, dy + L); g.bezierCurveTo(dx - w * 1.15, dy + L * .4, dx - w * .9, dy - L * .6, dx, dy - L); g.bezierCurveTo(dx + w * .9, dy - L * .6, dx + w * 1.15, dy + L * .4, dx, dy + L); g.fill(); };
+    g.fillStyle = 'rgba(0,0,0,.28)'; sh(3, 5);
+    const gr = g.createLinearGradient(-w, 0, w, 0); gr.addColorStop(0, c1); gr.addColorStop(.5, c2); gr.addColorStop(1, c1); g.fillStyle = gr; sh(0, 0);
+    g.strokeStyle = mid; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, L * 1.05); g.lineTo(0, -L * .9); g.stroke();
+    g.lineWidth = 1.1; for (let k = -3; k <= 3; k++) { const y = k * L * .22; g.beginPath(); g.moveTo(0, y); g.lineTo(-w * .7, y - L * .14); g.moveTo(0, y); g.lineTo(w * .7, y - L * .14); g.stroke(); }
+    g.restore(); };
+  oval('bamboo', CELL * .46, CELL * .075, '#a89c48', '#cbbd66', 'rgba(110,100,40,.6)');
+  oval('ovalG', CELL * .4, CELL * .2, '#3f7424', '#78ac42', 'rgba(200,230,150,.4)');
+  oval('ovalO', CELL * .4, CELL * .2, '#b8501c', '#eb8a32', 'rgba(255,220,160,.4)');
 }
 
 // ───────────────────────────────────────────── the koi
@@ -835,31 +973,45 @@ function feed(x, y) {
 // ───────────────────────────────────────────── things floating on the top
 function placeFloaters() {
   pads.length = 0; leaves.length = 0;
-  const rng = mulberry32(SEED * 13 + 5), md = Math.min(W, H);
-  const clusters = portrait ? [[W * .92, H * .2], [W * .08, H * .62]] : [[W * .9, H * .18], [W * .1, H * .86]];
+  const rng = mulberry32(SEED * 13 + 5), md = Math.min(W, H), lots = POND.pads === 'lots';
+  { const r2 = mulberry32(SEED * 29 + 11);                       // duckweed first, so it floats under everything else
+    if (POND.duck) for (let i = 0, n = portrait ? 5 : 7; i < n; i++) { const r = (46 + r2() * 46) * U, x = W * (.1 + r2() * .8), y = H * (.1 + r2() * .8); pads.push({ s: 'duck', x, y, hx: x, hy: y, r, rot: r2() * TAU, vx: 0, vy: 0, vr: 0, thin: true, lift: .15, br: 1, sn: .6 }); } }
+  const clusters = POND.pads === 'none' ? [] : portrait ? [[W * .92, H * .2], [W * .08, H * .62]] : [[W * .9, H * .18], [W * .1, H * .86]];
+  if (lots) clusters.push(portrait ? [W * .58, H * .04] : [W * .6, H * .95], portrait ? [W * .9, H * .92] : [W * .04, H * .2]);
   const S = SEASON.k, kinds = S === 'winter' ? ['padW', 'padW', 'padC'] : S === 'spring' ? ['padA', 'padB', 'padB'] : ['padA', 'padB', 'padC'];
   clusters.forEach(([cx, cy], ci) => {
-    const n = (ci === 0 ? 5 : 3) - (portrait ? 1 : 0) - (S === 'winter' ? 1 : 0) + (S === 'summer' ? 1 : 0), first = pads.length;
+    const n = Math.round(((ci === 0 ? 5 : 3) - (portrait ? 1 : 0) - (S === 'winter' ? 1 : 0) + (S === 'summer' ? 1 : 0)) * (lots ? 1.6 : 1)), first = pads.length;
     for (let i = 0; i < n; i++) {
       const r = (portrait ? 40 : 52) * U * (.75 + rng() * .55) * (ci ? .85 : 1) * (S === 'spring' ? .85 : S === 'winter' ? .9 : 1), a = rng() * TAU, d = i === 0 ? 0 : (r + 30 * U) * (.9 + rng() * .5);
       const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
       pads.push({ s: kinds[rng() * 3 | 0], x, y, hx: x, hy: y, r, rot: rng() * TAU, vx: 0, vy: 0, vr: 0 });
     }
     const p = pads[first], q = pads[first + 1] || p, o = pads[first + 2] || p;
-    const flower = (on, s, k, dx, dy) => pads.push({ s, x: on.x, y: on.y, hx: 0, hy: 0, r: on.r * k, rot: rng() * TAU, vx: 0, vy: 0, vr: 0, on, dx: dx * on.r, dy: dy * on.r });
-    if (S === 'autumn') { flower(p, ci ? 'lilyW' : 'lily', .62, .15, -.1); if (ci === 0) flower(q, 'bud', .34, .3, -.2); }
-    else if (S === 'summer') { flower(p, ci ? 'lilyW' : 'lily', .66, .15, -.1); flower(q, ci ? 'lily' : 'lilyW', .58, -.1, .12); flower(o, 'bud', .34, .3, -.2); }
+    const FL = POND.flowers, lily = alt => FL === 'pink' ? 'lily' : FL === 'white' ? 'lilyW' : alt ? 'lilyW' : 'lily';
+    const flower = (on, s, k, dx, dy) => { if (FL !== 'none') pads.push({ s, x: on.x, y: on.y, hx: 0, hy: 0, r: on.r * k, rot: rng() * TAU, vx: 0, vy: 0, vr: 0, on, dx: dx * on.r, dy: dy * on.r }); };
+    if (S === 'autumn') { flower(p, lily(ci % 2), .62, .15, -.1); if (ci === 0) flower(q, 'bud', .34, .3, -.2); }
+    else if (S === 'summer') { flower(p, lily(ci % 2), .66, .15, -.1); flower(q, lily(1 - ci % 2), .58, -.1, .12); flower(o, 'bud', .34, .3, -.2); }
     else if (S === 'spring') { flower(p, 'bud', .34, .25, -.15); }
+    if (lots && S !== 'winter' && S !== 'spring') for (let k = 3; k < n; k += 2) flower(pads[first + k] || p, lily(k % 2), .56, .1, -.1);
   });
-  const nl = { spring: 14, summer: 2, autumn: 6, winter: 4 }[S] * (portrait ? .7 : 1) | 0;
-  for (let i = 0; i < nl; i++) leaves.push(newLeaf(W * (.12 + rng() * .76), H * (.12 + rng() * .76), rng, true));
+  const r3 = mulberry32(SEED * 31 + 7);
+  if (POND.lotus) {                                              // a stand of lotus, its leaves and flowers held above the water
+    const [lx, ly] = portrait ? [W * .86, H * .78] : [W * .06, H * .36], first = pads.length;
+    for (let i = 0; i < (portrait ? 4 : 5); i++) { const r = (portrait ? 50 : 62) * U * (.75 + r3() * .5), a = r3() * TAU, d = i ? (r + 24 * U) * (.9 + r3() * .5) : 0, x = lx + Math.cos(a) * d, y = ly + Math.sin(a) * d; pads.push({ s: S === 'winter' ? 'padW' : 'lotusL', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.8, br: 1 }); }
+    if (S === 'summer' || S === 'autumn') for (const k of S === 'summer' ? [1, 3] : [2]) { const on = pads[first + k] || pads[first]; pads.push({ s: 'lotusF', x: on.x, y: on.y, hx: 0, hy: 0, r: on.r * .8, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, on, dx: on.r * .55, dy: -on.r * .5, lift: 3, br: 1.05, sn: .4 }); }
+  }
+  if (POND.iris) {                                               // irises standing in the shallows at the edge: they stay put, and bloom in late spring and summer
+    const at = portrait ? [[W * 1.02, H * .44], [W * .28, H * -.02], [W * -.02, H * .9], [W * .62, H * 1.02]] : [[W * .36, H * -.03], [W * 1.02, H * .52], [W * .72, H * 1.03], [W * -.02, H * .62]];
+    for (const [x, y] of at) { const r = (portrait ? 96 : 118) * U * (.85 + r3() * .3); pads.push({ s: S === 'summer' || S === 'spring' ? 'irisF' : 'iris', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, fix: true, lift: 2.6, br: 1, sn: .5 }); }
+  }
+  const nl = tree().n0[S] * (portrait ? .7 : 1) | 0;
+  for (let i = 0; i < nl; i++) { const l = newLeaf(W * (.12 + rng() * .76), H * (.12 + rng() * .76), rng, true); if (l) leaves.push(l); }
   void md;
 }
-const LEAVES = { spring: ['petal'], summer: ['mapleG'], autumn: ['mapleR', 'mapleR', 'mapleO', 'mapleY', 'ginkgo'], winter: ['mapleB', 'mapleB', 'mapleB', 'mapleY'] };
-const LEAFT = { spring: [1.2, 2.5], summer: [30, 40], autumn: [12, 16], winter: [28, 30] }, LEAFN = { spring: 42, summer: 4, autumn: 9, winter: 5 };
 function newLeaf(x, y, rng = Math.random, settled = false) {
-  const kinds = LEAVES[SEASON.k], s = kinds[rng() * kinds.length | 0], petal = s === 'petal';
-  return { s, x, y, r: (petal ? 10 + rng() * 5 : 26 + rng() * 12) * U, rot: rng() * TAU, vr: (rng() - .5) * (petal ? .8 : .3), vx: 0, vy: 0, fall: settled ? 0 : 1 };
+  const kinds = tree().fall[SEASON.k]; if (!kinds.length) return null;
+  const s = kinds[rng() * kinds.length | 0], petal = s === 'petal', small = s === 'needle';
+  return { s, x, y, r: (petal ? 10 + rng() * 5 : small ? 15 + rng() * 6 : s === 'bamboo' ? 30 + rng() * 10 : 26 + rng() * 12) * U, rot: rng() * TAU, vr: (rng() - .5) * (petal ? .8 : .3), vx: 0, vy: 0, fall: settled ? 0 : 1 };
 }
 function setSeason(k, quiet) {
   SEASON.k = k; if (W) placeFloaters();
@@ -871,6 +1023,7 @@ function updateFloaters(dt) {
   const ws = (1.5 + WX.v.wind * 24) * U, cx = Math.cos(current.a) * 1.5 * U + Math.cos(WX.windA) * ws, cy = Math.sin(current.a) * 1.5 * U + Math.sin(WX.windA) * ws;
   for (const p of pads) {
     if (p.on) { const q = p.on; p.x = q.x + (p.dx || q.r * .15); p.y = q.y + (p.dy || -q.r * .1); continue; }
+    if (p.fix) continue;
     const [gx, gy] = gradAt(p.x, p.y);
     p.vx += (-(gx) * 900 * U + (p.hx - p.x) * .6) * dt; p.vy += (-(gy) * 900 * U + (p.hy - p.y) * .6) * dt;
     p.vx *= Math.exp(-dt * 1.6); p.vy *= Math.exp(-dt * 1.6);
@@ -884,11 +1037,32 @@ function updateFloaters(dt) {
     l.vx += (-gx * 2600 * U) * dt; l.vy += (-gy * 2600 * U) * dt;
     l.vx *= Math.exp(-dt * 1.2); l.vy *= Math.exp(-dt * 1.2);
     const lz = 1 - iceAt(l.x, l.y); l.x += (l.vx + cx) * dt * lz; l.y += (l.vy + cy) * dt * lz; l.rot += l.vr * dt * lz; l.vr *= Math.exp(-dt * .3);
-    for (const p of pads) { if (p.on) continue; const dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) + 1e-3; if (d < p.r * .9) { l.x += dx / d * (p.r * .9 - d) * .1; l.y += dy / d * (p.r * .9 - d) * .1; } }
+    for (const p of pads) { if (p.on || p.thin) continue; const dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) + 1e-3; if (d < p.r * .9) { l.x += dx / d * (p.r * .9 - d) * .1; l.y += dy / d * (p.r * .9 - d) * .1; } }
     if (l.x < -60 || l.y < -60 || l.x > W + 60 || l.y > H + 60) leaves.splice(i, 1);
   }
   leafT -= dt;
-  if (leafT < 0) { const [a, b] = LEAFT[SEASON.k]; leafT = a + Math.random() * b * (1 + WX.v.rain); if (leaves.length < LEAFN[SEASON.k] * (portrait ? .7 : 1)) leaves.push(newLeaf(W * (.1 + Math.random() * .8), H * (.1 + Math.random() * .8))); }
+  if (leafT < 0) { const TR = tree(), [a, b] = TR.t[SEASON.k]; leafT = a + Math.random() * b * (1 + WX.v.rain); if (leaves.length < TR.n[SEASON.k] * (portrait ? .7 : 1)) { const l = newLeaf(W * (.1 + Math.random() * .8), H * (.1 + Math.random() * .8)); if (l) leaves.push(l); } }
+  // the paper lanterns ride the ripples and the current, and keep off the pads and each other
+  for (const l of lanterns) {
+    const [gx, gy] = gradAt(l.x, l.y), m = 60 * U;
+    l.vx += -gx * 2200 * U * dt; l.vy += -gy * 2200 * U * dt;
+    if (l.x < m) l.vx += (m - l.x) * 1.5 * dt; if (l.x > W - m) l.vx -= (l.x - W + m) * 1.5 * dt; if (l.y < m) l.vy += (m - l.y) * 1.5 * dt; if (l.y > H - m) l.vy -= (l.y - H + m) * 1.5 * dt;
+    for (const p of pads) { if (p.on || p.thin) continue; const dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) + 1e-3, R = p.r * .95 + 20 * U; if (d < R) { l.vx += dx / d * (R - d) * 2 * dt; l.vy += dy / d * (R - d) * 2 * dt; } }
+    for (const o of lanterns) { if (o === l) continue; const dx = l.x - o.x, dy = l.y - o.y, d = Math.hypot(dx, dy) + 1e-3, R = 70 * U; if (d < R) { l.vx += dx / d * (R - d) * dt; l.vy += dy / d * (R - d) * dt; } }
+    l.vx *= Math.exp(-dt * 1.1); l.vy *= Math.exp(-dt * 1.1);
+    const z = 1 - iceAt(l.x, l.y); l.x += (l.vx + cx * .7) * dt * z; l.y += (l.vy + cy * .7) * dt * z; l.rot += Math.sin(now * .2 + l.ph) * dt * .05 * z;
+    l.fl = .86 + .08 * Math.sin(now * 9.1 + l.ph) + .06 * Math.sin(now * 5.3 + l.ph * 2);
+  }
+  // fireflies, after dark: drifting over the water, each blinking on its own rhythm
+  const wantF = POND.flies && glowK > .38 ? (portrait ? 11 : 16) : 0;
+  if (flies.length < wantF && Math.random() < dt * 3) flies.push({ x: W * (.05 + Math.random() * .9), y: H * (.05 + Math.random() * .9), a: Math.random() * TAU, sp: (8 + Math.random() * 14) * U, w: 1.6 + Math.random() * 1.6, ph: Math.random() * TAU, k: 0, out: false });
+  if (flies.filter(f => !f.out).length > wantF) { const f = flies.find(f => !f.out); if (f) f.out = true; }
+  for (let i = flies.length - 1; i >= 0; i--) {
+    const f = flies[i]; f.k = clamp(f.k + (f.out ? -dt : dt) * .5, 0, 1); if (f.out && f.k <= 0) { flies.splice(i, 1); continue; }
+    f.a += (Math.sin(now * .7 + f.ph) * .9 + (Math.random() - .5) * 2) * dt;
+    const tx = W / 2 - f.x, ty = H / 2 - f.y; if (Math.hypot(tx, ty) > Math.min(W, H) * .48) f.a += angDiff(Math.atan2(ty, tx), f.a) * dt * 1.2;
+    f.x += Math.cos(f.a) * f.sp * dt; f.y += Math.sin(f.a) * f.sp * dt;
+  }
   for (let i = pellets.length - 1; i >= 0; i--) {
     const p = pellets[i];
     if (now < p.born) continue;
@@ -981,8 +1155,10 @@ const FS_COMP = `#version 300 es
 precision highp float;
 uniform sampler2D uFloor, uFish, uShad, uHt, uIce;
 uniform vec2 uRes, uWH, uGrid, uSunOff, uWind; uniform float uTime, uU, uD, uSunI, uAmb, uCloud, uNight, uFlash, uSnow;
-uniform vec3 uSky, uGlint, uTint, uLan, uSunL; uniform vec4 uCan;
+uniform vec3 uSky, uGlint, uTint, uLan, uSunL; uniform vec4 uCan, uWat;
+uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL;
 out vec4 o;
+vec3 lamps(vec2 p){ vec3 s = vec3(0.); for (int i = 0; i < 8; i++) { if (i >= uNL) break; vec2 d = p - uLamp[i].xy; s += uLampC[i] * uLamp[i].w * exp(-dot(d, d) / (uLamp[i].z * uLamp[i].z)); } return s; }   // lanterns and pond lights: soft pools of light
 vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); return max((c - .35) * 1.08 + .35, 0.); }   // the colour grade: a little more saturation and contrast
 vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
 float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -999,6 +1175,7 @@ float vedge(vec2 x, float t){
 }
 float ht(vec2 p){ return texture(uHt, p / uWH).r; }
 float canopy(vec2 p, float soft){
+  if (uCan.w < 0.) return 0.;                                     // open sky: no tree
   vec2 c = vec2(uWH.x * 1.03, -uWH.y * .05); float R = .58 * min(uWH.x, uWH.y) + .1 * max(uWH.x, uWH.y);
   float m = smoothstep(1., .42, length((p - c) / R));
   if (m < .002) return 0.;
@@ -1029,15 +1206,16 @@ void main(){
   float sh = texture(uShad, sv).r * .4 + (texture(uShad, sv + vec2(px.x, 0.)).r + texture(uShad, sv - vec2(px.x, 0.)).r + texture(uShad, sv + vec2(0., px.y)).r + texture(uShad, sv - vec2(0., px.y)).r) * .15;
   float sun = uSunI * (1. - leaf * .72) * (1. - min(sh, 1.) * .8) * (1. - .72 * csh);
   vec3 col = fl * (uAmb + sun * (.62 + .25 * pch + cs * 1.05 + focus * .45)) + vec3(1., .95, .8) * fl * sun * cs * .25;
-  col = mix(col, vec3(.05, .12, .11) * (uAmb + sun * .45), .3);
+  col = mix(col, uWat.rgb * (uAmb + sun * .45), uWat.a);          // the colour of the water itself
   vec2 ld = pf - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z));   // at night, a stone lantern by the water
   col += fl * vec3(1., .6, .26) * lan * (1.2 + cs * .6);
+  vec3 lp = lamps(pf); col += fl * lp * (1.35 + cs * .5) + lp * uWat.rgb * .6;
   // the koi, nearer the top: bent less, dappled the same
   vec2 pk = p + n.xy * uD * .24;
   vec4 k = texture(uFish, vec2(pk.x / uWH.x, 1. - pk.y / uWH.y));
   float lk = uAmb * 1.15 + uSunI * (1. - canopy(pk - uSunOff * uD * 1.1, .14) * .6) * (1. - .72 * csh) * (.78 + cs * .3 + focus * .25);
   vec2 lkd = pk - uLan.xy; float lanK = uNight * exp(-dot(lkd, lkd) / (uLan.z * uLan.z));
-  col = col * (1. - k.a) + k.rgb * (lk + vec3(1., .66, .36) * lanK * 1.5);
+  col = col * (1. - k.a) + k.rgb * (lk + vec3(1., .66, .36) * lanK * 1.5 + lamps(pk) * 1.45);
   // the surface: a faint sky and the maple above, and the sun glinting off each ripple
   float fr = .03 + .55 * pow(1. - n.z, 1.4);
   float cr = canopy(p + n.xy * 70. * uU, .06);
@@ -1068,13 +1246,16 @@ void main(){ vec2 p = aP + uOff * uShadow * aC.y; vT = aT; vC = aC; vP = aP; gl_
 const FS_SPR = `#version 300 es
 precision highp float;
 in vec2 vT; in vec4 vC; in vec2 vP; uniform sampler2D uTex; uniform float uShadow, uLight, uSnow, uNight, uFlash; uniform vec3 uTint, uLan;
+uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL;
 out vec4 o;
+vec3 lamps(vec2 p){ vec3 s = vec3(0.); for (int i = 0; i < 8; i++) { if (i >= uNL) break; vec2 d = p - uLamp[i].xy; s += uLampC[i] * uLamp[i].w * exp(-dot(d, d) / (uLamp[i].z * uLamp[i].z)); } return s; }
 vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); return max((c - .35) * 1.08 + .35, 0.); }   // the colour grade: a little more saturation and contrast
 void main(){
   vec4 t = texture(uTex, vT); if (uShadow > .5) { o = vec4(t.a * vC.x * .75); return; }
+  if (vC.w < -.001) { o = vec4(t.rgb * -vC.w, t.a) * vC.x; return; }       // things that give their own light: lanterns, glows, fireflies
   vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z));
   vec3 c = mix(t.rgb, vec3(.93, .95, .98) * t.a, uSnow * .78 * vC.w);       // snow settling on the pads and leaves
-  vec3 lit = c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + uFlash) * vC.z; if (t.a > .004) lit = grade(lit / t.a) * t.a;
+  vec3 lit = c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + lamps(vP) * 1.2 + uFlash) * vC.z; if (t.a > .004) lit = grade(lit / t.a) * t.a;
   o = vec4(lit, t.a) * vC.x;
 }`;
 const FS_FOG = `#version 300 es
@@ -1106,8 +1287,8 @@ function initGL() {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (!gl) return false;
   P.fish = program(VS_FISH, FS_FISH, ['uWH', 'uOff', 'uShadow', 'uPat', 'uRows', 'uTime', 'uLd', 'uWater']);
-  P.comp = program(VS_FULL, FS_COMP, ['uFloor', 'uFish', 'uShad', 'uHt', 'uIce', 'uRes', 'uWH', 'uGrid', 'uSunOff', 'uWind', 'uTime', 'uU', 'uD', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan']);
-  P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan']);
+  P.comp = program(VS_FULL, FS_COMP, ['uFloor', 'uFish', 'uShad', 'uHt', 'uIce', 'uRes', 'uWH', 'uGrid', 'uSunOff', 'uWind', 'uTime', 'uU', 'uD', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
+  P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL']);
   P.fog = program(VS_FULL, FS_FOG, ['uRes', 'uWH', 'uWind', 'uTime', 'uU', 'uFog', 'uNight']);
   if (!P.fish || !P.comp || !P.spr || !P.fog) return false;
   fishBuf = gl.createBuffer(); fishVAO = gl.createVertexArray(); gl.bindVertexArray(fishVAO); gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf);
@@ -1226,14 +1407,28 @@ function buildKoi(f) {
 let nSprV = 0;
 function pushSprite(key, x, y, r, rot, alpha, lift, bright, ry = r, snow = 0) {
   if (nSprV + 6 > sprData.length / SPR_STRIDE) return;
-  const [ci, cj] = SPR[key], u0 = ci * CELL / 1024 + .002, v0 = cj * CELL / 1280 + .002, u1 = (ci + 1) * CELL / 1024 - .002, v1 = (cj + 1) * CELL / 1280 - .002;
+  const [ci, cj] = SPR[key], u0 = ci * CELL / 1024 + .002, v0 = cj * CELL / 2048 + .001, u1 = (ci + 1) * CELL / 1024 - .002, v1 = (cj + 1) * CELL / 2048 - .001;
   const co = Math.cos(rot), si = Math.sin(rot), ax = co * r, ay = si * r, bx = -si * ry, by = co * ry;
   const P0 = [x - ax - bx, y - ay - by], P1 = [x + ax - bx, y + ay - by], P2 = [x - ax + bx, y - ay + by], P3 = [x + ax + bx, y + ay + by];
   for (const [p, u, v] of [[P0, u0, v0], [P1, u1, v0], [P2, u0, v1], [P1, u1, v0], [P3, u1, v1], [P2, u0, v1]]) {
     const o = nSprV * SPR_STRIDE; sprData[o] = p[0]; sprData[o + 1] = p[1]; sprData[o + 2] = u; sprData[o + 3] = v; sprData[o + 4] = alpha; sprData[o + 5] = lift; sprData[o + 6] = bright; sprData[o + 7] = snow; nSprV++;
   }
 }
-let nShadowOnly = 0;
+let nShadowOnly = 0, nGlow = 0;
+// the lamps for the shaders: floating lanterns first (they light the pads too), then the lights under the water
+const LPU = new Float32Array(32), LPC = new Float32Array(24);
+const hue3 = h => [0, 2, 4].map(o => clamp(Math.abs(((h * 6 + o) % 6) - 3) - 1, 0, 1) * .62 + .3);
+function pondLamps() {
+  let n = 0;
+  const add = (x, y, r, i, c) => { if (n >= 8) return; LPU[n * 4] = x; LPU[n * 4 + 1] = y; LPU[n * 4 + 2] = r; LPU[n * 4 + 3] = i; LPC[n * 3] = c[0]; LPC[n * 3 + 1] = c[1]; LPC[n * 3 + 2] = c[2]; n++; };
+  for (const l of lanterns) add(l.x, l.y, 95 * U, 1.1 * glowK * l.fl, [1, .62, .28]);
+  const ns = n;
+  if (POND.lights !== 'off') {
+    const at = portrait ? [[W * .1, H * .3], [W * .9, H * .58], [W * .3, H * .9]] : [[W * .12, H * .55], [W * .58, H * .1], [W * .86, H * .82]];
+    at.forEach(([x, y], i) => add(x, y, (portrait ? 170 : 200) * U, .8 * (.16 + .84 * glowK), POND.lights === 'warm' ? [1, .78, .46] : POND.lights === 'cool' ? [.5, .78, 1] : hue3(i / 3 + now * .012)));
+  }
+  return [n, ns];
+}
 function buildSprites() {
   nSprV = 0;
   // shadows only: the heron overhead, and the dragonflies
@@ -1242,9 +1437,14 @@ function buildSprites() {
   nShadowOnly = nSprV;
   for (const p of pellets) { if (now < p.born || p.dead) continue; const hh = hAt(p.x, p.y), r = p.r * 2.5 * (1 + hh * .05); pushSprite('pellet', p.x, p.y, r, p.rot, 1, .25, 1, r, .3); }
   for (const l of leaves) { const fa = l.fall, hh = hAt(l.x, l.y), r = l.r * (1 + fa * .7) * (1 + hh * .04); pushSprite(l.s, l.x + fa * 30 * U, l.y - fa * 40 * U, r * (l.s === 'petal' ? 1 + fa : 1), l.rot, 1 - fa * fa, .55 + fa * 2.5, 1, r, fa > 0 ? 0 : .45); }
-  for (const p of pads) { const hh = hAt(p.x, p.y), r = p.r * (1 + hh * .025); pushSprite(p.s, p.x, p.y, r, p.rot, 1, p.on ? 1.3 : 1, p.on ? 1.05 : .95, r, p.on ? .5 : 1); }
+  for (const p of pads) { const hh = hAt(p.x, p.y), r = p.r * (1 + hh * .025); pushSprite(p.s, p.x, p.y, r, p.rot, 1, p.lift ?? (p.on ? 1.3 : 1), p.br ?? (p.on ? 1.05 : .95), r, p.sn ?? (p.on ? .5 : 1)); }
+  for (const l of lanterns) { const r = 27 * U * (1 + hAt(l.x, l.y) * .03); pushSprite('lanternF', l.x, l.y, r, l.rot, 1, .5, 1, r, -(.7 + .3 * glowK) * l.fl); }
   for (const m of melts) { const k = m.t / m.life; pushSprite('flake', m.x, m.y, m.r * 1.4 * (1 - k * .5), 0, (1 - k) * .85, 0, 1); }
   nSurf = nSprV;
+  // light given off, added on top: the lanterns' halos and the fireflies
+  for (const l of lanterns) pushSprite('glowW', l.x, l.y, 120 * U, 0, 1, 0, 1, 120 * U, -.75 * glowK * l.fl);
+  for (const f of flies) { const b = Math.pow(Math.max(0, Math.sin(now * f.w + f.ph)), 6) * .95 + .05, k = f.k * b * clamp((glowK - .3) * 3, 0, 1); if (k > .01) pushSprite('glowF', f.x, f.y, 20 * U, 0, 1, 0, 1, 20 * U, -1.3 * k); }
+  nGlow = nSprV;
   // in the air: rain and snow falling toward you, in perspective from the middle of the view
   const cx = W / 2, cy = H / 2;
   for (const d of drops) { const k = 1 + d.h * 1.3, dx = d.x - cx, dy = d.y - cy, len = Math.max(2.2 * U, Math.hypot(dx, dy) * 1.3 * d.s * .016); pushSprite('drop', cx + dx * k, cy + dy * k, len, Math.atan2(dy, dx), .5, 0, 1, 1.4 * U); }
@@ -1266,13 +1466,13 @@ function render() {
   buildSprites();
   gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fishData, 0, nFishV * FISH_STRIDE);
   gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprData, 0, nSprV * SPR_STRIDE);
-  const L = light(), sunOff = [L.dir[0] * D * L.len, L.dir[1] * D * L.len];
+  const L = light(), sunOff = [L.dir[0] * D * L.len, L.dir[1] * D * L.len], [nL, nLS] = pondLamps(), WT = WATERS[POND.water] || WATERS.clear;
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   // 1 · shadows of the koi and everything floating, on the bottom
   gl.bindFramebuffer(gl.FRAMEBUFFER, FB.shad.f); gl.viewport(0, 0, FB.shad.w, FB.shad.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(P.fish); gl.bindVertexArray(fishVAO);
   gl.uniform2f(P.fish.u.uWH, W, H); gl.uniform2f(P.fish.u.uOff, sunOff[0] * 1.1, sunOff[1] * 1.1); gl.uniform1f(P.fish.u.uShadow, 1);
-  gl.uniform1f(P.fish.u.uRows, MAXF); gl.uniform1f(P.fish.u.uTime, now); gl.uniform3f(P.fish.u.uLd, L.sunL[0], L.sunL[1], L.sunL[2]); gl.uniform3f(P.fish.u.uWater, .14, .3, .34);
+  gl.uniform1f(P.fish.u.uRows, MAXF); gl.uniform1f(P.fish.u.uTime, now); gl.uniform3f(P.fish.u.uLd, L.sunL[0], L.sunL[1], L.sunL[2]); gl.uniform3fv(P.fish.u.uWater, WT.f);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.pat); gl.uniform1i(P.fish.u.uPat, 0);
   gl.drawArrays(gl.TRIANGLES, 0, nFishV);
   gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
@@ -1296,12 +1496,14 @@ function render() {
   gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uD, D); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
   gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, WX.cov);
   gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGlint, L.glint); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan);
+  gl.uniform4fv(u.uWat, WT.c); gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 4 · lily pads, flowers, leaves and food, on top
   gl.enable(gl.BLEND); gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.atlas);
   const su = P.spr.u;
   gl.uniform1f(su.uShadow, 0); gl.uniform1f(su.uLight, L.spr); gl.uniform1f(su.uSnow, WX.cov); gl.uniform1f(su.uNight, WX.v.night); gl.uniform1f(su.uFlash, flash); gl.uniform3fv(su.uTint, L.tint); gl.uniform3fv(su.uLan, L.lan);
+  gl.uniform4fv(su.uLamp, LPU); gl.uniform3fv(su.uLampC, LPC); gl.uniform1i(su.uNL, nLS);
   gl.drawArrays(gl.TRIANGLES, nShadowOnly, nSurf - nShadowOnly);
   // 5 · fog over the water
   if (WX.v.fog > .01) {
@@ -1310,12 +1512,13 @@ function render() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
   }
-  // 6 · rain and snow on their way down
-  if (nSprV > nSurf) { gl.uniform1f(su.uLight, L.air); gl.uniform1f(su.uNight, 0); gl.drawArrays(gl.TRIANGLES, nSurf, nSprV - nSurf); }
+  // 6 · light given off: lantern halos and fireflies, added
+  if (nGlow > nSurf) { gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, nSurf, nGlow - nSurf); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+  // 7 · rain and snow on their way down
+  if (nSprV > nGlow) { gl.uniform1f(su.uLight, L.air); gl.uniform1f(su.uNight, 0); gl.uniform1i(su.uNL, 0); gl.drawArrays(gl.TRIANGLES, nGlow, nSprV - nGlow); }
   gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
 }
 // the light of the moment, from the weather
-const CANOPY = { spring: [.9, .56, .66, .95], summer: [.12, .24, .08, 1], autumn: [.36, .08, .04, 1], winter: [.2, .17, .15, .35] };   // the tree overhead: colour, and how thick its leaves are
 const mixv = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 function light() {
   const v = WX.v, day = 1 - v.night, oc = sstep(.7, 1, v.cloud), md = Math.min(W, H);
@@ -1328,15 +1531,15 @@ function light() {
   let tint = mixv(mixv([1, 1, 1], [.92, .97, 1.04], Math.max(oc * .6, sstep(4, -4, v.temp) * .8)), [1.3, .97, .68], gold * .85);
   tint = mixv(tint, [.7, .8, 1.08], v.night * .85);
   const ta = Math.max(alt, 3) * Math.PI / 180, len = clamp(.9 / Math.tan(ta), .55, 2.6), sa = Math.max(alt, 8) * Math.PI / 180, dir = [-WX.sunV[0], -WX.sunV[1]];
-  const lan = portrait ? [W * 1.02, H * .34, md * .5 + 40 * U] : [W * 1.01, H * .6, md * .42 + Math.max(W, H) * .08];
+  const lan = !POND.stone ? [W * 9, H * 9, 1] : portrait ? [W * 1.02, H * .34, md * .5 + 40 * U] : [W * 1.01, H * .6, md * .42 + Math.max(W, H) * .08];
   const ws = .25 + v.wind;
-  return { sun, amb, sky, glint, tint, lan, dir, len, sunL: [WX.sunV[0] * Math.cos(sa), WX.sunV[1] * Math.cos(sa), Math.sin(sa)], can: CANOPY[SEASON.k], wind: [Math.cos(WX.windA) * ws, Math.sin(WX.windA) * ws], spr: (.92 * (day * (1 - .3 * v.rain) * (1 - .2 * oc)) + v.night * .3), air: .55 + .45 * day };
+  return { sun, amb, sky, glint, tint, lan, dir, len, sunL: [WX.sunV[0] * Math.cos(sa), WX.sunV[1] * Math.cos(sa), Math.sin(sa)], can: tree().can[SEASON.k], wind: [Math.cos(WX.windA) * ws, Math.sin(WX.windA) * ws], spr: (.92 * (day * (1 - .3 * v.rain) * (1 - .2 * oc)) + v.night * .3), air: .55 + .45 * day };
 }
 // no WebGL 2: the bottom, flat koi and the floating things, drawn in 2D
 function render2D() {
   const g = ctx2; g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.drawImage(floorC, 0, 0, W, H);
-  g.fillStyle = 'rgba(10,30,28,.25)'; g.fillRect(0, 0, W, H);
+  { const c = (WATERS[POND.water] || WATERS.clear).c; g.fillStyle = `rgba(${c[0] * 255 | 0},${c[1] * 255 | 0},${c[2] * 255 | 0},${c[3] * .85})`; g.fillRect(0, 0, W, H); }
   for (const f of fish.slice().sort((a, b) => b.z - a.z)) {
     const s = koiGeom(f), pd = f.pat.getContext('2d');
     if (!f.cols) { const d = pd.getImageData(0, 0, PW, PH).data; f.cols = []; for (let j = 0; j < MB; j++) { const x = Math.min(PW - 1, BU[j] * PW | 0), i = (64 * PW + x) * 4; f.cols.push(`rgb(${d[i]},${d[i + 1]},${d[i + 2]})`); } }
@@ -1354,6 +1557,7 @@ function render2D() {
   }
   for (const p of pads) { const [ci, cj] = SPR[p.s]; g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(atlas, ci * CELL, cj * CELL, CELL, CELL, -p.r, -p.r, p.r * 2, p.r * 2); g.restore(); }
   for (const l of leaves) { if (l.fall > 0) continue; const [ci, cj] = SPR[l.s]; g.save(); g.translate(l.x, l.y); g.rotate(l.rot); g.drawImage(atlas, ci * CELL, cj * CELL, CELL, CELL, -l.r, -l.r, l.r * 2, l.r * 2); g.restore(); }
+  for (const l of lanterns) { const [ci, cj] = SPR.lanternF, r = 27 * U; g.save(); g.translate(l.x, l.y); g.rotate(l.rot); g.drawImage(atlas, ci * CELL, cj * CELL, CELL, CELL, -r, -r, r * 2, r * 2); g.restore(); }
   for (const p of pellets) { if (p.dead || now < p.born) continue; g.fillStyle = '#8a5a28'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
   const v = WX.v;
   if (ice.v > .02) { g.save(); g.lineWidth = iceW() * 2; g.strokeStyle = `rgba(210,225,235,${.55 * ice.v})`; g.strokeRect(0, 0, W, H); g.restore(); }
@@ -1418,13 +1622,14 @@ function updateVisitors(dt) {
 }
 let flash = 0, boltT = 5, gustT = 2, owlT = 14, sndT = 0;
 const padAt = (x, y) => pads.some(p => !p.on && Math.hypot(p.x - x, p.y - y) < p.r * .85);
-function snapWx() { Object.assign(WX.v, WX.t); WX.sunV = sunVec(WX.t.az); WX.windA = windAngle(WX.t.dir); ice.v = clamp((.5 - WX.v.temp) / 6.5, 0, 1); WX.cov = WX.v.snow > .15 && WX.v.temp < 2 ? WX.v.snow * .9 : 0; buildIce(); }
+function snapWx() { const T = timedT(); Object.assign(WX.v, T); WX.sunV = sunVec(T.az); WX.windA = windAngle(WX.t.dir); ice.v = clamp((.5 - WX.v.temp) / 6.5, 0, 1); WX.cov = WX.v.snow > .15 && WX.v.temp < 2 ? WX.v.snow * .9 : 0; buildIce(); }
 function wxUpdate(dt) {
-  const v = WX.v, t = WX.t, k = 1 - Math.exp(-dt * .7);
+  const v = WX.v, t = timedT(), k = 1 - Math.exp(-dt * .7);
   for (const key of WXN) v[key] += (t[key] - v[key]) * k;
   WX.windA += angDiff(windAngle(t.dir), WX.windA) * k;
   { const sv = sunVec(t.az), a = lerp(WX.sunV[0], sv[0], k), b = lerp(WX.sunV[1], sv[1], k), l = Math.hypot(a, b) || 1; WX.sunV = [a / l, b / l]; }
-  WX.act = clamp((v.temp - 3) / 14, .25, 1);                     // koi slow right down in cold water
+  WX.act = clamp((v.temp - 3) / 14, .25, 1);
+  glowK = clamp(.12 + .88 * Math.max(v.night, (1 - sstep(-1, 14, v.alt)) * .55) + .25 * sstep(.7, 1, v.cloud) * (1 - v.night), .12, 1);                     // koi slow right down in cold water
   ice.v += (clamp((.5 - v.temp) / 6.5, 0, 1) - ice.v) * (1 - Math.exp(-dt * .35)); if (ice.v < .004) ice.v = 0;
   if (Math.abs(ice.v - ice.built) > .025 || (ice.v === 0 && ice.built !== 0)) buildIce();
   WX.cov = clamp(WX.cov + (v.snow > .15 && v.temp < 2 ? v.snow * dt / 25 : -dt / (v.temp > 2 ? 25 : 240)), 0, 1);
@@ -1597,6 +1802,7 @@ function syncStudioUI() {
 }
 function openStudio(f, vk) {
   if (EMBED) return;
+  closePond();
   studio.editing = f || null; studio.undo = [];
   const g = studio.pat.getContext('2d');
   if (f) { g.clearRect(0, 0, PW, PH); g.drawImage(f.pat, 0, 0); studio.metal = f.metal; studio.net = f.net; studio.scales = f.scales; studio.fins = f.fins; studio.variety = ''; $('#kName').value = f.name; }
@@ -1824,7 +2030,7 @@ let idleT = 0;
 function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !studio.open && !$('#dock').matches(':hover')) document.body.classList.add('idle'); }, 3200); }
 function start() { document.body.classList.add('started'); }
 setTimeout(start, 8000);
-function openInfo() { closeStudio(); infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
+function openInfo() { closeStudio(); closePond(); infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
 function fullscreen() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
 // the weather where you are, from Open-Meteo: by the main city of your time zone, or exactly, if you allow it
@@ -1954,6 +2160,62 @@ canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointerca
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 let mouse = null; canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouse = toPond(e); });
 function feedNow() { if (mouse && !COARSE) feed(mouse[0], mouse[1]); else feed(); }
+// ───────────────────────────────────────────── the pond designer
+const pondEl = $('#pond');
+const POND_ROWS = [
+  ['pads', 'Lily pads', [['none', 'None'], ['some', 'Some'], ['lots', 'Lots']]],
+  ['flowers', 'Flowers', [['pink', 'Pink'], ['white', 'White'], ['both', 'Both'], ['none', 'None']]],
+  ['plants', 'Plants', [['lotus', 'Lotus'], ['iris', 'Iris'], ['duck', 'Duckweed'], ['weed', 'Waterweed']], true],
+  ['tree', 'Tree', [['maple', 'Maple'], ['cherry', 'Cherry'], ['ginkgo', 'Ginkgo'], ['pine', 'Pine'], ['bamboo', 'Bamboo'], ['open', 'Open sky']]],
+  ['water', 'Water', [['clear', 'Clear'], ['jade', 'Jade'], ['tea', 'Tea'], ['blue', 'Blue']]],
+  ['bed', 'Bottom', [['pebbles', 'Pebbles'], ['sand', 'Sand'], ['slate', 'Slate'], ['moss', 'Moss']]],
+  ['time', 'Light', [['live', 'Live'], ['dawn', 'Dawn'], ['day', 'Day'], ['golden', 'Golden'], ['night', 'Night']]],
+  ['lamps', 'Lamps', [['stone', 'Stone lantern'], ['floating', 'Floating lanterns'], ['flies', 'Fireflies']], true],
+  ['lights', 'Pond lights', [['off', 'Off'], ['warm', 'Warm'], ['cool', 'Cool'], ['colour', 'Colours']]],
+];
+$('#pRows').innerHTML = POND_ROWS.map(([k, lab, opts, tog]) => `<div class="row chips${tog ? ' tog' : ''}" data-k="${k}"><span class="lab">${lab}</span>${tog ? opts.map(([v, n]) => `<button class="tb" data-v="${v}" aria-pressed="false"><i></i>${n}</button>`).join('') : `<span class="seg">${opts.map(([v, n]) => `<button class="tb" data-v="${v}" aria-pressed="false">${n}</button>`).join('')}</span>`}</div>`).join('');
+function syncPondUI() { for (const b of pondEl.querySelectorAll('#pRows .tb')) { const k = b.closest('.row').dataset.k, v = b.dataset.v; b.setAttribute('aria-pressed', String(k === 'plants' || k === 'lamps' ? !!POND[v] : POND[k] === v)); } }
+function savePond() { if (CLEAN && !params.has('mine')) return; try { localStorage.setItem(POND_KEY, JSON.stringify(POND)); } catch (e) {} }
+function setLanterns() { lanterns.length = 0; if (!POND.floating) return; const r = mulberry32(SEED * 3 + 1); for (let i = 0, n = portrait ? 4 : 5; i < n; i++) lanterns.push({ x: W * (.2 + r() * .6), y: H * (.18 + r() * .64), vx: 0, vy: 0, rot: r() * TAU, ph: r() * TAU, fl: 1 }); }
+const SIGN = { cherry: ['spring', 'Cherry blossom falls in spring'], ginkgo: ['autumn', 'Ginkgo turns gold in autumn'], maple: ['autumn', 'Maple turns red in autumn'] };
+function applyPond(k, quiet) {
+  if (k === 'weed' || k === 'bed') bakeFloor();
+  if (['pads', 'flowers', 'lotus', 'iris', 'duck', 'tree', '*'].includes(k)) placeFloaters();
+  if (k === 'floating' || k === '*') setLanterns();
+  if (k === '*') bakeFloor();
+  if (quiet) return;
+  const dark = glowK > .38, ys = COARSE ? '' : ' · Y changes the season';
+  if (k === 'tree' && SIGN[POND.tree] && SEASON.k !== SIGN[POND.tree][0]) toastMsg(SIGN[POND.tree][1] + ys, false, true);
+  else if (k === 'flowers' && POND.flowers !== 'none' && (SEASON.k === 'winter' || SEASON.k === 'spring')) toastMsg(`Water lilies flower in summer and autumn${ys}`, false, true);
+  else if (k === 'iris' && POND.iris && SEASON.k !== 'summer' && SEASON.k !== 'spring') toastMsg(`Irises flower in late spring and summer${ys}`, false, true);
+  else if (k === 'lotus' && POND.lotus && SEASON.k !== 'summer' && SEASON.k !== 'autumn') toastMsg(`Lotus flowers in summer${ys}`, false, true);
+  else if (k === 'flies' && POND.flies && !dark) toastMsg('Fireflies come out after dark · try Light: Night', false, true);
+  else if ((k === 'floating' && POND.floating || k === 'lights' && POND.lights !== 'off') && !dark) toastMsg('Lamps glow brightest at dusk and night', false, true);
+  else if (k === 'time') toastMsg(POND.time === 'live' ? 'The real time of day' : `${cap(POND.time === 'golden' ? 'golden hour' : POND.time)} · not the real time`, true);
+}
+pondEl.querySelector('#pRows').addEventListener('click', e => {
+  const b = e.target.closest('.tb'); if (!b) return;
+  const k = b.closest('.row').dataset.k, v = b.dataset.v;
+  if (k === 'plants' || k === 'lamps') { POND[v] = !POND[v]; applyPond(v); } else { if (POND[k] === v) return; POND[k] = v; applyPond(k); }
+  syncPondUI(); savePond(); plink();
+});
+$('#pDice').onclick = () => {
+  const pick = a => a[Math.random() * a.length | 0];
+  for (const [k, , opts, tog] of POND_ROWS) { if (tog) for (const [v] of opts) POND[v] = Math.random() < (v === 'weed' || v === 'stone' ? .7 : .4); else if (k !== 'time') POND[k] = pick(opts)[0]; }
+  if (POND.pads === 'none' && Math.random() < .7) POND.pads = 'some';
+  applyPond('*'); syncPondUI(); savePond(); drip();
+};
+$('#pReset').onclick = () => { Object.assign(POND, POND_DEF); applyPond('*', true); syncPondUI(); savePond(); toastMsg('The pond as it was', true); };
+function openPond() {
+  if (EMBED) return;
+  closeStudio(); if (infoEl.classList.contains('open')) closeInfo();
+  syncPondUI(); pondEl.classList.add('open'); pondEl.setAttribute('aria-hidden', 'false'); pondEl.inert = false; hideTag(); start();
+}
+function closePond() { if (!pondEl.classList.contains('open')) return; pondEl.classList.remove('open'); pondEl.setAttribute('aria-hidden', 'true'); pondEl.inert = true; if (document.activeElement && pondEl.contains(document.activeElement)) document.activeElement.blur(); }
+const pondOpen = () => pondEl.classList.contains('open');
+pondEl.inert = true;
+pondEl.querySelector('.x').onclick = closePond; $('#pDone').onclick = closePond;
+$('#bPond').onclick = () => pondOpen() ? closePond() : openPond();
 $('#bDesign').onclick = () => openStudio(); $('#bFeed').onclick = () => feed(); $('#bWx').onclick = cycleWeather;
 $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
@@ -1963,7 +2225,7 @@ for (const b of document.querySelectorAll('#dock button')) b.addEventListener('c
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && studio.open) { e.preventDefault(); undo(); } return; }
   const k = e.key.toLowerCase(), tg = e.target;
-  if (k === 'escape') { if (studio.open) closeStudio(); else closeInfo(); hideTag(); return; }
+  if (k === 'escape') { if (studio.open) closeStudio(); else if (pondOpen()) closePond(); else closeInfo(); hideTag(); return; }
   if (tg.closest && tg.closest('input,select,textarea')) { if (k === 'enter' && studio.open) releaseKoi(); return; }
   if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (studio.open) {
@@ -1972,7 +2234,7 @@ window.addEventListener('keydown', e => {
     if (k === '[' || k === ']') { const o = ['s', 'm', 'l'], i = clamp(o.indexOf(studio.size) + (k === ']' ? 1 : -1), 0, 2); studio.size = o[i]; syncStudioUI(); return; }
   }
   if (k === ' ') { e.preventDefault(); feedNow(); }
-  else if (k === 'd') studio.open ? closeStudio() : openStudio(); else if (k === 'w') cycleWeather(); else if (k === 'y') { SEASON.fixed = true; setSeason(SEASONS[(SEASONS.indexOf(SEASON.k) + 1) % 4]); }
+  else if (k === 'd') studio.open ? closeStudio() : openStudio(); else if (k === 'g') pondOpen() ? closePond() : openPond(); else if (k === 'w') cycleWeather(); else if (k === 'y') { SEASON.fixed = true; setSeason(SEASONS[(SEASONS.indexOf(SEASON.k) + 1) % 4]); }
   else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean');
   else return;
@@ -2001,7 +2263,7 @@ new MutationObserver(() => {
   else if (focusBack && focusBack.isConnected && focusBack !== document.body) focusBack.focus({ preventScroll: true });
 }).observe(infoEl, { attributes: true, attributeFilter: ['class'] });
 function stampDater() { const d = document.querySelector('#title .dater'); if (!d) return; d.classList.remove('thump'); void d.offsetWidth; d.classList.add('thump'); }
-if (COARSE) $('#title .hint span').textContent = 'Hold a finger in the water · tap the koi button to design one';
+if (COARSE) $('#title .hint span').textContent = 'Hold a finger in the water · design a koi, or the pond, from the buttons';
 
 // ───────────────────────────────────────────── boot
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
@@ -2010,20 +2272,22 @@ glOK = !params.has('nogl') && initGL();
 if (!glOK) ctx2 = canvas.getContext('2d');
 if (CLEAN) document.body.classList.add('clean', 'started');
 { const q = params.get('weather') || (params.has('rain') ? 'rain' : 'live'); if (WXP[q]) setWeather(q, true, true); else { skyNow(); snapWx(); goLive(false); } }
-layout(); bakeAtlas(); placeFloaters();
+layout(); bakeAtlas(); placeFloaters(); setLanterns();
 userKoi = [];
 populate();
 loadKoi().then(list => { if (!list.length) return; userKoi = list; for (const u of list) addFish({ ...u, x: W * (.2 + Math.random() * .6), y: H * (.2 + Math.random() * .6), L: baseL(), user: true }); });
 let rz = 0;
-window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const ow = W, oh = H; layout(); for (const f of fish) { f.x *= W / ow; f.y *= H / oh; for (const c of f.chain) { c[0] *= W / ow; c[1] *= H / oh; } } for (const p of pads) { p.x *= W / ow; p.y *= H / oh; p.hx *= W / ow; p.hy *= H / oh; } if (studio.open) { sizeEditor(); drawEditor(); } }, 120); });
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const ow = W, oh = H; layout(); for (const f of fish) { f.x *= W / ow; f.y *= H / oh; for (const c of f.chain) { c[0] *= W / ow; c[1] *= H / oh; } } for (const l of lanterns) { l.x *= W / ow; l.y *= H / oh; } for (const p of pads) { p.x *= W / ow; p.y *= H / oh; p.hx *= W / ow; p.hy *= H / oh; } if (studio.open) { sizeEditor(); drawEditor(); } }, 120); });
 // warm the water up so the pond opens moving
 for (let i = 0; i < 90; i++) { update(1 / 60); now += 1 / 60; }
+if (params.has('pond') && !EMBED) setTimeout(openPond, 300);
 if (params.has('studio') && !EMBED) setTimeout(() => openStudio(null, VARIETIES[params.get('studio')] ? params.get('studio') : undefined), 300);
 requestAnimationFrame(t => { last = t; frame(t); });
 wake();
 
 window.__koi = {
   get W() { return W; }, get H() { return H; }, perf, fish, pads, leaves, pellets, sim, studio, get gl() { return glOK; }, get now() { return now; },
+  POND, lanterns, flies, get glowK() { return glowK; }, openPond, closePond, setPond: (k, v) => { if (k in POND_DEF) { POND[k] = v; applyPond(k, true); syncPondUI(); } },
   feed, disturb, startle, openStudio, closeStudio, setVariety, releaseKoi, classify, setWeather, setSeason, SEASON, MOON, sunPos, heron, dflies, WX, ice, showTag, photo, stampDater, come,
   hold: (x, y, on = true) => { come.on = on; come.x = x; come.y = y; for (const g of fish) g.curious = true; },
 };
@@ -2033,10 +2297,10 @@ window.__koi = {
 // Zoom guard. The page itself never zooms (pinch, double-tap); if Safari zooms anyway it is put back.
 // In the koi studio the lock is absolute: no pinch, no double-tap, and it keeps putting the zoom back.
 (() => {
-  const meta = document.querySelector('meta[name=viewport]'), base = meta.content, vv = window.visualViewport, studio = document.getElementById('studio');
+  const meta = document.querySelector('meta[name=viewport]'), base = meta.content, vv = window.visualViewport, studio = document.getElementById('studio'), pond = document.getElementById('pond');
   const LOCK = base.replace(/,?\s*(minimum-scale|maximum-scale|user-scalable)=[\w.]+/g, '') + ',minimum-scale=1,maximum-scale=1,user-scalable=no';
   const zoomed = () => vv && vv.scale > 1.02;
-  const locked = () => !!studio && studio.classList.contains('open');
+  const locked = () => !!(studio && studio.classList.contains('open') || pond && pond.classList.contains('open'));
   const stop = e => { if (locked() || !document.body.classList.contains('zoomed')) e.preventDefault(); };
   const rest = () => locked() ? LOCK : base;                              // the viewport tag to leave in place
   for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });
@@ -2071,7 +2335,8 @@ window.__koi = {
   document.addEventListener('focusout', () => setTimeout(() => { window.scrollTo(0, 0); check(); }, 80));
   document.addEventListener('touchend', () => { if (zoomed()) { tries = 0; setTimeout(check, 30); } }, { passive: true });
   const sync = () => { if (!busy) meta.content = rest(); if (locked()) document.body.classList.remove('zoomed'); tries = 0; setTimeout(check, 60); };
-  if (studio) { new MutationObserver(sync).observe(studio, { attributes: true, attributeFilter: ['class'] }); sync(); }
+  for (const el of [studio, pond]) if (el) new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class'] });
+  sync();
 })();
 </script>
 </body>
