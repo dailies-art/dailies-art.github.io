@@ -18,7 +18,7 @@
 :root{--ink:#f3f1ea;--mute:rgba(243,241,234,.68);--glass:rgba(10,18,16,.5);--line:rgba(255,255,255,.16);--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--dockH:56px}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#0b1412;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}
+html,body{touch-action:none}body.zoomed,body.zoomed *{touch-action:auto!important}body.zoomed #studio,body.zoomed #studio *{touch-action:pan-y!important}body.zoomed #kCan{touch-action:none!important}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#0b1412}
 #scene{display:block;width:100%;height:100%;cursor:default}
@@ -2026,22 +2026,41 @@ window.__koi = {
 })();
 </script>
 <script>
+// Zoom guard. The page itself never zooms (pinch, double-tap); if Safari zooms anyway it is put back.
+// In the koi studio the lock is absolute: no pinch, no double-tap, and it keeps putting the zoom back.
 (() => {
-  const meta = document.querySelector('meta[name=viewport]'), base = meta.content, vv = window.visualViewport;
+  const meta = document.querySelector('meta[name=viewport]'), base = meta.content, vv = window.visualViewport, studio = document.getElementById('studio');
+  const LOCK = base.replace(/,?\s*(minimum-scale|maximum-scale|user-scalable)=[\w.]+/g, '') + ',minimum-scale=1,maximum-scale=1,user-scalable=no';
   const zoomed = () => vv && vv.scale > 1.02;
-  const stop = e => { if (!document.body.classList.contains('zoomed')) e.preventDefault(); };
-  for (const t of ['gesturestart', 'gesturechange']) document.addEventListener(t, stop, { passive: false });
+  const locked = () => !!studio && studio.classList.contains('open');
+  const stop = e => { if (locked() || !document.body.classList.contains('zoomed')) e.preventDefault(); };
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, stop, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) stop(e); }, { passive: false });
-  let busy = 0;
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 && locked()) e.preventDefault(); }, { passive: false });
+  // no double-tap zoom in the studio: a quick second tap still presses the button it lands on
+  let lastTap = 0;
+  if (studio) studio.addEventListener('touchend', e => {
+    const now = e.timeStamp;
+    if (now - lastTap < 350 && e.changedTouches.length === 1 && !e.target.closest('input,textarea,select,canvas')) { e.preventDefault(); const b = e.target.closest('button'); if (b && !b.disabled) b.click(); }
+    lastTap = now;
+  }, { passive: false });
+  let tries = 0, busy = 0;
   function unzoom() {
-    if (!zoomed() || busy) return; busy = 1;
-    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
-    meta.content = base.replace(/,?\s*(minimum|maximum)-scale=[\d.]+/g, '') + ',minimum-scale=1,maximum-scale=1.0001,user-scalable=no';
-    setTimeout(() => { meta.content = base; busy = 0; if (zoomed()) document.body.classList.add('zoomed'); }, 350);
+    if (busy) return; busy = 1;
+    const a = document.activeElement; if (!locked() && a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
+    meta.content = tries % 2 ? LOCK.replace('maximum-scale=1', 'maximum-scale=1.0001') : LOCK;    // a change Safari has to act on
+    setTimeout(() => {
+      meta.content = base; busy = 0;
+      if (!zoomed()) { tries = 0; document.body.classList.remove('zoomed'); window.scrollTo(0, 0); return; }
+      if (++tries < (locked() ? 12 : 5)) setTimeout(unzoom, 200);
+      else if (!locked()) document.body.classList.add('zoomed');                 // outside the studio, let a person pinch back out by hand
+    }, 300);
   }
-  function check() { if (zoomed()) unzoom(); else document.body.classList.remove('zoomed'); }
+  function check() { if (zoomed()) unzoom(); else { tries = 0; document.body.classList.remove('zoomed'); } }
   if (vv) { vv.addEventListener('resize', check); vv.addEventListener('scroll', check); }
-  document.addEventListener('focusout', () => setTimeout(check, 60));
+  document.addEventListener('focusout', () => setTimeout(() => { if (!zoomed()) window.scrollTo(0, 0); check(); }, 80));
+  document.addEventListener('touchend', () => { if (zoomed()) { tries = 0; setTimeout(check, 30); } }, { passive: true });
+  if (studio) new MutationObserver(() => { if (locked()) document.body.classList.remove('zoomed'); tries = 0; setTimeout(check, 60); }).observe(studio, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
