@@ -185,8 +185,8 @@ body.clean #star p{display:none}
 /* the age it has reached */
 #say{position:fixed;left:24px;top:calc(max(18px,env(safe-area-inset-top)) + 52px);max-width:min(330px,calc(100vw - 150px));z-index:2;pointer-events:none}
 #say h2{font:400 34px/1 var(--serif);letter-spacing:-.005em}
-#say p{font-size:13px;line-height:1.45;color:var(--mute);margin-top:5px;transition:opacity .8s}
-#say.quiet p{opacity:0}
+#say p{font-size:13px;line-height:1.45;color:#efe6d2;text-shadow:0 1px 3px rgba(0,0,0,.8),0 0 12px rgba(0,0,0,.5);margin-top:5px;transition:opacity .8s}
+#say.quiet p{opacity:0}#say::before{content:'';position:absolute;z-index:-1;inset:-70px -90px -70px -90px;background:radial-gradient(closest-side,rgba(24,16,8,.27),rgba(24,16,8,.15) 50%,rgba(24,16,8,0));transition:opacity .8s}#say.quiet::before{opacity:.35}
 #say button{all:unset;cursor:pointer;pointer-events:auto;margin-top:12px;display:inline-flex;gap:8px;align-items:center;padding:11px 17px;border-radius:999px;background:#ffd88a;color:#2a1c04;font-size:14px;font-weight:500;text-shadow:none;box-shadow:0 6px 26px rgba(0,0,0,.35);touch-action:manipulation}
 #say button[hidden]{display:none}#say button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body:not(.started) #say{opacity:0}
@@ -210,15 +210,16 @@ body.toasting #say{opacity:0}
 #ctl #bWx{left:22px}#ctl #bPl{right:22px}
 #ctl .rb{top:72px}
 /* what weather to send: it takes the place of the rings, so it covers nothing */
-#wx{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .3s;visibility:hidden}
-#wx button{all:unset;box-sizing:border-box;cursor:pointer;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;position:relative;background:rgba(20,14,8,.78);border:1px solid rgba(255,226,170,.4);color:var(--ink);touch-action:manipulation;margin-top:-14px}
-#wx button:active{transform:scale(.93)}#wx button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
-#wx button svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-#wx button small{position:absolute;top:82px;left:50%;transform:translateX(-50%);font:400 13px/1 var(--sans);color:var(--ink);text-shadow:0 1px 4px #000}
-#wx .no{width:42px;height:42px;font-size:20px;color:var(--mute)}
-body.wxpick #wx{opacity:1;pointer-events:auto;visibility:visible}
-body.wxpick #ctl>:not(#wx),body.wxon #ctl .rb,body.wxon #ctl .sb{opacity:0!important;pointer-events:none!important}
-body.wxpick #ctl>:not(#wx){visibility:hidden}
+#wx,#pl{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .3s;visibility:hidden}
+#wx button,#pl a,#pl button{all:unset;box-sizing:border-box;cursor:pointer;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;position:relative;background:rgba(20,14,8,.78);border:1px solid rgba(255,226,170,.4);color:var(--ink);touch-action:manipulation;margin-top:-14px}
+#wx button:active,#pl a:active{transform:scale(.93)}#wx button:focus-visible,#pl :focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#wx button svg,#pl svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#wx button small,#pl small{position:absolute;top:82px;left:50%;transform:translateX(-50%);font:400 13px/1 var(--sans);color:var(--ink);text-shadow:0 1px 4px #000}
+#wx .no,#pl .no{width:42px;height:42px;font-size:20px;color:var(--mute)}
+body.wxpick #wx,body.plpick #pl{opacity:1;pointer-events:auto;visibility:visible}
+body.wxpick #ctl>:not(#wx),body.plpick #ctl>:not(#pl),body.wxon #ctl .rb,body.wxon #ctl .sb{opacity:0!important;pointer-events:none!important}
+body.wxpick #ctl>:not(#wx),body.plpick #ctl>:not(#pl){visibility:hidden}
+#pl{gap:11px}#pl a{width:62px;height:62px;margin-top:-22px}#pl svg{width:32px;height:32px}#pl small{top:69px;font-size:12px;text-align:center;line-height:1.45;white-space:nowrap}#pl small i{display:block;font:400 11px/1.3 var(--sans);color:#ffd88a;font-style:normal}#pl a[aria-current]{background:rgba(255,216,138,.92);color:#2a1a0a;border-color:#ffd88a}#pl .no{width:36px;height:36px}
 body.wxon #disc{pointer-events:none}
 #bLens[aria-pressed=true]{background:#e9bf78;color:#2a1a06}
 #bGuests b{font:400 22px/1 var(--serif);font-variant-numeric:tabular-nums}#bGuests b em{font-style:normal;opacity:.65;font-size:.8em}
@@ -271,6 +272,8 @@ body.idle #ctl .rb{opacity:1}
   <canvas id="disc" role="slider" tabindex="0" aria-label="Tree rings: turn to move through time" aria-valuemin="0" aria-valuemax="950" aria-valuenow="0"></canvas>
   <button class="sb" id="bWx" aria-label="Send some weather"><svg viewBox="0 0 24 24"><path d="M7 15.500a4 4 0 0 1 .4-8 5.200 5.200 0 0 1 9.900 1.300A3.400 3.400 0 0 1 17 15.500"/><path d="M12.600 11.500 10 16h3.600L11.500 20.500"/></svg><small>Weather</small></button>
   <div id="wx" role="group" aria-label="Send some weather"><button data-w="storm"><svg viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 .4-8 5.200 5.200 0 0 1 9.900 1.300A3.400 3.400 0 0 1 17 14M8 17l-1.500 3.500M12.500 17 11 20.500M17 17l-1.500 3.500"/></svg><small>Storm</small></button><button data-w="drought"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M12 1.500V3M4.500 9H6M18 9h1.500M6.700 3.700l1 1M17.300 3.700l-1 1M2.500 17.500h6l1.500 4M8.500 17.500l2.500-1.500h4l1.500 1.500h5M16.500 17.500 15 21.500"/></svg><small>Drought</small></button><button data-w="fire"><svg viewBox="0 0 24 24"><path d="M12 2.500c1 3.500 5.500 6 5.500 11.500a5.500 5.500 0 0 1-11 0c0-2.500 1.200-4 2.200-5.200.4 1.700 1.100 2.500 2 2.900C10.200 8.500 10.500 5 12 2.500z"/><path d="M12 19.500a2.300 2.300 0 0 1-2.300-2.400c0-1.600 1.500-2.300 2.300-3.900.8 1.600 2.300 2.300 2.300 3.900A2.300 2.300 0 0 1 12 19.500z"/></svg><small>Fire</small></button><button class="no" aria-label="Never mind">×</button></div>
+  <button class="sb" id="bPl" aria-label="Go to another place"><svg viewBox="0 0 24 24"><path d="M12 21.500c4.500-5 6.500-8.500 6.500-11.500a6.500 6.500 0 0 0-13 0c0 3 2 6.500 6.500 11.500z"/><circle cx="12" cy="10" r="2.300"/></svg><small>Places</small></button>
+  <div id="pl" role="group" aria-label="Places"></div>
   <button class="rb" id="bGuests" aria-label="Who has come to the tree"><b id="gCount">0</b><small>Guests met</small></button>
 </div>
 
@@ -312,6 +315,7 @@ body.idle #ctl .rb{opacity:1}
     <li><b>Look inside.</b> The lens shows what is under the bark and in the soil. Some guests can only be met through it. Drag it over the tree, and tap whoever you find.</li>
     <li><b>Earn a star.</b> Meet all five guests of an age and it turns to a star, and the tree moves on to the next. If you can't see anyone new, follow the arrow.</li>
     <li><b>Plant the seed.</b> After the last age a new seed finds open ground, and a different tree grows.</li>
+    <li><b>Go somewhere else.</b> Places takes you to another tree, in another part of the world. Each one keeps its own guests, stars and scars.</li>
   </ul>
   <h3>The eight ages</h3>
   <ul id="iAges"></ul>
@@ -332,6 +336,7 @@ body.idle #ctl .rb{opacity:1}
     <dt><kbd>1</kbd>–<kbd>8</kbd></dt><dd>Go to an age</dd>
     <dt><kbd>L</kbd> <kbd>G</kbd></dt><dd>Lens · guest book</dd>
     <dt><kbd>V</kbd></dt><dd>Send some weather</dd>
+    <dt><kbd>T</kbd></dt><dd>Go to another place</dd>
     <dt><kbd>W</kbd></dt><dd>Watch its whole life</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
@@ -1477,49 +1482,36 @@ function toggleSound(on, msg) {
   try { localStorage.setItem('dailies-sound', on ? 'on' : 'off'); } catch (e) {}
   soundPref = on; bedLevels(); $('#bSound').setAttribute('aria-pressed', on); $('#bSound .x').style.display = on ? 'none' : ''; $('#bSound .w').style.display = on ? '' : 'none'; if (msg !== false) toastMsg(on ? 'Sound on · best with headphones' : 'Sound off');
 }
-
-// ───────────────────────────────────────────── one life: who has been met, and where time stands
-const KEY = 'dailies-007-tree';
-let J = (() => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.met && j.book) return j; } catch (e) {} return { met: {}, book: {}, stars: [], lives: 0, seed: 7, S: .1 }; })();
-const KEEP = !EMBED && !CLEAN, saveJ = () => { if (!KEEP) return; try { localStorage.setItem(KEY, JSON.stringify(J)); } catch (e) {} }; if (!KEEP) J = { met: {}, book: {}, stars: [], lives: 0, seed: +(params.get('seed') || 7), S: .1 };
-const met = c => !!J.met[c.id], full = k => inAge(k).every(met), ageNow = () => clamp(Math.floor(S), 0, 7), STARSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z"/></svg>';
-const homeOf = s => s > 6.08 ? [430, 0] : s > 5 ? [0, 60] : s > 3 ? [0, 20] : [0, 0];
-let paused = false, play = false, auto = EMBED || params.has('life'), scrub = null, holdZ = 0, trip = null, FADE = 0, planting = 0, rate = .14, saidAge = -1, sayT = 0, due = null, STAR = null, stuck = 0, NUDGE = null, nudgeT = 0, dwell = 0, dwellC = null, toldLens = false, shakeT = 0;
-const entry = k => { const l = inAge(k), un = l.filter(c => !met(c)); return k + Math.min(...(un.length ? un : l).map(c => c.a)) + .03; };
-function go(s, far = true) {                                            // send time somewhere, and go with it
-  ST = clamp(s, .02, 7.98); const d = Math.abs(ST - S); if (d < .004) return; rate = far ? Math.max(.17, d / 4.2) : .12; trip = far ? { to: ST } : null; if (far) { const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; cam.vx = cam.vcl = 0; } stuck = 0;
-}
-const goAge = k => { play = auto = false; playUI(); go(full(k) ? k + .72 : entry(k)); };
-function flow(dt) {
-  const S0 = S; let d = ST - S;
-  if (scrub) S += d * (1 - Math.exp(-dt * 10));
-  else if (play || auto) { const v = S > 5.99 && S < FALL1 ? .0285 : S < .9 ? .085 : S > 5.3 && S < 6 ? .1 : .13; S += v * dt; ST = S; if (S >= 7.97) { S = ST = 7.97; endT += dt; if (endT > 4) { if (auto) { FADE = Math.min(1, FADE + dt * .8); if (FADE >= 1) { reseed(J.seed + 1); S = ST = .04; endT = 0; } } else { play = false; playUI(); endT = 0; } } } else { endT = 0; } }
-  else if (d) { let v = Math.min(rate, Math.max(.02, Math.abs(d) * 2.6)); if (d > 0 && S >= FALL0 - .003 && S < FALL1) v = .0285; const st = v * dt; S = Math.abs(d) <= st ? ST : S + Math.sign(d) * st; if (S === ST) trip = null; }
-  if (FADE > 0 && endT === 0 && !planting && !WX.burn) FADE = Math.max(0, FADE - dt * .8);
-  const sp = (S - S0) / dt; audio.flow = scrub ? 0 : Math.abs(sp) * (S < 5.2 ? 1 : .4);
-  if (S0 < FALL0 && S >= FALL0 && !scrub && sp < .6) { fell = true; sfx.fall(); } if (S0 < 5.37 && S >= 5.37 || S0 < 5.81 && S >= 5.81) if (Math.abs(sp) < 1.5) sfx.snap();
+// ───────────────────────────────────────────── the place: a Douglas fir in the Hoh. What the game needs to know that is true only here
+const PLACE = {
+  N: 8, key: 'dailies-007-tree', file: 'dailies-007-heartwood', head: 'DAILIES  ·  NO. 007 — HEARTWOOD', url: 'dailies-art.github.io/007-heartwood', where: 'Douglas fir · Hoh Rainforest, Washington', one: 'tree', many: 'trees', gap: .372, dies: 5.2,
+  turn: 'Turn the rings to move through time', tapHint: 'Tap an animal to meet it · turn the rings to move time', lensTip: 'Drag the lens over the bark and the soil.', all: 'All forty met.', last: 'A new seed is on the wind, looking for open ground.', speck: { seed: 1 },
+  lensHint: c => c.por === 'threads' || c.id === 'truffle' ? 'Someone is under the ground. Tap Look inside.' : c.id === 'beetle' ? 'Someone is under the bark. Tap Look inside.' : 'Someone is inside the wood. Tap Look inside.',
+  home: s => s > 6.08 ? [430, 0] : s > 5 ? [0, 60] : s > 3 ? [0, 20] : [0, 0],
+  speed: s => s > 5.99 && s < FALL1 ? .0285 : s < .9 ? .085 : s > 5.3 && s < 6 ? .1 : .13,
+  brake: (s, v) => s >= FALL0 - .003 && s < FALL1 ? .0285 : v,
+  follow(S0, S) { if (S0 < 6.02 && S >= 6.02) { cam.tx = 430; cam.tcl = 0; } else if (S0 > 6.02 && S <= 6.02) cam.tx = 0; },
+  line: (s, y) => s < .24 ? 'a seed' : s < 5 ? metres(kM(s)) : s < 5.2 ? 'dying' : s < FALL0 + .06 ? `dead ${Math.max(1, y - 608)} years` : `down ${Math.max(1, y - 650)} years`,
+  passed(S0, S, sp) {
+  if (S0 < FALL0 && S >= FALL0 && !scrub && sp < .6) { sfx.fall(); } if (S0 < 5.37 && S >= 5.37 || S0 < 5.81 && S >= 5.81) if (Math.abs(sp) < 1.5) sfx.snap();
   const hit = lerp(FALL0, FALL1, .82); if (S0 < hit && S >= hit) { shakeT = REDUCED ? 0 : .9; if (scrub) sfx.close('knock', .6, -.6, -.6, .6, 1.3); for (let i = 0; i < 90; i++) { const x = 200 + Math.random() * 1300; speck(x, gnd(x) - 4, { vx: (Math.random() - .5) * 160, vy: -60 - Math.random() * 190, g: 190, r: 1.6 + Math.random() * 2.6, c: ['#8a9a4a', '#6a4a30', '#c8a878', '#5f7a34'][i & 3], l: 1.6 + Math.random() * 1.6 }); } }
-  if (trip || scrub || play || auto) holdZ = scrub || trip ? .9 : .3; else holdZ = Math.max(0, holdZ - dt); const zt = holdZ > 0 && (!trip || Math.abs(trip.to - S0) > .05 || cam.zb > .5) ? 1 : 0; cam.zb += (zt - cam.zb) * (1 - Math.exp(-dt * (zt ? 2.6 : 1.9))); if (Math.abs(zt - cam.zb) < .002) cam.zb = zt;
-  if (S0 !== S) { dirtyDisc = true; if (S0 < 6.02 && S >= 6.02) { cam.tx = 430; cam.tcl = 0; } else if (S0 > 6.02 && S <= 6.02) { cam.tx = 0; } }
-}
-let fell = false, endT = 0;
-function reseed(n) { J.seed = n; PERCH.clear(); sow(n); for (const c of G) { c.sh = 0; c.here = false; } PT.length = 0; cam.x = cam.cl = 0; cam.tx = cam.tcl = null; }
-function moveCam(dt) {
-  const L = limits(), e = 1 - Math.exp(-dt * 2.6); if (cam.tx != null) { cam.x += (clamp(cam.tx, L.x0, L.x1) - cam.x) * e; if (Math.abs(clamp(cam.tx, L.x0, L.x1) - cam.x) < .5 && !trip) cam.tx = null; } if (cam.tcl != null) { cam.cl += (clamp(cam.tcl, 0, L.c1) - cam.cl) * e; if (Math.abs(clamp(cam.tcl, 0, L.c1) - cam.cl) < .5 && !trip) cam.tcl = null; }
-  const K = 620 * kZoom(S); if (keys.size) { cam.tx = cam.tcl = null; if (keys.has('l')) cam.x -= K * dt; if (keys.has('r')) cam.x += K * dt; if (keys.has('u')) cam.cl += K * dt; if (keys.has('d')) cam.cl -= K * dt; }
-  if (!ptr.drag) { cam.x += cam.vx * dt; cam.cl += cam.vcl * dt; const q = Math.exp(-dt * 3.4); cam.vx *= q; cam.vcl *= q; }
-  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
-}
-
-// ───────────────────────────────────────────── the cut end of the trunk: every line is years
-const disc = $('#disc'), dg = disc.getContext('2d'), DC = { x: 100, y: 98, r: 60, a: 82 }, dotA = k => -Math.PI / 2 + (k - 3.5) * .372, SCARS = [{ s: 2.46, a: -.7, w: .42, n: 'The bear' }, { s: 4.12, a: 2.3, w: .62, n: 'The fire', k: 'fire' }];
-const scars = () => { const l = J.wx || [], e = l.filter(w => w.s < 5.1); return SCARS.concat(e.map((w, i) => w.o || Object.defineProperty(w, 'o', { value: { s: w.s, k: w.t, a: (1.1 + i * 2.4) % TAU, w: w.t === 'fire' ? .5 : .3, n: WXN[w.t], mine: 1 } }).o).map((o, i) => (o.last = i === e.length - 1, o))); };
-const sOfYear = y => { let k = 0; while (k < 7 && y > YR[k + 1]) k++; return k + (y - YR[k]) / (YR[k + 1] - YR[k]); }, discR = s => lerp(17, DC.r, smooth(clamp(s / 3.2, 0, 1))), discRot = s => s * 1.75;
-const lobe = a => 1 + .035 * Math.sin(3 * a + 1) + .02 * Math.sin(5 * a + 4) + .012 * Math.sin(11 * a);
-function drawDisc() {
-  dirtyDisc = false; const d = Math.min(2, devicePixelRatio || 1), w = 200, h = 168; if (disc.width !== w * d) { disc.width = w * d; disc.height = h * d; } const g = dg; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const s = S, R = discR(s), live = Math.min(s, 5.16), dead = clamp((s - 5) / 3, 0, 1);
-  // the track it turns in
-  g.fillStyle = 'rgba(18,11,6,.6)'; g.beginPath(); g.arc(DC.x, DC.y, DC.r + 6, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,222,164,.34)'; g.lineWidth = 1; g.stroke();
+  },
+  make() {
+  plants(); for (const v of ['o0', 'o1', 'o2', 'o3', 'y0', 'y1']) { const a = SPR[v + 'g'], c = mk(a.cv.width, a.cv.height), g = c.getContext('2d'); g.drawImage(a.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,34,30,.45)'; g.fillRect(0, 0, c.width, c.height); SPR[v + 'k'] = { ...a, cv: c }; }   // the same boughs, in shadow, for the far side of the trunk
+  },
+  touch(p) {
+  const r = discRot(S), c = Math.cos(r), s = Math.sin(r); for (const q of scars().reverse()) if (S >= q.s && q.x != null && Math.hypot(p[0] - (q.x * c - q.y * s), p[1] - (q.x * s + q.y * c)) < 17) { sfx.close('tap', 0, -.4, -.4); go(q.s + .1); say(q.n, q.mine ? `Year ${Math.max(1, Math.round(yearAt(q.s)))}. ${wxScar(q.k)}` : q.n === 'The fire' ? `Year ${Math.round(yearAt(q.s))}. A fire ran along the ground. Thick bark saved the tree, and the black mark stayed in the wood.` : `Year ${Math.round(yearAt(q.s))}. A bear pulled off a strip of bark. The tree grew over it, and the scar stayed in the wood.`); saidAge = ageNow(); sayHold = 9; return true; }
+    return false;
+  },
+  portrait(p, g, fit) {
+  if (p === 'bat') { finish(sprite('batbody', 's', 2.5, 0)); fit(BOX.bat); bat(g, .9); } else if (p === 'seed') { fit(BOX.seed); seedArt(g, 1); }
+  else if (p === 'polyp' || p === 'hemlock') { const s = SPR[p === 'polyp' ? 'polyp' : 'hem1']; fit([s.x, s.y, s.w, s.h]); put(g, s); }
+  else if (p === 'wool') { const s = SPR.y0g; fit([s.x, s.y, s.w * .55, s.h]); put(g, s); g.translate(s.x + s.w * .28, s.y + s.h * .5); wool(g, 30, 1, 34); }
+  else if (p === 'threads') { fit([-60, -40, 120, 80]); const R = mulberry32(9), br = (x, y, a, w, n) => { for (let i = 0; i < n; i++) { a += (R() - .5) * .7; const nx = x + Math.cos(a) * 7, ny = y + Math.sin(a) * 7; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; if (w < 1.2 && R() < .5 && n > 2) br(x, y, a + (R() - .5) * 2, w * .8, n - 3); } }; g.strokeStyle = '#a5744a'; for (const [x, y, a] of [[-58, -22, .3], [-58, 12, -.1]]) br(x, y, a, 4.6, 13); for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(250,240,210,${.4 + R() * .5})`; br(-40 + R() * 70, -18 + R() * 34, R() * TAU, .55 + R() * .3, 6); } }
+    else return false; return true;
+  },
+  dial(g, s) {                                                         // the cut end of the trunk: every line is years
+    const R = discR(s), live = Math.min(s, 5.16), dead = clamp((s - 5) / 3, 0, 1);
   g.save(); g.translate(DC.x, DC.y); g.rotate(discRot(s)); const ring = (r, k = 1) => { g.beginPath(); for (let i = 0; i <= 46; i++) { const a = i / 46 * TAU, q = r * (1 + (lobe(a) - 1) * k); g.lineTo(Math.cos(a) * q - (1 - r / R) * R * .07, Math.sin(a) * q + (1 - r / R) * R * .05); } g.closePath(); };
   const bk = lerp(1.6, 7, clamp(s / 4, 0, 1)), Rw = R - bk * .8, sap = mixc([242, 218, 172], [176, 142, 104], dead), hrt = mixc([214, 142, 92], [92, 52, 34], dead * .95);
   ring(R); g.fillStyle = rgb(mixc([122, 92, 66], [62, 48, 36], clamp(dead + s * .06, 0, 1))); g.fill(); if (s > 2) { g.strokeStyle = 'rgba(40,24,14,.75)'; g.lineWidth = 1.2; g.beginPath(); for (let i = 0; i < 34; i++) { const a = i / 34 * TAU + Math.sin(i * 5) * .06, q = lobe(a); g.moveTo(Math.cos(a) * R * q, Math.sin(a) * R * q); g.lineTo(Math.cos(a + .03) * (R - bk * .75) * q, Math.sin(a + .03) * (R - bk * .75) * q); } g.stroke(); }
@@ -1533,10 +1525,57 @@ function drawDisc() {
   if (s > 5.2) { g.strokeStyle = 'rgba(24,12,6,.85)'; const cr = clamp((s - 5.2) / 1.6, 0, 1); for (const [a, l] of [[.4, .95], [1.9, .7], [3.3, 1], [4.6, .8], [5.5, .6]]) { g.lineWidth = .7 + cr * 2.4 * l; g.beginPath(); g.moveTo(Math.cos(a) * Rw, Math.sin(a) * Rw); g.quadraticCurveTo(Math.cos(a + .1) * Rw * .6, Math.sin(a + .1) * Rw * .6, Math.cos(a) * Rw * (1 - cr * l), Math.sin(a) * Rw * (1 - cr * l)); g.stroke(); } }
   if (s > 5.45) { const hl = kRot(s) * .62 + kAnts(s) * .06; g.fillStyle = '#1c100a'; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, r = Rw * hl * (1 + .22 * Math.sin(3 * a + 2) + .12 * Math.sin(7 * a)); g.lineTo(Math.cos(a) * r - 3, Math.sin(a) * r + 2); } g.fill(); }
   g.restore(); const sh = g.createRadialGradient(DC.x - R * .35, DC.y - R * .45, R * .2, DC.x, DC.y, R * 1.08); sh.addColorStop(0, 'rgba(255,246,220,.2)'); sh.addColorStop(.6, 'rgba(40,20,8,0)'); sh.addColorStop(1, 'rgba(30,14,6,.4)'); g.fillStyle = sh; g.beginPath(); g.arc(DC.x, DC.y, R * 1.02, 0, TAU); g.fill();
+  },
+};
+const BOX = { bat: [-36, -20, 74, 34], seed: [-8, -14, 38, 24] };
+const SCARS = [{ s: 2.46, a: -.7, w: .42, n: 'The bear' }, { s: 4.12, a: 2.3, w: .62, n: 'The fire', k: 'fire' }];
+const scars = () => { const l = J.wx || [], e = l.filter(w => w.s < 5.1); return SCARS.concat(e.map((w, i) => w.o || Object.defineProperty(w, 'o', { value: { s: w.s, k: w.t, a: (1.1 + i * 2.4) % TAU, w: w.t === 'fire' ? .5 : .3, n: WXN[w.t], mine: 1 } }).o).map((o, i) => (o.last = i === e.length - 1, o))); };
+const sOfYear = y => { let k = 0; while (k < 7 && y > YR[k + 1]) k++; return k + (y - YR[k]) / (YR[k + 1] - YR[k]); }, discR = s => lerp(17, DC.r, smooth(clamp(s / 3.2, 0, 1))), discRot = s => s * 1.75;
+const lobe = a => 1 + .035 * Math.sin(3 * a + 1) + .02 * Math.sin(5 * a + 4) + .012 * Math.sin(11 * a);
+
+// ───────────────────────────────────────────── one life: who has been met, and where time stands
+const KEY = PLACE.key, AN = PLACE.N, END = AN - .03;
+let J = (() => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.met && j.book) return j; } catch (e) {} return { met: {}, book: {}, stars: [], lives: 0, seed: 7, S: .1 }; })();
+const KEEP = !EMBED && !CLEAN, saveJ = () => { if (!KEEP) return; try { localStorage.setItem(KEY, JSON.stringify(J)); } catch (e) {} }; if (!KEEP) J = { met: {}, book: {}, stars: [], lives: 0, seed: +(params.get('seed') || 7), S: .1 };
+const met = c => !!J.met[c.id], full = k => inAge(k).every(met), ageNow = () => clamp(Math.floor(S), 0, AN - 1), STARSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z"/></svg>';
+const homeOf = s => PLACE.home(s);
+let paused = false, play = false, auto = EMBED || params.has('life'), scrub = null, holdZ = 0, trip = null, FADE = 0, planting = 0, rate = .14, saidAge = -1, sayT = 0, due = null, STAR = null, stuck = 0, NUDGE = null, nudgeT = 0, dwell = 0, dwellC = null, toldLens = false, shakeT = 0;
+const entry = k => { const l = inAge(k), un = l.filter(c => !met(c)); return k + Math.min(...(un.length ? un : l).map(c => c.a)) + .03; };
+function go(s, far = true) {                                            // send time somewhere, and go with it
+  ST = clamp(s, .02, AN - .02); const d = Math.abs(ST - S); if (d < .004) return; rate = far ? Math.max(.17, d / 4.2) : .12; trip = far ? { to: ST } : null; if (far) { const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; cam.vx = cam.vcl = 0; } stuck = 0;
+}
+const goAge = k => { play = auto = false; playUI(); go(full(k) ? k + .72 : entry(k)); };
+function flow(dt) {
+  const S0 = S; let d = ST - S;
+  if (scrub) S += d * (1 - Math.exp(-dt * 10));
+  else if (play || auto) { S += PLACE.speed(S) * dt; ST = S; if (S >= END) { S = ST = END; endT += dt; if (endT > 4) { if (auto) { FADE = Math.min(1, FADE + dt * .8); if (FADE >= 1) { reseed(J.seed + 1); S = ST = .04; endT = 0; } } else { play = false; playUI(); endT = 0; } } } else { endT = 0; } }
+  else if (d) { let v = Math.min(rate, Math.max(.02, Math.abs(d) * 2.6)); if (d > 0) v = PLACE.brake(S, v); const st = v * dt; S = Math.abs(d) <= st ? ST : S + Math.sign(d) * st; if (S === ST) trip = null; }
+  if (FADE > 0 && endT === 0 && !planting && !WX.burn) FADE = Math.max(0, FADE - dt * .8);
+  const sp = (S - S0) / dt; audio.flow = scrub ? 0 : Math.abs(sp) * (S < PLACE.dies ? 1 : .4);
+  PLACE.passed(S0, S, sp);
+  if (trip || scrub || play || auto) holdZ = scrub || trip ? .9 : .3; else holdZ = Math.max(0, holdZ - dt); const zt = holdZ > 0 && (!trip || Math.abs(trip.to - S0) > .05 || cam.zb > .5) ? 1 : 0; cam.zb += (zt - cam.zb) * (1 - Math.exp(-dt * (zt ? 2.6 : 1.9))); if (Math.abs(zt - cam.zb) < .002) cam.zb = zt;
+  if (S0 !== S) { dirtyDisc = true; PLACE.follow(S0, S); }
+}
+let endT = 0;
+function reseed(n) { J.seed = n; PERCH.clear(); sow(n); for (const c of G) { c.sh = 0; c.here = false; } PT.length = 0; cam.x = cam.cl = 0; cam.tx = cam.tcl = null; }
+function moveCam(dt) {
+  const L = limits(), e = 1 - Math.exp(-dt * 2.6); if (cam.tx != null) { cam.x += (clamp(cam.tx, L.x0, L.x1) - cam.x) * e; if (Math.abs(clamp(cam.tx, L.x0, L.x1) - cam.x) < .5 && !trip) cam.tx = null; } if (cam.tcl != null) { cam.cl += (clamp(cam.tcl, 0, L.c1) - cam.cl) * e; if (Math.abs(clamp(cam.tcl, 0, L.c1) - cam.cl) < .5 && !trip) cam.tcl = null; }
+  const K = 620 * kZoom(S); if (keys.size) { cam.tx = cam.tcl = null; if (keys.has('l')) cam.x -= K * dt; if (keys.has('r')) cam.x += K * dt; if (keys.has('u')) cam.cl += K * dt; if (keys.has('d')) cam.cl -= K * dt; }
+  if (!ptr.drag) { cam.x += cam.vx * dt; cam.cl += cam.vcl * dt; const q = Math.exp(-dt * 3.4); cam.vx *= q; cam.vcl *= q; }
+  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
+}
+
+// ───────────────────────────────────────────── the cut end of the trunk: every line is years
+const disc = $('#disc'), dg = disc.getContext('2d'), DC = { x: 100, y: 98, r: 60, a: 82 }, dotA = k => -Math.PI / 2 + (k - (AN - 1) / 2) * PLACE.gap;
+function drawDisc() {
+  dirtyDisc = false; const d = Math.min(2, devicePixelRatio || 1), w = 200, h = 168; if (disc.width !== w * d) { disc.width = w * d; disc.height = h * d; } const g = dg; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const s = S;
+  // the track it turns in
+  g.fillStyle = 'rgba(18,11,6,.6)'; g.beginPath(); g.arc(DC.x, DC.y, DC.r + 6, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,222,164,.34)'; g.lineWidth = 1; g.stroke();
+  PLACE.dial(g, s);
   if (scrub || s < .35) { g.strokeStyle = 'rgba(255,226,170,.85)'; g.lineWidth = 1.6; g.lineCap = g.lineJoin = 'round'; for (const e of [-1, 1]) { const a = Math.PI / 2 + e * .62, r = DC.r - 2, x = DC.x + Math.cos(a) * r, y = DC.y + Math.sin(a) * r; g.beginPath(); g.arc(DC.x, DC.y, r, Math.PI / 2 + Math.min(0, e) * .6 + (e > 0 ? .22 : 0), Math.PI / 2 + Math.max(0, e) * .6 - (e < 0 ? .22 : 0)); g.stroke(); const t = a + e * Math.PI / 2; g.beginPath(); for (const q of [-2.5, 0, 2.5]) g.lineTo(x + (q ? Math.cos(t + q) * 6 : 0), y + (q ? Math.sin(t + q) * 6 : 0)); g.stroke(); } }
-  // the eight ages
-  const k0 = ageNow(), a0 = dotA(0), a1 = dotA(7); g.strokeStyle = 'rgba(255,226,170,.28)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(DC.x, DC.y, DC.a, a0, a1); g.stroke(); g.strokeStyle = 'rgba(255,216,138,.9)'; g.beginPath(); g.arc(DC.x, DC.y, DC.a, a0, dotA(clamp(s - .0, 0, 7.6) > 7 ? 7 : s)); g.stroke();
-  for (let k = 0; k < 8; k++) { const a = dotA(k), x = DC.x + Math.cos(a) * DC.a, y = DC.y + Math.sin(a) * DC.a, on = k === k0; if (full(k) && !(STAR && STAR.age === k && !STAR.in) && !(due && due.k === k)) { g.fillStyle = '#ffd88a'; g.strokeStyle = 'rgba(50,26,6,.9)'; g.lineWidth = 1.4; const r = on ? 11.5 : 9; g.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i / 10 * TAU, l = i % 2 ? r * .46 : r; g.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); } g.closePath(); g.stroke(); g.fill(); } else { g.fillStyle = on ? '#fff3d4' : k < s ? '#d9b274' : '#4a3a28'; g.strokeStyle = 'rgba(24,14,6,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, on ? 7 : 5, 0, TAU); g.stroke(); g.fill(); if (on) { g.strokeStyle = 'rgba(255,243,212,.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 10.5, 0, TAU); g.stroke(); } } }
+  // the ages
+  const k0 = ageNow(), a0 = dotA(0), a1 = dotA(AN - 1); g.strokeStyle = 'rgba(255,226,170,.28)'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.arc(DC.x, DC.y, DC.a, a0, a1); g.stroke(); g.strokeStyle = 'rgba(255,216,138,.9)'; g.beginPath(); g.arc(DC.x, DC.y, DC.a, a0, dotA(Math.min(s, AN - 1))); g.stroke();
+  for (let k = 0; k < AN; k++) { const a = dotA(k), x = DC.x + Math.cos(a) * DC.a, y = DC.y + Math.sin(a) * DC.a, on = k === k0; if (full(k) && !(STAR && STAR.age === k && !STAR.in) && !(due && due.k === k)) { g.fillStyle = '#ffd88a'; g.strokeStyle = 'rgba(50,26,6,.9)'; g.lineWidth = 1.4; const r = on ? 11.5 : 9; g.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i / 10 * TAU, l = i % 2 ? r * .46 : r; g.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l); } g.closePath(); g.stroke(); g.fill(); } else { g.fillStyle = on ? '#fff3d4' : k < s ? '#d9b274' : '#4a3a28'; g.strokeStyle = 'rgba(24,14,6,.85)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, on ? 7 : 5, 0, TAU); g.stroke(); g.fill(); if (on) { g.strokeStyle = 'rgba(255,243,212,.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 10.5, 0, TAU); g.stroke(); } } }
 }
 const dpos = e => { const r = disc.getBoundingClientRect(), k = r.width / 200; return [(e.clientX - r.left) / k - DC.x, (e.clientY - r.top) / k - DC.y]; };
 let DP = null;
@@ -1544,18 +1583,17 @@ disc.addEventListener('pointerdown', e => { e.preventDefault(); if (DP) return; 
 disc.addEventListener('pointermove', e => {
   if (!DP || e.pointerId !== DP.id) return; const p = dpos(e), dx = p[0] - DP.p[0], dy = p[1] - DP.p[1]; DP.m = Math.max(DP.m, Math.hypot(p[0] - DP.s[0], p[1] - DP.s[1])); if (DP.m < 6) return;
   if (!DP.mode) { const r = Math.hypot(...DP.s), ex = p[0] - DP.s[0], ey = p[1] - DP.s[1], rad = r ? Math.abs(ex * DP.s[0] + ey * DP.s[1]) / r : 0, tan = r ? Math.abs(ex * DP.s[1] - ey * DP.s[0]) / r : 0; DP.mode = r < DC.r * .45 || rad > tan ? 'slide' : 'turn'; scrub = DP; trip = null; play = false; playUI(); ST = S; cam.tx = cam.tcl = null; start(); }
-  let d; if (DP.mode === 'slide') d = dx / 120; else { const r2 = Math.max(DP.p[0] ** 2 + DP.p[1] ** 2, 900); d = (DP.p[0] * dy - DP.p[1] * dx) / r2 / 3.3; } DP.p = p; ST = clamp(ST + d, .02, 7.98); turned(d);
+  let d; if (DP.mode === 'slide') d = dx / 120; else { const r2 = Math.max(DP.p[0] ** 2 + DP.p[1] ** 2, 900); d = (DP.p[0] * dy - DP.p[1] * dx) / r2 / 3.3; } DP.p = p; ST = clamp(ST + d, .02, AN - .02); turned(d);
 });
 let tickAt = 0; function turned(d) { stuck = 0; audio.spin = lerp(audio.spin, Math.abs(d) * 60, .4); const n = Math.floor(ST * 26); if (n !== tickAt) { tickAt = n; sfx.close('tick', .15, -.5, -.35, .06, .75); if (navigator.vibrate && n % 2 === 0) try { navigator.vibrate(3); } catch (er) {} } }
 function endDisc(e) {
   if (!DP || e.pointerId !== DP.id) return; const tap = DP.m < 8 && e.type === 'pointerup', p = DP.s; DP = null; dirtyDisc = true; if (scrub) { scrub = null; holdZ = 1.1; const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; due = due && ageNow() === due.k ? due : due; return; }
-  if (!tap) return; let bk = -1, bd = 22; for (let k = 0; k < 8; k++) { const a = dotA(k), q = Math.hypot(p[0] - Math.cos(a) * DC.a, p[1] - Math.sin(a) * DC.a); if (q < bd) { bd = q; bk = k; } } if (bk >= 0 && Math.hypot(...p) > DC.r + 4) { sfx.close('tap', 0, -.4, -.4); goAge(bk); return; }
-  const r = discRot(S), c = Math.cos(r), s = Math.sin(r); for (const q of scars().reverse()) if (S >= q.s && q.x != null && Math.hypot(p[0] - (q.x * c - q.y * s), p[1] - (q.x * s + q.y * c)) < 17) { sfx.close('tap', 0, -.4, -.4); go(q.s + .1); say(q.n, q.mine ? `Year ${Math.max(1, Math.round(yearAt(q.s)))}. ${wxScar(q.k)}` : q.n === 'The fire' ? `Year ${Math.round(yearAt(q.s))}. A fire ran along the ground. Thick bark saved the tree, and the black mark stayed in the wood.` : `Year ${Math.round(yearAt(q.s))}. A bear pulled off a strip of bark. The tree grew over it, and the scar stayed in the wood.`); saidAge = ageNow(); sayHold = 9; return; }
-  toastMsg('Turn the rings to move through time', 2600);
+  if (!tap) return; let bk = -1, bd = 22; for (let k = 0; k < AN; k++) { const a = dotA(k), q = Math.hypot(p[0] - Math.cos(a) * DC.a, p[1] - Math.sin(a) * DC.a); if (q < bd) { bd = q; bk = k; } } if (bk >= 0 && Math.hypot(...p) > DC.r + 4) { sfx.close('tap', 0, -.4, -.4); goAge(bk); return; }
+  if (PLACE.touch(p)) return; toastMsg(PLACE.turn, 2600);
 }
 disc.addEventListener('pointerup', endDisc); disc.addEventListener('pointercancel', endDisc);
 disc.addEventListener('wheel', e => { e.preventDefault(); wheelT(Math.sign(e.deltaY || e.deltaX) * Math.min(60, Math.abs(e.deltaY || e.deltaX)) * .0022); }, { passive: false });
-function wheelT(d) { interact(); play = false; playUI(); trip = null; rate = 1.4; ST = clamp(ST + d, .02, 7.98); holdZ = 1; turned(d); }
+function wheelT(d) { interact(); play = false; playUI(); trip = null; rate = 1.4; ST = clamp(ST + d, .02, AN - .02); holdZ = 1; turned(d); }
 
 // ───────────────────────────────────────────── words: the age, the year, the count
 const sayEl = $('#say'), sayH = sayEl.querySelector('h2'), sayP = sayEl.querySelector('p'); let sayHold = 0, hudY = -1, hudL = '', hudC = '';
@@ -1564,8 +1602,8 @@ const metres = m => m < .01 ? 'a seed' : m < 1 ? `${Math.max(1, Math.round(m * 1
 function hud(dt = 0) {
   const k = ageNow(), y = Math.round(yearAt(S)); if (sayHold > 0) sayHold -= dt; else if (k !== saidAge && !(trip && Math.abs(trip.to - S) > .3) && !(play && false)) { saidAge = k; say(AGES[k].n, AGES[k].t); } if (!busy() && (sayT -= dt) < 0) sayEl.classList.add('quiet');
   if (y !== hudY) { hudY = y; $('#hYear').textContent = y; if (!(scrub && y % 3)) { disc.setAttribute('aria-valuenow', y); disc.setAttribute('aria-valuetext', `Year ${y}, ${AGES[k].n}`); } }
-  const l = S < .24 ? 'a seed' : S < 5 ? metres(kM(S)) : S < 5.2 ? 'dying' : S < FALL0 + .06 ? `dead ${Math.max(1, y - 608)} years` : `down ${Math.max(1, y - 650)} years`; if (l !== hudL) { hudL = l; $('#hLine').textContent = l; }
-  const n = inAge(k), c = `${n.filter(met).length}<em>/${n.length}</em>`; if (c !== hudC) { hudC = c; $('#gCount').innerHTML = c; } $('#bPlant').hidden = !(full(7) && S > 7 && !due && !STAR && !planting);
+  const l = PLACE.line(S, y); if (l !== hudL) { hudL = l; $('#hLine').textContent = l; }
+  const n = inAge(k), c = `${n.filter(met).length}<em>/${n.length}</em>`; if (c !== hudC) { hudC = c; $('#gCount').innerHTML = c; } { const e = full(AN - 1) && S > AN - 1 && !due && !STAR && !planting; $('#bPlant').hidden = !e; $('#bPl').classList.toggle('call', e && AGES.every((_, i) => full(i))); }
 }
 
 // ───────────────────────────────────────────── meeting someone
@@ -1577,7 +1615,7 @@ function meet(c) {
 }
 const IN = '<svg viewBox="0 0 24 24"><path d="M12 3v13M6.500 11 12 16.500 17.500 11M5 21h14"/></svg>', OUT = '<svg viewBox="0 0 24 24"><path d="M12 17V4M6.500 9.500 12 4l5.500 5.500M5 21h14"/></svg>';
 function openCard(c, isNew, book) {
-  cardC = book ? null : c; cardNew = isNew; cardEl.dataset.id = c.id; const left = inAge(c.st).filter(q => !met(q)).length, dead = c.st >= 5, it = dead ? c.st >= 6 ? 'the log' : 'the dead tree' : 'the tree';
+  cardC = book ? null : c; cardNew = isNew; cardEl.dataset.id = c.id; const left = inAge(c.st).filter(q => !met(q)).length;
   cardEl.innerHTML = `<button class="x" aria-label="Close">×</button><canvas class="por" aria-hidden="true"></canvas><h2>${c.n}</h2><div class="sci">${c.sci}</div>
     <dl><dt>${IN}What it gets</dt><dd>${c.gets}</dd><dt>${OUT}What it gives</dt><dd>${c.gives}</dd></dl><div class="now">${c.now}</div><div class="fact">${c.fact}</div>
     ${isNew ? `<button class="go" data-a="x">${left ? 'Let the years pass' : STARSVG + 'That’s everyone · take your star'}</button>` : ''}
@@ -1591,15 +1629,12 @@ function closeCard(quiet) {
   if (c && nw && !quiet) { say(null, c.now); const un = inAge(c.st).filter(q => !met(q)); if (un.length && ageNow() === c.st) { const s = c.st + Math.min(...un.map(q => q.a)) + .02; if (s > ST) go(s, false); } }
 }
 cardEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = BYID[cardEl.dataset.id]; if (b.classList.contains('x') || b.dataset.a === 'x') closeCard(); else if (b.dataset.a === 'listen') { if (!audio.on) toggleSound(true, false); sfx.at(c.call, null, null, .4, c.lens); } else if (b.dataset.a === 'book') { closeCard(); openBook(); } else if (b.dataset.a === 'see') { closeCard(); visit(c); } });
-function visit(c) { play = auto = false; playUI(); go(c.st + Math.max(c.a + .06, .5 * (c.a + .06) + .4)); const keep = [cam.tx, cam.tcl]; setTimeout(function w() { if (trip) return setTimeout(w, 200); look(c); if (c.lens) setLens(true, c); }, 300); }
-function look(c) { const b = c.sh > 0 ? bodyAt(c) : c.at(TM); cam.vx = cam.vcl = 0; cam.tx = b[0]; cam.tcl = Math.max(0, -b[1] - VH * .16 * 1); }
-const PORT = {}, BOX = { bat: [-36, -20, 74, 34], seed: [-8, -14, 38, 24] };
+function visit(c) { play = auto = false; playUI(); go(c.st + Math.max(c.a + .06, .5 * (c.a + .06) + .4)); const keep = [cam.tx, cam.tcl]; setTimeout(function w() { if (trip) return setTimeout(w, 200); look(c); if (c.lens) { let n = 0; (function z() { if ((cam.tx != null || cam.tcl != null) && n++ < 26) return setTimeout(z, 90); setLens(true, c); })(); } }, 300); }
+function look(c) { const b = c.sh > 0 ? bodyAt(c) : c.at(TM); if (c.walk === 1 && c.sh > 0) b[0] -= c.ox; cam.vx = cam.vcl = 0; cam.tx = b[0]; cam.tcl = Math.max(0, -b[1] - VH * .16 * 1); }
+const PORT = {};
 function portrait(c) {
   if (PORT[c.id]) return PORT[c.id]; const N = 360, cv = mk(N, N), g = cv.getContext('2d'), p = c.por; let bx = null; const fit = b => { const k = (N - 24) / Math.max(b[2], b[3]); g.translate(N / 2, N / 2); g.scale(k, k); g.translate(-b[0] - b[2] / 2, -b[1] - b[3] / 2); bx = [b[2] * k, b[3] * k]; return k; }, al = TM; g.lineCap = 'round';
-  if (p === 'bat') { finish(sprite('batbody', 's', 2.5, 0)); fit(BOX.bat); bat(g, .9); } else if (p === 'seed') { fit(BOX.seed); seedArt(g, 1); }
-  else if (p === 'polyp' || p === 'hemlock') { const s = SPR[p === 'polyp' ? 'polyp' : 'hem1']; fit([s.x, s.y, s.w, s.h]); put(g, s); }
-  else if (p === 'wool') { const s = SPR.y0g; fit([s.x, s.y, s.w * .55, s.h]); put(g, s); g.translate(s.x + s.w * .28, s.y + s.h * .5); wool(g, 30, 1, 34); }
-  else if (p === 'threads') { fit([-60, -40, 120, 80]); const R = mulberry32(9), br = (x, y, a, w, n) => { for (let i = 0; i < n; i++) { a += (R() - .5) * .7; const nx = x + Math.cos(a) * 7, ny = y + Math.sin(a) * 7; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; if (w < 1.2 && R() < .5 && n > 2) br(x, y, a + (R() - .5) * 2, w * .8, n - 3); } }; g.strokeStyle = '#a5744a'; for (const [x, y, a] of [[-58, -22, .3], [-58, 12, -.1]]) br(x, y, a, 4.6, 13); for (let i = 0; i < 46; i++) { g.strokeStyle = `rgba(250,240,210,${.4 + R() * .5})`; br(-40 + R() * 70, -18 + R() * 34, R() * TAU, .55 + R() * .3, 6); } }
+  if (p && PLACE.portrait(p, g, fit)) { }
   else { const b = bounds(c.m, c.v), k = fit(b); paint(g, finish(sprite(c.m, 'p', k, c.v))); SHOP.delete(`${c.m}|p|${c.v}|${k.toFixed(2)}`); }
   return (PORT[c.id] = { cv, box: [(N - bx[0]) / 2 - 8, (N - bx[1]) / 2 - 8, bx[0] + 16, bx[1] + 16] });
 }
@@ -1607,13 +1642,13 @@ function paintPortrait(cv, c, known = true) { if (!cv) return; const r = cv.getB
 // the guest book
 let bRun = 0;
 function openBook() {
-  closeCard(); closeInfo(); const n = G.filter(met).length; $('#gSum').innerHTML = `<b>${n}</b> of ${G.length} met on this tree${J.lives ? ` · ${J.lives} ${J.lives === 1 ? 'tree' : 'trees'} before it` : ''}`; $('#gBar').style.width = n / G.length * 100 + '%';
+  closeCard(); closeInfo(); const n = G.filter(met).length; $('#gSum').innerHTML = `<b>${n}</b> of ${G.length} met on this ${PLACE.one}${J.lives ? ` · ${J.lives} ${J.lives === 1 ? PLACE.one : PLACE.many} before it` : ''}`; $('#gBar').style.width = n / G.length * 100 + '%';
   $('#gList').innerHTML = AGES.map((a, k) => `<h3>${a.n}<span>${full(k) ? STARSVG.replace('<svg', '<svg style="width:14px;height:14px;fill:#ffd88a;vertical-align:-2px"') + ' ' : ''}years ${YR[k]} to ${YR[k + 1]}</span></h3><div class="grid">` + inAge(k).map(c => `<button class="sp${J.book[c.id] ? '' : ' no'}" data-id="${c.id}"><canvas></canvas><b>${J.book[c.id] ? c.n : 'Not met yet'}</b>${c.lens ? '<small>seen through the lens</small>' : ''}</button>`).join('') + '</div>').join('');
   $('#gFoot').innerHTML = 'Tap someone to read their page, or an empty one to go to that age. Your book is kept in this browser. <button id="gReset">Start again from a seed</button>';
   sfx.close('page', 0, -.5, -.5); gEl.classList.add('open'); gEl.setAttribute('aria-hidden', 'false'); gEl.scrollTop = 0; const list = [...gEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++bRun, step = () => { const t0 = performance.now(); while (list.length && performance.now() - t0 < 10) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), BYID[b.dataset.id], !!J.book[b.dataset.id]); } if (list.length && my === bRun && gEl.classList.contains('open')) requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function closeBook() { if (gEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5); gEl.classList.remove('open'); gEl.setAttribute('aria-hidden', 'true'); }
-gEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('close')) return closeBook(); if (b.id === 'gReset') { if (b.dataset.sure) { closeBook(); plant(true); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear this tree and its guests'; } return; } const c = BYID[b.dataset.id]; if (!c) return; closeBook(); if (J.book[c.id]) openCard(c, false, true); else goAge(c.st); });
+gEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('close')) return closeBook(); if (b.id === 'gReset') { if (b.dataset.sure) { closeBook(); plant(true); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear this one and its guests'; } return; } const c = BYID[b.dataset.id]; if (!c) return; closeBook(); if (J.book[c.id]) openCard(c, false, true); else goAge(c.st); });
 
 // ── a star for meeting everyone, then on to the next age
 function starTime(dt) {
@@ -1621,9 +1656,9 @@ function starTime(dt) {
   if (!STAR) return; const q = STAR, fr = frameEl.getBoundingClientRect(), dr = disc.getBoundingClientRect(), sc = dr.width / 200; q.t += dt; const u = ease3(q.t / 1.9), v = clamp((q.t - 4.2) / .9, 0, 1), m = v * v * (3 - 2 * v), hx = dr.left + (DC.x + Math.cos(dotA(q.age)) * DC.a) * sc, hy = dr.top + (DC.y + Math.sin(dotA(q.age)) * DC.a) * sc, x = lerp(lerp(fr.left + q.x0, fr.left + W / 2, u), hx, m), y = lerp(lerp(fr.top + q.y0, fr.top + H * .32, u) + Math.sin(q.t * 1.7) * 4 * u, hy, m), k = lerp(.12 + .88 * u, .16, m);
   starEl.style.transform = `translate(${x}px,${y}px)`; starEl.firstElementChild.style.transform = `translate(-50%,-50%) scale(${k}) rotate(${(1 - u) * -80 + Math.sin(q.t * 1.1) * 4}deg)`; starEl.classList.toggle('on', !q.in); starEl.classList.toggle('say', q.t > 1.2 && q.t < 4.1);
   if (v >= 1 && !q.in) { q.in = true; dirtyDisc = true; starEl.classList.remove('on', 'say'); sfx.close('tap', 0, -.4, -.4); }
-  if (q.t > 5.6) { const k = q.age; STAR = null; stuck = 0; if (k === 7) { saidAge = 7; say('Nurse log', G.every(met) ? 'All forty met. A new seed is on the wind, looking for open ground.' : 'A new seed is on the wind, looking for open ground.'); sayT = 30; } else if (ageNow() === k) { let n = k + 1; while (n < 7 && full(n)) n++; go(entry(n)); } }
+  if (q.t > 5.6) { const k = q.age; STAR = null; stuck = 0; if (k === AN - 1) { saidAge = k; say(AGES[k].n, (G.every(met) ? PLACE.all + ' ' : '') + PLACE.last); sayT = 30; } else if (ageNow() === k) { let n = k + 1; while (n < AN - 1 && full(n)) n++; go(entry(n)); } }
 }
-function plant(reset) { if (planting) return; planting = 1; sfx.at('seed', null, null, .5); closeCard(true); setLens(false, null, true); for (let i = 0; i < 30; i++) speck(cam.cx + (Math.random() - .5) * VW * .8, cam.cy + VH * .2 * Math.random(), { seed: 1, free: 1, vx: 40 + Math.random() * 120, vy: -90 - Math.random() * 130, g: -20, l: 4, va: 14 }); plantT = 0; plantR = reset; }
+function plant(reset) { if (planting) return; planting = 1; sfx.at('seed', null, null, .5); closeCard(true); setLens(false, null, true); for (let i = 0; i < 30; i++) speck(cam.cx + (Math.random() - .5) * VW * .8, cam.cy + VH * .2 * Math.random(), { ...PLACE.speck, free: 1, vx: 40 + Math.random() * 120, vy: -90 - Math.random() * 130, g: -20, l: 4, va: 14 }); plantT = 0; plantR = reset; }
 let plantT = 0, plantR = false;
 function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1) { FADE = clamp((plantT - 1.4) / 1, 0, 1); if (FADE >= 1) { if (!plantR) J.lives++; else J.book = {}; J.met = {}; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .03; J.S = .1; saveJ(); trip = null; cam.zb = 0; holdZ = 0; saidAge = -1; planting = 2; plantT = 0; dirtyDisc = true; } } else { FADE = clamp(1 - plantT / 1.2, 0, 1); if (FADE <= 0) { planting = 0; go(.11, false); } } }
 
@@ -1631,7 +1666,7 @@ function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1
 function nudge(dt) {
   const k = ageNow(), un = G.filter(c => c.st === k && !met(c) && c.sh > .6), off = () => { nearEl.classList.remove('on'); $('#bLens').classList.remove('call'); };
   if (WX.t || auto || play || EMBED || scrub || trip || due || STAR || planting || busy() || !document.body.classList.contains('started') || !un.length || cam.zb > .2) { off(); if (!un.length && !busy() && !due && !STAR && !trip && !scrub && !play && !full(k) && ST - S < .01) { stuck += dt; if (stuck > 2.2) { stuck = 0; go(entry(k), false); } } return; }
-  stuck += dt; const seen = un.filter(c => !c.lens || LENS.on), pool = seen.length ? seen : null; if (!pool) { nearEl.classList.remove('on'); if (stuck > 1.2) { $('#bLens').classList.add('call'); if (!toldLens || stuck > 14) { toldLens = true; if (stuck > 14) stuck = 2; say(null, un[0].por === 'threads' || un[0].id === 'truffle' ? 'Someone is under the ground. Tap Look inside.' : un[0].id === 'beetle' ? 'Someone is under the bark. Tap Look inside.' : 'Someone is inside the wood. Tap Look inside.'); } } return; } $('#bLens').classList.remove('call');
+  stuck += dt; const seen = un.filter(c => !c.lens || LENS.on), pool = seen.length ? seen : null; if (!pool) { nearEl.classList.remove('on'); if (stuck > 1.2) { $('#bLens').classList.add('call'); if (!toldLens || stuck > 14) { toldLens = true; if (stuck > 14) stuck = 2; say(null, PLACE.lensHint(un[0])); } } return; } $('#bLens').classList.remove('call');
   if (!NUDGE || !pool.includes(NUDGE)) { let bd = 1e9; for (const c of pool) { const b = toScreen(...bodyAt(c)), d = Math.hypot(b[0] - W / 2, b[1] - H * .45); if (d < bd) { bd = d; NUDGE = c; } } nudgeT = 3; }
   const b = toScreen(...bodyAt(NUDGE)), T = Math.min(150, H * .19), B = H * .7, L = 34, Rr = W - 34, inside = b[0] > 14 && b[0] < W - 14 && b[1] > T * .55 && b[1] < H - 250; if (stuck < (inside ? (Object.keys(J.met).length ? 7 : 4) : 1.6)) { nearEl.classList.remove('on'); return; }
   const fr = frameEl.getBoundingClientRect(); let x = b[0], y = b[1]; if (!inside) { const mx = W / 2, my = (T + B) / 2, dx = b[0] - mx, dy = b[1] - my, q = Math.min(1, Math.abs(dx) > .01 ? (Rr - L) / 2 / Math.abs(dx) : 9, Math.abs(dy) > .01 ? (B - T) / 2 / Math.abs(dy) : 9); x = mx + dx * q; y = my + dy * q; }
@@ -1642,7 +1677,7 @@ nearEl.querySelector('i').addEventListener('click', () => { if (NUDGE) { interac
 // ───────────────────────────────────────────── the lens
 function setLens(on, c, quiet) {
   if (LENS.on === on) return; LENS.on = on; LENS.r = clamp(W * .27, 84, 128); $('#bLens').setAttribute('aria-pressed', on); $('#bLens').classList.remove('call'); dwell = 0; if (!quiet) sfx.close('tap', -.3, -.4, -.4); stuck = 0;
-  if (on) { const q = c || G.find(c => c.lens && c.sh > .5 && !met(c)), p = q && toScreen(...bodyAt(q)); if (p && p[0] > 40 && p[0] < W - 40 && p[1] > 120 && p[1] < H * .8) { const side = p[0] > W / 2 ? -1 : 1; LENS.x = clamp(p[0] + (c ? 0 : side * LENS.r * .8), LENS.r * .7, W - LENS.r * .7); LENS.y = clamp(p[1] - H * .125 - (c ? 0 : LENS.r * .6), Math.min(150 + LENS.r * .6, H * .45), H - LENS.r * .5 - 226); } else { LENS.x = W / 2; LENS.y = H * .5; } if (!quiet && !J.lensed) { J.lensed = 1; saveJ(); say(null, 'Drag the lens over the bark and the soil.'); } }
+  if (on) { const q = c || G.find(c => c.lens && c.sh > .5 && !met(c)), p = q && toScreen(...bodyAt(q)); if (p && p[0] > 40 && p[0] < W - 40 && p[1] > 120 && p[1] < H * .8) { const side = p[0] > W / 2 ? -1 : 1; LENS.x = clamp(p[0] + (c ? 0 : side * LENS.r * .8), LENS.r * .7, W - LENS.r * .7); LENS.y = clamp(p[1] - H * .125 * clamp(1 - cam.cl / 260, 0, 1) - (c ? 0 : LENS.r * .6), Math.min(150 + LENS.r * .6, H * .45), H - LENS.r * .5 - 226); } else { LENS.x = W / 2; LENS.y = H * .5; } if (!quiet && !J.lensed) { J.lensed = 1; saveJ(); say(null, PLACE.lensTip); } }
 }
 function lensGuest(R = 1) { if (!LENS.on) return null; let best = null, bd = LENS.r * R; for (const c of G) { if (!c.lens || c.sh < .5) continue; const p = inLens(() => toScreen(c.px, c.py)), d = Math.hypot(p[0] - LENS.x, p[1] - LENS.y); if (d < bd) { bd = d; best = c; } } return best; }
 function lensTime(dt) { LENS.a = clamp(LENS.a + (LENS.on ? dt : -dt) * 4, 0, 1); if (!LENS.on || busy() || cam.zb > .3) { dwell = 0; return; } if (LENS.back && !cardC) LENS.back = null; const c = lensGuest(.52); if (c && !met(c)) { if (c !== dwellC) { dwellC = c; dwell = 0; } if ((dwell += dt) > 1.1 && !(ptr.lens && dwell < 2)) { dwell = 0; meet(c); } } else dwell = 0; if (cardC && cardC.lens) { } }
@@ -1683,14 +1718,14 @@ canvas.addEventListener('wheel', e => { e.preventDefault(); interact(); cam.tx =
 const KEYMAP = { arrowleft: 'l', arrowright: 'r', arrowup: 'u', arrowdown: 'd' };
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.closest && e.target.closest('#info,#guests,#card') && k !== 'escape') return;
-  if (e.target === disc && (KEYMAP[k] || k === 'home' || k === 'end')) { e.preventDefault(); if (k === 'home') go(.05); else if (k === 'end') go(7.95); else wheelT(k === 'arrowright' || k === 'arrowup' ? .08 : -.08); return; }
+  if (e.target === disc && (KEYMAP[k] || k === 'home' || k === 'end')) { e.preventDefault(); if (k === 'home') go(.05); else if (k === 'end') go(AN - .05); else wheelT(k === 'arrowright' || k === 'arrowup' ? .08 : -.08); return; }
   if (k === ',' || k === '.') { wheelT(k === '.' ? .06 : -.06); return; } if (KEYMAP[k]) { e.preventDefault(); keys.add(KEYMAP[k]); interact(); return; } if (e.repeat) return;
-  if (k >= '1' && k <= '8' && k.length === 1) goAge(+k - 1); else if (k === 's') toggleSound(!audio.on); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'l') setLens(!LENS.on); else if (k === 'g') gEl.classList.contains('open') ? closeBook() : openBook(); else if (k === 'w') { interact(); togglePlay(); return; }
-  else if (k === 'v') wxPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
+  if (k >= '1' && k <= String(AN) && k.length === 1) goAge(+k - 1); else if (k === 's') toggleSound(!audio.on); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'l') setLens(!LENS.on); else if (k === 'g') gEl.classList.contains('open') ? closeBook() : openBook(); else if (k === 'w') { interact(); togglePlay(); return; }
+  else if (k === 'v') wxPanel(); else if (k === 't') plPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (plOpen()) plPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
 });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.key.toLowerCase()]; if (k) keys.delete(k); }); window.addEventListener('blur', () => keys.clear());
 function playUI() { $('#bPlay').setAttribute('aria-pressed', play); $('#bPlay .pl').style.display = play ? 'none' : ''; $('#bPlay .pa').style.display = play ? '' : 'none'; }
-function togglePlay() { closeCard(true); closeBook(); closeInfo(); if (play) { play = false; ST = S; } else { setLens(false, null, true); if (S > 7.8) S = ST = .05; play = true; trip = null; endT = 0; cam.tx = homeOf(S)[0]; cam.tcl = 0; toastMsg('Its whole life · tap anywhere to stop', 2600); } playUI(); }
+function togglePlay() { closeCard(true); closeBook(); closeInfo(); if (play) { play = false; ST = S; } else { setLens(false, null, true); if (S > AN - .2) S = ST = .05; play = true; trip = null; endT = 0; cam.tx = homeOf(S)[0]; cam.tcl = 0; toastMsg('Its whole life · tap anywhere to stop', 2600); } playUI(); }
 
 // ───────────────────────────────────────────── photo and clip
 let rec = null;
@@ -1706,7 +1741,7 @@ function startRec() {
   if (!mime) { toastMsg('Recording isn’t supported in this browser'); return; }
   const chunks = [], mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 });
   mr.ondataavailable = e => e.data.size && chunks.push(e.data);
-  mr.onstop = () => { download(new Blob(chunks, { type: mime.split(';')[0] }), `dailies-007-heartwood-${stamp()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`); toastMsg('Clip saved'); };
+  mr.onstop = () => { download(new Blob(chunks, { type: mime.split(';')[0] }), `${PLACE.file}-${stamp()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`); toastMsg('Clip saved'); };
   mr.start(250); rec = { mr, t: 0, dur: 15 };
   $('#bRec').classList.add('on'); $('#bRec').setAttribute('aria-pressed', 'true'); toastMsg('<span class="dot"></span>Recording 15 seconds');
 }
@@ -1714,8 +1749,8 @@ function stopRec() { if (!rec) return; rec.mr.stop(); rec = null; $('#bRec').cla
 
 function photo() {
   render(); const clean = document.body.classList.contains('clean'), w = canvas.width, h = canvas.height, c = mk(w, h), q = c.getContext('2d'); q.drawImage(canvas, 0, 0);
-  if (!clean) { const s = Math.min(w, h) / 760, pad = 34 * s, band = 150 * s, fade = q.createLinearGradient(0, h - band * 1.5, 0, h); fade.addColorStop(0, 'rgba(18,12,6,0)'); fade.addColorStop(1, 'rgba(18,12,6,.88)'); q.fillStyle = fade; q.fillRect(0, h - band * 1.5, w, band * 1.5); q.fillStyle = '#f4f0e0'; q.font = `500 ${12 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .82; q.fillText('DAILIES  ·  NO. 007 — HEARTWOOD', pad, h - pad - 70 * s); q.textAlign = 'right'; q.fillText('dailies-art.github.io/007-heartwood', w - pad, h - pad - 70 * s); q.textAlign = 'left'; q.globalAlpha = 1; q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(`${AGES[ageNow()].n}, year ${Math.round(yearAt(S))}`, pad, h - pad - 18 * s); q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText('Douglas fir · Hoh Rainforest, Washington', pad, h - pad + 4 * s); }
-  c.toBlob(b => { if (b) { download(b, `dailies-007-heartwood-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
+  if (!clean) { const s = Math.min(w, h) / 760, pad = 34 * s, band = 150 * s, fade = q.createLinearGradient(0, h - band * 1.5, 0, h); fade.addColorStop(0, 'rgba(18,12,6,0)'); fade.addColorStop(1, 'rgba(18,12,6,.88)'); q.fillStyle = fade; q.fillRect(0, h - band * 1.5, w, band * 1.5); q.fillStyle = '#f4f0e0'; q.font = `500 ${12 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .82; q.fillText(PLACE.head, pad, h - pad - 70 * s); q.textAlign = 'right'; q.fillText(PLACE.url, w - pad, h - pad - 70 * s); q.textAlign = 'left'; q.globalAlpha = 1; q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(`${AGES[ageNow()].n}, year ${Math.round(yearAt(S))}`, pad, h - pad - 18 * s); q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText(PLACE.where, pad, h - pad + 4 * s); }
+  c.toBlob(b => { if (b) { download(b, `${PLACE.file}-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
 }
 
 // ───────────────────────────────────────────── UI
@@ -1731,11 +1766,22 @@ addEventListener('pointermove', wake, { passive: true });
 $('#iAges').innerHTML = AGES.map((a, k) => `<li><b>${a.n}</b>, years ${YR[k]} to ${YR[k + 1]}. ${a.t}</li>`).join('');
 $('#bLens').onclick = () => { interact(); closeCard(true); setLens(!LENS.on); }; $('#bGuests').onclick = () => { interact(); openBook(); }; $('#bPlay').onclick = () => { interact(); togglePlay(); }; $('#bPlant').onclick = () => { interact(); plant(); };
 const wxOpen = () => document.body.classList.contains('wxpick');
-function wxPanel(on = !wxOpen()) { if (on) { if (WX.t || STAR || due || planting) return; closeCard(true); setLens(false, null, true); } document.body.classList.toggle('wxpick', on); sfx.close('tap', -.3, -.4, -.4); }
+function wxPanel(on = !wxOpen()) { if (!on && !wxOpen()) return; if (on) { plPanel(false); if (WX.t || STAR || due || planting) return; closeCard(true); setLens(false, null, true); } document.body.classList.toggle('wxpick', on); sfx.close('tap', -.3, -.4, -.4); }
+const PLACES = [
+  { d: '', n: 'Fir', k: 'dailies-007-tree', N: 8, on: 1, t: 'Douglas fir, Hoh Rainforest', i: '<path d="M12 2.500 8 8h2L6.500 12.500H9L4.500 18h15L15 12.500h2.500L14 8h2zM12 18v3.500"/>' },
+  { d: 'baobab/', n: 'Baobab', k: 'dailies-007-baobab', N: 6, on: 1, t: 'Grandidier’s baobab, Madagascar', i: '<path d="M9 21.500c.6-4 .6-8 .2-11.500h5.600c-.4 3.500-.4 7.500.2 11.500zM9.500 10 4 7.500M9.800 10 7 4.500M12 10V3M14.200 10 17 4.500M14.500 10 20 7.500M4 7.500 2.500 5M4 7.500 2 8.500M20 7.500 21.500 5M20 7.500l2 1"/>' },
+  { d: 'saguaro/', n: 'Saguaro', k: 'dailies-007-saguaro', N: 6, on: 0, t: 'Saguaro, Sonoran Desert', i: '<path d="M10 21.500V4.500a2 2 0 0 1 4 0v17M10 15H8a3 3 0 0 1-3-3V9.500a1.300 1.300 0 0 1 2.600 0v2c0 .6.300 1 1 1H10M14 12.500h1.600c.6 0 1-.4 1-1V8a1.300 1.300 0 0 1 2.600 0v4a3 3 0 0 1-3 3H14M12 6v14"/>' },
+  { d: 'mangrove/', n: 'Mangrove', k: 'dailies-007-mangrove', N: 6, on: 0, t: 'Red mangrove, Florida', i: '<path d="M5 9.500a3.500 3.500 0 0 1 2-6 5.500 5.500 0 0 1 10 0 3.500 3.500 0 0 1 2 6c-3 1.800-11 1.800-14 0zM12 10.500V15M12 12c-4 .5-6.500 4-7 9.500M12 14c-2 .5-3 3.500-3.200 7.500M12 12c4 .5 6.500 4 7 9.500M12 14c2 .5 3 3.500 3.200 7.500M2 18.500h20"/>' },
+].filter(p => p.on), plEl = $('#pl'), plOpen = () => document.body.classList.contains('plpick');
+function plPanel(on = !plOpen()) {
+  if (on) { if (WX.t || STAR || planting) return; closeCard(true); setLens(false, null, true); wxPanel(false); const up = PLACE.key === PLACES[0].k ? '' : '../'; plEl.innerHTML = PLACES.map(p => { let j = null; try { j = p.k === KEY ? J : JSON.parse(localStorage.getItem(p.k)); } catch (e) {} const n = j && j.stars ? new Set(j.stars.map(q => q[1])).size : 0; return `<a href="${up + p.d || './'}"${p.k === KEY ? ' aria-current="page"' : ''} aria-label="${p.t}, ${n} of ${p.N} stars"><svg viewBox="0 0 24 24">${p.i}</svg><small>${p.n}<i>${n ? `${n}/${p.N} ★` : '&nbsp;'}</i></small></a>`; }).join('') + '<button class="no" aria-label="Never mind">×</button>'; }
+  if (on === plOpen()) return; document.body.classList.toggle('plpick', on); sfx.close('tap', .3, -.4, -.4);
+}
+$('#bPl').onclick = () => { interact(); plPanel(true); }; plEl.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.hasAttribute('aria-current')) { J.S = S; saveJ(); return; } if (a || e.target.closest('button')) { e.preventDefault(); plPanel(false); } });
 $('#bWx').onclick = () => { interact(); wxPanel(true); }; $('#wx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; interact(); wxPanel(false); if (b.dataset.w) sendWeather(b.dataset.w); });
 $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 for (const el of [infoEl, gEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
-if (COARSE) { $('#title .hint span').textContent = 'Tap an animal to meet it · turn the rings to move time'; $('#bFull').hidden = true; }
+if (COARSE) { $('#title .hint span').textContent = PLACE.tapHint; $('#bFull').hidden = true; }
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
@@ -1750,8 +1796,8 @@ for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true)
 // ───────────────────────────────────────────── boot
 if (CLEAN) { document.body.classList.add('clean', 'started'); $('#loader').classList.add('off'); }
 requestAnimationFrame(() => setTimeout(() => {
-  plants(); for (const v of ['o0', 'o1', 'o2', 'o3', 'y0', 'y1']) { const a = SPR[v + 'g'], c = mk(a.cv.width, a.cv.height), g = c.getContext('2d'); g.drawImage(a.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(18,34,30,.45)'; g.fillRect(0, 0, c.width, c.height); SPR[v + 'k'] = { ...a, cv: c }; }   // the same boughs, in shadow, for the far side of the trunk
-  sow(J.seed); glOK = !params.has('nogl') && initGL(); S = ST = params.has('s') ? +params.get('s') : auto ? .04 : clamp(J.S, .1, 7.97); const h = homeOf(S); setTree(S); cam.x = +(params.get('x') ?? h[0]); cam.cl = +(params.get('cl') ?? h[1]); cam.zb = +(params.get('zb') || 0); if (params.has('zb')) holdZ = 1e9; layout(); if (params.has('s') || S > .2) { cam.snap = true; setTimeout(() => { cam.snap = false; }, 600); }
+  PLACE.make();
+  sow(J.seed); glOK = !params.has('nogl') && initGL(); S = ST = params.has('s') ? +params.get('s') : auto ? .04 : clamp(J.S, .1, END); const h = homeOf(S); setTree(S); cam.x = +(params.get('x') ?? h[0]); cam.cl = +(params.get('cl') ?? h[1]); cam.zb = +(params.get('zb') || 0); if (params.has('zb')) holdZ = 1e9; layout(); if (params.has('s') || S > .2) { cam.snap = true; setTimeout(() => { cam.snap = false; }, 600); }
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 200); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30));
 window.__hw = { scars, WX, sendWeather, get S() { return S; }, set S(v) { S = ST = v; }, get ST() { return ST; }, get W() { return W; }, get H() { return H; }, get Z() { return Z; }, cam, perf, G, BYID, J, TR, LENS, audio, CALL, sfx, MODEL, get glOK() { return glOK; }, get STAR() { return STAR; }, get due() { return due; }, get trip() { return trip; }, get NUDGE() { return NUDGE; }, set stuck(v) { stuck = v; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, go, goAge, meet, openCard, closeCard, openBook, closeBook, setLens, look, visit, plant, toScreen, inLens, bodyAt, hit, interact, met, full, togglePlay, portrait, set paused(v) { paused = v; } };
