@@ -226,7 +226,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Water</b> mirrors the forest above it, rippled, and the torch makes a glittering path across it.</li>
     <li><b>The animals</b> are drawn by code, each with its own behaviour: ants marching with leaf pieces, moths drawn to your light, bats crossing, a caiman sinking if you stare too long, a dolphin surfacing to breathe, shy cats and tapirs slipping away.</li>
     <li><b>Rarity</b> comes from a per-night chance for each species, set from how often each is seen on guided night walks in the Amazon (approximate).</li>
-    <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, wind in the canopy, running water and rain, placed left and right by where they are, in a reverb made for the forest.</li>
+    <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, wind in the canopy, running water, rain and far-off thunder, placed left and right by where they are, in a reverb made for the forest. Close by, made to be heard on headphones and placed around your head (HRTF): your footsteps in the leaf litter, leaves brushing past, rain tapping the leaves beside you, the journal's pages and a pencil writing each new find.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -1804,7 +1804,7 @@ const audio = { A: null, on: false, m: null, dest: null, verb: null, nb: null, p
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+  const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
   audio.m = A.createGain(); audio.m.gain.value = 1.7; audio.m.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
@@ -1831,6 +1831,15 @@ function voice(wx, wy, send = .5, pan0) {                         // a sound at 
   setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 20000);
   return g;
 }
+function near(x = 0, y = 0, z = -.7, send = .12) {                // a sound right beside you, placed in 3D (HRTF) for headphones
+  const A = audio.A, g = A.createGain(), sd = A.createGain(); let p = null;
+  if (A.createPanner) { p = A.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1;
+    if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); g.connect(p); p.connect(audio.m); }
+  else g.connect(audio.m);
+  sd.gain.value = send; g.connect(sd); sd.connect(audio.verb);
+  setTimeout(() => { try { g.disconnect(); if (p) p.disconnect(); sd.disconnect(); } catch (e) {} }, 7000);
+  return g;
+}
 function tone(out, t, f, d, o = {}) {
   const A = audio.A, os = A.createOscillator(), g = A.createGain(), v = o.v ?? .1, at = o.a ?? .005;
   os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t); if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.fd || d));
@@ -1842,7 +1851,7 @@ function tone(out, t, f, d, o = {}) {
   if (o.h2) tone(out, t, f * 2, d, { ...o, h2: 0, v: v * o.h2, f2: o.f2 && o.f2 * 2, f3: o.f3 && o.f3 * 2, vd: (o.vd || f * .01) * 2 });
 }
 function nburst(out, t, d, o = {}) {
-  const A = audio.A, s = src(o.buf || audio.nb, false), f = A.createBiquadFilter(), g = A.createGain(), v = o.v ?? .1;
+  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), v = o.v ?? .1;
   f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + d); f.Q.value = o.q || 1;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
@@ -1883,7 +1892,7 @@ function bedLevels() {                                              // follow th
 // the calls: each a little synthesiser, timed and placed
 const CALL = {
   treefrog(o, t) { const f = 1700 + Math.random() * 900, n = 1 + (Math.random() * 3 | 0); for (let j = 0; j < n; j++) for (let i = 0; i < 5; i++) tone(o, t + j * .28 + i * .017, f, .03, { type: 'triangle', v: .05, bp: f, q: 3 }); },
-  milkfrog(o, t) { const n = 4 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { tone(o, t + i * .23, 430, .14, { type: 'sawtooth', v: .14, f2: 360, bp: 950, q: 2.2, a: .008 }); tone(o, t + i * .23, 430, .1, { type: 'sawtooth', v: .05, f2: 380, bp: 2000, q: 4 }); } },
+  milkfrog(o, t) { const n = 4 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) { tone(o, t + i * .23, 430, .14, { type: 'sawtooth', v: .1, f2: 360, bp: 950, q: 2.2, a: .008 }); tone(o, t + i * .23, 430, .1, { type: 'sawtooth', v: .05, f2: 380, bp: 2000, q: 4 }); } },
   toad(o, t) { const A = audio.A, d = 3 + Math.random() * 4, os = A.createOscillator(), am = A.createOscillator(), ag = A.createGain(), g = A.createGain(), lp = A.createBiquadFilter();
     os.type = 'triangle'; os.frequency.value = 560 + Math.random() * 120; am.type = 'square'; am.frequency.value = 15 + Math.random() * 5; ag.gain.value = .5; am.connect(ag); ag.connect(g.gain); lp.type = 'lowpass'; lp.frequency.value = 1400;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .3); g.gain.setValueAtTime(.5, t + d - .3); g.gain.linearRampToValueAtTime(0, t + d);
@@ -1896,7 +1905,7 @@ const CALL = {
       tone(o, tt, f, d, { v: .12 * (1 - i * .09), f2: f * .95, a: .12, hold: d * .45, vib: 4.5, vd: f * .006, h2: .08 }); tt += d + .32 + Math.random() * .08; } },
   owl(o, t) {                                                       // the spectacled owl: deep knocking hoots, speeding up and falling
     const n = 8 + (Math.random() * 5 | 0); let tt = t;
-    for (let i = 0; i < n; i++) { const f = 420 - i * 9; tone(o, tt, f, .12, { v: .16, f2: f * .9, a: .006, h2: .25, bp: 600, q: 1 }); tt += Math.max(.075, .22 - i * .02); } },
+    for (let i = 0; i < n; i++) { const f = 420 - i * 9; tone(o, tt, f, .12, { v: .12, f2: f * .9, a: .006, h2: .25, bp: 600, q: 1 }); tt += Math.max(.075, .22 - i * .02); } },
   screech(o, t) { const n = 18 + (Math.random() * 10 | 0); for (let i = 0; i < n; i++) tone(o, t + i * .07, 600 + i * 2, .05, { v: .05 + i * .002, h2: .2 }); tone(o, t + n * .07 + .1, 640, .14, { v: .09, f2: 560, h2: .3 }); },
   pauraque(o, t) { tone(o, t, 950, .85, { v: .07, f2: 2600, fd: .32, f3: 1500, a: .03, h2: .1 }); },
   howlers(o, t) {                                                   // red howler monkeys, a long way off
@@ -1912,27 +1921,52 @@ const CALL = {
   cricket(o, t, c) { for (let i = 0; i < c.p; i++) tone(o, t + i * .034, c.f, .022, { v: c.v, a: .003 }); },
   katydid(o, t) { const n = 3 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + i * .09, .03, { f: 8200, q: 5, v: .07 }); },
   rustle(o, t) { for (let i = 0; i < 4; i++) nburst(o, t + i * .06 + Math.random() * .03, .07, { f: 2600 + Math.random() * 1500, q: .8, v: .05, buf: audio.pink }); },
-  gust(o, t) { nburst(o, t, 4.5, { f: 2200, q: .6, v: .07, a: 1.6, buf: audio.pink }); },
+  gust(o, t) { nburst(o, t, 4.5, { f: 2200, f2: 1300, q: .6, v: .07, a: 1.6, buf: audio.pink, loop: 1 }); },
+  // close, quiet, tactile: the things right around you
+  step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
+    nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
+    const n = 6 + (Math.random() * 9 | 0);
+    for (let i = 0; i < n; i++) nburst(o, t + .01 + Math.pow(Math.random(), 1.6) * .24, .005 + Math.random() * .018, { f: 2200 + Math.random() * 5200, q: .9 + Math.random() * 1.5, v: (.025 + Math.random() * .05) * soft, a: .001 });
+  },
+  wade(o, t) { nburst(o, t, .55, { f: 700, f2: 280, q: .8, v: .06, a: .07 }); for (let i = 0; i < 3; i++) CALL.bubble(o, t + .1 + Math.random() * .35); },
+  brush(o, t) {                                                     // leaves brushing past your shoulder
+    nburst(o, t, .45 + Math.random() * .3, { f: 1800 + Math.random() * 1200, f2: 900, q: .7, v: .045, a: .12, buf: audio.pink });
+    for (let i = 0; i < 4; i++) nburst(o, t + .05 + Math.random() * .4, .01, { f: 4000 + Math.random() * 3000, q: 1, v: .018, a: .001 });
+  },
+  page(o, t) {                                                      // a page of the journal turning
+    nburst(o, t, .28, { f: 2600, f2: 5200, q: .6, v: .04, a: .05, buf: audio.pink });
+    for (let i = 0; i < 5; i++) nburst(o, t + .04 + i * .035, .02, { f: 3500 + i * 300, q: 1.2, v: .022, a: .002 });
+    nburst(o, t + .27, .12, { type: 'lowpass', f: 600, v: .035, a: .005, buf: audio.brown });
+  },
+  slide(o, t) { nburst(o, t, .24, { f: 1600, f2: 3200, q: .5, v: .026, a: .07, buf: audio.pink }); },
+  pencil(o, t) {                                                    // a name written in pencil: short graphite strokes, then a dot
+    let tt = t; const n = 9 + (Math.random() * 6 | 0);
+    for (let i = 0; i < n; i++) { const d = .05 + Math.random() * .11; nburst(o, tt, d, { f: 3000 + Math.random() * 2500, f2: 2600 + Math.random() * 2000, q: 1.6, v: .024 + Math.random() * .018, a: d * .3 }); tt += d + .015 + Math.random() * .05; if (Math.random() < .2) tt += .12; }
+    nburst(o, tt + .06, .012, { type: 'highpass', f: 2500, v: .028, a: .001 });
+  },
+  leafdrop(o, t) { const f = 250 + Math.random() * 520; nburst(o, t, .05, { f, q: 6, v: .05, a: .001 }); tone(o, t, f * 2.2, .04, { v: .01, f2: f * 1.6 }); },
+  thunder(o, t) { const d = 5 + Math.random() * 4; nburst(o, t, d, { type: 'lowpass', f: 160, f2: 60, v: .2, a: 1.2 + Math.random(), buf: audio.brown, loop: 1 }); nburst(o, t + .3, d * .7, { type: 'lowpass', f: 420, f2: 120, v: .05, a: .6, buf: audio.brown, loop: 1 }); },
   kinkajou(o, t) { for (let i = 0; i < 3; i++) tone(o, t + i * .13, 2300, .07, { v: .05, f2: 1500, h2: .2 }); },
   nightmonkey(o, t) { tone(o, t, 270, .35, { v: .09, f2: 220, a: .05, h2: .2 }); tone(o, t + .55, 260, .35, { v: .08, f2: 210, a: .05, h2: .2 }); },
   opossum(o, t) { nburst(o, t, .5, { type: 'highpass', f: 2500, v: .05, a: .04 }); },
   cat(o, t) { nburst(o, t, .7, { type: 'lowpass', f: 320, v: .12, a: .08, buf: audio.brown }); },
   tapir(o, t) { tone(o, t, 3200, .8, { v: .05, f2: 2500, vib: 7, vd: 60 }); },
-  jaguar(o, t) { for (let i = 0; i < 6; i++) { const a = t + i * .48; nburst(o, a, .24, { f: 260, q: 1.5, v: .2, a: .03, buf: audio.brown }); tone(o, a, 95, .22, { type: 'sawtooth', v: .05, bp: 380, q: 1 }); } },
+  jaguar(o, t) { for (let i = 0; i < 6; i++) { const a = t + i * .48; nburst(o, a, .24, { f: 260, q: 1.5, v: .12, a: .04, buf: audio.brown }); tone(o, a, 95, .22, { type: 'sawtooth', v: .05, bp: 380, q: 1 }); } },
   flutter(o, t) { for (let i = 0; i < 8; i++) nburst(o, t + i * .07, .04, { f: 900, q: 1.2, v: .03, buf: audio.pink }); },
-  puff(o, t) { nburst(o, t, .55, { f: 800, q: .6, v: .14, a: .01 }); nburst(o, t + .05, .9, { type: 'lowpass', f: 300, v: .1, buf: audio.brown }); },
+  puff(o, t) { nburst(o, t, .55, { f: 800, q: .6, v: .08, a: .03 }); nburst(o, t + .05, .9, { type: 'lowpass', f: 300, v: .06, buf: audio.brown }); },
   capybara(o, t) { tone(o, t, 1400, .1, { v: .03, h2: .2 }); tone(o, t + .2, 1350, .1, { v: .025 }); },
-  splash(o, t) { nburst(o, t, .45, { type: 'lowpass', f: 1400, f2: 300, v: .12 }); tone(o, t, 320, .2, { v: .06, f2: 140 }); },
+  splash(o, t) { nburst(o, t, .45, { type: 'lowpass', f: 1400, f2: 300, v: .08, a: .02 }); tone(o, t, 320, .2, { v: .06, f2: 140 }); },
   hiss(o, t) { nburst(o, t, .8, { type: 'highpass', f: 4000, v: .04, a: .05 }); },
   click(o, t) { nburst(o, t, .012, { type: 'highpass', f: 3000, v: .14, a: .001 }); },
 };
 const sfx = {
   at(kind, wx, wy, send = .5, delay = 0) { if (!snd() || !CALL[kind]) return; CALL[kind](voice(wx, wy, send), audio.A.currentTime + .03 + delay); },
   puff(wx, wy) { sfx.at('puff', wx, wy, .4); },
-  found(isNew) { if (!snd()) return; const o = voice(null, null, .3), t = audio.A.currentTime + .02;
-    for (let i = 0; i < 3; i++) nburst(o, t + i * .085, .05, { f: 3400, q: 1.4, v: .035 });
-    tone(o, t + .1, 660, .7, { v: .05, h2: .2 }); if (isNew) tone(o, t + .24, 990, .9, { v: .045, h2: .15 }); },
-  torch() { if (!snd()) return; const o = voice(null, null, .1), t = audio.A.currentTime + .01; nburst(o, t, .015, { type: 'highpass', f: 2500, v: .1, a: .001 }); tone(o, t, 1800, .02, { v: .03 }); },
+  found(isNew) { if (!snd()) return; const o = near(0, .4, -1, .4), t = audio.A.currentTime + .02;   // two soft notes, a third if it's new, then it's written in
+    tone(o, t, 523, 1.8, { v: .032, a: .035, h2: .1 }); tone(o, t + .17, 784, 2, { v: .026, a: .04, h2: .08 });
+    if (isNew) { tone(o, t + .34, 1047, 2.2, { v: .018, a: .05 }); CALL.pencil(near(.35, -.55, -.35, .06), t + .8); } },
+  torch() { if (!snd()) return; const o = near(.25, -.6, -.3, .05), t = audio.A.currentTime + .01; nburst(o, t, .012, { type: 'highpass', f: 2200, v: .06, a: .001 }); nburst(o, t + .07, .01, { type: 'highpass', f: 2600, v: .035, a: .001 }); },
+  close(kind, x, y, z, send) { if (snd()) CALL[kind](near(x, y, z, send), audio.A.currentTime + .015); },
 };
 let CALLERS = [], CRICKETS = [];
 function buildCallers() {
@@ -1949,6 +1983,7 @@ function buildCallers() {
   if (!CRE.some(c => c.sp.id === 'potoo') && r() < .55) add('potoo', rx(), 300, 45, 100);
   if (!CRE.some(c => c.sp.id === 'owl') && r() < .35) add('owl', rx(), 400, 60, 120);
   if (r() < .5) add('screech', rx(), 500, 40, 90);
+  if (NIGHT.rain) add('thunder', rx(), -800, 30, 75);
   if (r() < .3 || NIGHT.hab === 'river') add('pauraque', rx(), WH - 300, 20, 50);
   add('howlers', r() < .5 ? -2000 : WW + 2000, 200, 140, 320);
   CRICKETS = Array.from({ length: 6 }, () => ({ f: 4100 + r() * 1300, p: 2 + (r() * 3 | 0), per: .45 + r() * .8, v: .008 + r() * .014, pan: (r() - .5) * 1.6, next: r() }));
@@ -1965,6 +2000,8 @@ function schedule() {
   }
   for (const k of CRICKETS) { if ((k.next -= .09) > 0) continue; k.next = k.per * (.9 + Math.random() * .2); if (Math.random() < .12) { k.next += 2 + Math.random() * 4; continue; } CALL.cricket(voice(null, null, .2, k.pan), now + .02, k); }
   if (Math.random() < .09 * (NIGHT.rain ? 4 : 1)) sfx.at('drip', cam.x + Math.random() * VW, cam.y + Math.random() * VH, .45);
+  if (Math.random() < .025) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .2);
+  if (NIGHT.rain && Math.random() < .55) { if (Math.random() < .15) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.4 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.x + Math.random() * VW, cam.y + Math.random() * VH, .3); }
   if (Math.random() < .035) sfx.at('katydid', cam.x + Math.random() * VW * 1.4 - VW * .2, cam.y + Math.random() * VH, .3);
   if (NIGHT.hab === 'stream' && Math.random() < .25) sfx.at('bubble', cam.x + Math.random() * VW, F.WY + 40, .3);
   if (Math.random() < .004) sfx.at('gust', null, null, .2);
@@ -1975,7 +2012,7 @@ function toggleSound(on, msg) {
   try { localStorage.setItem('dailies-sound', on ? 'on' : 'off'); } catch (e) {}
   soundPref = on; bedLevels();
   $('#bSound').setAttribute('aria-pressed', on); $('#bSound .x').style.display = on ? 'none' : ''; $('#bSound .w').style.display = on ? '' : 'none';
-  if (msg !== false) toastMsg(on ? 'Sound on' : 'Sound off');
+  if (msg !== false) toastMsg(on ? 'Sound on · best with headphones' : 'Sound off');
 }
 
 // ───────────────────────────────────────────── the field journal (kept in this browser)
@@ -2044,6 +2081,7 @@ function openCard(s, c, isNew) {
   let side = 'R';
   if (c) { const b = bodyOf(c) || [c.x, c.y], [sx] = toScreen(b[0], b[1]); side = sx > W / 2 ? 'L' : 'R'; }
   cardEl.classList.remove('L', 'R'); cardEl.classList.add(side);
+  if (!cardEl.classList.contains('open')) sfx.close('slide', .3, -.4, -.6, .05);
   cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carding');
   cardEl.scrollTop = 0;
   requestAnimationFrame(() => paintPortrait(cardEl.querySelector('.por'), s));
@@ -2052,7 +2090,7 @@ function openCard(s, c, isNew) {
     if (phone && sy > H * .4) cam.ty = b[1] - VH * .28;
     if (!phone && ((side === 'L' && sx < cw + 40) || (side === 'R' && sx > W - cw - 40))) cam.tx = b[0] - VW * (side === 'L' ? .68 : .32); }
 }
-function closeCard() { cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); cardSp = null; cardC = null; }
+function closeCard() { if (cardEl.classList.contains('open')) sfx.close('slide', .3, -.4, -.6, .04); cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); cardSp = null; cardC = null; }
 cardEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('x')) closeCard();
@@ -2078,10 +2116,11 @@ function openJournal() {
   }
   $('#jList').innerHTML = html;
   $('#jFoot').innerHTML = `Rarity is how often each turns up on a night walk in the Amazon, roughly. Your journal is kept in this browser. <button id="jReset">Start a new journal</button>`;
+  sfx.close('page', 0, -.5, -.5, .08);
   jEl.classList.add('open'); jEl.setAttribute('aria-hidden', 'false'); jEl.scrollTop = 0;
   requestAnimationFrame(() => jEl.querySelectorAll('.sp').forEach(b => paintPortrait(b.querySelector('canvas'), SP[b.dataset.id], !!J.found[b.dataset.id])));
 }
-function closeJournal() { jEl.classList.remove('open'); jEl.setAttribute('aria-hidden', 'true'); }
+function closeJournal() { if (jEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5, .04); jEl.classList.remove('open'); jEl.setAttribute('aria-hidden', 'true'); }
 jEl.addEventListener('click', e => {
   if (e.target.closest('.close')) return closeJournal();
   if (e.target.id === 'jReset') { if (e.target.dataset.sure) { J = { found: {}, nights: 0 }; saveJ(); tonight.clear(); hud(); openJournal(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to clear it'; } return; }
@@ -2117,7 +2156,13 @@ function update(dt) {
   if (cam.ty != null) { cam.y += (cam.ty - cam.y) * Math.min(1, dt * (auto ? .9 : 2.2)); if (Math.abs(cam.ty - cam.y) < 1) cam.ty = null; }
   const ox = cam.x, oy = cam.y; clampCam(); if (cam.x !== ox) { cam.vx = 0; if (cam.tx != null && Math.abs(cam.tx - cam.x) > 2 && (cam.tx < 0 || cam.tx > WW - VW)) cam.tx = null; } if (cam.y !== oy) { cam.vy = 0; if (cam.ty != null && (cam.ty < 0 || cam.ty > WH - VH)) cam.ty = null; }
   audio.panAcc = (audio.panAcc || 0) + Math.hypot(cam.x - (audio.px ?? cam.x), cam.y - (audio.py ?? cam.y)); audio.px = cam.x; audio.py = cam.y;
-  if (audio.panAcc > 160 && !auto) { audio.panAcc = 0; sfx.at('rustle', null, null, .15); }
+  if (audio.panAcc > 115 && !auto && (ptr.drag || keys.size) && snd() && audio.A.currentTime - (audio.lastStep || 0) > .3) {
+    audio.panAcc = 0; audio.lastStep = audio.A.currentTime; audio.foot = -(audio.foot || 1);
+    const cx = cam.x + VW / 2, low = cam.y + VH > WH - 520;
+    if (low && F.WY < Infinity && !F.dry(cx) && NIGHT.hab !== 'stream') sfx.close('wade', audio.foot * .3, -.9, -.3, .15);
+    else if (low) sfx.close('step', audio.foot * .32, -.95, -.25, .08);
+    else if (Math.random() < .6) sfx.close('brush', (Math.random() - .5) * 1.6, .1, -.5, .15);
+  }
   // the torch eases after your hand, with a little tremble
   const tk = Math.min(1, dt * (auto ? 3 : 14)); TORCH.x += (TORCH.tx - TORCH.x) * tk; TORCH.y += (TORCH.ty - TORCH.y) * tk;
   const tr = Math.sin(perf.t * 7.3) * .6 + Math.sin(perf.t * 11.1) * .4;
