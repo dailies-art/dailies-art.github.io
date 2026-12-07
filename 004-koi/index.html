@@ -982,6 +982,7 @@ uniform sampler2D uFloor, uFish, uShad, uHt, uIce;
 uniform vec2 uRes, uWH, uGrid, uSunOff, uWind; uniform float uTime, uU, uD, uSunI, uAmb, uCloud, uNight, uFlash, uSnow;
 uniform vec3 uSky, uGlint, uTint, uLan, uSunL; uniform vec4 uCan;
 out vec4 o;
+vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); return max((c - .35) * 1.08 + .35, 0.); }   // the colour grade: a little more saturation and contrast
 vec2 h2(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
 float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
@@ -1056,7 +1057,7 @@ void main(){
   col += uFlash * (.22 + fl * 1.1) * vec3(.85, .9, 1.);
   vec2 vv = uv - .5; col *= 1. - .5 * dot(vv, vv);
   col = col / (1. + col * .1) * 1.06;
-  o = vec4(col, 1.);
+  o = vec4(grade(col), 1.);
 }`;
 const VS_SPR = `#version 300 es
 layout(location=0) in vec2 aP; layout(location=1) in vec2 aT; layout(location=2) in vec4 aC;
@@ -1067,11 +1068,13 @@ const FS_SPR = `#version 300 es
 precision highp float;
 in vec2 vT; in vec4 vC; in vec2 vP; uniform sampler2D uTex; uniform float uShadow, uLight, uSnow, uNight, uFlash; uniform vec3 uTint, uLan;
 out vec4 o;
+vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); return max((c - .35) * 1.08 + .35, 0.); }   // the colour grade: a little more saturation and contrast
 void main(){
   vec4 t = texture(uTex, vT); if (uShadow > .5) { o = vec4(t.a * vC.x * .75); return; }
   vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z));
   vec3 c = mix(t.rgb, vec3(.93, .95, .98) * t.a, uSnow * .78 * vC.w);       // snow settling on the pads and leaves
-  o = vec4(c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + uFlash) * vC.z, t.a) * vC.x;
+  vec3 lit = c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + uFlash) * vC.z; if (t.a > .004) lit = grade(lit / t.a) * t.a;
+  o = vec4(lit, t.a) * vC.x;
 }`;
 const FS_FOG = `#version 300 es
 precision highp float;
