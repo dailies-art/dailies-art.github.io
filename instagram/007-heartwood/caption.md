@@ -29,6 +29,8 @@ Time is the cut end of the trunk. Turn the rings and the tree grows, or ungrows.
 
 Then it dies, and the second half begins. Beetles open the bark. Fungus softens the wood. Ants carve rooms in it, a woodpecker comes for the ants, and a small owl moves into the hole. The tree falls, slowly, and feeds everything after it.
 
+There are three more places to go: a baobab in Madagascar, a saguaro in Arizona, and a mangrove in Florida that stands in the sea.
+
 Slide the lens over the trunk to see who is inside. Headphones on: rain on moss, creaking wood, small jaws chewing, and one long soft fall.
 
 Live in your browser → link in bio
