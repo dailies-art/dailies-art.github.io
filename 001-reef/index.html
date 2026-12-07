@@ -70,7 +70,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:6px 11px;border-radius:10px;background:rgba(3,18,28,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);font-size:12.5px;white-space:nowrap;opacity:0;transition:opacity .25s;transform:translate(-50%,-100%)}
 #tag i{font-family:var(--serif);font-size:15px;color:var(--mute);margin-left:7px}
 #tag.on{opacity:1}
-#toast{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(3,18,28,.8);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center}
+#toast{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 24px);z-index:8;padding:9px 16px;border-radius:999px;background:rgba(3,18,28,.8);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1s infinite}
 #info{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:rgba(3,17,27,.8);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
@@ -145,8 +145,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #dive .src{font-size:11px;line-height:1.5;color:var(--mute);opacity:.75;margin:12px 0 10px}
 #dive .tg{all:unset;cursor:pointer;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-top:6px}#dive .tg:hover{background:rgba(255,255,255,.08)}
 #dive .tg[aria-pressed=true]{background:rgba(255,236,205,.18);border-color:rgba(255,236,205,.5)}#dive .tg.wide{display:block;text-align:center;background:#7fe3d0;color:#03202a;border-color:transparent}
-#quest{position:fixed;left:50%;top:calc(max(20px,env(safe-area-inset-top)) + 48px);transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;border-radius:999px;background:rgba(3,18,28,.82);border:1px solid rgba(127,227,208,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:7}
-#quest.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#quest{position:fixed;left:50%;top:calc(max(20px,env(safe-area-inset-top)) + 48px);transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;border-radius:24px;background:rgba(3,18,28,.82);border:1px solid rgba(127,227,208,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:7}
+#quest.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}body:has(#info.open,#where.open,#card.open) #quest{opacity:0;pointer-events:none}
 #quest span{white-space:nowrap;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7fe3d0}#quest i{color:var(--mute);font-style:normal}
 #quest button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}#quest button:hover{background:rgba(255,255,255,.12)}
 #card .web{margin-top:10px;font-size:13px;line-height:1.6;color:var(--mute)}#card .web b{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:2px}
@@ -3233,15 +3233,19 @@ function populate() {
 // ───────────────────────────────────────────── main loop
 const sceneList = [];
 let last = performance.now(), slowT = 0, frames = 0, crunchT = 0;
+// Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
+const PACE = new Float32Array(60).fill(16); let paceI = 0;
+function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now;
+  const lp = capped(dt * 1000);
   if (dt > .25) dt = .016;
   dt = Math.min(dt, .05);
   if (RM) dt *= .65;   // prefers-reduced-motion: everything moves slower
   time += dt;
   // adaptive quality
-  if (glOK) { frames++; slowT += dt > .03 ? dt : -dt * .5; slowT = Math.max(0, slowT); if (slowT > 2 && glQuality > .55) { glQuality *= .8; sizeGL(); slowT = 0; } }
+  if (glOK) { frames++; slowT += dt > .03 && !lp ? dt : -dt * .5; slowT = Math.max(0, slowT); if (slowT > 2 && glQuality > .55) { glQuality *= .8; sizeGL(); slowT = 0; } }
   NIGHT += (nightTarget - NIGHT) * Math.min(1, dt * 1.2);
   updateTorch(dt);
   current = .1 * Math.sin(time * .13) + .04 * Math.sin(time * .41);
@@ -3408,7 +3412,7 @@ function inShot() {
 }
 // P saves a postcard: the frame plus region, date and who's in shot. In clean mode (H, ?clean) it saves the bare frame.
 function photo() {
-  const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(src === canvas ? 'Photo saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
+  const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(src === canvas ? 'Photo saved' : matchMedia('(pointer: coarse)').matches ? 'Postcard saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
   if (document.body.classList.contains('clean')) return save(canvas, `dailies-001-reef-${stamp()}.png`);
   const w = canvas.width, h = canvas.height, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'), s = Math.min(w, h) / 760, pad = 38 * s;
@@ -3483,13 +3487,16 @@ function wake() {
 function start() { document.body.classList.add('started'); maybeAsk(); }
 setTimeout(start, 7000);
 function toPos(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+let lastMove = 0;
+// one finger at a time; a new first touch always starts afresh, in case the phone never told us the last one had lifted
 canvas.addEventListener('pointerdown', e => {
-  const [x, y] = toPos(e); ptr.down = true; ptr.sx = x; ptr.sy = y; ptr.st = performance.now(); ptr.x = x; ptr.y = y; ptr.on = true; ptr.mouse = e.pointerType === 'mouse';
+  if (ptr.down && !e.isPrimary) return;
+  const [x, y] = toPos(e); ptr.down = true; ptr.id = e.pointerId; ptr.speed = 0; lastMove = performance.now(); ptr.sx = x; ptr.sy = y; ptr.st = performance.now(); ptr.x = x; ptr.y = y; ptr.on = true; ptr.mouse = e.pointerType === 'mouse';
   if (infoEl.classList.contains('open') || whereOpen()) { closeInfo(); closeWhere(); ptr.down = false; ptr.cancel = true; } else ptr.cancel = false;
   wake();
 });
-let lastMove = 0;
 window.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' && (!ptr.down || e.pointerId !== ptr.id)) return;
   const [x, y] = toPos(e), now = performance.now(), dtm = Math.max(1, now - lastMove) / 1000; lastMove = now;
   const inst = Math.hypot(x - ptr.x, y - ptr.y) / dtm;
   ptr.speed = lerp(ptr.speed, Math.min(inst, 6000), .35);
@@ -3500,8 +3507,9 @@ window.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') wake();
 });
 canvas.addEventListener('pointerleave', () => { ptr.on = false; });
+window.addEventListener('pointercancel', e => { if (e.pointerId === ptr.id) { ptr.down = false; ptr.on = false; } });
 window.addEventListener('pointerup', e => {
-  if (!ptr.down) return; ptr.down = false;
+  if (!ptr.down || e.pointerId !== ptr.id) return; ptr.down = false;
   if (ptr.cancel) return;
   const [x, y] = toPos(e);
   if (Math.hypot(x - ptr.sx, y - ptr.sy) < 14 && performance.now() - ptr.st < 600) {
@@ -3532,10 +3540,10 @@ function newReef() {
   const u = new URL(location.href); u.searchParams.set('seed', SEED.toString(36)); history.replaceState(null, '', u);
   closeInfo(); applyRegion(REGION_ID, false, 'Growing a new reef in');
 }
-function openInfo() { infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
+function openInfo() { closeWhere(); closeDive(); closeCard(); closeFood(); infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
-function toggleNight() { nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); $('#bBlue').hidden = nightTarget < .5; toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
-function visitorBtn() { const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit = Math.max(nextVisit, 40); start(); }
+function toggleNight() { closeWhere(); nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); $('#bBlue').hidden = nightTarget < .5; toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
+function visitorBtn() { closeWhere(); closeDive(); closeCard(); const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit = Math.max(nextVisit, 40); start(); }
 function feedBtn() { feed(R(.25, .75) * W, surfaceY + R(30, 80) * U); start(); }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 $('#bDive').onclick = () => diveOpen() ? closeDive() : openDive();
@@ -3566,6 +3574,8 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 $('#bSound').setAttribute('aria-pressed', soundPref);
 $('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (!audio.on && soundPref) {
@@ -3590,6 +3600,7 @@ foodEl.innerHTML = FOOD_ORDER.map((f, i) => `<button data-f="${f}" aria-pressed=
 foodEl.inert = true;
 let foodT = 0;
 function openFood() {
+  closeWhere(); closeDive(); closeCard();
   foodEl.classList.add('open'); foodEl.setAttribute('aria-hidden', 'false'); foodEl.inert = false; clearTimeout(foodT);
   foodT = setTimeout(function hide() { if (foodEl.matches(':hover') || foodEl.contains(document.activeElement)) { foodT = setTimeout(hide, 1500); return; } closeFood(); }, 6000);
 }
@@ -3787,7 +3798,7 @@ function select(o, k) {
   sel.key = k; sel.last = k; sel.obj = o || null; sel.t = 0;
   if (changed || !cardOpen()) showCard(k); else updateRole();
   if (o) sfxBloop(.1);
-  tagEl.classList.remove('on'); start(); wake();
+  tagEl.classList.remove('on'); closeWhere(); closeDive(); closeFood(); start(); wake();
 }
 function cycle(d) {
   const L = isReef(sel.key) ? reefKeys() : ORDER;
@@ -4435,7 +4446,7 @@ function renderRegionList() {
   $('#wList').innerHTML = REGION_ORDER.map(id => `<button data-r="${id}" class="${id === REGION_ID ? 'on' : ''}"><b>${REGIONS[id].name}</b><span>${REGIONS[id].sub}</span></button>`).join('');
   for (const b of $('#wList').querySelectorAll('button')) b.onclick = () => chooseRegion(b.dataset.r);
 }
-function openWhere() { closeInfo(); closeCard(); closeDive(); renderRegionList(); renderMap(); $('#wNote').textContent = ''; whereEl.classList.add('open'); whereEl.setAttribute('aria-hidden', 'false'); store.set('reef.asked', '1'); wake(); }
+function openWhere() { closeInfo(); closeCard(); closeDive(); closeFood(); renderRegionList(); renderMap(); $('#wNote').textContent = ''; whereEl.classList.add('open'); whereEl.setAttribute('aria-hidden', 'false'); store.set('reef.asked', '1'); wake(); }
 function closeWhere() { whereEl.classList.remove('open'); whereEl.setAttribute('aria-hidden', 'true'); }
 function chooseRegion(id, how) {
   store.set('reef.region', id); closeWhere();
@@ -4462,7 +4473,7 @@ let askedOnce = false;
 function maybeAsk() {
   if (askedOnce) return; askedOnce = true;
   if (store.get('reef.region') || store.get('reef.asked') || params.has('region') || params.has('clean') || params.has('frame')) return;
-  setTimeout(() => { if (!cardOpen() && !infoEl.classList.contains('open') && !document.body.classList.contains('clean') && !rec) openWhere(); }, 1600);
+  setTimeout(() => { if (!cardOpen() && !infoEl.classList.contains('open') && !document.body.classList.contains('clean') && !rec) { store.set('reef.asked', '1'); toastMsg('Tap the pin below to fill it from your nearest reef'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 5000); } }, 3200);
 }
 function renderInfoLists() {
   const L = logged(), got = ORDER.filter(k => L.includes(k)).length;
@@ -4656,7 +4667,7 @@ function diveNote() {
     : 'Alert level 3: reef-wide coral death likely. The reef goes quiet.';
 }
 const diveEl = $('#dive'), diveOpen = () => diveEl.classList.contains('open');
-function openDive() { closeInfo(); closeWhere(); diveEl.classList.add('open'); diveEl.setAttribute('aria-hidden', 'false'); $('#bDive').setAttribute('aria-pressed', 'true'); diveNote(); wake(); }
+function openDive() { closeInfo(); closeWhere(); closeCard(); closeFood(); diveEl.classList.add('open'); diveEl.setAttribute('aria-hidden', 'false'); $('#bDive').setAttribute('aria-pressed', 'true'); diveNote(); wake(); }
 function closeDive() { diveEl.classList.remove('open'); diveEl.setAttribute('aria-hidden', 'true'); $('#bDive').setAttribute('aria-pressed', 'false'); }
 $('#dDepth').oninput = e => { DIVE.depth = +e.target.value; diveNote(); };
 $('#dDepth').onchange = () => {
@@ -4771,7 +4782,7 @@ function questPool() { const here = new Set([...ORDER, ...reefKeys()]); return Q
 function nextQuest() {
   const pool = questPool(); if (!pool.length) return stopQuest();
   quest.on = true; quest.i = pool[(pool.indexOf(quest.i) + 1) % pool.length];
-  const Q = QUESTS[quest.i]; questEl.innerHTML = `<span>Spot it</span>${Q.q}${Q.hint ? ` <i>· ${Q.hint}</i>` : ''}<button aria-label="Skip">›</button><button aria-label="Stop">×</button>`;
+  const Q = QUESTS[quest.i]; questEl.innerHTML = `<span>Spot it</span><div>${Q.q}${Q.hint ? ` <i>· ${Q.hint}</i>` : ''}</div><button aria-label="Skip">›</button><button aria-label="Stop">×</button>`;
   questEl.classList.add('on');
   questEl.querySelectorAll('button')[0].onclick = nextQuest; questEl.querySelectorAll('button')[1].onclick = stopQuest;
 }

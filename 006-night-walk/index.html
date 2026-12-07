@@ -1121,7 +1121,7 @@ function* sculpt(M, sc) {                                           // draws a m
   for (const q of P) {
     const [ax, ay, az] = q.a, dx = q.b[0] - ax, dy = q.b[1] - ay, dz = q.b[2] - az, L2 = dx * dx + dy * dy + 1e-6, L = Math.sqrt(L2), m = dz / L, mk = m / Math.sqrt(1 + m * m), rm = Math.max(q.r0, q.r1) + bs * 4, dr = q.r1 - q.r0, fl = q.f || 1, pat = q.pat, g0 = q.g || 0, ci = q.ci || --solo;
     const i0 = Math.max(0, Math.floor((Math.min(ax, q.b[0]) - rm - x0) * sc)), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, q.b[0]) + rm - x0) * sc)), j0 = Math.max(0, Math.floor((Math.min(ay, q.b[1]) - rm - y0) * sc)), j1 = Math.min(h - 1, Math.ceil((Math.max(ay, q.b[1]) + rm - y0) * sc));
-    for (let j = j0; j <= j1; j++) { const uy = (j + .5) / sc + y0 - ay;
+    for (let j = j0; j <= j1; j++) { const uy = (j + .5) / sc + y0 - ay; if ((work += i1 - i0) > 7000) { work = 0; yield; }
       for (let i = i0; i <= i1; i++) {
         const ux = (i + .5) / sc + x0 - ax, tu = (ux * dx + uy * dy) / L2, t0 = tu < 0 ? 0 : tu > 1 ? 1 : tu, r = q.r0 + dr * t0, ex = ux - dx * t0, ey = uy - dy * t0, sd = Math.sqrt(ex * ex + ey * ey) - r;
         if (sd > bs * 4) continue; const k = j * w + i, sa = Math.exp(-sd / bs); if (LC[k] !== ci) { LC[k] = ci; LA[k] = LE[k] = 0; } if (sa > LA[k]) { SA[k] += sa - LA[k]; LA[k] = sa; }   // links of one chain meet as a plain union, so a limb stays smooth
@@ -1130,25 +1130,24 @@ function* sculpt(M, sc) {                                           // draws a m
         let c = q.c, gg = g0; if (pat) { BUMP = 0; GLOSS = -1; const rr = q.r0 + dr * t; c = pat(ux + ax, uy + ay, q.u0 + (q.u1 - q.u0) * t, (ux * dy - uy * dx) / L / (rr || 1), (uy - dy * t) / (rr || 1), q) || q.c; z += BUMP; if (GLOSS >= 0) gg = GLOSS; }
         if (z > TZ[k]) TZ[k] = z; const e = Math.exp(z / b), p = LE[k]; if (e > p) { SW[k] += e - p; CRr[k] += c[0] * e - L0[k] * p; CG[k] += c[1] * e - L1[k] * p; CB[k] += c[2] * e - L2c[k] * p; GL[k] += gg * e - LG[k] * p; LE[k] = e; L0[k] = c[0]; L1[k] = c[1]; L2c[k] = c[2]; LG[k] = gg; }
       } }
-    work += (i1 - i0) * (j1 - j0); if (work > 24000) { work = 0; yield; }
   }
   const Hh = new Float32Array(N), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data; let zm = -1e9, zn = 1e9;
   for (let k = 0; k < N; k++) { if (SW[k] > 0) { const v = b * Math.log(SW[k]); Hh[k] = v; if (SA[k] > 1) { if (v > zm) zm = v; if (v < zn) zn = v; } } else Hh[k] = -1e3; }
-  if (M.sm) { const sr = Math.max(1, Math.round(M.sm * sc)), t2 = new Float32Array(N); for (let q = 0; q < 2; q++) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; if (SA[k] <= .5) { t2[k] = Hh[k]; continue; } let s = 0, n = 0; for (let d = -sr; d <= sr; d++) { const a = q ? j + d : i + d; if (a < 0 || a >= (q ? h : w)) continue; const kk = q ? a * w + i : j * w + a; if (Hh[kk] > -900 && Math.abs(Hh[kk] - Hh[k]) < 2.4 * sr / sc + .6) { s += Hh[kk]; n++; } } t2[k] = s / n; } Hh.set(t2); } yield; }   // wet skin: smoothed before it is lit
+  if (M.sm) { const sr = Math.max(1, Math.round(M.sm * sc)), t2 = new Float32Array(N); for (let q = 0; q < 2; q++) { for (let j = 0; j < h; j++) { if ((work += w * sr) > 30000) { work = 0; yield; } for (let i = 0; i < w; i++) { const k = j * w + i; if (SA[k] <= .5) { t2[k] = Hh[k]; continue; } let s = 0, n = 0; for (let d = -sr; d <= sr; d++) { const a = q ? j + d : i + d; if (a < 0 || a >= (q ? h : w)) continue; const kk = q ? a * w + i : j * w + a; if (Hh[kk] > -900 && Math.abs(Hh[kk] - Hh[k]) < 2.4 * sr / sc + .6) { s += Hh[kk]; n++; } } t2[k] = s / n; } } Hh.set(t2); } yield; }   // wet skin: smoothed before it is lit
   // creases: where the form around a point stands higher than the point itself
   const rad = Math.max(2, Math.round((M.ao || 2.6) * sc)), AO = new Float32Array(N), tmp = new Float32Array(N), lo = zn - 2, get = v => v < lo ? lo : v;
   for (let j = 0; j < h; j++) { let s = 0; const o = j * w; for (let i = -rad; i <= rad; i++) s += get(Hh[o + clamp(i, 0, w - 1)]); for (let i = 0; i < w; i++) { tmp[o + i] = s / (2 * rad + 1); s += get(Hh[o + Math.min(w - 1, i + rad + 1)]) - get(Hh[o + Math.max(0, i - rad)]); } }
   for (let i = 0; i < w; i++) { let s = 0; for (let j = -rad; j <= rad; j++) s += tmp[clamp(j, 0, h - 1) * w + i]; for (let j = 0; j < h; j++) { AO[j * w + i] = s / (2 * rad + 1); s += tmp[Math.min(h - 1, j + rad + 1) * w + i] - tmp[Math.max(0, j - rad) * w + i]; } }
   yield;
   const lx = -.22, ly = -.62, lz = .75, hl = Math.hypot(lx, ly, lz + 1), hx = lx / hl, hy = ly / hl, hz = (lz + 1) / hl, aoK = .16 / (M.ao || 2.6) * 2.2, dep = M.depth ?? .38, rim = M.rim ?? .22;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  for (let j = 0; j < h; j++) { if ((work += w) > 12000) { work = 0; yield; } for (let i = 0; i < w; i++) {
     const k = j * w + i; if (SA[k] <= 0) continue; const sd = -bs * Math.log(SA[k]) * sc, al = clamp(.5 - sd, 0, 1); if (al <= 0) continue;
     const c0 = Hh[k], hh = (a, d) => { const v = Hh[a]; return v < lo ? c0 - d : v; }, dd = 1.6 / sc;
     const nx0 = -(hh(i < w - 1 ? k + 1 : k, dd) - hh(i ? k - 1 : k, dd)) * sc * .5, ny0 = -(hh(j < h - 1 ? k + w : k, dd) - hh(j ? k - w : k, dd)) * sc * .5, nl = 1 / Math.sqrt(nx0 * nx0 + ny0 * ny0 + 1), nx = nx0 * nl, ny = ny0 * nl, nz = nl;
     const df = Math.max(0, nx * lx + ny * ly + nz * lz), ao = clamp(1.04 - Math.max(0, AO[k] - c0) * aoK, .35, 1.04), dk = 1 - dep * clamp((zm - c0) / (zm - zn + 1), 0, 1), gl = GL[k] / SW[k], sp = Math.max(0, nx * hx + ny * hy + nz * hz);
     const lit = (.3 + .82 * df) * ao * dk, fr = Math.pow(1 - nz, 3) * rim * (ny < 0 ? 1 : .35), s1 = gl * (Math.pow(sp, 60) * 210 + Math.pow(sp, 14) * 46) * ao, e = 1 / SW[k];
     D[k * 4] = CRr[k] * e * (lit + fr) + s1; D[k * 4 + 1] = CG[k] * e * (lit + fr) + s1; D[k * 4 + 2] = CB[k] * e * (lit + fr * .9) + s1 * .96; D[k * 4 + 3] = al * 255 * (M.alpha || 1);
-  }
+  } }
   g.putImageData(im, 0, 0); yield;
   // the coat: every hair starts in the colour of the skin under it and follows the body back
   g.lineCap = 'round'; const R = mulberry32(M.seed || 5), den = M.den || 1; let cnt = 0;
@@ -1162,7 +1161,7 @@ function* sculpt(M, sc) {                                           // draws a m
       let vx = fx0 * dir - fy0 * v * .45 + (a1 - .5) * .5, vy = fy0 * dir + fx0 * v * .45 + (a2 - .5) * .5 + (q.droop ?? .22); const vl = 1 / Math.hypot(vx, vy), len = q.fur * (.55 + a3 * .75) * sc; vx *= vl; vy *= vl;
       const f = (.66 + a1 * .62) * (a2 > .9 ? 1.25 : 1), X = (px - x0) * sc, Y = (py - y0) * sc;
       g.strokeStyle = `rgba(${Math.min(255, D[k * 4] * f) | 0},${Math.min(255, D[k * 4 + 1] * f) | 0},${Math.min(255, D[k * 4 + 2] * f) | 0},${.5 + a3 * .4})`; g.lineWidth = Math.max(.45, (.16 + a2 * .16) * fw * sc);
-      g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + vx * len * .6, Y + vy * len * .5, X + vx * len, Y + vy * len + len * .12); g.stroke(); if (++cnt % 500 === 0) yield;
+      g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + vx * len * .6, Y + vy * len * .5, X + vx * len, Y + vy * len + len * .12); g.stroke(); if (++cnt % 160 === 0) yield;
     } }
   function line(l) { const p = l.p.map(v => [(v[0] - x0) * sc, (v[1] - y0) * sc]); g.strokeStyle = l.c; g.lineWidth = Math.max(.5, l.w * sc); g.lineJoin = 'round'; g.beginPath(); g.moveTo(...p[0]); if (p.length === 3) g.quadraticCurveTo(...p[1], ...p[2]); else for (const v of p.slice(1)) g.lineTo(...v); g.stroke(); }
   // eyes last, set into the head
@@ -1907,7 +1906,10 @@ canvas.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glO
 
 let RQ = 1, slowT = 0;                                               // drawn at a little less than full sharpness if the phone is struggling
 function sizeCanvas() { canvas.width = Math.round(W * DPR * RQ); canvas.height = Math.round(H * DPR * RQ); }
-function easeOff(dt) { if (HD || (CLEAN && !EMBED) || rec) return; slowT = perf.ms > 23 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2.2 && RQ * DPR > 1) { RQ = Math.max(1 / DPR, RQ * .82); slowT = 0; sizeCanvas(); } }
+// Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
+const PACE = new Float32Array(60).fill(16); let paceI = 0;
+function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
+function easeOff(dt, lp) { if (HD || (CLEAN && !EMBED) || rec) return; slowT = perf.ms > 23 && !lp ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2.2 && RQ * DPR > 1) { RQ = Math.max(1 / DPR, RQ * .82); slowT = 0; sizeCanvas(); } }
 function layout() {
   let vw = innerWidth, vh = innerHeight;
   if (FRAME && /^\d+x\d+$/.test(FRAME)) { const [a, b] = FRAME.split('x').map(Number), k = Math.min(vw / a, vh / b); vw = Math.round(a * k); vh = Math.round(b * k); }
@@ -2295,21 +2297,44 @@ function hud() {
 // portraits, for the cards and the journal: the animal drawn by itself, cropped and fitted
 const PORT = {};
 const BOX = { bat: [-36, -20, 74, 34], fishingbat: [-54, -30, 110, 58], moth: [-22, -33, 44, 66], morpho: [-27, -38, 52, 76], heliconius: [-22, -43, 48, 86], hummingbird: [-16, -30, 42, 52], leafcutter: [-44, -26, 112, 30], fireflies: [-34, -24, 68, 48] };
-function portrait(s) {
-  if (PORT[s.id]) return PORT[s.id];
-  const S = 420, cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'), bx = BOX[s.id] || bounds(s.id), k = (S - 24) / Math.max(bx[2], bx[3]);
+function portrait(s, S = 420) {
+  const pk = S < 420 ? s.id + '~' : s.id; if (PORT[s.id]) return PORT[s.id]; if (PORT[pk]) return PORT[pk];
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S; const g = cv.getContext('2d'), bx = BOX[s.id] || bounds(s.id), k = (S - 24) / Math.max(bx[2], bx[3]);
   const c = { sp: s, t: 1.3, s: 1, face: 1, dir: 1, v: 0, a: 1, seed: 12345, ph: 0, found: true, lit: 0, look: 0, surf: .5, flash: 0, sink: 0, port: 1, psc: k, var: 0, x: 0, y: 0 };
   g.translate(S / 2, S / 2); g.scale(k, k); g.translate(-bx[0] - bx[2] / 2, -bx[1] - bx[3] / 2); EYES = null;
   if (s.id === 'leafcutter') { const keepF = F; F = { TRAIL: [[-40, 0], [44, 0]] }; c.L = 84; c.ants = Array.from({ length: 4 }, (_, i) => ({ s: .1 + i * .25, leaf: i !== 2, rider: i === 1, c: [[86, 142, 58], [110, 156, 62], [0, 0, 0], [70, 124, 54]][i], sz: 1.9, back: false })); try { DRAW.leafcutter(g, c); } catch (e) {} F = keepF; }
   else if (s.id === 'fireflies') { for (let i = 0; i < 9; i++) { const x = Math.cos(i * 2.4) * 30 * (i / 9 + .3), y = Math.sin(i * 2.4) * 18 * (i / 9 + .3), gr = g.createRadialGradient(x, y, 0, x, y, 6); gr.addColorStop(0, 'rgba(230,255,140,1)'); gr.addColorStop(1, 'rgba(200,255,90,0)'); g.fillStyle = gr; g.fillRect(x - 6, y - 6, 12, 12); } }
   else { try { drawCreature(g, c); } catch (e) { console.warn(s.id, e); } }
   for (const [q, e] of SHOP) if (q.includes('|p|')) SHOP.delete(q);
-  const w = bx[2] * k + 16, h = bx[3] * k + 16; return (PORT[s.id] = { cv, box: [(S - w) / 2, (S - h) / 2, w, h] });
+  const w = bx[2] * k + 16, h = bx[3] * k + 16; return (PORT[pk] = { cv, box: [(S - w) / 2, (S - h) / 2, w, h] });
 }
-function paintPortrait(cv, s, known = true) {
+const portDone = (s, known) => PORT[s.id] || (!known && PORT[s.id + '~']);
+function portParts(s, known) {                                       // what it is made of, at the size it will be drawn
+  if (s.id === 'leafcutter' || s.id === 'fireflies') return []; const bx = BOX[s.id] || bounds(s.id), k = ((known ? 420 : 168) - 24) / Math.max(bx[2], bx[3]);
+  return (PARTS[s.id] || (MODEL[s.id] ? [[s.id, 0]] : [])).map(([id, v]) => sprite(id, 'p', k, v));
+}
+// a portrait is sculpted a few milliseconds a frame and fades in when it is done, so meeting someone never holds the scene up
+const PQ = []; let pqOn = 0;
+function portTick() {
+  const t0 = performance.now();
+  while (PQ.length && performance.now() - t0 < 7) {
+    const q = PQ[0]; if (!q.cv.isConnected) { PQ.shift(); continue; }
+    if (!portDone(q.s, q.known)) {
+      if (!q.parts) { q.parts = portParts(q.s, q.known); continue; }
+      const e = q.parts.find(e => !e.s); if (e) { e.want = Infinity; if (!e.gen) e.gen = e.make(); const r = e.gen.next(); if (r.done) { e.s = r.value; e.gen = null; } continue; }
+    }
+    PQ.shift(); portDraw(q.cv, q.s, q.known); q.cv.style.opacity = '';
+  }
+  if (PQ.length) requestAnimationFrame(portTick); else pqOn = 0;
+}
+function paintPortrait(cv, s, known = true, first = true) {
+  if (!cv) return; if (portDone(s, known)) return portDraw(cv, s, known);
+  cv.style.transition = 'opacity .35s'; cv.style.opacity = 0; PQ[first ? 'unshift' : 'push']({ cv, s, known }); if (!pqOn) { pqOn = 1; requestAnimationFrame(portTick); }
+}
+function portDraw(cv, s, known) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), w = Math.max(60, r.width || 300), h = Math.max(45, r.height || 150);
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const p = portrait(s), [bx, by, bw, bh] = p.box, k = Math.min(w * .86 / bw, h * .82 / bh, 2.2);
+  const p = portrait(s, known ? 420 : 168), [bx, by, bw, bh] = p.box, k = Math.min(w * .86 / bw, h * .82 / bh, known ? 2.2 : 5.5);
   g.drawImage(p.cv, bx, by, bw, bh, (w - bw * k) / 2, (h - bh * k) / 2, bw * k, bh * k);
   if (!known) { g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(120,135,125,.16)'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
 }
@@ -2414,9 +2439,9 @@ function openJournal() {
   $('#jFoot').innerHTML = `Rarity is how often each turns up on a walk in the Amazon, by night or by day, roughly. Your journal is kept in this browser. <button id="jReset">Start a new journal</button>`;
   sfx.close('page', 0, -.5, -.5, .08);
   jEl.classList.add('open'); jEl.setAttribute('aria-hidden', 'false'); jEl.scrollTop = 0;
-  const list = [...jEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++jRun, step = () => { const t0 = performance.now(); while (list.length && performance.now() - t0 < 12) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), SP[b.dataset.id], !!J.found[b.dataset.id]); } if (list.length && my === jRun && jEl.classList.contains('open')) requestAnimationFrame(step); }; requestAnimationFrame(step);   // the pictures are developed a few at a time
+  const list = [...jEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++jRun, step = () => { const t0 = performance.now(); if (my !== jRun || !jEl.classList.contains('open')) return; while (list.length && performance.now() - t0 < 8) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), SP[b.dataset.id], !!J.found[b.dataset.id], false); } if (list.length) requestAnimationFrame(step); }; setTimeout(step, 520);   // the pictures are developed a few at a time
 }
-function closeJournal() { if (jEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5, .04); jEl.classList.remove('open'); jEl.setAttribute('aria-hidden', 'true'); }
+function closeJournal() { PQ.length = 0; if (jEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5, .04); jEl.classList.remove('open'); jEl.setAttribute('aria-hidden', 'true'); }
 jEl.addEventListener('click', e => {
   if (e.target.closest('.close')) return closeJournal();
   if (e.target.id === 'jReset') { if (e.target.dataset.sure) { J = { found: {}, nights: 0, stars: [] }; saveJ(); tonight.clear(); hud(); openJournal(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to clear it'; } return; }
@@ -2496,11 +2521,11 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now;
   if (!(dt > 0) || dt > 1) dt = 1 / 60;                             // back from a hidden tab
-  perf.ms = lerp(perf.ms, dt * 1000, .05); dt = Math.min(dt, 1 / 30);
+  perf.ms = lerp(perf.ms, dt * 1000, .05); const lp = capped(dt * 1000); dt = Math.min(dt, 1 / 30);
   if (paused || !NIGHT) return;
   const t0 = performance.now(); update(dt); drawAnimals(dt); workshop(CLEAN && !EMBED ? 30 : perf.ms > 24 ? 4 : 7); const t1 = performance.now(); render(); const t2 = performance.now();
   perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);
-  easeOff(dt); if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
+  easeOff(dt, lp); if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
 
@@ -2516,7 +2541,7 @@ function interact() { if (auto) { auto = false; cam.tx = cam.ty = null; for (con
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); const [x, y] = local(e);
   if (jEl.classList.contains('open')) closeJournal(); if (infoEl.classList.contains('open')) closeInfo();
-  ptr.n++; if (ptr.id != null && ptr.id !== e.pointerId) return;
+  if (ptr.id != null && ptr.id !== e.pointerId && !e.isPrimary) return;   // a new first touch starts afresh, in case the phone never told us the last one had lifted
   ptr.id = e.pointerId; ptr.type = e.pointerType; ptr.sx = ptr.x = ptr.lx = x; ptr.sy = ptr.y = ptr.ly = y; ptr.t0 = ptr.lt = performance.now(); ptr.drag = false; ptr.hold = false; ptr.vx = ptr.vy = 0;
   try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
   interact(); cam.vx = cam.vy = 0;
@@ -2582,7 +2607,7 @@ function photo() {
     q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(cardSp ? cardSp.n : 'Night Walk', pad, h - pad - 18 * s);
     q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText(`${HABITATS[NIGHT.hab].n} · ${tonight.size} of ${present().size} found ${castDay ? 'today' : 'tonight'}`, pad, h - pad + 4 * s);
   }
-  c.toBlob(b => { if (b) { download(b, `dailies-006-night-walk-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
+  c.toBlob(b => { if (b) { download(b, `dailies-006-night-walk-${stamp()}.png`); toastMsg(clean || COARSE ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
 }
 function startRec() {
   if (rec) return stopRec();
@@ -2622,6 +2647,8 @@ $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = close
 for (const el of [infoEl, jEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
 if (COARSE) { $('#title .hint span').textContent = 'Drag to look around · tap to point the torch'; $('#bFull').hidden = true; }
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (EMBED) return;

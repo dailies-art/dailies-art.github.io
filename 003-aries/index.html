@@ -1806,7 +1806,7 @@ function composite(c) { const g = c.getContext('2d'); g.drawImage(canvas, 0, 0, 
 function photo() {
   shotCb = () => {
     const clean = document.body.classList.contains('clean');
-    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
+    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : (matchMedia('(pointer: coarse)').matches ? 'Postcard saved' : 'Postcard saved · press H first for a clean frame')); } }, 'image/png');
     const w = canvas.width, h = canvas.height, c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = composite(c);
     if (clean) return save(c, `dailies-003-aries-${stamp()}.png`);
@@ -1871,9 +1871,10 @@ const inWheel = (x, y) => Math.hypot(x - G.C[0], y - G.C[1]) < G.Ro + 30;
 const lamAtPt = (x, y) => mod(15 - (Math.atan2(y - G.C[1], x - G.C[0]) - wheel.rot + Math.PI / 2) / DEG, 360);
 const nearSun = (x, y) => Math.hypot(x - sun.x, y - sun.y) < 48 && Math.hypot(x - G.C[0], y - G.C[1]) > G.R - 30 * G.f;   // the Sun, but not the sign beneath it
 canvas.addEventListener('pointerdown', e => {
+  if (e.isPrimary) { ptrs.clear(); pinch = drag = tap = null; sun.drag = false; }   // a new first touch starts afresh, in case the phone never told us the last one had lifted
   const [x, y] = toStage(e); ptrs.set(e.pointerId, [x, y]); start(); wake(); closeBday();
   if (infoEl.classList.contains('open')) { closeInfo(); tap = null; return; }
-  if (signEl.classList.contains('open') && !document.body.classList.contains('popside')) { sheet(false); tap = null; return; }
+  if (signEl.classList.contains('on') && signEl.classList.contains('open') && !document.body.classList.contains('popside')) { sheet(false); tap = null; return; }
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   if (ptrs.size >= 2) { pinch = true; drag = null; tap = null; return; }
   tap = { id: e.pointerId, sx: x, sy: y, st: performance.now(), moved: false };
@@ -1970,7 +1971,7 @@ $('#bBday').onclick = toggleBday; $('#bToday').onclick = goToday; $('#bNight').o
 $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
-$('#sign .x').onclick = () => { signEl.classList.remove('on'); };
+$('#sign .x').onclick = () => { signEl.classList.remove('on'); sheet(false); };
 // on a phone the card is a sheet: its header peeks out under the wheel; tap it or swipe up to read it all, tap or swipe down to tuck it away
 // Tap the middle and the night sky opens out of it to fill the screen: the thirteen constellations of the Sun's path, larger and named,
 // over a field of fainter stars and the Milky Way where it crosses. Swipe it down (or ×, or Esc) to put it away.
@@ -1978,6 +1979,21 @@ const skyEl = $('#sky'), skyC = skyEl.querySelector('canvas');
 let skySel = -1, skyHit = null, skyCur = { k: 1, ox: 0, oy: 0 }, skyFrom = null, skyZ0 = 0, skyLoop = 0, skyTw = [], skyAt = 0;
 const skyCovers = () => skyEl.classList.contains('on') && !skyEl.style.transform && performance.now() - skyAt > 900;   // the wheel needn't be drawn under it
 const skyS = document.createElement('canvas');                                 // the constellation you tapped, and where everything was drawn
+const skyMW = document.createElement('canvas'), skySt = document.createElement('canvas'); let skyBk = '', skyFaint = [];
+function bakeSky(W2, H2, dpr, cx, cy, Rs, rot) {
+  const rnd = mulberry32(20261207), q = .25, m = Math.ceil(Rs * .4);
+  skyMW.width = Math.ceil((W2 + 2 * m) * q); skyMW.height = Math.ceil((H2 + 2 * m) * q); skyMW.m = m;
+  let g = skyMW.getContext('2d'); g.setTransform(q, 0, 0, q, m * q, m * q); g.globalCompositeOperation = 'lighter';
+  const mwA = signAng(266) + rot, dx = Math.cos(mwA), dy = Math.sin(mwA), span = Math.hypot(W2, H2) * .6;   // the Milky Way crosses the Sun's path by Sagittarius and Gemini
+  for (let k = 0; k < 90; k++) { const t = (rnd() * 2 - 1) * span, o = (rnd() - .5) * Rs * .5, x = cx + dx * t - dy * o, y = cy + dy * t + dx * o, r = Rs * (.16 + rnd() * .22) * (t > 0 ? 1.15 : .8);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,165,220,${.035 + rnd() * .03})`); gr.addColorStop(1, 'rgba(150,165,220,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  skySt.width = Math.round(W2 * dpr); skySt.height = Math.round(H2 * dpr); skyFaint = [];
+  g = skySt.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'lighter';
+  const nF = Math.round(W2 * H2 / 650);
+  for (let k = 0; k < nF; k++) { const x = rnd() * W2, y = rnd() * H2, m = rnd(), r = .35 + m * m * 1.15, a = .18 + m * .6, hue = rnd();
+    if (m > .8) skyFaint.push({ x, y, s: 5 + r * 7, k: k + 500, f: .55 });
+    g.fillStyle = hue < .15 ? `rgba(255,210,170,${a})` : hue < .3 ? `rgba(190,210,255,${a})` : `rgba(240,240,255,${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+}
 function drawSky(t = 1) {
   const W2 = innerWidth, H2 = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), g = skyS.getContext('2d');
   for (const c of [skyC, skyS]) if (c.width !== Math.round(W2 * dpr) || c.height !== Math.round(H2 * dpr)) { c.width = Math.round(W2 * dpr); c.height = Math.round(H2 * dpr); }
@@ -1998,17 +2014,13 @@ function drawSky(t = 1) {
   const e = t >= 1 ? 1 : 1 - Math.pow(1 - t, 3), F = skyFrom || aim;
   const V = skyCur = { k: F.k + (aim.k - F.k) * e, ox: F.ox + (aim.ox - F.ox) * e, oy: F.oy + (aim.oy - F.oy) * e };
   const T = (x, y) => [x * V.k + V.ox, y * V.k + V.oy], zk = 1 + (V.k - 1) * .35;
-  const rnd = mulberry32(20261207);
-  g.save(); g.globalCompositeOperation = 'lighter'; g.setTransform(dpr * V.k, 0, 0, dpr * V.k, dpr * V.ox, dpr * V.oy);
-  const mwA = signAng(266) + rot, dx = Math.cos(mwA), dy = Math.sin(mwA), span = Math.hypot(W2, H2) * .6;   // the Milky Way crosses the Sun's path by Sagittarius and Gemini
-  for (let k = 0; k < 90; k++) { const t = (rnd() * 2 - 1) * span, o = (rnd() - .5) * Rs * .5, x = cx + dx * t - dy * o, y = cy + dy * t + dx * o, r = Rs * (.16 + rnd() * .22) * (t > 0 ? 1.15 : .8);
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(150,165,220,${.035 + rnd() * .03})`); gr.addColorStop(1, 'rgba(150,165,220,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const nF = Math.round(W2 * H2 / 650);
-  for (let k = 0; k < nF; k++) { const x = rnd() * W2, y = rnd() * H2, m = rnd(), r = .35 + m * m * 1.15, a = .18 + m * .6, hue = rnd();
-    if (m > .8) skyTw.push({ x, y, s: 5 + r * 7, k: k + 500, f: .55 });
-    g.fillStyle = hue < .15 ? `rgba(255,210,170,${a})` : hue < .3 ? `rgba(190,210,255,${a})` : `rgba(240,240,255,${a})`; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-  g.restore();
+  // the Milky Way and the faint stars are painted once for this size and turn of the wheel, then only moved: repainting them made the zoom stutter
+  const bk = [W2, H2, dpr, rot.toFixed(4), Rs.toFixed(2)].join();
+  if (skyBk !== bk) { skyBk = bk; bakeSky(W2, H2, dpr, cx, cy, Rs, rot); }
+  g.save(); g.globalCompositeOperation = 'lighter';
+  { const m = skyMW.m; g.drawImage(skyMW, -m * V.k + V.ox, -m * V.k + V.oy, (W2 + 2 * m) * V.k, (H2 + 2 * m) * V.k); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(skySt, 0, 0); g.restore();
+  for (const w of skyFaint) skyTw.push(w);
   const own = ownCons(), L = mod(sun.lam, 360), sc = consAt(L), nc = consAt(L + 180), pos = st => T(...pos0(st)), C0 = T(cx, cy);
   g.strokeStyle = 'rgba(243,215,154,.14)'; g.lineWidth = 1; g.setLineDash([2, 5]); g.beginPath(); g.arc(C0[0], C0[1], Rs * .62 * V.k, 0, TAU); g.stroke(); g.setLineDash([]);   // the Sun's path
   g.lineCap = 'round'; g.lineJoin = 'round';
@@ -2177,6 +2189,8 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 $('#bSound').setAttribute('aria-pressed', soundPref);
 $('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (!audio.on && soundPref && !EMBED) {
@@ -2205,11 +2219,15 @@ function stampDater() { const d = document.querySelector('#title .dater'); if (!
 
 // ───────────────────────────────────────────── loop
 let last = 0, slowT = 0;
+// Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
+const PACE = new Float32Array(60).fill(16); let paceI = 0;
+function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
 const perf = { ms: 16, u: 0, r: 0, o: 0 };
 const ADAPT = !params.has('clean') && !params.has('hd');
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now;
+  const lp = capped(dt * 1000);
   if (!(dt > 0) || dt > .25) dt = .016;
   dt = Math.min(dt, .05); perf.ms = lerp(perf.ms, dt * 1000, .05);
   if (REDUCED) dt *= .65;
@@ -2228,7 +2246,7 @@ function frame(now) {
     rec.t += dt; const left = Math.ceil(rec.dur - rec.t); if (left !== rec.left) { rec.left = left; toastMsg(`<span class="dot"></span>Recording · ${left}s`, true); } if (rec.t >= rec.dur) stopRec();
   }
   if (ADAPT && glOK) {
-    if (perf.ms > 23 && RS > .55) { slowT += dt; if (slowT > 2) { slowT = 0; RS *= .82; perf.ms = 16; layout(); } } else slowT = 0;
+    if (perf.ms > 23 && !lp && RS > .55) { slowT += dt; if (slowT > 2) { slowT = 0; RS *= .82; perf.ms = 16; layout(); } } else slowT = 0;
   }
 }
 

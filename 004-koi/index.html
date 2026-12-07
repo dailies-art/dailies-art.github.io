@@ -1579,6 +1579,10 @@ function layout() {
   if (glOK) sizeGL(); else { canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
   bakeFloor();
 }
+// Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
+const PACE = new Float32Array(60).fill(16); let paceI = 0;
+function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
+let qTop = 1, raised = false;                                          // if going sharper made it slow again, stay a step down
 let last = performance.now(), slow = 0, fast = 0, shotCb = null, simT = 0, birdT = 6, tokT = 25, embedFeedT = 6;
 const flakes = [], drops = [], melts = [], dflies = [];
 const heron = { on: false, x: 0, y: 0, a: 0, t: 0, told: false, hit: new Set() };
@@ -1674,6 +1678,7 @@ function update(dt) {
 function frame(ts) {
   requestAnimationFrame(frame);
   let dt = (ts - last) / 1000; last = ts;
+  const lp = capped(dt * 1000);
   if (dt > .25) dt = .016; dt = Math.min(dt, .05);
   if (REDUCED) dt *= .7;
   now += dt;
@@ -1687,10 +1692,10 @@ function frame(ts) {
   if (shotCb) { const cb = shotCb; shotCb = null; cb(); }
   if (studio.open && studio.anim) drawEditor();
   if (glOK && !CLEAN) {
-    if (dt > .024) slow += dt; else slow = Math.max(0, slow - dt * .5);
+    if (dt > .024 && !lp) slow += dt; else slow = Math.max(0, slow - dt * .5);
     if (dt < .0175) fast += dt; else fast = 0;
-    if (slow > 2 && Q > .5) { Q = Math.max(.5, Q * .85); slow = 0; sizeGL(); }
-    else if (fast > 8 && Q < 1) { Q = Math.min(1, Q * 1.1); fast = 0; sizeGL(); }
+    if (slow > 2 && Q > .5) { Q = Math.max(.5, Q * .85); slow = 0; if (raised) qTop = Q; sizeGL(); }
+    else if (fast > 8 && Q < qTop) { Q = Math.min(qTop, Q * 1.1); fast = 0; raised = true; sizeGL(); }
     perf.q = Q;
   }
 }
@@ -1987,7 +1992,7 @@ const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
 function photo() {
   shotCb = () => {
     const clean = document.body.classList.contains('clean');
-    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
+    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : (matchMedia('(pointer: coarse)').matches ? 'Postcard saved' : 'Postcard saved · press H first for a clean frame')); } }, 'image/png');
     const w = canvas.width, h = canvas.height, c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); g.drawImage(canvas, 0, 0);
     if (clean) return save(c, `dailies-004-koi-${stamp()}.png`);
@@ -2126,7 +2131,8 @@ canvas.addEventListener('pointerdown', e => {
   wake(); start();
   if (infoEl.classList.contains('open')) { closeInfo(); return; }
   if (studio.open) { closeStudio(); return; }
-  if (ptr) return;
+  if (ptr && !e.isPrimary) return;                              // a new first touch starts afresh, in case the phone never told us the last one had lifted
+  come.on = false;
   const [x, y] = toPond(e);
   ptr = { id: e.pointerId, x, y, sx: x, sy: y, t: performance.now(), lt: performance.now(), held: false, moved: false, wob: 0, speed: 0 };
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -2244,6 +2250,8 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 $('#bSound').setAttribute('aria-pressed', soundPref);
 $('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (!audio.on && soundPref) {

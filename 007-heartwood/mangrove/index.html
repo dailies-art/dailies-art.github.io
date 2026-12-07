@@ -429,7 +429,7 @@ function* sculpt(M, sc) {                                           // draws a m
   for (const q of P) {
     const [ax, ay, az] = q.a, dx = q.b[0] - ax, dy = q.b[1] - ay, dz = q.b[2] - az, L2 = dx * dx + dy * dy + 1e-6, L = Math.sqrt(L2), m = dz / L, mk = m / Math.sqrt(1 + m * m), rm = Math.max(q.r0, q.r1) + bs * 4, dr = q.r1 - q.r0, fl = q.f || 1, pat = q.pat, g0 = q.g || 0, ci = q.ci || --solo;
     const i0 = Math.max(0, Math.floor((Math.min(ax, q.b[0]) - rm - x0) * sc)), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, q.b[0]) + rm - x0) * sc)), j0 = Math.max(0, Math.floor((Math.min(ay, q.b[1]) - rm - y0) * sc)), j1 = Math.min(h - 1, Math.ceil((Math.max(ay, q.b[1]) + rm - y0) * sc));
-    for (let j = j0; j <= j1; j++) { const uy = (j + .5) / sc + y0 - ay;
+    for (let j = j0; j <= j1; j++) { const uy = (j + .5) / sc + y0 - ay; if ((work += i1 - i0) > 7000) { work = 0; yield; }
       for (let i = i0; i <= i1; i++) {
         const ux = (i + .5) / sc + x0 - ax, tu = (ux * dx + uy * dy) / L2, t0 = tu < 0 ? 0 : tu > 1 ? 1 : tu, r = q.r0 + dr * t0, ex = ux - dx * t0, ey = uy - dy * t0, sd = Math.sqrt(ex * ex + ey * ey) - r;
         if (sd > bs * 4) continue; const k = j * w + i, sa = Math.exp(-sd / bs); if (LC[k] !== ci) { LC[k] = ci; LA[k] = LE[k] = 0; } if (sa > LA[k]) { SA[k] += sa - LA[k]; LA[k] = sa; }   // links of one chain meet as a plain union, so a limb stays smooth
@@ -438,25 +438,24 @@ function* sculpt(M, sc) {                                           // draws a m
         let c = q.c, gg = g0; if (pat) { BUMP = 0; GLOSS = -1; const rr = q.r0 + dr * t; c = pat(ux + ax, uy + ay, q.u0 + (q.u1 - q.u0) * t, (ux * dy - uy * dx) / L / (rr || 1), (uy - dy * t) / (rr || 1), q) || q.c; z += BUMP; if (GLOSS >= 0) gg = GLOSS; }
         if (z > TZ[k]) TZ[k] = z; const e = Math.exp(z / b), p = LE[k]; if (e > p) { SW[k] += e - p; CRr[k] += c[0] * e - L0[k] * p; CG[k] += c[1] * e - L1[k] * p; CB[k] += c[2] * e - L2c[k] * p; GL[k] += gg * e - LG[k] * p; LE[k] = e; L0[k] = c[0]; L1[k] = c[1]; L2c[k] = c[2]; LG[k] = gg; }
       } }
-    work += (i1 - i0) * (j1 - j0); if (work > 24000) { work = 0; yield; }
   }
   const Hh = new Float32Array(N), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data; let zm = -1e9, zn = 1e9;
   for (let k = 0; k < N; k++) { if (SW[k] > 0) { const v = b * Math.log(SW[k]); Hh[k] = v; if (SA[k] > 1) { if (v > zm) zm = v; if (v < zn) zn = v; } } else Hh[k] = -1e3; }
-  if (M.sm) { const sr = Math.max(1, Math.round(M.sm * sc)), t2 = new Float32Array(N); for (let q = 0; q < 2; q++) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = j * w + i; if (SA[k] <= .5) { t2[k] = Hh[k]; continue; } let s = 0, n = 0; for (let d = -sr; d <= sr; d++) { const a = q ? j + d : i + d; if (a < 0 || a >= (q ? h : w)) continue; const kk = q ? a * w + i : j * w + a; if (Hh[kk] > -900 && Math.abs(Hh[kk] - Hh[k]) < 2.4 * sr / sc + .6) { s += Hh[kk]; n++; } } t2[k] = s / n; } Hh.set(t2); } yield; }   // wet skin: smoothed before it is lit
+  if (M.sm) { const sr = Math.max(1, Math.round(M.sm * sc)), t2 = new Float32Array(N); for (let q = 0; q < 2; q++) { for (let j = 0; j < h; j++) { if ((work += w * sr) > 30000) { work = 0; yield; } for (let i = 0; i < w; i++) { const k = j * w + i; if (SA[k] <= .5) { t2[k] = Hh[k]; continue; } let s = 0, n = 0; for (let d = -sr; d <= sr; d++) { const a = q ? j + d : i + d; if (a < 0 || a >= (q ? h : w)) continue; const kk = q ? a * w + i : j * w + a; if (Hh[kk] > -900 && Math.abs(Hh[kk] - Hh[k]) < 2.4 * sr / sc + .6) { s += Hh[kk]; n++; } } t2[k] = s / n; } } Hh.set(t2); } yield; }   // wet skin: smoothed before it is lit
   // creases: where the form around a point stands higher than the point itself
   const rad = Math.max(2, Math.round((M.ao || 2.6) * sc)), AO = new Float32Array(N), tmp = new Float32Array(N), lo = zn - 2, get = v => v < lo ? lo : v;
   for (let j = 0; j < h; j++) { let s = 0; const o = j * w; for (let i = -rad; i <= rad; i++) s += get(Hh[o + clamp(i, 0, w - 1)]); for (let i = 0; i < w; i++) { tmp[o + i] = s / (2 * rad + 1); s += get(Hh[o + Math.min(w - 1, i + rad + 1)]) - get(Hh[o + Math.max(0, i - rad)]); } }
   for (let i = 0; i < w; i++) { let s = 0; for (let j = -rad; j <= rad; j++) s += tmp[clamp(j, 0, h - 1) * w + i]; for (let j = 0; j < h; j++) { AO[j * w + i] = s / (2 * rad + 1); s += tmp[Math.min(h - 1, j + rad + 1) * w + i] - tmp[Math.max(0, j - rad) * w + i]; } }
   yield;
   const lx = -.22, ly = -.62, lz = .75, hl = Math.hypot(lx, ly, lz + 1), hx = lx / hl, hy = ly / hl, hz = (lz + 1) / hl, aoK = .16 / (M.ao || 2.6) * 2.2, dep = M.depth ?? .38, rim = M.rim ?? .22;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+  for (let j = 0; j < h; j++) { if ((work += w) > 12000) { work = 0; yield; } for (let i = 0; i < w; i++) {
     const k = j * w + i; if (SA[k] <= 0) continue; const sd = -bs * Math.log(SA[k]) * sc, al = clamp(.5 - sd, 0, 1); if (al <= 0) continue;
     const c0 = Hh[k], hh = (a, d) => { const v = Hh[a]; return v < lo ? c0 - d : v; }, dd = 1.6 / sc;
     const nx0 = -(hh(i < w - 1 ? k + 1 : k, dd) - hh(i ? k - 1 : k, dd)) * sc * .5, ny0 = -(hh(j < h - 1 ? k + w : k, dd) - hh(j ? k - w : k, dd)) * sc * .5, nl = 1 / Math.sqrt(nx0 * nx0 + ny0 * ny0 + 1), nx = nx0 * nl, ny = ny0 * nl, nz = nl;
     const df = Math.max(0, nx * lx + ny * ly + nz * lz), ao = clamp(1.04 - Math.max(0, AO[k] - c0) * aoK, .35, 1.04), dk = 1 - dep * clamp((zm - c0) / (zm - zn + 1), 0, 1), gl = GL[k] / SW[k], sp = Math.max(0, nx * hx + ny * hy + nz * hz);
     const lit = (.3 + .82 * df) * ao * dk, fr = Math.pow(1 - nz, 3) * rim * (ny < 0 ? 1 : .35), s1 = gl * (Math.pow(sp, 60) * 210 + Math.pow(sp, 14) * 46) * ao, e = 1 / SW[k];
     D[k * 4] = CRr[k] * e * (lit + fr) + s1; D[k * 4 + 1] = CG[k] * e * (lit + fr) + s1; D[k * 4 + 2] = CB[k] * e * (lit + fr * .9) + s1 * .96; D[k * 4 + 3] = al * 255 * (M.alpha || 1);
-  }
+  } }
   g.putImageData(im, 0, 0); yield;
   // the coat: every hair starts in the colour of the skin under it and follows the body back
   g.lineCap = 'round'; const R = mulberry32(M.seed || 5), den = M.den || 1; let cnt = 0;
@@ -470,7 +469,7 @@ function* sculpt(M, sc) {                                           // draws a m
       let vx = fx0 * dir - fy0 * v * .45 + (a1 - .5) * .5, vy = fy0 * dir + fx0 * v * .45 + (a2 - .5) * .5 + (q.droop ?? .22); const vl = 1 / Math.hypot(vx, vy), len = q.fur * (.55 + a3 * .75) * sc; vx *= vl; vy *= vl;
       const f = (.66 + a1 * .62) * (a2 > .9 ? 1.25 : 1), X = (px - x0) * sc, Y = (py - y0) * sc;
       g.strokeStyle = `rgba(${Math.min(255, D[k * 4] * f) | 0},${Math.min(255, D[k * 4 + 1] * f) | 0},${Math.min(255, D[k * 4 + 2] * f) | 0},${.5 + a3 * .4})`; g.lineWidth = Math.max(.45, (.16 + a2 * .16) * fw * sc);
-      g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + vx * len * .6, Y + vy * len * .5, X + vx * len, Y + vy * len + len * .12); g.stroke(); if (++cnt % 500 === 0) yield;
+      g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + vx * len * .6, Y + vy * len * .5, X + vx * len, Y + vy * len + len * .12); g.stroke(); if (++cnt % 160 === 0) yield;
     } }
   function line(l) { const p = l.p.map(v => [(v[0] - x0) * sc, (v[1] - y0) * sc]); g.strokeStyle = l.c; g.lineWidth = Math.max(.5, l.w * sc); g.lineJoin = 'round'; g.beginPath(); g.moveTo(...p[0]); if (p.length === 3) g.quadraticCurveTo(...p[1], ...p[2]); else for (const v of p.slice(1)) g.lineTo(...v); g.stroke(); }
   // eyes last, set into the head
@@ -995,7 +994,8 @@ function place(g, x, y, p, kx, ky, rot = 0) { const [sx, sy] = toScreen(x, y, p)
 let DR = 1;
 // what drifts in the air of each age
 const AIR = Array.from({ length: 130 }, (_, i) => { const R = mulberry32(900 + i); return { x: R(), y: R(), z: .4 + R() * .8, t: R() * 20, r: R() }; });
-function drawRays(g) { if (!glOK || LT.sh < .05) return; const w = canvas.width >> 2, h = canvas.height >> 2; pass(PG.ray, w, h, u => { gl.uniform2f(u.R, w, h); gl.uniform2f(u.SP, LT.sx, LT.sy); gl.uniform1f(u.T, TM * .25); gl.uniform1f(u.SH, LT.sh); c3(u.cs, LT.s); }); g.save(); g.beginPath(); g.rect(0, 0, W, toScreen(0, 6)[1]); g.clip(); g.globalCompositeOperation = 'screen'; g.drawImage(glc, 0, glc.height - h, w, h, 0, 0, W, H); g.restore(); }
+const RAY = document.createElement('canvas'); let rayN = 0;             // the shafts of light drift slowly: drawn afresh every third frame, kept in between
+function drawRays(g) { if (!glOK || LT.sh < .05) return; const w = canvas.width >> 2, h = canvas.height >> 2, fresh = RAY.width !== w || RAY.height !== h; if (fresh) { RAY.width = w; RAY.height = h; } if (fresh || rayN++ % 3 === 0) { pass(PG.ray, w, h, u => { gl.uniform2f(u.R, w, h); gl.uniform2f(u.SP, LT.sx, LT.sy); gl.uniform1f(u.T, TM * .25); gl.uniform1f(u.SH, LT.sh); c3(u.cs, LT.s); }); const q = RAY.getContext('2d'); q.clearRect(0, 0, w, h); q.drawImage(glc, 0, glc.height - h, w, h, 0, 0, w, h); } g.save(); g.beginPath(); g.rect(0, 0, W, toScreen(0, 6)[1]); g.clip(); g.globalCompositeOperation = 'screen'; g.drawImage(RAY, 0, 0, W, H); g.restore(); }
 function drawTrunk(g) { pass(PG.tree, canvas.width, canvas.height, u => treeUniforms(u, false)); g.drawImage(glc, 0, 0, W, H); }
 function finishLook(g, vig = .42) {                                     // darker corners, and one wash of colour over everything so it sits in the same air
   const v = g.createRadialGradient(W / 2, H * .46, Math.min(W, H) * .45, W / 2, H * .5, Math.hypot(W, H) * .62); v.addColorStop(0, 'rgba(8,10,10,0)'); v.addColorStop(1, `rgba(8,10,10,${vig})`); g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -1024,16 +1024,17 @@ function treeUniforms(u, lens) {
   c3(u.ch, LT.h); c3(u.cs, LT.s); c3(u.cg, LT.g); c3(u.ct, LT.t); const lx = (LT.sx - .5) * 1.5, l = Math.hypot(lx, .8); gl.uniform2f(u.LD, lx / l * .78, -.8 / l * .78);
 }
 function drawWater(g, front) {                                          // the same sea twice: once behind everyone in it, once in front
-  if (glOK) { const w = Math.max(64, canvas.width >> 1), h = Math.max(64, canvas.height >> 1), k = canvas.width, kh = canvas.height; pass(PG.tree, w, h, u => { treeUniforms(u, false); gl.uniform2f(u.R, w, h); gl.uniform4f(u.C, cam.cx, cam.cy, Z * w / W, 0); gl.uniform1f(u.LENS, front ? 2 : 3); }); g.drawImage(glc, 0, kh - h, w, h, 0, 0, W, H); return; }
+  if (glOK) { const w = Math.max(64, canvas.width >> 1), h = Math.max(64, canvas.height >> 1), kh = canvas.height; pass(PG.tree, w, h, u => { treeUniforms(u, false); gl.uniform2f(u.R, w, h); gl.uniform4f(u.C, cam.cx, cam.cy, Z * w / W, 0); gl.uniform1f(u.LENS, front ? 2 : 3); }); g.drawImage(glc, 0, kh - h, w, h, 0, 0, W, H); return; }
   const y = toScreen(0, tideY(S))[1], gr = g.createLinearGradient(0, y, 0, y + 200 * Z); gr.addColorStop(0, front ? 'rgba(90,170,150,.14)' : '#79b09c'); gr.addColorStop(1, front ? 'rgba(40,100,96,.3)' : '#2c5c54'); g.fillStyle = gr; g.fillRect(0, y, W, front ? Math.max(0, toScreen(0, 30)[1] - y) : H); if (front) { g.fillStyle = 'rgba(255,255,240,.7)'; g.fillRect(0, y - 1, W, 2); }
 }
 function plainTrunk(g) {                                                // without a graphics card
   if (TR.R > 3 && TR.H > 60) { g.beginPath(); const h0 = TR.B * .6, h1 = Math.min(TR.H, TR.cut); for (const s of [-1, 1]) for (let i = 0; i <= 24; i++) g.lineTo(...toScreen(...onTrunk(lerp(h0, h1, (s < 0 ? i : 24 - i) / 24), s))); g.fillStyle = '#8a7c70'; g.fill(); }
   g.beginPath(); g.moveTo(-5, H + 5); for (let i = 0; i <= 60; i++) { const x = cam.cx + (i / 60 - .5) * VW; g.lineTo(i / 60 * W, toScreen(0, gnd(x))[1]); } g.lineTo(W + 5, H + 5); const gy = toScreen(0, 0)[1], gr = g.createLinearGradient(0, gy, 0, gy + 320 * Z); gr.addColorStop(0, '#8a7a66'); gr.addColorStop(.1, '#6a412c'); gr.addColorStop(1, '#3a2218'); g.fillStyle = gr; g.fill();
 }
+const small = (s, n, kx, ky, a = 1) => s[n] || (s[n] = (() => { const c = mk(s.cv.width * kx, s.cv.height * ky), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.globalAlpha = a; q.drawImage(s.cv, 0, 0, c.width, c.height); return c; })());   // small copies, for far rows and reflections: and only the nearest row sways, since Safari is slow at drawing anything turned
 function drawBG(g, p0, p1) {                                            // other islands' trees, standing in the sea up to their own waterline
-  const wy = tideY(S); for (const b of BG) { if (b.p < p0 || b.p >= p1) continue; const half = VW / 2 / b.p + 360, n0 = Math.ceil((cam.cx - half - b.x) / b.sp), n1 = Math.floor((cam.cx + half - b.x) / b.sp), s = SPR['mg' + b.v]; for (let n = n0; n <= n1; n++) { const bx = b.x + n * b.sp, vis = s.h - 10 + wy * .5 / b.k, cut = s.cv.height * vis / s.h; place(g, bx, wy, b.p, b.k * b.f, b.k, Math.sin(TM * .5 + b.t) * .003 + blow() * .03); g.drawImage(s.cv, 0, 0, s.cv.width, cut, s.x, -vis, s.w, vis);
-      g.globalAlpha = .2; g.scale(1, -.3); g.drawImage(s.cv, 0, 0, s.cv.width, cut, s.x, -vis, s.w, vis); g.globalAlpha = 1; g.setTransform(DR, 0, 0, DR, 0, 0); } }
+  const wy = tideY(S); for (const b of BG) { if (b.p < p0 || b.p >= p1) continue; const half = VW / 2 / b.p + 360, n0 = Math.ceil((cam.cx - half - b.x) / b.sp), n1 = Math.floor((cam.cx + half - b.x) / b.sp), s = SPR['mg' + b.v]; for (let n = n0; n <= n1; n++) { const bx = b.x + n * b.sp, vis = s.h - 10 + wy * .5 / b.k, far = b.p < .25 ? small(s, 'far', .5, .5) : s.cv, rf = small(s, 'rf', .5, .25, .2), cut = vis / s.h; place(g, bx, wy, b.p, b.k * b.f, b.k, b.p < .36 ? 0 : Math.sin(TM * .5 + b.t) * .003 + blow() * .03); g.drawImage(far, 0, 0, far.width, far.height * cut, s.x, -vis, s.w, vis);
+      if (b.p >= .36) place(g, bx, wy, b.p, b.k * b.f, b.k); g.scale(1, -.3); g.drawImage(rf, 0, 0, rf.width, rf.height * cut, s.x, -vis, s.w, vis); g.setTransform(DR, 0, 0, DR, 0, 0); } }
 }
 function drawBank(g) { const wy = tideY(S), a = clamp((wy + 12) / 12, 0, 1); if (a <= 0) return; const s = SPR.bank, y1 = toScreen(0, wy, .74)[1], y2 = toScreen(0, 30)[1], q = g.createLinearGradient(0, y1 - 4, 0, y2); q.addColorStop(0, rgb(mixc([126, 108, 88], LT.h, .12), 0)); q.addColorStop(.08, rgb(mixc([118, 100, 80], LT.h, .14))); q.addColorStop(1, rgb(mixc([98, 82, 66], LT.h, .06))); g.globalAlpha = a; g.fillStyle = q; g.fillRect(0, y1 - 4, W, y2 - y1 + 4); g.fillStyle = rgb(LT.l, .42); for (let i = 0; i < 22; i++) { const A = AIR[i], x = (((A.x * 1.3 - .15) * W - cam.cx * Z * .85) % (W * 1.3) + W * 1.3) % (W * 1.3) - W * .15, u = A.y; g.beginPath(); g.ellipse(x, lerp(y1 + 3, y2, u), (10 + A.r * 34) * (.6 + u * .7), (1 + A.r * 1.8) * (.6 + u), 0, 0, TAU); g.fill(); } const vis = clamp(46 + wy + 4, 0, s.h); if (vis < 2) return; for (const [x, p, k] of [[-60, .74, 1], [520, .6, .9], [-640, .62, 1]]) { place(g, x, wy, p, k, k); g.globalAlpha = a; g.drawImage(s.cv, 0, 0, s.cv.width, s.cv.height * vis / s.h, s.x, -vis, s.w, vis); } g.globalAlpha = 1; g.setTransform(DR, 0, 0, DR, 0, 0); }
 function drawFarRoots(g) { const wy = tideY(S), a = clamp((-wy - 84) / 50, 0, 1) * .5; if (a <= 0) return; const y = toScreen(0, wy)[1] + 3; g.save(); g.beginPath(); g.rect(0, y, W, H); g.clip(); for (const [p, o, al] of [[.6, 260, .5], [.78, -120, 1]]) for (let n = -2; n < 3; n++) { place(g, o + n * 1010, cam.cy + (50 - cam.cy) / p, p, 1, 1.35); g.globalAlpha = a * al; put(g, SPR.farr); } g.restore(); g.globalAlpha = 1; g.setTransform(DR, 0, 0, DR, 0, 0); }
@@ -1612,7 +1613,7 @@ function drawDisc() {
 }
 const dpos = e => { const r = disc.getBoundingClientRect(), k = r.width / 200; return [(e.clientX - r.left) / k - DC.x, (e.clientY - r.top) / k - DC.y]; };
 let DP = null;
-disc.addEventListener('pointerdown', e => { e.preventDefault(); if (DP) return; interact(); closeCard(true); const p = dpos(e); DP = { id: e.pointerId, p, s: p, mode: null, m: 0 }; try { disc.setPointerCapture(e.pointerId); } catch (er) {} });
+disc.addEventListener('pointerdown', e => { e.preventDefault(); if (DP && !e.isPrimary) return; interact(); closeCard(true); const p = dpos(e); DP = { id: e.pointerId, p, s: p, mode: null, m: 0 }; try { disc.setPointerCapture(e.pointerId); } catch (er) {} });
 disc.addEventListener('pointermove', e => {
   if (!DP || e.pointerId !== DP.id) return; const p = dpos(e), dx = p[0] - DP.p[0], dy = p[1] - DP.p[1]; DP.m = Math.max(DP.m, Math.hypot(p[0] - DP.s[0], p[1] - DP.s[1])); if (DP.m < 6) return;
   if (!DP.mode) { const r = Math.hypot(...DP.s), ex = p[0] - DP.s[0], ey = p[1] - DP.s[1], rad = r ? Math.abs(ex * DP.s[0] + ey * DP.s[1]) / r : 0, tan = r ? Math.abs(ex * DP.s[1] - ey * DP.s[0]) / r : 0; DP.mode = PLACE.strip || r < DC.r * .45 || rad > tan ? 'slide' : 'turn'; scrub = DP; trip = null; play = false; playUI(); ST = S; cam.tx = cam.tcl = null; start(); }
@@ -1665,22 +1666,46 @@ cardEl.addEventListener('click', e => { const b = e.target.closest('button'); if
 function visit(c) { play = auto = false; playUI(); go(c.st + Math.max(c.a + .06, .5 * (c.a + .06) + .4)); const keep = [cam.tx, cam.tcl]; setTimeout(function w() { if (trip) return setTimeout(w, 200); look(c); if (c.lens) { let n = 0; (function z() { if ((cam.tx != null || cam.tcl != null) && n++ < 26) return setTimeout(z, 90); setLens(true, c); })(); } }, 300); }
 function look(c) { const b = c.sh > 0 ? bodyAt(c) : c.at(TM); if (c.walk === 1 && c.sh > 0) b[0] -= c.ox; cam.vx = cam.vcl = 0; cam.tx = b[0]; cam.tcl = Math.max(0, -b[1] - VH * .16 * 1); }
 const PORT = {};
-function portrait(c) {
-  if (PORT[c.id]) return PORT[c.id]; const N = 360, cv = mk(N, N), g = cv.getContext('2d'), p = c.por; let bx = null; const fit = b => { const k = (N - 24) / Math.max(b[2], b[3]); g.translate(N / 2, N / 2); g.scale(k, k); g.translate(-b[0] - b[2] / 2, -b[1] - b[3] / 2); bx = [b[2] * k, b[3] * k]; return k; }, al = TM; g.lineCap = 'round';
+function portrait(c, N = 360) {
+  const pk = N < 360 ? c.id + '~' : c.id; if (PORT[c.id]) return PORT[c.id]; if (PORT[pk]) return PORT[pk]; const cv = mk(N, N), g = cv.getContext('2d'), p = c.por; let bx = null; const fit = b => { const k = (N - 24) / Math.max(b[2], b[3]); g.translate(N / 2, N / 2); g.scale(k, k); g.translate(-b[0] - b[2] / 2, -b[1] - b[3] / 2); bx = [b[2] * k, b[3] * k]; return k; }, al = TM; g.lineCap = 'round';
   if (p && PLACE.portrait(p, g, fit)) { }
   else { const b = bounds(c.m, c.v), k = fit(b); paint(g, finish(sprite(c.m, 'p', k, c.v))); SHOP.delete(`${c.m}|p|${c.v}|${k.toFixed(2)}`); }
-  return (PORT[c.id] = { cv, box: [(N - bx[0]) / 2 - 8, (N - bx[1]) / 2 - 8, bx[0] + 16, bx[1] + 16] });
+  return (PORT[pk] = { cv, box: [(N - bx[0]) / 2 - 8, (N - bx[1]) / 2 - 8, bx[0] + 16, bx[1] + 16] });
 }
-function paintPortrait(cv, c, known = true) { if (!cv) return; const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.max(60, r.width || 300), h = Math.max(45, r.height || 150); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const p = portrait(c), [bx, by, bw, bh] = p.box, k = Math.min(w * .9 / bw, h * .92 / bh, 2.2); g.drawImage(p.cv, bx, by, bw, bh, (w - bw * k) / 2, (h - bh * k) / 2, bw * k, bh * k); if (!known) { g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(150,140,120,.2)'; g.fillRect(0, 0, w, h); } }
+const portDone = (c, known) => PORT[c.id] || (!known && PORT[c.id + '~']);
+function portParts(c, known) {                                       // what it is made of, at the size it will be drawn
+  if (POR2[c.por]) return POR2[c.por].map(([id, k]) => sprite(id, 's', k, 0)); if (!c.m || /^(seed|polyp|hemlock|wool|threads|arofy|palo|bursage|moss|orchid|white)$/.test(c.por)) return [];   // those are drawn by hand
+  const b = bounds(c.m, c.v); return [sprite(c.m, 'p', ((known ? 360 : 150) - 24) / Math.max(b[2], b[3]), c.v)];
+}
+const POR2 = { bat: [['batbody', 2.5]], moth: [['hawkmoth', 3]], fruitbat: [['fruitbat', 3]], nosebat: [['nosebat', 3]], skipper: [['skipbody', 3]] };
+// a portrait is sculpted a few milliseconds a frame and fades in when it is done, so meeting someone never holds the scene up
+const PQ = []; let pqOn = 0;
+function portTick() {
+  const t0 = performance.now();
+  while (PQ.length && performance.now() - t0 < 7) {
+    const q = PQ[0]; if (!q.cv.isConnected) { PQ.shift(); continue; }
+    if (!portDone(q.s, q.known)) {
+      if (!q.parts) { q.parts = portParts(q.s, q.known); continue; }
+      const e = q.parts.find(e => !e.s); if (e) { e.want = Infinity; if (!e.gen) e.gen = e.make(); const r = e.gen.next(); if (r.done) { e.s = r.value; e.gen = null; } continue; }
+    }
+    PQ.shift(); portDraw(q.cv, q.s, q.known); q.cv.style.opacity = '';
+  }
+  if (PQ.length) requestAnimationFrame(portTick); else pqOn = 0;
+}
+function paintPortrait(cv, s, known = true, first = true) {
+  if (!cv) return; if (portDone(s, known)) return portDraw(cv, s, known);
+  cv.style.transition = 'opacity .35s'; cv.style.opacity = 0; PQ[first ? 'unshift' : 'push']({ cv, s, known }); if (!pqOn) { pqOn = 1; requestAnimationFrame(portTick); }
+}
+function portDraw(cv, c, known) { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = Math.max(60, r.width || 300), h = Math.max(45, r.height || 150); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const p = portrait(c, known ? 360 : 150), [bx, by, bw, bh] = p.box, k = Math.min(w * .9 / bw, h * .92 / bh, known ? 2.2 : 5.3); g.drawImage(p.cv, bx, by, bw, bh, (w - bw * k) / 2, (h - bh * k) / 2, bw * k, bh * k); if (!known) { g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgba(150,140,120,.2)'; g.fillRect(0, 0, w, h); } }
 // the guest book
 let bRun = 0;
 function openBook() {
   closeCard(); closeInfo(); const n = G.filter(met).length; $('#gSum').innerHTML = `<b>${n}</b> of ${G.length} met on this ${PLACE.one}${J.lives ? ` · ${J.lives} ${J.lives === 1 ? PLACE.one : PLACE.many} before it` : ''}`; $('#gBar').style.width = n / G.length * 100 + '%';
   $('#gList').innerHTML = AGES.map((a, k) => `<h3>${a.n}<span>${full(k) ? STARSVG.replace('<svg', '<svg style="width:14px;height:14px;fill:#ffd88a;vertical-align:-2px"') + ' ' : ''}years ${YR[k]} to ${YR[k + 1]}</span></h3><div class="grid">` + inAge(k).map(c => `<button class="sp${J.book[c.id] ? '' : ' no'}" data-id="${c.id}"><canvas></canvas><b>${J.book[c.id] ? c.n : 'Not met yet'}</b>${c.lens ? '<small>seen through the lens</small>' : ''}</button>`).join('') + '</div>').join('');
   $('#gFoot').innerHTML = 'Tap someone to read their page, or an empty one to go to that age. Your book is kept in this browser. <button id="gReset">Start again from a seed</button>';
-  sfx.close('page', 0, -.5, -.5); gEl.classList.add('open'); gEl.setAttribute('aria-hidden', 'false'); gEl.scrollTop = 0; const list = [...gEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++bRun, step = () => { const t0 = performance.now(); while (list.length && performance.now() - t0 < 10) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), BYID[b.dataset.id], !!J.book[b.dataset.id]); } if (list.length && my === bRun && gEl.classList.contains('open')) requestAnimationFrame(step); }; requestAnimationFrame(step);
+  sfx.close('page', 0, -.5, -.5); gEl.classList.add('open'); gEl.setAttribute('aria-hidden', 'false'); gEl.scrollTop = 0; const list = [...gEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++bRun, step = () => { const t0 = performance.now(); if (my !== bRun || !gEl.classList.contains('open')) return; while (list.length && performance.now() - t0 < 8) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), BYID[b.dataset.id], !!J.book[b.dataset.id], false); } if (list.length) requestAnimationFrame(step); }; setTimeout(step, 520);
 }
-function closeBook() { if (gEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5); gEl.classList.remove('open'); gEl.setAttribute('aria-hidden', 'true'); }
+function closeBook() { PQ.length = 0; if (gEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5); gEl.classList.remove('open'); gEl.setAttribute('aria-hidden', 'true'); }
 gEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('close')) return closeBook(); if (b.id === 'gReset') { if (b.dataset.sure) { closeBook(); plant(true); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear this one and its guests'; } return; } const c = BYID[b.dataset.id]; if (!c) return; closeBook(); if (J.book[c.id]) openCard(c, false, true); else goAge(c.st); });
 
 // ── a star for meeting everyone, then on to the next age
@@ -1723,7 +1748,10 @@ function update(dt) {
   if (SHOP.size > 150 && perf.t % 120 === 0) for (const [q, e] of SHOP) if (perf.t - e.want > 900 && !G.some(c => c.was === e.s && e.s)) SHOP.delete(q);
   if (KEEP && perf.t % 300 === 0 && Math.abs(J.S - S) > .02 && !planting && !play) { J.S = S; saveJ(); }
 }
-function easeOff(dt) { if (HD || (CLEAN && !EMBED) || rec) return; slowT = perf.ms > 23 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2.2 && RQ * DPR > 1) { RQ = Math.max(1 / DPR, RQ * .82); slowT = 0; layout(); } }
+// Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
+const PACE = new Float32Array(60).fill(16); let paceI = 0;
+function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
+function easeOff(dt) { const lp = capped(dt * 1000); if (HD || (CLEAN && !EMBED) || rec) return; slowT = !lp && (perf.ms > 23 || perf.ms > 18.5 && perf.u + perf.r > 14) ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2.2 && RQ * DPR > 1) { RQ = Math.max(1 / DPR, RQ * .82); slowT = 0; layout(); } }
 function frame(now) {
   requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; dt = Math.min(dt, 1 / 24); if (paused) return;
   const t0 = performance.now(); update(dt); workshop(CLEAN && !EMBED ? 24 : perf.ms > 24 ? 3 : 6); const t1 = performance.now(); if (shakeT > 0) { const a = shakeT * shakeT * .006; cam.ox += Math.sin(TM * 71) * a; cam.oy += Math.sin(TM * 93) * a; render(); cam.ox -= Math.sin(TM * 71) * a; cam.oy -= Math.sin(TM * 93) * a; } else render(); if (FADE > 0) { ctx.fillStyle = `rgba(22,19,13,${smooth(FADE)})`; ctx.fillRect(0, 0, W, H); } const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); easeOff(dt); if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
@@ -1737,7 +1765,7 @@ function hit(x, y) {
   let best = null, bd = 1e9; for (const c of G) { if (c.lens || c.sh < .4) continue; const p = toScreen(...bodyAt(c)), r = Math.max(COARSE ? 30 : 22, c.s * Z * 1.05), d = Math.hypot(p[0] - x, p[1] - y); if (d < r && d / r - (met(c) ? 0 : .6) < bd) { bd = d / r - (met(c) ? 0 : .6); best = c; } } return best;
 }
 function interact() { if (auto) { auto = false; ST = S; } start(); wake(); }
-canvas.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = local(e); if (gEl.classList.contains('open')) closeBook(); if (infoEl.classList.contains('open')) closeInfo(); if (ptr.id != null && ptr.id !== e.pointerId) return; ptr.id = e.pointerId; ptr.sx = ptr.x = x; ptr.sy = ptr.y = y; ptr.lt = performance.now(); ptr.drag = false; ptr.vx = ptr.vy = 0; ptr.type = e.pointerType; ptr.lens = LENS.on && Math.hypot(x - LENS.x, y - LENS.y) < LENS.r + 14; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} interact(); cam.vx = cam.vcl = 0; });
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = local(e); if (gEl.classList.contains('open')) closeBook(); if (infoEl.classList.contains('open')) closeInfo(); if (ptr.id != null && ptr.id !== e.pointerId && !e.isPrimary) return; ptr.id = e.pointerId; ptr.sx = ptr.x = x; ptr.sy = ptr.y = y; ptr.lt = performance.now(); ptr.drag = false; ptr.vx = ptr.vy = 0; ptr.type = e.pointerType; ptr.lens = LENS.on && Math.hypot(x - LENS.x, y - LENS.y) < LENS.r + 14; try { canvas.setPointerCapture(e.pointerId); } catch (er) {} interact(); cam.vx = cam.vcl = 0; });
 canvas.addEventListener('pointermove', e => {
   const [x, y] = local(e); if (ptr.id == null) { if (e.pointerType === 'mouse' && perf.t % 3 === 0) canvas.style.cursor = LENS.on && Math.hypot(x - LENS.x, y - LENS.y) < LENS.r ? (hit(x, y) ? 'pointer' : 'move') : hit(x, y) ? 'pointer' : ''; return; } if (e.pointerId !== ptr.id) return;
   if (!ptr.drag && Math.hypot(x - ptr.sx, y - ptr.sy) > (ptr.type === 'mouse' ? 4 : 9)) { ptr.drag = true; cam.tx = cam.tcl = null; if (play) { play = false; playUI(); ST = S; } document.body.classList.add('grab'); }
@@ -1783,7 +1811,7 @@ function stopRec() { if (!rec) return; rec.mr.stop(); rec = null; $('#bRec').cla
 function photo() {
   render(); const clean = document.body.classList.contains('clean'), w = canvas.width, h = canvas.height, c = mk(w, h), q = c.getContext('2d'); q.drawImage(canvas, 0, 0);
   if (!clean) { const s = Math.min(w, h) / 760, pad = 34 * s, band = 150 * s, fade = q.createLinearGradient(0, h - band * 1.5, 0, h); fade.addColorStop(0, 'rgba(18,12,6,0)'); fade.addColorStop(1, 'rgba(18,12,6,.88)'); q.fillStyle = fade; q.fillRect(0, h - band * 1.5, w, band * 1.5); q.fillStyle = '#f4f0e0'; q.font = `500 ${12 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .82; q.fillText(PLACE.head, pad, h - pad - 70 * s); q.textAlign = 'right'; q.fillText(PLACE.url, w - pad, h - pad - 70 * s); q.textAlign = 'left'; q.globalAlpha = 1; q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(`${AGES[ageNow()].n}, year ${Math.round(yearAt(S))}`, pad, h - pad - 18 * s); q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText(PLACE.where, pad, h - pad + 4 * s); }
-  c.toBlob(b => { if (b) { download(b, `${PLACE.file}-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
+  c.toBlob(b => { if (b) { download(b, `${PLACE.file}-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : COARSE ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
 }
 
 // ───────────────────────────────────────────── UI
@@ -1816,6 +1844,8 @@ $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = phot
 for (const el of [infoEl, gEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
 if (COARSE) { $('#title .hint span').textContent = PLACE.tapHint; $('#bFull').hidden = true; }
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (EMBED) return;

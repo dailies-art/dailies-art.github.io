@@ -994,7 +994,7 @@ const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
 function photo() {
   shotCb = () => {
     const clean = document.body.classList.contains('clean');
-    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : 'Postcard saved · press H first for a clean frame'); } }, 'image/png');
+    const save = (src, name) => src.toBlob(b => { if (b) { download(b, name); toastMsg(clean ? 'Photo saved' : (matchMedia('(pointer: coarse)').matches ? 'Postcard saved' : 'Postcard saved · press H first for a clean frame')); } }, 'image/png');
     const w = canvas.width, h = canvas.height, c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'); g.drawImage(canvas, 0, 0);
     if (clean) return save(c, `dailies-002-shards-${stamp()}.png`);
@@ -1232,6 +1232,8 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 $('#bSound').setAttribute('aria-pressed', soundPref);
 $('#bSound .x').style.display = soundPref ? 'none' : ''; $('#bSound .w').style.display = soundPref ? '' : 'none';
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (!audio.on && soundPref) {

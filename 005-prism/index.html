@@ -60,6 +60,7 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 .flip em{position:absolute;top:-24px;width:max-content;left:50%;transform:translateX(-50%);font:400 11px/1 'IM Fell English SC',var(--serif);letter-spacing:.2em;color:var(--mute);white-space:nowrap;font-style:normal;pointer-events:none;transition:color .3s}
 #fR.go em{color:#fff;animation:pulse 1s ease-in-out infinite}
 @media (max-width:600px){#fL em{left:-2px;transform:none}#fR em{left:auto;right:-2px;transform:none}}
+#fR.low.go em{left:auto;right:var(--lane,30px);transform:none}      /* clear of the ball waiting in its lane */
 .flip:focus-visible{outline:2px solid #fff;outline-offset:6px}
 #title{position:fixed;left:clamp(22px,4.5vw,72px);top:calc(max(18px,env(safe-area-inset-top)) + 74px);pointer-events:none;transition:opacity 1.8s ease,transform 1.8s ease;text-shadow:0 2px 30px rgba(0,0,0,.6);z-index:2;max-width:min(420px,calc(100vw - 44px))}
 #title .dater{--c:rgba(244,241,255,.94);--tilt:-5deg;display:inline-grid;justify-items:center;gap:.22em;padding:.5em 1.05em .46em;margin:0 0 10px -4px;font-size:16px;color:var(--c);border:.15em solid;border-radius:.4em;outline:.055em solid;outline-offset:-.36em;font-family:'IM Fell English SC',var(--serif);line-height:1;letter-spacing:.18em;text-shadow:none;transform:rotate(var(--tilt));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.8'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23w)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 0 0 0 4.8'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23w)'/%3E%3C/svg%3E")}
@@ -321,7 +322,7 @@ function light() {
   if (game.lit >= 7) setTimeout(startPrism, 900);
 }
 function startPrism() {
-  if (game.prism > 0) return;
+  if (game.prism > 0 || game.mode === 'over') return;
   game.prism = 30; game.save = Math.max(game.save, 10); add(25000, 285, 560, WHITE);
   say('Prism', 'two balls · double score · laps are jackpots', WHITE, 3);
   sfx.prism(); game.flash = 1;
@@ -503,6 +504,7 @@ function autopilot(dt) {
 const audio = { A: null, on: false, m: null, dest: null, nb: null, road: null };
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
   audio.m = A.createGain(); audio.m.gain.value = .8; audio.m.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
@@ -559,7 +561,7 @@ function toggleSound(on, msg) {
 
 // ───────────────────────────────────────────── layout and drawing
 const frameEl = $('#frame'), canvas = $('#scene'), g = canvas.getContext('2d');
-const BG = document.createElement('canvas'), TB = document.createElement('canvas'), TBM = 44;
+const BG = document.createElement('canvas'), TB = document.createElement('canvas'), TBM = 44, WASH = document.createElement('canvas'), wc = WASH.getContext('2d');
 let W = 0, H = 0, DPR = 1, S = 1, S0 = 1, S1 = 1, ZK = 0, ox = 0, oy = 0, TOP = 0, VH = 0, TWINK = [], CAM = 0, camOn = false, camLo = 0, camHi = 0;
 const ARCH = params.has('arch');
 const VX0 = 6, VX1 = 594, VY0 = -30, VY1 = 1030;                   // the part of the table that has to fit on screen
@@ -577,9 +579,9 @@ function layout() {
   if (ARCH) { S = S0 = S1 = Math.min(W * .62 / TW, H / 760); ox = (W - TW * S) / 2; oy = H * .035; }   // close on the rainbow, for the thumbnail
   else view(0);
   // the buttons: either side of the table if there is room, otherwise the bottom corners
-  const side = (W - uw * S1) / 2, sz = phone ? 78 : clamp(side * .5, 78, 112), fl = $('#fL').style, fr = $('#fR').style;
+  const side = (W - uw * S1) / 2, sz = phone ? 78 : clamp(side * .5, 78, 112), fl = $('#fL').style, fr = $('#fR').style; $('#fR').classList.toggle('low', side <= sz + 40);
   if (side > sz + 40) { const y = camOn ? TOP + VH - (VY1 - 860) * S1 : oy + 860 * S; fl.setProperty('--x', (ox - side / 2) + 'px'); fr.setProperty('--x', (ox + TW * S + side / 2) + 'px'); fl.setProperty('--y', y + 'px'); fr.setProperty('--y', y + 'px'); }
-  else { const y = H - Math.max(18, 0) - sz / 2 - 8; fl.setProperty('--x', (sz / 2 + 14) + 'px'); fr.setProperty('--x', (W - sz / 2 - 14) + 'px'); fl.setProperty('--y', `calc(${H - sz / 2 - 16}px - env(safe-area-inset-bottom))`); fr.setProperty('--y', `calc(${H - sz / 2 - 16}px - env(safe-area-inset-bottom))`); }
+  else { fr.setProperty('--lane', Math.max(0, W - 14 - (ox + 541 * S) + 16) + 'px'); const y = H - Math.max(18, 0) - sz / 2 - 8; fl.setProperty('--x', (sz / 2 + 14) + 'px'); fr.setProperty('--x', (W - sz / 2 - 14) + 'px'); fl.setProperty('--y', `calc(${H - sz / 2 - 16}px - env(safe-area-inset-bottom))`); fr.setProperty('--y', `calc(${H - sz / 2 - 16}px - env(safe-area-inset-bottom))`); }
   for (const s of [fl, fr]) s.setProperty('--s', sz + 'px');
   bake();
 }
@@ -914,13 +916,20 @@ function drawFx() {
 function render() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.drawImage(BG, 0, 0);
-  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.globalCompositeOperation = 'lighter';
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // the soft washes are drawn small and stretched: Safari is slow at screen-sized see-through gradients, and they have no detail to lose
+  const ww = Math.ceil(W / 6), wh = Math.ceil(H / 6); if (WASH.width !== ww || WASH.height !== wh) { WASH.width = ww; WASH.height = wh; }
+  wc.setTransform(1, 0, 0, 1, 0, 0); wc.globalCompositeOperation = 'source-over'; wc.fillStyle = '#000'; wc.fillRect(0, 0, ww, wh); wc.setTransform(ww / W, 0, 0, wh / H, 0, 0); wc.globalCompositeOperation = 'lighter';
   // the colour of space drifts slowly round the spectrum: three soft washes of neighbouring colours, wandering, one turn every two and a half minutes
   const hz = T / 150 + .7, R0 = Math.max(W, H) * .8;
   for (let i = 0; i < 3; i++) {
-    const c = rainbow(hz + i * .07), px = W * (.5 + .45 * Math.cos(T * .011 + i * 2.1)), py = H * (.5 + .4 * Math.sin(T * .015 + i * 1.7)), wg = g.createRadialGradient(px, py, 0, px, py, R0);
-    wg.addColorStop(0, rgba(c, .2)); wg.addColorStop(.5, rgba(c, .08)); wg.addColorStop(1, rgba(c, 0)); g.fillStyle = wg; g.fillRect(0, 0, W, H);
+    const c = rainbow(hz + i * .07), px = W * (.5 + .45 * Math.cos(T * .011 + i * 2.1)), py = H * (.5 + .4 * Math.sin(T * .015 + i * 1.7)), wg = wc.createRadialGradient(px, py, 0, px, py, R0);
+    wg.addColorStop(0, rgba(c, .2)); wg.addColorStop(.5, rgba(c, .08)); wg.addColorStop(1, rgba(c, 0)); wc.fillStyle = wg; wc.fillRect(0, 0, W, H);
   }
+  // the whole scene takes the table's colour
+  const cx = ox + 285 * S, cy = oy + 520 * S, R = Math.max(W, H) * .75, gr = wc.createRadialGradient(cx, cy, 0, cx, cy, R);
+  gr.addColorStop(0, rgba(TINT, .16 + game.flash * .2)); gr.addColorStop(.6, rgba(TINT, .05)); gr.addColorStop(1, rgba(TINT, 0)); wc.fillStyle = gr; wc.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'lighter'; g.drawImage(WASH, 0, 0, W, H);
   // the stars twinkle, and the brightest catch the light now and then
   for (const [x, y, r, ph, f, tn, big] of TWINK) {
     const v = .5 + .5 * Math.sin(T * f + ph);
@@ -928,9 +937,6 @@ function render() {
     if (big) { const sp = v ** 14; if (sp > .04) { const L = r * (9 + 10 * sp); g.globalAlpha = sp; g.drawImage(sparkOf(tn === 3 ? rainbow(T * .15 + ph) : STINT[tn]), x - L, y - L, 2 * L, 2 * L); } }
   }
   g.globalAlpha = 1;
-  // the whole scene takes the table's colour
-  const cx = ox + 285 * S, cy = oy + 520 * S, R = Math.max(W, H) * .75, gr = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-  gr.addColorStop(0, rgba(TINT, .16 + game.flash * .2)); gr.addColorStop(.6, rgba(TINT, .05)); gr.addColorStop(1, rgba(TINT, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'source-over';
   const sh = REDUCED ? 0 : game.shake * 3, sx = (Math.random() - .5) * sh, sy = (Math.random() - .5) * sh;
   g.setTransform(DPR * S, 0, 0, DPR * S, DPR * (ox + sx), DPR * (oy + sy));
@@ -1035,6 +1041,8 @@ function press(side, id, on) {
     if (side === 'R' && PL.hold && !plungeKeys.size && game.mode === 'play') launch();
   }
 }
+// a new first touch lets go of any finger the phone never told us had lifted, so a flipper can't stay up
+addEventListener('pointerdown', e => { if (e.isPrimary) for (const s of ['L', 'R']) for (const id of [...holds[s]]) if (/^[pc]\d/.test(id) && id.slice(1) !== String(e.pointerId)) press(s, id, false); }, true);
 for (const [id, side] of [['#fL', 'L'], ['#fR', 'R']]) {
   const el = $(id);
   el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (er) {} press(side, 'p' + e.pointerId, true); });
@@ -1048,7 +1056,7 @@ canvas.addEventListener('pointerdown', e => {                   // anywhere on t
   e.preventDefault(); const r = canvas.getBoundingClientRect(), side = e.clientX - r.left < r.width / 2 ? 'L' : 'R';
   ptrSide.set(e.pointerId, side); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} press(side, 'c' + e.pointerId, true);
 });
-for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { const s = ptrSide.get(e.pointerId); if (s) { ptrSide.delete(e.pointerId); press(s, 'c' + e.pointerId, false); } });
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, e => { const s = ptrSide.get(e.pointerId); if (s) { ptrSide.delete(e.pointerId); press(s, 'c' + e.pointerId, false); } });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 const KEYL = ['arrowleft', 'z', 'a'], KEYR = ['arrowright', '/', 'm', 'l'], KEYP = [' ', 'arrowdown', 'enter'];
 window.addEventListener('keydown', e => {
@@ -1076,6 +1084,7 @@ window.addEventListener('keyup', e => {
   else if (KEYR.includes(k) || e.code === 'ShiftRight') press('R', 'k', false);
   else if (KEYP.includes(k) && plungeKeys.has(k)) { plungeKeys.delete(k); if (!plungeKeys.size && PL.hold && !holds.R.size) launch(); }
 });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) dispatchEvent(new Event('blur')); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume().catch(() => {}); });
 window.addEventListener('blur', () => { for (const s of ['L', 'R']) for (const id of [...holds[s]]) press(s, id, false); plungeKeys.clear(); PL.hold = false; });
 
 // ───────────────────────────────────────────── capture
@@ -1093,7 +1102,7 @@ function photo() {
     q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(game.mode === 'attract' ? 'Prism' : `${game.score.toLocaleString('en')} points`, pad, h - pad - 18 * s);
     q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText(`${game.lit} of 7 colours lit`, pad, h - pad + 4 * s);
   }
-  c.toBlob(b => { if (b) { download(b, `dailies-005-prism-${stamp()}.png`); toastMsg(clean ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
+  c.toBlob(b => { if (b) { download(b, `dailies-005-prism-${stamp()}.png`); toastMsg(clean || COARSE ? 'Photo saved' : 'Photo saved · press H first for a clean frame'); } }, 'image/png');
 }
 function startRec() {
   if (rec) return stopRec();
@@ -1143,6 +1152,8 @@ $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = close
 if (COARSE) { $('#title .hint span').textContent = 'Press the buttons to flip · hold the right one to launch'; $('#bFull').hidden = true; }
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 $('#bSound').setAttribute('aria-pressed', 'false');
+// a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) {
   if (e.target && e.target.closest && e.target.closest('#bSound')) return;
