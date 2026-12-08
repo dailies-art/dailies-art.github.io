@@ -149,8 +149,10 @@ Photos only come out right if everything visible is drawn into `canvas`, which i
 
 ## 3b. Sound: quiet, close, no music
 
-The house sound is ASMR: small soft noises beside the ear over a bed of slow air. `002-shards` and `003-aries` carry a small reusable engine, the `asmr` object: `init`, `at` (HRTF place), `s` (round tone), `n` (grain, brush or breath of noise), `bed` (loop).
+The house sound is ASMR: small soft noises beside the ear over an almost silent, steady background that belongs to the place. `002-shards` and `003-aries` carry a small reusable engine, the `asmr` object: `init`, `at` (HRTF place), `s` (round tone), `n` (grain, brush or breath of noise), `bed` (loop).
 
+- **No swelling noise.** Looped noise whose level or filter slowly rises and falls sounds like surf, whatever it was meant to be (air, breath, wind). Only the sea gets that (Reef). Keep the bed steady and very low, and make the place out of small separate events: glass ticks, embers, bubbles, a brook, soil crumbs, a heartbeat. Make wind from many short leaf grains, never one long whoosh.
+- Check for it: record 37 s with no touching and compare the 300–3000 Hz floor and how far it swells. Indoor and body pieces sit near -72 dB, and outdoor ones between -48 and -60 dB, with the swell under about 3 dB.
 - No background melody, drone or voiced animal calls unless the piece is about them. Give each touch a material instead: paper, embers, dry earth, drops, glass, a hand sliding.
 - Small mechanical sounds that follow the hand (the tick and bell of the Aries wheel) are liked. Leave them alone when reworking the rest.
 - Shape every sound: 2–10 ms attack, most energy under 2 kHz, about 10% or less in 2–5 kHz, a lowpass over glass and metal. Square and sawtooth waves sound harsh here.
@@ -158,6 +160,16 @@ The house sound is ASMR: small soft noises beside the ear over a bed of slow air
 - Pink noise is far quieter than white at the same gain (about 2.6×), so brushes vanish under the bed unless you raise them.
 - Don't make a panner for every grain: share one per gesture, or keep five fixed places for sounds that repeat while dragging.
 - Measure it. Patch `AudioNode.prototype.connect` before the first tap so whatever goes to the destination goes to a recorder instead, play a scripted scene in WebKit, then compare loudness, peak, the biggest 10 ms jump and the energy per band with the old version. Beds sit around -35 to -25 dBFS RMS, and touches peak around -18 to -10.
+
+## 3c. Just watch: a hands-free run of a guided piece
+
+Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the same in both: look for `WATCH` in the page.
+
+- Every line of words goes through one function, which starts a reading timer (words ÷ 3.1 per second plus 1 to 2 s, between 3.4 and 15 s) and swaps the instruction for a sentence of the story.
+- When the time is up, the page does the step through the same state a visitor's touch changes, with a ring as the fingertip. Then it presses the button itself.
+- Offer it on the title card and under the first words ("Or just watch"), and in the Menu. Pause and Next sit bottom left. A tap on the art pauses, and turning the subject waits. "Play it myself" hands over at the same step.
+- Keep the screen awake (`navigator.wakeLock`). `?watch` starts it, `W` switches it, `N` is next, and Space pauses.
+- Test the whole run untouched in WebKit and log each heading with its time, then test starting from Explore: the old scene is still current while the scene changes.
 
 ## 4. Rendering headless: the screenshot script
 
