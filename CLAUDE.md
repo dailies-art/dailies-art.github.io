@@ -18,6 +18,7 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - Guided pieces: the title of the words on screen is the action ("Pull the glowing cord"), one action per step, the next thing glows within 2 seconds, a list or bar shows progress, and explanations wait for a button, never a timer. They also offer "Just watch", which plays the whole lesson hands-free (skill section 3c). Every load starts at the beginning; never save the visitor's place.
 - Anything that can be dragged or turned has a Reset view button (beside Menu once moved, in the Menu, key `0`). In body lessons every part can be tapped for a card: what it does, what it works with, when it is in use (skill section 3d).
 - Sound is soft and close, with no static or hiss (skill section 3b).
+- Touch you can feel where it fits: a small tick or buzz on a tap, with "Touch feedback" in the Menu of the lessons (skill section 3e). Look for the one movement the visitor's finger, pulse or breath can be.
 - Keyboard shortcuts. An About panel naming the techniques used.
 - `H` hides UI; `?clean` starts with UI hidden; `?embed` = clean, no URL rewriting, DPR ≤ 1.25 (the gallery hangs today's piece live with it); `?frame=4x5` / `?frame=9x16` letterboxes to Instagram ratios; `?hd` forces 2× pixels.
 - Photo (`P`) and 15-second clip recording (`R`, MediaRecorder → MP4 where supported) built in, for Instagram.

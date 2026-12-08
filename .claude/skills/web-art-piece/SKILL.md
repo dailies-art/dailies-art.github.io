@@ -178,6 +178,15 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - In a lesson every part can be tapped, in the guided scenes too. The card sits in the top corner, the subject makes room, and the part lights up in a colour nothing else uses. The card says what the part does, then "Works with …" with links to those parts, then "In use when …" with an everyday example. It stays until it is closed, and a gold button goes back to the current step. See `NAMES` and `card()` in `009-hand` and `010-brain`.
 - If a tap lands between two parts, look again within 24 px. Test that every card fits without scrolling at 375×600 and 844×390.
 
+## 3e. Touch you can feel, and other ways to take part
+
+- **Android:** `navigator.vibrate(10–35)`. **iPhone:** Safari has no vibrate, but a hidden `<input type="checkbox" switch>` ticks when a `<label>` tied to it gets a real tap, as the finger lifts. Holds and drags give nothing there, so let sound and movement carry those.
+- The full module is `HP` / `feel()` in `011-heart` (also in `009-hand` and `010-brain`). The last script in `002-shards` and `005-prism` is a small version for the iPhone only.
+- Don't call `preventDefault()` on a single-finger `touchstart` on the canvas: it cancels the click, and so the tick. Keep it for two fingers and for the outer 22 px.
+- Put "Touch feedback" in the Menu, hidden where the phone can do nothing. The choice is kept in `localStorage['dailies-feel']` for every piece. Never vibrate during "Just watch", and never need it to play.
+- Desktop tests only show that the switch changes. How it feels has to be checked on a real phone.
+- Other ways in that worked in `011-heart`: the finger **is** the thing (press is the squeeze), the visitor's own pulse sets the pace, hold and let go is a breath, two big buttons in turn for running, and a still finger listens closer.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
