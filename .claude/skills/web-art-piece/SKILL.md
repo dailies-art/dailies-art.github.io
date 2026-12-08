@@ -260,6 +260,10 @@ EOF
 - [ ] The About panel names the techniques.
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the dock auto-hides.
+- [ ] No control sits on the subject or where a finger has to drag. If the subject reaches the bottom edge, put one button in each bottom corner, opening upwards, and close them when the art is touched.
+- [ ] At every step, someone who reads only the heading knows what to do, and the thing to touch is glowing within 2 seconds. A wrong touch gets a short tip, not silence.
+- [ ] Try to get lost: turn the subject away, pick the wrong view, tap instead of drag, let go too soon. Each one recovers by itself.
+- [ ] Reload half-way through: it starts at the title with nothing done.
 - [ ] Played through in **WebKit** at iPhone size, not only Chrome. The `3d-body-modeling` skill has a runner (`scripts/test/run.sh`) that works for any piece with a debug hook.
 - [ ] A 3D subject can be held: two fingers turn and roll it, a pinch comes closer, a double-tap beside it sets it straight. It looks right from every side, cut ends included.
 - [ ] `og:image` is an **absolute** URL to the thumbnail.
