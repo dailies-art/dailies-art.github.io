@@ -9,6 +9,8 @@ Distilled from Dailies No. 001 "Reef" (https://dailies-art.github.io/001-reef/),
 
 The loop that worked: **build a section → screenshot it headless at desktop and phone sizes → look at the PNGs → fix → repeat**, then capture the thumbnail and Instagram stills with the same script, then publish and check the live URL with it too.
 
+**Making a 3D body part, organ or creature?** Load the `3d-body-modeling` skill as well. It covers real anatomical meshes, rigging, skin, nails, movement, grips, two-finger control and close-up testing. This skill covers the page around the model, capture and publishing.
+
 ## 1. One self-contained file
 
 `NNN-slug/index.html`: inline CSS and JS, no build step, no images unless essential. Google Fonts (Instrument Serif, IM Fell English SC and Inter) is the only external request. Everything runs inside one IIFE with `'use strict'`.
@@ -258,6 +260,8 @@ EOF
 - [ ] The About panel names the techniques.
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the dock auto-hides.
+- [ ] Played through in **WebKit** at iPhone size, not only Chrome. The `3d-body-modeling` skill has a runner (`scripts/test/run.sh`) that works for any piece with a debug hook.
+- [ ] A 3D subject can be held: two fingers turn and roll it, a pinch comes closer, a double-tap beside it sets it straight. It looks right from every side, cut ends included.
 - [ ] `og:image` is an **absolute** URL to the thumbnail.
 - [ ] Replacing a thumbnail that is already live? GitHub Pages serves it with `max-age=600` and phones keep it longer, so bump the piece's `v:` in `PIECES` (the gallery adds `?v=N`) and add the same `?v=N` to its `og:image`. Point the gallery's own `og:image` at the newest piece.
 - [ ] Accessibility: panels are `role="dialog"`, `inert` while closed, take focus on open, give it back on close, and trap Tab. Shortcuts ignore keys typed into sliders and Space/Enter on focused buttons. `prefers-reduced-motion` slows time (dt × .65) and thins particles. Focus rings are visible (`:focus-visible`), even on buttons styled with `all:unset`.

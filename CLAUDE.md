@@ -21,7 +21,7 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - Each day should use a *different* interesting technique and be interactive and fun.
 
 ## How pieces are built, rendered and published
-See the `web-art-piece` skill: `.claude/skills/web-art-piece/SKILL.md` (page skeleton, rendering patterns, headless screenshots with `scripts/shoot.mjs`, thumbnail + Instagram capture, publish checks).
+See the `web-art-piece` skill: `.claude/skills/web-art-piece/SKILL.md` (page skeleton, rendering patterns, headless screenshots with `scripts/shoot.mjs`, thumbnail + Instagram capture, publish checks). For 3D bodies, organs and creatures, also use the personal `3d-body-modeling` skill (`~/.claude/skills/3d-body-modeling/`), and add what each round teaches to its `references/lessons.md`.
 
 ## Local preview
 `python3 -m http.server 8731` from the repo root, then open http://localhost:8731/.
