@@ -171,6 +171,11 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
 @media (max-width:560px){#probe{left:22px;max-width:calc(100vw - 44px);font-size:13.5px}#probe b{font-size:27px}}
 @media (max-width:410px){#todo{gap:5px 4px}#todo span{font-size:11.5px;gap:4px;padding:5px 7px 5px 5px}#todo span::before{width:10px;height:10px}}
 @media (prefers-reduced-motion:reduce){#bGo,#say svg *{animation:none!important}}
+/* just watch */
+#cW{display:none;left:max(16px,env(safe-area-inset-left));flex-direction:row}body.watch #cW{display:flex}body.watch #cL,body.watch #cC,body.watch #bGo,body.watch #bTap,body.watch #bTurn{display:none!important}
+#bHold .pl{display:none}#bHold.on .pl{display:block;fill:currentColor}#bHold.on .ps{display:none}#bHold.on{background:#ffd88a;color:#2a1c04}#bNext{position:relative;overflow:hidden}#bNext::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffd88a;transform-origin:0 0;transform:scaleX(var(--k,0))}
+#bSee,.see{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:flex;width:max-content;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:0 17px 0 12px;border-radius:999px;font-size:14px;font-weight:500;color:#f4e6d6;background:rgba(24,12,10,.6);box-shadow:inset 0 0 0 1px rgba(255,236,214,.34);text-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bSee svg,.see svg{width:17px;height:17px;fill:currentColor}#bSee:focus-visible,.see:focus-visible{outline:2px solid var(--warm);outline-offset:2px}body:not(.first) #bSee,body.started .see,body.clean .see{display:none}@media (max-width:560px){#cW{left:12px}}
 </style>
 </head>
 <body>
@@ -181,7 +186,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 009 — Hand</span></a>
 
-<div id="say" class="ui"><h2><i aria-hidden="true"><svg class="pull" viewBox="0 0 24 24"><g><path d="M12 4v15M6 13l6 6 6-6"/></g></svg><svg class="stroke" viewBox="0 0 24 24"><g><path d="M4 9c3-4 5 4 8 0s5 4 8 0M4 16c3-4 5 4 8 0s5 4 8 0"/></g></svg><svg class="tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#2a1c04"/><circle cx="12" cy="12" r="9"/></svg><svg class="hold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#2a1c04"/><circle cx="12" cy="12" r="9"/></svg></i><span></span></h2><p aria-live="polite"></p><div id="tip" role="status"></div><div id="todo"></div><button id="bGo" hidden><span></span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div id="say" class="ui"><h2><i aria-hidden="true"><svg class="pull" viewBox="0 0 24 24"><g><path d="M12 4v15M6 13l6 6 6-6"/></g></svg><svg class="stroke" viewBox="0 0 24 24"><g><path d="M4 9c3-4 5 4 8 0s5 4 8 0M4 16c3-4 5 4 8 0s5 4 8 0"/></g></svg><svg class="tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="#2a1c04"/><circle cx="12" cy="12" r="9"/></svg><svg class="hold" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#2a1c04"/><circle cx="12" cy="12" r="9"/></svg></i><span></span></h2><p aria-live="polite"></p><div id="tip" role="status"></div><div id="todo"></div><button id="bSee"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>Or just watch</button><button id="bGo" hidden><span></span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 <div id="hud" class="ui"><small id="hPlace"></small><div id="hStars" role="img"></div></div>
 
 <section id="title" class="ui">
@@ -189,6 +194,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
   <h1>Hand</h1>
   <p>The muscles that bend your fingers are in your forearm. Here is how they reach.</p>
   <div class="hint"><i></i><span>Swipe across the hand to see inside</span></div>
+  <button id="bSee0" class="see"><svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>Or just watch</button>
 </section>
 
 <div id="star" role="status" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#ffdf95"/><stop offset="1" stop-color="#e9a94c"/></linearGradient></defs><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z" fill="url(#sg)" stroke="#fff6d8" stroke-width=".35" stroke-linejoin="round"/><path d="M12 1.8V12M22.15 9.2 12 12M18.25 21.2 12 12M5.75 21.2 12 12M1.85 9.2 12 12" stroke="rgba(150,88,20,.35)" stroke-width=".3" fill="none"/></svg><p><b>A star</b><span></span></p></div>
@@ -200,9 +206,14 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
   <div id="lay"><button data-l="skin" aria-pressed="true">Skin</button><button data-l="muscle" aria-pressed="false">Muscle</button><button data-l="cords" aria-pressed="false">Cords</button><button data-l="blood" aria-pressed="false">Blood</button><button data-l="bones" aria-pressed="false">Bone</button></div>
   <button id="bLay" aria-expanded="false" aria-label="Choose a layer"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></svg><span>Layers</span></button>
 </div>
+<div id="cW" class="cor ui" role="group" aria-label="Watching">
+  <button id="bHold" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="ps" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5v14l11-7z"/></svg><span>Pause</span></button>
+  <button id="bNext" aria-label="Go on to the next words"><svg viewBox="0 0 24 24"><path d="M5 5v14l10-7zM19 5v14"/></svg><span>Next</span></button>
+</div>
 <div id="cR" class="cor ui">
   <nav id="dock" aria-label="Menu">
     <button id="bList"><svg viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M11 6h9M11 12h9M11 18h9"/></svg><span>Scenes</span></button>
+    <button id="bWatch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Just watch</span></button>
     <button id="bAgain"><svg viewBox="0 0 24 24"><path d="M5 12a7.500 7.500 0 1 0 2.400-5.500M5 4v4.500h4.500"/></svg><span>Start again</span></button>
     <button id="bTone"><i></i><span>Skin tone</span></button>
     <button id="bSound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
@@ -232,6 +243,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
     <li><b>Hold the hand with two fingers.</b> Drag to turn it any way round, twist to roll it, and pinch to come closer or carry it about. One finger beside the hand turns it too. Double-tap beside the hand to set it straight.</li>
     <li><b>On a computer,</b> drag beside the hand or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
     <li><b>Not sure what to do?</b> The words at the top say the next step, and the part to touch glows. If you turn the hand away from it, the hand comes back by itself.</li>
+    <li><b>Just watch.</b> Press it on the first screen or in the menu, and the five scenes play by themselves, with time to read. Tap to stop, and tap again to go on. You can still turn the hand.</li>
     <li><b>Layers</b> are in the bottom left corner. Scenes, skin tone, sound, photos and Start again are in the bottom right.</li>
     <li><b>In Explore,</b> after the last star or from Scenes, tap any part for its name.</li>
     <li><b>Five scenes</b> earn five stars: cords, letting go, holding, mending and pulse. Nothing needs to be learned by heart, and nothing is saved, so every visit starts at the beginning.</li>
@@ -242,7 +254,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
   <p>If you tap your pulse, the count stays on this page and is not saved. This is not medical advice. A fingertip that suddenly will not bend needs a doctor soon.</p>
   <h3>Keys</h3>
   <dl>
-    <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hold to pull the thumb, index, middle, ring and little finger</dd><dt><kbd>L</kbd></dt><dd>Next layer</dd><dt><kbd>V</kbd></dt><dd>Turn the hand over</dd><dt>Arrows</dt><dd>Turn the hand any way</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Closer, further away</dd><dt><kbd>0</kbd></dt><dd>Set the hand straight</dd><dt><kbd>K</kbd></dt><dd>Skin tone</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>Space</kbd></dt><dd>Go on, or tap the pulse</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
+    <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hold to pull the thumb, index, middle, ring and little finger</dd><dt><kbd>W</kbd></dt><dd>Just watch, or play it yourself</dd><dt><kbd>N</kbd></dt><dd>Next words, while watching</dd><dt><kbd>L</kbd></dt><dd>Next layer</dd><dt><kbd>V</kbd></dt><dd>Turn the hand over</dd><dt>Arrows</dt><dd>Turn the hand any way</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Closer, further away</dd><dt><kbd>0</kbd></dt><dd>Set the hand straight</dd><dt><kbd>K</kbd></dt><dd>Skin tone</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>Space</kbd></dt><dd>Go on, or tap the pulse. While watching: stop and go on</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
   </dl>
   <h3>Made with</h3>
   <p>The scanned model is packed into this one page and drawn in WebGL 2. Skin and cords are bent with dual quaternions, which keep a knuckle full. Light scatters through the skin and the edges of the fingers. The nails are shaped to each fingertip, and how flesh rounds in a closed fist is worked out when the page opens. The sound is made live with Web Audio: skin, silk, a heartbeat, and a harp with one string for each finger.</p>
@@ -777,15 +789,15 @@ function nburst(out, t, d, o = {}) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
 }
-function startBeds() {                                              // what never stops: a warm room, breathing. What comes with touch: a hand over skin, a cord through its tunnel, blood
+function startBeds() {                                              // what never stops: a steady heart (beat(), in f.js) in an almost silent room. No breathing noise: it sounded like surf. What comes with touch: a hand over skin, a cord through its tunnel, blood
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, pan = 0, rv = .1) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(), pn = A.createStereoPanner ? A.createStereoPanner() : null; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); if (pn) { pn.pan.value = pan; out.connect(pn); pn.connect(audio.m); } else out.connect(audio.m); sd.gain.value = rv; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out, pn }; };
-  B.room = bed(audio.brown, 'lowpass', 170, .6, .16); B.bl = bed(audio.pink, 'bandpass', 620, .5, .05, -.55, .25); B.br = bed(audio.pink, 'bandpass', 540, .5, .05, .55, .25);
+  B.room = bed(audio.brown, 'lowpass', 140, .6, .06);
   B.skin = bed(audio.pink, 'bandpass', 2300, .7, .20, 0, .05); B.skin2 = bed(audio.nb, 'highpass', 5200, .4, .028, 0, .04); B.silk = bed(audio.pink, 'bandpass', 1400, 1.6, .17, 0, .08); B.silk2 = bed(audio.nb, 'bandpass', 4200, 2.2, .030, 0, .05); B.flow = bed(audio.brown, 'bandpass', 210, .9, .36, 0, .05); B.flow2 = bed(audio.pink, 'bandpass', 520, .8, .09, 0, .08);
 }
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on && !document.hidden ? 1 : 0, lvl = (b, v, tc = .5) => b.out.gain.setTargetAtTime(v * k, t, tc), br = Math.sin(t * .62);       // about six breaths a minute
-  lvl(B.room, .5); lvl(B.bl, Math.max(0, br) * .8 + .12, .5); lvl(B.br, Math.max(0, -br) * .7 + .12, .5);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on && !document.hidden ? 1 : 0, lvl = (b, v, tc = .5) => b.out.gain.setTargetAtTime(v * k, t, tc);
+  lvl(B.room, .5);
   const s = clamp(brushing, 0, 1); lvl(B.skin, s * 1.35, .05); lvl(B.skin2, s * 1.35, .05); B.skin.fl.frequency.setTargetAtTime(1500 + 1700 * s, t, .06); for (const b of [B.skin, B.skin2]) if (b.pn) b.pn.pan.setTargetAtTime(clamp(audio.px || 0, -.9, .9), t, .06);
   const c = clamp(cordV, 0, 1); lvl(B.silk, c * 1.35, .06); lvl(B.silk2, c * 1.35, .05); B.silk.fl.frequency.setTargetAtTime(900 + 1500 * c, t, .07);
   const w = LW.blood * Math.exp(-beatT * 4.5) * (beatT < .06 ? beatT / .06 : 1); lvl(B.flow, w * (ST.feeling ? 1.2 : .6), .04); lvl(B.flow2, w * (ST.feeling ? 1 : .4), .05);
@@ -818,6 +830,56 @@ function toggleSound(on, msg) {
   try { localStorage.setItem('dailies-sound', on ? 'on' : 'off'); } catch (e) {}
   soundPref = on; bedLevels(); $('#bSound').setAttribute('aria-pressed', on); $('#bSound .x').style.display = on ? 'none' : ''; $('#bSound .w').style.display = on ? '' : 'none'; if (msg !== false) toastMsg(on ? 'Sound on · best with headphones' : 'Sound off');
 }
+// ───────────────────────────────────────────── just watch: the whole lesson by itself, at a reading pace
+// The words stay up long enough to read, then a fingertip does the step, then it goes on. Each piece brings TOLD (the words as a story instead of instructions), act() and finger().
+let WATCH = null, SAID = null, lockW = null; const GH = { x: 0, y: 0, a: 0, d: 0 };
+function told(h, p, o) {                                                  // every say() comes through here
+  SAID = [h, p, o]; if (!WATCH) return [h, p, o]; const T = TOLD[h] || [], a = T[0] || h, b = T[1] || p, k = h + p; if (WATCH.k !== k) { WATCH.k = k; WATCH.t = 0; WATCH.a = 0; WATCH.quick = false; const n = (a + ' ' + b).replace(/<[^>]*>/g, '').split(/\s+/).length; WATCH.need = T[2] ?? clamp(n / 3.1 + (o.btn ? 2.2 : 1), 3.4, 15); } return [a, b, { ...o, g: undefined }];
+}
+function keepAwake(on) { if (lockW) { lockW.release().catch(() => {}); lockW = null; } if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (WATCH && !WATCH.hold) lockW = l; else l.release(); }).catch(() => {}); }
+function watchUI() { const on = !!WATCH, h = on && WATCH.hold; document.body.classList.toggle('watch', on); $('#bWatch').setAttribute('aria-pressed', on); $('#bWatch span').textContent = on ? 'Play it myself' : 'Just watch'; $('#bHold').classList.toggle('on', h); $('#bHold span').textContent = h ? 'Play' : 'Pause'; $('#bHold').setAttribute('aria-label', h ? 'Go on' : 'Pause'); }
+function watchOn() { if (WATCH) return; PT.forEach(p => { p.mode = 'none'; }); document.body.classList.remove('first'); WATCH = { k: '', t: 0, a: 0, need: 4, hold: false, quick: false, owe: false }; GH.a = 0; hideHint(); interact(); closePops(); closeList(); closeInfo(); watchUI(); keepAwake(true); if (!SC[ST.i]) { J.stars = {}; go(0); } else if (SAID) { ST.p = null; say(...SAID); } }
+function watchOff() { if (!WATCH) return; const owe = WATCH.owe; act(SC[ST.i], false, 0, true); WATCH = null; keepAwake(false); hideHint(); GH.a = 0; hintEl.style.opacity = ''; watchUI(); if (SC[ST.i] && SAID) { ST.p = null; say(...SAID); ST.idle = 0; } if (owe) win(); }
+function watchHold(v = !WATCH.hold) { if (!WATCH) return; WATCH.hold = v; watchUI(); keepAwake(!v); sfx.close('tap', -.5, -.3, -.4, .05, v ? 380 : 560); if (!v && WATCH.owe) { WATCH.owe = false; win(); } }
+function watchNext() { if (!WATCH) return; if (WATCH.hold) watchHold(false); if (trans) return; if (!goB.hidden) return goB.click(); WATCH.t = Math.max(WATCH.t, WATCH.need); WATCH.quick = true; sfx.close('tap', -.4, -.3, -.4, .05, 520); }
+const watchFast = () => WATCH && WATCH.quick && !WATCH.hold ? 4 : 1;
+function watchStep(dt) {
+  const s = SC[ST.i]; document.body.classList.toggle('first', !WATCH && ST.i === 0 && ST.st === 0 && !ST.win && started()); if (!WATCH) return; if (!s) return trans ? undefined : watchOff();
+  const wait = trans || WATCH.hold || PT.size || starT && starT < 4.2 || infoEl.classList.contains('open') || listEl.classList.contains('open'), doing = goB.hidden && !ST.win; if (!wait) WATCH.t += dt; const on = !wait && WATCH.t > WATCH.need;
+  if (on && !goB.hidden) { goB.click(); return; } if (on && doing) WATCH.a += dt; act(s, on && doing, dt); $('#bNext').style.setProperty('--k', trans || ST.win && goB.hidden ? 0 : clamp(WATCH.t / WATCH.need, 0, 1).toFixed(3)); if (!WATCH) return;
+  const q = doing && !trans && started() && WATCH.t > WATCH.need - 1.3 ? finger(s, on) : null, e = k => 1 - Math.exp(-dt * k); if (q) { if (GH.a < .02) { GH.x = q[0]; GH.y = q[1]; } GH.x = lerp(GH.x, q[0], e(15)); GH.y = lerp(GH.y, q[1], e(15)); } GH.a = lerp(GH.a, q ? 1 : 0, e(q ? 5 : 9)); GH.d = lerp(GH.d, q && on ? q[4] ?? 1 : 0, e(16)); hintEl.classList.toggle('on', GH.a > .03); hintEl.style.opacity = GH.a * (.62 + .38 * GH.d); hintEl.style.transform = `translate(${GH.x}px,${GH.y}px) scale(${1.25 - .37 * GH.d})`;
+}
+for (const b of ['#bWatch', '#bSee', '#bSee0']) $(b).addEventListener('click', e => { e.stopPropagation(); if (WATCH) { closePops(); watchOff(); } else watchOn(); }); $('#bHold').onclick = () => { wake(); watchHold(); }; $('#bNext').onclick = () => { wake(); watchNext(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && WATCH && !WATCH.hold) keepAwake(true); });
+// the words of each step, told as a story
+const TOLD = {
+  'Swipe across the hand': ['Something moves in there', 'Hold your own forearm and wiggle your fingers. Now the skin turns clear, to show what you feel.'],
+  'Pull the glowing cord': ['One cord, one finger', 'This cord belongs to the <b>ring finger</b>. Watch the finger when the cord is pulled towards the elbow.'],
+  'Pull the other four': ['Four more', 'Every finger has its own cord.', 2.6], 'Pull the other three': ['Four more', 'Every finger has its own cord.', .3], 'Pull the other two': ['Four more', 'Every finger has its own cord.', .3], 'Pull the last cord': ['Four more', 'Every finger has its own cord.', .3],
+  'Open the fist': ['How a hand opens', 'A muscle can only pull, never push. So the cords that open a hand run along its <b>back</b>.'],
+  'Open the other four': ['One after another', 'Each finger has cords on both sides. When one side pulls, the other has to let go.', .6], 'Open the other three': ['One after another', 0, .3], 'Open the other two': ['One after another', 0, .3], 'Open the last one': ['One after another', 0, .3],
+  'Hold the apple': ['Round an apple', 'The whole hand closes round it, one finger after another.'], 'Pinch the pencil': ['Round a pencil', 'This needs care, not strength. Only the index finger, the middle finger and the thumb do the work.'], 'Hook the bag': ['Under a heavy bag', 'The hand hangs down now, with the elbow at the top. Four cords do the pulling.'],
+  'Find the stiff fingertip': ['One stiff fingertip', 'This hand keeps trying to close, but the tip of the <b>ring finger</b> stays straight.'], 'Put the cord back': ['The cord has slipped', 'The cord that bends this tip has slid down into the palm. It has to go back up the finger, to the bone.'], 'Now test it': ['Does it work?', 'The cord is back on the bone. Watch the tip when it is pulled.'], 'Close the two bands': ['Two open bands', 'Soft bands hold a cord against the bone. Two are open here, so the cord lifts away like a bowstring. They have to be closed.'],
+  'Feel the pulse': ['The pulse', 'An artery runs close to the skin here. With every heartbeat, it pushes back against a finger.'], 'Now find your own': ['You have one too', 'Put two fingers on your wrist, below the thumb. Each beat is one push from your heart.'], 'Press a fingernail': ['The colour in a nail', 'Press a nail and it goes pale. Let go, and watch the colour.'], 'Try another nail': ['And once more', 'It went pale because the press pushed the blood out. Then the blood came back by itself.'],
+};
+// the step itself. A pull is the same thing your finger does: it takes hold of a cord, draws it, waits, and lets go
+const DO = { f: null, side: 1, full: 0, rest: 0, n: 0, x: 0, y: 0 };
+function pullOn(f, dt) { if (DO.f === null) { if (f === null || f === undefined || (DO.rest -= dt) > 0) return; DO.f = f; DO.side = ST.side < 0 ? -1 : 1; DO.full = 0; GR.set('w', { f, side: DO.side, v: FG[f].fl, t: 0, still: 0, tick: 0, p0: FG[f].fl }); sfx.close('tap', 0, 0, -.4, .06, 420); } }
+function pullStep(dt, free) { const g = GR.get('w'); if (!g) { DO.f = null; return; } g.still = 0; if (free) { GR.delete('w'); DO.f = null; return; } if (WATCH.hold || trans) return; g.v = g.side > 0 ? Math.min(1.02, g.v + dt * .62) : Math.max(-.02, g.v - dt * .62); if (g.side > 0 ? g.v > 1 : g.v < 0) { DO.full += dt; if (DO.full > .55) { GR.delete('w'); DO.f = null; DO.rest = .3; } } }
+const nailAt = f => { const g = segOf(f, 2); return scr(bonePt(FB[f][2], V3.add(V3.mix(g.A, g.B, .7), V3.mul(g.n, -6)))); }, tipAt = f => { const q = scr(bonePt(FB[f][2], TIPS[f])), j = scr(bonePt(FB[f][2], JT[FB[f][2]])); return [(q[0] + j[0]) / 2, (q[1] + j[1]) / 2]; }, bandAt = k => scr(bonePt(BANDS[1][k].b, BANDS[1][k].c));
+function wipeAt(a) { return scr(wld(6 + 40 * Math.sin(a * 3.3), 66 - ((a * 21) % 118), 20)); }
+function act(s, on, dt, end) {
+  pullStep(dt, end || !s); if (end || !s) { ST.feeling = false; if (pressAt) pressAt.on = false; DO.n = 0; return; } const a = WATCH.a; if (!on || a < dt * 1.5) DO.n = 0;
+  if (s.id === 'cords' && ST.st === 0) { if (on) { const q = wipeAt(a), d = DO.n ? Math.hypot(q[0] - DO.x, q[1] - DO.y) : 0; DO.n = 1; DO.x = q[0]; DO.y = q[1]; stroke(null, q[0], q[1], d); if (a > 7.5) setLayer('cords', 1); } return; }
+  if (s.id === 'pulse') { if (ST.st === 0) ST.feeling = on; else ST.feeling = false; if (ST.st === 3) { if (on && !DO.n && !(pressAt && (pressAt.on || PRESS[3] > .12))) { DO.n = 1; pressAt = { f: ST.refills ? 1 : 2, t: 0, on: true, side: facing() < 0 ? -1 : 1 }; sfx.close('tap', 0, 0, -.4, .05, 260); } if (pressAt && pressAt.on && a > 1.5) pressAt.on = false; } return; }
+  if (s.id === 'mend') { if (!on) return; if (ST.st === 0 && a > .7) tapDo(...tipAt(3)); else if (ST.st === 1) { const c = ST.cut; ST.cut = Math.max(0, c - dt * 21 * sm01(a / .8)); cordV = Math.min(1, cordV + dt * 4); if (Math.floor(c / 4) !== Math.floor(ST.cut / 4)) sfx.close('creak', 0, 0, -.4, .05); } else if (ST.st === 2) pullOn(3, dt); else if (ST.st === 4 && a > .8 + DO.n * 1.5) { const k = BANDS.off[1].findIndex(v => v); DO.n++; if (k > 0) tapDo(...bandAt(k)); } return; }
+  if (on && (s.id !== 'hold' || ST.armed)) pullOn(s.hint(), dt);
+}
+function finger(s, on) {
+  const g = GR.get('w'), f = g ? g.f : s.hint(); if (s.id === 'cords' && ST.st === 0) return wipeAt(WATCH.a); if (s.id === 'pulse') return ST.st === 0 ? scr(bonePt(0, WRIST)) : ST.st === 3 ? [...nailAt(pressAt && (pressAt.on || PRESS[3] > .12) ? pressAt.f : ST.refills ? 1 : 2).slice(0, 4), pressAt && pressAt.on ? 1 : 0] : null;
+  if (s.id === 'mend') { if (ST.st === 0) return tipAt(3); if (ST.st === 1) { const q = lineScr(DEEP[3]), i = DEEP[3].findIndex(p => p.s > SEND - ST.cut - 5); return q[i < 0 ? q.length - 1 : i].slice(0, 4); } if (ST.st === 4) { const k = BANDS.off[1].findIndex(v => v); return k > 0 ? bandAt(k) : null; } }
+  if (f === null || f === undefined || s.id === 'hold' && !ST.armed) return null; const L = (ST.side < 0 ? EXT : FLEX)[f], q = lineScr(L), i = L.findIndex(p => p.y > (ST.side < 0 ? 30 : 44)), j = Math.max(0, i - 7), k = g ? clamp(g.side > 0 ? g.v : 1 - g.v, 0, 1) : 0; return i > 0 ? [lerp(q[i][0], q[j][0], k), lerp(q[i][1], q[j][1], k), 0, 0, g ? 1 : 0] : null;
+}
 // ───────────────────────────────────────────── the play
 const STARSVG = '<svg viewBox="0 0 24 24"><path d="M12 1.800l3.050 6.500 7.100.900-5.200 4.950 1.300 7.050L12 17.750 5.750 21.200l1.300-7.050-5.200-4.950 7.100-.900z"/></svg>';
 const sayEl = $('#say'), sayH = sayEl.querySelector('h2'), sayP = sayEl.querySelector('p'), goB = $('#bGo'), starEl = $('#star'), infoEl = $('#info'), listEl = $('#places'), probe = $('#probe'), hintEl = $('#dot'), endEl = $('#end'), goalEl = $('#goal'), tapB = $('#bTap');
@@ -838,7 +900,7 @@ const GR = new Map(); let LAY = 'skin', brushed = 0, brushing = 0, beatT = 0, bp
 const LAYERS = { skin: { clear: 0 }, muscle: { clear: 1, arm: 1, small: 1, cords: 1, back: 1, bone: 1, blood: 0, vein: 0, bands: 0 }, cords: { clear: 1, arm: 0, small: 0, cords: 1, back: 1, bone: 1, blood: 0, vein: 0, bands: 1 }, blood: { clear: 1, arm: 0, small: 0, cords: 0, back: 0, bone: 1, blood: 1, vein: 1, bands: 0 }, bones: { clear: 1, arm: 0, small: 0, cords: 0, back: 0, bone: 1, blood: 0, vein: 0, bands: 0 } };
 function setLayer(k, quiet) { unname(); LAY = k; const L = LAYERS[k]; CLEAR = L.clear; for (const q in L) if (q !== 'clear') LAYER[q] = L[q]; if (k !== 'skin') MASK.any = true; else maskOut = 1; document.querySelectorAll('#lay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === k)); if (!quiet) sfx.close('brush', k === 'skin' ? -.5 : .5, 0, -.5, .9); }
 let maskOut = 0;
-function say(h, p, o = {}) { const btn = o.btn, T = sayH.lastElementChild; if (T.textContent !== h) { T.textContent = h; ST.idle = 0; } if (o.g) sayEl.dataset.g = o.g; else delete sayEl.dataset.g; goB.classList.toggle('quiet', !!o.quiet); ST.go = o.go || null; if (ST.p !== p) { ST.p = p; untip(); sayP.innerHTML = p; if (document.body.classList.contains('named')) unname(); sayEl.classList.remove('fresh'); void sayEl.offsetWidth; sayEl.classList.add('fresh'); } goB.hidden = !btn; if (btn) goB.querySelector('span').textContent = btn; }
+function say(h, p, o = {}) { [h, p, o] = told(h, p, o); const btn = o.btn, T = sayH.lastElementChild; if (T.textContent !== h) { T.textContent = h; ST.idle = 0; } if (o.g) sayEl.dataset.g = o.g; else delete sayEl.dataset.g; goB.classList.toggle('quiet', !!o.quiet); ST.go = o.go || null; if (ST.p !== p) { ST.p = p; untip(); sayP.innerHTML = p; if (document.body.classList.contains('named')) unname(); sayEl.classList.remove('fresh'); void sayEl.offsetWidth; sayEl.classList.add('fresh'); } goB.hidden = !btn; if (btn) goB.querySelector('span').textContent = btn; }
 // ── the camera for each moment
 function look(o) { const L = portrait; const d = { yaw: 0, pitch: .06, roll: L ? 0 : -.30, zoom: 1, cx: L ? 8 : 10, cy: L ? 36 : 50, cz: 10, ...o, ...(L ? {} : o.wide || {}) }; delete d.wide; Object.assign(CT, d); if (ST.look !== o) letBe(); ST.look = o; }
 let TY = .5, titleY = 1, room = 0, roomW = 0, roomT = -1; let userTurn = { yaw: 0, pitch: 0 };
@@ -852,7 +914,7 @@ const SC = [
       if (ST.st === 2) { if (ST.n > ST.n0) this.rest(); return; }
       if (ST.st === 3) { const l = 5 - ST.n; todo(fingers([3, 2, 1, 4, 0], this.hint())); say(l ? l === 1 ? 'Pull the last cord' : `Pull the other ${['', '', 'two', 'three', 'four'][l]}` : 'All five', l ? 'Every finger has its own cord. The next one glows: drag it towards the elbow.' : 'Each cord bends one finger, and each has its own muscle in the forearm.', l ? { g: 'pull' } : {}); } },
     rest() { if (ST.st !== 2) return; ST.st = 3; ST.t = 0; look({}); this.full(); },
-    full() { if (ST.n > 4 && ST.st === 3) setTimeout(() => SC[ST.i] === this && win(), 1500); },
+    full() { if (ST.n > 4 && ST.st === 3) setTimeout(() => SC[ST.i] === this && win(), WATCH ? 4600 : 1500); },
     hint() { return ST.st === 1 ? 3 : ST.st === 3 ? [2, 1, 4, 0].find(f => !ST.done[f]) ?? null : null; },
     wrong(f) { if (ST.st === 1 && f !== 3) tip(`That one moves the ${NICE[f]}. Now pull the glowing cord, for the ring finger.`); },
     end: ['Muscles pull', 'The fingers have no big muscles of their own. They are worked from the forearm, by cords that run through the wrist and the palm.'] },
@@ -918,7 +980,7 @@ function free() { ST.N = 0; ST.rest = .1; ST.side = 0; ST.play = true; setLayer(
 function go(i) { if (trans) return; transTo = i; trans = .001; sfx.close('slide', 0, .2, -.5, .3); }
 function hud() { const s = SC[ST.i], n = Object.keys(J.stars).length; $('#hPlace').textContent = s ? `Scene ${ST.i + 1} of 5` : 'Explore'; $('#hStars').innerHTML = SC.map((q, i) => STARSVG.replace('<svg', `<svg class="${J.stars[q.id] && !(starT && starT < 4.2 && i === ST.i) ? 'got' : i === ST.i ? 'now' : ''}"`)).join(''); $('#hStars').setAttribute('aria-label', `${n} of 5 stars`); }
 let starT = 0;
-function win() { if (ST.win) return; const s = SC[ST.i]; ST.win = true; ST.n = ST.N; J.stars[s.id] = 1; todo(null); untip(); starT = .001; document.body.classList.add('starring'); sayEl.classList.add('off'); sfx.star(); starEl.querySelector('span').textContent = s.n; hud(); }
+function win() { if (ST.win) return; if (WATCH && WATCH.hold) { WATCH.owe = true; return; } const s = SC[ST.i]; ST.win = true; ST.n = ST.N; J.stars[s.id] = 1; todo(null); untip(); starT = .001; document.body.classList.add('starring'); sayEl.classList.add('off'); sfx.star(); starEl.querySelector('span').textContent = s.n; hud(); }
 function starring(dt) {
   if (!starT) return; starT += dt; const t = starT, x0 = W / 2, y0 = H * .42, hb = ($('#hStars').children[ST.i] || $('#hStars')).getBoundingClientRect(), x1 = hb.left + 7, y1 = hb.top + 7; starEl.classList.toggle('on', t < 4.3); starEl.classList.toggle('say', t > .7 && t < 3.1);
   const k = sm01((t - 3.1) / 1.1), sc = (t < .9 ? 1.35 * (1 - Math.pow(1 - t / .9, 3)) - .35 * sm01((t - .5) / .4) : 1) * lerp(1, .1, k), x = lerp(x0, x1, k), y = lerp(y0, y1, k) - Math.sin(k * Math.PI) * 60; starEl.style.transform = `translate(${x}px,${y}px)`; starEl.querySelector('svg').style.transform = `translate(-50%,-50%) scale(${sc}) rotate(${Math.sin(t * 1.1) * 6 + k * 180}deg)`; warm = Math.max(warm, Math.sin(Math.min(1, t / 3) * Math.PI) * 1.6);
@@ -964,7 +1026,7 @@ function moveTwo() {
 }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, fresh = !started(); interact(); closeList(); closePops(); document.body.classList.add('touch'); ST.idle = 0; hideHint(); const p = { x, y, x0: x, y0: y, t0: performance.now(), tm: 0, mv: 0, mode: 'turn' }, first = [...PT.values()][0]; PT.set(e.pointerId, p); if (PT.size === 1) { two = null; pivot(); if (e.button === 2 || e.shiftKey) { p.mode = 'carry'; return; } }
-  if (PT.size > 2 && two) { p.mode = 'none'; return; }
+  if (PT.size > 2 && two) { p.mode = 'none'; return; } if (WATCH) { if (PT.size === 2) takeHold(); return; }
   if (PT.size === 2) { const c1 = [...GR.values()][0], c2 = cordAt(x, y); if (first.mode !== 'cord' || performance.now() - first.t0 < 320 && first.mv < 12 && (zoomNow() > 1.6 || c1 && c2 && c1.f === c2.f)) { takeHold(); return; } if (performance.now() - first.t0 < 320 && first.mv < 12) { two = { how: 'sort', t0: performance.now() }; first.x0 = first.x; first.y0 = first.y; } }
   const s = SC[ST.i], on = pick(x, y); if (s && on && !ST.win) showAgain(s);
   if (s && s.id === 'cords' && ST.st === 0 && LAY === 'skin') { p.mode = 'brush'; stroke(p, x, y); return; }
@@ -1002,7 +1064,8 @@ const WRIST = (() => { let b = null; for (const A of ART) if (A.s0 === 0) for (c
 function tipNear(x, y) { let b = null; for (let f = 0; f < 5; f++) { const q = scr(bonePt(FB[f][2], TIPS[f])), j = scr(bonePt(FB[f][2], JT[FB[f][2]])), m = [(q[0] + j[0]) / 2, (q[1] + j[1]) / 2], d = Math.hypot(x - m[0], y - m[1]); if (d < 44 && (!b || d < b.d)) b = { d, f }; } return b; }
 function mendTo(x, y, first) { const L = DEEP[3], q = lineScr(L); let b = null; for (let i = 0; i < q.length; i++) { const d = Math.hypot(x - q[i][0], y - q[i][1]); if (L[i].s > SEND - CUTMAX - 16 && (!b || d < b.d)) b = { d, s: L[i].s, i }; } const e = SEND - ST.cut; if (first) { ST.mend = b && b.d < 60 && b.s < e + 34; return; } if (!ST.mend || !b || b.d > 90) return; const to = clamp(SEND - b.s - 4, 0, CUTMAX), c0 = ST.cut; ST.cut = lerp(ST.cut, Math.min(CUTMAX, to), .45); if (Math.abs(c0 - ST.cut) > .3) { cordV = Math.min(1, cordV + .3); if (Math.floor(c0 / 4) !== Math.floor(ST.cut / 4)) sfx.close('creak', (x / W - .5) * 1.6, 0, -.4, .05); } }
 let offT = -1e9;
-function tap(x, y) {
+function tap(x, y) { if (WATCH) watchHold(); else tapDo(x, y); }          // while it plays by itself, a tap stops it and starts it, like a film
+function tapDo(x, y) {
   const s = SC[ST.i]; if (!pick(x, y, true)) { const now = performance.now(); if (now - offT < 420 && held()) { offT = -1e9; letBe(); sfx.close('air', 0, 0, -.5, .2); return; } offT = now; }
   if (s && s.id === 'mend') {
     if (ST.st === 0) { const n = tipNear(x, y); if (!n) return tip('Tap right on a fingertip.'); if (n.f === 3) { ST.st = 1; demo = 0; setLayer('cords'); LAYER.bands = 0; LAYER.back = 0; look({ yaw: -.12, cy: portrait ? 58 : 60, cx: -4, zoom: portrait ? 1.3 : 1.3 }); sfx.note(3, x, .03); say('Put the cord back', 'The cord that bends this tip has slipped down into the palm. Start at the <b>orange ring</b> and drag it up the finger to the dashed ring.', { g: 'pull' }); } else { sfx.close('tap', 0, 0, -.5, .05, 300); tip(`The ${NICE[n.f]} bends right to its tip. Look for one that stays straight at the end.`); } return; }
@@ -1029,7 +1092,7 @@ OBJ.draw = (g, sh) => { const u = g.u; if (OBJV.cur && OBJV.a > .02 && !(sh && O
   if (!sh && LW.bands > .02 && clearW > .05) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(u.uVis, LW.bands); gl.uniform1i(u.uKind, 5); for (const k of shownBands()) { gl.uniform4f(u.uTint, 0, 0, 0, /o\d$/.test(k) ? .6 + .4 * Math.sin(time * 4) : 0); drawM(k); } gl.disable(gl.BLEND); gl.depthMask(true); } };
 // ───────────────────────────────────────────── every frame
 const HARP = [0, 2, 4, 7, 9];
-function beat() { beatN++; if (!snd()) return; const k = SC[ST.i] && SC[ST.i].id === 'pulse' ? ST.feeling ? 1.5 : 1 : started() ? .28 : .2; CALL.heart(near(-.15, -.35, -.35, .06), audio.A.currentTime + .02, k); if (ST.feeling && navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} }
+function beat() { beatN++; if (!snd()) return; const k = SC[ST.i] && SC[ST.i].id === 'pulse' ? ST.feeling ? 1.5 : 1 : .4; CALL.heart(near(-.15, -.35, -.35, .06), audio.A.currentTime + .02, k); if (ST.feeling && navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} }
 function update(dt) {
   time += dt; ST.t += dt; ST.idle += dt; const s = SC[ST.i], live = started();
   // turning to another scene: the light goes down, and comes up again
@@ -1042,7 +1105,7 @@ function update(dt) {
   titleY = ez(titleY, !live && portrait && !CLEAN ? 1 : 0, 1.8); { const tip = TY * H - 132 * CAM.s, tip2 = Math.cos(CT.roll) < 0 ? 1e4 : TY * H - (168 - CT.cy) * CAM.s * CT.zoom; if (portrait && !CLEAN && time - roomT > .25) { roomT = time; const r = sayEl.getBoundingClientRect(); roomW = live && !sayEl.classList.contains('off') ? clamp(r.bottom + (ST.side < 0 ? 42 : 26) - tip2, 0, 190) : 0; if (sayEl.dataset.g === 'pull') aim(); } else if (!portrait && time - roomT > .25) { roomT = time; aim(); } room = ez(room, CLEAN && portrait ? clamp(H * .05 - tip2, 0, 150) : portrait ? roomW : clamp(H * .035 + 8 - tip2, 0, 150), 2.4); CAM.ty = TY + Math.max(titleY * Math.max(0, 372 - tip), room) / H; }
   FADE = ez(FADE, FADEW, 2.5);
   // heart
-  beatT += dt * bpm / 60; if (beatT >= 1) { beatT -= 1; beat(); } BEAT[0] = beatT; BEAT[1] = LW.blood; warm = ez(warm, (LW.blood > .5 ? .5 * Math.exp(-beatT * 5) : 0) + (ST.feeling ? .6 : 0), 6);
+  beatT += dt / watchFast() * bpm / 60; if (beatT >= 1) { beatT -= 1; beat(); } BEAT[0] = beatT; BEAT[1] = LW.blood; warm = ez(warm, (LW.blood > .5 ? .5 * Math.exp(-beatT * 5) : 0) + (ST.feeling ? .6 : 0), 6);
   // a thing to hold comes and goes
   if (OBJV.want !== OBJV.cur) { OBJV.a = Math.max(0, OBJV.a - dt * 2.4); if (!OBJV.a) { OBJV.cur = OBJV.want; } } else if (OBJV.cur) OBJV.a = Math.min(1, OBJV.a + dt * 1.5);
   if (ST.regrip && FG.every(F => F.fl < .22)) { ST.regrip = false; FG.forEach(F => { F.grip = F.gripN || null; }); TH.grip = TH.gripN; SP.grip = SP.gripN; } else if (ST.regrip && !OBJV.want && trans) { ST.regrip = false; FG.forEach(F => { F.grip = null; }); TH.grip = SP.grip = null; }
@@ -1065,7 +1128,7 @@ function update(dt) {
   // pressing a nail
   if (pressAt) { const L = segOf(pressAt.f, 2), c = loc(pressAt.side < 0 ? NAIL[pressAt.f].C : V3.add(V3.add(L.A, V3.mul(L.d, L.l * .78)), V3.mul(L.n, 5))); PRESS[0] = c[0]; PRESS[1] = c[1]; PRESS[2] = c[2]; if (pressAt.on) { PRESS[3] = ez(PRESS[3], 1, 9); pressAt.t += dt; } else { const p0 = PRESS[3]; PRESS[3] = Math.max(0, PRESS[3] - dt * (.35 + .75 * Math.exp(-beatT * 3))); if (p0 > .12 && PRESS[3] <= .12 && pressAt.t > .35) { ST.refills = (ST.refills || 0) + 1; sfx.note(3 + ST.refills, W / 2, .03); if (s && s.id === 'pulse' && ST.st === 3 && !ST.win) { if (ST.refills >= 2) { ST.n = 3; win(); } else say('Try another nail', 'It went pale because you pushed the blood out. Then it came back by itself.', { g: 'hold' }); } } } }
   wristA = ez(wristA, FG[1].grip || FG[0].grip ? 0 : -9 * sm01((FG[1].fl + FG[2].fl + FG[3].fl + FG[4].fl) / 4) + calm1 * Math.sin(time * .41) * .5, 5);
-  poseHand(); if (s && live && !trans && !ST.win) s.step(dt); starring(dt); hintDot(hintF, s);
+  poseHand(); if (s && live && !trans && !ST.win) s.step(dt); starring(dt); hintDot(hintF, s); watchStep(dt);
   if (rec) { rec.t += dt; if (rec.t > rec.dur) stopRec(); }
 }
 let DIMF = 0; const KEYS = {}; const AUTO = EMBED || params.has('auto');
@@ -1073,7 +1136,7 @@ function onFull(f, side) {
   const s = SC[ST.i]; sfx.note(HARP[f] !== undefined ? f : 0, W * (.3 + f * .1), .05); sfx.close('joint', (f - 2) * .25, 0, -.4, .08);
   if (ST.keep) FG[f].keep = side > 0 ? 1 : 0; if (!s || ST.win) return;
   if (s.id === 'cords') { if (ST.st === 1 && f !== 3) { s.wrong(f); ST.done[f] = 1; ST.n = Object.keys(ST.done).length; hud(); return; } if (ST.st >= 1 && side > 0) { const was = ST.n; ST.done[f] = 1; ST.n = Object.keys(ST.done).length; hud(); if (ST.n > was) s.full(); } }
-  if (s.id === 'back' && side < 0) { ST.done[f] = 1; ST.n = Object.keys(ST.done).length; hud(); if (ST.n === 5) setTimeout(() => SC[ST.i] === s && win(), 1800); }
+  if (s.id === 'back' && side < 0) { ST.done[f] = 1; ST.n = Object.keys(ST.done).length; hud(); if (ST.n === 5) setTimeout(() => SC[ST.i] === s && win(), WATCH ? 4800 : 1800); }
 }
 // the little arrow by the words points the way to drag on this screen
 function aim() { const a = scr(bonePt(1, JT[10])), b = scr(bonePt(0, WRIST)), s = SC[ST.i]; let k = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2 + (s && s.id === 'mend' && ST.st === 1 ? Math.PI : 0); sayEl.style.setProperty('--dir', (Math.round(k / (Math.PI / 4)) * Math.PI / 4).toFixed(2) + 'rad'); }
@@ -1091,7 +1154,7 @@ function hintDot(f, s) {
     else if (s.id === 'mend' && ST.st === 1) { const L = DEEP[3], q = lineScr(L), e = SEND - ST.cut, i = L.findIndex(p => p.s > e - 4); a = q[Math.max(0, i)]; b = q[q.length - 1]; } else if (s.id === 'mend' && ST.st === 4) { const k = BANDS.off[1].findIndex(v => v); if (k >= 0) a = b = scr(bonePt(BANDS[1][k].b, BANDS[1][k].c)); } else if (s.id === 'mend' && ST.st === 0 && ST.t > 12) a = b = scr(bonePt(15, TIPS[3]));
     else if (s.id === 'pulse' && ST.st === 0 && !ST.feeling) a = b = scr(bonePt(0, WRIST)); else if (s.id === 'pulse' && ST.st === 3) { const g = segOf(2, 2); a = b = scr(bonePt(12, V3.add(V3.mix(g.A, g.B, .7), V3.mul(g.n, -6)))); } }
   { let g = null, e = null; if (s && started() && !ST.win && !trans) { if (s.id === 'mend' && ST.st === 1) { const L = DEEP[3], q = lineScr(L), i = L.findIndex(p => p.s > SEND - ST.cut - 5); g = q[Math.max(0, i)]; e = scr(bonePt(15, TIPS[3])); } if (ST.feeling) g = scr(bonePt(0, WRIST)); } endEl.classList.toggle('on', !!g); goalEl.classList.toggle('on', !!e); if (g) endEl.style.transform = `translate(${g[0]}px,${g[1]}px) scale(${ST.feeling ? 1 + .9 * Math.exp(-beatT * 5) : 1})`; if (e) goalEl.style.transform = `translate(${e[0]}px,${e[1]}px) scale(${1 + .15 * Math.sin(time * 4)})`; }
-  if (!a) return hideHint(); const t = (time * .55) % 1, k = sm01(t / .75); hintEl.style.transform = `translate(${lerp(a[0], b[0], k)}px,${lerp(a[1], b[1], k)}px) scale(${a === b ? 1 + .25 * Math.sin(time * 4) : 1})`; hintEl.style.opacity = a === b ? .9 : Math.sin(Math.min(1, t / .95) * Math.PI); hintEl.classList.add('on');
+  if (WATCH) return; if (!a) return hideHint(); const t = (time * .55) % 1, k = sm01(t / .75); hintEl.style.transform = `translate(${lerp(a[0], b[0], k)}px,${lerp(a[1], b[1], k)}px) scale(${a === b ? 1 + .25 * Math.sin(time * 4) : 1})`; hintEl.style.opacity = a === b ? .9 : Math.sin(Math.min(1, t / .95) * Math.PI); hintEl.classList.add('on');
 }
 tapB.addEventListener('pointerdown', e => { e.preventDefault(); interact(); ST.idle = 0; const t = performance.now(); if (tapT.length && t - tapT[tapT.length - 1] > 2200) tapT = []; tapT.push(t); beatT = 0; beat(); tapB.classList.remove('hit'); void tapB.offsetWidth; tapB.classList.add('hit'); const n = tapT.length; tapB.querySelector('b').textContent = Math.max(0, 8 - n) || '✓'; if (n >= 8) { const L = tapT.slice(-7), g = L.slice(1).map((v, i) => v - L[i]).sort((a, b) => a - b); bpm = clamp(Math.round(60000 / g[3]), 38, 190); tapT = []; setTimeout(() => ST.st === 1 && nextPulse(true), 500); } });
 tapB.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tapB.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); } });
@@ -1104,7 +1167,7 @@ function layout() {
 function sizeOnly() { const d = devicePixelRatio || 1; DPR = HD ? Math.max(d, 2) : Math.max(1, Math.min(d, EMBED ? 1.25 : 2) * RQ); canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
 function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
 function easeOff(dt) { const lp = capped(dt * 1000); if (HD || (CLEAN && !EMBED) || rec || time < 4) return; slowT = !lp && perf.ms > 21 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && DPR > 1) { slowT = 0; RQ *= .84; sizeOnly(); } }
-function frame(now) { requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (paused) return; const raw = dt; dt = Math.min(dt, 1 / 24); const t0 = performance.now(), n = dt > .02 ? 2 : 1; for (let i = 0; i < n; i++) update(dt / n); const t1 = performance.now(); render(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.t++; easeOff(raw); }
+function frame(now) { requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (paused) return; const raw = dt; dt = Math.min(dt, 1 / 24); const t0 = performance.now(), n = dt > .02 ? 2 : 1; for (let i = n * watchFast(); i--;) update(dt / n); const t1 = performance.now(); render(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.t++; easeOff(raw); }
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { GR.clear(); PT.clear(); document.body.classList.remove('touch'); two = null; document.body.classList.remove('holding'); HOLD.w = [0, 0]; ST.feeling = false; } if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
 // ───────────────────────────────────────────── photo and clip
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
@@ -1140,6 +1203,7 @@ $('#bList').onclick = () => { interact(); listEl.classList.contains('open') ? cl
 $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 infoEl.inert = true; new MutationObserver(() => { infoEl.inert = !infoEl.classList.contains('open'); }).observe(infoEl, { attributes: true, attributeFilter: ['class'] }); if (COARSE) $('#bFull').hidden = true;
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.closest && e.target.closest('button,a') && (k === ' ' || k === 'enter')) return;
+  if (k === 'w') { e.preventDefault(); WATCH ? watchOff() : watchOn(); return; } if (WATCH && (k === ' ' || k === 'n')) { e.preventDefault(); if (!e.repeat) k === 'n' ? watchNext() : watchHold(); wake(); return; } if (WATCH && k >= '1' && k <= '5') return;
   if (k >= '1' && k <= '5') { if (ST.i === 0 && ST.st === 0 && LAY === 'skin' && document.body.classList.contains('started') && !e.repeat) setLayer('cords'); if (ST.play || AUTO) { if (!KEYS[k - 1]) sfx.close('tap', (k - 3) * .3, 0, -.4, .05, 420); KEYS[k - 1] = true; } ST.idle = 0; hideHint(); interact(); return; } const AR = { arrowleft: [-26, 0], arrowright: [26, 0], arrowup: [0, -26], arrowdown: [0, 26] }[k]; if ((AR || k === '+' || k === '=' || k === '-') && !infoEl.classList.contains('open')) { e.preventDefault(); interact(); unname(); if (!e.repeat) pivot(); if (AR) roam(...AR); else nearer(k === '-' ? .86 : 1.16, CAM.tx * W, H / 2); HOLD.k = 9; return; } if (e.repeat) return; const L = ['skin', 'muscle', 'cords', 'blood', 'bones'];
   const A = { h: () => { document.body.classList.toggle('clean'); }, p: photo, r: startRec, i: () => infoEl.classList.contains('open') ? closeInfo() : openInfo(), f: fullscreen, s: () => toggleSound(!audio.on), v: turnOver, 0: () => { unname(); userTurn.yaw = userTurn.pitch = 0; letBe(); }, l: () => setLayer(L[(L.indexOf(LAY) + 1) % 5]), k: nextTone, t: () => listEl.classList.contains('open') ? closeList() : openList(), escape: () => { closeInfo(); closeList(); closePops(); unname(); }, ' ': () => { if (!tapB.hidden) tapB.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); else if (!goB.hidden) goB.click(); } }; if (A[k]) { e.preventDefault(); A[k](); interact(); } });
 addEventListener('keyup', e => { if (e.key >= '1' && e.key <= '5') KEYS[e.key - 1] = false; }); addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
@@ -1155,9 +1219,9 @@ canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = fa
 requestAnimationFrame(() => setTimeout(() => {
   { const t = performance.now(), d = (fitNails(), learnFist()); perf.fist = [performance.now() - t | 0, +d.toFixed(1)]; } poseHand(); layout(); camera(0); try { glOK = !params.has('nogl') && initGL(); } catch (e) { console.error(e); glOK = false; } if (!glOK) document.body.classList.add('nogl');
   const q = params.get('scene'), i0 = q ? Math.max(0, SC.findIndex(s => s.id === q)) : AUTO ? 9 : 0; enter(q === 'free' ? 9 : i0); if (params.has('layer')) setLayer(params.get('layer'), 1); if (AUTO) { ST.side = 1; } Object.assign(CAM, { ...CT, s: CAM.s, tx: CAM.tx, ty: CAM.ty }); if (CLEAN) { clearW = CLEAR; for (const k in LAYER) LW[k] = LAYER[k]; }
-  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); }); wake();
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); }); wake(); if (params.has('watch') && glOK) setTimeout(watchOn, CLEAN ? 600 : 3200);
 }, 30));
-window.__hand = { brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TONEI = v; }, SEND, CUTMAX, userTurn, HOLD, letBe, zoomNow, facing };
+window.__hand = { get WATCH() { return WATCH; }, watchOn, watchOff, watchNext, watchHold, brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TONEI = v; }, SEND, CUTMAX, userTurn, HOLD, letBe, zoomNow, facing };
 })();
 </script>
 </body>

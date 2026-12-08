@@ -29,7 +29,7 @@ So here is a brain you can see into. Swipe across it and it turns to glass. Carr
 
 The shape is a real anatomical model, traced from MRI scans of a volunteer in Japan. The finest folds were grown by code.
 
-Headphones on: sparks, tiny drops, breath, and a slow sea for sleep.
+Headphones on: a slow heartbeat, sparks, tiny drops, and a deep hum for sleep.
 
 Live in your browser → link in bio
 

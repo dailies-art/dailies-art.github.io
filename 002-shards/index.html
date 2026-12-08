@@ -924,7 +924,7 @@ function render2D() {
 
 // ───────────────────────────────────────────── sound
 const audio = { A: null, on: false };
-// close, quiet sound: small noises placed beside your ear (HRTF, best with headphones) over a bed of soft air
+// close, quiet sound: small noises placed beside your ear (HRTF, best with headphones) over an almost silent room
 const asmr = {
   init(A, out, vol, wet = .5, dark = .62) {
     this.A = A; this.out = A.createGain(); this.out.gain.value = vol; this.out.connect(out);
@@ -973,7 +973,7 @@ function initAudio() {
   try { audio.dest = a.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) { audio.dest = null; }
   const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5600; round.Q.value = .4; round.connect(audio.master);   // no sharp edges on the glass
   asmr.init(a, round, 3.4, .6);
-  audio.air = [asmr.bed(asmr.brown, 'lowpass', 190, .6, .03), asmr.bed(asmr.pink, 'bandpass', 520, .5, 0, -.6), asmr.bed(asmr.pink, 'bandpass', 600, .5, 0, .6)];   // the air of a quiet stone room
+  asmr.bed(asmr.brown, 'lowpass', 150, .6, .02);   // a quiet stone room: steady, and almost nothing
   audio.slide = [asmr.bed(asmr.pink, 'bandpass', 1100, .8, 0), asmr.bed(asmr.white, 'bandpass', 3000, 1.4, 0)];                                                       // glass sliding under your hand
   audio.side = [-.8, -.4, 0, .4, .8].map(x => asmr.at(x, 0, -.55, .1, true));                                                                                         // a few fixed places for the small ticks
   setInterval(glassAir, 50);
@@ -1001,11 +1001,16 @@ function beads(n = 12) {                                         // a kaleidosco
   if (!heard()) return; const t = audio.A.currentTime + .012;
   for (let s = 0; s < 3; s++) { const g = asmr.at((s - 1) * .8, -.1, -.5, .14); for (let i = 0; i < n / 3; i++) { const u = Math.pow(Math.random(), 1.3), f = 700 + Math.random() * 900; asmr.n(g, t + u * .8, .02, f * 1.8, (.2 * (1 - u * .7)), f, 2.5, .002); asmr.s(g, t + u * .8, f, .06, .03 * (1 - u * .7), f * .94, .003); } }
 }
-let slid = 0, slidAt = 0;
+let slid = 0, slidAt = 0, warmAt = 0;
+function warming(t) {                                           // the sun warms the window: a pane ticks against its lead, and the stone room answers
+  const x = Math.random() * 1.8 - .9, g = asmr.at(x, .3, -.75, .55), f = 760 + Math.random() * 900, n = Math.random() < .3 ? 2 : 1;
+  for (let i = 0; i < n; i++) { const q = t + i * (.12 + Math.random() * .2); asmr.n(g, q, .016, f * 1.9, .05, f * 1.4, 3, .0015); glass(g, q + .004, f * (1 + i * .19), .011 + Math.random() * .008); }
+  if (Math.random() < .25) asmr.s(g, t + .5, 210, .09, .016, 150, .004);
+}
 function glassAir() {
   const A = audio.A; if (!audio.on || A.state !== 'running') return;
-  const t = A.currentTime, br = Math.sin(t * .6), dtm = Math.min(.1, t - slidAt); slidAt = t;
-  audio.air[1].g.gain.setTargetAtTime(.012 + .035 * Math.max(0, br), t, .4); audio.air[2].g.gain.setTargetAtTime(.012 + .03 * Math.max(0, -br), t, .4);
+  const t = A.currentTime, dtm = Math.min(.1, t - slidAt); slidAt = t;
+  if (t > warmAt && !document.hidden) { if (warmAt) warming(t + .02); warmAt = t + 2 + Math.random() * 4.5; }
   const sp = document.hidden || drag.sun || (drag.on && performance.now() - drag.lt > 120) ? 0 : Math.hypot(view.vx, view.vy), k = Math.sqrt(clamp(sp / 1.4, 0, 1));
   audio.slide[0].g.gain.setTargetAtTime(k * .16, t, .07); audio.slide[1].g.gain.setTargetAtTime(k * .012, t, .07); audio.slide[0].b.frequency.setTargetAtTime(700 + 800 * k, t, .08);
   if (audio.slide[0].p.pan) audio.slide[0].p.pan.setTargetAtTime(sideNow() * .6, t, .1);

@@ -524,8 +524,8 @@ function initAudio() {
   const nb = audio.nb = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // the hum of the road under the ball
   const src = A.createBufferSource(); src.buffer = nb; src.loop = true;
-  const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 2.2;
-  const og = A.createOscillator(), ogg = A.createGain(); og.type = 'triangle'; og.frequency.value = 220; ogg.gain.value = .25; og.connect(ogg);
+  const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 5;
+  const og = A.createOscillator(), ogg = A.createGain(); og.type = 'triangle'; og.frequency.value = 220; ogg.gain.value = .5; og.connect(ogg);
   const rg = A.createGain(); rg.gain.value = 0; src.connect(bp); bp.connect(rg); ogg.connect(rg); rg.connect(audio.m); src.start(); og.start();
   audio.road = { g: rg, f: bp, o: og };
   return true;
@@ -990,7 +990,7 @@ function update(dt) {
     } else { b.still = 0; if (b.nudge && Math.hypot(b.x - b.sx, b.y - b.sy) > 150) b.nudge = 0; }
     const r = Math.hypot(b.x - 300, b.y - 260); b.road = (b.y < 262 && r > 220 && r < 282) || (b.x < 80 && b.y < 744) ? Math.min(1, sp / 1600) : 0;
   }
-  if (audio.road && audio.on) { const v = balls.reduce((m, b) => Math.max(m, b.road), 0), t = audio.A.currentTime; audio.road.g.gain.setTargetAtTime(v * .09, t, .05); audio.road.f.frequency.setTargetAtTime(500 + v * 900, t, .05); audio.road.o.frequency.setTargetAtTime(NOTES[Math.max(0, game.lit - 1)] / 4 * (1 + v * .5), t, .1); }
+  if (audio.road && audio.on) { const v = balls.reduce((m, b) => Math.max(m, b.road), 0), t = audio.A.currentTime; audio.road.g.gain.setTargetAtTime(v * .09, t, .05); audio.road.f.frequency.setTargetAtTime(300 + v * 420, t, .05); audio.road.o.frequency.setTargetAtTime(NOTES[Math.max(0, game.lit - 1)] / 4 * (1 + v * .5), t, .1); }
   for (const k of BUMPERS) { k.f = Math.max(0, k.f - dt * 3.5); k.cd -= dt; }
   for (const s of SLINGS) s.f = Math.max(0, s.f - dt * 5);
   SPIN.a += SPIN.w * dt; SPIN.acc += Math.abs(SPIN.w * dt); SPIN.w *= Math.exp(-dt * 1.2);

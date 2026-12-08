@@ -291,7 +291,7 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
     <li><b>Soft shadows from geometry.</b> The puppet is <i>d</i> from the wall and the Sun <i>L</i> from it, so the shadow is its outline projected and enlarged <i>L / (L − d)</i>. The Sun has a size, so the shadow's edge blurs by <i>size × d / (L − d)</i>: the shader takes Poisson-disc samples of the outline at the matching mipmap level.</li>
     <li><b>The print.</b> The words are set letter by letter round arcs, so they read upright over the top and round the bottom, and write themselves in as the sign changes. The rim is gilt, brightest where the Sun stands, and the Sun is engraved, with straight and wavy rays by turns; its light turns warmer through the summer and paler in winter.</li>
     <li><b>The puppets.</b> Each is built from tapered tubes along Catmull–Rom splines (legs, horns, tails, arms, a bow) and closed outlines (a fleece, a mane, a shell, a dress), each in its own frame so it can turn on its pivot, the way a shadow puppet is jointed card on pins. Every one walks on, blinks and breathes, and has a move of its own.</li>
-    <li><b>Sound.</b> All Web Audio, kept quiet and close, and best with headphones: a tick for each month and a bell as the Sun crosses into each sign, and everything else made of filtered noise, with no music: a room that breathes about six times a minute, fingertips on paper, starlight as a drift of tiny grains, and the four elements, each placed beside your ear.</li>
+    <li><b>Sound.</b> All Web Audio, kept quiet and close, and best with headphones: a tick for each month and a bell as the Sun crosses into each sign, and everything else made of filtered noise, with no music: tiny embers in the Sun’s light, fingertips on paper, starlight as a drift of tiny grains, and the four elements, each placed beside your ear.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -1650,7 +1650,7 @@ function initAudio() {
   const loop = (f, q, g0) => { const s = a.createBufferSource(); s.buffer = nb; s.loop = true; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const g = a.createGain(); g.gain.value = g0; s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(); return g; };
   audio.breath = loop(360, .8, 0);
   asmr.init(a, audio.master, 3.4);
-  audio.air = [asmr.bed(asmr.brown, 'lowpass', 170, .6, .03), asmr.bed(asmr.pink, 'bandpass', 560, .5, 0, -.6), asmr.bed(asmr.pink, 'bandpass', 640, .5, 0, .6)];   // a quiet room at night, breathing
+  asmr.bed(asmr.brown, 'lowpass', 150, .6, .02);   // a quiet room: steady, and almost nothing
   return true;
 }
 function noiseHit(t, f, q, amp, dec, type = 'bandpass') { const a = audio.A, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; s.playbackRate.value = .8 + Math.random() * .4; bp.type = type; bp.frequency.value = f; bp.Q.value = q; g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(1e-4, t + dec); s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(t, Math.random() * .5); s.stop(t + dec + .02); }
@@ -1674,12 +1674,18 @@ function starDust(k = 1, n = 5) {                               // starlight: a 
 }
 const ELSOUND = ['fire', 'earth', 'air', 'water'];
 function bell(f, amp, when = 0) { if (!snd()) return; const t = audio.A.currentTime + when; for (const [r, g, d] of [[1, 1, 1.8], [2.76, .45, 1.1], [5.4, .22, .55], [.5, .18, 2.2]]) tone(t, f * r, f * r, amp * g * .2, d); }
+let emberAt = 0;
+function embers(t) {                                            // the light burns: a few tiny crackles, and now and then a coal settling
+  const g = asmr.at(Math.random() * 1.2 - .6, .25, -.6, .14), n = 2 + (Math.random() * 5 | 0);
+  for (let k = 0; k < n; k++) asmr.n(g, t + Math.pow(Math.random(), 1.4) * .7, .010 + Math.random() * .018, 1000 + Math.random() * 2000, .07 + Math.random() * .12, 800, 2.6, .0015);
+  if (Math.random() < .16) asmr.s(g, t + .2, 170, .12, .035, 105, .008);
+}
+function grains(t) { const g = asmr.at(Math.random() * 1.8 - .9, .5, -.5, .5); for (let j = 0; j < 5; j++) asmr.n(g, t + Math.random() * .6, .03 + Math.random() * .03, 2600 + Math.random() * 2400, .05 + Math.random() * .05, 2400, 6, .005); }          // starlight, a few specks at a time
 function updateSound(dt) {
   if (!snd() || audio.A.state !== 'running') return;
   const a = audio.A, now = a.currentTime;
   audio.breath.gain.setTargetAtTime(grp.blow * .14, now, .04);
-  const br = Math.sin(now * .6);                                 // about six slow breaths a minute, from one side to the other
-  audio.air[1].g.gain.setTargetAtTime(.012 + .035 * Math.max(0, br), now, .4); audio.air[2].g.gain.setTargetAtTime(.012 + .03 * Math.max(0, -br), now, .4);
+  if (now > emberAt) { if (emberAt) (NV.v > .5 ? grains : embers)(now + .02); emberAt = now + .6 + Math.random() * 2.2; }
 }
 function unlockAudio(on) {
   const A = audio.A; if (!A) return;

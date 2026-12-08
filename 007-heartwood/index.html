@@ -1384,7 +1384,7 @@ function nburst(out, t, d, o = {}) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
 }
-function startBeds() {                                              // what never stops: the river a long way off, air in the needles, rain on moss
+function startBeds() {                                              // what never stops: a little water over stones near the roots, air in the needles, rain on moss
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, out2 = audio.skin) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(out2); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
   B.river = bed(audio.brown, 'lowpass', 420, .5, .12); B.river2 = bed(audio.pink, 'bandpass', 950, .6, .035);
@@ -1397,14 +1397,16 @@ function startBeds() {                                              // what neve
 }
 const rainK = s => Math.max(clamp(1 - Math.abs(s - 2.35) * 3, 0, 1) * .5, clamp((s - 6.16) * 6, 0, 1) * clamp((6.98 - s) * 5, 0, 1));
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = .6 + .4 * Math.sin(t * .13) + .25 * Math.sin(t * .31 + 1);
-  lvl(B.river, .75 - up * .4); lvl(B.river2, .55 - up * .35); lvl(B.wind, (.25 + open * .35 + up * .9 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.needles, (tall * (.35 + up * .9) + clamp(S - 6, 0, 1) * .25) * breath, 1.4); lvl(B.rain, ry, 1.5); lvl(B.rain2, ry, 1.5); lvl(B.crickle, Math.max(open * .6, dr * 1.5) * Math.max(dr * .4, Math.sin(t * .4)), .8);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
+ 
+  lvl(B.river, .12); lvl(B.river2, .06); lvl(B.wind, (.07 + open * .05 + up * .22 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.needles, (tall * (.08 + up * .2) + st * .6) * breath, 1.4); lvl(B.rain, ry, 1.5); lvl(B.rain2, ry, 1.5); lvl(B.crickle, Math.max(open * .6, dr * 1.5) * Math.max(dr * .4, Math.sin(t * .4)), .8);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
   const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); lvl(B.turn2, clamp(sp * .4, 0, .7), .05); B.turn.fl.frequency.setTargetAtTime(220 + sp * 130, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
 const CALL = {
   drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
-  gust(o, t) { nburst(o, t, 4.5, { f: 2200, f2: 1300, q: .6, v: .07, a: 1.6, buf: audio.pink, loop: 1 }); },
+  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  brook(o, t) { for (let i = 0; i < 5; i++) { const f = 380 + Math.pow(Math.random(), 1.6) * 1200; tone(o, t + Math.random() * .5, f, .05 + Math.random() * .06, { v: .010 + Math.random() * .016, f2: f * 1.5, a: .004 }); } },       // a little water over stones, made only of bubbles
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
     const n = 6 + (Math.random() * 9 | 0);
@@ -1479,6 +1481,7 @@ function peckSound(c) { if (snd()) CALL.knock(voice(c.px + 50, c.py - 70, .55), 
 // who is heard now and then in each age, from a little way off
 const FAR = [['junco', 'bee', 'chip'], ['junco', 'chickadee', 'bugle'], ['chickadee', 'chatter', 'wren'], ['crossbill', 'wren', 'chickadee'], ['spotted', 'wren', 'murrelet'], ['peck', 'chickadee', 'sawwhet'], ['wren', 'spotted', 'chatter'], ['wren', 'chickadee', 'crossbill']];
 let farT = 6, stirT = 3;
+const up0 = () => clamp(cam.cl / 1200, 0, 1);
 function schedule() {
   if (!snd() || paused) return; bedLevels(); const k = clamp(Math.floor(S), 0, 7), ry = rainK(S), wet = S > 2.2 ? 1 : .15;
   if ((farT -= .09) <= 0) { farT = 11 + Math.random() * 13; sfx.at(FAR[k][Math.random() * 3 | 0], cam.cx + (Math.random() < .5 ? -1 : 1) * VW * (1.1 + Math.random() * .7), cam.cy - VH * Math.random() * .4, .85); }
@@ -1487,7 +1490,8 @@ function schedule() {
   if (Math.random() < .02 * wet) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .25);
   if (ry > .1 && Math.random() < .8 * ry) { if (Math.random() < .35) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.35 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .3); }
   if (S > 2.4 && S < 6 && Math.random() < .006 + clamp(S - 5, 0, 1) * .008) sfx.close('creak', (Math.random() - .5) * 1.2, .3, -.9, .4, .5);
-  if (Math.random() < .005) sfx.at('gust', null, null, .3);
+  if (Math.random() < .34 * (1 - up0())) sfx.close('brook', -.7 + Math.random() * .4, -.5, -.8, .3);
+  if (Math.random() < .012 + up0() * .02) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
   if (LENS.on) { const c = lensGuest(); if (c && Math.random() < .05) sfx.at(c.call, null, null, .12, true); else if (Math.random() < .03) sfx.close('creak', .4, 0, -.5, .2, .35); }
 }
 function toggleSound(on, msg) {

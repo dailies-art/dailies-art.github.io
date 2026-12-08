@@ -1935,14 +1935,12 @@ function initAudio() {
   audio.dry = a.createGain(); audio.dry.gain.value = .8; audio.dry.connect(audio.master); audio.dry.connect(audio.verb);
   const nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), nd = nb.getChannelData(0); let b = 0; for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b = .97 * b + .03 * w; nd[i] = w * .6 + b * 3; }
   audio.noise = nb;
-  // the water, lapping quietly, and rain when it comes
-  const lap = a.createBufferSource(); lap.buffer = nb; lap.loop = true; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = .8;
-  const lg = audio.lapG = a.createGain(); lg.gain.value = .022; const lfo = a.createOscillator(); lfo.frequency.value = .13; const lfoG = a.createGain(); lfoG.gain.value = .012; lfo.connect(lfoG); lfoG.connect(lg.gain); lfo.start();
-  lap.connect(bp); bp.connect(lg); lg.connect(audio.master); lap.start();
+  // a thin run of water falling into the pond, a little to the left, made only of small bubbles; leaves to the right; and rain when it comes
+  const side = x => { const g = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : a.createGain(); if (p.pan) p.pan.value = x; g.connect(p); p.connect(audio.dry); return g; };
+  audio.spout = side(-.4); audio.trees = [side(-.75), side(.2), side(.8)];
   const rs = a.createBufferSource(); rs.buffer = nb; rs.loop = true; const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
   audio.rainG = a.createGain(); audio.rainG.gain.value = 0; rs.connect(hp); hp.connect(audio.rainG); audio.rainG.connect(audio.master); rs.start();
-  const ws = a.createBufferSource(); ws.buffer = nb; ws.loop = true; const wl = a.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 380; wl.Q.value = 2.5;
-  const wlfo = a.createOscillator(); wlfo.frequency.value = .09; const wlg = a.createGain(); wlg.gain.value = 160; wlfo.connect(wlg); wlg.connect(wl.frequency); wlfo.start();
+  const ws = a.createBufferSource(); ws.buffer = nb; ws.loop = true; const wl = a.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 260; wl.Q.value = .7;
   audio.windG = a.createGain(); audio.windG.gain.value = 0; ws.connect(wl); wl.connect(audio.windG); audio.windG.connect(audio.master); ws.start(.7);
   return true;
 }
@@ -1952,10 +1950,10 @@ function tone(t, f0, f1, amp, dur, type = 'sine', dest) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(dest || audio.dry); o.start(t); o.stop(t + dur + .05);
 }
-function noiseB(t, dur, amp, type, freq, q = 1) {
+function noiseB(t, dur, amp, type, freq, q = 1, dest) {
   const a = audio.A, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; f.type = type; f.frequency.value = freq; f.Q.value = q;
   g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  s.loop = true; s.connect(f); f.connect(g); g.connect(audio.dry); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
+  s.loop = true; s.connect(f); f.connect(g); g.connect(dest || audio.dry); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
 }
 const snd = () => audio.on && audio.A && audio.A.state === 'running';
 function drip(k = 1) { if (!snd()) return; const t = audio.A.currentTime, f = 480 + Math.random() * 260; tone(t, f, f * 2.4, .22 * k, .16); }
@@ -1967,8 +1965,13 @@ function birds() { if (!snd()) return; const t = audio.A.currentTime, n = 2 + (M
 function tok() { if (!snd()) return; const t = audio.A.currentTime; noiseB(t, .05, .5, 'bandpass', 1500, 3); tone(t, 360, 330, .3, .32, 'triangle'); tone(t, 720, 650, .08, .18); noiseB(t + .25, .9, .05, 'bandpass', 900, .6); }
 function wxSound() {
   if (!audio.rainG || !audio.A) return; const v = WX.v, T = audio.A.currentTime;
-  audio.rainG.gain.setTargetAtTime(v.rain * .075, T, .5); audio.windG.gain.setTargetAtTime(v.wind * v.wind * .07, T, .8);
-  audio.lapG.gain.setTargetAtTime(.022 * (1 - .75 * ice.v) * (1 - .5 * v.snow), T, .8);
+  audio.rainG.gain.setTargetAtTime(v.rain * .075, T, .5); audio.windG.gain.setTargetAtTime(v.wind * v.wind * .05, T, .8);
+  if (snd()) {                                                        // asked four times a second: the water, bubble by bubble, and the leaves, leaf by leaf
+    const w = (1 - .85 * ice.v) * (1 - .5 * v.snow); let q = T + Math.random() * .05;
+    while (q < T + .25) { const f = 420 + Math.pow(Math.random(), 1.7) * 1250; if (Math.random() < w) tone(q, f, f * (1.3 + Math.random() * .5), (.010 + Math.random() * .022) * (.4 + .6 * w), .05 + Math.random() * .07, 'sine', audio.spout); q += .035 + Math.random() * .085; }
+    if (Math.random() < .05 * w) { const f = 300 + Math.random() * 160; tone(T + .1, f, f * 1.9, .05, .15, 'sine', audio.spout); }
+    if (v.wind > .12 && Math.random() < v.wind * .55) { const d = audio.trees[Math.random() * 3 | 0], n = 4 + v.wind * 16 | 0; for (let i = 0; i < n; i++) noiseB(T + (Math.random() + Math.random()) * .45, .012 + Math.random() * .03, (.02 + Math.random() * .05) * (.4 + v.wind), 'bandpass', 2400 + Math.random() * 2600, 1.4, d); }
+  }
   if (snd() && Math.random() < v.rain) { const f = 900 + Math.random() * 1600; tone(T, f, f * 1.8, .02 * v.rain, .05); }
 }
 function thunder(delay) { if (!snd()) return; const t = audio.A.currentTime + delay; noiseB(t, .5, .3, 'lowpass', 900, .5); noiseB(t + .05, 3.4, .55, 'lowpass', 150, .7); noiseB(t + .5, 2.6, .4, 'lowpass', 95, .6); }

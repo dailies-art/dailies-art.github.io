@@ -867,13 +867,15 @@ function startBeds() {                                              // what neve
   B.fizz = bed(audio.nb, 'bandpass', 5600, 1.4, .03, audio.m); B.silk = bed(audio.pink, 'bandpass', 1900, 1.1, .07, audio.m); B.bugs = bed(audio.nb, 'bandpass', 4700, 18, .03);
 }
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .55 : 1, lvl = (b, v, tc = .8) => b.out.gain.setTargetAtTime(v * k * duck, t, tc), br = .6 + .4 * Math.sin(t * .13) + .25 * Math.sin(t * .31 + 1), r = P && P.btn === 'Snow' ? 0 : WX.r, sn = snowing() ? WX.r : 0, w = Math.abs(WX.w);
-  lvl(B.air, (.6 + w * 1.2 + WX.r * .5) * br, 1); lvl(B.leaves, (.4 + w * 1.4) * br, .8); lvl(B.earth, LEAD.on ? 1 : .45, .4); lvl(B.rain, sn ? 0 : WX.r, .5); lvl(B.rain2, sn ? 0 : WX.r, .5); lvl(B.soak, sn ? 0 : WX.r * .8, 1.2); lvl(B.snow, sn * .9, .8); lvl(B.fizz, clamp(audio.grow || 0, 0, 1), .08); lvl(B.silk, clamp(audio.grow || 0, 0, 1), .12); B.silk.fl.frequency.setTargetAtTime(1300 + 1300 * clamp(LEAD.on ? 1 - (LEAD.y - GY) / Math.max(1, VH) : .5, 0, 1), t, .12); lvl(B.bugs, env0.night * .7 * Math.max(0, Math.sin(t * .4)) * (P && P.T[Math.floor(MO())] > 9 ? 1 : 0), .8);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .55 : 1, lvl = (b, v, tc = .8) => b.out.gain.setTargetAtTime(v * k * duck, t, tc), r = P && P.btn === 'Snow' ? 0 : WX.r, sn = snowing() ? WX.r : 0, w = Math.abs(WX.w);
+  lvl(B.air, .12 + w * .45 + WX.r * .2, 1); lvl(B.leaves, .03 + w * .45, .8);          // steady and low. The leaves are let off one by one in schedule()
+  lvl(B.earth, LEAD.on ? .5 : .12, .4); lvl(B.rain, sn ? 0 : WX.r, .5); lvl(B.rain2, sn ? 0 : WX.r, .5); lvl(B.soak, sn ? 0 : WX.r * .8, 1.2); lvl(B.snow, sn * .9, .8); lvl(B.fizz, clamp(audio.grow || 0, 0, 1), .08); lvl(B.silk, clamp(audio.grow || 0, 0, 1), .12); B.silk.fl.frequency.setTargetAtTime(1300 + 1300 * clamp(LEAD.on ? 1 - (LEAD.y - GY) / Math.max(1, VH) : .5, 0, 1), t, .12); lvl(B.bugs, env0.night * .7 * Math.max(0, Math.sin(t * .4)) * (P && P.T[Math.floor(MO())] > 9 ? 1 : 0), .8);
 }
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 const CALL = {
   drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
-  gust(o, t) { nburst(o, t, 4.5, { f: 2200, f2: 1300, q: .6, v: .07, a: 1.6, buf: audio.pink, loop: 1 }); },
+  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  crumb(o, t) { const n = 3 + (Math.random() * 5 | 0); for (let i = 0; i < n; i++) nburst(o, t + Math.random() * .5, .008 + Math.random() * .014, { f: 900 + Math.random() * 2100, q: 2.6, v: .03 + Math.random() * .04, a: .001 }); if (Math.random() < .3) tone(o, t + .2, 150, .09, { v: .03, f2: 100, a: .004 }); },       // a crumb of soil moving aside
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
     const n = 6 + (Math.random() * 9 | 0);
@@ -918,8 +920,8 @@ function schedule() {
   if (!snd() || paused) return; bedLevels(); const g = audio.grow || 0;
   if (g > .12 && Math.random() < g * .7) sfx.close('fizz', LEAD.on ? (LEAD.x / W - .5) * 2 : (Math.random() - .5) * 1.6, -.3, -.4, .06);
   if (WX.r > .15 && !snowing() && Math.random() < WX.r * .75) sfx.close(Math.random() < .5 ? 'leafdrop' : 'drop', (Math.random() - .5) * 2, Math.random() - .3, -.5, .2);
-  if ((dripT -= .09) <= 0) { dripT = WX.m > .5 ? .4 + Math.random() * 1.6 : 3 + Math.random() * 6; if (WX.m > .35 && !snowing()) sfx.close('drop', (Math.random() - .5) * 1.8, -.5, -.5, .4); }
-  if ((stirT -= .09) <= 0) { stirT = 7 + Math.random() * 10; sfx.close(Math.random() < .6 ? 'gust' : 'brush', Math.random() < .5 ? -1 : 1, .3, -.8, .3); }
+  if ((dripT -= .09) <= 0) { dripT = WX.m > .5 ? .25 + Math.random() * 1.1 : 1.8 + Math.random() * 4; if (WX.m > .15 && !snowing()) sfx.close('drop', (Math.random() - .5) * 1.8, -.5, -.5, .4); }
+  if ((stirT -= .09) <= 0) { stirT = 1.1 + Math.random() * 3; const l = Math.random() < .25; sfx.close(l ? 'gust' : 'crumb', Math.random() * 1.8 - .9, l ? .4 : -.6, l ? -.9 : -.5, .2); }
   const gr = COL.find(c => c.ph === 'grow' && c.g > .04 && c.g < .97); if (gr && Math.random() < .16) sfx.at('squeak', gr.fx, GY - 40, .12, .9);
 }
 function toggleSound(on, msg) {

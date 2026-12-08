@@ -336,7 +336,7 @@ body.idle #ctl .rb{opacity:1}
     <li><b>The roots</b> are curves that grow from the trunk until they land. Then the seaweed, barnacles and sponges settle on them, each at its own height from the tide.</li>
     <li><b>The animals</b> are modelled in three dimensions from dozens of soft, tapering volumes, lit from the shape of the surface, and given scales and feathers one by one.</li>
     <li><b>The sizes</b> of small things are stretched so you can see them, and the last age runs slowly at first and then very fast.</li>
-    <li><b>The sound</b> is made live with Web Audio, and meant for headphones: water lapping at the roots, a crab drumming on mud, a grouper’s boom, and shrimp crackling after dark.</li>
+    <li><b>The sound</b> is made live with Web Audio, and meant for headphones: water trickling between the roots, a crab drumming on mud, a grouper’s boom, and shrimp crackling after dark.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -1382,7 +1382,7 @@ function nburst(out, t, d, o = {}) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
 }
-function startBeds() {                                              // what never stops: the river a long way off, air in the needles, rain on moss
+function startBeds() {                                              // what never stops: still water round the roots, air in the leaves, rain
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, out2 = audio.skin) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(out2); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
   B.river = bed(audio.brown, 'lowpass', 420, .5, .12); B.river2 = bed(audio.pink, 'bandpass', 950, .6, .035);
@@ -1394,14 +1394,16 @@ function startBeds() {                                              // what neve
   B.grow = bed(audio.brown, 'lowpass', 240, .8, .4, audio.m);
 }
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm') * (WXR.snow ? .25 : 1), fi = live('fire') * (WXR.cold ? .25 : 1), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), WXR.snow ? 0 : st * 1.7), breath = .6 + .4 * Math.sin(t * .13) + .25 * Math.sin(t * .31 + 1);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm') * (WXR.snow ? .25 : 1), fi = live('fire') * (WXR.cold ? .25 : 1), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), WXR.snow ? 0 : st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
+ 
   const m = bedMix({ t, st, fi, dr, up, ry, breath }); for (const k in m) if (B[k]) lvl(B[k], m[k], st + fi > 0 ? .6 : 1.3);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
   const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); lvl(B.turn2, clamp(sp * .4, 0, .7), .05); B.turn.fl.frequency.setTargetAtTime(220 + sp * 130, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
 const CALL = {
   drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
-  gust(o, t) { nburst(o, t, 4.5, { f: 2200, f2: 1300, q: .6, v: .07, a: 1.6, buf: audio.pink, loop: 1 }); },
+  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  brook(o, t) { for (let i = 0; i < 5; i++) { const f = 380 + Math.pow(Math.random(), 1.6) * 1200; tone(o, t + Math.random() * .5, f, .05 + Math.random() * .06, { v: .010 + Math.random() * .016, f2: f * 1.5, a: .004 }); } },       // a little water over stones, made only of bubbles
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
     const n = 6 + (Math.random() * 9 | 0);
@@ -1482,7 +1484,7 @@ function schedule() {
   if (Math.random() < .02 * wet) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .25);
   if (ry > .1 && Math.random() < .8 * ry) { if (Math.random() < .35) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.35 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .3); }
   if (Math.random() < creakK(S)) sfx.close('creak', (Math.random() - .5) * 1.2, .3, -.9, .4, .5);
-  if (Math.random() < .005) sfx.at('gust', null, null, .3);
+  if (Math.random() < .01) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .25);
   if (LENS.on) { const c = lensGuest(); if (c && Math.random() < .05) sfx.at(c.call, null, null, .12, true); else if (Math.random() < .03) sfx.close('creak', .4, 0, -.5, .2, .35); }
 }
 function toggleSound(on, msg) {
@@ -1492,7 +1494,7 @@ function toggleSound(on, msg) {
 }
 // ───────────────────────────────────────────── the sounds of the mangrove: small water, close to
 Object.assign(CALL, {
-  lap(o, t) { for (let i = 0; i < 3; i++) { const a = t + i * 1.1 + Math.random() * .3; nburst(o, a, .7, { f: 420, f2: 900, q: 1.1, v: .07, a: .26, buf: audio.pink }); for (let j = 0; j < 5; j++) { const f = 320 + Math.random() * 620; tone(o, a + .2 + Math.random() * .5, f, .09, { v: .028, f2: f * 1.7, a: .006 }); } } },
+  lap(o, t) { for (let i = 0; i < 3; i++) { const a = t + i * 1.1 + Math.random() * .3; tone(o, a + .1, 190 + Math.random() * 60, .16, { v: .04, f2: 330, a: .012 }); for (let j = 0; j < 8; j++) { const f = 320 + Math.random() * 620; tone(o, a + .2 + Math.random() * .5, f, .09, { v: .028, f2: f * 1.7, a: .006 }); } } },
   trickle(o, t) { for (let i = 0; i < 24; i++) { const f = 700 + Math.random() * 1500; tone(o, t + Math.random() * 3, f, .06, { v: .026, f2: f * 1.5, a: .004 }); } for (let i = 0; i < 5; i++) nburst(o, t + .3 + i * .55 + Math.random() * .2, .01, { f: 2600 + Math.random() * 1500, q: 5, v: .06, a: .001 }); CALL.lap(o, t + .4); },
   bubble(o, t) { for (let i = 0; i < 11; i++) { const a = t + Math.random() * 3.2, f = 150 + Math.random() * 360; tone(o, a, f, .13, { v: .07, f2: f * 2.1, a: .008 }); } CALL.lap(o, t + .5); },
   drumming(o, t) { for (let b = 0; b < 4; b++) for (let i = 0; i < 9; i++) { const a = t + b * .8 + i * .042; tone(o, a, 170, .04, { v: .07 * (.5 + .5 * Math.sin(i / 8 * 3.14)), f2: 110, a: .003 }); nburst(o, a, .012, { f: 900, q: 2, v: .03, a: .001 }); } },       // one claw on the mud, very fast
@@ -1516,7 +1518,8 @@ const nightK = s => clamp((s - 3.04) * 10, 0, 1) * clamp((3.29 - s) * 14, 0, 1),
 const FAR = k => nightK(S) > .5 ? ['toadfish', 'cricket', 'toadfish', 'lap', 'snaps'] : [['gull', 'lap', 'heron', 'lap'], ['lap', 'cuckoo', 'gull', 'lap'], ['cuckoo', 'lap', 'heron', 'toadfish'], ['pelican', 'cuckoo', 'heron', 'lap'], ['heron', 'lap', 'gull', 'lap'], ['lap', 'cuckoo', 'lap', 'gull']][k];
 const bedMix = q => {                                                   // bedMix is asked for levels about ten times a second, so the shrimp crackle and the lapping are let off from here too
   const n = nightK(S), d = deepK(S) * (1 - q.st), k = (S > 2 && S < 4.3 ? .14 + n * .62 : .03) * (1 - q.st); if (audio.on && Math.random() < k) sfx.close('crackle', (Math.random() - .5) * 1.8, -.5 - Math.random() * .4, -.4 - Math.random() * .6, .2); if (audio.on && Math.random() < .022) sfx.close('lap', (Math.random() - .5) * 1.6, -.5, -.6, .2);
-  const w = .5 + .5 * Math.sin(q.t * .55) * Math.sin(q.t * .21 + 1); return { river: (.28 + .5 * d) * (.5 + .5 * w) + q.st * 1.4, river2: (.2 + .5 * w) * (.4 + .5 * d) + q.st, wind: (.24 + q.up * .5 + q.st * 2.2 + q.fi * 1.6) * q.breath, needles: (S > 2 && S < 4 ? .34 : .08) * q.breath + q.st * .8, rain: q.ry, rain2: q.ry * .9, crickle: n * .7 * (.6 + .4 * Math.sin(q.t * .4)) + q.dr * .6 }; };
+  if (audio.on && Math.random() < .1 + .16 * d) sfx.close('brook', Math.random() * 1.6 - .8, -.5, -.6, .2);          // water between the roots is small and slow: bubbles, not surf
+  return { river: .07 + .05 * d + q.st * 1.4, river2: .04 + q.st, wind: (.07 + q.up * .14 + q.st * 2.2 + q.fi * 1.6) * q.breath, needles: .05 * q.breath + q.st * .8, rain: q.ry, rain2: q.ry * .9, crickle: n * .7 * (.6 + .4 * Math.sin(q.t * .4)) + q.dr * .6 }; };
 sfx.fall = function () {                                                // it leans, it groans, and the water takes it: a long soft splash, and waves coming back
   if (!snd()) return; const t = audio.A.currentTime + .02, L = near(-.5, .3, -.6, .4), C = near(0, .3, -.7, .5), R = near(.7, -.6, -.6, .5); CALL.creak(L, t, 1.4); CALL.creak(C, t + .7, 1.5); CALL.creak(L, t + 1.5, 1.2); const th = t + 2.4; tone(R, th, 74, 1.6, { v: .3, f2: 40, a: .012 }); nburst(R, th, 2.6, { f: 700, f2: 260, q: .5, v: .26, a: .03, buf: audio.pink, loop: 1 }); nburst(C, th + .1, 3.4, { f: 2200, f2: 900, q: .5, v: .09, a: .2, buf: audio.pink, loop: 1 });
   for (let i = 0; i < 26; i++) CALL.drip(i % 2 ? R : C, th + .5 + Math.random() * 3); for (let i = 0; i < 3; i++) CALL.lap(i % 2 ? L : C, th + 1.6 + i * 1.5);

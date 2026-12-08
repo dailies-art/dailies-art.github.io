@@ -2117,14 +2117,14 @@ function bedLevels() {                                              // follow th
   const lvl = (b, v, tc = 1.2) => b && b.out.gain.setTargetAtTime(v * k, t, tc);
   const up = clamp((cam.y + VH / 2) / WH, 0, 1);                    // insects louder low down, wind louder up in the canopy
   const n = 1 - DAYK, d = DAYK, swell = Math.pow(Math.max(0, Math.sin(t * .11)), 2), swell2 = Math.pow(Math.max(0, Math.sin(t * .073 + 2)), 3);
-  lvl(B.sizzle, n * (.8 + Math.sin(t * .05) * .25)); lvl(B.trill, n * (.55 + Math.sin(t * .031 + 1) * .35)); lvl(B.hum, .7);
+  lvl(B.sizzle, n * (.8 + Math.sin(t * .05) * .25)); lvl(B.trill, n * (.55 + Math.sin(t * .031 + 1) * .35)); lvl(B.hum, .3);
   lvl(B.k1, n * Math.max(0, .45 + Math.sin(t * .023 + 2) * .6), 3); lvl(B.k2, n * (.5 + Math.sin(t * .041 + 4) * .3), 3); lvl(B.k3, n * Math.max(0, Math.sin(t * .06 + 1.3) * 1.2 - .2), 2);
-  lvl(B.cic, d * (N.rain ? .1 : .12 + swell * .55), 2.5); lvl(B.cic2, d * (N.rain ? .05 : swell2 * .5), 2.5); lvl(B.leaves, d * (.35 + (1 - up) * .4 + Math.max(0, Math.sin(t * .09 + 1)) * .4), 2);
-  lvl(B.wind, .35 + (1 - up) * .5 + Math.max(0, Math.sin(t * .07)) * .3);
+  lvl(B.cic, d * (N.rain ? .1 : .12 + swell * .55), 2.5); lvl(B.cic2, d * (N.rain ? .05 : swell2 * .5), 2.5); lvl(B.leaves, d * (.35 + (1 - up) * .4 ) * .4, 2);
+  lvl(B.wind, .12 + (1 - up) * .16);          // steady and low: the leaves themselves are let off one by one in schedule()
   let wv = 0;
   if (F && F.WY < Infinity) { const wy = (F.WY - cam.y) / VH; wv = clamp(1.6 - Math.abs(wy - .8) * 1.1, .15, 1); }
-  lvl(B.water, N.hab === 'stream' ? wv * (.7 + Math.random() * .6) : 0, .12); lvl(B.water2, N.hab === 'stream' ? wv * (.6 + Math.random() * .8) : 0, .1);
-  lvl(B.wash, (N.hab === 'river' || N.hab === 'flooded') ? wv * (.45 + .35 * Math.sin(t * .4) + .2 * Math.sin(t * 1.3)) : 0, .4);
+  lvl(B.water, N.hab === 'stream' ? wv * .3 : 0, .5); lvl(B.water2, N.hab === 'stream' ? wv * .28 : 0, .5);
+  lvl(B.wash, (N.hab === 'river' || N.hab === 'flooded') ? wv * .16 : 0, .6);
   lvl(B.rain, N.rain ? .9 : 0, 2);
 }
 // the calls: each a little synthesiser, timed and placed
@@ -2159,7 +2159,8 @@ const CALL = {
   cricket(o, t, c) { for (let i = 0; i < c.p; i++) tone(o, t + i * .034, c.f, .022, { v: c.v, a: .003 }); },
   katydid(o, t) { const n = 3 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + i * .09, .03, { f: 8200, q: 5, v: .07 }); },
   rustle(o, t) { for (let i = 0; i < 4; i++) nburst(o, t + i * .06 + Math.random() * .03, .07, { f: 2600 + Math.random() * 1500, q: .8, v: .05, buf: audio.pink }); },
-  gust(o, t) { nburst(o, t, 4.5, { f: 2200, f2: 1300, q: .6, v: .07, a: 1.6, buf: audio.pink, loop: 1 }); },
+  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  brook(o, t) { for (let i = 0; i < 5; i++) { const f = 380 + Math.pow(Math.random(), 1.6) * 1200; tone(o, t + Math.random() * .5, f, .05 + Math.random() * .06, { v: .010 + Math.random() * .016, f2: f * 1.5, a: .004 }); } },       // a little water over stones, made only of bubbles
   // close, quiet, tactile: the things right around you
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
@@ -2264,8 +2265,9 @@ function schedule() {
   if (Math.random() < .025) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .2);
   if (NIGHT.rain && Math.random() < .55) { if (Math.random() < .15) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.4 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.x + Math.random() * VW, cam.y + Math.random() * VH, .3); }
   if (!castDay && Math.random() < .035) sfx.at('katydid', cam.x + Math.random() * VW * 1.4 - VW * .2, cam.y + Math.random() * VH, .3);
-  if (NIGHT.hab === 'stream' && Math.random() < .25) sfx.at('bubble', cam.x + Math.random() * VW, F.WY + 40, .3);
-  if (Math.random() < .004) sfx.at('gust', null, null, .2);
+  if (NIGHT.hab === 'stream' && Math.random() < .42) sfx.at('brook', cam.x + Math.random() * VW, F.WY + 40, .3);
+  if ((NIGHT.hab === 'river' || NIGHT.hab === 'flooded') && Math.random() < .07) sfx.at(Math.random() < .5 ? 'brook' : 'bubble', cam.x + Math.random() * VW, F.WY + 40, .35);          // still water: now and then a ripple touches a root
+  if (Math.random() < .011) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
 }
 function toggleSound(on, msg) {
   if (on && !audio.A && !initAudio()) return;
