@@ -185,6 +185,9 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - Don't call `preventDefault()` on a single-finger `touchstart` on the canvas: it cancels the click, and so the tick. Keep it for two fingers and for the outer 22 px.
 - Put "Touch feedback" in the Menu, hidden where the phone can do nothing. The choice is kept in `localStorage['dailies-feel']` for every piece. Never vibrate during "Just watch", and never need it to play.
 - Desktop tests only show that the switch changes. How it feels has to be checked on a real phone.
+- **A real breath, as an extra** (`BLOW` in `012-lungs`): ask for the microphone only on a tap of a button that says what it is for, beside a way to do the step by finger. Measure loudness only, against the first 0.6 s of the room. Stop the track as soon as the step is done, the scene is left or the page is hidden. A refusal gets a kind line, never an error. Say in About that nothing is recorded or sent.
+- Test it without a real microphone: replace `getUserMedia` in the page with noise from a `MediaStreamDestination`, quiet first and then loud, and check that `readyState` is `ended` afterwards.
+- The visitor's own breath also sets a pace: hold while the air comes in, lift while it goes out, five times, and take the middle value.
 - Other ways in that worked in `011-heart`: the finger **is** the thing (press is the squeeze), the visitor's own pulse sets the pace, hold and let go is a breath, two big buttons in turn for running, and a still finger listens closer.
 
 ## 4. Rendering headless: the screenshot script
