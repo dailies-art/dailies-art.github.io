@@ -25,7 +25,7 @@ No. 010 — Brain 🧠
 
 Someone throws you a ball and you catch it. In that moment a spark runs from your eye to the back of your head, up, down, up again, and out to your hand.
 
-So here is a brain you can see into. Stroke it and it turns to glass. Carry the spark from stop to stop. Go right down into the gap between two cells, where electricity has to become chemistry to get across. Find the parts that hear, speak, know a face and sound the alarm. Let out dopamine, serotonin and three others and see where each one goes. Then turn the light down, and send the slow waves of sleep.
+So here is a brain you can see into. Swipe across it and it turns to glass. Carry the spark from stop to stop. Go right down into the gap between two cells, where electricity has to become chemistry to get across. Find the parts that hear, speak, know a face and sound the alarm. Let out dopamine, serotonin and three others and see where each one goes. Then turn the light down, and send the slow waves of sleep.
 
 The shape is a real anatomical model, traced from MRI scans of a volunteer in Japan. The finest folds were grown by code.
 

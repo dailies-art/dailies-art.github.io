@@ -17,7 +17,7 @@ To re-render the cover, end card and story: `node .claude/skills/web-art-piece/s
 
 **Story:** `009-hand-story.jpg`, with a link sticker to https://dailies-art.github.io/009-hand/ in the empty space at the bottom.
 
-**Reel:** on a phone, open `…/009-hand/?frame=9x16&clean` and stroke the skin, then pull the cords one by one. Or add `&auto&layer=cords` and the hand plays by itself. Press R for a 15-second clip (H brings the dock back). Sound on.
+**Reel:** on a phone, open `…/009-hand/?frame=9x16&clean` and swipe across the skin, then pull the cords one by one. Or add `&auto&layer=cords` and the hand plays by itself. Press R for a 15-second clip (H brings the dock back). Sound on.
 
 ## Caption
 
@@ -25,7 +25,7 @@ No. 009 — Hand ✋
 
 Hold your forearm and wiggle your fingers. Something is moving in there. It is the muscle that moves them, and it reaches each finger by a long cord.
 
-So here is a hand you can see into. Stroke the skin and it turns clear. Pull a cord and its finger bends. Open a fist from the back, hold an apple, a pencil and a bag, and mend the one fingertip that will not bend. Then find the pulse at the wrist, tap along with your own, and watch each beat run to the fingertips.
+So here is a hand you can see into. Swipe across the skin and it turns clear. Pull a cord and its finger bends. Open a fist from the back, hold an apple, a pencil and a bag, and mend the one fingertip that will not bend. Then find the pulse at the wrist, tap along with your own, and watch each beat run to the fingertips.
 
 The bones, muscles and arteries are a real anatomical model, traced from MRI scans of a volunteer in Japan.
 
