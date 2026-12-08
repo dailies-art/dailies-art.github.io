@@ -14,7 +14,7 @@ Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art
 - Brand: the rubber-stamp logo (red #a8382a on paper, vermilion #d9583f on dark). Mark top-left: `Dailies` in a small double-ruled box + `No. NNN — Title`, linking to `../`.
 - Title card on load (dater stamp with number and date that thumps in, big serif title, one-line description, one interaction hint), fades after first interaction.
 - Instagram post: cover card → stills → end card, made with `scripts/cards.mjs`.
-- Controls never sit on the subject or where people touch it. A frosted pill dock at the bottom that auto-hides is fine when the bottom is empty; when the subject reaches the bottom edge (as in Hand), use one button in each bottom corner that opens upwards.
+- Controls never sit on the subject or where people touch it. Every piece uses the corner menu: what you play with bottom left, Menu bottom right, opening upwards, nothing across the middle (`.claude/skills/web-art-piece/corner-menu.md`).
 - Guided pieces: the title of the words on screen is the action ("Pull the glowing cord"), one action per step, the next thing glows within 2 seconds, a list or bar shows progress, and explanations wait for a button, never a timer. Every load starts at the beginning; never save the visitor's place.
 - Keyboard shortcuts. An About panel naming the techniques used.
 - `H` hides UI; `?clean` starts with UI hidden; `?embed` = clean, no URL rewriting, DPR ≤ 1.25 (the gallery hangs today's piece live with it); `?frame=4x5` / `?frame=9x16` letterboxes to Instagram ratios; `?hd` forces 2× pixels.

@@ -26,7 +26,7 @@ The loop that worked: **build a section → screenshot it headless at desktop an
   <h1>Reef</h1><p>One-line description.</p>
   <div class="hint"><i></i>Tap the glass to feed them</div>
 </section>
-<nav id="dock" class="ui auto">…round icon buttons with data-tip…</nav>   <!-- frosted pill, bottom centre -->
+<div id="cL" class="cor ui auto">…</div><div id="cR" class="cor ui auto">…</div>   <!-- the corner menu: copy it from corner-menu.md -->
 <div id="toast"></div>
 <aside id="info">…About: what you're seeing, how to play, keys, techniques used…</aside>
 ```
@@ -36,7 +36,7 @@ UI state lives in three `body` classes, so CSS does all the showing and hiding:
 | class | set when | effect |
 |---|---|---|
 | `started` | first interaction, or after 7 s | title card fades and drops 12 px |
-| `idle` | 3.2 s with no pointer movement (not while About is open or the dock is hovered) | `.ui.auto` fades out |
+| `idle` | 3.2 s with no pointer movement (not while About is open or a corner menu is open or hovered) | `.ui.auto` fades out (on small screens the corner buttons only go faint) |
 | `clean` | `H` key, `?clean`, or while recording | every `.ui` hidden |
 
 Brand (full kit at `/brand/`, tokens and components in `assets/brand/brand.css`): `#brand b` is "Dailies" in a small double-ruled box (`border:1.5px solid; border-radius:6px; outline:1px solid; outline-offset:-5px`). The title card's `.dater` is copied inline from `brand.css` (pieces stay self-contained): bone over the art, it thumps in on load and again when the loader hides (`stampDater()`). Numbers are always Instrument Serif; IM Fell's figures are old-style.
@@ -48,7 +48,7 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 body.started #title{opacity:0;transform:translateY(12px)}
 ```
 
-Phones: `viewport-fit=cover`, `env(safe-area-inset-*)` on the brand and dock, `touch-action:none` on body, a smaller dock under 440 px, and tooltips hidden with `@media (hover:none)`.
+Phones: `viewport-fit=cover`, `env(safe-area-inset-*)` on the brand and the corner menu, `touch-action:none` on body.
 
 ### URL parameters (read once with `new URLSearchParams(location.search)`)
 
@@ -254,13 +254,13 @@ EOF
 ## 7. Before publishing
 
 - [ ] Every variant screenshotted at 1280×800 and at 390×844@2, with no errors printed.
-- [ ] Portrait composition looks deliberate, and nothing overlaps the dock or the brand mark.
+- [ ] Portrait composition looks deliberate, and nothing overlaps the corner menu or the brand mark.
 - [ ] `perf` stays comfortably inside the 16 ms frame budget.
 - [ ] `?clean`, `?embed`, `?frame=4x5`, `?frame=9x16` and `?hd` work. The `PIECES` entry has `medium` and `how`. `H`, `P` and `R` work.
 - [ ] The About panel names the techniques.
 - [ ] The WebGL-off path still draws.
-- [ ] Title card fades on first interaction, and the dock auto-hides.
-- [ ] No control sits on the subject or where a finger has to drag. If the subject reaches the bottom edge, put one button in each bottom corner, opening upwards, and close them when the art is touched.
+- [ ] Title card fades on first interaction, and the controls step back when idle.
+- [ ] No control sits on the subject or where a finger has to drag. Use the corner menu in [corner-menu.md](corner-menu.md).
 - [ ] At every step, someone who reads only the heading knows what to do, and the thing to touch is glowing within 2 seconds. A wrong touch gets a short tip, not silence.
 - [ ] Try to get lost: turn the subject away, pick the wrong view, tap instead of drag, let go too soon. Each one recovers by itself.
 - [ ] Reload half-way through: it starts at the title with nothing done.
