@@ -164,7 +164,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Light.</b> The sun, clouds and swaying leaves are behind the glass. Bright light is blurred toward the sun to make the shafts of coloured light, with bloom, dust in the beams and filmic tone mapping.</li>
     <li><b>Kaleidoscope.</b> A last pass folds every pixel's angle around the centre back into one wedge, mirroring alternate wedges, before it looks up the glass, the light shafts and the glow. Taps go through the same fold in reverse, so you always strike the glass you see.</li>
     <li><b>Endless glass.</b> The window is built panel by panel as you reach it, each from its own seeded random stream, so a shared link rebuilds every panel exactly.</li>
-    <li><b>Sound.</b> Each strike is synthesised: a crunch of noise and bell partials tuned to the size of the piece, in a cathedral-sized reverb made from decaying noise.</li>
+    <li><b>Sound.</b> Quiet, close and made live with Web Audio, best with headphones. Each strike is a soft knock, a crackle like thin ice that runs outward, and a few round glass tones tuned to the size of the piece; sliding the glass has its own hush, with a small tick as it passes over the lead. Each is placed beside your ear with HRTF panning.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -924,6 +924,46 @@ function render2D() {
 
 // ───────────────────────────────────────────── sound
 const audio = { A: null, on: false };
+// close, quiet sound: small noises placed beside your ear (HRTF, best with headphones) over a bed of soft air
+const asmr = {
+  init(A, out, vol, wet = .5, dark = .62) {
+    this.A = A; this.out = A.createGain(); this.out.gain.value = vol; this.out.connect(out);
+    const len = A.sampleRate * 4, mk = () => A.createBuffer(1, len, A.sampleRate); this.white = mk(); this.pink = mk(); this.brown = mk();
+    const w = this.white.getChannelData(0), p = this.pink.getChannelData(0), b = this.brown.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, br = 0;
+    for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; }
+    for (const d of [p, b]) { const n = A.sampleRate * .25 | 0; for (let i = 0; i < n; i++) { const k = i / n; d[len - n + i] = d[len - n + i] * Math.sqrt(1 - k) + d[i] * Math.sqrt(k); } }   // the loop's end leans into its start
+    this.off = .25;
+    const ir = A.createBuffer(2, A.sampleRate * 2 | 0, A.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * dark + (Math.random() * 2 - 1) * (1 - dark); d[i] = lp * Math.exp(-t * 3.2) * Math.min(1, t / .012); } }
+    this.verb = A.createConvolver(); this.verb.buffer = ir; const g = A.createGain(); g.gain.value = wet; this.verb.connect(g); g.connect(this.out);
+    this.beds = A.createGain(); this.beds.connect(this.out);
+    const warm = this.at(0, 0, -1, 0, true), c = A.createBufferSource(); c.buffer = this.pink; c.loop = true; warm.gain.value = 1e-5; c.connect(warm); c.start();   // Safari loads its HRTF data with the first panner and is silent until it has: keep one running
+    document.addEventListener('visibilitychange', () => this.beds.gain.setTargetAtTime(document.hidden ? 0 : 1, A.currentTime, .3));
+  },
+  at(x = 0, y = 0, z = -.7, send = .12, keep) {
+    const A = this.A, g = A.createGain(), sd = A.createGain(), p = A.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1;
+    if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
+    g.connect(p); p.connect(this.out); sd.gain.value = send; g.connect(sd); sd.connect(this.verb);
+    if (!keep) setTimeout(() => { try { g.disconnect(); p.disconnect(); sd.disconnect(); } catch (e) {} }, 4500);
+    return g;
+  },
+  s(out, t, f, d, v, f2 = f, a = .006) {                            // a soft round tone
+    const A = this.A, o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
+  },
+  n(out, t, d, f, v, f2 = f, q = 1, a = .004, buf = this.white) {    // a soft breath, brush or grain of noise
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; if (buf === this.pink) v *= 2.6;
+    b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
+    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 3); s.stop(t + d + .05);
+  },
+  bed(buf, type, f, q, v, pan = 0) {
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner ? A.createStereoPanner() : A.createGain();
+    s.buffer = buf; s.loop = true; s.loopStart = this.off; s.loopEnd = 4; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = v; if (p.pan) p.pan.value = pan;
+    s.connect(b); b.connect(g); g.connect(p); p.connect(this.beds); s.start(0, this.off + Math.random() * 3); return { b, g, p };
+  },
+};
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   const a = new AC(); audio.A = a;
@@ -931,41 +971,45 @@ function initAudio() {
   const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
   audio.master.connect(comp); comp.connect(a.destination);
   try { audio.dest = a.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) { audio.dest = null; }
-  // a stone room: stereo noise with an exponential tail
-  const len = a.sampleRate * 3.6, ir = a.createBuffer(2, len, a.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) { const t = i / a.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 1.6) * (t < .012 ? t / .012 : 1); } }
-  audio.verb = a.createConvolver(); audio.verb.buffer = ir;
-  audio.wet = a.createGain(); audio.wet.gain.value = .55; audio.verb.connect(audio.wet); audio.wet.connect(audio.master);
-  audio.dry = a.createGain(); audio.dry.gain.value = .7; audio.dry.connect(audio.master); audio.dry.connect(audio.verb);
-  // a low, quiet hum of the room
-  const hum = a.createGain(); hum.gain.value = .018; const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
-  for (const f of [55, 82.4, 110.3]) { const o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 8; o.connect(lp); o.start(); }
-  lp.connect(hum); hum.connect(audio.verb);
-  const nb = a.createBuffer(1, a.sampleRate * .5, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  audio.noise = nb;
+  const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5600; round.Q.value = .4; round.connect(audio.master);   // no sharp edges on the glass
+  asmr.init(a, round, 3.4, .6);
+  audio.air = [asmr.bed(asmr.brown, 'lowpass', 190, .6, .03), asmr.bed(asmr.pink, 'bandpass', 520, .5, 0, -.6), asmr.bed(asmr.pink, 'bandpass', 600, .5, 0, .6)];   // the air of a quiet stone room
+  audio.slide = [asmr.bed(asmr.pink, 'bandpass', 1100, .8, 0), asmr.bed(asmr.white, 'bandpass', 3000, 1.4, 0)];                                                       // glass sliding under your hand
+  audio.side = [-.8, -.4, 0, .4, .8].map(x => asmr.at(x, 0, -.55, .1, true));                                                                                         // a few fixed places for the small ticks
+  setInterval(glassAir, 50);
   return true;
 }
-function bell(f, amp, when = 0) {
-  const a = audio.A, t = a.currentTime + when;
-  const parts = [[1, 1, 1.8], [2.76, .5, 1.1], [5.4, .28, .6], [8.93, .16, .35], [13.3, .08, .2]];
-  const dec = clamp(1100 / f, .35, 1.6);
-  for (const [r, g, d] of parts) {
-    const o = a.createOscillator(), v = a.createGain(); o.type = 'sine'; o.frequency.value = f * r * (1 + (Math.random() - .5) * .006);
-    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(amp * g * .2, t + .002); v.gain.exponentialRampToValueAtTime(1e-4, t + d * dec);
-    o.connect(v); v.connect(audio.dry); o.start(t); o.stop(t + d * dec + .05);
-  }
+const heard = () => audio.on && audio.A;
+const sideNow = () => drag.lx ? clamp((drag.lx / innerWidth - .5) * 1.8, -.9, .9) : 0;
+function glass(g, t, f, v) {                                    // one small piece of glass, touched with something soft
+  asmr.s(g, t, f, .55, v, f, .004); asmr.s(g, t, f * 2.71, .24, v * .2, f * 2.71, .003); asmr.s(g, t, f * .5, .3, v * .25, f * .5, .01); asmr.n(g, t, .025, f * 1.6, v * .6, f, 1.5, .002);
 }
-function crunch(amp, when = 0) {
-  const a = audio.A, t = a.currentTime + when, s = a.createBufferSource(), bp = a.createBiquadFilter(), v = a.createGain();
-  s.buffer = audio.noise; bp.type = 'bandpass'; bp.frequency.value = 2800 + Math.random() * 2400; bp.Q.value = .8;
-  v.gain.setValueAtTime(amp * .35, t); v.gain.exponentialRampToValueAtTime(1e-4, t + .16);
-  s.connect(bp); bp.connect(v); v.connect(audio.dry); s.start(t); s.stop(t + .2);
+function strikeSound(sizeW, pieces) {                           // a soft knock, a crackle like ice that runs outward, and a few pieces settling
+  if (!heard()) return;
+  const x = sideNow(), t = audio.A.currentTime + .012, f = clamp(980 * Math.pow(.12 / Math.max(sizeW, .01), .38), 360, 1500), g = asmr.at(x, 0, -.6, .2);
+  asmr.s(g, t, 190, .12, .026, 120, .008); asmr.n(g, t, .05, 620, .05, 460, 1.6, .005); glass(g, t + .006, f, pieces ? .03 : .022);
+  if (!pieces) return; const near = [];
+  for (const s of [-1, 0, 1]) { const c = asmr.at(clamp(x + s * .6, -1, 1), .1, -.55, .16); near.push(c); for (let i = 0; i < 9; i++) { const u = Math.pow(Math.random(), 1.5); asmr.n(c, t + .02 + u * .75, .012 + Math.random() * .022, 1300 + Math.random() * 2000, .05 * (1 - u * .75) * (.4 + Math.random() * .6), 1200, 2.4, .0015); } }
+  for (let i = 0; i < Math.min(pieces, 6); i++) glass(near[Math.random() * 3 | 0], t + .16 + i * .13 + Math.random() * .09, f * (.75 + Math.random() * .7), .014 * (1 - i * .1));
 }
-function strikeSound(sizeW, pieces) {
-  if (!audio.on || !audio.A) return;
-  const f = clamp(2400 * Math.pow(.12 / Math.max(sizeW, .01), .45), 520, 4200);
-  if (pieces) crunch(.9); bell(f, pieces ? 1 : .7);
-  for (let i = 0; i < Math.min(pieces, 7); i++) bell(f * (.7 + Math.random() * 1.1), .28, .05 + i * .055 + Math.random() * .07);
+function stroke(up = true) {                                    // a hand drawn across the glass from one side to the other
+  if (!heard()) return; const t = audio.A.currentTime + .012;
+  for (let i = 0; i < 4; i++) { const g = asmr.at((up ? 1 : -1) * (i / 3 - .5) * 1.7, .1, -.55, .15); asmr.n(g, t + i * .14, .5, 900 + i * 220, .055, 1400 + i * 260, .7, .16, asmr.pink); asmr.n(g, t + .1 + i * .14, .02, 2400, .016, 2000, 3, .002); }
+}
+function glow(f) { if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(sideNow(), 0, -.55, .3); asmr.n(g, t, .5, 1200, .05, 1900, .7, .14, asmr.pink); asmr.s(g, t + .04, f, 1.1, .022, f, .22); }          // a damp finger round the rim
+function beads(n = 12) {                                         // a kaleidoscope turned: its beads tumble and settle
+  if (!heard()) return; const t = audio.A.currentTime + .012;
+  for (let s = 0; s < 3; s++) { const g = asmr.at((s - 1) * .8, -.1, -.5, .14); for (let i = 0; i < n / 3; i++) { const u = Math.pow(Math.random(), 1.3), f = 700 + Math.random() * 900; asmr.n(g, t + u * .8, .02, f * 1.8, (.2 * (1 - u * .7)), f, 2.5, .002); asmr.s(g, t + u * .8, f, .06, .03 * (1 - u * .7), f * .94, .003); } }
+}
+let slid = 0, slidAt = 0;
+function glassAir() {
+  const A = audio.A; if (!audio.on || A.state !== 'running') return;
+  const t = A.currentTime, br = Math.sin(t * .6), dtm = Math.min(.1, t - slidAt); slidAt = t;
+  audio.air[1].g.gain.setTargetAtTime(.012 + .035 * Math.max(0, br), t, .4); audio.air[2].g.gain.setTargetAtTime(.012 + .03 * Math.max(0, -br), t, .4);
+  const sp = document.hidden || drag.sun || (drag.on && performance.now() - drag.lt > 120) ? 0 : Math.hypot(view.vx, view.vy), k = Math.sqrt(clamp(sp / 1.4, 0, 1));
+  audio.slide[0].g.gain.setTargetAtTime(k * .16, t, .07); audio.slide[1].g.gain.setTargetAtTime(k * .012, t, .07); audio.slide[0].b.frequency.setTargetAtTime(700 + 800 * k, t, .08);
+  if (audio.slide[0].p.pan) audio.slide[0].p.pan.setTargetAtTime(sideNow() * .6, t, .1);
+  slid += sp * dtm; if (slid > .16) { slid = 0; const g = audio.side[clamp(Math.round(sideNow() / .4 + 2), 0, 4)], f = 820 + Math.random() * 240; asmr.n(g, t + .01, .022, f * 1.7, .035, f, 2.5, .002); asmr.s(g, t + .01, f * .5, .04, .012, f * .4, .003); }   // a small tick as the glass passes over the lead
 }
 // Phones (iOS above all): Web Audio is silent while the ringer switch is on mute unless the page asks for
 // "playback" audio, and a context only starts, or restarts after the phone sleeps, inside a tap.
@@ -1078,7 +1122,7 @@ function userRecolor(x, y) {
   x = snap(x); y = snap(y);
   const s = recolor(x, y, true); if (!s) return;
   actions.push({ t: 'c', x, y, m: 1 }); syncURL();
-  if (audio.on) bell(clamp(1400 * Math.pow(.1 / Math.sqrt(s.area), .4), 500, 3200), .6);
+  glow(clamp(420 * Math.pow(.1 / Math.sqrt(s.area), .35), 240, 700));
   if (navigator.vibrate) navigator.vibrate(12);
 }
 const drag = { on: false, sun: false, down: false, sx: 0, sy: 0, st: 0, held: false, holdT: 0, id: null, lx: 0, ly: 0, lt: 0 };
@@ -1142,7 +1186,7 @@ function setPalette(k, quiet) {
   for (const s of shards) { s.prgb = colOf(s, old); s.born = now; s.ix = ox; s.iy = oy; }
   PAL = k; dirty = true; syncURL();
   if (!quiet) toastMsg(`${PALETTES[k].name}`);
-  if (audio.on) bell(1320, .5);
+  stroke();
 }
 const cyclePalette = () => setPalette(PAL_ORDER[(PAL_ORDER.indexOf(PAL) + 1) % PAL_ORDER.length]);
 function setTime(k, quiet) { if (!TIMES[k]) return; TIME = k; syncURL(); if (!quiet) toastMsg(TIMES[k].name); }
@@ -1164,10 +1208,10 @@ function setKaleido(n, quiet) {
   if (n && !glOK) { toastMsg('The kaleidoscope needs WebGL 2'); return; }
   KAL = n; $('#kalBadge').textContent = n || ''; $('#bKal').setAttribute('aria-pressed', n > 0); syncURL();
   if (!quiet) toastMsg(n ? `Kaleidoscope ×${n} · slide the glass to turn the pattern` : 'Kaleidoscope off');
-  if (audio.on && n) bell(990 * Math.pow(2, KALS.indexOf(n) / 6), .45);
+  if (!quiet) beads();
 }
 const cycleKal = () => setKaleido(KALS[(KALS.indexOf(KAL) + 1) % KALS.length]);
-function newWindow() { SEED = 1 + (Math.random() * 46655 | 0); setLayout(LAYOUT === 'blank' ? 'shatter' : LAYOUT, true); toastMsg(LAYOUT === 'rose' ? 'A new rose window' : 'A new window'); if (audio.on) strikeSound(.3, 6); }
+function newWindow() { SEED = 1 + (Math.random() * 46655 | 0); setLayout(LAYOUT === 'blank' ? 'shatter' : LAYOUT, true); toastMsg(LAYOUT === 'rose' ? 'A new rose window' : 'A new window'); stroke(false); beads(9); }
 function undo() {
   if (!actions.length) { toastMsg('Nothing to undo', true); return; }
   actions.pop(); rebuild(); syncURL(); toastMsg('Undone', true);

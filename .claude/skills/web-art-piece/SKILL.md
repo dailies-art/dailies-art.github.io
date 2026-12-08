@@ -147,6 +147,18 @@ Photos only come out right if everything visible is drawn into `canvas`, which i
 - **Postcards.** When the UI is showing, `P` copies the frame into a new canvas and adds a band along the bottom: the series mark, the title, the date and what's in shot. In clean mode (`H`, `?clean`) it saves the bare frame.
 - **Share links.** Grow anything random from a seeded generator (`mulberry32`) and put the seed in the URL (`?seed=`, base 36). A Share button uses `navigator.share` on touch devices and the clipboard elsewhere. If the clipboard is refused, it shows the link in a selected read-only field. Avoid `prompt()`, which blocks the page.
 
+## 3b. Sound: quiet, close, no music
+
+The house sound is ASMR: small soft noises beside the ear over a bed of slow air. `002-shards` and `003-aries` carry a small reusable engine, the `asmr` object: `init`, `at` (HRTF place), `s` (round tone), `n` (grain, brush or breath of noise), `bed` (loop).
+
+- No background melody, drone or voiced animal calls unless the piece is about them. Give each touch a material instead: paper, embers, dry earth, drops, glass, a hand sliding.
+- Small mechanical sounds that follow the hand (the tick and bell of the Aries wheel) are liked. Leave them alone when reworking the rest.
+- Shape every sound: 2–10 ms attack, most energy under 2 kHz, about 10% or less in 2–5 kHz, a lowpass over glass and metal. Square and sawtooth waves sound harsh here.
+- Safari is silent on the first HRTF panner until its data has loaded. Start one panner at about zero volume in `init` and keep it running.
+- Pink noise is far quieter than white at the same gain (about 2.6×), so brushes vanish under the bed unless you raise them.
+- Don't make a panner for every grain: share one per gesture, or keep five fixed places for sounds that repeat while dragging.
+- Measure it. Patch `AudioNode.prototype.connect` before the first tap so whatever goes to the destination goes to a recorder instead, play a scripted scene in WebKit, then compare loudness, peak, the biggest 10 ms jump and the energy per band with the old version. Beds sit around -35 to -25 dBFS RMS, and touches peak around -18 to -10.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.

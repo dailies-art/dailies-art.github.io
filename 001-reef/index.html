@@ -328,7 +328,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and fish of the twilight zone join the cast: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
     <li><b>Feeding.</b> Five foods sink in different ways: flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favourites, so what you drop decides who comes.</li>
     <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and spot-it sets you questions to answer by tapping.</li>
-    <li><b>Synthesised sound.</b> Water, bubbles, the crackle of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song are all generated live with the Web Audio API. No recordings are used.</li>
+    <li><b>Synthesised sound.</b> Slow water with a swell passing overhead, bubbles beside your ear, the faint crackle of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song a long way off, all kept soft and generated live with the Web Audio API. Best with headphones. No recordings are used.</li>
     <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
   </ul>
   <h3>Controls</h3>
@@ -1655,7 +1655,7 @@ function updateFish(f, dt, foods) {
     let spd = sp.cruise * f.pace * U * (sp.nocturnal ? lerp(1, 1.5, NIGHT) : lerp(1, .5, NIGHT));
     if (f.grazing && td < 40 * U && Math.sin(time * 6 + f.seed) > .75) f.mouth = Math.max(f.mouth, .9); // pecking at algae
     if (sp.cocoon && f.grazing && td < 40 * U && Math.random() < dt * .7) {
-      if (time - crunchT > .8 && f.z < DEPTH * .7) { crunchT = time; sfxCrunch(); }
+      if (time - crunchT > .8 && f.z < DEPTH * .7) { crunchT = time; sfxCrunch(f.x); }
       if (Math.random() < .35) puff(f.x - Math.cos(f.yaw) * L * .55, f.y + 4 * U, f.z, 6, 'sand');
     }
     const arrive = 70 * U;
@@ -1700,7 +1700,7 @@ function updateFish(f, dt, foods) {
           if (best.bites) { if (time > (f.biteT || 0)) { f.biteT = time + R(.6, 1.2); best.bites--; f.eaten = f.eaten || {}; f.eaten.nori = (f.eaten.nori || 0) + 1; if (best.bites <= 0) best.dead = true; f.ate += .3; f.mouth = 1; } }
           else { best.dead = true; f.ate++; f.mouth = 1; f.eaten = f.eaten || {}; f.eaten[best.kind] = (f.eaten[best.kind] || 0) + 1; }
           if (f.ate > 4) { f.full = R(15, 30); f.ate = 0; }
-          if (Math.random() < .5) sfxGulp();
+          if (Math.random() < .5) sfxGulp(f.x);
         }
       }
     }
@@ -1782,7 +1782,7 @@ function startleAt(x, y, strength = 1) {
     if (f.sp.key === 'puffer') { f.inflT = R(4, 6); f.startle = .5; }
     f.wt = 0;
   }
-  sfxSwish();
+  sfxSwish(x);
 }
 
 // ───────────────────────────────────────────── scenery: plants, anemone, bubbles
@@ -1958,7 +1958,7 @@ class Bubbles {
     if (this.t <= 0) {
       this.t = Math.random() < .08 ? R(.6, 1.4) : R(.05, .2);
       this.b.push({ x: this.x + R(-3, 3) * U * sc, y: floorY(this.z) - 10 * U * sc, r: R(1.2, 3.8) * U * sc, vy: 0, ph: R(0, TAU), wob: R(.5, 1.5) });
-      if (Math.random() < .16) sfxBloop(R(.02, .06));
+      if (Math.random() < .16) sfxBloop(R(.02, .06), this.x);
     }
     for (const b of this.b) {
       b.vy = Math.min(b.vy + 300 * U * dt, (55 + b.r / U * 22) * U);
@@ -2049,7 +2049,7 @@ function feed(x, y, kind = foodKind) {
     for (let i = 0; i < n; i++) foods.push(new Flake(x + R(-12, 12) * U * (kind === 'mysis' ? 2 : 1), y + R(-10, 10) * U, R(25, 200), kind));
   }
   ripples.push({ x, y, t: 0, k: 'feed' });
-  sfxPlop();
+  sfxPlop(x);
   for (const f of fish) f.wt = Math.min(f.wt, .2);
 }
 const snow = [];
@@ -2431,7 +2431,7 @@ class SeaLion {
   get r() { return 80 * U * depthScale(this.z); }
   update(dt) {
     const sc = depthScale(this.z); this.ph += dt * 2.4; this.loopT -= dt;
-    if (this.loopT <= 0 && this.loop <= 0 && this.x > W * .2 && this.x < W * .8) { this.loop = TAU; this.loopT = R(3, 6); sfxBloop(.06); }
+    if (this.loopT <= 0 && this.loop <= 0 && this.x > W * .2 && this.x < W * .8) { this.loop = TAU; this.loopT = R(3, 6); sfxBloop(.06, this.x); }
     if (this.loop > 0) { const st = Math.min(this.loop, dt * 3.4); this.loop -= st; this.ang -= st * this.dir; }
     else this.ang += angDiff((this.dir > 0 ? 0 : Math.PI) + Math.sin(this.ph * .3) * .3, this.ang) * Math.min(1, dt * 1.6);
     const sp = (160 + 70 * Math.max(0, Math.sin(this.ph))) * U * sc;
@@ -3354,35 +3354,63 @@ function shadow(x, y, z, L) {
 
 // ───────────────────────────────────────────── sound (Web Audio, synthesised)
 const audio = { on: false, A: null, master: null, dest: null };
+// close, quiet sound: small noises placed beside your ear (HRTF, best with headphones) over a bed of soft air
+const asmr = {
+  init(A, out, vol, wet = .5, dark = .62) {
+    this.A = A; this.out = A.createGain(); this.out.gain.value = vol; this.out.connect(out);
+    const len = A.sampleRate * 4, mk = () => A.createBuffer(1, len, A.sampleRate); this.white = mk(); this.pink = mk(); this.brown = mk();
+    const w = this.white.getChannelData(0), p = this.pink.getChannelData(0), b = this.brown.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, br = 0;
+    for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; }
+    for (const d of [p, b]) { const n = A.sampleRate * .25 | 0; for (let i = 0; i < n; i++) { const k = i / n; d[len - n + i] = d[len - n + i] * Math.sqrt(1 - k) + d[i] * Math.sqrt(k); } }   // the loop's end leans into its start
+    this.off = .25;
+    const ir = A.createBuffer(2, A.sampleRate * 2 | 0, A.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * dark + (Math.random() * 2 - 1) * (1 - dark); d[i] = lp * Math.exp(-t * 3.2) * Math.min(1, t / .012); } }
+    this.verb = A.createConvolver(); this.verb.buffer = ir; const g = A.createGain(); g.gain.value = wet; this.verb.connect(g); g.connect(this.out);
+    this.beds = A.createGain(); this.beds.connect(this.out);
+    const warm = this.at(0, 0, -1, 0, true), c = A.createBufferSource(); c.buffer = this.pink; c.loop = true; warm.gain.value = 1e-5; c.connect(warm); c.start();   // Safari loads its HRTF data with the first panner and is silent until it has: keep one running
+    document.addEventListener('visibilitychange', () => this.beds.gain.setTargetAtTime(document.hidden ? 0 : 1, A.currentTime, .3));
+  },
+  at(x = 0, y = 0, z = -.7, send = .12, keep) {
+    const A = this.A, g = A.createGain(), sd = A.createGain(), p = A.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1;
+    if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z);
+    g.connect(p); p.connect(this.out); sd.gain.value = send; g.connect(sd); sd.connect(this.verb);
+    if (!keep) setTimeout(() => { try { g.disconnect(); p.disconnect(); sd.disconnect(); } catch (e) {} }, 4500);
+    return g;
+  },
+  s(out, t, f, d, v, f2 = f, a = .006) {                            // a soft round tone
+    const A = this.A, o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
+  },
+  n(out, t, d, f, v, f2 = f, q = 1, a = .004, buf = this.white) {    // a soft breath, brush or grain of noise
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; if (buf === this.pink) v *= 2.6;
+    b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
+    s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 3); s.stop(t + d + .05);
+  },
+  bed(buf, type, f, q, v, pan = 0) {
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner ? A.createStereoPanner() : A.createGain();
+    s.buffer = buf; s.loop = true; s.loopStart = this.off; s.loopEnd = 4; b.type = type; b.frequency.value = f; b.Q.value = q; g.gain.value = v; if (p.pan) p.pan.value = pan;
+    s.connect(b); b.connect(g); g.connect(p); p.connect(this.beds); s.start(0, this.off + Math.random() * 3); return { b, g, p };
+  },
+};
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-  const A = new AC(), master = A.createGain(); master.gain.value = 0; master.connect(A.destination);
-  let dest = null; try { dest = A.createMediaStreamDestination(); master.connect(dest); } catch (e) {}
-  const len = A.sampleRate * 4, buf = A.createBuffer(2, len, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let l = 0; for (let i = 0; i < len; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.4; } }
-  const src = A.createBufferSource(); src.buffer = buf; src.loop = true;
-  const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 360; lp.Q.value = .4;
-  const g = A.createGain(); g.gain.value = .6; src.connect(lp).connect(g).connect(master); src.start();
-  const lfo = A.createOscillator(); lfo.frequency.value = .06; const lg = A.createGain(); lg.gain.value = 150; lfo.connect(lg).connect(lp.frequency); lfo.start();
+  const A = new AC(), master = A.createGain(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
+  master.gain.value = 0; master.connect(comp); comp.connect(A.destination);
+  let dest = null; try { dest = A.createMediaStreamDestination(); comp.connect(dest); } catch (e) {}
+  asmr.init(A, master, 1.75, .6, .86);
+  audio.water = [asmr.bed(asmr.brown, 'lowpass', 300, .5, .075, -.7), asmr.bed(asmr.brown, 'lowpass', 270, .5, .075, .7), asmr.bed(asmr.pink, 'bandpass', 420, .5, 0, -.5), asmr.bed(asmr.pink, 'bandpass', 480, .5, 0, .5)];   // still water all round, and a slow swell passing overhead
   Object.assign(audio, { A, master, dest });
   return true;
 }
-function tone(f0, f1, dur, vol, type = 'sine', delay = 0) {
-  if (!audio.on) return; const A = audio.A, t = A.currentTime + delay;
-  const o = A.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
-  const g = A.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  o.connect(g).connect(audio.master); o.start(t); o.stop(t + dur + .02);
-}
-function sfxCrunch() { for (let i = 0; i < 3; i++) tone(R(1600, 2800), R(500, 800), .03, .018, 'square', i * R(.03, .07)); }
-function sfxBloop(v = .05) { const f = R(500, 1300); tone(f, f * R(1.6, 2.4), .09, v); }
-function sfxPlop() { tone(320, 110, .18, .18); for (let i = 0; i < 4; i++) { const f = R(700, 1500); tone(f, f * 2, .08, .05, 'sine', .05 + i * R(.04, .09)); } }
-function sfxGulp() { tone(R(200, 260), R(380, 460), .07, .06); }
-function sfxSwish() {
-  if (!audio.on) return; const A = audio.A, t = A.currentTime, n = A.createBufferSource(), len = A.sampleRate * .4, b = A.createBuffer(1, len, A.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(i / len * Math.PI);
-  n.buffer = b; const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(1400, t + .3); bp.Q.value = 1.2;
-  const g = A.createGain(); g.gain.value = .12; n.connect(bp).connect(g).connect(audio.master); n.start(t);
-}
+const heard = () => audio.on && audio.A, sideOf = x => x == null ? R(-.8, .8) : clamp((x / W - .5) * 1.8, -.95, .95);
+function bubble(g, t, f, v) { asmr.s(g, t, f, R(.07, .12), v, f * R(1.5, 1.9), .008); asmr.n(g, t, .04, f * 1.8, v * .22, f * 1.4, 1, .006, asmr.pink); }      // a bubble: a round note that rises as it lets go
+function sfxCrunch(x) { if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(sideOf(x), -.1, -.8, .12); for (let i = 0, d = 0; i < 4; i++, d += R(.04, .09)) asmr.n(g, t + d, .035, R(650, 1100), .035, 520, 1.6, .004); }   // a parrotfish nibbling the rock
+function sfxBloop(v = .05, x) { if (heard()) bubble(asmr.at(sideOf(x), 0, -.65, .2), audio.A.currentTime + .012, R(280, 620), Math.min(.05, v * .55)); }
+function sfxPlop(x) { if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(sideOf(x), .2, -.6, .2); asmr.s(g, t, 210, .16, .05, 120, .012); asmr.n(g, t, .28, 620, .035, 320, .7, .03, asmr.pink); for (let i = 0; i < 4; i++) bubble(g, t + .09 + i * R(.07, .12), R(300, 620), .022); }   // food let go under the surface
+function sfxGulp(x) { if (heard()) bubble(asmr.at(sideOf(x), 0, -.75, .15), audio.A.currentTime + .012, R(190, 260), .03); }
+function sfxSwish(x) { if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(sideOf(x), 0, -.6, .2); asmr.n(g, t, .8, 280, .12, 620, .7, .2, asmr.pink); }
 // Phones (iOS above all): Web Audio is silent while the ringer switch is on mute unless the page asks for
 // "playback" audio, and a context only starts, or restarts after the phone sleeps, inside a tap.
 function unlockAudio(on) {
@@ -3826,7 +3854,7 @@ function select(o, k) {
   const changed = sel.key !== k;
   sel.key = k; sel.last = k; sel.obj = o || null; sel.t = 0;
   if (changed || !cardOpen()) showCard(k); else updateRole();
-  if (o) sfxBloop(.1);
+  if (o) sfxBloop(.07, o.x);
   tagEl.classList.remove('on'); closeWhere(); closeDive(); closeFood(); start(); wake();
 }
 function cycle(d) {
@@ -4707,39 +4735,34 @@ $('#dHeat').oninput = e => { DIVE.heat = +e.target.value; diveNote(); };
 $('#dLight').onclick = () => { DIVE.light = !DIVE.light; $('#dLight').setAttribute('aria-pressed', DIVE.light); toastMsg(DIVE.light ? 'Dive light on · it follows your pointer' : 'Dive light off'); };
 $('#dive .close').onclick = closeDive;
 
-// ── soundscape: snapping shrimp, damselfish pops, parrotfish crunch and, in Hawaiʻi in winter, humpback song
-const snd = { click: null, acc: 0, pop: 3, whale: 8, told: false };
+// ── soundscape: slow water, the faint crackle of snapping shrimp, damselfish pops and, in Hawaiʻi in winter, humpback song a long way off
+const snd = { acc: 0, pop: 3, whale: 12, told: false, pan: null };
 function updateSoundscape(dt) {
-  if (!audio.on || !audio.A) return;
-  const A = audio.A, life = Math.max(0, 1 - .85 * DIVE.mort - .3 * DIVE.bleach);
-  if (!snd.click) {
-    const len = A.sampleRate * .012 | 0, b = A.createBuffer(1, len, A.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * .1));
-    snd.click = b; snd.hp = A.createBiquadFilter(); snd.hp.type = 'highpass'; snd.hp.frequency.value = 2400; snd.hp.connect(audio.master);
-  }
-  snd.acc += life * (16 + 14 * NIGHT) * (DIVE.depth > 30 ? .6 : 1) * dt;
-  for (let n = 0; snd.acc >= 1 && n < 8; n++) {
-    snd.acc -= 1; const s = A.createBufferSource(), g = A.createGain(); s.buffer = snd.click; s.playbackRate.value = R(.7, 1.4); g.gain.value = R(.03, .2) * life;
-    s.connect(g).connect(snd.hp); s.start(A.currentTime + R(0, .06));
-  }
+  if (!audio.on || !audio.A || audio.A.state !== 'running') return;
+  const A = audio.A, t = A.currentTime, life = Math.max(0, 1 - .85 * DIVE.mort - .3 * DIVE.bleach), deep = clamp(DIVE.depth / 40, 0, 1), sw = Math.sin(t * .5), [w0, w1, w2, w3] = audio.water;
+  w0.b.frequency.setTargetAtTime(300 - 130 * deep, t, 1); w1.b.frequency.setTargetAtTime(270 - 110 * deep, t, 1);
+  w2.g.gain.setTargetAtTime((.03 + .09 * Math.max(0, sw)) * (1 - .7 * deep), t, .5); w3.g.gain.setTargetAtTime((.03 + .08 * Math.max(0, -sw)) * (1 - .7 * deep), t, .5);   // the swell fades as you go down
+  if (!snd.pan) snd.pan = [-.9, -.45, .05, .5, .9].map(x => asmr.at(x, .1, -1.1, .25, true));
+  snd.acc += life * (4 + 4 * NIGHT) * (DIVE.depth > 30 ? .6 : 1) * dt;
+  for (let n = 0; snd.acc >= 1 && n < 3; n++) { snd.acc -= 1; asmr.n(snd.pan[Math.random() * 5 | 0], t + R(.01, .2), R(.008, .018), R(1300, 2600), R(.006, .03) * life, 1200, 2, .0015); }
   snd.pop -= dt * life * (1 - NIGHT);
-  if (snd.pop <= 0) { snd.pop = R(1.5, 5); const f = R(380, 560); for (let i = 0, n = 2 + (Math.random() * 4 | 0); i < n; i++) tone(f, f * .55, .05, .035, 'sine', i * R(.06, .1)); }
+  if (snd.pop <= 0) { snd.pop = R(4, 10); const f = R(240, 360), g = asmr.at(R(-.9, .9), 0, -1.2, .25); for (let i = 0, n = 2 + (Math.random() * 3 | 0); i < n; i++) asmr.s(g, t + .01 + i * R(.09, .13), f, .06, .02, f * .7, .007); }
   const mo = new Date().getMonth();
   if (REGION_ID === 'hawaii' && (mo === 11 || mo <= 3)) {
     snd.whale -= dt;
-    if (snd.whale <= 0) { snd.whale = R(16, 30); whale(); if (!snd.told) { snd.told = true; toastMsg('Humpback whales sing off Hawaiʻi from December to April'); } }
+    if (snd.whale <= 0) { snd.whale = R(28, 55); whale(); if (!snd.told) { snd.told = true; toastMsg('Humpback whales sing off Hawaiʻi from December to April'); } }
   }
 }
 function whale() {
   const A = audio.A, t0 = A.currentTime, dl = A.createDelay(2), fb = A.createGain(), lp = A.createBiquadFilter(), out = A.createGain();
-  dl.delayTime.value = .42; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 1100; out.gain.value = .9;
+  dl.delayTime.value = .42; fb.gain.value = .38; lp.type = 'lowpass'; lp.frequency.value = 480; out.gain.value = .8;
   lp.connect(out).connect(audio.master); lp.connect(dl); dl.connect(fb).connect(dl); dl.connect(out);
   let t = t0;
   for (let i = 0, n = 2 + (Math.random() * 3 | 0); i < n; i++) {
-    const dur = R(1.1, 2.6), f0 = R(160, 420), f1 = f0 * R(.55, 1.8), o = A.createOscillator(), g = A.createGain(), v = A.createOscillator(), vg = A.createGain();
+    const dur = R(1.1, 2.6), f0 = R(130, 290), f1 = f0 * R(.6, 1.5), o = A.createOscillator(), g = A.createGain(), v = A.createOscillator(), vg = A.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .7); o.frequency.exponentialRampToValueAtTime(f0 * R(.8, 1.1), t + dur);
-    v.frequency.value = R(4, 7); vg.gain.value = f0 * .02; v.connect(vg).connect(o.frequency);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + dur * .25); g.gain.linearRampToValueAtTime(.045, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+    v.frequency.value = R(4, 7); vg.gain.value = f0 * .01; v.connect(vg).connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + dur * .35); g.gain.linearRampToValueAtTime(.024, t + dur * .65); g.gain.linearRampToValueAtTime(0, t + dur);
     o.connect(g).connect(lp); o.start(t); v.start(t); o.stop(t + dur + .05); v.stop(t + dur + .05);
     t += dur + R(.3, 1.2);
   }
@@ -4818,7 +4841,7 @@ function nextQuest() {
 function stopQuest() { quest.on = false; questEl.classList.remove('on'); }
 function checkQuest(k) {
   if (!quest.on || quest.i < 0) return;
-  if (QUESTS[quest.i].a.includes(k)) { toastMsg(`Spot on · ${(nameOf(k) || [k])[0]}`); sfxBloop(.12); questEl.classList.remove('on'); setTimeout(nextQuest, 2200); }
+  if (QUESTS[quest.i].a.includes(k)) { toastMsg(`Spot on · ${(nameOf(k) || [k])[0]}`); sfxBloop(.07, W / 2); setTimeout(() => sfxBloop(.05, W / 2), 130); questEl.classList.remove('on'); setTimeout(nextQuest, 2200); }
 }
 $('#dQuest').onclick = () => { closeDive(); nextQuest(); };
 
