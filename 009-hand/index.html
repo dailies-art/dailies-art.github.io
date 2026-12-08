@@ -231,7 +231,7 @@ body.done #ctl,body.starring #ctl{opacity:.0;pointer-events:none}body.done #say{
     <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hold to pull the thumb, index, middle, ring and little finger</dd><dt><kbd>L</kbd></dt><dd>Next layer</dd><dt><kbd>V</kbd></dt><dd>Turn the hand over</dd><dt><kbd>K</kbd></dt><dd>Skin tone</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>Space</kbd></dt><dd>Go on, or tap the pulse</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
   </dl>
   <h3>Made with</h3>
-  <p>The scanned model is packed into this one page and drawn in WebGL 2. Skin and cords are bent with dual quaternions, which keep a knuckle full. Light scatters through the skin and the edges of the fingers. The creases, fingerprints and nails are painted by code when the page opens. The sound is made live with Web Audio: skin, silk, a heartbeat, and a harp with one string for each finger.</p>
+  <p>The scanned model is packed into this one page and drawn in WebGL 2. Skin and cords are bent with dual quaternions, which keep a knuckle full. Light scatters through the skin and the edges of the fingers. The nails are shaped to each fingertip, and how flesh rounds in a closed fist is worked out when the page opens. The sound is made live with Web Audio: skin, silk, a heartbeat, and a harp with one string for each finger.</p>
   <h3>Sources</h3>
   <ul>
     <li><b>The model.</b> BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>. Cut down, rejoined and set moving for this piece. <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener">Licence</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2686534" target="_blank" rel="noopener">how it was made</a>.</li>
@@ -299,9 +299,9 @@ function tess(m, k = .7) {                                          // split eve
     if (m.wb) { const s = {}; for (const v of [a, b]) for (let c = 0; c < 4; c++) { const w = ww[v * 4 + c]; if (w) s[wb[v * 4 + c]] = (s[wb[v * 4 + c]] || 0) + w / 2; } const l = Object.entries(s).sort((x, y) => y[1] - x[1]).slice(0, 4), sm = l.reduce((x, y) => x + y[1], 0); l.forEach((e, c) => { wb[i * 4 + c] = +e[0]; ww[i * 4 + c] = e[1] / sm; }); }
     return i; };
   for (let i = 0, o = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2], d = mid(a, b), e = mid(b, c), f = mid(c, a); T.set([a, d, f, d, b, e, f, e, c, d, e, f], o); o += 12; }
-  m.n = n; m.p = p.slice(0, n * 3); m.t = T; if (m.wb) { m.wb = wb.slice(0, n * 4); m.ww = ww.slice(0, n * 4); } normals(m); return m;
+  m.n0 = N0; m.n = n; m.p = p.slice(0, n * 3); m.t = T; if (m.wb) { m.wb = wb.slice(0, n * 4); m.ww = ww.slice(0, n * 4); } normals(m); return m;
 }
-const MESH = {};
+const MESH = {}, WEBR = 4;
 (() => {
   const bin = atob(DATA.z), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i);
   const L = DATA.len, raw = inflate(b, L.reduce((a, c) => a + c, 0)); DATA.z = ''; let o = 0; const st = L.map(l => { const s = raw.subarray(o, o + l); o += l; return s; }), at = st.map(() => 0), unz = v => v & 1 ? -(v + 1) / 2 : v / 2;
@@ -328,6 +328,21 @@ function tubes(list, kind, sides = 8, sub = 2) {
 }
 MESH.art = tubes(ART.map(a => ({ ...a, r: a.r * .92 })), 3); MESH.vein.kind = 4;
 for (const k in MESH) { const m = MESH[k]; if (m.kind <= 1) tess(m, m.kind ? .75 : .7); else if (k !== 'art') normals(m); }
+// how much each bone moves each point of the skin: worked out again on the fine mesh, so a knuckle bends round and not in facets
+(() => { const m = MESH.skin, n = m.n, K = 19, W = new Float32Array(n * K), t = m.t, dg = new Uint16Array(n), seen = new Set(), E = [];
+  for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) W[i * K + m.wb[i * 4 + c]] += m.ww[i * 4 + c];
+  for (let i = 0; i < t.length; i += 3) for (let a = 0; a < 3; a++) { const x = t[i + a], y = t[i + (a + 1) % 3], k = x < y ? x * 65536 + y : y * 65536 + x; if (!seen.has(k)) { seen.add(k); E.push(x, y); dg[x]++; dg[y]++; } }
+  // skin between two fingers is shared out evenly along the surface, so one finger can close without tearing at the other
+  const fs = (o, f) => W[o + 4 + f * 3] + W[o + 5 + f * 3] + W[o + 6 + f * 3], S = new Float32Array(n * K); let on = new Uint8Array(n);
+  for (let e = 0; e < E.length; e += 2) { const x = E[e] * K, y = E[e + 1] * K; let d = 0, k = 0; for (let f = 1; f < 5; f++) { const a = fs(x, f), b = fs(y, f); d += Math.abs(a - b); if (a > .03 || b > .03) k++; } if (k > 1 && d > .25) on[E[e]] = on[E[e + 1]] = 1; }
+  for (let r = 0; r < WEBR; r++) { const q = on.slice(); for (let e = 0; e < E.length; e += 2) if (on[E[e]] || on[E[e + 1]]) q[E[e]] = q[E[e + 1]] = 1; on = q; }
+  { const I = [], L = []; for (let i = 0; i < n; i++) if (on[i] && m.nn[i * 3] * P[0] + m.nn[i * 3 + 1] * P[1] + m.nn[i * 3 + 2] * P[2] > -.55) I.push(i); for (let e = 0; e < E.length; e += 2) if (on[E[e]] || on[E[e + 1]]) L.push(E[e] * K, E[e + 1] * K); const ch = [1, 2, 3, 7, 8, 10, 11, 13, 14, 16, 17, 4, 5]; for (let it = 0; it < 160; it++) { for (const i of I) S.fill(0, i * K, i * K + K); for (let e = 0; e < L.length; e += 2) { const x = L[e], y = L[e + 1]; for (const c of ch) { S[x + c] += W[y + c]; S[y + c] += W[x + c]; } } for (const i of I) for (const c of ch) { const q = i * K + c; W[q] += (S[q] / dg[i] - W[q]) * .9; } } }
+  // each finger joint turns the same amount all the way round the finger
+  { const T = FB.map(b => [1, 2].map(k => { const J = JT[b[k]], a = V3.nz(V3.sub(J, JT[b[k - 1]])), c = k < 2 ? V3.nz(V3.sub(JT[b[2]], J)) : a; return [J, V3.nz(V3.add(a, c)), b[0] === 4 ? [9, 8][k - 1] : b[0] === 16 ? [6.5, 5.5][k - 1] : [8, 6.5][k - 1]]; })), st = (t, w) => { t = clamp(t / w * .5 + .5, 0, 1); return t * t * (3 - 2 * t); };
+    for (let i = 0; i < n; i++) for (let f = 0; f < 5; f++) { const o = i * K, w = fs(o, f); if (w < .004) continue; const p = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]], [A, B] = T[f].map(([J, d, r]) => st(V3.dot(V3.sub(p, J), d), r)), q = o + 4 + f * 3; W[q] = w * (1 - A); W[q + 1] = w * A * (1 - B); W[q + 2] = w * A * B; } }
+  for (let it = 0; it < 10; it++) { S.fill(0); for (let e = 0; e < E.length; e += 2) { const x = E[e] * K, y = E[e + 1] * K; for (let k = 0; k < K; k++) { S[x + k] += W[y + k]; S[y + k] += W[x + k]; } } for (let i = 0; i < n; i++) if (dg[i]) for (let k = i * K, q = k + K, d = .5 / dg[i]; k < q; k++) W[k] = W[k] * .5 + S[k] * d; }
+  for (let i = 0; i < n; i++) { const o = i * K; let sum = 0; const b = [0, 0, 0, 0], w = [0, 0, 0, 0]; for (let k = 0; k < K; k++) { const v = W[o + k]; if (v > w[3]) { let j = 3; while (j > 0 && v > w[j - 1]) { w[j] = w[j - 1]; b[j] = b[j - 1]; j--; } w[j] = v; b[j] = k; } } for (const v of w) sum += v; for (let c = 0; c < 4; c++) { m.wb[i * 4 + c] = b[c]; m.ww[i * 4 + c] = w[c] / sum; } }
+  m.E = new Uint32Array(E); })();
 // which way each muscle runs: the slope of the distance along it
 for (const k in MESH) { const m = MESH[k]; if (!m.s) continue; const T = new Float32Array(m.n * 3), t = m.t, p = m.p;
   for (let i = 0; i < t.length; i += 3) { const a = t[i], b = t[i + 1], c = t[i + 2], g = j => [p[j * 3], p[j * 3 + 1], p[j * 3 + 2]], A = g(a), e1 = V3.sub(g(b), A), e2 = V3.sub(g(c), A), n = V3.cross(e1, e2), n2 = V3.dot(n, n); if (n2 < 1e-9) continue; const d1 = m.s[b] - m.s[a], d2 = m.s[c] - m.s[a], G = V3.mul(V3.add(V3.mul(V3.cross(n, e1), d2), V3.mul(V3.cross(e2, n), d1)), 1 / Math.sqrt(n2)); for (const j of [a, b, c]) for (let x = 0; x < 3; x++) T[j * 3 + x] += G[x]; }
@@ -335,7 +350,7 @@ for (const k in MESH) { const m = MESH[k]; if (!m.s) continue; const T = new Flo
   for (let it = 0; it < 14; it++) { const Q = T.slice(); for (let i = 0; i < t.length; i += 3) for (let a = 0; a < 3; a++) { const x = t[i + a] * 3, y = t[i + (a + 1) % 3] * 3; for (let c = 0; c < 3; c++) { T[x + c] += Q[y + c] * .3; T[y + c] += Q[x + c] * .3; } } nzT(); } m.T = T; }
 // ───────────────────────────────────────────── drawing: one WebGL2 canvas
 const canvas = $('#scene'); let gl = null, glOK = false;
-const TONES = [['#e0a88d', '#b84a38', .12], ['#d89a78', '#b0452e', .22], ['#b87a54', '#9a3a24', .36], ['#8f5a3b', '#7a2c1b', .5], ['#653d27', '#5a1f13', .62], ['#452a1d', '#42150d', .72]];
+const TONES = [['#e0a88d', '#b84a38', .12], ['#d3957a', '#b0452e', .22], ['#b4795a', '#9a3a24', .36], ['#8a5a40', '#7a2c1b', .5], ['#5d3d2e', '#5a1f13', .62], ['#412b22', '#42150d', .72]];
 const lin = h => hexRGB(h).map(v => Math.pow(v / 255, 2.2));
 const GLSL_BG = `
 uniform vec2 uRes; uniform float uT, uWarm;
@@ -346,13 +361,14 @@ vec3 tone(vec3 c){ c*=1.06; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); c=pow(clamp
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
 const VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aT; layout(location=3) in uvec4 aB; layout(location=4) in vec4 aW; layout(location=5) in vec4 aA; // s, slip, belly, group
-uniform vec4 uQ[38]; uniform mat4 uV, uPr; uniform highp int uKind; uniform vec3 uX, uU, uPp, uO; uniform vec4 uPull[9], uGlow[9], uBow; uniform vec4 uBeat; uniform vec3 uBowD; uniform float uSwell;
-out vec3 vN, vT, vC, vR, vRN; out vec4 vA; out float vTs, vG;
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aT; layout(location=3) in uvec4 aB; layout(location=4) in vec4 aW; layout(location=5) in vec4 aA; layout(location=6) in vec4 aO; layout(location=7) in vec2 aJ; // s, slip, belly, group
+uniform vec4 uQ[38]; uniform mat4 uV, uPr; uniform highp int uKind; uniform vec3 uX, uU, uPp, uO; uniform vec4 uPull[9], uGlow[9], uBow; uniform vec4 uBeat; uniform vec3 uBowD; uniform float uFx[19];
+out vec3 vN, vT, vC, vR, vRN; out vec4 vA; out float vTs, vG, vO, vF, vPm;
 float four(vec4 v, float k){ k=k>3.5?0.:k; float i=floor(k), f=k-i; int a=int(i), b=min(a+1,3); return mix(v[a],v[b],f); }
 void main(){
-  vec3 p=aP, n=aN, t=aT; float g=aA.w; vTs=aA.x; vG=0.;
+  vec3 p=aP, n=aN, t=aT; float g=aA.w; vTs=aA.x; vG=0.; vO=1.; vF=0.; vPm=aO.z*2.-1.;
   vec3 d0=aP-uO; vR=vec3(dot(d0,uX),dot(d0,uU),dot(d0,uPp)); vRN=vec3(dot(aN,uX),dot(aN,uU),dot(aN,uPp));
+  if(uKind==0){ int gi=int(g+.5); float k=uFx[gi&31]*(1.-aJ.x-aJ.y)+uFx[(gi>>5)&31]*aJ.x+uFx[gi>>10]*aJ.y; p+=aA.xyz*k; n=normalize(n+aT*2.*k); t=vec3(0.); vF=k; vO=mix(aO.x,aO.y,clamp(k,0.,1.)); }
   if(uKind==2 && g<8.5){ int gi=int(g+.5); float pl=four(uPull[gi],aA.y); vG=four(uGlow[gi],aA.y);
     float k=smoothstep(10.,170.,aA.x)*smoothstep(-6.,34.,-vR.y), mv=pl*k; p-=t*mv; vTs=aA.x+(pl-mv);   // the muscle shortens, the cord is drawn after it, its marks slide through the tunnels
     p+=n*aA.z*clamp(pl,-4.,30.)*.062*smoothstep(0.,60.,aA.x);
@@ -367,7 +383,7 @@ void main(){
 }`;
 const FS_COMMON = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec3 vN, vT, vC, vR, vRN; in vec4 vA; in float vTs, vG; out vec4 o;
+in vec3 vN, vT, vC, vR, vRN; in vec4 vA; in float vTs, vG, vO, vF, vPm; out vec4 o;
 uniform sampler2D uSh; uniform mat4 uLm; uniform float uLs, uFade; uniform vec3 uKey; uniform vec4 uBeat;
 ${GLSL_BG}
 float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1); 
@@ -414,26 +430,33 @@ void main(){
   float fd=smoothstep(uFade-8.,uFade+62.,vR.y); c=mix(bg(gl_FragCoord.xy),c,fd*fd); o=vec4(tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.,uKind==5?clamp(.46+.4*pow(1.-abs(dot(n,v)),1.5)+uTint.a*.3,0.,1.):1.);
 }`;
 const FS_SK = FS_COMMON + `
-uniform sampler2D uSk, uMk; uniform vec3 uAlb, uDeep; uniform float uMel, uClear, uFlush; uniform vec4 uPress, uFing; uniform vec2 uSkS;
+uniform sampler2D uSk, uMk; uniform vec3 uAlb, uDeep; uniform float uMel, uClear, uFlush; uniform vec4 uPress, uFing; uniform vec2 uSkS; uniform vec3 uNc[5], uNd[5], uNa[5], uNn[5], uVd[5], uVa[5], uVn[5]; uniform vec4 uNs[5];
 vec4 sk(vec2 r, float back){ vec2 t=vec2((r.x+62.)/172.,(r.y+62.)/242.); if(t.x<0.||t.x>1.||t.y<0.||t.y>1.) return vec4(.784,.5,0.,1.); return texture(uSk,vec2((t.x+back)*.5,t.y)); }
 void main(){
-  vec3 n=normalize(vN), v=normalize(-vC); float back=smoothstep(.12,-.12,vRN.z);
-  vec4 a=sk(vR.xy,0.), b=sk(vR.xy,1.), m=mix(a,b,back); float nail=m.b;
-  float pores=fbm(vR*3.4), fine=n3(vR*9.), lum=dot(uAlb,vec3(.33));
-  float h=m.r*2.1+(pores*.085+fine*.04)*(1.-nail); n=bumped(n,vC,h,1.);
-  float palm=smoothstep(-.42,.5,vRN.z)*smoothstep(-70.,-10.,vR.y);
-  vec3 alb=mix(uAlb,mix(uAlb,vec3(.80,.50,.37),.28+uMel*.62),palm*(.4+uMel*.6));                          // palms are paler than backs, most of all in dark skin
-  float red=(m.g-.5)*2.; alb=mix(alb,alb*vec3(1.06,.70,.62),clamp(red*1.1+uFlush*.5*palm,0.,1.)*(1.-uMel*.55)); alb=mix(alb,alb*vec3(.72,.80,.92),clamp(-red,0.,1.)*(1.-uMel*.5));
-  alb*=.90+.17*fbm(vR*.22)+.07*(fine-.5); alb*=mix(vec3(1.),vec3(1.,.84,.78)*(.80+.2*smoothstep(.5,.78,m.r)),smoothstep(.78,.55,m.r)*.8);
-  vec3 nc=mix(vec3(.55,.255,.195),vec3(.74,.58,.47),smoothstep(.6,1.,m.g)); alb=mix(alb,mix(nc,nc*(uAlb*.9+vec3(.22,.2,.2)),uMel*.75),nail);
+  vec3 gn=normalize(vN), v=normalize(-vC); float in0=step(dot(gn,v),-.2); if(in0>.5) gn=-gn; vec3 n=gn; float back=smoothstep(.12,-.12,vRN.z), px=length(fwidth(vR));
+  vec4 a=sk(vR.xy,0.), b=sk(vR.xy,1.), m=mix(a,b,back); float side=smoothstep(.12,.5,abs(vRN.z)); m.r=mix(.784,m.r,side*(1.-back*.8*clamp(vF,0.,1.))); m.g=mix(.5,m.g,side);      // a bent knuckle is smooth: its wrinkles are slack skin
+  // the nail, if there is one here: how far inside its outline, in millimetres
+  float nail=0., sd=9., ds=9., tipR=0., moon=0., free=0., nu=0.; vec3 nn=n;
+  for(int i=0;i<5;i++){ vec3 q=vR-uNc[i]; float d2=dot(q,q); if(d2>420.) continue; tipR=max(tipR,exp(-d2/150.)); float x=dot(q,uNa[i]), u=dot(q,uNd[i]), z=dot(q,uNn[i]); vec4 S=uNs[i]; if(z<-S.x*1.05) continue; float zk=smoothstep(-S.x*1.02,-S.x*.55,z);
+    float k=clamp(abs(x)/S.x,0.,1.), ea=abs(x)-S.x, eb=u-(S.y-S.x*.36*k*k), ec=-S.y+S.x*.95*(1.-sqrt(1.-k*k*.96))-u; float e1=max(ea,ec)+.35*exp(-abs(ea-ec)*1.1); sd=mix(9.,max(e1,eb),zk); ds=mix(9.,eb,zk); nu=u;
+    nail=smoothstep(.10+px*.6,-.10-px*.6,sd); float sx=x/S.z; nn=normalize(uVn[i]*sqrt(max(1.-sx*sx,.08))+uVa[i]*sx+uVd[i]*(max(u,0.)*.030-.02+.0)); nn=normalize(nn+uVa[i]*(n3(vec3(x*3.1,u*.07,float(i)))-.5)*.035*(1.-smoothstep(.1,.4,px)));
+    moon=S.w*smoothstep(.5,-.5,length(vec2(x/(S.x*.62),(u+S.y)/(S.y*.50)))*2.-2.); free=smoothstep(-.95,-.45,eb); }
+  float near=smoothstep(.5,.12,px), pores=fbm(vR*2.6), fine=n3(vR*8.), soft=fbm(vR*.5);
+  float h=(m.r-.784)*1.5+(pores*.050+fine*.014)*near*(1.-nail), fold=(1.-nail)*smoothstep(-.4,-2.,ds); h+=fold*.17*exp(-pow((sd-1.0)/.85,2.)); n=bumped(n,vC,h,1.); n=normalize(mix(n,nn,nail));
+  float palm=smoothstep(-.12,.55,vPm)*smoothstep(-34.,10.,vR.y+(fbm(vR*.05)-.5)*20.);
+  vec3 alb=mix(uAlb,mix(uAlb*vec3(1.05,.98,.97),vec3(.60,.345,.255),.06+uMel*.62),palm*(.5+uMel*.34));                          // palms are paler than backs, most of all in dark skin
+  float red=(m.g-.5)*2.+tipR*.30+palm*(fbm(vR*.085+3.)-.5)*.55+(soft-.5)*.12; alb=mix(alb,alb*vec3(1.03,.70,.66),clamp(red*.95+uFlush*.5*palm,0.,1.)*(1.-uMel*.5)); alb=mix(alb,alb*vec3(.74,.86,.95),clamp(-red,0.,1.)*(1.-uMel*.5));
+  alb*=.95+.10*fbm(vR*.22)+.03*(fine-.5)*near; alb*=mix(vec3(1.),vec3(.88,.70,.66),smoothstep(.77,.52,m.r)*.62);
+  alb=mix(alb,alb*vec3(.84,.62,.58),(1.-nail)*smoothstep(-.4,-2.,ds)*exp(-max(sd,0.)*1.6)*.55);                                // the skin is a little pinker where it meets the nail
+  vec3 bed=mix(uAlb*vec3(1.04,.84,.84),vec3(.60,.315,.265),mix(.42,.16,uMel)), nc=mix(bed,mix(bed,vec3(.74,.60,.54),.55-uMel*.25),moon*.40); nc=mix(nc,nc*vec3(.93,.80,.78),smoothstep(-2.1,-1.3,ds)*(1.-free)*.5); nc=mix(nc,mix(vec3(.64,.54,.46),nc,.35+uMel*.45),free*.75); nc*=1.-.32*exp(-pow(min(sd,0.)/.45,2.))*step(sd-.01,0.)*smoothstep(-.4,-1.6,ds); alb=mix(alb,nc,nail);
   float pr=uPress.w*exp(-dot(vR-uPress.xyz,vR-uPress.xyz)/(nail>.1?120.:70.)); alb=mix(alb,mix(alb,vec3(dot(alb,vec3(.5,.35,.25)))*vec3(1.22,1.13,.94),.8),pr);
-  vec2 sh=shade0(vC,normalize(vN)); float nl=dot(n,uKey), s=mix(.10,1.,sh.x);
-  vec3 w=mix(vec3(.46,.20,.12),vec3(.2,.1,.07),uMel), dif=max((vec3(nl)+w)/(1.+w),0.); dif*=dif*.35+.65*dif/max(dif,vec3(.001)); vec3 sv=mix(vec3(1.,.50,.37)*.30,vec3(1.),vec3(smoothstep(0.,1.,sh.x)));
-  vec3 c=alb*(dif*sv*vec3(1.42,1.16,.96)+amb(n)*.55+vec3(.26,.32,.42)*max(dot(n,normalize(FILL)),0.)*.9);
-  float bk=pow(max(dot(-v,normalize(RIM+n*.35)),0.),2.), thin=smoothstep(.75,.1,max(dot(normalize(vN),v),0.)); c+=uDeep*(exp(-sh.y*.16)*(1.-sh.x)*.16*(1.-uMel*.6)+thin*(.22+bk*.8)*(1.-uMel*.55))*1.1;      // light through the edges of the fingers
-  float r=mix(.42+.10*(pores-.5),.2,nail); c+=ggx(n,v,uKey,r)*vec3(3.4,3.,2.7)*s*mix(.85,.62,nail)+ggx(n,v,normalize(FILL),r+.06)*vec3(1.,1.15,1.35)*.8; c+=vec3(1.,.62,.42)*pow(1.-max(dot(n,v),0.),4.)*.5*max(dot(n,normalize(RIM))+.35,0.);
-  vec2 mt=vec2((vR.x+80.)/200.,(vR.y+260.)/420.); float cl=clamp(max(uClear,texture(uMk,mt).r),0.,1.); cl=smoothstep(.0,1.,cl); float ndv=max(dot(normalize(vN),v),0.);
-  vec3 gc=mix(uAlb*vec3(1.1,.9,.8)+.12,vec3(.98,.80,.66),.45)*(.34+.5*max(nl,0.)+.35*(1.-ndv))+ggx(normalize(vN),v,uKey,.28)*2.6+ggx(normalize(vN),v,normalize(FILL),.3)*1.6; float ga=pow(1.-ndv,2.1)*.62+.035+smoothstep(.9,.4,m.r)*.05; ga+=dot(ggx(normalize(vN),v,uKey,.28)*vec3(1.),vec3(.3));
+  vec2 sh=shade0(vC,gn); sh.x=mix(sh.x,max(sh.x,.72),in0); float nl=dot(n,uKey), s=mix(.10,1.,sh.x)*(1.-in0); if(in0>.5) nl=max(nl,.42);
+  vec3 w=mix(vec3(.27,.18,.145),vec3(.2,.12,.09),uMel), dif=max((vec3(nl)+w)/(1.+w),0.); dif*=dif*.35+.65; vec3 sv=mix(vec3(.25,.19,.17),vec3(1.),smoothstep(vec3(-.08,.0,.02),vec3(.92,1.,1.),vec3(sh.x)));
+  vec3 oc=pow(vec3(clamp(mix(vO,max(vO,.5)*.86,in0),0.,1.)),mix(vec3(.80,1.12,1.25),vec3(.95,1.1,1.15),uMel)); vec3 c=alb*(dif*sv*mix(vec3(1.),oc,.45)*vec3(1.22,1.10,1.02)+(amb(n)*vec3(.60,.66,.72)+vec3(.27,.32,.39)*max(dot(n,normalize(FILL)),0.)*.9)*oc);
+  float bk=pow(max(dot(-v,normalize(RIM+n*.35)),0.),2.), thin=smoothstep(.6,.05,max(dot(gn,v),0.)); c+=uDeep*(exp(-sh.y*.16)*(1.-sh.x)*.025+thin*(.05+bk*.4))*(1.-uMel*.55)*oc;      // light through the edges of the fingers
+  float r=mix(.47+.10*(pores-.5)-.05*palm,.27,nail); c+=(ggx(n,v,uKey,r)*vec3(3.2,3.,2.8)*s*mix(.62,.42,nail)+ggx(n,v,normalize(FILL),r+.06)*vec3(1.,1.1,1.25)*.62)*oc.g; c+=vec3(1.,.74,.60)*pow(1.-max(dot(n,v),0.),4.)*.26*max(dot(n,normalize(RIM))+.35,0.)*oc.g;
+  vec2 mt=vec2((vR.x+80.)/200.,(vR.y+260.)/420.); float cl=clamp(max(uClear,texture(uMk,mt).r),0.,1.); cl=smoothstep(.0,1.,cl); float ndv=max(dot(gn,v),0.);
+  vec3 gc=mix(uAlb*vec3(1.1,.9,.8)+.12,vec3(.98,.80,.66),.45)*(.34+.5*max(nl,0.)+.35*(1.-ndv))+ggx(gn,v,uKey,.28)*2.6+ggx(gn,v,normalize(FILL),.3)*1.6; float ga=pow(1.-ndv,2.1)*.62+.035+smoothstep(.75,.4,m.r)*.05+nail*.07+.10*exp(-sd*sd*3.); ga+=dot(ggx(gn,v,uKey,.28)*vec3(1.),vec3(.3));
   float edge=smoothstep(.02,.35,cl)*smoothstep(.98,.5,cl); c=mix(c,gc,cl)+vec3(1.,.5,.22)*edge*.22; float al=mix(1.,clamp(ga,0.,.9),cl); { vec2 q=(vR.xy-uFing.xy)*vec2(1.,.36); float g=uFing.w*smoothstep(15.,9.,length(q)); c=mix(c,vec3(1.3,.62,.16),clamp(g*.65,0.,.85)*mix(.4,1.,cl)); al=clamp(al+g*(.16+.5*pow(1.-ndv,1.5)),0.,1.); }
   float fd=smoothstep(uFade-8.,uFade+62.,vR.y); fd*=fd; c=mix(bg(gl_FragCoord.xy),c,fd); if(cl>.5) al*=fd; c=tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.; o=vec4(c,al);
 }`;
@@ -459,14 +482,14 @@ function initGL() {
   gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false;
   GP.sk = prog(VS, FS_SK, 'skin'); GP.in = prog(VS, FS_IN, 'inner'); GP.d = prog(VS, FS_D, 'depth'); GP.pk = prog(VS, FS_PICK, 'pick'); GP.bg = prog(VS_Q, FS_BG, 'bg');
   let nv = 0, ni = 0; const L = Object.values(MESH); for (const m of L) { nv += m.n; ni += m.t.length; }
-  const STR = 48, buf = new ArrayBuffer(nv * STR), f = new Float32Array(buf), u8 = new Uint8Array(buf), idx = new Uint32Array(ni); let v0 = 0, i0 = 0;
+  const STR = 52, buf = new ArrayBuffer(nv * STR), f = new Float32Array(buf), u8 = new Uint8Array(buf), idx = new Uint32Array(ni); let v0 = 0, i0 = 0;
   for (const m of L) { RNG[m.nm] = { o: i0 * 4, n: m.t.length, m };
-    for (let i = 0; i < m.n; i++) { const k = (v0 + i) * 12, b = (v0 + i) * STR; f[k] = m.p[i * 3]; f[k + 1] = m.p[i * 3 + 1]; f[k + 2] = m.p[i * 3 + 2]; const pk = (o, A) => { const d = new Int8Array(buf, b + o, 4); d[0] = A[i * 3] * 127; d[1] = A[i * 3 + 1] * 127; d[2] = A[i * 3 + 2] * 127; }; pk(12, m.nn); if (m.T) pk(16, m.T);
+    for (let i = 0; i < m.n; i++) { const k = (v0 + i) * 13, b = (v0 + i) * STR; f[k] = m.p[i * 3]; f[k + 1] = m.p[i * 3 + 1]; f[k + 2] = m.p[i * 3 + 2]; const pk = (o, A) => { const d = new Int8Array(buf, b + o, 4); d[0] = A[i * 3] * 127; d[1] = A[i * 3 + 1] * 127; d[2] = A[i * 3 + 2] * 127; }; pk(12, m.nn); if (m.T) pk(16, m.T);
       if (m.wb) { let s = 0; for (let c = 3; c > 0; c--) { u8[b + 20 + c] = m.wb[i * 4 + c]; s += u8[b + 24 + c] = Math.round(m.ww[i * 4 + c] * 255); } u8[b + 20] = m.wb[i * 4]; u8[b + 24] = 255 - s; } else { u8[b + 20] = m.bone; u8[b + 24] = 255; }
-      f[k + 7] = m.s ? m.s[i] : 0; f[k + 8] = m.slip ? m.slip[i] : 9; f[k + 9] = m.belly ? m.belly[i] : 0; f[k + 10] = m.grp; }
+      f[k + 7] = m.s ? m.s[i] : 0; f[k + 8] = m.slip ? m.slip[i] : 9; f[k + 9] = m.belly ? m.belly[i] : 0; f[k + 10] = m.jt ? m.jt[i] : m.grp; if (m.ao) { u8[b + 44] = m.ao[0][i] * 255; u8[b + 45] = m.ao[1][i] * 255; u8[b + 46] = (m.pm[i] * .5 + .5) * 255; u8[b + 48] = m.jw[i * 2] * 255; u8[b + 49] = m.jw[i * 2 + 1] * 255; } else u8[b + 44] = u8[b + 45] = 255; }
     for (let i = 0; i < m.t.length; i++) idx[i0 + i] = m.t[i] + v0; v0 += m.n; i0 += m.t.length; }
   GB.vao = gl.createVertexArray(); gl.bindVertexArray(GB.vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-  const at = (i, n, t, nr, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nr, STR, o); }; at(0, 3, gl.FLOAT, false, 0); at(1, 3, gl.BYTE, true, 12); at(2, 3, gl.BYTE, true, 16); gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, STR, 20); at(4, 4, gl.UNSIGNED_BYTE, true, 24); at(5, 4, gl.FLOAT, false, 28);
+  const at = (i, n, t, nr, o) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nr, STR, o); }; at(0, 3, gl.FLOAT, false, 0); at(1, 3, gl.BYTE, true, 12); at(2, 3, gl.BYTE, true, 16); gl.enableVertexAttribArray(3); gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, STR, 20); at(4, 4, gl.UNSIGNED_BYTE, true, 24); at(5, 4, gl.FLOAT, false, 28); at(6, 4, gl.UNSIGNED_BYTE, true, 44); at(7, 2, gl.UNSIGNED_BYTE, true, 48);
   GB.q = gl.createVertexArray(); gl.bindVertexArray(GB.q); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lq = gl.getAttribLocation(GP.bg.p, 'p'); gl.enableVertexAttribArray(lq); gl.vertexAttribPointer(lq, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   // shadow map
   GB.sh = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, GB.sh); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHN, SHN); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -495,38 +518,32 @@ function skinTex() {
   const seg = (f, k) => { const b = FB[f][k], A = JT[b], B = k < 2 ? JT[FB[f][k + 1]] : TIPS[f], d = V3.nz(V3.sub(B, A)), a = V3.nz(V3.sub(AX[b], V3.mul(d, V3.dot(AX[b], d)))), n = V3.cross(d, a); return { A, d, a, n, l: V3.len(V3.sub(B, A)) }; };
   const on = (f, k, u, v, side) => { const s = seg(f, k), t = TH3[f][k]; const l = loc(V3.add(V3.add(s.A, V3.mul(s.d, u)), V3.add(V3.mul(s.a, v), V3.mul(s.n, side * t)))); return [l[0], l[1]]; };
   const fold = (pts, wd, v, o = {}) => {                             // a crease: a soft valley, deepest in the middle, that wanders a little and fades out at its ends
-    const n = Math.max(14, pts.length * 12), ph = R() * 9, Q = []; for (let i = 0; i <= n; i++) { const f = i / n * (pts.length - 1.0001), k = Math.floor(f), u = f - k, q = j => pts[clamp(j, 0, pts.length - 1)], e = o.flat ? 1 : Math.pow(Math.sin(Math.PI * clamp(i / n, .02, .98)), o.e || .5), wb = (o.wb ?? .35) * (Math.sin(i * .55 + ph) + .6 * Math.sin(i * 1.3 + ph * 2)); const p = px([catm(q(k - 1)[0], q(k)[0], q(k + 1)[0], q(k + 2)[0], u) + wb * .4, catm(q(k - 1)[1], q(k)[1], q(k + 1)[1], q(k + 2)[1], u) + wb * .6]); Q.push([p[0], p[1], e]); }
+    const n = Math.max(14, pts.length * 12), ph = R() * 9, Q = []; for (let i = 0; i <= n; i++) { const f = i / n * (pts.length - 1.0001), k = Math.floor(f), u = f - k, q = j => pts[clamp(j, 0, pts.length - 1)], e = o.flat ? 1 : Math.pow(Math.sin(Math.PI * clamp(i / n, .02, .98)), o.e || .5), wb = (o.wb ?? .12) * (Math.sin(i * .55 + ph) + .6 * Math.sin(i * 1.3 + ph * 2)); const p = px([catm(q(k - 1)[0], q(k)[0], q(k + 1)[0], q(k + 2)[0], u) + wb * .4, catm(q(k - 1)[1], q(k)[1], q(k + 1)[1], q(k + 2)[1], u) + wb * .6]); Q.push([p[0], p[1], e]); }
     g.globalCompositeOperation = 'darken'; g.lineCap = 'round'; for (const [kw, kd] of [[6, .16], [4, .3], [2.5, .5], [1.5, .74], [.8, 1]]) for (let i = 1; i < Q.length; i++) { const e = Q[i][2], d = 200 - (200 - v) * kd * e; g.lineWidth = Math.max(.6, wd * S * kw * (.55 + .45 * e)); g.strokeStyle = `rgb(${d | 0},255,255)`; g.beginPath(); g.moveTo(Q[i - 1][0], Q[i - 1][1]); g.lineTo(Q[i][0], Q[i][1]); g.stroke(); } };
   const blob = (p, rx, ry, rot, rgbv, op = 'lighter') => { const q = px(p); g.save(); g.globalCompositeOperation = op; g.translate(q[0], q[1]); g.rotate(-rot); g.scale(rx * S, ry * S); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1), z = op === 'lighter' ? 0 : 255; gr.addColorStop(0, `rgb(${rgbv})`); gr.addColorStop(.5, `rgb(${rgbv.split(',').map(v => op === 'lighter' ? v * .55 : 255 - (255 - v) * .55)})`); gr.addColorStop(1, `rgb(${z},${z},${z})`); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); };
   const scr1 = (x, y, a, l, v) => fold([[x, y], [x + Math.cos(a) * l * .5 + (R() - .5) * l * .2, y + Math.sin(a) * l * .5], [x + Math.cos(a) * l, y + Math.sin(a) * l]], .09, v, { wb: .1 });
-  const across = (f, k, u, side, wd, v, bow = 1, part = 1) => { const hw = HW[f][k] * 1.15, a = part < 1 ? (R() * 2 - 1) * (1 - part) * hw : 0, x = hw * part; fold([-1, -.5, 0, .5, 1].map(t => on(f, k, u + bow * t * t + (R() - .5) * .5, a + t * x, side)), wd, v, { e: .32, wb: .16 }); };
+  const across = (f, k, u, side, wd, v, bow = 1, part = 1) => { const hw = HW[f][k] * 1.15, a = part < 1 ? (R() * 2 - 1) * (1 - part) * hw : 0, x = hw * part; fold([-1, -.5, 0, .5, 1].map(t => on(f, k, u + bow * t * t + (R() - .5) * .22, a + t * x, side)), wd * 1.15, v, { e: .5, wb: .03 }); };
   // palm side
   g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
-  for (let i = 0; i < 300; i++) { const a = (R() < .6 ? 1.2 : .1) + (R() - .5) * 1.1; scr1(-34 + R() * 82, -6 + R() * 84, a, 4 + R() * 11, 184 + R() * 10); }
+  for (let i = 0; i < 110; i++) { const a = (R() < .6 ? 1.2 : .1) + (R() - .5) * 1.1; scr1(-34 + R() * 82, -6 + R() * 84, a, 4 + R() * 9, 190 + R() * 6); }
   const i0 = L(7), l0 = L(16), m0 = L(10), r0 = L(13);
-  fold([[i0[0] + 11, i0[1] - 11], [i0[0] + 1, i0[1] - 14], [i0[0] - 11, i0[1] - 26], [m0[0] + 7, 34], [m0[0] + 4, 16], [m0[0] + 7, 2]], .5, 132, { e: .35 });
-  fold([[i0[0] + 10, i0[1] - 10], [i0[0] - 2, i0[1] - 13], [m0[0] - 1, m0[1] - 20], [r0[0] - 1, r0[1] - 30], [l0[0] + 5, l0[1] - 38]], .45, 142, { e: .4 });
-  fold([[l0[0] - 12, l0[1] - 13], [l0[0] + 2, l0[1] - 12], [r0[0] + 1, r0[1] - 9], [m0[0] + 1, m0[1] - 3], [m0[0] + 8, m0[1] + 8]], .5, 134, { e: .4 });
-  fold([[m0[0] - 2, 12], [m0[0] - 5, 34], [m0[0] - 7, 54]], .26, 172); for (const [y, v] of [[-4, 150], [-10, 166]]) fold([[-27, y + 2], [-10, y - 1], [8, y - 1.5], [27, y + 2]], .36, v, { e: .3 });
+  fold([[i0[0] + 11, i0[1] - 11], [i0[0] + 1, i0[1] - 14], [i0[0] - 11, i0[1] - 26], [m0[0] + 7, 34], [m0[0] + 4, 16], [m0[0] + 7, 2]], .5, 146, { e: .35 });
+  fold([[i0[0] + 10, i0[1] - 10], [i0[0] - 2, i0[1] - 13], [m0[0] - 1, m0[1] - 20], [r0[0] - 1, r0[1] - 30], [l0[0] + 5, l0[1] - 38]], .45, 154, { e: .4 });
+  fold([[l0[0] - 12, l0[1] - 13], [l0[0] + 2, l0[1] - 12], [r0[0] + 1, r0[1] - 9], [m0[0] + 1, m0[1] - 3], [m0[0] + 8, m0[1] + 8]], .5, 148, { e: .4 });
+  fold([[m0[0] - 2, 12], [m0[0] - 5, 34], [m0[0] - 7, 54]], .26, 182); for (const [y, v] of [[-4, 162], [-10, 178]]) fold([[-27, y + 2], [-10, y - 1], [8, y - 1.5], [27, y + 2]], .36, v, { e: .3 });
   for (let f = 0; f < 5; f++) { const l0 = seg(f, 0).l, l1 = seg(f, 1).l, l2 = seg(f, 2).l;
     if (f) { const b = l0 * .5; across(f, 0, b, 1, .36, 146, 1.2); across(f, 0, b + 2.4, 1, .24, 170, 1, .8); across(f, 1, -1.2, 1, .38, 140, .8); across(f, 1, 1.2, 1, .3, 158, .6, .85); across(f, 1, 3.4, 1, .18, 178, .4, .6); across(f, 2, -.4, 1, .36, 142, .9); across(f, 2, 1.5, 1, .16, 180, .7, .6); for (let i = 0; i < 12; i++) across(f, i % 2, (i % 2 ? 6 : b + 5) + R() * 11, 1, .08, 186, .5, .3 + R() * .4); } else { across(0, 1, 0, 1, .34, 156, 1); across(0, 1, 3, 1, .22, 174, 1, .7); across(0, 2, -.6, 1, .36, 144, .8); across(0, 2, 1.8, 1, .2, 174, .8, .7); }
-    const pad = on(f, 2, l2 * .62, 0, 1), an = (q => Math.atan2(q[1] - pad[1], q[0] - pad[0]) - Math.PI / 2)(on(f, 2, l2, 0, 1)); blob(pad, HW[f][2] * 1.5, 12, an, '8,52,0');
-    g.globalCompositeOperation = 'darken'; g.lineWidth = .16 * S; for (let r = .4; r < 13; r += .56) { const v = 181 + r * 1.5; g.strokeStyle = `rgb(${Math.min(v, 198) | 0},255,255)`; g.beginPath(); for (let a = 0; a <= 44; a++) { const t = a / 44 * TAU, e = 1 + .14 * Math.sin(t * 2 + f) * Math.min(1, r / 5), q = px(on(f, 2, l2 * .66 + Math.sin(t) * r * (Math.sin(t) < 0 ? .72 : .95) * e, Math.cos(t) * r * .78 * e, 1)); a ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); } }
+    const pad = on(f, 2, l2 * .62, 0, 1), an = (q => Math.atan2(q[1] - pad[1], q[0] - pad[0]) - Math.PI / 2)(on(f, 2, l2, 0, 1)); blob(pad, HW[f][2] * 1.5, 12, an, '8,52,0'); }
   blob([i0[0] + 6, 30], 26, 34, .5, '0,24,0'); blob([l0[0] - 4, 28], 15, 36, 0, '0,26,0'); for (const b of [7, 10, 13, 16]) blob([L(b)[0], L(b)[1] + 3], 12, 9, 0, '7,28,0'); blob([m0[0] - 4, 36], 13, 20, 0, '255,236,255', 'multiply');
   g.restore();
   // back
   off = w; g.save(); g.beginPath(); g.rect(w, 0, w, h); g.clip();
   { const v = MESH.vein, k = .22, lay = (bg0, st, lw, op) => { const c2 = document.createElement('canvas'); c2.width = w * k; c2.height = h * k; const q = c2.getContext('2d'); q.fillStyle = bg0; q.fillRect(0, 0, w, h); q.strokeStyle = st; q.lineWidth = lw * S * k; q.lineCap = 'round'; q.beginPath(); for (let i = 0; i < v.t.length; i += 3) { const A = loc([v.p[v.t[i] * 3], v.p[v.t[i] * 3 + 1], v.p[v.t[i] * 3 + 2]]), B = loc([v.p[v.t[i + 1] * 3], v.p[v.t[i + 1] * 3 + 1], v.p[v.t[i + 1] * 3 + 2]]); if (A[1] > 62) continue; const a = px(A), b = px(B); q.moveTo((a[0] - w) * k, a[1] * k); q.lineTo((b[0] - w) * k, b[1] * k); } q.stroke(); g.globalCompositeOperation = op; g.imageSmoothingQuality = 'high'; g.drawImage(c2, w, 0, w, h); }; lay('#fff', 'rgb(255,200,255)', 2.6, 'multiply'); }
-  for (let i = 0; i < 900; i++) scr1(-50 + R() * 130, -60 + R() * 150, R() * 3.1, 1.5 + R() * 3.5, 187 + R() * 8);
+  for (let i = 0; i < 260; i++) scr1(-50 + R() * 130, -60 + R() * 150, R() * 3.1, 1.5 + R() * 3, 193 + R() * 4);
   for (let f = 0; f < 5; f++) { const l2 = seg(f, 2).l;
     const wr = (k, n, sp, v) => { for (let i = -n; i <= n; i++) { const e = Math.abs(i) / n; across(f, k, i * sp + (R() - .5) * .5, -1, .17 + .1 * (1 - e), v + e * 30 + R() * 12, i * .42, .82 - e * .4); } };
-    if (f) { wr(1, 5, 1.25, 150); blob(on(f, 1, 0, 0, -1), HW[f][1], 9, 0, '8,30,0'); blob(L(FB[f][0]), 11, 10, 0, '6,28,0'); } else wr(1, 3, 1.5, 172);
-    wr(2, 3, 1, 158); blob(on(f, 2, 0, 0, -1), HW[f][2], 6, 0, '5,26,0');
-    // nail: plate, pale moon, pale free edge, the fold of skin round it
-    const n0 = l2 * .44, n1 = l2 * 1.02 + (f ? 1 : 0), nw = HW[f][2] * .68, plate = (gx, grow = 0) => { gx.beginPath(); const N = 40; for (let i = 0; i <= N; i++) { const t = i / N * TAU, x = Math.sign(Math.cos(t)) * Math.pow(Math.abs(Math.cos(t)), .55), y = Math.sign(Math.sin(t)) * Math.pow(Math.abs(Math.sin(t)), y0(t)), q = px(on(f, 2, (n0 + n1) / 2 + y * ((n1 - n0) / 2 + grow), x * (nw + grow), -1)); i ? gx.lineTo(q[0], q[1]) : gx.moveTo(q[0], q[1]); } gx.closePath(); }, y0 = t => Math.sin(t) > 0 ? .75 : .62;
-    g.globalCompositeOperation = 'source-over'; for (let i = 6; i > 0; i--) { g.fillStyle = 'rgba(232,142,0,.24)'; plate(g, i * .28); g.fill(); } for (let i = 3; i > 0; i--) { g.fillStyle = 'rgba(140,140,0,.5)'; plate(g, .1 * i); g.fill(); } g.fillStyle = 'rgb(206,110,255)'; plate(g); g.fill(); g.save(); plate(g); g.clip();
-    const disc = (u, rx, ry, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 24; i++) { const t = i / 24 * TAU, q = px(on(f, 2, u + Math.sin(t) * ry, Math.cos(t) * rx, -1)); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.fill(); };
-    for (let i = 0; i < 5; i++) disc(n0 + .2, nw * .5 + i * .3, 1.2 + i * .35, 'rgba(206,205,255,.24)'); for (let i = 0; i < 4; i++) disc(n1 + 3.4, nw * 1.6, 4.3 + i * .2, 'rgba(208,240,255,.4)'); g.restore(); }
+    if (f) { wr(1, 4, 1.45, 160); blob(on(f, 1, 0, 0, -1), HW[f][1], 9, 0, '5,44,0'); blob(L(FB[f][0]), 11, 10, 0, '4,44,0'); } else wr(1, 3, 1.5, 178);
+    wr(2, 2, 1.3, 168); blob(on(f, 2, 0, 0, -1), HW[f][2], 6, 0, '3,36,0'); }
   g.restore(); return c;
 }
 // ───────────────────────────────────────────── the rig: joints, cords and what each one moves
@@ -547,19 +564,20 @@ function solve() {
 const bonePt = (b, p) => V3.add(qrot(BQ[b], p), BT[b]);
 const TIPS = [MESH.FJ3198, MESH.FJ3193, MESH.FJ3196, MESH.FJ3197, MESH.FJ3194].map((m, f) => { const b = FB[f][2], d = V3.nz(V3.sub([0, 1, 2].map(c => { let s = 0; for (let i = 0; i < m.n; i++) s += m.p[i * 3 + c]; return s / m.n; }), JT[b])); let k = -1e9, r = null; for (let i = 0; i < m.n; i++) { const q = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]], v = V3.dot(q, d); if (v > k) { k = v; r = q; } } return V3.add(r, V3.mul(d, 1)); });
 // what each finger is doing. fl 0 = open, 1 = closed; mcp / pip / dip can be driven apart
-const FG = FN.map((n, i) => ({ i, fl: 0, v: 0, want: 0, o: [0, 0, 0], a: [0, 0, 0], p: 0, hold: 0 }));
-const CL = [[16, 48, 62], [78, 92, 50], [80, 94, 52], [82, 94, 52], [82, 92, 54]], OP = [[-6, -8, -6], [-20, -13, -11], [-18, -6, -11], [-18, -11, -18], [-18, -7, -5]], ARM = [[9, 8, 5], [10, 7.5, 4], [10.5, 8, 4.2], [10, 7.5, 4], [9, 6.5, 3.6]];   // arm = how far the cord runs from the joint, mm
-const SP = [[0, 2, 0, 0, -2], [0, 9, 2, -1, -5]], THP = [[0, 0], [12, 15], [44, -2]], CLF = [10, 32, 42];   // how fingers gather as they close
-const LAG = [.0, .06, .12], PULL = new Float32Array(36), GLOW = new Float32Array(36), BOW = new Float32Array(4), CUT = [0, 0, 0, 0], DEEPCUT = { f: -1 };
+const FG = FN.map((n, i) => ({ i, fl: 0, v: 0, want: 0, o: [0, 0, 0], a: [0, 0, 0], p: 0, hold: 0, q3: [0, 0, 0], lag: [0, 0, 0] }));
+const CL = [[16, 48, 62], [82, 94, 56], [83, 100, 60], [80, 94, 58], [78, 90, 62]], OP = [[-6, -8, -6], [-20, -13, -11], [-18, -6, -11], [-18, -11, -18], [-18, -7, -5]], ARM = [[9, 8, 5], [10, 7.5, 4], [10.5, 8, 4.2], [10, 7.5, 4], [9, 6.5, 3.6]];   // arm = how far the cord runs from the joint, mm
+const SP = [[0, 2, 0, 0, -2], [0, 9, 2, -1, -5]], THP = [[0, 0], [12, 15], [10, -16]], CLF = [-6, 40, 58];   // how fingers gather as they close
+const CURVE = [t => t * (.72 + .28 * t), t => t * (1.28 - .28 * t), t => t * (.9 + .1 * t)], WAIT = [[11, 26, 17], [26, 15, 12]], PULL = new Float32Array(36), GLOW = new Float32Array(36), BOW = new Float32Array(4), CUT = [0, 0, 0, 0], DEEPCUT = { f: -1 };
+let wristA = 0;                                                     // a closing hand tips its wrist back a little
 function poseHand() {
   for (let f = 0; f < 5; f++) { const F = FG[f], b = FB[f]; let pd = 0, ps = 0;
     const fist = f ? 0 : sm01((FG[1].fl + FG[2].fl) / 1.5 - .25);
-    for (let j = 0; j < 3; j++) { const t = clamp(F.fl + F.o[j], -.15, 1.15), e = j === 2 && DEEPCUT.f === f ? 0 : t; F.a[j] = lerp(OP[f][j], f ? CL[f][j] : lerp(CL[0][j], CLF[j], fist), e); const r = (F.a[j] - OP[f][j]) * RAD * ARM[f][j]; pd += r; if (j < 2) ps += r; if (F.grip) { const q = F.grip, x = clamp(F.fl, 0, 1) * (q.length - 1), i = Math.min(q.length - 2, x | 0); F.a[j] = lerp(q[i][j], q[i + 1][j], x - i); } ANG[f ? b[j] : 4 + j] = F.a[j]; }
+    for (let j = 0; j < 3; j++) { const fj = F.fl + F.lag[j], fc = fj > 0 && fj < 1 ? CURVE[j](fj) : fj, solo = f && !j && !F.grip ? clamp(fc - (f === 1 ? FG[2].fl : f === 4 ? FG[3].fl : (FG[f - 1].fl + FG[f + 1].fl) / 2), 0, 1) : 0, t = clamp(fc * (1 - .40 * solo) + F.o[j], -.15, 1.15), e = j === 2 && DEEPCUT.f === f ? 0 : t; F.a[j] = lerp(OP[f][j], f ? CL[f][j] : lerp(CL[0][j], CLF[j], fist), e); const r = (F.a[j] - OP[f][j]) * RAD * ARM[f][j]; pd += r; if (j < 2) ps += r; if (F.grip) { const q = F.grip, x = clamp(fj, 0, 1) * (q.length - 1), i = Math.min(q.length - 2, x | 0); F.a[j] = lerp(q[i][j], q[i + 1][j], x - i); } ANG[f ? b[j] : 4 + j] = F.a[j]; }
     F.p = pd; F.ps = ps; F.max = [0, 1, 2].reduce((s, j) => s + (CL[f][j] - OP[f][j]) * RAD * ARM[f][j], 0); }
-  const q = FG.slice(1).map(F => F.fl); ANG[2] = q[2] * 7; ANG[3] = q[3] * 13; for (let f = 1; f < 5; f++) SPR[f] = lerp(SP[0][f], (SP.grip || SP[1])[f], sm01(q[f - 1])); { const t = sm01(FG[0].fl), o = FG[0].o; const k = sm01((FG[1].fl + FG[2].fl) / 1.5 - .25), G2 = TH.grip; TH.opp = G2 ? lerp(THP[0][0], G2[0], t) : lerp(THP[0][0], lerp(THP[1][0], THP[2][0], k), t); TH.roll = G2 ? lerp(THP[0][1], G2[1], t) : lerp(THP[0][1], lerp(THP[1][1], THP[2][1], k), t); }
+  const q = FG.slice(1).map(F => F.fl); ANG[1] = wristA; ANG[2] = q[2] * 7; ANG[3] = q[3] * 13; for (let f = 1; f < 5; f++) SPR[f] = lerp(SP[0][f], (SP.grip || SP[1])[f], sm01(q[f - 1])); { const t = sm01(FG[0].fl), o = FG[0].o; const k = sm01((FG[1].fl + FG[2].fl) / 1.5 - .25), G2 = TH.grip; TH.opp = G2 ? lerp(THP[0][0], G2[0], t) : lerp(THP[0][0], lerp(THP[1][0], THP[2][0], k), t); TH.roll = G2 ? lerp(THP[0][1], G2[1], t) : lerp(THP[0][1], lerp(THP[1][1], THP[2][1], k), t); }
   const G = (g, k, v) => { PULL[g * 4 + k] = v; };
   for (let f = 1; f < 5; f++) { const F = FG[f]; G(0, f - 1, F.p * .95); G(1, f - 1, F.ps * .95); G(3, f - 1, -F.p * .5); } G(4, 0, -FG[1].p * .5); for (let k = 0; k < 4; k++) { G(2, k, FG[0].p); for (const g of [6, 7, 8]) G(g, k, -FG[0].p * .45); G(5, k, -FG[4].p * .5); }
-  solve();
+  solve(); bendOf();
 }
 const sm01 = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // ── the view
@@ -580,7 +598,7 @@ const LAYER = { skin: 1, arm: 0, small: 0, cords: 1, back: 1, bone: 1, blood: 0,
 const KEY = V3.nz([-.50, .62, .62]), PRESS = [0, 0, 0, 0], GLF = [0, 0, 0, 0], BEAT = [0, 0, 0, 0]; let CLEAR = 0, clearW = 0, FLUSH = 0, TONEI = 1, FADE = -190, warm = 0, TONE = null;
 const ORDER = { bone: Object.keys(MESH).filter(k => MESH[k].kind === 1), cords: ['fdp', 'fds', 'fds2', 'fpl'], back: ['edc', 'ei', 'edm', 'epl', 'epb', 'apl'], arm: Object.keys(MESH).filter(k => MESH[k].grp === 9), small: Object.keys(MESH).filter(k => MESH[k].grp === 10 || k === 'ret'), blood: ['art'], vein: ['vein'], bands: [] };
 function uni(g, sh) {
-  const u = g.u; gl.useProgram(g.p); gl.uniform4fv(u.uQ, QD); gl.uniform3fv(u.uX, X); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uPp, P); gl.uniform3fv(u.uO, ORG); gl.uniform4fv(u.uPull, PULL); gl.uniform4fv(u.uGlow, GLOW); gl.uniform4fv(u.uBow, BOW); gl.uniform3fv(u.uBowD, BOWD); gl.uniform4fv(u.uBeat, BEAT); gl.uniform1f(u.uFade, FADE); if (u.uCut) gl.uniform4fv(u.uCut, CUT);
+  const u = g.u; gl.useProgram(g.p); gl.uniform4fv(u.uQ, QD); gl.uniform1fv(u.uFx, FX); gl.uniform3fv(u.uX, X); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uPp, P); gl.uniform3fv(u.uO, ORG); gl.uniform4fv(u.uPull, PULL); gl.uniform4fv(u.uGlow, GLOW); gl.uniform4fv(u.uBow, BOW); gl.uniform3fv(u.uBowD, BOWD); gl.uniform4fv(u.uBeat, BEAT); gl.uniform1f(u.uFade, FADE); if (u.uCut) gl.uniform4fv(u.uCut, CUT);
   if (sh) { gl.uniformMatrix4fv(u.uV, false, LV); gl.uniformMatrix4fv(u.uPr, false, LP); return; }
   gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uT, time); gl.uniform1f(u.uWarm, warm); gl.uniform3fv(u.uKey, KEY); gl.uniformMatrix4fv(u.uLm, false, ML); gl.uniform1f(u.uLs, .0085); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GB.sh); gl.uniform1i(u.uSh, 0);
 }
@@ -604,11 +622,64 @@ function render() {
   uni(GP.in); gl.uniform1f(GP.in.u.uDim, 0); gl.uniform1f(GP.in.u.uLit, solid ? .8 : 0); if (any) drawInner(GP.in); if (OBJ.draw) { uni(GP.in); gl.uniform1f(GP.in.u.uVis, 1); gl.uniform1f(GP.in.u.uDim, 0); OBJ.draw(GP.in, false); gl.bindVertexArray(GB.vao); }
   if (LW.skin > .01) { const u = GP.sk.u; 
     if (any) { uni(GP.d, true); gl.uniformMatrix4fv(GP.d.u.uV, false, MV); gl.uniformMatrix4fv(GP.d.u.uPr, false, MP); gl.uniform1i(GP.d.u.uKind, 0); gl.colorMask(false, false, false, false); drawM('skin'); gl.colorMask(true, true, true, true); }
-    uni(GP.sk); gl.uniform1i(u.uKind, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, GB.sk); gl.uniform1i(u.uSk, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, GB.mk); if (MASK.dirty) { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, MASK.w, MASK.h, 0, gl.RED, gl.UNSIGNED_BYTE, MASK.d); MASK.dirty = false; } gl.uniform1i(u.uMk, 2); gl.activeTexture(gl.TEXTURE0);
+    uni(GP.sk); nailView(); for (const [a, b] of [['uNc', 'c'], ['uNd', 'd'], ['uNa', 'a'], ['uNn', 'n'], ['uVd', 'vd'], ['uVa', 'va'], ['uVn', 'vn']]) gl.uniform3fv(u[a], NU[b]); gl.uniform4fv(u.uNs, NU.s); gl.uniform1i(u.uKind, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, GB.sk); gl.uniform1i(u.uSk, 1); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, GB.mk); if (MASK.dirty) { gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, MASK.w, MASK.h, 0, gl.RED, gl.UNSIGNED_BYTE, MASK.d); MASK.dirty = false; } gl.uniform1i(u.uMk, 2); gl.activeTexture(gl.TEXTURE0);
     gl.uniform3fv(u.uAlb, TONE[3] || (TONE[3] = lin(TONE[0]))); gl.uniform3fv(u.uDeep, TONE[4] || (TONE[4] = lin(TONE[1]))); gl.uniform1f(u.uMel, TONE[2]); gl.uniform1f(u.uClear, clearW); gl.uniform1f(u.uFlush, FLUSH); gl.uniform4fv(u.uPress, PRESS); gl.uniform4fv(u.uFing, GLF);
     if (any) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } drawM('skin'); gl.disable(gl.BLEND); }
 }
 const OBJ = { draw: null };
+// ───────────────────────────────────────────── nails: each one fitted to its own fingertip
+const NAIL = [], lv = v => [V3.dot(v, X), V3.dot(v, U), V3.dot(v, P)], NU = { c: new Float32Array(15), d: new Float32Array(15), a: new Float32Array(15), n: new Float32Array(15), s: new Float32Array(20), vd: new Float32Array(15), va: new Float32Array(15), vn: new Float32Array(15) };
+const nailSd = (N, x, u) => { const q = clamp(Math.abs(x) / N.hw, 0, 1), a = Math.abs(x) - N.hw, b = u - (N.hl - N.hw * .36 * q * q), c = -N.hl + N.hw * .95 * (1 - Math.sqrt(1 - q * q * .96)) - u; return [Math.max(a, b, c), b]; };
+function fitNails() {
+  const m = MESH.skin; m.dg = new Uint16Array(m.n); for (const i of m.E) m.dg[i]++;
+  { const w = new Float32Array(m.n), S = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) { const y = loc([m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]])[1]; w[i] = m.dg[i] > 3 ? .6 * Math.exp(-(((y + 3) / 13) ** 2)) : 0; } for (let k = 0; k < 46; k++) { S.fill(0); for (let e = 0; e < m.E.length; e += 2) { const a = m.E[e] * 3, b = m.E[e + 1] * 3; for (let c = 0; c < 3; c++) { S[a + c] += m.p[b + c]; S[b + c] += m.p[a + c]; } } for (let i = 0; i < m.n; i++) if (w[i] > .01) for (let c = 0; c < 3; c++) m.p[i * 3 + c] += (S[i * 3 + c] / m.dg[i] - m.p[i * 3 + c]) * w[i]; } }      // the wrist flows into the hand
+  const SZ = [[7.3, 8.0], [5.5, 6.9], [5.7, 7.2], [5.4, 6.8], [4.5, 5.6]], TILT = [-2, 10, 4, 6, -3], END = [1.5, 2.0, 2.0, 1.9, 1.6];
+  for (let f = 0; f < 5; f++) { const S = segOf(f, 2), q = [], [hw, hl] = SZ[f], t = TILT[f] * RAD; let end = 0;
+    for (let i = 0; i < m.n; i++) { if (m.wb[i * 4] !== S.b) continue; const p = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]], r = V3.sub(p, S.A), u = V3.dot(r, S.d); q.push([i, p, u]); end = Math.max(end, u); }
+    const mid = (a, b) => { let A = [0, 0, 0], k = 0, lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const [, p, u] of q) if (u > a && u < b) { const r = V3.sub(p, S.A), x = V3.dot(r, S.a), z = V3.dot(r, S.n); lo = [Math.min(lo[0], x), Math.min(lo[1], z)]; hi = [Math.max(hi[0], x), Math.max(hi[1], z)]; } return V3.add(S.A, V3.add(V3.mul(S.d, (a + b) / 2), V3.add(V3.mul(S.a, (lo[0] + hi[0]) / 2), V3.mul(S.n, (lo[1] + hi[1]) / 2)))); };   // the middle of the finger, not of the bone
+    const uc = end - END[f] - hl, M0 = mid(uc - hl - 2, uc - hl + 2), M1 = mid(uc + hl - 5, uc + hl - 1); let d = V3.nz(V3.sub(M1, M0)), a0 = V3.add(V3.mul(S.a, Math.cos(t)), V3.mul(S.n, Math.sin(t))), a = V3.nz(V3.sub(a0, V3.mul(d, V3.dot(a0, d)))), n = V3.cross(a, d); if (V3.dot(n, S.n) > 0) n = V3.mul(n, -1);
+    const C0 = V3.mix(M0, M1, .5), fit = () => { const A = Array.from({ length: 5 }, () => new Float64Array(6)); for (const [i, p] of q) { const r = V3.sub(p, C0), u = V3.dot(r, d), x = V3.dot(r, a), z = V3.dot(r, n); if (z < 0 || Math.abs(x) > hw * 1.15 || u < -hl * 1.3 || u > hl * .75) continue; const B = [1, x / hw, u / hl, x * x / hw / hw, u * u / hl / hl]; for (let r1 = 0; r1 < 5; r1++) { for (let c = 0; c < 5; c++) A[r1][c] += B[r1] * B[c]; A[r1][5] += B[r1] * z; } } for (let i = 0; i < 5; i++) { A[i][i] += .01; for (let j = 0; j < 5; j++) if (j !== i) { const k = A[j][i] / A[i][i]; for (let c = i; c < 6; c++) A[j][c] -= A[i][c] * k; } } return A.map((r, i) => r[5] / r[i]); };
+    let k = fit(); { const s = Math.atan(k[2] / hl); d = V3.nz(V3.add(V3.mul(d, Math.cos(s)), V3.mul(n, Math.sin(s)))); n = V3.nz(V3.sub(n, V3.mul(d, V3.dot(n, d)))); const s2 = Math.atan(k[1] / hw) * .6; a = V3.nz(V3.add(V3.mul(a, Math.cos(s2)), V3.mul(n, Math.sin(s2)))); n = V3.cross(a, d); if (V3.dot(n, S.n) > 0) n = V3.mul(n, -1); k = fit(); }
+    const C = V3.add(C0, V3.mul(n, k[0])), N = { f, b: S.b, C, d, a, n, hw, hl, R: clamp(-hw * hw / (2 * k[3]), hw * 1.05, hw * 1.9), k }; NAIL.push(N);
+    for (const [i, p] of q) { const r = V3.sub(p, C), u = V3.dot(r, d), x = V3.dot(r, a), z = V3.dot(r, n); if (z < -hw * 1.1) continue; const [sd, ds] = nailSd(N, x, u); if (sd > 3) continue; const pl = N.R * (Math.sqrt(Math.max(.1, 1 - x * x / N.R / N.R)) - 1) - Math.max(0, u) ** 2 * .012 - .05; let to = z; if (sd < .4) to = lerp(pl, z, clamp((sd + .4) / .8, 0, 1)); if (ds < -1 && sd > -.3) to += .22 * Math.exp(-(((sd - 1.2) / 1.1) ** 2)); if (ds > 0 && ds < 3) to -= .5 * Math.exp(-(((ds - 1) / .9) ** 2)); for (let c = 0; c < 3; c++) m.p[i * 3 + c] += n[c] * (to - z); }
+    const c = lv(V3.sub(C, ORG)), o = f * 3; [[NU.c, c], [NU.d, lv(d)], [NU.a, lv(a)], [NU.n, lv(n)]].forEach(([A, v]) => A.set(v, o)); NU.s.set([hw, hl, N.R, f ? .5 : 1], f * 4); }
+  m.hard = new Float32Array(m.n).fill(1); for (const N of NAIL) for (let i = 0; i < m.n; i++) if (m.wb[i * 4] === N.b) { const r = V3.sub([m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]], N.C), z = V3.dot(r, N.n); if (z > -N.hw * 1.3) m.hard[i] = clamp((nailSd(N, V3.dot(r, N.a), V3.dot(r, N.d))[0] - .5) / 4, 0, 1); }   // a nail does not squash
+  normals(m);
+}
+function nailView() { for (const N of NAIL) for (const [A, v] of [[NU.vd, N.d], [NU.va, N.a], [NU.vn, N.n]]) { const w = qrot(BQ[N.b], v); for (let i = 0; i < 3; i++) A[N.f * 3 + i] = V3.dot(VR[i], w); } }
+// ───────────────────────────────────────────── how flesh behaves in a closed hand: worked out once, then blended in as each joint bends
+const FX = new Float32Array(19);                                    // how far each joint is towards closed
+function bendOf() { for (let f = 0; f < 5; f++) for (let j = 0; j < 3; j++) { const b = FB[f][j], o = OP[f][j], c = f ? CL[f][j] : CLF[j]; const t = b === 4 ? sm01(FG[0].fl) * sm01((FG[1].fl + FG[2].fl) / 1.5 - .25) : clamp((ANG[b] - o) / (c - o), 0, 1.1); FX[b] = t * Math.sqrt(t); } }
+function dqPose(m, out, rot) {                                      // the same bending as the graphics card does, for the skin
+  const { p, wb, ww, n } = m; for (let i = 0; i < n; i++) { const i3 = i * 3, i4 = i * 4, o0 = wb[i4] * 8; let x = 0, y = 0, z = 0, w = 0, X1 = 0, Y1 = 0, Z1 = 0, W1 = 0;
+    for (let c = 0; c < 4; c++) { let k = ww[i4 + c]; if (!k) continue; const o = wb[i4 + c] * 8; if (QD[o] * QD[o0] + QD[o + 1] * QD[o0 + 1] + QD[o + 2] * QD[o0 + 2] + QD[o + 3] * QD[o0 + 3] < 0) k = -k; x += QD[o] * k; y += QD[o + 1] * k; z += QD[o + 2] * k; w += QD[o + 3] * k; X1 += QD[o + 4] * k; Y1 += QD[o + 5] * k; Z1 += QD[o + 6] * k; W1 += QD[o + 7] * k; }
+    const l = 1 / Math.hypot(x, y, z, w); x *= l; y *= l; z *= l; w *= l; X1 *= l; Y1 *= l; Z1 *= l; W1 *= l; rot[i4] = x; rot[i4 + 1] = y; rot[i4 + 2] = z; rot[i4 + 3] = w;
+    const a = p[i3], b = p[i3 + 1], c = p[i3 + 2], u = y * c - z * b + w * a, v = z * a - x * c + w * b, s = x * b - y * a + w * c;
+    out[i3] = a + 2 * (y * s - z * v) + 2 * (w * X1 - W1 * x + y * Z1 - z * Y1); out[i3 + 1] = b + 2 * (z * u - x * s) + 2 * (w * Y1 - W1 * y + z * X1 - x * Z1); out[i3 + 2] = c + 2 * (x * v - y * u) + 2 * (w * Z1 - W1 * z + x * Y1 - y * X1); }
+}
+const relax = (m, P0, it, k = .5) => { const n = m.n, E = m.E, S = new Float32Array(n * 3), d = m.dg, P = P0.slice(); for (let q = 0; q < it; q++) { S.fill(0); for (let e = 0; e < E.length; e += 2) { const a = E[e] * 3, b = E[e + 1] * 3; S[a] += P[b]; S[a + 1] += P[b + 1]; S[a + 2] += P[b + 2]; S[b] += P[a]; S[b + 1] += P[a + 1]; S[b + 2] += P[a + 2]; } for (let i = 0; i < n; i++) if (d[i] > 3) for (let c = 0; c < 3; c++) { const j = i * 3 + c; P[j] += (S[j] / d[i] - P[j]) * k; } } return P; };
+const qrt = (R, i, s, v) => { const x = R[i * 4] * s, y = R[i * 4 + 1] * s, z = R[i * 4 + 2] * s, w = R[i * 4 + 3], u = y * v[2] - z * v[1] + w * v[0], t = z * v[0] - x * v[2] + w * v[1], r = x * v[1] - y * v[0] + w * v[2]; return [v[0] + 2 * (y * r - z * t), v[1] + 2 * (z * u - x * r), v[2] + 2 * (x * t - y * u)]; };
+function shadeOf(m, P, N, seen) {                                   // how much of the room each point can see, from the surface round it
+  const n0 = m.n0, C = 9, R2 = 17 * 17, G = new Map(), A = m.ar, o = new Float32Array(m.n), key = (x, y, z) => (Math.floor(x / C) + 512) * 1048576 + (Math.floor(y / C) + 512) * 1024 + Math.floor(z / C) + 512;
+  for (let i = 0; i < n0; i++) { const k = key(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); let a = G.get(k); if (!a) G.set(k, a = []); a.push(i); }
+  for (let i = 0; i < n0; i++) { const a = i * 3, x = P[a], y = P[a + 1], z = P[a + 2], u = N[a], v = N[a + 1], w = N[a + 2]; let s = 0;
+    for (let dx = -2; dx < 3; dx++) for (let dy = -2; dy < 3; dy++) for (let dz = -2; dz < 3; dz++) { const L = G.get(key(x + dx * C, y + dy * C, z + dz * C)); if (L) for (const j of L) { const b = j * 3, X1 = P[b] - x, Y1 = P[b + 1] - y, Z1 = P[b + 2] - z, d = X1 * X1 + Y1 * Y1 + Z1 * Z1; if (d > R2 || d < .5) continue; const c = X1 * u + Y1 * v + Z1 * w; if (c <= 0) continue; const e = -(X1 * N[b] + Y1 * N[b + 1] + Z1 * N[b + 2]); if (e <= 0) continue; s += c * e * A[j] / (d * (d * 3.14 + A[j])) * (1 - d / R2); } }
+    o[i] = 1 / (1 + s * 2.2 + s * s * 3); }
+  const c = new Float32Array(m.n), q = new Uint8Array(m.n); for (const [k, e] of [[0, 0]]) for (let i = 0; i < m.E.length; i += 2) { const a = m.E[i], b = m.E[i + 1]; if (a < n0 && b >= n0) { c[b] += o[a]; q[b]++; } else if (b < n0 && a >= n0) { c[a] += o[b]; q[a]++; } } for (let i = n0; i < m.n; i++) o[i] = q[i] ? c[i] / q[i] : 1;
+  const S = new Float32Array(m.n); for (let k = 0; k < 2; k++) { S.fill(0); for (let i = 0; i < m.E.length; i += 2) { S[m.E[i]] += o[m.E[i + 1]]; S[m.E[i + 1]] += o[m.E[i]]; } for (let i = 0; i < m.n; i++) if (m.dg[i]) o[i] = o[i] * .5 + S[i] / m.dg[i] * .5; } return o;
+}
+const nrm = (m, P) => { const q = { n: m.n, p: P, t: m.t }; normals(q); return q.nn; };
+function learnFist() {
+  const m = MESH.skin, n = m.n, E = m.E; 
+  const sv = FG.map(F => F.fl); FG.forEach(F => { F.fl = 1; }); poseHand(); const A = new Float32Array(n * 3), R = new Float32Array(n * 4); dqPose(m, A, R);
+  const IT = 22, s0 = relax(m, m.p, IT), s1 = relax(m, A, IT), Q = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const d = qrt(R, i, 1, [m.p[i * 3] - s0[i * 3], m.p[i * 3 + 1] - s0[i * 3 + 1], m.p[i * 3 + 2] - s0[i * 3 + 2]]); for (let c = 0; c < 3; c++) Q[i * 3 + c] = s1[i * 3 + c] + d[c]; }
+  const N = nrm(m, Q); m.ar = new Float32Array(m.n0); for (let i = 0; i < m.t.length; i += 12) { const g = j => { const k = m.t[j] * 3; return [m.p[k], m.p[k + 1], m.p[k + 2]]; }, a = V3.len(V3.cross(V3.sub(g(i + 4), g(i)), V3.sub(g(i + 8), g(i)))) / 6; for (const j of [0, 4, 8]) m.ar[m.t[i + j]] += a; } { const D = []; D[0] = D[1] = D[2] = D[3] = P; for (let f = 0; f < 5; f++) for (let k = 0; k < 3; k++) D[FB[f][k]] = f || k ? segOf(f, k).n : V3.nz(V3.add(segOf(0, 0).n, P)); m.pm = new Float32Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let c = 0; c < 4; c++) { const d = D[m.wb[i * 4 + c]]; v += m.ww[i * 4 + c] * (d[0] * m.nn[i * 3] + d[1] * m.nn[i * 3 + 1] + d[2] * m.nn[i * 3 + 2]); } m.pm[i] = v; } } m.ao = [shadeOf(m, m.p, m.nn), shadeOf(m, Q, N)]; m.s = new Float32Array(n); m.slip = new Float32Array(n); m.belly = new Float32Array(n); m.jt = new Uint16Array(n); m.jw = new Float32Array(n * 2); m.T = new Float32Array(n * 3); let mx = 0; const D = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const d = qrt(R, i, -1, [Q[i * 3] - A[i * 3], Q[i * 3 + 1] - A[i * 3 + 1], Q[i * 3 + 2] - A[i * 3 + 2]].map(v => v * m.hard[i])), k = qrt(R, i, -1, [N[i * 3], N[i * 3 + 1], N[i * 3 + 2]]); for (let c = 0; c < 3; c++) { D[i * 3 + c] = d[c]; m.T[i * 3 + c] = (k[c] - m.nn[i * 3 + c]) / 2 * m.hard[i]; }
+    const L = []; for (let f = 0; f < 5; f++) for (const q of FB[f]) L.push([(m.p[i * 3] - JT[q][0]) ** 2 + (m.p[i * 3 + 1] - JT[q][1]) ** 2 + (m.p[i * 3 + 2] - JT[q][2]) ** 2, q]); L.sort((x, y) => x[0] - y[0]); const w = L.slice(0, 3).map(e => 1 / (e[0] * e[0] + 1) - 1 / (L[3][0] * L[3][0] + 1)), ws = w[0] + w[1] + w[2] + 1e-12; m.jt[i] = L[0][1] + 32 * L[1][1] + 1024 * L[2][1]; m.jw[i * 2] = w[1] / ws; m.jw[i * 2 + 1] = w[2] / ws;; { const g = q => (q - 4) / 3 | 0; let own = w[0]; for (const c of [1, 2]) if (g(L[c][1]) === g(L[0][1])) own += w[c]; own = sm01((own / ws - .62) / .33); for (let c = 0; c < 3; c++) { D[i * 3 + c] *= own; m.T[i * 3 + c] *= own; } } }   // the three nearest joints share it
+  { const A1 = relax(m, D, 6), B1 = relax(m, m.T, 4); for (let i = 0; i < n; i++) { m.s[i] = A1[i * 3]; m.slip[i] = A1[i * 3 + 1]; m.belly[i] = A1[i * 3 + 2]; mx = Math.max(mx, Math.hypot(A1[i * 3], A1[i * 3 + 1], A1[i * 3 + 2])); } m.T = B1.map(v => clamp(v, -1, 1)); }
+  FG.forEach((F, i) => { F.fl = sv[i]; }); poseHand(); return mx;
+}
 // ───────────────────────────────────────────── what is added to the body: the tunnels, and things to hold
 const AV = (m, f) => { const s = [0, 0, 0]; let n = 0; for (let i = 0; i < m.n; i++) { const p = [m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]]; if (f(p, i)) { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; n++; } } return n ? V3.mul(s, 1 / n) : null; };
 const segOf = (f, k) => { const b = FB[f][k], A = JT[b], B = k < 2 ? JT[FB[f][k + 1]] : TIPS[f], d = V3.nz(V3.sub(B, A)), a = V3.nz(V3.sub(AX[b], V3.mul(d, V3.dot(AX[b], d)))), n = V3.cross(d, a); return { b, A, B, d, a, n, l: V3.len(V3.sub(B, A)) }; };
@@ -622,18 +693,18 @@ for (let f = 1; f < 5; f++) { BANDS[f] = [];
     for (const open of [0, 1]) for (const half of open ? [0, 1] : [2]) { const rows = []; for (let r = 0; r <= 14; r++) { const u = r / 14, row = []; for (let q = 0; q <= 8; q++) { const v = q / 8 - .5; let a = half === 2 ? lerp(-.55, Math.PI + .55, u) : half ? lerp(Math.PI + .55, Math.PI * .72, u) : lerp(-.55, Math.PI * .28, u), fl = half === 2 ? 0 : u * u * 4.5; const rag = half === 2 ? 0 : u * .7 * Math.sin(q * 2.3 + half * 2); row.push(V3.add(V3.add(c, V3.mul(S.d, v * w * (1 - .12 * Math.sin(Math.PI * (half === 2 ? u : 0))) + rag)), V3.add(V3.mul(S.a, Math.cos(a) * (4.5 + fl)), V3.mul(S.n, Math.sin(a) * (3.4 + fl * .5) + (half === 2 ? .2 : 0))))); } rows.push(row); } const nm = `bd${f}${i}${open ? 'o' + half : ''}`; surf(nm, 5, S.b, rows); (BANDS[f][i] = BANDS[f][i] || { shut: null, open: [], c, n: S.n, b: S.b }); open ? BANDS[f][i].open.push(nm) : BANDS[f][i].shut = nm; } }); }
 // an apple, a pencil, the strap of a bag. Places are in the hand's own frame: x to the thumb, y to the fingertips, z out of the palm
 const wld = (x, y, z) => V3.add(ORG, V3.add(V3.mul(X, x), V3.add(V3.mul(U, y), V3.mul(P, z))));
-const APPLE = { c: [2, 66, 48], r: 33 }, STRAP = { y: 98, z: 19, r: 4.6 };
+const APPLE = { c: [2, 66, 48], r: 33 }, STRAP = { y: 89.5, z: 24.5, r: 4.8, t: .245 };
 { const A = APPLE, rows = []; for (let i = 0; i <= 30; i++) { const t = i / 30 * Math.PI, rr = A.r * Math.pow(Math.sin(t), .92) * (1 + .07 * Math.cos(t)), y = A.r * (Math.cos(t) * .92 - .36 * Math.exp(-Math.pow((t) / .5, 2)) + .16 * Math.exp(-Math.pow((Math.PI - t) / .34, 2))), row = []; for (let j = 0; j < 40; j++) { const a = j / 40 * TAU, l = 1 + .008 * Math.cos(a * 5 + 1) * Math.sin(t) + (t > 2.2 ? .03 * Math.cos(a * 5) * (t - 2.2) : 0); row.push([...wld(A.c[0] + Math.cos(a) * rr * l, A.c[1] + y, A.c[2] + Math.sin(a) * rr * l), 0, 0, 0]); } rows.push(row); } surf('apple', 6, 1, rows, true);
   const st = []; for (let i = 0; i <= 8; i++) { const u = i / 8, row = []; for (let j = 0; j < 8; j++) { const a = j / 8 * TAU, r = .9 + u * u * .7; row.push([...wld(A.c[0] + u * u * 5 + Math.cos(a) * r, A.c[1] + A.r * .55 + u * 17, A.c[2] + Math.sin(a) * r), 0, 0, 1]); } st.push(row); } surf('stem', 6, 1, st, true); }
 function rod(nm, a, b, prof, sides = 14) { const d = V3.nz(V3.sub(b, a)), x = V3.nz(V3.cross(d, [.3, .9, .2])), y = V3.cross(d, x), L = V3.len(V3.sub(b, a)); surf(nm, 7, 1, prof.map(([s, r]) => Array.from({ length: sides }, (_, j) => { const t = j / sides * TAU; return [...V3.add(V3.add(a, V3.mul(d, s / 132 * L)), V3.add(V3.mul(x, Math.cos(t) * r), V3.mul(y, Math.sin(t) * r))), s, 0, 0]; })), true); }
-const PENCIL = { tip: [2.2, 87.6, 102], end: [44.5, 77.1, -23.3] };
+const PENCIL = { tip: [14.4, 63.2, 78.9], end: [69, 132, -20.9] };
 rod('pencil', wld(...PENCIL.tip), wld(...PENCIL.end), [[0, .1], [2.9, 1.1], [3.1, 1.2], [8.9, 3.4], [9.1, 3.6], [60, 3.6], [117.9, 3.6], [118.1, 3.9], [126, 3.9], [126.1, 3.6], [131, 3.4], [132, 1.5], [132.1, .1]], 6);
 { // a thick soft rope: down one side, round a corner, across the fingers and away again
   const S = STRAP, hw = 43, cr = 13, far = 230, P0 = [], seg = (a, b, n) => { for (let i = 0; i < n; i++) P0.push([lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]); }, arc = (x, a0) => { for (let i = 0; i < 10; i++) { const a = a0 + i / 10 * Math.PI / 2; P0.push([x + Math.cos(a) * cr, S.y + cr + Math.sin(a) * cr]); } };
   seg([-hw, S.y + far], [-hw, S.y + cr], 46); arc(-hw + cr, Math.PI); seg([-hw + cr, S.y], [hw - cr, S.y], 18); arc(hw - cr, Math.PI * 1.5); seg([hw, S.y + cr], [hw, S.y + far], 46);
-  let run = 0; const rows = P0.map((q, i) => { const a = P0[Math.max(0, i - 1)], b = P0[Math.min(P0.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (i) run += Math.hypot(q[0] - a[0], q[1] - a[1]); return Array.from({ length: 17 }, (_, j) => { const t = j / 16 * TAU, c = Math.cos(t) * S.r, z = Math.sin(t) * S.r; return [...wld(q[0] + nx * c, q[1] + ny * c, S.z + z), run, t, 0]; }); }); surf('strap', 8, 1, rows); }
+  let run = 0; const rows = P0.map((q, i) => { const a = P0[Math.max(0, i - 1)], b = P0[Math.min(P0.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; if (i) run += Math.hypot(q[0] - a[0], q[1] - a[1]); return Array.from({ length: 17 }, (_, j) => { const t = j / 16 * TAU, c = Math.cos(t) * S.r, z = Math.sin(t) * S.r; const x = q[0] + nx * c, y = q[1] + ny * c - S.y; return [...wld(x * Math.cos(S.t) - y * Math.sin(S.t), S.y + x * Math.sin(S.t) + y * Math.cos(S.t), S.z + z), run, t, 0]; }); }); surf('strap', 8, 1, rows); }
 // close a finger round a shape: each joint stops when its bone touches, the rest go on
-const inA = p => { const q = loc(p), A = APPLE.c; return Math.hypot(q[0] - A[0], (q[1] - A[1]) * 1.08, q[2] - A[2]) - APPLE.r; }, inS = p => { const q = loc(p); return Math.hypot(q[1] - STRAP.y, q[2] - STRAP.z) - 4.4; };
+const inA = p => { const q = loc(p), A = APPLE.c; return Math.hypot(q[0] - A[0], (q[1] - A[1]) * 1.08, q[2] - A[2]) - APPLE.r; };
 function wrapF(f, sdf, o = {}) {
   const T = [], st = [0, 0, 0], done = [false, false, false], SG = [0, 1, 2].map(k => segOf(f, k)), th = f ? [8.5, 7, 6] : [9, 8.5, 7], mx = o.max || CL[f], g = TH.grip; FG[f].grip = null;
   const set = () => { for (let j = 0; j < 3; j++) ANG[f ? FB[f][j] : 4 + j] = lerp(OP[f][j], mx[j], st[j]); const t = Math.min(1, st[0] + .25); SPR[f] = lerp(SP[0][f], (o.spr ?? SP[1][f]), t); if (!f) { TH.opp = (o.opp ?? 12) * Math.max(st[0], st[1]); TH.roll = (o.roll ?? 0) * Math.max(st[0], st[1]); } solve(); };
@@ -770,10 +841,10 @@ const SC = [
     hint() { return [1, 2, 3, 4, 0].find(f => !ST.done[f]); },
     end: ['Pull, and let go', 'Look at the index and little fingers: each has a second cord of its own here. That is why those two can point while the rest stay shut.'] },
   { id: 'hold', n: 'Holding', line: 'Three ways to hold on', count: 'things held', N: 3, icon: 'M12 21c5 0 8-4 8-8 0-5-4-6-8-4-4-2-8-1-8 4 0 4 3 8 8 8zM12 9c0-3 1-5 3-6',
-    things: [{ o: 'apple', need: [0, 1, 2, 3, 4], h: 'An apple', p: 'Close the whole hand round it. <b>Pull all five cords.</b>', w: 'All five, wrapped round, with the thumb on the far side. Strong, but not very exact.' }, { o: 'pencil', need: [0, 1, 2], h: 'A pencil', p: 'This needs care, not strength. <b>Which three fingers would you use?</b>', w: 'The thumb and the two fingers beside it, tip to tip. Exact, but not very strong.' }, { o: 'strap', need: [1, 2, 3, 4], h: 'A heavy bag', p: 'Its rope handle hangs across the fingers. <b>Make a hook.</b> One finger can stay out of it.', w: 'Four fingers make a hook. The thumb can rest.' }],
+    things: [{ o: 'apple', need: [0, 1, 2, 3, 4], h: 'An apple', p: 'Close the whole hand round it. <b>Pull all five cords.</b>', w: 'All five, wrapped round, with the thumb on the far side. Strong, but not very exact.' }, { o: 'pencil', need: [0, 1, 2], h: 'A pencil', p: 'This needs care, not strength. <b>Which three fingers would you use?</b>', w: 'The thumb and index finger pinch it, and the middle finger props it up. Exact, but not very strong.' }, { o: 'strap', need: [1, 2, 3, 4], h: 'A heavy bag', p: 'Its rope handle hangs across the fingers. <b>Make a hook.</b> One finger can stay out of it.', w: 'Four fingers make a hook. The thumb can rest.' }],
     enter() { setLayer('cords', 1); ST.rest = 0; ST.side = 1; ST.keep = true; this.k = 0; this.set(); },
-    set() { const T = this.things[this.k]; ST.held = {}; ST.holdT = 0; FG.forEach(F => { F.keep = 0; }); FADEW = T.o === 'strap' ? -165 : -190; ST.armed = false; gripFor(T.o); OBJV.want = T.o; look(T.o === 'apple' ? { yaw: -.28, pitch: .1, cy: portrait ? 36 : 40 } : T.o === 'pencil' ? { yaw: .62, pitch: .02, cy: portrait ? 40 : 44, cx: 18 } : { roll: Math.PI, yaw: .42, pitch: -.1, cy: portrait ? 46 : 40, cx: 0, zoom: portrait ? .86 : .8, wide: { roll: Math.PI } }); say(T.h, T.p); setTimeout(() => { ST.play = true; }, 700); },
-    step(dt) { const T = this.things[this.k], ok = ST.armed && T.need.every(f => FG[f].fl > .9); if (!ST.armed && !ST.regrip && FG.every(F => F.fl < .3)) ST.armed = true; if (ST.holdT) { ST.holdT += dt; if (ST.holdT > 6.5) { if (this.k < 2) { this.k++; this.set(); } else if (!ST.win) win(); } return; } if (ok) { ST.holdT = .01; ST.n = this.k + 1; hud(); say('Held', T.w); if (T.o === 'pencil') CT.yaw = 1.02; sfx.up(W / 2); sfx.close('knock', 0, -.2, -.4, .1); } },
+    set() { const T = this.things[this.k]; ST.held = {}; ST.holdT = 0; FG.forEach(F => { F.keep = 0; }); FADEW = T.o === 'strap' ? portrait ? -122 : -165 : -190; ST.armed = false; gripFor(T.o); OBJV.want = T.o; look(T.o === 'apple' ? { yaw: -.28, pitch: .1, cy: portrait ? 36 : 40 } : T.o === 'pencil' ? { yaw: -.22, pitch: .04, cy: portrait ? 40 : 44, cx: 12 } : { roll: Math.PI - .245, yaw: .42, pitch: -.1, cy: portrait ? 46 : 40, cx: 0, zoom: portrait ? .86 : .8, wide: { roll: Math.PI - .245 } }); say(T.h, T.p); setTimeout(() => { ST.play = true; }, 700); },
+    step(dt) { const T = this.things[this.k], ok = ST.armed && T.need.every(f => FG[f].fl > .9); if (!ST.armed && !ST.regrip && FG.every(F => F.fl < .3)) ST.armed = true; if (ST.holdT) { ST.holdT += dt; if (ST.holdT > 6.5) { if (this.k < 2) { this.k++; this.set(); } else if (!ST.win) win(); } return; } if (ok) { ST.holdT = .01; ST.n = this.k + 1; hud(); say('Held', T.w); if (T.o === 'pencil') CT.yaw = -.62; sfx.up(W / 2); sfx.close('knock', 0, -.2, -.4, .1); } },
     hint() { if (ST.holdT) return null; return this.things[this.k].need.find(f => FG[f].fl < .85); },
     end: ['Same cords, new shapes', 'Nothing new was added for any of these. The same muscles pulled in different amounts, and the thumb came across or stayed away.'] },
   { id: 'mend', n: 'Mending', line: 'One fingertip will not bend', count: 'things mended', N: 2, icon: 'M4 20 15 9M13 7l4 4M15 5l2-2 4 4-2 2zM6 13l5 5',
@@ -802,12 +873,12 @@ const OBJV = { cur: null, want: null, a: 0 }; const GRIPS = {};
 function gripFor(o) {
   if (!GRIPS[o]) { const keep = { a: Float32Array.from(ANG), s: Float32Array.from(SPR), o: TH.opp, r: TH.roll }; const sv = FG.map(F => F.grip); ANG.fill(0);
     if (o === 'apple') GRIPS[o] = { f: [way(0, [14.8, 19.1, 11.9]), ...[[1, 6], [2, 2], [3, -4], [4, -10]].map(([f, s]) => wrapF(f, inA, { spr: s }))], th: [48.3, -18.1], spr: [0, 6, 2, -4, -10] };
-    else if (o === 'strap') GRIPS[o] = { f: [null, ...[1, 2, 3, 4].map(f => wrapF(f, inS, { max: [52, 104, 58], spr: SP[1][f] * .6 }))], th: null, spr: SP[1].map(v => v * .6) };
+    else if (o === 'strap') GRIPS[o] = { f: [null, way(1, [37, 92, 46]), way(2, [30, 95, 46]), way(3, [24, 95, 46]), way(4, [12, 92, 46])], th: null, spr: [0, 5, 1, -1, -3] };
     else GRIPS[o] = PINCH; ANG.set(keep.a); SPR.set(keep.s); TH.opp = keep.o; TH.roll = keep.r; FG.forEach((F, i) => { F.grip = sv[i]; }); }
   const G = GRIPS[o]; FG.forEach((F, i) => { F.gripN = G.f[i]; }); TH.gripN = G.th; SP.gripN = G.spr; ST.regrip = true;
 }
 const way = (f, a) => Array.from({ length: 12 }, (_, i) => a.map((v, j) => lerp(OP[f][j], v, i / 11)));
-const PINCH = { f: [way(0, [40, 1.3, -10]), way(1, [38, 49, 2]), way(2, [38, 39, 2]), null, null], th: [44.4, -21.1], spr: [0, -2.3, .3, 2, 0] };
+const PINCH = { f: [way(0, [3.1, 27.3, 30.2]), way(1, [34.6, 45.2, 7.1]), way(2, [40.2, 61.4, 16.5]), way(3, [50, 70, 30]), way(4, [52, 66, 32])], th: [35.8, -22.7], spr: [0, 2.1, -.6, 0, -2] };
 // ── one scene to the next
 let trans = 0, transTo = null;
 function enter(i) {
@@ -850,6 +921,7 @@ canvas.addEventListener('pointerdown', e => {
   if (LAY === 'skin' && on && on.kind === 0 && (!s || s.id === 'pulse' && ST.st === 3)) { const n = tipNear(x, y); if (n) { p.mode = 'press'; pressAt = { f: n.f, t: 0, on: true, side: facing() < 0 ? -1 : 1 }; sfx.close('tap', (x / W - .5) * 2, 0, -.4, .05, 260); return; } }
   if (ST.play && !(s && s.id === 'pulse') && LAY !== 'blood' && LAY !== 'bones') { const c = cordAt(x, y); if (c && (on || c.d < 26) && !(ST.holdT)) { grab(e.pointerId, p, c, x, y); return; } }
 });
+const FOLLOW = [[0, 0, 0, 0, 0], [0, 0, .12, .04, .02], [0, .09, 0, .26, .08], [0, .03, .24, 0, .34], [0, .02, .08, .34, 0]], calm1 = REDUCED ? 0 : 1;     // which fingers come along when one is pulled
 function grab(id, p, c, x, y) { unname(); p.mode = 'cord'; const F = FG[c.f]; GR.set(id, { ...c, x0: x, y0: y, p0: F.fl, v: F.fl, t: 0, still: 0, tick: 0 }); sfx.close('tap', (x / W - .5) * 1.8, 0, -.4, .06, 420); }
 canvas.addEventListener('pointermove', e => {
   const p = PT.get(e.pointerId); if (!p) return; const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; p.mv = Math.max(p.mv, Math.hypot(x - p.x0, y - p.y0)); ST.idle = 0;
@@ -914,12 +986,13 @@ function update(dt) {
   if (OBJV.want !== OBJV.cur) { OBJV.a = Math.max(0, OBJV.a - dt * 2.4); if (!OBJV.a) { OBJV.cur = OBJV.want; } } else if (OBJV.cur) OBJV.a = Math.min(1, OBJV.a + dt * 1.5);
   if (ST.regrip && FG.every(F => F.fl < .22)) { ST.regrip = false; FG.forEach(F => { F.grip = F.gripN || null; }); TH.grip = TH.gripN; SP.grip = SP.gripN; } else if (ST.regrip && !OBJV.want && trans) { ST.regrip = false; FG.forEach(F => { F.grip = null; }); TH.grip = SP.grip = null; }
   // fingers
-  let vmax = 0; const base = live || AUTO ? ST.rest : .12; FG.forEach((F, f) => { let w = ST.keep ? (ST.side < 0 ? (ST.done[f] ? 0 : F.keep ?? ST.rest) : F.keep ?? ST.rest) : base; if (ST.regrip) w = 0; let pulled = false;
+  let vmax = 0; const base = live || AUTO ? ST.rest : .12, calm = REDUCED ? 0 : 1; FG.forEach((F, f) => { let w = ST.keep ? (ST.side < 0 ? (ST.done[f] ? 0 : F.keep ?? ST.rest) : F.keep ?? ST.rest) : base + (ST.side < 0 ? 0 : [0, 0, .02, .045, .07][f]) + calm * (Math.sin(time * .62 + f * 1.1) * .011 + Math.sin(time * .27 + f * 2.3) * .009); if (ST.regrip) w = 0; let pulled = false;
     if (AUTO || !live) { const ph = time * (AUTO ? .9 : .55) - f * .42; w = .1 + (AUTO ? .82 : .3) * Math.pow(Math.max(0, Math.sin(ph)), 2); }
     if (demo === 1) w = .04 + .74 * sm01(Math.sin(time * 1.15) * .8 + .5); if (demo === 2) w = f === 1 ? .1 + .75 * sm01(Math.sin(time * 1.1) * .8 + .5) : .1;
     GR.forEach(g => { if (g.f === f) { pulled = true; w = g.v; g.t += dt; g.still += dt; if (g.still > .32 && g.t > .32) { g.held = true; g.v = g.side > 0 ? Math.min(1.02, g.v + dt * .75) : Math.max(-.02, g.v - dt * .75); } } }); if (KEYS[f]) { pulled = true; w = ST.side < 0 ? 0 : 1; }
-    if (!pulled && f && !ST.keep) { for (const n of [f - 1, f + 1]) if (n > 0 && n < 5 && (KEYS[n] || [...GR.values()].some(g => g.f === n && g.side > 0))) w = Math.max(w, FG[n].fl * .17); }                 // neighbours come along a little, as yours do
-    const k = pulled ? 150 : ST.regrip ? 22 : 26, d = pulled ? 21 : 9.2; F.v += ((w - F.fl) * k - F.v * d) * dt; F.fl += F.v * dt; vmax = Math.max(vmax, pulled || ST.keep ? Math.abs(F.v) : Math.abs(F.v) * .4);
+    if (!pulled && f && !ST.keep) { for (let n = 1; n < 5; n++) if (n !== f && (KEYS[n] || [...GR.values()].some(g => g.f === n && g.side > 0))) w = Math.max(w, FG[n].fl * FOLLOW[n][f]); }                 // neighbours come along a little, as yours do
+    if (!pulled && f > 2 && OBJV.want === 'pencil' && F.grip) w = Math.max(w, (FG[1].fl + FG[2].fl) / 2);                          // the two spare fingers tuck themselves away
+    const k = pulled ? KEYS[f] ? 74 : 150 : ST.regrip ? 22 : 26, d = pulled ? KEYS[f] ? 15.5 : 21 : 9.4; F.v += ((w - F.fl) * k - F.v * d) * dt; F.fl += F.v * dt; { const r = WAIT[F.v > 0 ? 0 : 1]; for (let j = 0; j < 3; j++) { F.q3[j] += (F.fl - F.q3[j]) * (1 - Math.exp(-dt * r[j])); F.lag[j] = F.q3[j] - F.fl; } } vmax = Math.max(vmax, pulled || ST.keep ? Math.abs(F.v) : Math.abs(F.v) * .4);
     if (pulled) { const g = [...GR.values()].find(q => q.f === f), side = g ? g.side : ST.side < 0 ? -1 : 1, q = Math.floor(F.p / 1.9); if (F.q !== undefined && q !== F.q) sfx.close('creak', g ? (PT.size ? ([...PT.values()][0].x / W - .5) * 1.5 : 0) : (f - 2) * .3, -.1, -.38, .04, clamp(Math.abs(F.v), .25, 1)); F.q = q; const full = side > 0 ? F.fl > .86 : F.fl < .14; if (full && !F.full) { F.full = true; onFull(f, side); } } else F.full = false; });
   cordV = Math.max(0, ez(cordV, clamp(vmax * .55, 0, 1), 12)); brushing = Math.max(0, brushing - dt * 3.2);
   // glow on what is being pulled, and on what could be
@@ -928,7 +1001,8 @@ function update(dt) {
   CUT[0] = 2; CUT[1] = CUTS.on ? SEND - ST.cut : 0; { const F = FG[1], L = segOf(1, 0), bow = BANDS.off ? BANDS.off[1].reduce((a, b) => a + b, 0) / 2 : 0; ST.bowA = ez(ST.bowA || 0, bow, 5); BOW[0] = 0; BOW[1] = ST.bowA * clamp(F.fl, 0, 1) * 11; BOW[2] = loc(L.A)[1] - 12; BOW[3] = loc(segOf(1, 1).B)[1] + 2; BOWD[0] = L.n[0]; BOWD[1] = L.n[1]; BOWD[2] = L.n[2]; if (bow) F.o[0] = F.o[1] = F.o[2] = -.3 * ST.bowA * clamp(F.fl, 0, 1); else F.o.fill(0); }
   GLF[3] = ez(GLF[3], GLF_want && live ? .8 + .5 * Math.sin(time * 2.6) : 0, 4); { const t = loc(bonePt(14, V3.mix(JT[14], JT[15], .6))), r0 = loc(V3.mix(JT[14], JT[15], .6)); GLF[0] = r0[0]; GLF[1] = r0[1] + 4; }
   // pressing a nail
-  if (pressAt) { const L = segOf(pressAt.f, 2), c = loc(V3.add(V3.add(L.A, V3.mul(L.d, L.l * .78)), V3.mul(L.n, 5 * pressAt.side))); PRESS[0] = c[0]; PRESS[1] = c[1]; PRESS[2] = c[2]; if (pressAt.on) { PRESS[3] = ez(PRESS[3], 1, 9); pressAt.t += dt; } else { const p0 = PRESS[3]; PRESS[3] = Math.max(0, PRESS[3] - dt * (.35 + .75 * Math.exp(-beatT * 3))); if (p0 > .12 && PRESS[3] <= .12 && pressAt.t > .35) { ST.refills = (ST.refills || 0) + 1; sfx.note(3 + ST.refills, W / 2, .03); if (s && s.id === 'pulse' && ST.st === 3 && !ST.win) { if (ST.refills >= 2) { ST.n = 3; win(); } else say('It went pale', 'You pushed the blood out, and it came back by itself. <b>Try another nail.</b>'); } } } }
+  if (pressAt) { const L = segOf(pressAt.f, 2), c = loc(pressAt.side < 0 ? NAIL[pressAt.f].C : V3.add(V3.add(L.A, V3.mul(L.d, L.l * .78)), V3.mul(L.n, 5))); PRESS[0] = c[0]; PRESS[1] = c[1]; PRESS[2] = c[2]; if (pressAt.on) { PRESS[3] = ez(PRESS[3], 1, 9); pressAt.t += dt; } else { const p0 = PRESS[3]; PRESS[3] = Math.max(0, PRESS[3] - dt * (.35 + .75 * Math.exp(-beatT * 3))); if (p0 > .12 && PRESS[3] <= .12 && pressAt.t > .35) { ST.refills = (ST.refills || 0) + 1; sfx.note(3 + ST.refills, W / 2, .03); if (s && s.id === 'pulse' && ST.st === 3 && !ST.win) { if (ST.refills >= 2) { ST.n = 3; win(); } else say('It went pale', 'You pushed the blood out, and it came back by itself. <b>Try another nail.</b>'); } } } }
+  wristA = ez(wristA, FG[1].grip || FG[0].grip ? 0 : -9 * sm01((FG[1].fl + FG[2].fl + FG[3].fl + FG[4].fl) / 4) + calm1 * Math.sin(time * .41) * .5, 5);
   poseHand(); if (s && live && !trans && !ST.win) s.step(dt); starring(dt); hintDot(hintF, s);
   if (rec) { rec.t += dt; if (rec.t > rec.dur) stopRec(); }
 }
@@ -1007,7 +1081,7 @@ for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true)
 if (CLEAN) { document.body.classList.add('clean', 'started'); $('#loader').classList.add('off'); }
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; }); canvas.addEventListener('webglcontextrestored', () => { glOK = initGL(); });
 requestAnimationFrame(() => setTimeout(() => {
-  poseHand(); layout(); camera(0); try { glOK = !params.has('nogl') && initGL(); } catch (e) { console.error(e); glOK = false; } if (!glOK) document.body.classList.add('nogl');
+  { const t = performance.now(), d = (fitNails(), learnFist()); perf.fist = [performance.now() - t | 0, +d.toFixed(1)]; } poseHand(); layout(); camera(0); try { glOK = !params.has('nogl') && initGL(); } catch (e) { console.error(e); glOK = false; } if (!glOK) document.body.classList.add('nogl');
   const q = params.get('scene'), i0 = q ? Math.max(0, SC.findIndex(s => s.id === q)) : AUTO ? 9 : J.at > 4 || SC[J.at] === undefined ? 0 : J.at; enter(q === 'free' ? 9 : i0); if (params.has('layer')) setLayer(params.get('layer'), 1); if (AUTO) { ST.side = 1; } Object.assign(CAM, { ...CT, s: CAM.s, tx: CAM.tx, ty: CAM.ty }); if (CLEAN) { clearW = CLEAR; for (const k in LAYER) LW[k] = LAYER[k]; }
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30));

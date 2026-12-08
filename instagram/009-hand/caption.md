@@ -33,7 +33,7 @@ Headphones on: a palm over skin, a cord sliding like silk, a slow heart, and a h
 
 Live in your browser → link in bio
 
-Made with: an open anatomical model set moving in WebGL, light that passes through skin, creases and fingerprints painted by code, and sound made live with the Web Audio API.
+Made with: an open anatomical model set moving in WebGL, light that passes through skin, nails shaped to each fingertip, and sound made live with the Web Audio API.
 
 Model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0.
 
