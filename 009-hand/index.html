@@ -164,6 +164,7 @@ body.plpick #ctl{visibility:hidden}
 body.done #ctl,body.starring #ctl{opacity:.0;pointer-events:none}body.done #say{pointer-events:auto}
 @media (max-height:500px){#ctl{bottom:max(10px,env(safe-area-inset-bottom))}#dock{left:auto;right:max(14px,env(safe-area-inset-right));bottom:auto;top:104px;transform:none;display:grid;grid-template-columns:1fr 1fr;border-radius:26px;padding:5px}#dock .sep{display:none}#dock button::after{display:none}#probe{top:calc(max(18px,env(safe-area-inset-top)) + 42px);left:max(24px,env(safe-area-inset-left));max-width:260px;font-size:13px}#probe b{font-size:25px}#say{top:calc(max(18px,env(safe-area-inset-top)) + 42px);left:max(24px,env(safe-area-inset-left));max-width:260px}#say h2{font-size:26px}#say p{font-size:13px}#title{top:56px}#title .dater{display:none}#title h1{font-size:60px;margin-top:0}#title .hint{margin-top:8px}#places{bottom:8px;display:none;width:min(620px,96vw)}#places.open{display:grid;grid-template-columns:1fr 1fr}#places .x{width:40px;min-height:40px}#bTap{left:auto;right:30px;bottom:70px}}
 @media (max-width:560px){#say{max-width:calc(100vw - 44px)}#say h2{max-width:calc(100vw - 150px)}}
+body.holding #say{opacity:.12}
 </style>
 </head>
 <body>
@@ -218,7 +219,8 @@ body.done #ctl,body.starring #ctl{opacity:.0;pointer-events:none}body.done #say{
   <ul>
     <li><b>Stroke</b> the skin and it turns clear.</li>
     <li><b>Pull a cord.</b> Put a finger on it and draw it towards the elbow, or just hold it. You can pull several at once.</li>
-    <li><b>Turn the hand</b> by dragging beside it. Pinch or scroll beside it to come closer.</li>
+    <li><b>Hold the hand with two fingers.</b> Drag to turn it any way round, twist to roll it, and pinch to come closer or carry it about. One finger beside the hand turns it too. Double-tap beside the hand to set it straight.</li>
+    <li><b>On a computer,</b> drag beside the hand or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
     <li><b>Tap any part</b> for its name.</li>
     <li><b>Five scenes</b> earn five stars: cords, letting go, holding, mending and pulse. Nothing needs to be learned by heart.</li>
   </ul>
@@ -228,7 +230,7 @@ body.done #ctl,body.starring #ctl{opacity:.0;pointer-events:none}body.done #say{
   <p>If you tap your pulse, the count stays on this page and is not saved. This is not medical advice. A fingertip that suddenly will not bend needs a doctor soon.</p>
   <h3>Keys</h3>
   <dl>
-    <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hold to pull the thumb, index, middle, ring and little finger</dd><dt><kbd>L</kbd></dt><dd>Next layer</dd><dt><kbd>V</kbd></dt><dd>Turn the hand over</dd><dt><kbd>K</kbd></dt><dd>Skin tone</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>Space</kbd></dt><dd>Go on, or tap the pulse</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
+    <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Hold to pull the thumb, index, middle, ring and little finger</dd><dt><kbd>L</kbd></dt><dd>Next layer</dd><dt><kbd>V</kbd></dt><dd>Turn the hand over</dd><dt>Arrows</dt><dd>Turn the hand any way</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Closer, further away</dd><dt><kbd>0</kbd></dt><dd>Set the hand straight</dd><dt><kbd>K</kbd></dt><dd>Skin tone</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>Space</kbd></dt><dd>Go on, or tap the pulse</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
   </dl>
   <h3>Made with</h3>
   <p>The scanned model is packed into this one page and drawn in WebGL 2. Skin and cords are bent with dual quaternions, which keep a knuckle full. Light scatters through the skin and the edges of the fingers. The nails are shaped to each fingertip, and how flesh rounds in a closed fist is worked out when the page opens. The sound is made live with Web Audio: skin, silk, a heartbeat, and a harp with one string for each finger.</p>
@@ -384,7 +386,7 @@ void main(){
 const FS_COMMON = `#version 300 es
 precision highp float; precision highp sampler2D;
 in vec3 vN, vT, vC, vR, vRN; in vec4 vA; in float vTs, vG, vO, vF, vPm; out vec4 o;
-uniform sampler2D uSh; uniform mat4 uLm; uniform float uLs, uFade; uniform vec3 uKey; uniform vec4 uBeat;
+uniform sampler2D uSh; uniform mat4 uLm; uniform float uLs, uFade, uEnd; uniform vec3 uKey; uniform vec4 uBeat;
 ${GLSL_BG}
 float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1); 
   #define H(c) fract(sin(dot(i+c,vec3(127.1,311.7,74.7)))*43758.5453)
@@ -427,7 +429,7 @@ void main(){
   vec3 c=alb*(key+amb(n)*.42+vec3(.20,.25,.34)*max(dot(n,normalize(FILL)),0.)*.8)+sss*(key*.5+.2);
   c+=ggx(n,v,uKey,rough)*vec3(3.4,3.,2.6)*sh.x*sp+ggx(n,v,normalize(FILL),rough)*vec3(.8,.9,1.1); c+=vec3(.9,.45,.25)*pow(1.-max(dot(n,v),0.),3.)*.22*max(dot(n,normalize(RIM))+.5,0.);
   c+=em; c*=mix(1.,.5,uDim);
-  float fd=smoothstep(uFade-8.,uFade+62.,vR.y); c=mix(bg(gl_FragCoord.xy),c,fd*fd); o=vec4(tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.,uKind==5?clamp(.46+.4*pow(1.-abs(dot(n,v)),1.5)+uTint.a*.3,0.,1.):1.);
+  float fd=smoothstep(uFade-8.,uFade+62.,vR.y); if(fd<.03||uEnd>0.&&ign(gl_FragCoord.xy+11.)>mix(1.,fd*1.15,uEnd)) discard; c=mix(bg(gl_FragCoord.xy),c,fd*fd); o=vec4(tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.,uKind==5?clamp(.46+.4*pow(1.-abs(dot(n,v)),1.5)+uTint.a*.3,0.,1.):1.);
 }`;
 const FS_SK = FS_COMMON + `
 uniform sampler2D uSk, uMk; uniform vec3 uAlb, uDeep; uniform float uMel, uClear, uFlush; uniform vec4 uPress, uFing; uniform vec2 uSkS; uniform vec3 uNc[5], uNd[5], uNa[5], uNn[5], uVd[5], uVa[5], uVn[5]; uniform vec4 uNs[5];
@@ -458,7 +460,7 @@ void main(){
   vec2 mt=vec2((vR.x+80.)/200.,(vR.y+260.)/420.); float cl=clamp(max(uClear,texture(uMk,mt).r),0.,1.); cl=smoothstep(.0,1.,cl); float ndv=max(dot(gn,v),0.);
   vec3 gc=mix(uAlb*vec3(1.1,.9,.8)+.12,vec3(.98,.80,.66),.45)*(.34+.5*max(nl,0.)+.35*(1.-ndv))+ggx(gn,v,uKey,.28)*2.6+ggx(gn,v,normalize(FILL),.3)*1.6; float ga=pow(1.-ndv,2.1)*.62+.035+smoothstep(.75,.4,m.r)*.05+nail*.07+.10*exp(-sd*sd*3.); ga+=dot(ggx(gn,v,uKey,.28)*vec3(1.),vec3(.3));
   float edge=smoothstep(.02,.35,cl)*smoothstep(.98,.5,cl); c=mix(c,gc,cl)+vec3(1.,.5,.22)*edge*.22; float al=mix(1.,clamp(ga,0.,.9),cl); { vec2 q=(vR.xy-uFing.xy)*vec2(1.,.36); float g=uFing.w*smoothstep(15.,9.,length(q)); c=mix(c,vec3(1.3,.62,.16),clamp(g*.65,0.,.85)*mix(.4,1.,cl)); al=clamp(al+g*(.16+.5*pow(1.-ndv,1.5)),0.,1.); }
-  float fd=smoothstep(uFade-8.,uFade+62.,vR.y); fd*=fd; c=mix(bg(gl_FragCoord.xy),c,fd); if(cl>.5) al*=fd; c=tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.; o=vec4(c,al);
+  float fd=smoothstep(uFade-8.,uFade+62.,vR.y); float inn=step(dot(normalize(vN),v),0.); float dk=max(uEnd*(1.-smoothstep(70.,100.,vR.y)),smoothstep(.75,1.,uEnd)); if(fd<.03||inn*uEnd>.5&&vR.y<8.&&uEnd>.5) discard; fd*=1.-inn*dk; if(fd<.03&&cl>.5) discard; fd*=fd; c=mix(bg(gl_FragCoord.xy),c,fd); if(cl>.5) al*=fd; c=tone(c)+(ign(gl_FragCoord.xy+7.)-.5)/255.; o=vec4(c,al);
 }`;
 const VS_Q = `#version 300 es
 in vec2 p; void main(){ gl_Position=vec4(p,.99999,1.); }`;
@@ -585,20 +587,23 @@ let W = 1, H = 1, DPR = 1, portrait = false, paused = false;
 const CAM = { yaw: 0, pitch: 0, roll: 0, zoom: 1, cx: 0, cy: 40, cz: 0, s: 2.4, tx: .5, ty: .5 }, CT = { ...CAM };   // what is, and where it is going
 const MV = new Float32Array(16), MP = new Float32Array(16), ML = new Float32Array(16), DIST = 1150;
 let VR = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+// how the visitor holds the hand: a free turn q, a shift o (mm) and a zoom z, on top of the scene's own view. t is where it is going, w is the spin left when the fingers let go
+const HOLD = { q: [0, 0, 0, 1], o: [0, 0, 0], z: 1, t: { q: [0, 0, 0, 1], o: [0, 0, 0], z: 1 }, r: [0, 0, 0], w: [0, 0], k: 3.4 };
+const zoomNow = () => CAM.zoom * HOLD.z;
 function camera(t) {
   const sway = REDUCED || FRAME ? 0 : 1, y = CAM.yaw + Math.sin(t * .23) * .035 * sway, p = CAM.pitch + Math.sin(t * .31 + 1) * .02 * sway, r = CAM.roll, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r);
-  let a = [cy, 0, sy], b = [sp * sy, cp, -sp * cy], c = [-cp * sy, sp, cp * cy]; const a2 = [0, 1, 2].map(i => cr * a[i] - sr * b[i]), b2 = [0, 1, 2].map(i => sr * a[i] + cr * b[i]); const w = v => [0, 1, 2].map(i => v[0] * X[i] + v[1] * U[i] + v[2] * P[i]); VR = [w(a2), w(b2), w(c)];
+  let a = [cy, 0, sy], b = [sp * sy, cp, -sp * cy], c = [-cp * sy, sp, cp * cy]; const a2 = [0, 1, 2].map(i => cr * a[i] - sr * b[i]), b2 = [0, 1, 2].map(i => sr * a[i] + cr * b[i]); const w = v => [0, 1, 2].map(i => v[0] * X[i] + v[1] * U[i] + v[2] * P[i]); const B = [w(a2), w(b2), w(c)], rx = qrot(HOLD.q, [1, 0, 0]), ry = qrot(HOLD.q, [0, 1, 0]), rz = qrot(HOLD.q, [0, 0, 1]); VR = [0, 1, 2].map(i => [0, 1, 2].map(j => rx[i] * B[0][j] + ry[i] * B[1][j] + rz[i] * B[2][j]));
   const C = V3.add(ORG, V3.add(V3.add(V3.mul(X, CAM.cx), V3.mul(U, CAM.cy)), V3.mul(P, CAM.cz)));
-  for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) MV[j * 4 + i] = VR[i][j]; MV[12 + i] = -V3.dot(VR[i], C); } MV[14] -= DIST; MV[15] = 1;
-  const S = CAM.s * CAM.zoom * DIST, n = 300, f = 2400; MP.fill(0); MP[0] = 2 * S / W; MP[5] = 2 * S / H; MP[8] = -(2 * CAM.tx - 1); MP[9] = 2 * CAM.ty - 1; MP[10] = -(f + n) / (f - n); MP[11] = -1; MP[14] = -2 * f * n / (f - n);
+  for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) MV[j * 4 + i] = VR[i][j]; MV[12 + i] = HOLD.o[i] - V3.dot(VR[i], C); } MV[14] -= DIST; MV[15] = 1;
+  const S = CAM.s * zoomNow() * DIST, n = 300, f = 2400; MP.fill(0); MP[0] = 2 * S / W; MP[5] = 2 * S / H; MP[8] = -(2 * CAM.tx - 1); MP[9] = 2 * CAM.ty - 1; MP[10] = -(f + n) / (f - n); MP[11] = -1; MP[14] = -2 * f * n / (f - n);
 }
-function scr(p) { const x = V3.dot(VR[0], p) + MV[12], y = V3.dot(VR[1], p) + MV[13], z = V3.dot(VR[2], p) + MV[14], k = CAM.s * CAM.zoom * DIST / -z; return [CAM.tx * W + x * k, CAM.ty * H - y * k, z, k]; }
+function scr(p) { const x = V3.dot(VR[0], p) + MV[12], y = V3.dot(VR[1], p) + MV[13], z = V3.dot(VR[2], p) + MV[14], k = CAM.s * zoomNow() * DIST / -z; return [CAM.tx * W + x * k, CAM.ty * H - y * k, z, k]; }
 // ── draw
 const LAYER = { skin: 1, arm: 0, small: 0, cords: 1, back: 1, bone: 1, blood: 0, vein: 0, bands: 0 }, LW = { ...LAYER };     // how much of each is there
 const KEY = V3.nz([-.50, .62, .62]), PRESS = [0, 0, 0, 0], GLF = [0, 0, 0, 0], BEAT = [0, 0, 0, 0]; let CLEAR = 0, clearW = 0, FLUSH = 0, TONEI = 1, FADE = -190, warm = 0, TONE = null;
 const ORDER = { bone: Object.keys(MESH).filter(k => MESH[k].kind === 1), cords: ['fdp', 'fds', 'fds2', 'fpl'], back: ['edc', 'ei', 'edm', 'epl', 'epb', 'apl'], arm: Object.keys(MESH).filter(k => MESH[k].grp === 9), small: Object.keys(MESH).filter(k => MESH[k].grp === 10 || k === 'ret'), blood: ['art'], vein: ['vein'], bands: [] };
 function uni(g, sh) {
-  const u = g.u; gl.useProgram(g.p); gl.uniform4fv(u.uQ, QD); gl.uniform1fv(u.uFx, FX); gl.uniform3fv(u.uX, X); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uPp, P); gl.uniform3fv(u.uO, ORG); gl.uniform4fv(u.uPull, PULL); gl.uniform4fv(u.uGlow, GLOW); gl.uniform4fv(u.uBow, BOW); gl.uniform3fv(u.uBowD, BOWD); gl.uniform4fv(u.uBeat, BEAT); gl.uniform1f(u.uFade, FADE); if (u.uCut) gl.uniform4fv(u.uCut, CUT);
+  const u = g.u; gl.useProgram(g.p); gl.uniform4fv(u.uQ, QD); gl.uniform1fv(u.uFx, FX); gl.uniform3fv(u.uX, X); gl.uniform3fv(u.uU, U); gl.uniform3fv(u.uPp, P); gl.uniform3fv(u.uO, ORG); gl.uniform4fv(u.uPull, PULL); gl.uniform4fv(u.uGlow, GLOW); gl.uniform4fv(u.uBow, BOW); gl.uniform3fv(u.uBowD, BOWD); gl.uniform4fv(u.uBeat, BEAT); { const e = clamp((-V3.dot(VR[2], U) - .2) / .45, 0, 1), E = e * e * (3 - 2 * e); const e2 = clamp((-V3.dot(VR[2], U) - .7) / .25, 0, 1); gl.uniform1f(u.uFade, FADE + E * 62 + (u.uClear ? e2 * e2 * (3 - 2 * e2) * 66 + clamp((-V3.dot(VR[2], U) - .93) / .06, 0, 1) * 46 : 0)); if (u.uEnd) gl.uniform1f(u.uEnd, E); }          // seen from the elbow, the arm gives way sooner, so that it does not hide the hand if (u.uCut) gl.uniform4fv(u.uCut, CUT);
   if (sh) { gl.uniformMatrix4fv(u.uV, false, LV); gl.uniformMatrix4fv(u.uPr, false, LP); return; }
   gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); gl.uniform2f(u.uRes, canvas.width, canvas.height); gl.uniform1f(u.uT, time); gl.uniform1f(u.uWarm, warm); gl.uniform3fv(u.uKey, KEY); gl.uniformMatrix4fv(u.uLm, false, ML); gl.uniform1f(u.uLs, .0085); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GB.sh); gl.uniform1i(u.uSh, 0);
 }
@@ -822,7 +827,7 @@ function setLayer(k, quiet) { unname(); LAY = k; const L = LAYERS[k]; CLEAR = L.
 let maskOut = 0;
 function say(h, p, btn) { if (sayH.textContent !== h) sayH.textContent = h; if (sayP.innerHTML !== p) { sayP.innerHTML = p; if (document.body.classList.contains('named')) unname(); sayEl.classList.remove('fresh'); void sayEl.offsetWidth; sayEl.classList.add('fresh'); } goB.hidden = !btn; if (btn) goB.querySelector('span').textContent = btn; }
 // ── the camera for each moment
-function look(o) { const L = portrait; const d = { yaw: 0, pitch: .06, roll: L ? 0 : -.30, zoom: 1, cx: L ? 8 : 10, cy: L ? 36 : 50, cz: 10, ...o, ...(L ? {} : o.wide || {}) }; delete d.wide; Object.assign(CT, d); ST.look = o; }
+function look(o) { const L = portrait; const d = { yaw: 0, pitch: .06, roll: L ? 0 : -.30, zoom: 1, cx: L ? 8 : 10, cy: L ? 36 : 50, cz: 10, ...o, ...(L ? {} : o.wide || {}) }; delete d.wide; Object.assign(CT, d); if (ST.look !== o) letBe(); ST.look = o; }
 let TY = .5, titleY = 1, room = 0, roomW = 0, roomT = -1; let userTurn = { yaw: 0, pitch: 0 };
 // ───────────────────────────────────────────── the scenes
 const SC = [
@@ -882,11 +887,11 @@ const PINCH = { f: [way(0, [3.1, 27.3, 30.2]), way(1, [34.6, 45.2, 7.1]), way(2,
 // ── one scene to the next
 let trans = 0, transTo = null;
 function enter(i) {
-  ST.i = i; ST.st = 0; ST.t = 0; ST.n = 0; ST.done = {}; ST.win = false; ST.keep = false; ST.play = true; ST.idle = 0; ST.holdT = 0; demo = 0; DEEPCUT.f = -1; CUTS.on = false; ST.bow = 0; BANDS.off = null; OBJV.want = null; GLF_want = 0; ST.refills = 0; tapB.hidden = true; PRESS[3] = 0; userTurn.yaw = userTurn.pitch = 0; GR.clear(); ST.feeling = false; FADEW = -190; FG.forEach(F => { F.keep = undefined; }); sayEl.classList.remove('off'); DIMF = 0;
+  ST.i = i; ST.st = 0; ST.t = 0; ST.n = 0; ST.done = {}; ST.win = false; ST.keep = false; ST.play = true; ST.idle = 0; ST.holdT = 0; demo = 0; DEEPCUT.f = -1; CUTS.on = false; ST.bow = 0; BANDS.off = null; OBJV.want = null; GLF_want = 0; ST.refills = 0; tapB.hidden = true; PRESS[3] = 0; userTurn.yaw = userTurn.pitch = 0; letBe(); GR.clear(); ST.feeling = false; FADEW = -190; FG.forEach(F => { F.keep = undefined; }); sayEl.classList.remove('off'); DIMF = 0;
   FG.forEach(F => { F.gripN = null; F.lock = 0; }); TH.gripN = null; SP.gripN = null; ST.regrip = true; document.body.classList.remove('done', 'starring'); starEl.classList.remove('on', 'say'); starT = 0; J.at = i; save();
   const s = SC[i]; if (!s) return free(); ST.N = s.N; s.enter(); hud();
 }
-function free() { ST.N = 0; ST.rest = .1; ST.side = 0; ST.play = true; setLayer('cords', 1); look({}); say('Yours to explore', 'Pull any cord, on either side. Choose a layer below, and <b>tap anything to learn its name</b>.'); hud(); }
+function free() { ST.N = 0; ST.rest = .1; ST.side = 0; ST.play = true; setLayer('cords', 1); look({}); say('Yours to explore', 'Pull any cord and tap anything for its name. <b>Two fingers turn the hand any way. Pinch to come closer.</b>'); hud(); }
 function go(i) { if (trans) return; transTo = i; trans = .001; sfx.close('slide', 0, .2, -.5, .3); }
 function hud() { const s = SC[ST.i]; $('#hPlace').textContent = s ? s.n : Object.keys(J.stars).length > 4 ? 'All five done' : 'Explore'; $('#hUp').innerHTML = s ? `${ST.n}<em> / ${ST.N}</em>` : ''; $('#hLine').textContent = s ? s.count : ''; const n = Object.keys(J.stars).length; $('#hStars').innerHTML = n ? STARSVG + n : ''; }
 let starT = 0;
@@ -908,12 +913,37 @@ function cordAt(x, y) {                                                  // the 
 }
 const facing = () => V3.dot(VR[2], P);
 function skinAt(x, y) {                                                  // where on the arm a touch lands, in the arm's own frame (good enough near the palm's plane)
-  const a = scr(wld(0, 0, 10)), b = scr(wld(10, 0, 10)), c = scr(wld(0, 10, 10)), ux = (b[0] - a[0]) / 10, uy = (b[1] - a[1]) / 10, vx = (c[0] - a[0]) / 10, vy = (c[1] - a[1]) / 10, d = ux * vy - uy * vx, X0 = x - a[0], Y0 = y - a[1]; return [(X0 * vy - Y0 * vx) / d, (ux * Y0 - uy * X0) / d]; }
+  const a = scr(wld(0, 0, 10)), b = scr(wld(10, 0, 10)), c = scr(wld(0, 10, 10)), ux = (b[0] - a[0]) / 10, uy = (b[1] - a[1]) / 10, vx = (c[0] - a[0]) / 10, vy = (c[1] - a[1]) / 10, d0 = ux * vy - uy * vx, lim = .18 * CAM.s * CAM.s, d = Math.abs(d0) < lim ? lim * (d0 < 0 ? -1 : 1) : d0, X0 = x - a[0], Y0 = y - a[1]; return [(X0 * vy - Y0 * vx) / d, (ux * Y0 - uy * X0) / d]; }
 // ── fingers on the glass
-const PT = new Map(); let pinch = null;
+// One finger beside the cords turns the hand. Two fingers hold it: drag to turn it any way round, twist to roll it, pinch to come closer and carry it about.
+const PT = new Map(); let two = null;
+function spin(v, a, r) { const T = HOLD.t, d = qax(v, a), q = qmul(d, T.q), l = Math.hypot(...q); T.q = q.map(n => n / l); T.o = V3.add(r, qrot(d, V3.sub(T.o, r))); hem(); HOLD.k = 18; }          // turn about a point r, so that what you look at stays where it is
+function roam(dx, dy) { const l = Math.hypot(dx, dy); if (l > 0) spin([dy / l, dx / l, 0], l * .0078, HOLD.r); }
+const perPx = () => CAM.s * CT.zoom * HOLD.t.z, under = (x, y) => [(x - CAM.tx * W) / perPx(), (CAM.ty * H - y) / perPx(), HOLD.t.o[2]];
+function nearer(k, x, y) { const T = HOLD.t, a = under(x, y); T.z = clamp(CT.zoom * T.z * k, .55, 4.6) / CT.zoom; const b = under(x, y); T.o[0] += b[0] - a[0]; T.o[1] += b[1] - a[1]; hem(); HOLD.k = 18; }
+function carry(dx, dy) { const T = HOLD.t, k = perPx(); T.o[0] += dx / k; T.o[1] -= dy / k; hem(); HOLD.k = 18; }
+function hem() { const T = HOLD.t, k = perPx(), c = 115 * Math.max(0, 1 - 1 / (CT.zoom * T.z)), X1 = W * .36 / k + c, Y1 = H * .28 / k + c; T.o[0] = clamp(T.o[0], -X1, X1); T.o[1] = clamp(T.o[1], -Y1, Y1); T.o[2] = clamp(T.o[2], -130, 130); }          // it can be carried, but not lost
+function pivot() {                                                       // what it turns about: the palm, or close up, the joint in the middle of the view
+  HOLD.w = [0, 0]; HOLD.r = HOLD.t.o.slice(); if (zoomNow() < 1.35) return; let b = null; for (let f = 0; f < 5; f++) for (const p of [...FB[f].map(i => bonePt(i, JT[i])), bonePt(FB[f][2], TIPS[f]), bonePt(1, JT[1])]) { const q = scr(p), d = Math.hypot(q[0] - W / 2, q[1] - H / 2); if (!b || d < b.d) b = { d, p }; } HOLD.r = [0, 1, 2].map(i => V3.dot(VR[i], b.p) + MV[12 + i]); HOLD.r[2] += DIST; }
+function letBe() { const T = HOLD.t; T.q = [0, 0, 0, 1]; T.o = [0, 0, 0]; T.z = 1; HOLD.w = [0, 0]; HOLD.k = 3.4; }
+const held = () => { const T = HOLD.t; return Math.abs(T.q[3]) < .9995 || Math.hypot(...T.o) > 1 || Math.abs(T.z - 1) > .02; };
+function airy(x, l) { if (Math.random() < l * .012) sfx.close('air', (x / W - .5) * 2, 0, -.6, .1); }
+const pairNow = () => { const [a, b] = [...PT.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)), a: Math.atan2(b.y - a.y, b.x - a.x) }; };
+function takeHold() { unname(); PT.forEach((q, id) => { if (q.mode === 'feel') ST.feeling = false; if (q.mode === 'press' && pressAt) pressAt.on = false; if (q.mode === 'mend') ST.mend = false; GR.delete(id); q.mode = 'two'; }); document.body.classList.add('holding'); const n = pairNow(); two = { how: '', ...n, x0: n.x, y0: n.y, d0: n.d, tw: 0, t: performance.now() }; pivot(); }
+// two fingers that land together on cords: are they pulling, or taking hold of the hand?
+function sortTwo() { const P2 = [...PT], m = P2.map(([id, q]) => { const g = GR.get(id), x = q.x - q.x0, y = q.y - q.y0, l = Math.hypot(x, y); return { g, l, u: g && l ? (x * g.dir[0] + y * g.dir[1]) / l : 0 }; }), hi = Math.max(m[0].l, m[1].l), lo = Math.min(m[0].l, m[1].l); if (hi < 12 || lo < 5 && hi < 26) return; two = null; if (m.some(n => n.l >= 5 && (!n.g || n.u < .78))) takeHold(); }
+function moveTwo() {
+  const n = pairNow(), G = two, dx = n.x - G.x, dy = n.y - G.y, k = n.d / G.d, da = Math.atan2(Math.sin(n.a - G.a), Math.cos(n.a - G.a)), was = G.how; G.x = n.x; G.y = n.y; G.d = n.d; G.a = n.a; G.tw += da; const spread = Math.abs(Math.log(n.d / G.d0)), far = Math.abs(n.d - G.d0), mv = Math.hypot(n.x - G.x0, n.y - G.y0), now = performance.now(), dt = Math.max(4, now - G.t) / 1000; G.t = now;
+  if (!G.how) { if (spread > .1 && far > 14) G.how = 'near'; else if (mv > 10) G.how = 'turn'; else if (Math.abs(G.tw) > .14) G.how = 'roll'; } else if (G.how !== 'near' && spread > .22 && far > 30) G.how = 'near';
+  if (!G.rolls && Math.abs(G.tw) > .14) G.rolls = true; if (!G.how || !was) return;
+  if (G.how === 'near') { nearer(k, n.x, n.y); carry(dx, dy); if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
+  else { roam(dx, dy); if (G.rolls) spin([0, 0, 1], -da, HOLD.r); const e = 1 - Math.exp(-dt * 18); HOLD.w = [lerp(HOLD.w[0], dx / dt, e), lerp(HOLD.w[1], dy / dt, e)]; }
+  airy(n.x, Math.hypot(dx, dy) + Math.abs(da) * 60);
+}
 canvas.addEventListener('pointerdown', e => {
-  e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, fresh = !started(); interact(); closeList(); ST.idle = 0; hideHint(); const p = { x, y, x0: x, y0: y, t0: performance.now(), mv: 0, mode: 'turn' }; PT.set(e.pointerId, p);
-  if (PT.size === 2 && [...PT.values()].every(q => q.mode !== 'cord')) { const [a, b] = [...PT.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: CT.zoom }; PT.forEach(q => { q.mode = 'pinch'; }); return; }
+  e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, fresh = !started(); interact(); closeList(); ST.idle = 0; hideHint(); const p = { x, y, x0: x, y0: y, t0: performance.now(), tm: 0, mv: 0, mode: 'turn' }, first = [...PT.values()][0]; PT.set(e.pointerId, p); if (PT.size === 1) { two = null; pivot(); if (e.button === 2 || e.shiftKey) { p.mode = 'carry'; return; } }
+  if (PT.size > 2 && two) { p.mode = 'none'; return; }
+  if (PT.size === 2) { const c1 = [...GR.values()][0], c2 = cordAt(x, y); if (first.mode !== 'cord' || performance.now() - first.t0 < 320 && first.mv < 12 && (zoomNow() > 1.6 || c1 && c2 && c1.f === c2.f)) { takeHold(); return; } if (performance.now() - first.t0 < 320 && first.mv < 12) { two = { how: 'sort', t0: performance.now() }; first.x0 = first.x; first.y0 = first.y; } }
   const s = SC[ST.i], on = pick(x, y);
   if (s && s.id === 'cords' && ST.st === 0 && LAY === 'skin') { p.mode = 'brush'; stroke(p, x, y); return; }
   if (s && s.id === 'mend' && ST.st === 1) { p.mode = 'mend'; mendTo(x, y, true); return; }
@@ -925,26 +955,33 @@ const FOLLOW = [[0, 0, 0, 0, 0], [0, 0, .12, .04, .02], [0, .09, 0, .26, .08], [
 function grab(id, p, c, x, y) { unname(); p.mode = 'cord'; const F = FG[c.f]; GR.set(id, { ...c, x0: x, y0: y, p0: F.fl, v: F.fl, t: 0, still: 0, tick: 0 }); sfx.close('tap', (x / W - .5) * 1.8, 0, -.4, .06, 420); }
 canvas.addEventListener('pointermove', e => {
   const p = PT.get(e.pointerId); if (!p) return; const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; p.mv = Math.max(p.mv, Math.hypot(x - p.x0, y - p.y0)); ST.idle = 0;
-  if (p.mode === 'pinch' && pinch && PT.size >= 2) { const [a, b] = [...PT.values()]; CT.zoom = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, .6, 3.2); return; }
+  if (two && two.how === 'sort') { if (performance.now() - two.t0 > 500) two = null; else if (PT.size === 2) { sortTwo(); if (two && two.how !== 'sort') return; } }
+  if (p.mode === 'two') { if (two && PT.size >= 2) moveTwo(); return; } if (p.mode === 'carry') { carry(dx, dy); airy(x, Math.hypot(dx, dy)); return; }
   if (p.mode === 'brush') return stroke(p, x, y, Math.hypot(dx, dy)); if (p.mode === 'mend') return mendTo(x, y);
-  if (p.mode === 'cord') { const g = GR.get(e.pointerId); if (!g) return; const F = FG[g.f], mm = ((x - g.x0) * g.dir[0] + (y - g.y0) * g.dir[1]) / (CAM.s * CAM.zoom), full = g.side > 0 ? Math.min(F.max, 27) : 18, nv = g.side > 0 ? clamp(g.p0 + Math.max(mm, 0) / full, 0, 1.04) : clamp(g.p0 - Math.max(mm, 0) / full, -.04, 1); if (Math.hypot(dx, dy) > .6) g.still = 0; if (mm < -10 && g.side > 0) g.v = clamp(g.p0 + mm / full, 0, 1); else g.v = g.side > 0 ? Math.max(nv, g.held ? g.v - .04 : nv) : nv; g.mm = mm; return; }
-  if (p.mode === 'turn' && p.mv > 5) { if (probe.classList.contains('on')) unname(); userTurn.yaw += dx * .0085 * (Math.cos(CAM.roll) < 0 ? -1 : 1); userTurn.pitch = clamp(userTurn.pitch + dy * .005, -.9, .9); if (p.mv > 8 && Math.random() < .08) sfx.close('air', (x / W - .5) * 2, 0, -.6, .1); }
+  if (p.mode === 'cord') { const g = GR.get(e.pointerId); if (!g) return; const F = FG[g.f], mm = ((x - g.x0) * g.dir[0] + (y - g.y0) * g.dir[1]) / (CAM.s * zoomNow()), full = g.side > 0 ? Math.min(F.max, 27) : 18, nv = g.side > 0 ? clamp(g.p0 + Math.max(mm, 0) / full, 0, 1.04) : clamp(g.p0 - Math.max(mm, 0) / full, -.04, 1); if (Math.hypot(dx, dy) > .6) g.still = 0; if (mm < -10 && g.side > 0) g.v = clamp(g.p0 + mm / full, 0, 1); else g.v = g.side > 0 ? Math.max(nv, g.held ? g.v - .04 : nv) : nv; g.mm = mm; return; }
+  if (p.mode === 'turn' && p.mv > 5) { if (probe.classList.contains('on')) unname(); const now = performance.now(), dt = Math.max(4, now - (p.tm || now - 16)) / 1000, e = 1 - Math.exp(-dt * 18); p.tm = now; roam(dx, dy); HOLD.w = [lerp(HOLD.w[0], dx / dt, e), lerp(HOLD.w[1], dy / dt, e)]; airy(x, Math.hypot(dx, dy)); }
 });
 function lift(e) {
-  const p = PT.get(e.pointerId); if (!p) return; PT.delete(e.pointerId); if (PT.size < 2) pinch = null; if (p.mode === 'pinch') { PT.forEach(q => { q.mode = 'none'; }); return; } if (p.mode === 'feel') ST.feeling = false; if (p.mode === 'press' && pressAt) pressAt.on = false;
+  const p = PT.get(e.pointerId); if (!p) return; PT.delete(e.pointerId); if (p.mode === 'two') { if (two && (two.how === 'near' || performance.now() - two.t > 70) || REDUCED) HOLD.w = [0, 0]; two = null; document.body.classList.remove('holding'); PT.forEach(q => { q.mode = 'none'; }); return; } if (PT.size < 2) two = null; if (p.mode === 'none' || p.mode === 'carry') return; if (p.mode === 'turn' && (REDUCED || performance.now() - p.tm > 70)) HOLD.w = [0, 0]; if (p.mode === 'feel') ST.feeling = false; if (p.mode === 'press' && pressAt) pressAt.on = false;
   const g = GR.get(e.pointerId); if (g) { GR.delete(e.pointerId); if (p.mv < 6 && performance.now() - p.t0 < 260) { name(p.x, p.y); } else if (!ST.keep) sfx.close('exhale', (p.x / W - .5) * 1.5, 0, -.5, .15); return; }
   if (p.mv < 8 && performance.now() - p.t0 < 420 && e.type === 'pointerup') tap(p.x, p.y);
 }
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, lift);
-canvas.addEventListener('wheel', e => { e.preventDefault(); CT.zoom = clamp(CT.zoom * Math.exp(-e.deltaY * .0016), .6, 3.2); }, { passive: false });
-for (const t of ['touchstart', 'touchmove', 'gesturestart']) canvas.addEventListener(t, e => e.preventDefault(), { passive: false });
+// a trackpad: two fingers turn it, a pinch comes closer, a twist rolls it. A mouse wheel comes closer
+let padT = -1e9, gest = null;
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (gest) return; ST.idle = 0; interact(); const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, now = performance.now(); if (e.ctrlKey) { nearer(Math.exp(-clamp(e.deltaY, -40, 40) * .011), x, y); return; }
+  if (e.deltaMode === 0 && (e.deltaX !== 0 || Math.abs(e.deltaY) < 40)) { if (now - padT > 400) { unname(); pivot(); } padT = now; } if (now - padT < 400) { padT = now; roam(-e.deltaX * .8, -e.deltaY * .8); airy(x, Math.hypot(e.deltaX, e.deltaY) * .6); } else nearer(Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * .0016), x, y); }, { passive: false });
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) canvas.addEventListener(t, e => { e.preventDefault(); if (PT.size || COARSE) { gest = null; return; } if (t === 'gesturestart') { interact(); unname(); pivot(); gest = { s: 1, a: 0, on: false }; return; } if (!gest) return; const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; nearer(e.scale / gest.s, x, y); gest.s = e.scale; if (Math.abs(e.rotation) > 8 && !gest.on) { gest.on = true; gest.a = e.rotation; } if (gest.on) { spin([0, 0, 1], -(e.rotation - gest.a) * RAD, under(x, y)); gest.a = e.rotation; } if (t === 'gestureend') gest = null; }, { passive: false });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+for (const t of ['touchstart', 'touchmove']) canvas.addEventListener(t, e => e.preventDefault(), { passive: false });
 function stroke(p, x, y, d = 0) { const on = pick(x, y); if (!on) return; const [u, v] = skinAt(x, y); brushed += brush(u, v, portrait ? 30 : 30, .5); MASK.any = true; brushing = Math.min(1, brushing + d * .03); audio.px = (x / W - .5) * 1.8; if (Math.random() < .05 + d * .01) sfx.close('skin', audio.px, 0, -.35, .04); }
 function nearWrist(x, y) { const q = scr(bonePt(0, WRIST)); return Math.hypot(x - q[0], y - q[1]) < Math.max(54, 22 * q[3]); }
 const WRIST = (() => { let b = null; for (const A of ART) if (A.s0 === 0) for (const q of A.q) { const l = loc(q.p); if (l[0] > 12 && l[1] < -20 && l[1] > -34 && (!b || l[0] > b[1])) b = [q.p, l[0]]; } return b ? b[0] : JT[1]; })();
 function tipNear(x, y) { let b = null; for (let f = 0; f < 5; f++) { const q = scr(bonePt(FB[f][2], TIPS[f])), j = scr(bonePt(FB[f][2], JT[FB[f][2]])), m = [(q[0] + j[0]) / 2, (q[1] + j[1]) / 2], d = Math.hypot(x - m[0], y - m[1]); if (d < 44 && (!b || d < b.d)) b = { d, f }; } return b; }
 function mendTo(x, y, first) { const L = DEEP[3], q = lineScr(L); let b = null; for (let i = 0; i < q.length; i++) { const d = Math.hypot(x - q[i][0], y - q[i][1]); if (L[i].s > SEND - CUTMAX - 16 && (!b || d < b.d)) b = { d, s: L[i].s, i }; } const e = SEND - ST.cut; if (first) { ST.mend = b && b.d < 60 && b.s < e + 34; return; } if (!ST.mend || !b || b.d > 90) return; const to = clamp(SEND - b.s - 4, 0, CUTMAX), c0 = ST.cut; ST.cut = lerp(ST.cut, Math.min(CUTMAX, to), .45); if (Math.abs(c0 - ST.cut) > .3) { cordV = Math.min(1, cordV + .3); if (Math.floor(c0 / 4) !== Math.floor(ST.cut / 4)) sfx.close('creak', (x / W - .5) * 1.6, 0, -.4, .05); } }
+let offT = -1e9;
 function tap(x, y) {
-  const s = SC[ST.i];
+  const s = SC[ST.i]; if (!pick(x, y, true)) { const now = performance.now(); if (now - offT < 420 && held()) { offT = -1e9; letBe(); sfx.close('air', 0, 0, -.5, .2); return; } offT = now; }
   if (s && s.id === 'mend') {
     if (ST.st === 0) { const n = tipNear(x, y); if (!n) return name(x, y); if (n.f === 3) { ST.st = 1; demo = 0; setLayer('cords'); LAYER.bands = 0; LAYER.back = 0; look({ yaw: -.12, cy: portrait ? 58 : 60, cx: -4, zoom: portrait ? 1.3 : 1.3 }); sfx.note(3, x, .03); say('The ring finger', 'Two cords run up this finger. One stops at the middle bone. The deep one should reach the tip, but it has slipped back into the palm. <b>Draw its loose end up to the tip.</b>'); } else { sfx.close('tap', 0, 0, -.5, .05, 300); say('Not that one', `The ${NICE[n.f]} bends right to its tip. <b>Look for one that stays straight at the end.</b>`); } return; }
     if (ST.st === 4) { const o = BANDS.off && BANDS.off[1]; let b = null; BANDS[1].forEach((B, i) => { const q = scr(bonePt(B.b, B.c)), d = Math.hypot(x - q[0], y - q[1]); if (o[i] && d < 70 && (!b || d < b.d)) b = { d, i }; }); if (b) { o[b.i] = 0; sfx.close('snap', (x / W - .5) * 1.6, 0, -.35, .08); sfx.note(4 + b.i, x, .035); if (!o.some(v => v)) { ST.st = 5; ST.t = 0; ST.n = 2; hud(); say('Held close again', 'Close to the bone, a short pull of the cord bends the finger a long way.'); setTimeout(() => { if (SC[ST.i] === s && ST.st === 5) win(); }, 4200); } return; } } }
@@ -976,6 +1013,8 @@ function update(dt) {
   // turning to another scene: the light goes down, and comes up again
   if (trans) { trans += dt; if (transTo !== null && trans > .55) { const i = transTo; transTo = null; enter(i); } if (trans > 1.15) trans = 0; document.body.style.setProperty('--dim', trans && trans < 1.1 ? Math.sin(clamp(trans / 1.1, 0, 1) * Math.PI) : 0); }
   const ez = (a, b, k) => lerp(a, b, 1 - Math.exp(-dt * k)), turn = AUTO ? Math.sin(time * .24) * .55 : 0; CAM.yaw = ez(CAM.yaw, CT.yaw + userTurn.yaw + turn, 3.4); CAM.pitch = ez(CAM.pitch, CT.pitch + userTurn.pitch, 3.4); for (const k of ['roll', 'cx', 'cy', 'cz', 'zoom']) CAM[k] = ez(CAM[k], CT[k], 2.6);
+  { const T = HOLD.t, w = Math.hypot(...HOLD.w); if (w && ![...PT.values()].some(q => q.mode === 'two' || q.mode === 'turn')) { if (w < 14) HOLD.w = [0, 0]; else { const g = Math.min(1, 1000 / w); roam(HOLD.w[0] * g * dt, HOLD.w[1] * g * dt); HOLD.w = HOLD.w.map(v => v * g * Math.exp(-dt * 6)); } }
+    const u = 1 - Math.exp(-dt * HOLD.k), s = HOLD.q[0] * T.q[0] + HOLD.q[1] * T.q[1] + HOLD.q[2] * T.q[2] + HOLD.q[3] * T.q[3] < 0 ? -1 : 1, q = HOLD.q.map((v, i) => lerp(v, T.q[i] * s, u)), l = Math.hypot(...q); HOLD.q = q.map(v => v / l); HOLD.o = HOLD.o.map((v, i) => lerp(v, T.o[i], u)); HOLD.z = Math.exp(lerp(Math.log(HOLD.z), Math.log(T.z), u)); }
   for (const k in LW) if (k !== 'skin') LW[k] = Math.abs(LAYER[k] - LW[k]) < .004 ? LAYER[k] : ez(LW[k], LAYER[k], 5); clearW = Math.abs(CLEAR - clearW) < .003 ? CLEAR : ez(clearW, CLEAR, 2.4); if (maskOut && clearW < .4) { let any = 0; for (let i = 0; i < MASK.f.length; i++) if (MASK.f[i]) { MASK.f[i] = Math.max(0, MASK.f[i] - dt * 1.4); MASK.d[i] = MASK.f[i] * 255; any = 1; } MASK.dirty = true; if (!any) { maskOut = 0; MASK.any = false; } }
   if (CLEAR && clearW > .98 && MASK.any && MASK.f[0] < 1) maskAll(1);
   titleY = ez(titleY, !live && portrait && !CLEAN ? 1 : 0, 1.8); { const tip = TY * H - 132 * CAM.s, tip2 = Math.cos(CT.roll) < 0 ? 1e4 : TY * H - (168 - CT.cy) * CAM.s * CT.zoom; if (portrait && !CLEAN && time - roomT > .25) { roomT = time; const r = sayEl.getBoundingClientRect(); roomW = live && !sayEl.classList.contains('off') ? clamp(r.bottom + 14 - tip2, 0, 130) : 0; } room = ez(room, CLEAN && portrait ? clamp(H * .05 - tip2, 0, 150) : portrait ? roomW : clamp(H * .035 + 8 - tip2, 0, 150), 2.4); CAM.ty = TY + Math.max(titleY * Math.max(0, 372 - tip), room) / H; }
@@ -1035,7 +1074,7 @@ function sizeOnly() { const d = devicePixelRatio || 1; DPR = HD ? Math.max(d, 2)
 function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
 function easeOff(dt) { const lp = capped(dt * 1000); if (HD || (CLEAN && !EMBED) || rec || time < 4) return; slowT = !lp && perf.ms > 21 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && DPR > 1) { slowT = 0; RQ *= .84; sizeOnly(); } }
 function frame(now) { requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (paused) return; const raw = dt; dt = Math.min(dt, 1 / 24); const t0 = performance.now(), n = dt > .02 ? 2 : 1; for (let i = 0; i < n; i++) update(dt / n); const t1 = performance.now(); render(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.t++; easeOff(raw); }
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { GR.clear(); PT.clear(); ST.feeling = false; } if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { GR.clear(); PT.clear(); two = null; document.body.classList.remove('holding'); HOLD.w = [0, 0]; ST.feeling = false; } if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
 // ───────────────────────────────────────────── photo and clip
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -1059,7 +1098,7 @@ function openInfo() { closeList(); infoEl.classList.add('open'); infoEl.setAttri
 function openList() { unname(); listEl.innerHTML = '<button class="x" aria-label="Never mind">×</button>' + SC.map((s, i) => `<button data-i="${i}"${i === ST.i ? ' aria-current="true"' : ''}><svg viewBox="0 0 24 24"><path d="${s.icon}"/></svg><span><b>${s.n}</b><small>${s.line}</small></span><i>${J.stars[s.id] ? STARSVG : ''}</i></button>`).join('') + `<button data-i="9"${ST.i > 4 ? ' aria-current="true"' : ''}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg><span><b>Explore</b><small>No task. Pull, turn and tap for names</small></span><i></i></button>`; listEl.classList.add('open'); document.body.classList.add('plpick'); sfx.close('tap', -.4, -.3, -.4, .05, 500); }
 function closeList() { listEl.classList.remove('open'); document.body.classList.remove('plpick'); }
 listEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; closeList(); if (b.dataset.i) go(+b.dataset.i); });
-function turnOver() { unname(); interact(); const f = Math.cos(CT.yaw + userTurn.yaw) > 0; userTurn.pitch = 0; userTurn.yaw = (f ? Math.PI : 0) - CT.yaw; sfx.close('air', f ? .6 : -.6, 0, -.5, .2); }
+function turnOver() { unname(); interact(); const f = held() ? facing() > 0 : Math.cos(CT.yaw + userTurn.yaw) > 0; letBe(); userTurn.yaw = (f ? Math.PI : 0) - CT.yaw; sfx.close('air', f ? .6 : -.6, 0, -.5, .2); }
 function nextTone() { interact(); TONEI = (TONEI + 1) % 6; J.tone = TONEI; save(); toneUI(); sfx.close('tap', .4, -.3, -.4, .05, 620); } const toneUI = () => { $('#bTone i').style.background = TONES[TONEI][0]; };
 function fullscreen() { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else if (d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(() => {}); }
 addEventListener('pointermove', wake, { passive: true });
@@ -1068,8 +1107,8 @@ $('#bList').onclick = () => { interact(); listEl.classList.contains('open') ? cl
 $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 infoEl.inert = true; new MutationObserver(() => { infoEl.inert = !infoEl.classList.contains('open'); }).observe(infoEl, { attributes: true, attributeFilter: ['class'] }); if (COARSE) $('#bFull').hidden = true;
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.closest && e.target.closest('button,a') && (k === ' ' || k === 'enter')) return;
-  if (k >= '1' && k <= '5') { if (ST.i === 0 && ST.st === 0 && LAY === 'skin' && document.body.classList.contains('started') && !e.repeat) setLayer('cords'); if (ST.play || AUTO) { if (!KEYS[k - 1]) sfx.close('tap', (k - 3) * .3, 0, -.4, .05, 420); KEYS[k - 1] = true; } ST.idle = 0; hideHint(); interact(); return; } if (e.repeat) return; const L = ['skin', 'muscle', 'cords', 'blood', 'bones'];
-  const A = { h: () => { document.body.classList.toggle('clean'); }, p: photo, r: startRec, i: () => infoEl.classList.contains('open') ? closeInfo() : openInfo(), f: fullscreen, s: () => toggleSound(!audio.on), v: turnOver, l: () => setLayer(L[(L.indexOf(LAY) + 1) % 5]), k: nextTone, t: () => listEl.classList.contains('open') ? closeList() : openList(), escape: () => { closeInfo(); closeList(); unname(); }, ' ': () => { if (!tapB.hidden) tapB.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); else if (!goB.hidden) goB.click(); } }; if (A[k]) { e.preventDefault(); A[k](); interact(); } });
+  if (k >= '1' && k <= '5') { if (ST.i === 0 && ST.st === 0 && LAY === 'skin' && document.body.classList.contains('started') && !e.repeat) setLayer('cords'); if (ST.play || AUTO) { if (!KEYS[k - 1]) sfx.close('tap', (k - 3) * .3, 0, -.4, .05, 420); KEYS[k - 1] = true; } ST.idle = 0; hideHint(); interact(); return; } const AR = { arrowleft: [-26, 0], arrowright: [26, 0], arrowup: [0, -26], arrowdown: [0, 26] }[k]; if ((AR || k === '+' || k === '=' || k === '-') && !infoEl.classList.contains('open')) { e.preventDefault(); interact(); unname(); if (!e.repeat) pivot(); if (AR) roam(...AR); else nearer(k === '-' ? .86 : 1.16, CAM.tx * W, H / 2); HOLD.k = 9; return; } if (e.repeat) return; const L = ['skin', 'muscle', 'cords', 'blood', 'bones'];
+  const A = { h: () => { document.body.classList.toggle('clean'); }, p: photo, r: startRec, i: () => infoEl.classList.contains('open') ? closeInfo() : openInfo(), f: fullscreen, s: () => toggleSound(!audio.on), v: turnOver, 0: () => { unname(); userTurn.yaw = userTurn.pitch = 0; letBe(); }, l: () => setLayer(L[(L.indexOf(LAY) + 1) % 5]), k: nextTone, t: () => listEl.classList.contains('open') ? closeList() : openList(), escape: () => { closeInfo(); closeList(); unname(); }, ' ': () => { if (!tapB.hidden) tapB.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); else if (!goB.hidden) goB.click(); } }; if (A[k]) { e.preventDefault(); A[k](); interact(); } });
 addEventListener('keyup', e => { if (e.key >= '1' && e.key <= '5') KEYS[e.key - 1] = false; }); addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 // a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
@@ -1085,7 +1124,7 @@ requestAnimationFrame(() => setTimeout(() => {
   const q = params.get('scene'), i0 = q ? Math.max(0, SC.findIndex(s => s.id === q)) : AUTO ? 9 : J.at > 4 || SC[J.at] === undefined ? 0 : J.at; enter(q === 'free' ? 9 : i0); if (params.has('layer')) setLayer(params.get('layer'), 1); if (AUTO) { ST.side = 1; } Object.assign(CAM, { ...CT, s: CAM.s, tx: CAM.tx, ty: CAM.ty }); if (CLEAN) { clearW = CLEAR; for (const k in LAYER) LW[k] = LAYER[k]; }
   let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30));
-window.__hand = { brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TONEI = v; }, SEND, CUTMAX, userTurn, MASK };
+window.__hand = { brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TONEI = v; }, SEND, CUTMAX, userTurn, HOLD, letBe, zoomNow, facing };
 })();
 </script>
 </body>
