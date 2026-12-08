@@ -164,7 +164,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Light.</b> The sun, clouds and swaying leaves are behind the glass. Bright light is blurred toward the sun to make the shafts of coloured light, with bloom, dust in the beams and filmic tone mapping.</li>
     <li><b>Kaleidoscope.</b> A last pass folds every pixel's angle around the centre back into one wedge, mirroring alternate wedges, before it looks up the glass, the light shafts and the glow. Taps go through the same fold in reverse, so you always strike the glass you see.</li>
     <li><b>Endless glass.</b> The window is built panel by panel as you reach it, each from its own seeded random stream, so a shared link rebuilds every panel exactly.</li>
-    <li><b>Sound.</b> Quiet, close and made live with Web Audio, best with headphones. Each strike is a soft knock, a crackle like thin ice that runs outward, and a few round glass tones tuned to the size of the piece; sliding the glass has its own hush, with a small tick as it passes over the lead. Each is placed beside your ear with HRTF panning.</li>
+    <li><b>Sound.</b> Quiet, close and made live with Web Audio, best with headphones. Each strike is a soft knock, a run of tiny ticks, like thin ice, that spreads outward, and a few round glass tones tuned to the size of the piece; sliding the glass has its own hush, with a small tick as it passes over the lead. Each is placed beside your ear with HRTF panning.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -953,8 +953,9 @@ const asmr = {
     o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
   },
   n(out, t, d, f, v, f2 = f, q = 1, a = .004, buf = this.white) {    // a soft breath, brush or grain of noise
-    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; if (buf === this.pink) v *= 2.6;
-    b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), quick = d < .12, top = quick ? 900 : 420; s.buffer = buf; s.loop = true;
+    if (quick) { const p = 230 * Math.pow(f / 600, .58); a = Math.max(a, .004); this.s(out, t, p, Math.max(d * 1.6, .04), v * .32, p * .8, a); v *= .22; } else { a = Math.max(a, d * .25); v *= buf === this.pink ? .6 : .3; }          // nothing may hiss: a short sound is a soft round tick, a long one a low, faint hush
+    b.type = 'lowpass'; b.Q.value = .4; b.frequency.setValueAtTime(Math.min(f * .4, top), t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(Math.min(f2 * .4, top), t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
     s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 3); s.stop(t + d + .05);
   },
@@ -972,9 +973,8 @@ function initAudio() {
   audio.master.connect(comp); comp.connect(a.destination);
   try { audio.dest = a.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) { audio.dest = null; }
   const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5600; round.Q.value = .4; round.connect(audio.master);   // no sharp edges on the glass
-  asmr.init(a, round, 3.4, .6);
-  asmr.bed(asmr.brown, 'lowpass', 150, .6, .02);   // a quiet stone room: steady, and almost nothing
-  audio.slide = [asmr.bed(asmr.pink, 'bandpass', 1100, .8, 0), asmr.bed(asmr.white, 'bandpass', 3000, 1.4, 0)];                                                       // glass sliding under your hand
+  asmr.init(a, round, 3.4, .6, .86);
+  audio.slide = [asmr.bed(asmr.brown, 'lowpass', 220, .5, 0)];                                                       // glass sliding under your hand
   audio.side = [-.8, -.4, 0, .4, .8].map(x => asmr.at(x, 0, -.55, .1, true));                                                                                         // a few fixed places for the small ticks
   setInterval(glassAir, 50);
   return true;
@@ -1012,7 +1012,7 @@ function glassAir() {
   const t = A.currentTime, dtm = Math.min(.1, t - slidAt); slidAt = t;
   if (t > warmAt && !document.hidden) { if (warmAt) warming(t + .02); warmAt = t + 2 + Math.random() * 4.5; }
   const sp = document.hidden || drag.sun || (drag.on && performance.now() - drag.lt > 120) ? 0 : Math.hypot(view.vx, view.vy), k = Math.sqrt(clamp(sp / 1.4, 0, 1));
-  audio.slide[0].g.gain.setTargetAtTime(k * .16, t, .07); audio.slide[1].g.gain.setTargetAtTime(k * .012, t, .07); audio.slide[0].b.frequency.setTargetAtTime(700 + 800 * k, t, .08);
+  audio.slide[0].g.gain.setTargetAtTime(k * .16, t, .07); audio.slide[0].b.frequency.setTargetAtTime(160 + 120 * k, t, .08);
   if (audio.slide[0].p.pan) audio.slide[0].p.pan.setTargetAtTime(sideNow() * .6, t, .1);
   slid += sp * dtm; if (slid > .16) { slid = 0; const g = audio.side[clamp(Math.round(sideNow() / .4 + 2), 0, 4)], f = 820 + Math.random() * 240; asmr.n(g, t + .01, .022, f * 1.7, .035, f, 2.5, .002); asmr.s(g, t + .01, f * .5, .04, .012, f * .4, .003); }   // a small tick as the glass passes over the lead
 }

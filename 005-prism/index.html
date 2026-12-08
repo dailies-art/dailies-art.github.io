@@ -518,15 +518,14 @@ const audio = { A: null, on: false, m: null, dest: null, nb: null, road: null };
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5;
-  audio.m = A.createGain(); audio.m.gain.value = .8; audio.m.connect(comp); comp.connect(A.destination);
+  const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3;
+  audio.m = A.createGain(); audio.m.gain.value = .42; audio.m.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const nb = audio.nb = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // the hum of the road under the ball
-  const src = A.createBufferSource(); src.buffer = nb; src.loop = true;
-  const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 5;
-  const og = A.createOscillator(), ogg = A.createGain(); og.type = 'triangle'; og.frequency.value = 220; ogg.gain.value = .5; og.connect(ogg);
-  const rg = A.createGain(); rg.gain.value = 0; src.connect(bp); bp.connect(rg); ogg.connect(rg); rg.connect(audio.m); src.start(); og.start();
+  const bp = A.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 420; bp.Q.value = .5;
+  const og = A.createOscillator(), ogg = A.createGain(); og.type = 'sine'; og.frequency.value = 220; ogg.gain.value = .5; og.connect(ogg);
+  const rg = A.createGain(); rg.gain.value = 0; ogg.connect(bp); bp.connect(rg); rg.connect(audio.m); og.start();          // one round note, no noise
   audio.road = { g: rg, f: bp, o: og };
   return true;
 }
@@ -539,29 +538,29 @@ function tone(f, d, type = 'sine', v = .2, t0 = 0, f2 = 0) {
 }
 function noise(d, v = .2, type = 'bandpass', f = 1000, q = 1, t0 = 0) {
   const A = snd(); if (!A) return; const t = A.currentTime + t0, s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain();
-  s.buffer = audio.nb; fl.type = type; fl.frequency.value = f; fl.Q.value = q;
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+  s.buffer = audio.nb; fl.type = 'lowpass'; fl.frequency.value = Math.min(f, 620); fl.Q.value = .4; v *= .5;          // a soft knock, never a hiss
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .004); g.gain.exponentialRampToValueAtTime(.0005, t + d);
   s.connect(fl); fl.connect(g); g.connect(audio.m); s.start(t, Math.random()); s.stop(t + d + .05);
 }
 let wallT = 0;
 const sfx = {
   flip: () => { noise(.05, .22, 'bandpass', 1500, 1.2); tone(120, .09, 'sine', .3, 0, 55); },
   bumper: h => { const f = NOTES[h]; tone(f, .32, 'triangle', .2); tone(f * 2.005, .22, 'sine', .08); noise(.04, .1, 'highpass', 3000); },
-  sling: () => { noise(.05, .25, 'highpass', 1800); tone(240, .06, 'square', .05, 0, 120); },
-  target: i => { tone([392, 523.25, 659.25][i], .12, 'square', .07); noise(.03, .18, 'bandpass', 2500, 2); },
+  sling: () => { noise(.05, .25, 'highpass', 1800); tone(240, .06, 'triangle', .05, 0, 120); },
+  target: i => { tone([392, 523.25, 659.25][i], .12, 'triangle', .07); noise(.03, .18, 'bandpass', 2500, 2); },
   wall: v => { if (T - wallT < .05) return; wallT = T; noise(.04, clamp(v / 5000, .02, .12), 'lowpass', 900); },
   launch: p => { noise(.12, .2, 'lowpass', 600); tone(90, .35, 'sine', .25, 0, 300 + 500 * p); },
   lap: () => NOTES.forEach((f, i) => tone(f, .35, 'triangle', .13, i * .055)),
   light: i => { tone(NOTES[i] / 2, .7, 'sine', .18); tone(NOTES[i], .9, 'triangle', .1, .05); },
-  prism: () => { for (let r = 0; r < 3; r++) NOTES.forEach((f, i) => tone(f * (1 + r), .5, 'sine', .07, r * .38 + i * .045)); tone(130.81, 1.6, 'sawtooth', .05); },
+  prism: () => { for (let r = 0; r < 3; r++) NOTES.forEach((f, i) => tone(f * (1 + r), .5, 'sine', .07, r * .38 + i * .045)); tone(130.81, 1.6, 'triangle', .05); },
   tunIn: () => { tone(180, .55, 'sine', .2, 0, 900); noise(.45, .08, 'bandpass', 900, 5); },
   tunOut: () => { [...NOTES].reverse().forEach((f, i) => tone(f * 2, .22, 'sine', .07, i * .03)); noise(.12, .12, 'highpass', 2500); },
-  spin: () => tone(1900 + Math.random() * 300, .025, 'square', .025),
+  spin: () => tone(1900 + Math.random() * 300, .025, 'triangle', .025),
   star: k => { tone(NOTES[k * 2 + 1] * 2, .3, 'triangle', .1); tone(NOTES[k * 2 + 1] * 3, .2, 'sine', .04, .03); },
   starlight: () => [0, 2, 4, 6].forEach((k, i) => tone(NOTES[k] * 2, .6, 'triangle', .08, i * .07)),
-  shift: () => { tone(220, .7, 'sawtooth', .04, 0, 880); [0, 2, 4].forEach((k, i) => tone(NOTES[k], .5, 'triangle', .07, .25 + i * .06)); },
+  shift: () => { tone(220, .7, 'triangle', .04, 0, 880); [0, 2, 4].forEach((k, i) => tone(NOTES[k], .5, 'triangle', .07, .25 + i * .06)); },
   hole: () => { tone(90, .8, 'sine', .25, 0, 40); tone(600, .5, 'sine', .05, 0, 150); },
-  drain: () => { tone(300, .9, 'sawtooth', .07, 0, 60); noise(.5, .1, 'lowpass', 400); },
+  drain: () => { tone(300, .9, 'triangle', .07, 0, 60); noise(.5, .1, 'lowpass', 400); },
 };
 function toggleSound(on, msg) {
   if (on && !audio.A && !initAudio()) return;

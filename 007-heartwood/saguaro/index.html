@@ -29,22 +29,6 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #brand b{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:0;line-height:1;padding:5px 10px 4px;border:1.5px solid;border-radius:6px;outline:1px solid;outline-offset:-5px;align-self:center;background:rgba(3,6,5,.4)}
 #brand span{color:var(--mute)}
 #brand:hover span{color:var(--ink)}
-#dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:3}
-#dock button{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .2s,transform .15s;position:relative;touch-action:manipulation}
-#dock button:hover{background:rgba(255,255,255,.12)}
-#dock button[hidden]{display:none}
-#dock button:active{transform:scale(.9)}
-#dock button[aria-pressed=true]{background:rgba(255,255,255,.2)}
-#dock button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:-2px}
-#dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#dock .sep{width:1px;background:var(--line);margin:9px 5px}
-#dock button::after{content:attr(data-tip);position:absolute;bottom:54px;left:50%;transform:translate(-50%,4px);white-space:nowrap;font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(4,8,6,.94);color:var(--ink);opacity:0;pointer-events:none;transition:.2s}
-#dock button:hover::after{opacity:1;transform:translate(-50%,0)}
-#dock .badge{position:absolute;top:1px;right:-3px;min-width:18px;height:16px;padding:0 4px;border-radius:8px;background:#d9583f;color:#fff;font:600 10px/16px var(--sans);text-align:center;pointer-events:none}
-#dock .badge:empty{display:none}
-#bRec.on{color:#ff5a5a}
-@media (hover:none){#dock button::after{display:none}}
-@media (max-width:560px){#dock{gap:1px;padding:4px}#dock button{width:40px;height:40px}#dock .sep{display:none}#bFull{display:none!important}}
 /* tonight's count */
 #hud{position:fixed;top:max(16px,env(safe-area-inset-top));right:22px;text-align:right;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.9);z-index:2}
 #hud small{display:block;font:400 12px/1.3 var(--fell);letter-spacing:.18em;color:var(--mute)}
@@ -127,7 +111,7 @@ body.clean #star p{display:none}
 @media (max-width:600px){
   #card{left:10px!important;right:10px!important;width:auto;top:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:min(54%,460px);padding:16px 18px 18px;border-radius:18px}
   #card .por{height:110px}#card h2{font-size:32px}
-  body.carding #dock{opacity:0!important;pointer-events:none!important}
+  body.carding .cor{opacity:0!important;pointer-events:none!important}
 }
 /* the field journal */
 #guests{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);padding:max(28px,env(safe-area-inset-top)) 26px 48px;background:rgba(5,9,7,.92);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;z-index:5;color:var(--mute);font-size:13px}
@@ -179,7 +163,6 @@ body.clean #star p{display:none}
 #loader.off{opacity:0}
 #loader svg{width:88px;height:88px;margin-bottom:14px}#loader svg circle{fill:none;stroke:#d9a468;stroke-width:1.4;opacity:0;animation:ring 2.6s ease-out infinite}@keyframes ring{20%{opacity:.9}100%{opacity:0}}#loader p{font:italic 400 22px/1.3 var(--serif);color:var(--mute);animation:pulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
-
 #hud,#say,#brand{text-shadow:0 1px 3px rgba(20,16,4,.8),0 0 16px rgba(20,16,4,.65)}
 #card,#guests,#info{--mute:rgba(238,240,228,.7)}
 /* the age it has reached */
@@ -226,7 +209,6 @@ body.wxon #disc{pointer-events:none}
 #ctl .call{border-color:#ffd88a;animation:call 1.5s ease-in-out infinite}
 @keyframes call{50%{box-shadow:0 0 0 9px rgba(255,216,138,.2),0 0 30px rgba(255,216,138,.55)}}
 body.idle #ctl .rb{opacity:1}
-#dock button{width:40px;height:40px}
 #near{pointer-events:none}
 #near i{pointer-events:auto;cursor:pointer;left:-21px;top:-21px;width:42px;height:42px}
 #near i::before{left:17px;top:15px}#near i::after{left:12px;top:19px;width:15px}
@@ -244,6 +226,32 @@ body.idle #ctl .rb{opacity:1}
 @media (max-height:480px){#card .por{height:84px}#card .go{position:static}}
 @media (max-height:640px){#ctl{transform:translateX(-50%) scale(.82);transform-origin:50% 100%}}
 @media (max-height:460px){#say p{display:none}#ctl{transform:translateX(-50%) scale(.6)}}
+/* the corner menus: what you play with on the left, everything else under Menu on the right, and nothing across the middle */
+.cor{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none}.cor>*{pointer-events:auto}
+#cL{left:max(16px,env(safe-area-inset-left));align-items:flex-start}#cR{right:max(16px,env(safe-area-inset-right));align-items:flex-end}.cor .row{display:flex;gap:8px;pointer-events:none}.cor .row>*{pointer-events:auto}#cR.open #bHome{display:none}
+.cor button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.cor [hidden]{display:none!important}
+.cor button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}.cor svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cor .row button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:56px;height:56px;padding:0 5px;border-radius:18px;background:rgba(20,14,8,.74);border:1px solid rgba(255,255,255,.2);font-size:10.5px;line-height:1;white-space:nowrap;transition:background .2s,transform .15s}
+.cor .row #bHome{min-width:74px;border-color:#ffd88a;color:#ffd88a}.cor .row button:active{transform:scale(.94)}.cor .row button[aria-pressed=true]{border-color:#ffd88a}.cor .row button[aria-pressed=true] svg{color:#ffd88a}.cor .row button[aria-expanded=true]{background:var(--ink);color:rgb(20,14,8)}
+.cor .pan{display:flex;flex-direction:column;padding:4px;border-radius:18px;background:rgba(20,14,8,.88);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.cor .pan::-webkit-scrollbar{display:none}
+.cor .pan button{display:flex;align-items:center;gap:12px;flex:none;height:44px;padding:0 16px 0 12px;border-radius:14px;font-size:14px;white-space:nowrap}.cor .pan button[aria-pressed=true]{background:rgba(255,255,255,.1)}.cor .pan button[aria-pressed=true] svg{color:#ffd88a}
+.cor kbd{display:none;font:500 11px/1 var(--sans);opacity:.55;margin-left:auto;padding-left:14px}#bRec.on{color:#ff7a6a}
+.cor .badge{font:400 14px/1 var(--serif);border-radius:9px;padding:3px 6px 2px;background:#ffd88a;color:rgb(20,14,8);margin-left:auto;pointer-events:none}.cor .badge:empty{display:none}.cor .row .badge{position:absolute;right:-5px;top:-6px;min-width:20px;box-sizing:border-box;text-align:center;background:#d9583f;color:#fff}
+@media (hover:hover){.cor .row button:hover{background:rgba(20,14,8,.95);border-color:rgba(255,255,255,.4)}.cor .row button[aria-expanded=true]:hover{background:var(--ink)}.cor .pan button:hover{background:rgba(255,255,255,.12)}}
+.cor.open{z-index:7}body.touch .cor{opacity:.25;pointer-events:none;transition:opacity .35s .18s}body.touch .cor *{pointer-events:none}body.clean .cor *{pointer-events:none}
+@keyframes cor{from{opacity:0;transform:translateY(8px)}}
+/* small screens: each corner is a button, and opens upwards */
+@media (max-width:820px),(max-height:560px){body.idle .cor.ui.auto{opacity:.42}.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
+/* large screens: everything is out, the tools by name and the menu as icons */
+@media (min-width:821px) and (min-height:561px){body.idle .cor *{pointer-events:none}:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:38px;font-size:13px}#cL .pan kbd{display:block}#cL .pan .badge:not(:empty)+kbd{margin-left:0;padding-left:4px}
+ #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(20,14,8,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
+@media (max-width:560px){.cor{bottom:max(12px,env(safe-area-inset-bottom))}#cL{left:12px}#cR{right:12px}}
+@media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
+@media (max-height:500px){.cor{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}.cor.open .pan{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}}
+@media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
+@media (max-width:560px){body:has(#toast.on) #brand{opacity:0}}
+@media (min-width:821px) and (min-height:561px){body.carding #cR{opacity:0}body.carding #cR *{pointer-events:none}}
+@media (min-width:821px) and (min-height:561px){#ctl{bottom:30px}}@media (max-height:560px){#ctl{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 4px)}}
 </style>
 </head>
 <body>
@@ -277,16 +285,22 @@ body.idle #ctl .rb{opacity:1}
   <button class="rb" id="bGuests" aria-label="Who has come to the tree"><b id="gCount">0</b><small>Guests met</small></button>
 </div>
 
-<nav id="dock" class="ui auto" aria-label="Controls">
-  <button id="bPlay" data-tip="Watch its whole life · W" aria-pressed="false" aria-label="Watch the tree's whole life"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.500v13l10.500-6.500z"/><path class="pa" d="M8.500 6v12M15.500 6v12" style="display:none"/></svg></button>
-  <span class="sep"></span>
-  <button id="bSound" data-tip="Sound · S" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
-  <button id="bPhoto" data-tip="Save photo · P" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-  <button id="bRec" data-tip="Record 15s clip · R" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></button>
-  <span class="sep"></span>
-  <button id="bInfo" data-tip="About · I" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
-  <button id="bFull" data-tip="Fullscreen · F" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-</nav>
+<div id="cL" class="cor ui auto">
+  <div class="row">
+    <button id="bPlay" aria-pressed="false" aria-label="Watch the tree's whole life"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.500v13l10.500-6.500z"/><path class="pa" d="M8.500 6v12M15.500 6v12" style="display:none"/></svg><span class="t">Whole life</span></button>
+  </div>
+</div>
+<div id="cR" class="cor ui auto">
+  <nav id="dock" class="pan" aria-label="Menu">
+    <button id="bSound" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span class="t">Sound<kbd>S</kbd></span></button>
+    <button data-x id="bHome2" aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></svg><span class="t">Reset view<kbd>0</kbd></span></button>
+    <button data-x id="bPhoto" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Save a photo<kbd>P</kbd></span></button>
+    <button data-x id="bRec" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
+    <button data-x id="bInfo" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
+    <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
+  </nav>
+  <div class="row"><button id="bHome" aria-label="Reset the view" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></svg><span class="t">Reset view</span></button><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -345,6 +359,7 @@ body.idle #ctl .rb{opacity:1}
     <dt><kbd>V</kbd></dt><dd>Send some weather</dd>
     <dt><kbd>T</kbd></dt><dd>Go to another place</dd>
     <dt><kbd>W</kbd></dt><dd>Watch its whole life</dd>
+    <dt><kbd>0</kbd></dt><dd>Reset the view</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
@@ -1261,7 +1276,7 @@ function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
-  audio.m = A.createGain(); audio.m.gain.value = 1.7; audio.m.connect(comp); comp.connect(A.destination);
+  audio.m = A.createGain(); audio.m.gain.value = 1.7; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 3000; soft.gain.value = -7; audio.m.connect(soft); soft.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
   audio.nb = mk(); audio.pink = mk(); audio.brown = mk();
@@ -1269,7 +1284,7 @@ function initAudio() {
     for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; } }
   // a reverb for the forest: a long, dark, diffuse tail
   const ir = A.createBuffer(2, A.sampleRate * 3.2, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .62 + (Math.random() * 2 - 1) * .38; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
   audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .55; audio.verb.connect(wet); wet.connect(audio.m);
   audio.skin = A.createBiquadFilter(); audio.skin.type = 'lowpass'; audio.skin.frequency.value = 18000; audio.skin.Q.value = .3; audio.skin.connect(audio.m);   // everything outside goes through this; inside the wood it closes
   startBeds();
@@ -1308,32 +1323,37 @@ function tone(out, t, f, d, o = {}) {
   if (o.h2) tone(out, t, f * 2, d, { ...o, h2: 0, v: v * o.h2, f2: o.f2 && o.f2 * 2, f3: o.f3 && o.f3 * 2, vd: (o.vd || f * .01) * 2 });
 }
 function nburst(out, t, d, o = {}) {
-  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), v = o.v ?? .1;
-  f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + d); f.Q.value = o.q || 1;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
+  // nothing may hiss. Deep sounds are left as they are, a short one becomes a soft round tick, and a long one a low, faint hush
+  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), f0 = o.f || 1000, deep = f0 <= 450 && o.type !== 'highpass', quick = d < .12, top = quick ? 900 : 420, v = (o.v ?? .1) * (deep ? .8 : quick ? .22 : .3), a = deep ? o.a || .004 : Math.max(o.a || .004, quick ? .004 : d * .25);
+  if (!deep && quick) { const p = 230 * Math.pow(f0 / 600, .58); tone(out, t, p, Math.max(d * 1.6, .04), { v: (o.v ?? .1) * .32, f2: p * .8, a }); }
+  f.type = deep ? o.type || 'bandpass' : 'lowpass'; f.frequency.setValueAtTime(deep ? f0 : Math.min(f0 * .4, top), t); if (o.f2) f.frequency.exponentialRampToValueAtTime(deep ? Math.min(o.f2, 450) : Math.min(o.f2 * .4, top), t + d); f.Q.value = deep ? o.q || 1 : .4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(d, a + .03));
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
+}
+function patter(A, per, lo, hi, sec = 7) {                             // rain as a loop of separate round drops. It used to be filtered noise, and sounded like static
+  const sr = A.sampleRate, n = sr * sec | 0, b = A.createBuffer(2, n, sr), L = b.getChannelData(0), R = b.getChannelData(1);
+  for (let i = 0; i < per * sec; i++) { const f = lo * Math.pow(hi / lo, Math.random()), d = .012 + Math.random() * .022, m = d * 5 * sr | 0, v = .1 + .9 * Math.pow(Math.random(), 3), p = .15 + .7 * Math.random(), s = Math.random() * n | 0, up = .2 + Math.random() * .5; let h = 0; for (let j = 0; j < m; j++) { const t = j / sr; h += 6.2832 * f * (1 + up * t / (d * 5)) / sr; const x = Math.sin(h) * v * Math.min(1, t / .004) * Math.exp(-t / d), k = (s + j) % n; L[k] += x * (1 - p); R[k] += x * p; } }
+  return b;
 }
 function startBeds() {                                              // what never stops: dry, open air, insects, rain
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, out2 = audio.skin) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(out2); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
-  B.river = bed(audio.brown, 'lowpass', 420, .5, .12); B.river2 = bed(audio.pink, 'bandpass', 950, .6, .035);
-  B.wind = bed(audio.pink, 'lowpass', 620, .5, .12); B.needles = bed(audio.pink, 'bandpass', 3000, .5, .075);
-  B.rain = bed(audio.nb, 'highpass', 2600, .4, .026); B.rain2 = bed(audio.pink, 'bandpass', 1100, .5, .075);
-  B.crickle = bed(audio.nb, 'bandpass', 5200, 16, .022);
+  B.wind = bed(audio.brown, 'lowpass', 200, .5, .05);
+  B.rain = bed(patter(A, 34, 380, 1500), 'lowpass', 1900, .4, .045);          // drops on leaves and moss
   B.inside = bed(audio.brown, 'lowpass', 170, .8, .3, audio.m);       // the low, close hush of being inside the wood
-  B.turn = bed(audio.brown, 'bandpass', 300, 1.1, .7, audio.m); B.turn2 = bed(audio.pink, 'bandpass', 1500, 1, .16, audio.m);   // wood turning against wood, when the rings are turned
+  B.turn = bed(audio.brown, 'lowpass', 180, .7, .3, audio.m);   // wood turning against wood, when the rings are turned
   B.grow = bed(audio.brown, 'lowpass', 240, .8, .4, audio.m);
 }
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm') * (WXR.snow ? .25 : 1), fi = live('fire') * (WXR.cold ? .25 : 1), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), WXR.snow ? 0 : st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.grow ? 1 : duck), t, tc), st = live('storm') * (WXR.snow ? .25 : 1), fi = live('fire') * (WXR.cold ? .25 : 1), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), WXR.snow ? 0 : st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
  
   const m = bedMix({ t, st, fi, dr, up, ry, breath }); for (const k in m) if (B[k]) lvl(B[k], m[k], st + fi > 0 ? .6 : 1.3);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
-  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); lvl(B.turn2, clamp(sp * .4, 0, .7), .05); B.turn.fl.frequency.setTargetAtTime(220 + sp * 130, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
+  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); B.turn.fl.frequency.setTargetAtTime(150 + sp * 50, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
 const CALL = {
-  drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
-  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  drip(o, t) { const f = 900 + Math.random() * 1300; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
+  gust(o, t) { for (let i = 0; i < 12; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
     const n = 6 + (Math.random() * 9 | 0);
@@ -1400,7 +1420,7 @@ const sfx = {
     tone(R, th, 62, 2.4, { v: .42, f2: 34, a: .012 }); nburst(R, th, 2.8, { type: 'lowpass', f: 360, f2: 70, v: .5, a: .02, buf: audio.brown, loop: 1 }); nburst(R, th + .05, 1.8, { f: 1500, f2: 500, q: .5, v: .11, a: .06, buf: audio.pink, loop: 1 }); tone(R, th + .42, 54, 1.4, { v: .18, f2: 36, a: .02 });
     for (let i = 0; i < 46; i++) { const a = th + .5 + Math.pow(Math.random(), 1.5) * 5; CALL.leafdrop(i % 2 ? C : R, a); if (i % 3 === 0) nburst(L, a, .012, { f: 2600 + Math.random() * 2600, q: 1.5, v: .03, a: .001 }); } CALL.gust(C, th + 1.2);
   },
-  thunder(d = .5) { if (!snd()) return; const t = audio.A.currentTime + d; for (const [x, o] of [[-.8, 0], [.7, .7], [0, 1.6]]) { const v = near(x, .7, -.9, .7); nburst(v, t + o, 3.6, { type: 'lowpass', f: 190, f2: 60, v: .34, a: .25 + o * .2, buf: audio.brown, loop: 1 }); tone(v, t + o, 52, 2.2, { v: .09, f2: 34, a: .2 }); } },       // a long way off, rolling round the valley
+  thunder(d = .5) { if (!snd()) return; const t = audio.A.currentTime + d; for (const [x, o] of [[-.8, 0], [.7, .7], [0, 1.6]]) { const v = near(x, .7, -.9, .7); nburst(v, t + o, 3.6, { type: 'lowpass', f: 190, f2: 60, v: .15, a: .5 + o * .2, buf: audio.brown, loop: 1 }); tone(v, t + o, 52, 2.2, { v: .04, f2: 34, a: .2 }); } },       // a long way off, rolling round the valley
   weather(t) { if (!snd()) return; const A = audio.A.currentTime; if (t === 'storm') { for (let i = 0; i < 4; i++) CALL.gust(near(i % 2 ? .8 : -.8, .4, -.7, .4), A + i * 2); if (WXR.snow) for (let i = 0; i < 26; i++) { const f = 2600 + Math.random() * 3200; tone(near(Math.sin(i * 2.1) * .9, .3, -.6, .5), A + .8 + i * .33 + Math.random() * .2, f, .5, { v: .007, f2: f * .99, a: .004 }); } else if (S > 2) for (let i = 0; i < 5; i++) CALL.creak(near((Math.random() - .5) * 1.4, .4, -.7, .4), A + 1 + i * 1.5, 1.2); } else if (t === 'fire' && WXR.cold) { for (let i = 0; i < 3; i++) CALL.gust(near(i % 2 ? .8 : -.8, .4, -.7, .4), A + i * 2.4); for (let i = 0; i < 30; i++) { const f = 2400 + Math.random() * 3200; tone(near(Math.sin(i * 2.1) * .9, .3, -.6, .5), A + .8 + i * .28 + Math.random() * .2, f, .5, { v: .007, f2: f * .99, a: .004 }); } } else if (t === 'fire') { const side = [-.9, -.5, 0, .5, .9].map(x => near(x, -.4, -.6, .15)); for (let i = 0; i < 130; i++) { const a = A + .8 + Math.random() * 8, x = clamp((a - A) / 9 * 5 + Math.random() - .5, 0, 4.9) | 0; nburst(side[x], a, .006 + Math.random() * .02, { f: 900 + Math.random() * 4200, q: 2.4, v: .05 + Math.random() * .1, a: .001 }); } nburst(near(0, -.5, -.7, .2), A + .3, 9, { type: 'lowpass', f: 420, f2: 300, v: .12, a: 3, buf: audio.brown, loop: 1 }); } else for (let i = 0; i < 9; i++) { CALL.tiny(near(Math.sin(i * 2) * .9, -.4, -.7, .2), A + .6 + i); if (S > 2 && i % 4 === 1) CALL.creak(near(.4, .2, -.6, .3), A + i, .7); } },
   snap() { if (!snd()) return; const t = audio.A.currentTime + .02, o = near(.3, .9, -.6, .6); for (let i = 0; i < 6; i++) nburst(o, t + i * .05 + Math.random() * .03, .06, { f: 700 + Math.random() * 600, q: 2, v: .14, a: .001 }); nburst(o, t + .3, 1.3, { f: 900, f2: 1700, q: .6, v: .07, a: .8, buf: audio.pink }); tone(near(.6, -.8, -.6, .5), t + 1.6, 78, .8, { v: .18, f2: 45, a: .01 }); },
 };
@@ -1517,11 +1537,12 @@ function flow(dt) {
 }
 let endT = 0;
 function reseed(n) { J.seed = n; PERCH.clear(); sow(n); for (const c of G) { c.sh = 0; c.here = false; } PT.length = 0; cam.x = cam.cl = 0; cam.tx = cam.tcl = null; }
+let homeOn = false; function homeView() { const h = homeOf(S); closeCard(true); cam.vx = cam.vcl = 0; cam.tx = h[0]; cam.tcl = h[1]; interact(); } for (const q of ['#bHome', '#bHome2']) $(q).addEventListener('click', homeView);          // back to where this age is best seen from
 function moveCam(dt) {
   const L = limits(), e = 1 - Math.exp(-dt * 2.6); if (cam.tx != null) { cam.x += (clamp(cam.tx, L.x0, L.x1) - cam.x) * e; if (Math.abs(clamp(cam.tx, L.x0, L.x1) - cam.x) < .5 && !trip) cam.tx = null; } if (cam.tcl != null) { cam.cl += (clamp(cam.tcl, 0, L.c1) - cam.cl) * e; if (Math.abs(clamp(cam.tcl, 0, L.c1) - cam.cl) < .5 && !trip) cam.tcl = null; }
   const K = 620 * kZoom(S); if (keys.size) { cam.tx = cam.tcl = null; if (keys.has('l')) cam.x -= K * dt; if (keys.has('r')) cam.x += K * dt; if (keys.has('u')) cam.cl += K * dt; if (keys.has('d')) cam.cl -= K * dt; }
   if (!ptr.drag) { cam.x += cam.vx * dt; cam.cl += cam.vcl * dt; const q = Math.exp(-dt * 3.4); cam.vx *= q; cam.vcl *= q; }
-  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
+  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); { const h = homeOf(S), v = !EMBED && !trip && !play && !scrub && cam.tx == null && cam.zb < .3 && document.body.classList.contains('started') && (Math.abs(cam.x - clamp(h[0], L.x0, L.x1)) * Z > 70 || Math.abs(cam.cl - clamp(h[1], 0, L.c1)) * Z > 100); if (v !== homeOn) { homeOn = v; $('#bHome').hidden = !v; } } const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
 }
 
 // ───────────────────────────────────────────── the cut end of the trunk: every line is years
@@ -1707,7 +1728,7 @@ window.addEventListener('keydown', e => {
   if (e.target === disc && (KEYMAP[k] || k === 'home' || k === 'end')) { e.preventDefault(); if (k === 'home') go(.05); else if (k === 'end') go(AN - .05); else wheelT(k === 'arrowright' || k === 'arrowup' ? .08 : -.08); return; }
   if (k === ',' || k === '.') { wheelT(k === '.' ? .06 : -.06); return; } if (KEYMAP[k]) { e.preventDefault(); keys.add(KEYMAP[k]); interact(); return; } if (e.repeat) return;
   if (k >= '1' && k <= String(AN) && k.length === 1) goAge(+k - 1); else if (k === 's') toggleSound(!audio.on); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'l') setLens(!LENS.on); else if (k === 'g') gEl.classList.contains('open') ? closeBook() : openBook(); else if (k === 'w') { interact(); togglePlay(); return; }
-  else if (k === 'v') wxPanel(); else if (k === 't') plPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (plOpen()) plPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
+  else if (k === '0') homeView(); else if (k === 'v') wxPanel(); else if (k === 't') plPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (plOpen()) plPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
 });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.key.toLowerCase()]; if (k) keys.delete(k); }); window.addEventListener('blur', () => keys.clear());
 function playUI() { $('#bPlay').setAttribute('aria-pressed', play); $('#bPlay .pl').style.display = play ? 'none' : ''; $('#bPlay .pa').style.display = play ? '' : 'none'; }
@@ -1742,7 +1763,7 @@ function photo() {
 // ───────────────────────────────────────────── UI
 const toastEl = $('#toast'); let toastT = 0, idleT = 0;
 function toastMsg(html, ms = 2400) { if (EMBED) return; toastEl.innerHTML = html; toastEl.classList.add('on'); if (innerWidth <= 560) document.body.classList.add('toasting'); clearTimeout(toastT); toastT = setTimeout(() => { toastEl.classList.remove('on'); document.body.classList.remove('toasting'); }, ms); }
-function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !gEl.classList.contains('open') && !$('#dock').matches(':hover')) document.body.classList.add('idle'); }, 3200); }
+function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !gEl.classList.contains('open') && !document.querySelector('.cor:hover,.cor.open')) document.body.classList.add('idle'); }, 3200); }
 function start() { if (!document.body.classList.contains('started')) { document.body.classList.add('started'); saidAge = -1; stuck = 0; } }
 if (!CLEAN) setTimeout(start, 9000);
 function openInfo() { closeCard(); closeBook(); infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
@@ -1765,6 +1786,14 @@ function plPanel(on = !plOpen()) {
 }
 $('#bPl').onclick = () => { interact(); plPanel(true); }; plEl.addEventListener('click', e => { const a = e.target.closest('a'); if (a && !a.hasAttribute('aria-current')) { J.S = S; saveJ(); return; } if (a || e.target.closest('button')) { e.preventDefault(); plPanel(false); } });
 $('#bWx').onclick = () => { interact(); wxPanel(true); }; $('#wx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; interact(); wxPanel(false); if (b.dataset.w) sendWeather(b.dataset.w); });
+
+{ // the corner menus: one open at a time, shut by touching anything else, faint while a finger is on the art
+  const cs = [...document.querySelectorAll('.cor')], down = new Set(), opener = c => c.querySelector('[aria-expanded]'), pop = (c, on) => { c.classList.toggle('open', on); const b = opener(c); if (b) b.setAttribute('aria-expanded', on); }, shut = () => cs.forEach(c => pop(c, false));
+  for (const c of cs) { const b = opener(c); if (b) b.addEventListener('click', () => { const on = !c.classList.contains('open'); shut(); pop(c, on); interact(); }); for (const x of c.querySelectorAll('[data-x]')) x.addEventListener('click', shut); }
+  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.cor')) shut(); if (e.target.tagName === 'CANVAS' && e.pointerType !== 'mouse') { down.add(e.pointerId); document.body.classList.add('touch'); } }, true);
+  const up = e => { down.delete(e.pointerId); if (!down.size) document.body.classList.remove('touch'); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); document.addEventListener('visibilitychange', () => { down.clear(); document.body.classList.remove('touch'); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+}
 $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 for (const el of [infoEl, gEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
 if (COARSE) { $('#title .hint span').textContent = PLACE.tapHint; $('#bFull').hidden = true; }

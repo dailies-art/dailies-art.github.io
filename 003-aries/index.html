@@ -291,7 +291,7 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
     <li><b>Soft shadows from geometry.</b> The puppet is <i>d</i> from the wall and the Sun <i>L</i> from it, so the shadow is its outline projected and enlarged <i>L / (L − d)</i>. The Sun has a size, so the shadow's edge blurs by <i>size × d / (L − d)</i>: the shader takes Poisson-disc samples of the outline at the matching mipmap level.</li>
     <li><b>The print.</b> The words are set letter by letter round arcs, so they read upright over the top and round the bottom, and write themselves in as the sign changes. The rim is gilt, brightest where the Sun stands, and the Sun is engraved, with straight and wavy rays by turns; its light turns warmer through the summer and paler in winter.</li>
     <li><b>The puppets.</b> Each is built from tapered tubes along Catmull–Rom splines (legs, horns, tails, arms, a bow) and closed outlines (a fleece, a mane, a shell, a dress), each in its own frame so it can turn on its pivot, the way a shadow puppet is jointed card on pins. Every one walks on, blinks and breathes, and has a move of its own.</li>
-    <li><b>Sound.</b> All Web Audio, kept quiet and close, and best with headphones: a tick for each month and a bell as the Sun crosses into each sign, and everything else made of filtered noise, with no music: tiny embers in the Sun’s light, fingertips on paper, starlight as a drift of tiny grains, and the four elements, each placed beside your ear.</li>
+    <li><b>Sound.</b> All Web Audio, kept quiet and close, and best with headphones: a tick for each month and a bell as the Sun crosses into each sign, and everything else made of soft ticks, drops and low hushes, with no music: tiny embers in the Sun’s light, fingertips on paper, starlight as a drift of tiny grains, and the four elements, each placed beside your ear.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -1621,8 +1621,9 @@ const asmr = {
     o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
   },
   n(out, t, d, f, v, f2 = f, q = 1, a = .004, buf = this.white) {    // a soft breath, brush or grain of noise
-    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(); s.buffer = buf; s.loop = true; b.type = 'bandpass'; b.Q.value = q; if (buf === this.pink) v *= 2.6;
-    b.frequency.setValueAtTime(f, t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(f2, t + d);
+    const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), quick = d < .12, top = quick ? 900 : 420; s.buffer = buf; s.loop = true;
+    if (quick) { const p = 230 * Math.pow(f / 600, .58); a = Math.max(a, .004); this.s(out, t, p, Math.max(d * 1.6, .04), v * .32, p * .8, a); v *= .22; } else { a = Math.max(a, d * .25); v *= buf === this.pink ? .6 : .3; }          // nothing may hiss: a short sound is a soft round tick, a long one a low, faint hush
+    b.type = 'lowpass'; b.Q.value = .4; b.frequency.setValueAtTime(Math.min(f * .4, top), t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(Math.min(f2 * .4, top), t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
     s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 3); s.stop(t + d + .05);
   },
@@ -1649,13 +1650,12 @@ function initAudio() {
   audio.noise = nb;
   const loop = (f, q, g0) => { const s = a.createBufferSource(); s.buffer = nb; s.loop = true; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const g = a.createGain(); g.gain.value = g0; s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(); return g; };
   audio.breath = loop(360, .8, 0);
-  asmr.init(a, audio.master, 3.4);
-  asmr.bed(asmr.brown, 'lowpass', 150, .6, .02);   // a quiet room: steady, and almost nothing
+  asmr.init(a, audio.master, 3.4, .5, .86);
   return true;
 }
 function noiseHit(t, f, q, amp, dec, type = 'bandpass') { const a = audio.A, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; s.playbackRate.value = .8 + Math.random() * .4; bp.type = type; bp.frequency.value = f; bp.Q.value = q; g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(1e-4, t + dec); s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(t, Math.random() * .5); s.stop(t + dec + .02); }
 function tone(t, f0, f1, amp, dec, type = 'sine', att = .002) { const a = audio.A, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dec); g.gain.setValueAtTime(1e-4, t); g.gain.exponentialRampToValueAtTime(amp, t + att); g.gain.exponentialRampToValueAtTime(1e-4, t + dec); o.connect(g); g.connect(audio.dry); o.start(t); o.stop(t + dec + .05); }
-function whoosh(amp = 1, up = 1) { if (!snd()) return; const a = audio.A, t = a.currentTime, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(up > 0 ? 300 : 1500, t); bp.frequency.exponentialRampToValueAtTime(up > 0 ? 1600 : 280, t + .35); g.gain.setValueAtTime(1e-4, t); g.gain.exponentialRampToValueAtTime(.12 * amp, t + .1); g.gain.exponentialRampToValueAtTime(1e-4, t + .5); s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(t); s.stop(t + .55); }
+function whoosh(amp = 1, up = 1) { if (!snd()) return; const a = audio.A, t = a.currentTime, s = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(up > 0 ? 160 : 420, t); bp.frequency.exponentialRampToValueAtTime(up > 0 ? 420 : 160, t + .35); g.gain.setValueAtTime(1e-4, t); g.gain.exponentialRampToValueAtTime(.12 * amp, t + .1); g.gain.exponentialRampToValueAtTime(1e-4, t + .5); s.connect(bp); bp.connect(g); g.connect(audio.dry); s.start(t); s.stop(t + .55); }
 function tick(amp = 1) { if (!snd()) return; const t = audio.A.currentTime; tone(t, 2400, 2100, .05 * amp, .04); noiseHit(t, 3000, 3, .05 * amp, .02); }
 const sideOf = x => clamp((x / SW - .5) * 2, -1, 1);
 const hushed = {                                                // everything but the wheel: paper, breath, embers, earth and water, close to the ear
@@ -1684,7 +1684,7 @@ function grains(t) { const g = asmr.at(Math.random() * 1.8 - .9, .5, -.5, .5); f
 function updateSound(dt) {
   if (!snd() || audio.A.state !== 'running') return;
   const a = audio.A, now = a.currentTime;
-  audio.breath.gain.setTargetAtTime(grp.blow * .14, now, .04);
+  audio.breath.gain.setTargetAtTime(grp.blow * .06, now, .04);
   if (now > emberAt) { if (emberAt) (NV.v > .5 ? grains : embers)(now + .02); emberAt = now + .6 + Math.random() * 2.2; }
 }
 function unlockAudio(on) {

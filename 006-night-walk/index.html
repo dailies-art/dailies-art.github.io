@@ -279,7 +279,7 @@ body.clean #star p{display:none}
     <li><b>Water</b> mirrors the forest above it, rippled, and the torch makes a glittering path across it.</li>
     <li><b>The animals</b> are sculpted by code. Each is modelled in three dimensions from dozens of soft, tapering volumes that melt into one another, then turned three-quarters toward you. Every pixel is lit from the shape of the surface, with shadow in the creases and a shine on wet skin, and patterned with its own markings: rosettes, scales, warts, bands. Then the coat goes on, hair by hair and feather by feather, each starting in the colour of the skin beneath it. Wings are painted separately and beaten as they fly. Each has its own behaviour: ants marching with leaf pieces, moths drawn to your light, bats crossing, a caiman sinking if you stare too long, a dolphin surfacing to breathe, shy cats and tapirs slipping away.</li>
     <li><b>Rarity</b> comes from a per-night chance for each species, and another for the day, set from how often each is seen on guided walks in the Amazon (approximate).</li>
-    <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, wind in the canopy, running water, rain and far-off thunder; and by day cicadas rising and falling, the screaming piha, a tinamou's long pure notes, the musician wren's flute, doves, toucans and the hum of a hummingbird. They are placed left and right by where they are in the forest, in a reverb made for the forest. Close by, made to be heard on headphones and placed around your head (HRTF): your footsteps in the leaf litter, leaves brushing past, rain tapping the leaves beside you, the journal's pages and a pencil writing each new find.</li>
+    <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, leaves stirring in the canopy, running water, rain and far-off thunder; and by day the screaming piha, a tinamou's long pure notes, the musician wren's flute, doves, toucans and the hum of a hummingbird. They are placed left and right by where they are in the forest, in a reverb made for the forest. Close by, made to be heard on headphones and placed around your head (HRTF): your footsteps in the leaf litter, leaves brushing past, rain tapping the leaves beside you, the journal's pages and a pencil writing each new find.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
@@ -2038,7 +2038,7 @@ function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
-  audio.m = A.createGain(); audio.m.gain.value = 1.7; audio.m.connect(comp); comp.connect(A.destination);
+  audio.m = A.createGain(); audio.m.gain.value = 1.7; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 3000; soft.gain.value = -7; audio.m.connect(soft); soft.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
   audio.nb = mk(); audio.pink = mk(); audio.brown = mk();
@@ -2046,7 +2046,7 @@ function initAudio() {
     for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; } }
   // a reverb for the forest: a long, dark, diffuse tail
   const ir = A.createBuffer(2, A.sampleRate * 3.2, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .62 + (Math.random() * 2 - 1) * .38; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
   audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .55; audio.verb.connect(wet); wet.connect(audio.m);
   startBeds();
   setInterval(schedule, 90);
@@ -2084,12 +2084,19 @@ function tone(out, t, f, d, o = {}) {
   if (o.h2) tone(out, t, f * 2, d, { ...o, h2: 0, v: v * o.h2, f2: o.f2 && o.f2 * 2, f3: o.f3 && o.f3 * 2, vd: (o.vd || f * .01) * 2 });
 }
 function nburst(out, t, d, o = {}) {
-  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), v = o.v ?? .1;
-  f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + d); f.Q.value = o.q || 1;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
+  // nothing may hiss. Deep sounds are left as they are, a short one becomes a soft round tick, and a long one a low, faint hush
+  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), f0 = o.f || 1000, deep = f0 <= 450 && o.type !== 'highpass', quick = d < .12, top = quick ? 900 : 420, v = (o.v ?? .1) * (deep ? .8 : quick ? .22 : .3), a = deep ? o.a || .004 : Math.max(o.a || .004, quick ? .004 : d * .25);
+  if (!deep && quick) { const p = 230 * Math.pow(f0 / 600, .58); tone(out, t, p, Math.max(d * 1.6, .04), { v: (o.v ?? .1) * .32, f2: p * .8, a }); }
+  f.type = deep ? o.type || 'bandpass' : 'lowpass'; f.frequency.setValueAtTime(deep ? f0 : Math.min(f0 * .4, top), t); if (o.f2) f.frequency.exponentialRampToValueAtTime(deep ? Math.min(o.f2, 450) : Math.min(o.f2 * .4, top), t + d); f.Q.value = deep ? o.q || 1 : .4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(d, a + .03));
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
 }
-function startBeds() {                                              // what never stops: insects, wind in the canopy, water, rain
+function patter(A, per, lo, hi, sec = 7) {                             // rain as a loop of separate round drops. It used to be filtered noise, and sounded like static
+  const sr = A.sampleRate, n = sr * sec | 0, b = A.createBuffer(2, n, sr), L = b.getChannelData(0), R = b.getChannelData(1);
+  for (let i = 0; i < per * sec; i++) { const f = lo * Math.pow(hi / lo, Math.random()), d = .012 + Math.random() * .022, m = d * 5 * sr | 0, v = .1 + .9 * Math.pow(Math.random(), 3), p = .15 + .7 * Math.random(), s = Math.random() * n | 0, up = .2 + Math.random() * .5; let h = 0; for (let j = 0; j < m; j++) { const t = j / sr; h += 6.2832 * f * (1 + up * t / (d * 5)) / sr; const x = Math.sin(h) * v * Math.min(1, t / .004) * Math.exp(-t / d), k = (s + j) % n; L[k] += x * (1 - p); R[k] += x * p; } }
+  return b;
+}
+function startBeds() {                                              // what never stops: almost nothing. Water on a river bank, and rain when it rains
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, am, amd) => {
     const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0;
@@ -2097,33 +2104,16 @@ function startBeds() {                                              // what neve
     if (am) { const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = am; lg.gain.value = v * amd; l.connect(lg); lg.connect(g.gain); l.start(); }
     s.start(t, Math.random() * 2); return { s, fl, g, out };
   };
-  B.sizzle = bed(audio.nb, 'bandpass', 6900, 9, .045, 46, .9);
-  B.trill = bed(audio.nb, 'bandpass', 3700, 16, .05, 23, .95);
-  B.k1 = bed(audio.nb, 'bandpass', 4700, 14, .04, 31, .9);         // more insects, each at its own pitch and pulse
-  B.k2 = bed(audio.nb, 'bandpass', 8800, 10, .028, 64, .8);
-  B.k3 = bed(audio.nb, 'bandpass', 5500, 22, .04, 8.5, 1);
-  B.hum = bed(audio.pink, 'lowpass', 260, .7, .05);
-  B.wind = bed(audio.pink, 'lowpass', 700, .5, .09);
-  B.water = bed(audio.nb, 'bandpass', 900, .8, .06);
-  B.water2 = bed(audio.nb, 'bandpass', 2100, 1.4, .03);
-  B.cic = bed(audio.nb, 'bandpass', 5200, 20, .05, 120, .7);          // by day: cicadas, rising and falling, and the soft hiss of leaves
-  B.cic2 = bed(audio.nb, 'bandpass', 3300, 26, .04, 58, .85);
-  B.leaves = bed(audio.pink, 'bandpass', 2600, .5, .06);
-  B.wash = bed(audio.brown, 'lowpass', 420, .6, .14);
-  B.rain = bed(audio.nb, 'highpass', 1400, .5, .05);
+  B.hum = bed(audio.brown, 'lowpass', 120, .7, .05);
+  B.wash = bed(audio.brown, 'lowpass', 260, .6, .14);
+  B.rain = bed(patter(A, 34, 420, 1700), 'lowpass', 2000, .4, .085);          // drops on leaves
 }
 function bedLevels() {                                              // follow the night and where you are looking
   const A = audio.A; if (!A || !NIGHT) return; const t = A.currentTime, B = audio.beds, N = NIGHT, k = audio.on ? 1 : 0;
   const lvl = (b, v, tc = 1.2) => b && b.out.gain.setTargetAtTime(v * k, t, tc);
-  const up = clamp((cam.y + VH / 2) / WH, 0, 1);                    // insects louder low down, wind louder up in the canopy
-  const n = 1 - DAYK, d = DAYK, swell = Math.pow(Math.max(0, Math.sin(t * .11)), 2), swell2 = Math.pow(Math.max(0, Math.sin(t * .073 + 2)), 3);
-  lvl(B.sizzle, n * (.8 + Math.sin(t * .05) * .25)); lvl(B.trill, n * (.55 + Math.sin(t * .031 + 1) * .35)); lvl(B.hum, .3);
-  lvl(B.k1, n * Math.max(0, .45 + Math.sin(t * .023 + 2) * .6), 3); lvl(B.k2, n * (.5 + Math.sin(t * .041 + 4) * .3), 3); lvl(B.k3, n * Math.max(0, Math.sin(t * .06 + 1.3) * 1.2 - .2), 2);
-  lvl(B.cic, d * (N.rain ? .1 : .12 + swell * .55), 2.5); lvl(B.cic2, d * (N.rain ? .05 : swell2 * .5), 2.5); lvl(B.leaves, d * (.35 + (1 - up) * .4 ) * .4, 2);
-  lvl(B.wind, .12 + (1 - up) * .16);          // steady and low: the leaves themselves are let off one by one in schedule()
+  lvl(B.hum, .2);          // no bed of insects or wind: single crickets, drops and leaves are let off one by one in schedule()
   let wv = 0;
   if (F && F.WY < Infinity) { const wy = (F.WY - cam.y) / VH; wv = clamp(1.6 - Math.abs(wy - .8) * 1.1, .15, 1); }
-  lvl(B.water, N.hab === 'stream' ? wv * .3 : 0, .5); lvl(B.water2, N.hab === 'stream' ? wv * .28 : 0, .5);
   lvl(B.wash, (N.hab === 'river' || N.hab === 'flooded') ? wv * .16 : 0, .6);
   lvl(B.rain, N.rain ? .9 : 0, 2);
 }
@@ -2154,12 +2144,12 @@ const CALL = {
     for (let i = 0; i < n; i++) { const a = t + i * d / n; g.gain.linearRampToValueAtTime(.12 + Math.random() * .1, a + d / n * .45); g.gain.linearRampToValueAtTime(.02, a + d / n * .95); }
     g.gain.linearRampToValueAtTime(0, t + d); const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
     mix.connect(g); g.connect(lp); lp.connect(o); s.start(t, Math.random()); s.stop(t + d + .2); rough.start(t); rough.stop(t + d + .2); },
-  drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
+  drip(o, t) { const f = 900 + Math.random() * 1300; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
   bubble(o, t) { const f = 500 + Math.random() * 700; tone(o, t, f, .05, { v: .025, f2: f * 1.7, a: .003 }); },
   cricket(o, t, c) { for (let i = 0; i < c.p; i++) tone(o, t + i * .034, c.f, .022, { v: c.v, a: .003 }); },
   katydid(o, t) { const n = 3 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + i * .09, .03, { f: 8200, q: 5, v: .07 }); },
   rustle(o, t) { for (let i = 0; i < 4; i++) nburst(o, t + i * .06 + Math.random() * .03, .07, { f: 2600 + Math.random() * 1500, q: .8, v: .05, buf: audio.pink }); },
-  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  gust(o, t) { for (let i = 0; i < 12; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
   brook(o, t) { for (let i = 0; i < 5; i++) { const f = 380 + Math.pow(Math.random(), 1.6) * 1200; tone(o, t + Math.random() * .5, f, .05 + Math.random() * .06, { v: .010 + Math.random() * .016, f2: f * 1.5, a: .004 }); } },       // a little water over stones, made only of bubbles
   // close, quiet, tactile: the things right around you
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
@@ -2184,7 +2174,7 @@ const CALL = {
     nburst(o, tt + .06, .012, { type: 'highpass', f: 2500, v: .028, a: .001 });
   },
   leafdrop(o, t) { const f = 250 + Math.random() * 520; nburst(o, t, .05, { f, q: 6, v: .05, a: .001 }); tone(o, t, f * 2.2, .04, { v: .01, f2: f * 1.6 }); },
-  thunder(o, t) { const d = 5 + Math.random() * 4; nburst(o, t, d, { type: 'lowpass', f: 160, f2: 60, v: .2, a: 1.2 + Math.random(), buf: audio.brown, loop: 1 }); nburst(o, t + .3, d * .7, { type: 'lowpass', f: 420, f2: 120, v: .05, a: .6, buf: audio.brown, loop: 1 }); },
+  thunder(o, t) { const d = 5 + Math.random() * 4; nburst(o, t, d, { type: 'lowpass', f: 160, f2: 60, v: .1, a: 1.2 + Math.random(), buf: audio.brown, loop: 1 }); nburst(o, t + .3, d * .7, { type: 'lowpass', f: 420, f2: 120, v: .05, a: .6, buf: audio.brown, loop: 1 }); },
   kinkajou(o, t) { for (let i = 0; i < 3; i++) tone(o, t + i * .13, 2300, .07, { v: .05, f2: 1500, h2: .2 }); },
   nightmonkey(o, t) { tone(o, t, 270, .35, { v: .09, f2: 220, a: .05, h2: .2 }); tone(o, t + .55, 260, .35, { v: .08, f2: 210, a: .05, h2: .2 }); },
   opossum(o, t) { nburst(o, t, .5, { type: 'highpass', f: 2500, v: .05, a: .04 }); },
@@ -2248,7 +2238,7 @@ function buildCallers() {
   if (NIGHT.rain) add('thunder', rx(), -800, 30, 75);
   if (r() < .3 || NIGHT.hab === 'river') add('pauraque', rx(), WH - 300, 20, 50);
   add('howlers', r() < .5 ? -2000 : WW + 2000, 200, 140, 320);
-  CRICKETS = Array.from({ length: 6 }, () => ({ f: 4100 + r() * 1300, p: 2 + (r() * 3 | 0), per: .45 + r() * .8, v: .008 + r() * .014, pan: (r() - .5) * 1.6, next: r() }));
+  CRICKETS = Array.from({ length: 6 }, () => ({ f: 2500 + r() * 900, p: 2 + (r() * 3 | 0), per: .45 + r() * .8, v: .008 + r() * .014, pan: (r() - .5) * 1.6, next: r() }));
 }
 function schedule() {
   if (!snd() || paused) return; const now = audio.A.currentTime;

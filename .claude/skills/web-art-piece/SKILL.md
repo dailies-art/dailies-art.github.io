@@ -151,6 +151,7 @@ Photos only come out right if everything visible is drawn into `canvas`, which i
 
 The house sound is ASMR: small soft noises beside the ear over an almost silent, steady background that belongs to the place. `002-shards` and `003-aries` carry a small reusable engine, the `asmr` object: `init`, `at` (HRTF place), `s` (round tone), `n` (grain, brush or breath of noise), `bed` (loop).
 
+- **No static.** Anything made of filtered noise above about 450 Hz is heard as hiss or static, even when quiet: rain, brushes, crackle, insects, breath. Make a short sound a soft round tone (`230 * (f / 600) ** .58` Hz with a 4 ms attack), a long one a low, faint hush under 420 Hz, and rain a loop of separate round drops (`patter()` in `007-heartwood`). Measure it: the median level across 1–8 kHz should stay under about -80 dB, at rest and while playing.
 - **No swelling noise.** Looped noise whose level or filter slowly rises and falls sounds like surf, whatever it was meant to be (air, breath, wind). Only the sea gets that (Reef). Keep the bed steady and very low, and make the place out of small separate events: glass ticks, embers, bubbles, a brook, soil crumbs, a heartbeat. Make wind from many short leaf grains, never one long whoosh.
 - Check for it: record 37 s with no touching and compare the 300–3000 Hz floor and how far it swells. Indoor and body pieces sit near -72 dB, and outdoor ones between -48 and -60 dB, with the swell under about 3 dB.
 - No background melody, drone or voiced animal calls unless the piece is about them. Give each touch a material instead: paper, embers, dry earth, drops, glass, a hand sliding.
@@ -170,6 +171,12 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - Offer it on the title card and under the first words ("Or just watch"), and in the Menu. Pause and Next sit bottom left. A tap on the art pauses, and turning the subject waits. "Play it myself" hands over at the same step.
 - Keep the screen awake (`navigator.wakeLock`). `?watch` starts it, `W` switches it, `N` is next, and Space pauses.
 - Test the whole run untouched in WebKit and log each heading with its time, then test starting from Explore: the old scene is still current while the scene changes.
+
+## 3d. Reset view, and a card for every part
+
+- Anything that can be dragged, turned or zoomed gets a **Reset view** button. It appears beside Menu once the view has moved about 70 px or turned, and is always in the Menu and on key `0`. Check at every screen size that the view really can move away before calling a missing button a fault, and that the button covers no other control.
+- In a lesson every part can be tapped, in the guided scenes too. The card sits in the top corner, the subject makes room, and the part lights up in a colour nothing else uses. The card says what the part does, then "Works with …" with links to those parts, then "In use when …" with an everyday example. It stays until it is closed, and a gold button goes back to the current step. See `NAMES` and `card()` in `009-hand` and `010-brain`.
+- If a tap lands between two parts, look again within 24 px. Test that every card fits without scrolling at 375×600 and 844×390.
 
 ## 4. Rendering headless: the screenshot script
 

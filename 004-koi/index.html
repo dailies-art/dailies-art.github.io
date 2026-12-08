@@ -1929,7 +1929,7 @@ function initAudio() {
   audio.master.connect(comp2); comp2.connect(a.destination);
   try { audio.dest = a.createMediaStreamDestination(); comp2.connect(audio.dest); } catch (e) { audio.dest = null; }
   const len = a.sampleRate * 1.6, ir = a.createBuffer(2, len, a.sampleRate);           // a walled garden: short and soft
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) { const t = i / a.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.exp(-t * 3.2) * (t < .01 ? t / .01 : 1); } }
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { const t = i / a.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .24; d[i] = lp * Math.exp(-t * 3.2) * (t < .01 ? t / .01 : 1); } }
   audio.verb = a.createConvolver(); audio.verb.buffer = ir;
   const wet = a.createGain(); wet.gain.value = .35; audio.verb.connect(wet); wet.connect(audio.master);
   audio.dry = a.createGain(); audio.dry.gain.value = .8; audio.dry.connect(audio.master); audio.dry.connect(audio.verb);
@@ -1938,9 +1938,9 @@ function initAudio() {
   // a thin run of water falling into the pond, a little to the left, made only of small bubbles; leaves to the right; and rain when it comes
   const side = x => { const g = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : a.createGain(); if (p.pan) p.pan.value = x; g.connect(p); p.connect(audio.dry); return g; };
   audio.spout = side(-.4); audio.trees = [side(-.75), side(.2), side(.8)];
-  const rs = a.createBufferSource(); rs.buffer = nb; rs.loop = true; const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+  const rs = a.createBufferSource(); rs.buffer = patter(a, 34, 480, 1800); rs.loop = true; const hp = a.createBiquadFilter(); hp.type = 'lowpass'; hp.frequency.value = 2200;
   audio.rainG = a.createGain(); audio.rainG.gain.value = 0; rs.connect(hp); hp.connect(audio.rainG); audio.rainG.connect(audio.master); rs.start();
-  const ws = a.createBufferSource(); ws.buffer = nb; ws.loop = true; const wl = a.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 260; wl.Q.value = .7;
+  const ws = a.createBufferSource(); ws.buffer = nb; ws.loop = true; const wl = a.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 170; wl.Q.value = .7;
   audio.windG = a.createGain(); audio.windG.gain.value = 0; ws.connect(wl); wl.connect(audio.windG); audio.windG.connect(audio.master); ws.start(.7);
   return true;
 }
@@ -1950,9 +1950,16 @@ function tone(t, f0, f1, amp, dur, type = 'sine', dest) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   o.connect(g); g.connect(dest || audio.dry); o.start(t); o.stop(t + dur + .05);
 }
+function patter(A, per, lo, hi, sec = 7) {                             // rain as a loop of separate round drops. It used to be filtered noise, and sounded like static
+  const sr = A.sampleRate, n = sr * sec | 0, b = A.createBuffer(2, n, sr), L = b.getChannelData(0), R = b.getChannelData(1);
+  for (let i = 0; i < per * sec; i++) { const f = lo * Math.pow(hi / lo, Math.random()), d = .012 + Math.random() * .022, m = d * 5 * sr | 0, v = .1 + .9 * Math.pow(Math.random(), 3), p = .15 + .7 * Math.random(), s = Math.random() * n | 0, up = .2 + Math.random() * .5; let h = 0; for (let j = 0; j < m; j++) { const t = j / sr; h += 6.2832 * f * (1 + up * t / (d * 5)) / sr; const x = Math.sin(h) * v * Math.min(1, t / .004) * Math.exp(-t / d), k = (s + j) % n; L[k] += x * (1 - p); R[k] += x * p; } }
+  return b;
+}
 function noiseB(t, dur, amp, type, freq, q = 1, dest) {
-  const a = audio.A, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; f.type = type; f.frequency.value = freq; f.Q.value = q;
-  g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  const a = audio.A, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = audio.noise; const deep = freq <= 450, quick = dur < .12;          // nothing may hiss: a short sound is a soft round tick, a long one a low, faint hush
+  if (!deep && quick) { const p = 230 * Math.pow(freq / 600, .58); tone(t, p, p * .8, amp * .3, Math.max(dur * 1.6, .04), 'sine', dest); }
+  f.type = deep ? type : 'lowpass'; f.frequency.value = deep ? freq : Math.min(freq * .4, quick ? 900 : 420); f.Q.value = deep ? q : .4; amp *= deep ? .7 : quick ? .14 : .2;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + (quick ? .004 : dur * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
   s.loop = true; s.connect(f); f.connect(g); g.connect(dest || audio.dry); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
 }
 const snd = () => audio.on && audio.A && audio.A.state === 'running';
@@ -1965,7 +1972,7 @@ function birds() { if (!snd()) return; const t = audio.A.currentTime, n = 2 + (M
 function tok() { if (!snd()) return; const t = audio.A.currentTime; noiseB(t, .05, .5, 'bandpass', 1500, 3); tone(t, 360, 330, .3, .32, 'triangle'); tone(t, 720, 650, .08, .18); noiseB(t + .25, .9, .05, 'bandpass', 900, .6); }
 function wxSound() {
   if (!audio.rainG || !audio.A) return; const v = WX.v, T = audio.A.currentTime;
-  audio.rainG.gain.setTargetAtTime(v.rain * .075, T, .5); audio.windG.gain.setTargetAtTime(v.wind * v.wind * .05, T, .8);
+  audio.rainG.gain.setTargetAtTime(v.rain * .12, T, .5); audio.windG.gain.setTargetAtTime(v.wind * v.wind * .05, T, .8);
   if (snd()) {                                                        // asked four times a second: the water, bubble by bubble, and the leaves, leaf by leaf
     const w = (1 - .85 * ice.v) * (1 - .5 * v.snow); let q = T + Math.random() * .05;
     while (q < T + .25) { const f = 420 + Math.pow(Math.random(), 1.7) * 1250; if (Math.random() < w) tone(q, f, f * (1.3 + Math.random() * .5), (.010 + Math.random() * .022) * (.4 + .6 * w), .05 + Math.random() * .07, 'sine', audio.spout); q += .035 + Math.random() * .085; }

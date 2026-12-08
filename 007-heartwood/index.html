@@ -228,11 +228,11 @@ body.idle #ctl .rb{opacity:1}
 @media (max-height:460px){#say p{display:none}#ctl{transform:translateX(-50%) scale(.6)}}
 /* the corner menus: what you play with on the left, everything else under Menu on the right, and nothing across the middle */
 .cor{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none}.cor>*{pointer-events:auto}
-#cL{left:max(16px,env(safe-area-inset-left));align-items:flex-start}#cR{right:max(16px,env(safe-area-inset-right));align-items:flex-end}.cor .row{display:flex;gap:8px;pointer-events:none}.cor .row>*{pointer-events:auto}
+#cL{left:max(16px,env(safe-area-inset-left));align-items:flex-start}#cR{right:max(16px,env(safe-area-inset-right));align-items:flex-end}.cor .row{display:flex;gap:8px;pointer-events:none}.cor .row>*{pointer-events:auto}#cR.open #bHome{display:none}
 .cor button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.cor [hidden]{display:none!important}
 .cor button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}.cor svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .cor .row button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:56px;height:56px;padding:0 5px;border-radius:18px;background:rgba(20,14,8,.74);border:1px solid rgba(255,255,255,.2);font-size:10.5px;line-height:1;white-space:nowrap;transition:background .2s,transform .15s}
-.cor .row button:active{transform:scale(.94)}.cor .row button[aria-pressed=true]{border-color:#ffd88a}.cor .row button[aria-pressed=true] svg{color:#ffd88a}.cor .row button[aria-expanded=true]{background:var(--ink);color:rgb(20,14,8)}
+.cor .row #bHome{min-width:74px;border-color:#ffd88a;color:#ffd88a}.cor .row button:active{transform:scale(.94)}.cor .row button[aria-pressed=true]{border-color:#ffd88a}.cor .row button[aria-pressed=true] svg{color:#ffd88a}.cor .row button[aria-expanded=true]{background:var(--ink);color:rgb(20,14,8)}
 .cor .pan{display:flex;flex-direction:column;padding:4px;border-radius:18px;background:rgba(20,14,8,.88);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.cor .pan::-webkit-scrollbar{display:none}
 .cor .pan button{display:flex;align-items:center;gap:12px;flex:none;height:44px;padding:0 16px 0 12px;border-radius:14px;font-size:14px;white-space:nowrap}.cor .pan button[aria-pressed=true]{background:rgba(255,255,255,.1)}.cor .pan button[aria-pressed=true] svg{color:#ffd88a}
 .cor kbd{display:none;font:500 11px/1 var(--sans);opacity:.55;margin-left:auto;padding-left:14px}#bRec.on{color:#ff7a6a}
@@ -293,12 +293,13 @@ body.idle #ctl .rb{opacity:1}
 <div id="cR" class="cor ui auto">
   <nav id="dock" class="pan" aria-label="Menu">
     <button id="bSound" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span class="t">Sound<kbd>S</kbd></span></button>
+    <button data-x id="bHome2" aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></svg><span class="t">Reset view<kbd>0</kbd></span></button>
     <button data-x id="bPhoto" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Save a photo<kbd>P</kbd></span></button>
     <button data-x id="bRec" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
     <button data-x id="bInfo" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
-    <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
+    <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
   </nav>
-  <div class="row"><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
+  <div class="row"><button id="bHome" aria-label="Reset the view" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></svg><span class="t">Reset view</span></button><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -351,6 +352,7 @@ body.idle #ctl .rb{opacity:1}
     <dt><kbd>V</kbd></dt><dd>Send some weather</dd>
     <dt><kbd>T</kbd></dt><dd>Go to another place</dd>
     <dt><kbd>W</kbd></dt><dd>Watch its whole life</dd>
+    <dt><kbd>0</kbd></dt><dd>Reset the view</dd>
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
@@ -1332,7 +1334,7 @@ function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
-  audio.m = A.createGain(); audio.m.gain.value = 1.7; audio.m.connect(comp); comp.connect(A.destination);
+  audio.m = A.createGain(); audio.m.gain.value = 1.7; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 3000; soft.gain.value = -7; audio.m.connect(soft); soft.connect(comp); comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
   audio.nb = mk(); audio.pink = mk(); audio.brown = mk();
@@ -1340,7 +1342,7 @@ function initAudio() {
     for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; } }
   // a reverb for the forest: a long, dark, diffuse tail
   const ir = A.createBuffer(2, A.sampleRate * 3.2, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .62 + (Math.random() * 2 - 1) * .38; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
   audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .55; audio.verb.connect(wet); wet.connect(audio.m);
   audio.skin = A.createBiquadFilter(); audio.skin.type = 'lowpass'; audio.skin.frequency.value = 18000; audio.skin.Q.value = .3; audio.skin.connect(audio.m);   // everything outside goes through this; inside the wood it closes
   startBeds();
@@ -1379,33 +1381,38 @@ function tone(out, t, f, d, o = {}) {
   if (o.h2) tone(out, t, f * 2, d, { ...o, h2: 0, v: v * o.h2, f2: o.f2 && o.f2 * 2, f3: o.f3 && o.f3 * 2, vd: (o.vd || f * .01) * 2 });
 }
 function nburst(out, t, d, o = {}) {
-  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), v = o.v ?? .1;
-  f.type = o.type || 'bandpass'; f.frequency.setValueAtTime(o.f || 1000, t); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t + d); f.Q.value = o.q || 1;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (o.a || .004)); g.gain.exponentialRampToValueAtTime(.0004, t + d);
+  // nothing may hiss. Deep sounds are left as they are, a short one becomes a soft round tick, and a long one a low, faint hush
+  const A = audio.A, s = src(o.buf || audio.nb, !!o.loop), f = A.createBiquadFilter(), g = A.createGain(), f0 = o.f || 1000, deep = f0 <= 450 && o.type !== 'highpass', quick = d < .12, top = quick ? 900 : 420, v = (o.v ?? .1) * (deep ? .8 : quick ? .22 : .3), a = deep ? o.a || .004 : Math.max(o.a || .004, quick ? .004 : d * .25);
+  if (!deep && quick) { const p = 230 * Math.pow(f0 / 600, .58); tone(out, t, p, Math.max(d * 1.6, .04), { v: (o.v ?? .1) * .32, f2: p * .8, a }); }
+  f.type = deep ? o.type || 'bandpass' : 'lowpass'; f.frequency.setValueAtTime(deep ? f0 : Math.min(f0 * .4, top), t); if (o.f2) f.frequency.exponentialRampToValueAtTime(deep ? Math.min(o.f2, 450) : Math.min(o.f2 * .4, top), t + d); f.Q.value = deep ? o.q || 1 : .4;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(d, a + .03));
   s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + d + .05);
+}
+function patter(A, per, lo, hi, sec = 7) {                             // rain as a loop of separate round drops. It used to be filtered noise, and sounded like static
+  const sr = A.sampleRate, n = sr * sec | 0, b = A.createBuffer(2, n, sr), L = b.getChannelData(0), R = b.getChannelData(1);
+  for (let i = 0; i < per * sec; i++) { const f = lo * Math.pow(hi / lo, Math.random()), d = .012 + Math.random() * .022, m = d * 5 * sr | 0, v = .1 + .9 * Math.pow(Math.random(), 3), p = .15 + .7 * Math.random(), s = Math.random() * n | 0, up = .2 + Math.random() * .5; let h = 0; for (let j = 0; j < m; j++) { const t = j / sr; h += 6.2832 * f * (1 + up * t / (d * 5)) / sr; const x = Math.sin(h) * v * Math.min(1, t / .004) * Math.exp(-t / d), k = (s + j) % n; L[k] += x * (1 - p); R[k] += x * p; } }
+  return b;
 }
 function startBeds() {                                              // what never stops: a little water over stones near the roots, air in the needles, rain on moss
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, out2 = audio.skin) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(out2); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
-  B.river = bed(audio.brown, 'lowpass', 420, .5, .12); B.river2 = bed(audio.pink, 'bandpass', 950, .6, .035);
-  B.wind = bed(audio.pink, 'lowpass', 620, .5, .12); B.needles = bed(audio.pink, 'bandpass', 3000, .5, .075);
-  B.rain = bed(audio.nb, 'highpass', 2600, .4, .026); B.rain2 = bed(audio.pink, 'bandpass', 1100, .5, .075);
-  B.crickle = bed(audio.nb, 'bandpass', 5200, 16, .022);
+  B.wind = bed(audio.brown, 'lowpass', 200, .5, .05);
+  B.rain = bed(patter(A, 34, 380, 1500), 'lowpass', 1900, .4, .045);          // drops on leaves and moss
   B.inside = bed(audio.brown, 'lowpass', 170, .8, .3, audio.m);       // the low, close hush of being inside the wood
-  B.turn = bed(audio.brown, 'bandpass', 300, 1.1, .7, audio.m); B.turn2 = bed(audio.pink, 'bandpass', 1500, 1, .16, audio.m);   // wood turning against wood, when the rings are turned
+  B.turn = bed(audio.brown, 'lowpass', 180, .7, .3, audio.m);   // wood turning against wood, when the rings are turned
   B.grow = bed(audio.brown, 'lowpass', 240, .8, .4, audio.m);
 }
 const rainK = s => Math.max(clamp(1 - Math.abs(s - 2.35) * 3, 0, 1) * .5, clamp((s - 6.16) * 6, 0, 1) * clamp((6.98 - s) * 5, 0, 1));
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.turn2 || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
  
-  lvl(B.river, .12); lvl(B.river2, .06); lvl(B.wind, (.07 + open * .05 + up * .22 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.needles, (tall * (.08 + up * .2) + st * .6) * breath, 1.4); lvl(B.rain, ry, 1.5); lvl(B.rain2, ry, 1.5); lvl(B.crickle, Math.max(open * .6, dr * 1.5) * Math.max(dr * .4, Math.sin(t * .4)), .8);
+  lvl(B.wind, (.07 + open * .05 + up * .22 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.rain, ry, 1.5);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
-  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); lvl(B.turn2, clamp(sp * .4, 0, .7), .05); B.turn.fl.frequency.setTargetAtTime(220 + sp * 130, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
+  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); B.turn.fl.frequency.setTargetAtTime(150 + sp * 50, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
 const CALL = {
-  drip(o, t) { const f = 1400 + Math.random() * 2400; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
-  gust(o, t) { for (let i = 0; i < 30; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
+  drip(o, t) { const f = 900 + Math.random() * 1300; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
+  gust(o, t) { for (let i = 0; i < 12; i++) nburst(o, t + (Math.random() + Math.random()) * 1.1, .014 + Math.random() * .04, { f: 2300 + Math.random() * 2900, q: 1.3, v: .02 + Math.random() * .05, a: .005, buf: audio.pink }); },       // leaves stirring: many small dry touches, never one long breath of noise
   brook(o, t) { for (let i = 0; i < 5; i++) { const f = 380 + Math.pow(Math.random(), 1.6) * 1200; tone(o, t + Math.random() * .5, f, .05 + Math.random() * .06, { v: .010 + Math.random() * .016, f2: f * 1.5, a: .004 }); } },       // a little water over stones, made only of bubbles
   step(o, t, soft = 1) {                                            // a footstep in leaf litter: a soft press, then dry leaves crackling
     nburst(o, t, .16, { type: 'lowpass', f: 380, v: .08 * soft, a: .02, buf: audio.brown });
@@ -1473,7 +1480,7 @@ const sfx = {
     tone(R, th, 62, 2.4, { v: .42, f2: 34, a: .012 }); nburst(R, th, 2.8, { type: 'lowpass', f: 360, f2: 70, v: .5, a: .02, buf: audio.brown, loop: 1 }); nburst(R, th + .05, 1.8, { f: 1500, f2: 500, q: .5, v: .11, a: .06, buf: audio.pink, loop: 1 }); tone(R, th + .42, 54, 1.4, { v: .18, f2: 36, a: .02 });
     for (let i = 0; i < 46; i++) { const a = th + .5 + Math.pow(Math.random(), 1.5) * 5; CALL.leafdrop(i % 2 ? C : R, a); if (i % 3 === 0) nburst(L, a, .012, { f: 2600 + Math.random() * 2600, q: 1.5, v: .03, a: .001 }); } CALL.gust(C, th + 1.2);
   },
-  thunder(d = .5) { if (!snd()) return; const t = audio.A.currentTime + d; for (const [x, o] of [[-.8, 0], [.7, .7], [0, 1.6]]) { const v = near(x, .7, -.9, .7); nburst(v, t + o, 3.6, { type: 'lowpass', f: 190, f2: 60, v: .34, a: .25 + o * .2, buf: audio.brown, loop: 1 }); tone(v, t + o, 52, 2.2, { v: .09, f2: 34, a: .2 }); } },       // a long way off, rolling round the valley
+  thunder(d = .5) { if (!snd()) return; const t = audio.A.currentTime + d; for (const [x, o] of [[-.8, 0], [.7, .7], [0, 1.6]]) { const v = near(x, .7, -.9, .7); nburst(v, t + o, 3.6, { type: 'lowpass', f: 190, f2: 60, v: .15, a: .5 + o * .2, buf: audio.brown, loop: 1 }); tone(v, t + o, 52, 2.2, { v: .04, f2: 34, a: .2 }); } },       // a long way off, rolling round the valley
   weather(t) { if (!snd()) return; const A = audio.A.currentTime; if (t === 'storm') { for (let i = 0; i < 4; i++) CALL.gust(near(i % 2 ? .8 : -.8, .4, -.7, .4), A + i * 2); if (S > 2) for (let i = 0; i < 5; i++) CALL.creak(near((Math.random() - .5) * 1.4, .4, -.7, .4), A + 1 + i * 1.5, 1.2); } else if (t === 'fire') { const side = [-.9, -.5, 0, .5, .9].map(x => near(x, -.4, -.6, .15)); for (let i = 0; i < 130; i++) { const a = A + .8 + Math.random() * 8, x = clamp((a - A) / 9 * 5 + Math.random() - .5, 0, 4.9) | 0; nburst(side[x], a, .006 + Math.random() * .02, { f: 900 + Math.random() * 4200, q: 2.4, v: .05 + Math.random() * .1, a: .001 }); } nburst(near(0, -.5, -.7, .2), A + .3, 9, { type: 'lowpass', f: 420, f2: 300, v: .12, a: 3, buf: audio.brown, loop: 1 }); } else for (let i = 0; i < 9; i++) { CALL.tiny(near(Math.sin(i * 2) * .9, -.4, -.7, .2), A + .6 + i); if (S > 2 && i % 4 === 1) CALL.creak(near(.4, .2, -.6, .3), A + i, .7); } },
   snap() { if (!snd()) return; const t = audio.A.currentTime + .02, o = near(.3, .9, -.6, .6); for (let i = 0; i < 6; i++) nburst(o, t + i * .05 + Math.random() * .03, .06, { f: 700 + Math.random() * 600, q: 2, v: .14, a: .001 }); nburst(o, t + .3, 1.3, { f: 900, f2: 1700, q: .6, v: .07, a: .8, buf: audio.pink }); tone(near(.6, -.8, -.6, .5), t + 1.6, 78, .8, { v: .18, f2: 45, a: .01 }); },
 };
@@ -1575,11 +1582,12 @@ function flow(dt) {
 }
 let endT = 0;
 function reseed(n) { J.seed = n; PERCH.clear(); sow(n); for (const c of G) { c.sh = 0; c.here = false; } PT.length = 0; cam.x = cam.cl = 0; cam.tx = cam.tcl = null; }
+let homeOn = false; function homeView() { const h = homeOf(S); closeCard(true); cam.vx = cam.vcl = 0; cam.tx = h[0]; cam.tcl = h[1]; interact(); } for (const q of ['#bHome', '#bHome2']) $(q).addEventListener('click', homeView);          // back to where this age is best seen from
 function moveCam(dt) {
   const L = limits(), e = 1 - Math.exp(-dt * 2.6); if (cam.tx != null) { cam.x += (clamp(cam.tx, L.x0, L.x1) - cam.x) * e; if (Math.abs(clamp(cam.tx, L.x0, L.x1) - cam.x) < .5 && !trip) cam.tx = null; } if (cam.tcl != null) { cam.cl += (clamp(cam.tcl, 0, L.c1) - cam.cl) * e; if (Math.abs(clamp(cam.tcl, 0, L.c1) - cam.cl) < .5 && !trip) cam.tcl = null; }
   const K = 620 * kZoom(S); if (keys.size) { cam.tx = cam.tcl = null; if (keys.has('l')) cam.x -= K * dt; if (keys.has('r')) cam.x += K * dt; if (keys.has('u')) cam.cl += K * dt; if (keys.has('d')) cam.cl -= K * dt; }
   if (!ptr.drag) { cam.x += cam.vx * dt; cam.cl += cam.vcl * dt; const q = Math.exp(-dt * 3.4); cam.vx *= q; cam.vcl *= q; }
-  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
+  cam.x = clamp(cam.x, L.x0, L.x1); cam.cl = clamp(cam.cl, 0, L.c1); { const h = homeOf(S), v = !EMBED && !trip && !play && !scrub && cam.tx == null && cam.zb < .3 && document.body.classList.contains('started') && (Math.abs(cam.x - clamp(h[0], L.x0, L.x1)) * Z > 70 || Math.abs(cam.cl - clamp(h[1], 0, L.c1)) * Z > 100); if (v !== homeOn) { homeOn = v; $('#bHome').hidden = !v; } } const c = cardC; let ox = 0, oy = 0; if (c && c.sh > 0) { ox = cam.oxT || 0; oy = cam.oyT || 0; } else if (LENS.on && cam.zb < .5) oy = .125 * clamp(1 - cam.cl / 260, 0, 1); const k = 1 - Math.exp(-dt * 4); cam.ox += (ox - cam.ox) * k; cam.oy += (oy - cam.oy) * k; if (!c && Math.abs(cam.oy) + Math.abs(cam.ox) < .0006) cam.ox = cam.oy = 0;
 }
 
 // ───────────────────────────────────────────── the cut end of the trunk: every line is years
@@ -1765,7 +1773,7 @@ window.addEventListener('keydown', e => {
   if (e.target === disc && (KEYMAP[k] || k === 'home' || k === 'end')) { e.preventDefault(); if (k === 'home') go(.05); else if (k === 'end') go(AN - .05); else wheelT(k === 'arrowright' || k === 'arrowup' ? .08 : -.08); return; }
   if (k === ',' || k === '.') { wheelT(k === '.' ? .06 : -.06); return; } if (KEYMAP[k]) { e.preventDefault(); keys.add(KEYMAP[k]); interact(); return; } if (e.repeat) return;
   if (k >= '1' && k <= String(AN) && k.length === 1) goAge(+k - 1); else if (k === 's') toggleSound(!audio.on); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'l') setLens(!LENS.on); else if (k === 'g') gEl.classList.contains('open') ? closeBook() : openBook(); else if (k === 'w') { interact(); togglePlay(); return; }
-  else if (k === 'v') wxPanel(); else if (k === 't') plPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (plOpen()) plPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
+  else if (k === '0') homeView(); else if (k === 'v') wxPanel(); else if (k === 't') plPanel(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (wxOpen()) wxPanel(false); else if (plOpen()) plPanel(false); else if (busy()) { closeCard(); closeBook(); closeInfo(); } else setLens(false); } else return; interact();
 });
 window.addEventListener('keyup', e => { const k = KEYMAP[e.key.toLowerCase()]; if (k) keys.delete(k); }); window.addEventListener('blur', () => keys.clear());
 function playUI() { $('#bPlay').setAttribute('aria-pressed', play); $('#bPlay .pl').style.display = play ? 'none' : ''; $('#bPlay .pa').style.display = play ? '' : 'none'; }
