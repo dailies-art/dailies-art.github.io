@@ -251,6 +251,18 @@ When a What if is running and the visitor goes into an organ (a card's "See it c
 - **Back up, the chain resumes where it was**, or at its ending if the visitor stopped it below. Skip the arrival's usual "open the card of the part you came from" once, or it covers the chain's words.
 - **Name clashes.** Shared files are concatenated into pages that already have short globals (`CA`, `CAP`). Give everything a long prefix (`CARRY`, `CARL`, …) and build every lesson after a shared change.
 
+## 3k. Live links: what a part works with, drawn on the model
+
+When a card is open, every part its "Works with" line names lights up gold, joined to the open part by a thread with a pulse running along it, and a small tag with the part's name that opens its card. The lessons share `lk.js`; it needs `places(id)` (points on a part), `inView(id)`, `glow()`, `dotAt()` and `scr()`.
+
+- **Draw the thread over the model, not inside it.** Points or threads drawn in 3D got lost among vessels and bones in a whole-body view. An SVG line on top (gold, 1.6 px, with a brighter dash running along it) and a pill tag are always readable. The 3D side only adds a soft gold glow and a few sparkles on the linked part.
+- **A tag is a link.** Tapping it does what tapping the underlined word does, so the visitor can walk round the body from part to part.
+- **Where a thread ends matters.** The middle of a whole part can be far away (the middle of all the arteries is the pelvis). Use the middle of the part's points that are 70 to 200 px from the open part on screen, the front half of them only, so it lands on what shows. If the whole part is nearer than that, use its point nearest to 70 px, or a link from a follicle finds the other ovary.
+- **Only parts that are in view.** A link to a hidden layer is skipped, not drawn to an invisible place.
+- **Keep the glow on a linked part weak** (about a quarter of the open part's), and cap the sparkles at about 40 per part. Many large additive points stacked on a big part turn into a blaze.
+- **Words like "left" and "right"** make poor tags: use the part's own name instead.
+- **It gives way**: hidden while two fingers hold the model, in the quiz, during a level change, and in `?clean`.
+
 ## 3j. Swipes that send things somewhere
 
 Steps like "Swipe the purple into the cells" fail if a bit only moves after the finger has stayed near it for several frames: a quick swipe passes over it, and a bit that does start can lose its push and drift back. Two rules:
