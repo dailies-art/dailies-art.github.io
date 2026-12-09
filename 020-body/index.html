@@ -986,6 +986,7 @@ const WHEN = [['rest', 'Sitting still', 'calm', 'The heart beats about 60 to 70 
   ['cold', 'The cold', 'cold', 'The vessels in the [skin|51] narrow, and then the [muscles|40] shiver, so the inside stays near 37°.', 'the base of the [brain|1], the body’s thermostat.', 'you are cold.'],
   ['breath', 'A held breath', 'breath', 'Carbon dioxide builds up, and the [brainstem|3] soon makes you breathe, long before oxygen runs low.', 'the [lungs|5] and the [diaphragm|22].', 'you swim under water, or hold your breath.'],
   ['fright', 'A fright', 'fright', 'Adrenaline makes the [heart|6] race and the breath quicken, the [liver|7] lets out sugar, and blood leaves the gut for the [muscles|40].', 'the [brain|1], the [spinal cord|46] and the adrenal glands.', 'something startles you.'],
+  ['germ', 'A germ', 'germ', 'White cells gather where it got in, the nearest lymph nodes swell, and the body heats itself to a fever until the germ is beaten.', 'the [spleen|10], the [thymus|59] and the base of the [brain|1], the thermostat.', 'a germ gets in, through a cut or a breath.'],
   ['sleep', 'Asleep', 'zzz', 'Heart and breath slow down, the body cools a little, and the [brain|1] is rinsed clean. The [kidneys|14] make less urine.', 'the [brainstem|3].', 'every night.']];
 const NM = { id: 0 }, nameOf = id => NAMES[id];
 const VIEWOF = id => id >= 56 ? 'gla' : id < 21 ? 'org' : id < 32 ? 'bon' : id < 44 ? 'mus' : id === 44 || id === 45 || id === 53 ? 'ves' : id === 51 ? 'ski' : 'nrv';
@@ -1139,39 +1140,43 @@ function freePaint() { if (LAY === 'gla') glow([56, 57, 58, 59, 60, 61, 11, 20],
 function freeView(k, now) { const f = () => { setLayer(k, now); letBe(); look(FV[k]); prep(k); if (now) jump(); }; f(); }
 // ───────────────────────────────────────────── one body underneath: a small model of how the systems answer each other
 // Simplified on purpose, and time runs much faster, except while you hold your breath, which runs in real time.
-// What the body is asked to do goes in (work, a fright, sleep, cold, a held breath, a meal, a drink); each answer moves towards
+// What the body is asked to do goes in (work, a fright, sleep, cold, a held breath, a meal, a drink, a germ); each answer moves towards
 // what its causes ask for, at its own speed, so one change spreads through the others in a believable order.
 // Resting values: heart 64 a minute, 14 breaths, carbon dioxide 40 mmHg, oxygen 98%, blood sugar 5.0 mmol/L, saltiness 287 mOsm/kg,
 // urine 1 mL a minute, 37.0 °C inside and 33 °C on the skin, which gets about 9% of the blood, and a blood pressure near 118/79 (a mean of 93 mmHg).
+// A germ: white cells gather over hours, their messengers turn the thermostat up to about 38.5 °C, and the body heats itself to the new setting by
+// narrowing the skin's vessels and shivering; when the germ is beaten the setting falls back, and sweat brings the heat down (the fever breaks).
 // The loops (Keep it steady) can slow the body's answer down to show it one step at a time (g, 0 to 1), and can take one part out (cut).
-const BS0 = { hr: 64, rr: 14, depth: .5, co2: 40, o2: 98, glu: 5, ins: 1, adr: 0, temp: 37, skin: 33, skinF: .09, shiv: 0, sweat: 0, water: 1, osm: 287, adh: .5, urine: 1, drink: 0, stom: 0, gut: 0, churn: 0, mus: .2, gutF: .25, store: .5, apT: 0, map: 93, pool: 0, tone: .5, g: 1, cut: '', t: 0 };
-const IN0 = { work: 0, fright: 0, sleep: 0, cold: 0, apnea: 0, stand: 0, wet: 0, dry: 0 };
+const BS0 = { hr: 64, rr: 14, depth: .5, co2: 40, o2: 98, glu: 5, ins: 1, adr: 0, temp: 37, skin: 33, skinF: .09, shiv: 0, sweat: 0, water: 1, osm: 287, adh: .5, urine: 1, drink: 0, stom: 0, gut: 0, churn: 0, mus: .2, gutF: .25, store: .5, apT: 0, map: 93, wbc: 0, pyro: 0, set: 37, pool: 0, tone: .5, g: 1, cut: '', t: 0 };
+const IN0 = { work: 0, fright: 0, sleep: 0, cold: 0, apnea: 0, stand: 0, wet: 0, dry: 0, bug: 0 };
 const BS = { in: { ...IN0 }, ...BS0 };
 function bsReset() { Object.assign(BS, BS0); Object.assign(BS.in, IN0); }
 function bsStep(dt) {
   const S = BS, I = S.in, g = S.g, to = (v, T, r) => v + (T - v) * (1 - Math.exp(-dt * r)); S.t += dt;
   // adrenaline: a fright brings it in seconds, hard work more slowly; it lingers for minutes after
   const aT = Math.max(I.fright, Math.max(0, I.work - .4) * .9); S.adr = to(S.adr, aT, aT > S.adr ? (I.fright ? 1.8 : .5) : .10);
+  // a germ: white cells gather, and send messengers to the hypothalamus, which turns its setting up
+  S.wbc = to(S.wbc, I.bug, I.bug ? .3 : .12); S.pyro = to(S.pyro, I.bug * clamp(S.wbc * 1.3 - .2, 0, 1), I.bug ? .3 : .35); S.set = 37 + 1.5 * S.pyro; const lowT = g * clamp((S.set - S.temp - .1) * 1.6, 0, 1);
   // cold: the skin cools; the hypothalamus first narrows the skin's vessels, then, if that is not enough, starts the shivering
-  const tight = g * clamp((33 - S.skin) / 6, 0, 1); S.skin = to(S.skin, 33 - 9 * I.cold * (1 - .25 * tight) - 12 * I.wet + 1.5 * S.sweat, .35 + .6 * I.wet);
-  S.skinF = to(S.skinF, clamp(.09 * (1 - .85 * tight) + .30 * S.sweat, .012, .5), .6); S.shiv = to(S.shiv, g * clamp((33 - S.skin - 4) / 4, 0, 1) * (S.temp < 37.2 ? 1 : 0), .5);
+  const tight = Math.max(g * clamp((33 - S.skin) / 6, 0, 1), lowT); S.skin = to(S.skin, 33 - 9 * I.cold * (1 - .25 * tight) - 12 * I.wet + 1.5 * S.sweat, .35 + .6 * I.wet);
+  S.skinF = to(S.skinF, clamp(.09 * (1 - .85 * tight) + .30 * S.sweat, .012, .5), .6); S.shiv = to(S.shiv, Math.max(g * clamp((33 - S.skin - 4) / 4, 0, 1) * (S.temp < S.set + .2 ? 1 : 0), clamp(lowT * 1.3 - .15, 0, 1)), .5);
   // muscles at work or shivering make carbon dioxide; breathing clears it. The brainstem answers what it senses, so breathing lags a little behind
   const made = 1 + 3.2 * I.work + .8 * S.shiv;
   if (I.apnea) { S.apT += dt; S.rr = to(S.rr, 0, 6); S.co2 = Math.min(60, S.co2 + dt * (S.co2 < 46 ? .30 : .07)); S.o2 = Math.max(88, 98 - Math.max(0, S.apT - 35) * .09); }
   else { S.apT = 0; S.o2 = to(S.o2, 98, .6); const vent = S.cut === 'dead' ? .45 : Math.max(.2, S.rr) / 14 * (.5 + S.depth); /* through a long tube, breathing harder only moves the same stale air back and forth */ S.co2 = to(S.co2, clamp(40 + 6 * (made / vent - 1), 34, 56), .3);
-    const rT = clamp(14 + 10 * I.work + 12 * S.adr + 3 * S.shiv - 3 * I.sleep + 3.2 * g * Math.max(-2, S.co2 - 40), 9, 46); S.rr = to(S.rr, rT, rT > S.rr ? .9 : .45); }
+    const rT = clamp(14 + 10 * I.work + 12 * S.adr + 3 * S.shiv + 2.5 * Math.max(0, S.temp - 37) - 3 * I.sleep + 3.2 * g * Math.max(-2, S.co2 - 40), 9, 46); S.rr = to(S.rr, rT, rT > S.rr ? .9 : .45); }
   S.depth = to(S.depth, clamp(.5 + .5 * I.work + .15 * S.adr - .12 * I.sleep + .05 * g * (S.co2 - 40), .3, 1), .55);
   // blood pressure: standing up lets about half a litre settle in the legs, and less comes back to the heart. Stretch sensors in the neck and in the aorta feel the fall,
   // and the brainstem answers within a few beats: the heart beats faster and the vessels narrow. A slow answer (cut 'baro') leaves the pressure low for longer
   S.pool = to(S.pool, I.stand, 2.2); S.map = 93 * (1 - .24 * S.pool) * (1 + .6 * (S.tone - .5)) * (1 + .12 * (S.hr - 64) / 64); const low = g * (S.cut === 'baro' ? .1 : 1) * clamp(93 - S.map, 0, 40);
   S.tone = to(S.tone, clamp(.5 + .08 * low, .5, 1.1), .9);
   // the heart: nerves and adrenaline speed it, sleep slows it, and so, a little, does holding your breath; it settles more slowly than it rises
-  const hT = clamp(64 + 62 * I.work + 40 * S.adr - 12 * I.sleep + 30 * S.gut + 10 * S.shiv - 7 * I.apnea + 2 * low, 48, 182); S.hr = to(S.hr, hT, hT > S.hr ? .55 : .2);
+  const hT = clamp(64 + 62 * I.work + 40 * S.adr - 12 * I.sleep + 30 * S.gut + 10 * S.shiv + 10 * Math.max(0, S.temp - 37.1) - 7 * I.apnea + 2 * low, 48, 182); S.hr = to(S.hr, hT, hT > S.hr ? .55 : .2);
   // where the blood goes: open vessels in working muscle, less to the gut in a run or a fright, more to the gut while digesting
   S.mus = to(S.mus, clamp(.2 + .6 * I.work + .12 * S.adr + .1 * S.shiv, 0, .85), .6); S.gutF = to(S.gutF, clamp((.25 + .2 * Math.min(1, S.stom + 3 * S.gut)) * (1 - .8 * I.work) * (1 - .6 * S.adr), .04, .45), .6);
   // heat: work and shivering warm the blood; sweat and open skin vessels cool it; narrow skin vessels keep it in
-  { const tT = 37 + 1.4 * I.work - .4 * I.sleep - .5 * S.sweat * (1 - I.work * .6) - .9 * I.cold * (1 - .75 * tight) + .28 * S.shiv - 2.9 * I.wet; S.temp = to(S.temp, tT, tT > S.temp ? .12 : .05 + .1 * I.wet); }
-  S.sweat = to(S.sweat, clamp((S.temp - 37.15) * 2.4, 0, 1), .6);
+  { const tT = S.set + 1.4 * I.work - .4 * I.sleep - .5 * S.sweat * (1 - I.work * .6) - .9 * I.cold * (1 - .75 * tight) + .28 * S.shiv - 2.9 * I.wet; S.temp = to(S.temp, tT, tT > S.temp ? .12 + .1 * lowT : .05 + .1 * I.wet + .06 * S.sweat); }
+  S.sweat = to(S.sweat, clamp((S.temp - S.set - .15) * 2.4, 0, 1), .6);
   // water: a drink is taken in from the gut; sweat and urine cost it. Saltiness follows, the brain answers with ADH, and ADH sets how much urine the kidneys make
   const sip = S.drink * .12 * dt * clamp(1 - .8 * S.adr, .2, 1); S.drink -= sip; S.water = clamp(S.water + sip * .024 - S.sweat * dt * .0003 - I.dry * dt * .0008 - (S.urine - 1) * dt * .00028, .9, 1.06);
   S.osm = 287 / S.water; S.adh = to(S.adh, S.cut === 'adh' ? 0 : clamp(.5 + g * (S.osm - 287) * .09 + .25 * I.sleep, 0, 1), .45);
@@ -1191,6 +1196,7 @@ const VIT = { hr: ['Heart', () => Math.round(BS.hr), 'a min', () => BS.hr], rr: 
   mus: ['To muscles', () => Math.round(BS.mus * 100) + '%', '', () => BS.mus * 100], gut: ['To the gut', () => Math.round(BS.gutF * 100) + '%', '', () => BS.gutF * 100], temp: ['Warmth', () => BS.temp.toFixed(1) + '°', 'C', () => BS.temp * 10],
   o2: ['Oxygen', () => Math.round(BS.o2) + '%', '', () => BS.o2 * 3], skin: ['Skin', () => Math.round(BS.skin) + '°', 'C', () => BS.skin * 3], skinF: ['To the skin', () => Math.round(BS.skinF * 100) + '%', '', () => BS.skinF * 400], shiv: ['Shivering', () => bsLevel(BS.shiv), '', () => BS.shiv * 30],
   osm: ['Saltiness', () => Math.round(BS.osm), 'mOsm/kg', () => BS.osm * 2], adh: ['ADH', () => bsLevel(BS.adh), '', () => BS.adh * 30], urine: ['Urine', () => BS.urine.toFixed(1), 'mL a min', () => BS.urine * 10],
+  wbc: ['White cells', () => bsLevel(BS.wbc), '', () => BS.wbc * 30], set: ['Thermostat', () => BS.set.toFixed(1) + '°', 'C', () => BS.set * 10],
   bp: ['Pressure', () => Math.round(BS.map * 1.27) + '<small>/' + Math.round(BS.map * .85) + '</small>', 'mmHg', () => BS.map * 1.27] };
 // ───────────────────────────────────────────── what if: change one thing, and watch the rest of the body answer, one link at a time, with the numbers live
 // The adrenal glands sit on top of the kidneys. The phrenic nerve runs from the neck past the heart to the diaphragm. Both are drawn by us, in about their place.
@@ -1203,10 +1209,11 @@ const rev = L => lenOf(L.slice().reverse().map(p => p.slice()));
   WAY.vagH = cutAtIdx(NRV.vagus, 0, near0(NRV.vagus, C.heart)); WAY.vagG = NRV.vagus;
   WAY.ins = curve([[...C.panc, 1], [(C.panc[0] + C.liver[0]) / 2, (C.panc[1] + C.liver[1]) / 2 + 3, C.panc[2] + 2, 1], [...C.liver, 1]], 1.2);
   WAY.fromFoot = rev(WAY.toFoot); WAY.fromHand = rev(WAY.toHand); }
-const ADRC = [1, .46, .36], INSC = [.46, .92, .78], CO2C = [.62, .66, 1], NERV = [1, .80, .4], WATERC = [.55, .82, 1], COLDC = [.62, .86, 1];
+const ADRC = [1, .46, .36], INSC = [.46, .92, .78], CO2C = [.62, .66, 1], NERV = [1, .80, .4], WATERC = [.55, .82, 1], COLDC = [.62, .86, 1], WBCC = [.96, .93, .9], MSGC = [1, .74, .46];
 const HYP = C.hyp || [C.brain[0], C.brain[1] - 9, C.brain[2] + 7], hands = () => [C.farmR, mirX(C.farmR)], lungs = () => [C.lungR, C.lungL];
 WAY.fromHandN = rev(WAY.move);
 const spread = (c, r = 1.3) => { for (const [L, d] of [[WAY.toHead, 0], [WAY.toFoot, 250], [WAY.toHand, 500], [WAY.toGut, 750]]) setTimeout(() => send(L, { v: 120, c, r, tail: 6 }), d); };
+const AXR = C.armR || [-30.5, 106.9, -2.3];  // the armpit nodes, where Defence draws them
 const legs = () => [C.thighR, mirX(C.thighR), C.calfR, mirX(C.calfR)];
 // the chains. Each link: what to watch (the heading), why, which numbers to look at, what moves now, and when it has happened
 const IF = {
@@ -1238,6 +1245,13 @@ const IF = {
       { t: 'Why', h: 'Watch what made you breathe', p: () => { const g = CH.got || {}; return `You held it for <b>${g.s} seconds</b>. Carbon dioxide rose from 40 to <b>${g.co2}</b>, ${g.o2 >= 98 ? 'but oxygen stayed at <b>98%</b>' : `but oxygen only fell to <b>${g.o2}%</b>`}. The urge to breathe comes from the carbon dioxide, which the <b>brainstem</b> senses, not from a lack of oxygen.`; }, rows: ['co2', 'o2'], still: 1, go() {}, ok: () => true, at: () => [C.stem] },
       { t: 'Catch up', h: 'Watch the breathing catch up', p: 'The brainstem answers with a few faster, deeper breaths, until the carbon dioxide is back near 40.', rows: ['rr', 'co2'], go() { send(WAY.phren, { v: 120, c: NERV, r: 1.1 }); sfx.close('puff', 0, .1, -.5, .2); }, ok: () => BS.co2 < 41, at: lungs }],
     end: ['Why you cannot hold it for ever', 'However hard you try, the carbon dioxide wins, and the brainstem makes you breathe. Never breathe fast on purpose before holding your breath under water: it lowers the carbon dioxide, so the urge comes too late, and people black out.'] },
+  germ: { n: 'A germ', rows: ['wbc', 'set', 'temp', 'shiv', 'hr'], stop: ['It is beaten', () => { BS.in.bug = 0; }, 'Watch the fever break', 'The germs are beaten and the messengers fade, so the thermostat goes back to 37°. Now the inside is too warm: the skin flushes and you sweat, until it is back at 37°. A few memory cells stay, ready for next time.'],
+    L: [
+      { t: 'White cells', h: 'Watch the white cells gather', p: 'A small cut on the hand lets germs in. Cells nearby raise the alarm, <b>white cells</b> squeeze out of the blood to fight them, and the bone marrow lets out more.', rows: ['wbc'], go() { BS.in.bug = 1; for (const d of [0, 350, 700, 1050]) setTimeout(() => send(WAY.toHand, { v: 150, c: WBCC, r: 1.2, tail: 5 }), d); sfx.close('crackle', 0, .2, -.4, .2); }, ok: () => BS.wbc > .4, at: () => [C.handR] },
+      { t: 'Glands', h: 'Watch the armpit glands swell', p: 'Lymph from the hand carries pieces of the germ to the <b>lymph nodes</b> in the armpit. There the white cell that fits the germ copies itself thousands of times, and the node swells: the tender glands you can feel.', go() { send(cutAtIdx(WAY.fromHand, 0, near0(WAY.fromHand, AXR)), { v: 60, c: [.78, .95, .74], r: 1.1, tail: 6 }); sfx.close('bloom', 0, .2, -.4, .2, 92); }, ok: () => CH.t > 2.2, at: () => [AXR], glow() { const k = clamp((CH.ok ? 9 : CH.t) - 1.6, 0, 1.4) / 1.4; if (k <= 0) return; glowAt(AXR, 44, .42 * k * (1 + .15 * Math.sin(time * 3)), [1, .8, .42]); for (const [i, o] of [[0, 0, 0], [1.7, 1.3, .6], [-1.3, 1.9, .4], [.7, -1.7, .7], [-1.5, -.9, .9]].entries()) dotAt([AXR[0] + o[0], AXR[1] + o[1], AXR[2] + o[2] + 2], (1 + .9 * k) * (1 + .07 * Math.sin(time * 3 + i)), [.62, .95, .5], .9 * k); } },
+      { t: 'Thermostat', h: 'Watch the thermostat turn up', p: 'The white cells let messengers out into the blood. At the <b>hypothalamus</b>, the body’s thermostat at the base of the brain, they turn the setting up, to about 38.5°.', rows: ['set'], go() { spread(MSGC, 1.2); setTimeout(() => send(WAY.toHead, { v: 120, c: MSGC, r: 1.3, tail: 6 }), 600); }, ok: () => BS.set > 38.2, at: () => [HYP] },
+      { t: 'Chills', h: 'Watch the chills start', p: 'Now 37° feels too cold, though the room is warm. The vessels in the skin narrow, so you look pale, and the muscles shiver. These are the chills.', rows: ['shiv', 'temp'], go() { send(WAY.legs, { v: 170, c: NERV, r: 1.1 }); }, ok: () => BS.shiv > .4, at: legs },
+      { t: 'Fever', h: 'Watch the fever rise', p: 'The inside warms up to the new setting: a <b>fever</b>. The heart beats faster, about ten more times a minute for each degree, and you breathe a little faster. Many germs grow more slowly when it is warmer.', rows: ['temp', 'hr'], go() { BEAT.hear = 1; }, ok: () => BS.temp > 38.2, at: () => [C.heart] }] },
   fright: { n: 'A fright', rows: ['adr', 'hr', 'rr', 'glu', 'gut'], stop: ['It was nothing', () => { BS.in.fright = 0; send(WAY.vagH, { v: 90, c: [.6, .8, 1], r: 1.1 }); }, 'Watch it calm down', 'The <b>vagus nerve</b> starts to slow the heart again at once. But adrenaline stays in the blood for a few minutes, which is why your heart still pounds for a while after a fright.'],
     L: [
       { t: 'Alarm', h: 'Watch the alarm go off', p: 'A door slams. Before you even know what it was, a small part deep in the brain, the <b>amygdala</b>, raises the alarm.', go() { sfx.close('heel', 0, .2, -.4, .2, 0); feel('good'); }, ok: () => CH.t > 1.2, at: () => [AMY] },
@@ -1279,9 +1293,9 @@ function ifPaint() { if (!CH) return; if (BS.shiv > .12) { const M = MESH.ski, a
 // the one body underneath drives what you see, whenever no scene is playing. While the words for a link are up, its clock almost stops, so each effect waits for its cause
 { const step0 = bodyStep; bodyStep = dt => { if (!SC[ST.i]) { ifStep(dt); { const q = CH && IF[CH.k].L[CH.i]; bsStep(dt * (!CH || CH.end || q && q.hold ? 1 : CH.ok || q && q.still ? .03 : 1)); } Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, depthT: BS.depth, flushT: BS.sweat, churnT: BS.churn }); for (let i = 0; i < 12; i++) BD.actT[i] = Math.max(i > 6 ? BS.in.work : 0, .45 * BS.shiv); BD.fillT = clamp(.15 + (BS.urine - 1) * .09, .1, .8); if (CH) BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); } step0(dt); vitUI(dt); };
   const paint0 = freePaint; freePaint = () => { if (!CH) paint0(); ifPaint(); };
-  setPace = k => { const c = WHEN.find(q => q[0] === k); if (!c) return; if (IF[k]) { if (ifStart(k)) { paceUI(); feel('tap'); } return; } CH = null; todo(null); unname(); pace.on = k; calm(); Object.assign(BS.in, { work: 0, fright: 0, cold: 0, apnea: 0, sleep: k === 'sleep' ? 1 : 0 }); hbEl.hidden = true; SKY.nT = k === 'sleep' ? 1 : 0; BEAT.hear = k === 'sleep' ? .7 : .5; card('pace', [c[1], '', ...c.slice(3, 6)]); NM.id = 0; paceUI(); freeSay(); feel('tap'); sfx.close('bloom', 0, 0, -.4, .3, 96); }; }
+  setPace = k => { const c = WHEN.find(q => q[0] === k); if (!c) return; if (IF[k]) { if (ifStart(k)) { paceUI(); feel('tap'); } return; } CH = null; todo(null); unname(); pace.on = k; calm(); Object.assign(BS.in, { work: 0, fright: 0, cold: 0, apnea: 0, bug: 0, sleep: k === 'sleep' ? 1 : 0 }); hbEl.hidden = true; SKY.nT = k === 'sleep' ? 1 : 0; BEAT.hear = k === 'sleep' ? .7 : .5; card('pace', [c[1], '', ...c.slice(3, 6)]); NM.id = 0; paceUI(); freeSay(); feel('tap'); sfx.close('bloom', 0, 0, -.4, .3, 96); }; }
 // the menu shows a small drawing for each, not a word
-const PICON = { rest: 'M8 4v9h7l2 7M8 13l-1.500 7M15 13v-3', run: 'M13 4a1.500 1.500 0 1 1 0 .1M9 21l3-6-3-3 3-4 4 3 3 1M12 15l4 2v4M7 10l5-2', meal: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11', fright: 'M13 2 5 13h6l-1 9 8-11h-6z', drink: 'M7 4h10l-1.500 16h-7zM7.600 10h8.800', cold: 'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500', breath: 'M12 4v7M12 11c-2-1.500-4.500-.500-5.500 2.500S5 20 6.500 20s3.500-1.500 4.500-4M12 11c2-1.500 4.500-.500 5.500 2.500S19 20 17.500 20s-3.500-1.500-4.500-4', sleep: 'M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500z' };
+const PICON = { rest: 'M8 4v9h7l2 7M8 13l-1.500 7M15 13v-3', run: 'M13 4a1.500 1.500 0 1 1 0 .1M9 21l3-6-3-3 3-4 4 3 3 1M12 15l4 2v4M7 10l5-2', meal: 'M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 1-3 4-3 7h3v11', fright: 'M13 2 5 13h6l-1 9 8-11h-6z', drink: 'M7 4h10l-1.500 16h-7zM7.600 10h8.800', cold: 'M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500', germ: 'M8.500 17.500a3 3 0 0 1-2-5l6-6a3 3 0 0 1 4.200 4.200l-6 6a3 3 0 0 1-2.200.800zM4 6l2 2M18 20l-2-2M3.500 12.500h2M12 3.500v2', breath: 'M12 4v7M12 11c-2-1.500-4.500-.500-5.500 2.500S5 20 6.500 20s3.500-1.500 4.500-4M12 11c2-1.500 4.500-.500 5.500 2.500S19 20 17.500 20s-3.500-1.500-4.500-4', sleep: 'M19 14.500A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500z' };
 paceUI = () => { $('#pace').innerHTML = WHEN.map(c => `<button data-c="${c[0]}" aria-pressed="${pace.on === c[0]}"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICON[c[0]]}"/></svg></b>${c[1]}</button>`).join(''); document.querySelectorAll('#pace>button').forEach(b => { b.onclick = () => { interact(); setPace(b.dataset.c); closePops(); }; }); };
 // ───────────────────────────────────────────── the course: fifteen lessons in order, which scenes you finished (kept on this device only), and a quiz to find the parts
 // A visit still begins at the beginning. Only the ticks are kept, so the course map can show how far you are, and the title card can offer to go on.
@@ -1430,11 +1444,11 @@ window.__dz = { DZ, where: dzWhere, out: dzOutTo, lay: () => typeof LAY !== 'und
 // when you pinch into an organ's lesson, keeps going there, and comes back out with you. It is handed over in this tab only, for ten minutes,
 // and only to the page you went to; a reload or any other way in starts fresh, as always.
 const CARK = 'dailies.carry.v1', CARBODY = LSN === '020-body';
-const CARNM = { run: 'A run', meal: 'A meal', drink: 'A drink', cold: 'The cold', breath: 'A held breath', fright: 'A fright', sleep: 'Asleep' };
-const CARTIP = { run: 'Still running: everything in here keeps pace with the whole body.', meal: 'The meal is still being dealt with, in here too.', drink: 'The drink is still being dealt with, in here too.', cold: 'Still in the cold: everything in here feels it too.', breath: 'Still catching your breath, in here too.', fright: 'Still frightened: everything in here feels it too.', sleep: 'Still asleep: everything in here slows down too.' };
+const CARNM = { run: 'A run', meal: 'A meal', drink: 'A drink', cold: 'The cold', breath: 'A held breath', fright: 'A fright', sleep: 'Asleep', germ: 'A germ' };
+const CARTIP = { run: 'Still running: everything in here keeps pace with the whole body.', meal: 'The meal is still being dealt with, in here too.', drink: 'The drink is still being dealt with, in here too.', cold: 'Still in the cold: everything in here feels it too.', breath: 'Still catching your breath, in here too.', fright: 'Still frightened: everything in here feels it too.', sleep: 'Still asleep: everything in here slows down too.', germ: 'Still fighting the germ: everything in here feels the fever too.' };
 // what each input is called when you end it, and which What if it belongs to
-const CARSTOP = [['work', 'Stop running'], ['fright', 'It was nothing'], ['cold', 'Warm up'], ['sleep', 'Wake up']];
-const CARIN = { run: 'work', fright: 'fright', cold: 'cold' };
+const CARSTOP = [['work', 'Stop running'], ['fright', 'It was nothing'], ['cold', 'Warm up'], ['sleep', 'Wake up'], ['bug', 'It is beaten']];
+const CARIN = { run: 'work', fright: 'fright', cold: 'cold', germ: 'bug' };
 // each lesson: which numbers to show, and how the body's state moves this lesson's own picture (go), and how to hand it back (off)
 const caSet = (o, v) => { if (o) Object.assign(o, v); };
 const CARL = {
@@ -1450,10 +1464,11 @@ const CARL = {
   '019-skin': { rows: ['skin', 'skinF', 'temp', 'shiv'], go() { HT.to = clamp(BS.sweat * 1.3 - BS.shiv * 1.1 - Math.max(0, .09 - BS.skinF) * 7, -1, 1); HT.f = clamp(BS.adr * 1.3, 0, 1); }, off() { HT.to = 0; HT.f = 0; } },
   '021-hormones': { rows: ['adr', 'ins', 'glu', 'adh'], go() { Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, depthT: BS.depth, flushT: BS.sweat, churnT: BS.churn }); BD.fillT = clamp(.15 + (BS.urine - 1) * .09, .1, .8); BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); }, off() { calm(); } },
   '022-new-life': { rows: ['hr'], go() {}, off() {} },
+  '023-defence': { rows: ['wbc', 'set', 'temp', 'hr'], go() { Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, flushT: BS.sweat }); for (let i = 0; i < 12; i++) BD.actT[i] = Math.max(i > 6 ? BS.in.work : 0, .45 * BS.shiv); BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); }, off() { calm(); } },
 };
 let CARRY = null, caSkip = 0;
 if (CARBODY) { const to0 = dzTo; dzTo = id => { if (caSkip) { caSkip = 0; return; } to0(id); }; } // in a lesson: { k (which What if), ch (where its chain had got to in the whole body), live, rows, quiet }
-const caRest = () => { const S = BS, I = S.in; return !I.work && !I.fright && !I.cold && !I.sleep && !I.apnea && Math.abs(S.hr - 64) < 3 && Math.abs(S.rr - 14) < 1.5 && Math.abs(S.co2 - 40) < 1 && Math.abs(S.glu - 5) < .3 && S.adr < .05 && Math.abs(S.temp - 37) < .1 && Math.abs(S.skin - 33) < .7 && S.shiv < .03 && S.sweat < .03 && Math.abs(S.osm - 287) < 1 && Math.abs(S.urine - 1) < .4 && S.stom < .05 && S.gut < .03 && S.drink < .02; };
+const caRest = () => { const S = BS, I = S.in; return !I.work && !I.fright && !I.cold && !I.sleep && !I.apnea && !I.bug && S.wbc < .05 && Math.abs(S.set - 37) < .1 && Math.abs(S.hr - 64) < 3 && Math.abs(S.rr - 14) < 1.5 && Math.abs(S.co2 - 40) < 1 && Math.abs(S.glu - 5) < .3 && S.adr < .05 && Math.abs(S.temp - 37) < .1 && Math.abs(S.skin - 33) < .7 && S.shiv < .03 && S.sweat < .03 && Math.abs(S.osm - 287) < 1 && Math.abs(S.urine - 1) < .4 && S.stom < .05 && S.gut < .03 && S.drink < .02; };
 const caSnap = () => { const o = {}; for (const k in BS0) o[k] = BS[k]; o.in = { ...BS.in }; return o; };
 // leaving for another page: write down what the body is doing, for that page only
 function caSave(url) {
@@ -1669,8 +1684,9 @@ function lpStart(k) { if (!ifStart(k)) return; const C0 = IF[k], D = LOOP[C0.lp]
 document.head.insertAdjacentHTML('beforeend', `<style>
 #pace h3{margin:6px 12px 2px;padding-top:7px;border-top:1px solid rgba(255,226,220,.13);font:400 12.5px/1.2 'IM Fell English SC',serif;letter-spacing:.04em;color:rgba(255,236,226,.55)}
 #pace h3:first-child{border:0;padding-top:2px;margin-top:4px}
-@media (min-width:821px) and (min-height:561px){#pace{display:grid;grid-auto-flow:column;grid-template-rows:repeat(9,auto);column-gap:2px}#pace h3{margin:4px 12px 2px;padding-top:2px;border:0}}
+@media (min-width:821px) and (min-height:561px){#pace{display:grid;grid-auto-flow:column;grid-template-rows:repeat(10,auto);column-gap:2px}#pace h3{margin:4px 12px 2px;padding-top:2px;border:0}}
 @media (max-height:760px) and (max-width:820px){#pace{max-height:calc(100vh - 150px);overflow-y:auto}}
+@media (max-height:500px){#cP.open #pace{flex-wrap:wrap;max-width:calc(100vw - 130px);max-height:none;overflow:visible}#pace h3,#pace h3:first-child{flex-basis:100%;margin:3px 10px 0;padding:0;border:0}}
 #lps{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:2;pointer-events:none;overflow:visible;opacity:0;transition:opacity .5s}#lps.on{opacity:1}#lps.dim{opacity:.22}
 #lps .ua{fill:none;stroke:rgba(18,10,6,.62);stroke-width:7;stroke-linecap:round}#lps .arc{fill:none;stroke:#ffd27a;stroke-width:3;stroke-linecap:round}#lps .cut{stroke:#d9a89c;opacity:.7}
 #lps .run{fill:none;stroke:#fff8e8;stroke-width:5;stroke-linecap:round}#lps .hd{fill:#ffd27a;stroke:rgba(18,10,6,.62);stroke-width:2;paint-order:stroke}#lps .x{stroke:#ff9f88;stroke-width:2.4;stroke-linecap:round}
