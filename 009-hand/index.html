@@ -535,7 +535,7 @@ function prog(vs, fs, name) {
 }
 const SHN = COARSE ? 1024 : 1536;
 function initGL() {
-  gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false;
+  gl = canvas.getContext('webgl2', { antialias: (devicePixelRatio || 1) < 1.5 || innerWidth * innerHeight * 4 <= 1.7e6, alpha: false, powerPreference: 'high-performance' }); if (!gl) return false;
   GP.sk = prog(VS, FS_SK, 'skin'); GP.in = prog(VS, FS_IN, 'inner'); GP.d = prog(VS, FS_D, 'depth'); GP.pk = prog(VS, FS_PICK, 'pick'); GP.bg = prog(VS_Q, FS_BG, 'bg');
   let nv = 0, ni = 0; const L = Object.values(MESH); for (const m of L) { nv += m.n; ni += m.t.length; }
   const STR = 52, buf = new ArrayBuffer(nv * STR), f = new Float32Array(buf), u8 = new Uint8Array(buf), idx = new Uint32Array(ni); let v0 = 0, i0 = 0;
@@ -1337,15 +1337,24 @@ function hintDot(f, s) {
 tapB.addEventListener('pointerdown', e => { e.preventDefault(); interact(); ST.idle = 0; const t = performance.now(); if (tapT.length && t - tapT[tapT.length - 1] > 2200) tapT = []; tapT.push(t); beatT = 0; beat(); tapB.classList.remove('hit'); void tapB.offsetWidth; tapB.classList.add('hit'); const n = tapT.length; tapB.querySelector('b').textContent = Math.max(0, 8 - n) || '✓'; if (n >= 8) { const L = tapT.slice(-7), g = L.slice(1).map((v, i) => v - L[i]).sort((a, b) => a - b); bpm = clamp(Math.round(60000 / g[3]), 38, 190); tapT = []; setTimeout(() => ST.st === 1 && nextPulse(true), 500); } });
 tapB.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tapB.dispatchEvent(new PointerEvent('pointerdown', { cancelable: true })); } });
 // ───────────────────────────────────────────── size, loop
-let RQ = 1; const PACE = new Float32Array(60).fill(16); let paceI = 0, last = 0, slowT = 0, rec = null; perf.ms = 16;
+let RQ = 1; let last = 0, rec = null; perf.ms = 16;
+// speed: start inside a pixel budget, then judge once a second and step the pixel scale down (to .75x) or back up.
+// A step down that does not help means pixels are not the limit (Low Power Mode, or the script): undo it and stop.
+const PXB = 3.2e6, QF = +(new URLSearchParams(location.search).get('q')) || 0, QS = { t: 0, a: 0, n: 0, ceil: 1, lo: .5, good: 0, bad: 0, cap: 0, capMs: 0, p: null, set: 0 };
+const PERFEL = /[?&]perf\b/.test(location.search) ? Object.assign(document.body.appendChild(document.createElement('div')), { id: 'perfR' }) : null; if (PERFEL) PERFEL.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);font:500 11px Inter,system-ui,sans-serif;color:rgba(255,236,226,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:9px;pointer-events:none;z-index:999;white-space:nowrap';
 function layout() {
   let w = innerWidth, h = innerHeight; if (FRAME) { const [a, b] = FRAME.split('x').map(Number); if (w / h > a / b) w = h * a / b; else h = w * b / a; } W = Math.round(w); H = Math.round(h); const fr = $('#frame'); fr.style.width = W + 'px'; fr.style.height = H + 'px'; portrait = H > W * 1.1; sizeOnly();
   const bare = CLEAN, top = bare ? H * .07 : portrait ? Math.min(206, H * .25) : 34, low = H < 560 && !portrait; if (portrait) { CAM.s = Math.min(W / 172, (H - top - 40) / 232); CAM.tx = .5; CAM.ty = (top + 132 * CAM.s) / H; } else { CAM.s = (H - top * 1.4) / (low ? 222 : 252); CAM.tx = bare ? .5 : clamp(.5 + 90 / W, .5, .6); CAM.ty = (top + 124 * CAM.s) / H; } TY = CAM.ty; if (ST.look) look(ST.look);
 }
-function sizeOnly() { const d = devicePixelRatio || 1; DPR = HD ? Math.max(d, 2) : Math.max(1, Math.min(d, EMBED ? 1.25 : 2) * RQ); canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
-function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
-function easeOff(dt) { const lp = capped(dt * 1000); if (HD || (CLEAN && !EMBED) || rec || time < 4) return; slowT = !lp && perf.ms > 21 ? slowT + dt : Math.max(0, slowT - dt); if (slowT > 2 && DPR > 1) { slowT = 0; RQ *= .84; sizeOnly(); } }
-function frame(now) { requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (paused) return; const raw = dt; dt = Math.min(dt, 1 / 24); const t0 = performance.now(), n = dt > .02 ? 2 : 1; for (let i = n * watchFast(); i--;) update(dt / n); const t1 = performance.now(); render(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.t++; easeOff(raw); }
+function sizeOnly() { const d = devicePixelRatio || 1, top = Math.min(d, EMBED ? 1.25 : 2); if (!QS.set && W * H > 9) { QS.set = 1; QS.lo = Math.min(1, .75 / top); RQ = clamp(Math.sqrt(PXB / (W * H)) / top, QS.lo, 1); } DPR = HD ? Math.max(d, 2) : QF ? QF : top * clamp(RQ, QS.lo, 1); canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
+function setQ(v) { RQ = clamp(v, QS.lo, 1); sizeOnly(); }
+function easeOff(dt) { if (document.hidden || dt > .25) return; QS.t += dt; QS.a += dt; QS.n++; if (QS.t < 1) return; const ms = QS.a * 1000 / QS.n; QS.t = QS.a = QS.n = 0;
+  if (PERFEL) PERFEL.textContent = `${Math.round(1000 / ms)} fps · ${DPR.toFixed(2)}× · ${(canvas.width * canvas.height / 1e6).toFixed(1)} MP · smooth ${gl && gl.getContextAttributes && gl.getContextAttributes().antialias ? 'on' : 'off'}${QS.cap ? ' · held' : ''}`;
+  if (HD || QF || (CLEAN && !EMBED) || rec || time < 3) return; const p = QS.p;
+  if (p) { p.k++; if (p.up) { if (ms > 19) { QS.ceil = p.from; QS.p = null; setQ(p.from); } else if (p.k >= 3) QS.p = null; } else if (ms < p.ms * .93 || ms < 18) QS.p = null; else if (p.k >= 2) { QS.p = null; QS.cap = 1; QS.capMs = p.ms; setQ(p.from); } return; }
+  if (ms > 19.5 && !(QS.cap && ms < QS.capMs + 8)) { QS.good = 0; if (++QS.bad >= 2 && RQ > QS.lo + .001) { QS.bad = 0; QS.ceil = Math.min(QS.ceil, RQ * .99); QS.p = { from: RQ, ms, k: 0, up: 0 }; setQ(RQ * .85); } }
+  else if (ms < 17.8) { QS.bad = 0; if (++QS.good >= 3 && RQ < QS.ceil - .01) { QS.good = 0; QS.p = { from: RQ, ms, k: 0, up: 1 }; setQ(Math.min(QS.ceil, RQ * 1.12)); } } else QS.good = QS.bad = 0; }
+function frame(now) { requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (paused) return; const raw = dt; dt = Math.min(dt, 1 / 24); const t0 = performance.now(), n = dt > .034 ? 2 : 1; for (let i = n * watchFast(); i--;) update(dt / n); const t1 = performance.now(); render(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.t++; easeOff(raw); }
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { GR.clear(); PT.clear(); document.body.classList.remove('touch'); two = null; document.body.classList.remove('holding'); HOLD.w = [0, 0]; ST.feeling = false; } if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
 // ───────────────────────────────────────────── photo and clip
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
