@@ -240,6 +240,25 @@ To show systems working together, run one small state model under the whole piec
 - **A still link reads what happened.** After the visitor's part, a link can stop the clock and say what their own numbers did ("You held it for 9 seconds. Carbon dioxide rose from 40 to 43, but oxygen stayed at 98%"). Word it from the values: "stayed at" when unchanged, "only fell to" when it moved a little.
 - **Nothing on a timer may hide the words of a chain.** Free views often fade their words after a while; a running chain must count as a reason to keep them. Test a chain after waiting 20 s in the free view, not only straight after loading.
 
+## 3i. Carry the state down a level and back
+
+When a What if is running and the visitor goes into an organ (a card's "See it close up" link, or a pinch past the closest view), the organ lesson should show the same body, not a fresh one at rest. The lessons share `ca.js` for this.
+
+- **Hand it over in `sessionStorage`**, one key (`dailies.carry.v1`): the model's numbers, the chain, its link and whether it has ended or been stopped, the lesson it is for, and a time stamp. The receiving page takes it once and removes it, and ignores it if it is for another lesson or older than ten minutes. Save on every way out: the level-change function, **and** any plain link to a lower level (a capture-phase click listener), because a plain `<a>` skips your own navigation code.
+- **Each lesson says how the state shows in it**: a small table of the rows it cares about and a `go()` that sets its own levers each frame (Heart: the beat; Lungs: breaths and depth; Eye: pupil size; Skin: sweat or goosebumps; Step: walking). An `off()` puts them back.
+- **A small panel at the side**: "From the whole body", the chain's name, its rows, and the same stop button as in the body ("Stop running"). Nudge the subject sideways on phones while it shows.
+- **It gives way.** A guided scene, the quiz or Just watch turns it off; so does choosing the lesson's own pace. After a few seconds back at rest it removes itself but keeps the chain for the way back.
+- **Back up, the chain resumes where it was**, or at its ending if the visitor stopped it below. Skip the arrival's usual "open the card of the part you came from" once, or it covers the chain's words.
+- **Name clashes.** Shared files are concatenated into pages that already have short globals (`CA`, `CAP`). Give everything a long prefix (`CARRY`, `CARL`, …) and build every lesson after a shared change.
+
+## 3j. Swipes that send things somewhere
+
+Steps like "Swipe the purple into the cells" fail if a bit only moves after the finger has stayed near it for several frames: a quick swipe passes over it, and a bit that does start can lose its push and drift back. Two rules:
+
+- **Test the whole path.** On every move, find the bits within reach of the segment from the last finger point to this one (`clamp` the projection to 0..1), not just of the current point.
+- **Once sent, it arrives.** Mark the bit (`b.go = 1`) and keep its push from fading until it is inside.
+- Tune the reach to the goal: a step that needs 10 of 12 bits can take 3 to 5 per swipe; one that needs 38 of 46 can take about ten. Test a fast swipe (three moves, 16 ms apart) and a slow one with real pointer events, and compare with the old code.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.

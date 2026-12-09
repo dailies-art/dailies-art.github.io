@@ -1134,6 +1134,157 @@ if (DZ.ok && (DZPART || DZFROM)) (async () => {
 // one finger never turns the view, so the parts stay put while you do a step. A long drag with one finger says how to turn it instead
 let twoT = -1e9; function twoTip(p) { if (p.mv < 50 || QUIZ && p.mv < 90) return; const n = performance.now(); if (n - twoT < 8000) return; twoT = n; tip('Use two fingers to turn it, and pinch to come closer.'); }
 window.__dz = { DZ, where: dzWhere, out: dzOutTo, lay: () => typeof LAY !== 'undefined' ? LAY : '' };
+// ───────────────────────────────────────────── one body underneath: a small model of how the systems answer each other
+// Simplified on purpose, and time runs much faster, except while you hold your breath, which runs in real time.
+// What the body is asked to do goes in (work, a fright, sleep, cold, a held breath, a meal, a drink); each answer moves towards
+// what its causes ask for, at its own speed, so one change spreads through the others in a believable order.
+// Resting values: heart 64 a minute, 14 breaths, carbon dioxide 40 mmHg, oxygen 98%, blood sugar 5.0 mmol/L, saltiness 287 mOsm/kg,
+// urine 1 mL a minute, 37.0 °C inside and 33 °C on the skin, which gets about 9% of the blood.
+const BS0 = { hr: 64, rr: 14, depth: .5, co2: 40, o2: 98, glu: 5, ins: 1, adr: 0, temp: 37, skin: 33, skinF: .09, shiv: 0, sweat: 0, water: 1, osm: 287, adh: .5, urine: 1, drink: 0, stom: 0, gut: 0, churn: 0, mus: .2, gutF: .25, store: .5, apT: 0, t: 0 };
+const BS = { in: { work: 0, fright: 0, sleep: 0, cold: 0, apnea: 0 }, ...BS0 };
+function bsReset() { Object.assign(BS, BS0); Object.assign(BS.in, { work: 0, fright: 0, sleep: 0, cold: 0, apnea: 0 }); }
+function bsStep(dt) {
+  const S = BS, I = S.in, to = (v, T, r) => v + (T - v) * (1 - Math.exp(-dt * r)); S.t += dt;
+  // adrenaline: a fright brings it in seconds, hard work more slowly; it lingers for minutes after
+  const aT = Math.max(I.fright, Math.max(0, I.work - .4) * .9); S.adr = to(S.adr, aT, aT > S.adr ? (I.fright ? 1.8 : .5) : .10);
+  // cold: the skin cools; the hypothalamus first narrows the skin's vessels, then, if that is not enough, starts the shivering
+  const tight = clamp((33 - S.skin) / 6, 0, 1); S.skin = to(S.skin, 33 - 9 * I.cold * (1 - .25 * tight) + 1.5 * S.sweat, .35);
+  S.skinF = to(S.skinF, clamp(.09 * (1 - .85 * tight) + .30 * S.sweat, .012, .5), .6); S.shiv = to(S.shiv, clamp((33 - S.skin - 4) / 4, 0, 1) * (S.temp < 37.2 ? 1 : 0), .5);
+  // muscles at work or shivering make carbon dioxide; breathing clears it. The brainstem answers what it senses, so breathing lags a little behind
+  const made = 1 + 3.2 * I.work + .8 * S.shiv;
+  if (I.apnea) { S.apT += dt; S.rr = to(S.rr, 0, 6); S.co2 = Math.min(60, S.co2 + dt * (S.co2 < 46 ? .30 : .07)); S.o2 = Math.max(88, 98 - Math.max(0, S.apT - 35) * .09); }
+  else { S.apT = 0; S.o2 = to(S.o2, 98, .6); const vent = Math.max(.2, S.rr) / 14 * (.5 + S.depth); S.co2 = to(S.co2, clamp(40 + 6 * (made / vent - 1), 34, 50), .3);
+    const rT = clamp(14 + 10 * I.work + 12 * S.adr + 3 * S.shiv - 3 * I.sleep + 3.2 * Math.max(-2, S.co2 - 40), 9, 46); S.rr = to(S.rr, rT, rT > S.rr ? .9 : .45); }
+  S.depth = to(S.depth, clamp(.5 + .5 * I.work + .15 * S.adr - .12 * I.sleep + .05 * (S.co2 - 40), .3, 1), .55);
+  // the heart: nerves and adrenaline speed it, sleep slows it, and so, a little, does holding your breath; it settles more slowly than it rises
+  const hT = clamp(64 + 62 * I.work + 40 * S.adr - 12 * I.sleep + 30 * S.gut + 10 * S.shiv - 7 * I.apnea, 48, 182); S.hr = to(S.hr, hT, hT > S.hr ? .55 : .2);
+  // where the blood goes: open vessels in working muscle, less to the gut in a run or a fright, more to the gut while digesting
+  S.mus = to(S.mus, clamp(.2 + .6 * I.work + .12 * S.adr + .1 * S.shiv, 0, .85), .6); S.gutF = to(S.gutF, clamp((.25 + .2 * Math.min(1, S.stom + 3 * S.gut)) * (1 - .8 * I.work) * (1 - .6 * S.adr), .04, .45), .6);
+  // heat: work and shivering warm the blood; sweat and open skin vessels cool it; narrow skin vessels keep it in
+  { const tT = 37 + 1.4 * I.work - .4 * I.sleep - .5 * S.sweat * (1 - I.work * .6) - .9 * I.cold * (1 - .75 * tight) + .28 * S.shiv; S.temp = to(S.temp, tT, tT > S.temp ? .12 : .05); }
+  S.sweat = to(S.sweat, clamp((S.temp - 37.15) * 2.4, 0, 1), .6);
+  // water: a drink is taken in from the gut; sweat and urine cost it. Saltiness follows, the brain answers with ADH, and ADH sets how much urine the kidneys make
+  const sip = S.drink * .12 * dt * clamp(1 - .8 * S.adr, .2, 1); S.drink -= sip; S.water = clamp(S.water + sip * .024 - S.sweat * dt * .0003 - (S.urine - 1) * dt * .00028, .9, 1.06);
+  S.osm = 287 / S.water; S.adh = to(S.adh, clamp(.5 + (S.osm - 287) * .09 + .25 * I.sleep, 0, 1), .45);
+  S.urine = to(S.urine, (.4 + 9.6 * Math.pow(1 - S.adh, 4)) * (1 - .5 * I.work), .5);
+  // a meal: the stomach empties a little at a time into the small intestine, which takes the sugar in; a fright or a run puts digestion on hold
+  const hold = clamp(1 - .8 * I.work - .9 * S.adr, .05, 1), emp = S.stom * .06 * hold * dt, abs = S.gut * .22 * hold * dt; S.stom -= emp; S.gut += emp - abs; S.churn = to(S.churn, S.stom > .03 ? (.45 + .5 * S.stom) * hold : 0, 1.2);
+  // blood sugar: what comes in from the gut, what the liver lets out (more with adrenaline, work and little insulin), what the cells take up (more with insulin, work and shivering)
+  const out = .3 * (1 + 1.0 * S.adr + 1.5 * I.work + .5 * S.shiv) * clamp(1.4 - .4 * S.ins, .25, 1.4), take = .3 * (S.glu / 5) * (.4 + .6 * S.ins) * (1 + 1.5 * I.work + .5 * S.shiv);
+  S.glu = clamp(S.glu + (abs * 14 + (out - take) * dt * .5), 3.6, 9.5); S.store = clamp(S.store + (take - out) * dt * .02, 0, 1);
+  // insulin follows the sugar, a little behind; adrenaline holds it back
+  S.ins = to(S.ins, clamp(1 + (S.glu - 5) * 1.7, .3, 6) * (1 - .7 * S.adr), .35);
+}
+const bsLevel = v => '<span class="lv">' + [0, 1, 2, 3, 4].map(i => `<i${v > i * .2 + .05 ? ' class="on"' : ''}></i>`).join('') + '</span>';
+// the numbers each part of the course can show: label, value, unit, and a scale for the rising and falling arrows
+const VIT = { hr: ['Heart', () => Math.round(BS.hr), 'a min', () => BS.hr], rr: ['Breaths', () => Math.round(BS.rr), 'a min', () => BS.rr], co2: ['CO<sub>2</sub>', () => Math.round(BS.co2), 'mmHg', () => BS.co2 * 4],
+  glu: ['Sugar', () => BS.glu.toFixed(1), 'mmol/L', () => BS.glu * 10], ins: ['Insulin', () => bsLevel(BS.ins / 5), '', () => BS.ins * 10], adr: ['Adrenaline', () => bsLevel(BS.adr), '', () => BS.adr * 30],
+  mus: ['To muscles', () => Math.round(BS.mus * 100) + '%', '', () => BS.mus * 100], gut: ['To the gut', () => Math.round(BS.gutF * 100) + '%', '', () => BS.gutF * 100], temp: ['Warmth', () => BS.temp.toFixed(1) + '°', 'C', () => BS.temp * 10],
+  o2: ['Oxygen', () => Math.round(BS.o2) + '%', '', () => BS.o2 * 3], skin: ['Skin', () => Math.round(BS.skin) + '°', 'C', () => BS.skin * 3], skinF: ['To the skin', () => Math.round(BS.skinF * 100) + '%', '', () => BS.skinF * 400], shiv: ['Shivering', () => bsLevel(BS.shiv), '', () => BS.shiv * 30],
+  osm: ['Saltiness', () => Math.round(BS.osm), 'mOsm/kg', () => BS.osm * 2], adh: ['ADH', () => bsLevel(BS.adh), '', () => BS.adh * 30], urine: ['Urine', () => BS.urine.toFixed(1), 'mL a min', () => BS.urine * 10] };
+// ───────────────────────────────────────────── one body at every level: what the whole body is doing (a run, a meal, the cold) goes with you
+// when you pinch into an organ's lesson, keeps going there, and comes back out with you. It is handed over in this tab only, for ten minutes,
+// and only to the page you went to; a reload or any other way in starts fresh, as always.
+const CARK = 'dailies.carry.v1', CARBODY = LSN === '020-body';
+const CARNM = { run: 'A run', meal: 'A meal', drink: 'A drink', cold: 'The cold', breath: 'A held breath', fright: 'A fright', sleep: 'Asleep' };
+const CARTIP = { run: 'Still running: everything in here keeps pace with the whole body.', meal: 'The meal is still being dealt with, in here too.', drink: 'The drink is still being dealt with, in here too.', cold: 'Still in the cold: everything in here feels it too.', breath: 'Still catching your breath, in here too.', fright: 'Still frightened: everything in here feels it too.', sleep: 'Still asleep: everything in here slows down too.' };
+// what each input is called when you end it, and which What if it belongs to
+const CARSTOP = [['work', 'Stop running'], ['fright', 'It was nothing'], ['cold', 'Warm up'], ['sleep', 'Wake up']];
+const CARIN = { run: 'work', fright: 'fright', cold: 'cold' };
+// each lesson: which numbers to show, and how the body's state moves this lesson's own picture (go), and how to hand it back (off)
+const caSet = (o, v) => { if (o) Object.assign(o, v); };
+const CARL = {
+  '011-heart': { rows: ['hr', 'adr'], go() { BT.to = BS.hr; BT.sq = 1 + .14 * clamp((BS.hr - 70) / 80, 0, 1); }, off() { BT.to = 64; BT.sq = 1; } },
+  '012-lungs': { rows: ['rr', 'co2', 'o2', 'hr'], go() { BR.to = Math.max(4, BS.rr); BR.depTo = BS.depth; HB.to = BS.hr; }, off() { BR.to = 15; BR.depTo = .5; HB.to = 68; } },
+  '013-blood': { rows: ['hr', 'mus', 'gut', 'glu'], go() { HB.to = BS.hr; FLOWU.k = clamp(1 + (BS.hr - 64) / 96, .7, 2.1); }, off() { HB.to = 68; FLOWU.k = 1; } },
+  '014-gut': { rows: ['gut', 'glu', 'ins'], go() { const a = clamp(BS.stom * 1.2, 0, 1), s = BS.in.sleep, f = clamp(BS.gutF / .3, .3, 1.1), m = (r, e, z) => lerp(lerp(r, e, a), z, s * .7);
+    caSet(AMB, { stom: m(1, 1.25, .6) * f, si: m(1, .7, .6) * f, col: m(.4, .9, 0), sp: m(1, 1.2, .5) * f, full: a }); }, off() { caSet(AMB, { stom: 1, si: 1, col: .4, sp: 1, full: 0 }); } },
+  '015-filter': { rows: ['urine', 'adh', 'osm', 'glu'], go() { const k = BS.in.sleep ? 'sleep' : BS.urine > 2.6 ? 'drank' : BS.adh > .78 ? 'thirsty' : BS.glu > 6.2 ? 'ate' : ''; if (k !== CARRY.mood) { CARRY.mood = k; mood(k); } HB.bpm = BS.hr; }, off() { CARRY.mood = ''; mood(''); } },
+  '016-eye': { rows: ['adr', 'hr'], go() { CARRY.pup0 ??= ET.pup; ET.pup = CARRY.pup0 * (1 + .55 * BS.adr) * (1 - .25 * BS.in.sleep); }, off() { if (CARRY.pup0) ET.pup = CARRY.pup0; } },
+  '017-ear': { rows: ['hr'], go() {}, off() {} },
+  '018-step': { rows: ['hr', 'mus', 'temp'], go() { const w = BS.in.work > .5 && worldOf(LAY) === 'bod'; if (w && MO.m !== 'walk') { calm(); MO.ph = .02; MO.ry = undefined; MO.m = 'walk'; FLO.on = 1; MO.wv = .5; CARRY.walk = 1; } else if (!w && CARRY.walk && MO.m === 'walk') { CARRY.walk = 0; calm(); } }, off() { if (CARRY.walk) { CARRY.walk = 0; calm(); } } },
+  '019-skin': { rows: ['skin', 'skinF', 'temp', 'shiv'], go() { HT.to = clamp(BS.sweat * 1.3 - BS.shiv * 1.1 - Math.max(0, .09 - BS.skinF) * 7, -1, 1); HT.f = clamp(BS.adr * 1.3, 0, 1); }, off() { HT.to = 0; HT.f = 0; } },
+  '021-hormones': { rows: ['adr', 'ins', 'glu', 'adh'], go() { Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, depthT: BS.depth, flushT: BS.sweat, churnT: BS.churn }); BD.fillT = clamp(.15 + (BS.urine - 1) * .09, .1, .8); BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); }, off() { calm(); } },
+  '022-new-life': { rows: ['hr'], go() {}, off() {} },
+};
+let CARRY = null, caSkip = 0;
+if (CARBODY) { const to0 = dzTo; dzTo = id => { if (caSkip) { caSkip = 0; return; } to0(id); }; } // in a lesson: { k (which What if), ch (where its chain had got to in the whole body), live, rows, quiet }
+const caRest = () => { const S = BS, I = S.in; return !I.work && !I.fright && !I.cold && !I.sleep && !I.apnea && Math.abs(S.hr - 64) < 3 && Math.abs(S.rr - 14) < 1.5 && Math.abs(S.co2 - 40) < 1 && Math.abs(S.glu - 5) < .3 && S.adr < .05 && Math.abs(S.temp - 37) < .1 && Math.abs(S.skin - 33) < .7 && S.shiv < .03 && S.sweat < .03 && Math.abs(S.osm - 287) < 1 && Math.abs(S.urine - 1) < .4 && S.stom < .05 && S.gut < .03 && S.drink < .02; };
+const caSnap = () => { const o = {}; for (const k in BS0) o[k] = BS[k]; o.in = { ...BS.in }; return o; };
+// leaving for another page: write down what the body is doing, for that page only
+function caSave(url) {
+  try { sessionStorage.removeItem(CARK); } catch (_) {}
+  const m = String(url).match(/(\d{3}-[a-z-]+)\/?(\?|$)/); if (!m) return;
+  let ch = null;
+  if (CARBODY) { if (typeof CH !== 'undefined' && CH) { const C0 = IF[CH.k], inp = CARIN[CH.k]; ch = { k: CH.k, i: CH.i, end: CH.end ? 1 : 0, got: CH.got || null, stopped: CH.end && C0.stop && inp && !BS.in[inp] ? 1 : 0 }; } else if (BS.in.sleep) ch = { k: 'sleep' }; }
+  else if (CARRY) ch = CARRY.ch;
+  if (!ch && caRest()) return;
+  try { sessionStorage.setItem(CARK, JSON.stringify({ to: m[1], t: Date.now(), from: LSN, ch, s: caSnap() })); } catch (_) {}
+}
+function caTake() {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem(CARK) || 'null'); sessionStorage.removeItem(CARK); } catch (_) {}
+  if (!d || d.to !== LSN || !(Date.now() - d.t < 6e5) || !d.s) return null; return d;
+}
+const caPut = s => { for (const k in BS0) if (typeof s[k] === 'number') BS[k] = s[k]; Object.assign(BS.in, s.in || {}); };
+{ const go0 = dzGo; dzGo = function (w) { if (w && w.url) caSave(w.url); return go0(w); }; }
+// a card's own link to a lesson goes the same way down a level
+addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.les'); if (a && DZ.ok && /[?&]from=/.test(a.getAttribute('href') || '')) caSave(a.getAttribute('href')); }, true);
+// ── in a lesson: the panel at the side, the model running on, and a way to end what you started
+const CARP = CARL[LSN];
+let caEl = null, caT = 0, caV = {}, caLast = 0, caQuiet = 0;
+function caPanel() {
+  if (caEl) return caEl;
+  if (!document.getElementById('vitcss')) { const st = document.createElement('style'); st.id = 'vitcss'; st.textContent = "#vit{position:fixed;right:18px;top:calc(50% - 130px);z-index:2;display:flex;flex-direction:column;gap:1px;padding:8px 11px 9px;border-radius:14px;background:rgba(12,19,27,.5);border:1px solid rgba(255,226,220,.13);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .6s;min-width:92px}body.vit #vit{opacity:1}body.vit #vit.dim{opacity:.18}#vit div{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;padding:3px 14px 3px 0;transition:color .4s}#vit small{flex-basis:100%;font:12px/1.15 'IM Fell English SC',serif;letter-spacing:.03em;color:rgba(255,236,226,.6)}#vit b{font:400 23px/1 var(--serif);color:#f4ece6;font-variant-numeric:tabular-nums;transition:color .4s}#vit em{font:normal 10px/1 Inter,sans-serif;color:rgba(255,236,226,.48)}#vit div>i{position:absolute;right:0;bottom:5px;font:normal 12px/1 Inter,sans-serif;color:#ffd88a}#vit i.up::after{content:'\\2191'}#vit i.dn::after{content:'\\2193'}#vit .lv{display:inline-flex;gap:3px;padding:6px 0 4px}#vit .lv i{width:8px;height:10px;border-radius:2px;background:rgba(255,236,226,.14)}#vit .lv i.on{background:currentColor}body.clean #vit{opacity:0!important}@media (max-width:600px){#vit{right:8px;top:max(36%,250px);width:84px;min-width:0;padding:6px 8px 7px}#vit b{font-size:20px}#vit small{font-size:10.5px;letter-spacing:0;white-space:nowrap}#vit .lv{gap:2px}#vit .lv i{width:7px}}@media (max-height:520px){#vit{top:64px}#vit b{font-size:18px}}@media (min-width:821px) and (min-height:561px){#vit{right:88px}}"; document.head.appendChild(st); }
+  const st2 = document.createElement('style'); st2.textContent = "#vit .cah{display:block;padding:0 0 4px;margin-bottom:2px;border-bottom:1px solid rgba(255,226,220,.12);font:11px/1.2 'IM Fell English SC',serif;color:rgba(255,236,226,.55);white-space:normal}#vit .cah b{display:block;font:400 17px/1.1 var(--serif);color:#ffd88a;padding-top:1px}#vit .cab{all:unset;pointer-events:auto;cursor:pointer;margin-top:7px;padding:7px 8px;border-radius:10px;text-align:center;font:600 12px/1.15 Inter,sans-serif;color:#1d1410;background:#ffd88a;-webkit-tap-highlight-color:transparent}#vit .cab:active{transform:scale(.96)}#vit .cab[hidden]{display:none}#vit .car{font:12px/1.25 Inter,sans-serif;color:rgba(255,236,226,.7);padding-top:4px;white-space:normal}";
+  document.head.appendChild(st2);
+  caEl = document.getElementById('vit'); if (!caEl) { caEl = document.createElement('div'); caEl.id = 'vit'; caEl.className = 'ui'; caEl.setAttribute('aria-label', 'The body’s numbers'); document.body.appendChild(caEl); }
+  return caEl;
+}
+function caBuild() {
+  const el = caPanel(); caV = {};
+  el.innerHTML = `<span class="cah">From the whole body<b>${CARNM[CARRY.k] || 'The body'}</b></span>` + CARRY.rows.map(k => `<div data-k="${k}"><small>${VIT[k][0]}</small><b></b><em>${VIT[k][2]}</em><i></i></div>`).join('') + '<button class="cab" hidden></button><span class="car" hidden>Back at rest</span>';
+  const b = el.querySelector('.cab'); b.onclick = e => { e.stopPropagation(); interact(); const s = CARSTOP.find(q => BS.in[q[0]]); if (!s) return; BS.in[s[0]] = 0; if (CARRY.ch) { if (CARRY.ch.k === 'sleep') CARRY.ch = null; else { CARRY.ch.end = 1; CARRY.ch.stopped = 1; } } feel('tap'); sfx.close('bloom', 0, 0, -.4, .3, 86); };
+}
+function caOff(drop) { if (!CARRY) return; if (CARRY.live) try { CARP.off(); } catch (_) {} CARRY.live = 0; if (drop) { CARRY = null; bsReset(); } document.body.classList.remove('vit'); }
+let caNx = 0; const caTx = () => portrait || CLEAN ? .5 : clamp(.5 + 120 / W, .5, .64);
+function caFrame(now) {
+  requestAnimationFrame(caFrame); const dt = Math.min(.05, Math.max(0, (now - (caLast || now)) / 1000)); caLast = now;
+  if (!CARBODY && typeof CAM !== 'undefined') { const want = CARRY && CARRY.live && portrait && W < 700 ? 46 / W : 0; if (want || caNx) { caNx = Math.abs(want - caNx) < 1e-4 ? want : lerp(caNx, want, 1 - Math.exp(-dt * 3)); CAM.tx = caTx() - caNx; } }
+  if (!CARRY || !CARRY.live) return;
+  if (SC[ST.i] || QUIZ || (typeof WATCH !== 'undefined' && WATCH)) { caOff(true); return; }
+  bsStep(dt); try { CARP.go(); } catch (_) {}
+  const rest = caRest(); caQuiet = rest ? caQuiet + dt : 0;
+  if (caQuiet > 4) { caOff(false); return; }
+  document.body.classList.add('vit'); caEl.classList.toggle('dim', !!CARD);
+  if ((caT -= dt) > 0) return; caT = .25;
+  for (const r of caEl.querySelectorAll('div[data-k]')) { const k = r.dataset.k, V = VIT[k], b = r.children[1], s = String(V[1]()); if (b.innerHTML !== s) b.innerHTML = s; const v = V[3](), o = caV[k] ?? v; caV[k] = lerp(o, v, .25); const d = v - o; r.lastChild.className = d > .35 ? 'up' : d < -.35 ? 'dn' : ''; }
+  const s = CARSTOP.find(q => BS.in[q[0]]), b = caEl.querySelector('.cab'); b.hidden = !s; if (s && b.textContent !== s[1]) b.textContent = s[1];
+  caEl.querySelector('.car').hidden = !rest;
+}
+// a lesson's own choices take over from the body's
+if (!CARBODY && typeof setPace === 'function') { const sp0 = setPace; setPace = k => { caOff(true); sp0(k); }; }
+// arriving: pick up what the body was doing
+const CARGO = DZ.ok && (DZPART || DZFROM) ? caTake() : null;
+if (CARGO) (async () => {
+  for (let i = 0; i < 60 && (i < 8 || trans || SC[ST.i]); i++) await wait1(100);
+  if (SC[ST.i] || QUIZ) return;
+  const ch = CARGO.ch, k = ch && ch.k;
+  if (CARBODY) {
+    // back in the whole body: the What if goes on from where it had got to
+    if (k && IF[k]) { if (!ifStart(k)) return; const C0 = IF[k];
+      if (ch.end) { CH.i = C0.L.length - 1; ifNext(); if (ch.stopped && C0.stop) { const [, , h, p] = C0.stop; say(h, p, { btn: 'Done', go: ifDone }); } }
+      else if (ch.i > 0) { CH.i = Math.min(ch.i, C0.L.length) - 1; ifNext(); }
+      if (ch.got) CH.got = ch.got; paceUI(); caSkip = 1; setTimeout(() => { caSkip = 0; }, 3000); }
+    else if (k === 'sleep') setPace('sleep');
+    caPut(CARGO.s); return;
+  }
+  if (!CARP) return;
+  caPut(CARGO.s); const kk = k || (CARGO.s.in && CARGO.s.in.sleep ? 'sleep' : '');
+  CARRY = { k: kk, ch, live: 1, rows: CARP.rows, mood: null }; caQuiet = 0; if (typeof pace !== 'undefined') pace.on = null; caBuild();
+  setTimeout(() => { if (CARRY && CARRY.live && CARTIP[kk]) tip(CARTIP[kk]); }, 1400);
+})();
+requestAnimationFrame(caFrame);
+window.__ca = { get CA() { return CARRY; }, BS, rest: caRest, save: caSave, ev: x => eval(x) };
 // ── one scene to the next
 let trans = 0, transTo = null, starT = 0; const AUTO = EMBED || params.has('auto');
 function enter(i) { if (QUIZ && i !== 9) { QUIZ = null; document.body.classList.remove('quiz'); }

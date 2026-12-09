@@ -13,7 +13,7 @@
 
 The stills were shot in WebKit on a real GPU, in `?clean&hd&frame=4x5`.
 
-To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 014-gut Gut 2026-12-18 014-gut-01-gut.jpg "One bite of a cheese sandwich, and where it goes" "center 40%"`
+To re-render the cover, end card and story: `node .claude/skills/web-art-piece/scripts/cards.mjs http://localhost:8731 014-gut Gut 2026-12-18 014-gut-01-gut.jpg "One bite of avocado toast with egg, and where it goes" "center 40%"`
 
 **Story:** `014-gut-story.jpg`, with a link sticker to https://dailies-art.github.io/014-gut/ in the empty space at the bottom.
 
@@ -23,7 +23,7 @@ To re-render the cover, end card and story: `node .claude/skills/web-art-piece/s
 
 No. 014 — Gut 🥪
 
-One bite of a cheese sandwich, and where it goes.
+One bite of avocado toast with egg, and where it goes.
 
 Chew it, swipe it back, and pull it down. Knead it in a stomach that is cut open in front. Let the green juice in, and split the fat until it is small enough. Then swipe down, and three metres of gut come out of their loops.
 
