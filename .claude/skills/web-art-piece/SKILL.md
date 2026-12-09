@@ -36,14 +36,14 @@ UI state lives in three `body` classes, so CSS does all the showing and hiding:
 | class | set when | effect |
 |---|---|---|
 | `started` | first interaction, or after 7 s | title card fades and drops 12 px |
-| `idle` | 3.2 s with no pointer movement (not while About is open or a corner menu is open or hovered) | `.ui.auto` fades out (on small screens the corner buttons only go faint) |
+| `idle` | 3.2 s with no pointer movement (not while About is open or a corner menu is open or hovered) | `.ui.auto` fades out, **only with a mouse** (see below) |
 | `clean` | `H` key, `?clean`, or while recording | every `.ui` hidden |
 
 Brand (full kit at `/brand/`, tokens and components in `assets/brand/brand.css`): `#brand b` is "Dailies" in a small double-ruled box (`border:1.5px solid; border-radius:6px; outline:1px solid; outline-offset:-5px`). The title card's `.dater` is copied inline from `brand.css` (pieces stay self-contained): bone over the art, it thumps in on load and again when the loader hides (`stampDater()`). Numbers are always Instrument Serif; IM Fell's figures are old-style.
 
 ```css
 .ui{transition:opacity .7s ease}
-body.idle .ui.auto{opacity:0;pointer-events:none}
+@media (hover:hover) and (pointer:fine){body.idle .ui.auto{opacity:0;pointer-events:none}}   /* never on touch: see Pitfalls */
 body.clean .ui{opacity:0!important;pointer-events:none}
 body.started #title{opacity:0;transform:translateY(12px)}
 ```
@@ -177,6 +177,7 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - **The same fingers do the same thing in every piece.** On a touch screen one finger never turns the subject: it does the step and taps parts. When one finger also turned the view, the parts kept moving while people tried to finish a step. Two fingers hold it: drag turns, pinch comes closer, twist rolls. A double tap beside it puts it back. A long one-finger drag that no step takes shows "Use two fingers to turn it" (`twoTip()`, at most every 8 s). A mouse has no second finger, so there a drag beside the glowing part still turns it. The `3d-body-modeling` skill's holding.md has the code.
 - Anything that can be dragged, turned or zoomed gets a **Reset view** button. It appears beside Menu once the view has moved about 70 px or turned, and is always in the Menu and on key `0`. Check at every screen size that the view really can move away before calling a missing button a fault, and that the button covers no other control.
 - In a lesson every part can be tapped, in the guided scenes too. The card sits in the top corner, the subject makes room, and the part lights up in a colour nothing else uses. The card says what the part does, then "Works with …" with links to those parts, then "In use when …" with an everyday example. It stays until it is closed, and a gold button goes back to the current step. See `NAMES` and `card()` in `009-hand` and `010-brain`.
+- **A few numbers on each card.** Two or three chips under the words: the number in Instrument Serif, a small unit, and a short label ("7,000 litres / pumped a day"). Typical adult values, rounded, from the part's Wikipedia article, named in About. Never repeat a figure the words already give; list the card texts that contain numbers and swap those chips. On a wide, short screen (`max-height:500px` and `min-width:700px`) put the chips in a column beside the words (a two-column grid on the card), so the card is no taller than before.
 - If a tap lands between two parts, look again within 24 px. Test that every card fits without scrolling at 375×600 and 844×390.
 
 ## 3e. Touch you can feel, and other ways to take part
@@ -430,6 +431,8 @@ For Dailies specifically:
 - The repo's `CLAUDE.md` has the house conventions.
 
 ## Pitfalls we hit
+
+- **The first tap after a pause did nothing on iPhone**, on every piece, for weeks. After a few seconds idle, `.ui.auto` faded out; the next tap woke it, and Safari treats a tap whose hover makes hidden content appear as a hover only, so the click is dropped. Fade idle controls only with `@media (hover:hover) and (pointer:fine)`. Waking on `pointerdown` instead does not help. Test it in the iOS Simulator: load, wait 10 s, tap a corner button once.
 
 - A helper that scaled positions by depth (`DEPTH * z`) also scaled negative "in front of the glass" values, which drew giant blades. Guard sentinel values: `z < 0 ? z : DEPTH * z`.
 - Shapes meant to be natural looked man-made (an arch read as Stonehenge). Use lumpy outlines, irregular spacing and a rough texture style for natural rock. Keep the smooth style with a sheen for boulders only.
