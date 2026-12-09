@@ -174,6 +174,7 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 
 ## 3d. Reset view, and a card for every part
 
+- **The same fingers do the same thing in every piece.** One finger turns the subject, unless it starts on the glowing part the words ask for. Two fingers move it: drag carries, pinch comes closer, twist rolls. A double tap beside it puts it back. No step may take one finger anywhere on the subject, or the visitor has no way to turn it in that step. The `3d-body-modeling` skill's holding.md has the code.
 - Anything that can be dragged, turned or zoomed gets a **Reset view** button. It appears beside Menu once the view has moved about 70 px or turned, and is always in the Menu and on key `0`. Check at every screen size that the view really can move away before calling a missing button a fault, and that the button covers no other control.
 - In a lesson every part can be tapped, in the guided scenes too. The card sits in the top corner, the subject makes room, and the part lights up in a colour nothing else uses. The card says what the part does, then "Works with …" with links to those parts, then "In use when …" with an everyday example. It stays until it is closed, and a gold button goes back to the current step. See `NAMES` and `card()` in `009-hand` and `010-brain`.
 - If a tap lands between two parts, look again within 24 px. Test that every card fits without scrolling at 375×600 and 844×390.
@@ -189,6 +190,25 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - Test it without a real microphone: replace `getUserMedia` in the page with noise from a `MediaStreamDestination`, quiet first and then loud, and check that `readyState` is `ended` afterwards.
 - The visitor's own breath also sets a pace: hold while the air comes in, lift while it goes out, five times, and take the middle value.
 - Other ways in that worked in `011-heart`: the finger **is** the thing (press is the squeeze), the visitor's own pulse sets the pace, hold and let go is a breath, two big buttons in turn for running, and a still finger listens closer.
+
+- **Wait 70 ms before a step takes a finger.** A second finger landing in that time means a pinch or a carry, not a tap on the glowing part. Run the step's `down()` then, on the first move of 7 px or more, or on lift, whichever comes first. The glowing part's reach is `max(reach1 × 1.4, 80 px)`: anything bigger covers most of the subject on a phone, and one finger can no longer turn it.
+- **Where the words say "anywhere", the step takes any touch.** Examples are a flat close-up, a screen-wide scrubber, or dimming the room. Elsewhere it takes only the glow.
+
+## 3f. A course: ticks, the course map and a find-the-parts quiz
+
+The body lessons form one course, outside in. One shared file, `cr.js` (in each lesson's sources, after `n.js`), adds:
+
+- **Ticks, kept on the device only.** `win()` records the scene in `localStorage` under `dailies.course.v1`. Nothing is recorded under `?embed`. A visit still starts at the beginning. The title card offers "Continue: <scene>" when a lesson is half done, and "Find the parts" when it is finished.
+- **The course map.** It sits under the scenes in the Scenes list: every lesson with ✓ when all its scenes are done, the current one outlined, and "Find the parts" and "Next lesson" beside it. Use links, not buttons, because the list's click handler treats a button as a scene.
+- **Next lesson.** The last scene's end card says "Next lesson: X", and Explore becomes the second button. Just watch keeps to the lesson, because it presses the gold button by itself.
+- **Find the parts** (`?review`, or the buttons above). It asks for six parts by name ("Find the liver") and checks the tap with `pick()`. A right answer opens the part's own card, with the verdict on top and "Next part" at the bottom. A wrong tap first gets "That is X. Try again"; a second miss lights the part. Missed parts drop to box 0 and come back first next time, and known parts come back less often.
+  - Before asking, switch to the part's own view (`VIEWOF`). Check that it is really visible: at least three hits on a grid, kept away from the screen edges, where iPhone taps are lost.
+  - Wait for the view to settle before checking.
+  - In the quiz, a touch only taps or turns. Grabbing cords or dragging cells there makes taps vanish.
+  - Words: "Find the X", but "Find its own artery" or "Find a little fat". Names written as questions become "the part for "what is it worth?"", and names that are verbs become "the part that takes the thumb out sideways".
+- **A lesson built differently** passes a `QHOOK` with its own `ids`, `at(x, y)`, `label`, `show` and `todo`, like Hand, whose parts are named keys.
+
+Accounts come later: device first, then sign-in by email code, merging the device's ticks into the account.
 
 ## 4. Rendering headless: the screenshot script
 

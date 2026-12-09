@@ -934,7 +934,7 @@ const asmr = {
     for (const d of [p, b]) { const n = A.sampleRate * .25 | 0; for (let i = 0; i < n; i++) { const k = i / n; d[len - n + i] = d[len - n + i] * Math.sqrt(1 - k) + d[i] * Math.sqrt(k); } }   // the loop's end leans into its start
     this.off = .25;
     const ir = A.createBuffer(2, A.sampleRate * 2 | 0, A.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * dark + (Math.random() * 2 - 1) * (1 - dark); d[i] = lp * Math.exp(-t * 3.2) * Math.min(1, t / .012); } }
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * dark + (Math.random() * 2 - 1) * (1 - dark); d[i] = lp * Math.exp(-t * 4.5) * Math.min(1, t / .012); } }
     this.verb = A.createConvolver(); this.verb.buffer = ir; const g = A.createGain(); g.gain.value = wet; this.verb.connect(g); g.connect(this.out);
     this.beds = A.createGain(); this.beds.connect(this.out);
     const warm = this.at(0, 0, -1, 0, true), c = A.createBufferSource(); c.buffer = this.pink; c.loop = true; warm.gain.value = 1e-5; c.connect(warm); c.start();   // Safari loads its HRTF data with the first panner and is silent until it has: keep one running
@@ -973,7 +973,7 @@ function initAudio() {
   audio.master.connect(comp); comp.connect(a.destination);
   try { audio.dest = a.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) { audio.dest = null; }
   const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5600; round.Q.value = .4; round.connect(audio.master);   // no sharp edges on the glass
-  asmr.init(a, round, 3.4, .6, .86);
+  asmr.init(a, round, 3.4, .3, .86);          // a quiet room: on a phone speaker a strong dark tail is heard as an echo
   audio.slide = [asmr.bed(asmr.brown, 'lowpass', 220, .5, 0)];                                                       // glass sliding under your hand
   audio.side = [-.8, -.4, 0, .4, .8].map(x => asmr.at(x, 0, -.55, .1, true));                                                                                         // a few fixed places for the small ticks
   setInterval(glassAir, 50);
@@ -1003,7 +1003,7 @@ function beads(n = 12) {                                         // a kaleidosco
 }
 let slid = 0, slidAt = 0, warmAt = 0;
 function warming(t) {                                           // the sun warms the window: a pane ticks against its lead, and the stone room answers
-  const x = Math.random() * 1.8 - .9, g = asmr.at(x, .3, -.75, .55), f = 760 + Math.random() * 900, n = Math.random() < .3 ? 2 : 1;
+  const x = Math.random() * 1.8 - .9, g = asmr.at(x, .3, -.75, .18), f = 760 + Math.random() * 900, n = Math.random() < .3 ? 2 : 1;
   for (let i = 0; i < n; i++) { const q = t + i * (.12 + Math.random() * .2); asmr.n(g, q, .016, f * 1.9, .05, f * 1.4, 3, .0015); glass(g, q + .004, f * (1 + i * .19), .011 + Math.random() * .008); }
   if (Math.random() < .25) asmr.s(g, t + .5, 210, .09, .016, 150, .004);
 }

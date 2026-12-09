@@ -1341,9 +1341,9 @@ function initAudio() {
   { const w = audio.nb.getChannelData(0), p = audio.pink.getChannelData(0), b = audio.brown.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, br = 0;
     for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; } }
   // a reverb for the forest: a long, dark, diffuse tail
-  const ir = A.createBuffer(2, A.sampleRate * 3.2, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 2.1) * (t < .012 ? t / .012 : 1); } }
-  audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .55; audio.verb.connect(wet); wet.connect(audio.m);
+  const ir = A.createBuffer(2, A.sampleRate * 1.6 | 0, A.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 4.2) * (t < .012 ? t / .012 : 1); } }
+  audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .28;          // a short, quiet room: on a phone speaker a long dark tail is heard as an echo audio.verb.connect(wet); wet.connect(audio.m);
   audio.skin = A.createBiquadFilter(); audio.skin.type = 'lowpass'; audio.skin.frequency.value = 18000; audio.skin.Q.value = .3; audio.skin.connect(audio.m);   // everything outside goes through this; inside the wood it closes
   startBeds();
   setInterval(schedule, 90);
@@ -1497,7 +1497,7 @@ function schedule() {
   if (Math.random() < .02 * wet) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .25);
   if (ry > .1 && Math.random() < .8 * ry) { if (Math.random() < .35) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.35 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .3); }
   if (S > 2.4 && S < 6 && Math.random() < .006 + clamp(S - 5, 0, 1) * .008) sfx.close('creak', (Math.random() - .5) * 1.2, .3, -.9, .4, .5);
-  if (Math.random() < .34 * (1 - up0())) sfx.close('brook', -.7 + Math.random() * .4, -.5, -.8, .3);
+  if (Math.random() < .12 * (1 - up0())) sfx.close('brook', -.7 + Math.random() * .4, -.5, -.8, .06);
   if (Math.random() < .012 + up0() * .02) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
   if (LENS.on) { const c = lensGuest(); if (c && Math.random() < .05) sfx.at(c.call, null, null, .12, true); else if (Math.random() < .03) sfx.close('creak', .4, 0, -.5, .2, .35); }
 }
