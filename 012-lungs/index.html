@@ -202,6 +202,16 @@ body:not(.free) #cL,body:not(.free) #cP{display:none}#cP{left:calc(max(16px,env(
 #places .course a.nx{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:14px;color:#ffd88a;border-color:rgba(255,216,138,.5)}
 #title #bCont{margin-top:8px}
 #probe .qv{display:block;margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd88a}#probe .back.qn{min-height:44px}
+#dzr{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .2s;display:grid;justify-items:center}
+#dzr.on{opacity:1}
+#dzr svg{width:84px;height:84px;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(0,0,0,.6))}
+#dzr circle{fill:none;stroke:rgba(255,226,200,.28);stroke-width:3}
+#dzr circle.f{stroke:#ffd88a;stroke-dasharray:170;stroke-dashoffset:170;stroke-linecap:round}
+#dzr span{position:absolute;bottom:96px;white-space:nowrap;font-size:14px;font-weight:600;color:#ffd88a;text-shadow:0 1px 10px #000,0 0 3px #000}
+.cor>#bOut{width:auto;max-width:min(76vw,340px);height:auto;min-height:48px;padding:7px 15px 7px 11px;display:flex;align-items:center;gap:9px;text-align:left;border-color:rgba(255,216,138,.55);color:#ffd88a;font-size:13.5px;font-weight:600;line-height:1.25}
+#bOut small{display:block;font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.02em;margin-bottom:1px}
+#probe .back.dzb{min-height:44px}
+body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 </style>
 </head>
 <body>
@@ -274,7 +284,7 @@ body:not(.free) #cL,body:not(.free) #cP{display:none}#cP{left:calc(max(16px,env(
     <li><b>Really blow.</b> In the fourth scene you can cough a crumb out with your own breath, if you allow the microphone. It only measures how loud it is. Nothing is recorded or sent, and it is switched off right after.</li>
     <li><b>Listen closer.</b> Whenever they breathe by themselves, rest one finger on them and keep still. The breath and the heart come near.</li>
     <li><b>Feel it.</b> Phones that can give a small tick or buzz as you tap. The Menu has a button for it, where your phone allows it. An iPhone ticks only as you lift your finger from a tap.</li>
-    <li><b>Turn them</b> with one finger, anywhere but the glowing part. <b>Two fingers move them:</b> drag to carry them, pinch to come closer, twist to roll them. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts them back.</li>
+    <li><b>Turn them</b> with two fingers: drag to turn them, pinch to come closer, twist to roll them. One finger is for the steps and for tapping parts. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts them back.</li>
     <li><b>On a computer,</b> drag or scroll with two fingers on a trackpad to turn them. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry them.</li>
     <li><b>Tap any part</b> to read what it does, what it works with and when you use it. The words in gold lead to other parts. The lesson waits until you close the card.</li>
     <li><b>In Explore,</b> after the last star or from Scenes, Views and Pace are in the bottom left corner.</li>
@@ -991,7 +1001,7 @@ async function quizNext() { const Z = QUIZ; if (!Z) return; unname(); Z.id = 0; 
   say('Find the parts', `Question ${Z.n + 1} of ${Z.of}. Getting it ready…`); QH.todo(Z.n / Z.of, `${Z.n} of ${Z.of}`);
   for (let w = 0; w < 25 && (trans || starT); w++) await wait1(200); if (Z.n === 0) await wait1(700);          // let the view settle first
   for (let k = 0; k < 30 && Z.pool.length; k++) { const id = Z.pool.shift(); let moved = false; const v = VIEWOF(id); if (v && (LAY !== v || !inView(id))) { freeView(VIEWOF(id), 1); moved = true; await wait1(1300); } if (held()) { homeView(); await wait1(800); } if (QUIZ !== Z) return;
-    if (quizSeen(id) || moved && (await wait1(1100), QUIZ === Z && quizSeen(id))) { Z.id = id; Z.n++; Z.tries = 0; say('Find ' + qName(id), `Question ${Z.n} of ${Z.of}. Tap it where you see it. If it hides, turn the view with one finger.`, { g: 'tap' }); QH.todo((Z.n - 1) / Z.of, `${Z.n} of ${Z.of}`); return; } }
+    if (quizSeen(id) || moved && (await wait1(1100), QUIZ === Z && quizSeen(id))) { Z.id = id; Z.n++; Z.tries = 0; say('Find ' + qName(id), `Question ${Z.n} of ${Z.of}. Tap it where you see it. If it hides, turn it with two fingers.`, { g: 'tap' }); QH.todo((Z.n - 1) / Z.of, `${Z.n} of ${Z.of}`); return; } }
   quizEnd(); }
 function quizTap(x, y) { const Z = QUIZ; if (!Z || !Z.id) return; const got = QH.at(x, y), id = Z.id, Q = CKEEP.d.quiz[LSN] = CKEEP.d.quiz[LSN] || {}, box = Q[id] ? Q[id][0] : 0, last = Z.n >= Z.of ? 'See how you did' : 'Next part';
   if (sameName(got, id)) { Z.right++; Z.id = 0; Q[id] = [Math.min(4, box + 1), Date.now()]; CKEEP.save(); feel('good'); try { sfx.close('bloom', 0, 0, -.4, .2, 84); } catch (_) {} say('Yes: ' + qName(id), 'The card says what it does. Read it, then go on.', { btn: last, go: quizNext }); quizCard(id, x, y, 'Yes, found', last); return; }
@@ -1006,13 +1016,106 @@ function quizStop() { QUIZ = null; document.body.classList.remove('quiz'); todo(
 courseTitle();
 if (params.has('review') && LSN) addEventListener('load', () => setTimeout(() => { interact(); quizStart(); }, 900));
 window.__course = { quizStart, title: courseTitle, get QUIZ() { return QUIZ; }, pick: (x, y) => QH.at(x, y), label: id => QH.label(id), store: () => CKEEP.d };
+// ───────────────────────────────────────────── zoom through levels: pinch past the closest view on a part to go inside it, pinch out past the widest to come back out
+// The whole body opens each organ's own lesson (a new page, on that part). Inside a lesson, an organ opens its close-up view (the cells, the filters, the air sacs).
+// The same move works with a mouse wheel, and the card of any part with a level below has a button for it. Nothing here runs in the gallery's frame.
+const DZALL = {
+  '020-body': { out: { 1: 0, 2: 40, 3: 43, 4: 28, 5: 0, 6: 0, 7: 1, 8: 28, 9: 12, 10: 0, 11: 29, 12: 15, 13: 19, 14: 8, 15: 15, 16: 6, 17: 10, 18: 23, 19: 2, 23: 3, 24: 16, 25: 0, 26: 0, 27: 0, 28: 11, 29: 12, 30: 14, 31: 18, 33: 0, 35: 0, 36: 0, 38: 32, 39: 23, 40: 21, 41: 22, 42: 25, 43: 28, 44: 1, 45: 23, 46: 8, 47: 0, 48: 10, 50: 30, 51: 0, 52: 13, 53: 14, 55: 9 } },
+  '021-hormones': { out: { 1: 0, 2: 40, 3: 43, 4: 28, 5: 0, 6: 0, 7: 1, 8: 28, 9: 12, 10: 0, 11: 29, 12: 15, 13: 19, 14: 8, 15: 15, 16: 6, 17: 10, 18: 23, 19: 2, 23: 3, 24: 16, 25: 0, 26: 0, 27: 0, 28: 11, 29: 12, 30: 14, 31: 18, 33: 0, 35: 0, 36: 0, 38: 32, 39: 23, 40: 21, 41: 22, 42: 25, 43: 28, 44: 1, 45: 23, 46: 8, 47: 0, 48: 10, 50: 30, 51: 0, 52: 13, 53: 14, 55: 9, 56: 46, 57: 51 } },
+  '019-skin': { in: { 1: 33, 2: 30, 3: 30 }, up: { cel: 2, cut: 3 }, nm: { cel: 'Skin cells', cut: 'A small cut' } },
+  '018-step': { in: { 21: 40, 22: 40, 23: 40, 24: 40, 25: 40, 26: 40, 28: 40, 29: 40, 30: 40, 31: 40, 32: 40, 33: 40, 34: 40, 2: 50, 3: 50, 4: 50, 5: 50, 11: 50, 12: 50, 13: 50, 14: 50, 15: 50, 16: 50, 17: 50, 18: 50, 19: 50, 20: 50, 37: 50 }, up: { fil: 21, bon: 12 }, nm: { fil: 'Inside a muscle', bon: 'Inside a bone' } },
+  '013-blood': { in: { 1: 40, 2: 40, 3: 40, 4: 40, 7: 40, 8: 40, 9: 40, 10: 40, 11: 40, 12: 40, 13: 40, 5: 43, 6: 43, 14: 43, 15: 43, 16: 40, 17: 40, 18: 40, 19: 40, 20: 40, 21: 43, 22: 40, 23: 40, 24: 40, 25: 40, 26: 40, 27: 40, 28: 40, 29: 40, 30: 40, 31: 40, 32: 43, 33: 40 }, up: { flow: 1, cut: 1, hunt: 1, cap: 6, node: 1 }, nm: { flow: 'Inside a vessel', cap: 'The thinnest vessels', cut: 'A small cut', hunt: 'Hunting germs', node: 'A lymph node' } },
+  '012-lungs': { in: { 1: 27, 2: 27, 3: 27, 4: 27, 5: 27, 10: 27, 6: 36, 7: 32, 8: 32, 9: 32, 14: 28, 15: 28, 27: 31, 29: 31 }, up: { sacs: 10, wall: 27, hair: 9 }, nm: { sacs: 'The air sacs', wall: 'The wall of a sac', hair: 'Lining of the airways' } },
+  '014-gut': { in: { 14: 47, 15: 50, 16: 50, 17: 58, 19: 58, 23: 58, 24: 58, 25: 58 }, up: { mix: 14, villi: 15, flora: 23 }, nm: { mix: 'Food meets juices', villi: 'Lining of the small intestine', flora: 'Inside the colon' } },
+  '015-filter': { in: { 1: 30, 5: 30, 3: 31, 4: 31, 10: 50, 11: 50, 8: 50, 17: 50, 18: 55, 19: 55 }, up: { lob: 1, knot: 8, tube: 18 }, nm: { lob: 'Inside the liver', knot: 'One kidney filter', tube: 'The filter’s tube' } },
+  '016-eye': { in: { 7: 53, 8: 50, 9: 56 }, up: { ret: 7 }, nm: { ret: 'Inside the retina' } },
+  '017-ear': { in: { 11: 41, 16: 35, 40: 30, 41: 30, 42: 30 }, up: { sna: 11, hair: 40 }, nm: { sna: 'The snail, unrolled', hair: 'The hair cells' } },
+  '022-new-life': { in: { 7: 20, 8: 20, 10: 20, 5: 20, 6: 20, 1: 31, 2: 31 }, up: { cel: 5, emb: 2 }, nm: { cel: 'Egg and sperm', emb: 'The first week' } },
+};
+const DZD = DZALL[LSN] || {}, DZIN = DZD.in || {}, DZUP = DZD.up || {}, DZNM = DZD.nm || {};
+const DZFROM = (params.get('from') || '').match(/^(\d{3})\.(\d+)$/), DZPART = params.get('part');
+const DZ = { p: 0, dir: 0, id: 0, stack: [], ring: null, ok: !EMBED };
+if (DZ.ok && (DZPART !== null || DZFROM) && !params.has('scene')) params.set('scene', 'free');
+const dzSlug = n => (CRS.find(c => c[0].startsWith(n + '-')) || [])[0], dzTitle = slug => (CRS.find(c => c[0] === slug) || [, ''])[1];
+const dzName = id => QH.label(id) ? qName(id) : 'here';
+// where pinching into a part leads: a close-up in this page, or another lesson
+function dzWhere(id) {
+  if (!id || !DZ.ok) return null;
+  if (DZIN[id]) return { in: DZIN[id], label: 'Go inside ' + dzName(id) };
+  const N = NAMES[id], o = DZD.out; if (o && id in o && N && N[5] && dzSlug(N[5])) { const s = dzSlug(N[5]), q = new URLSearchParams(); if (o[id]) q.set('part', o[id]); q.set('from', LSN.slice(0, 3) + '.' + id); return { url: `../${s}/?${q}`, label: 'Look closer at ' + dzName(id) }; }
+  return null;
+}
+const dzHref = (id, N) => (dzWhere(id) || {}).url || `../${N[5]}-${LSLUG[N[5]]}/`;
+const dzMicro = () => typeof LAY !== 'undefined' && LAY in DZUP;
+function dzOutTo() {
+  if (dzMicro()) { const id = DZ.stack.length ? DZ.stack[DZ.stack.length - 1] : DZUP[LAY]; return { up: id, label: 'Back out to ' + dzName(id) }; }
+  if (DZFROM) { const s = dzSlug(DZFROM[1]); if (s) return { url: `../${s}/?part=${DZFROM[2]}`, label: 'Back out to the ' + (s === '020-body' ? 'whole body' : dzTitle(s)) }; }
+  return null;
+}
+const dzFree = () => !SC[ST.i] && !QUIZ && !WATCH && !trans && !document.body.classList.contains('dzgo');
+function dzGo(w) {
+  dzRing(0); DZ.p = 0; if (!w) return; DZ.t = performance.now(); feel('good'); try { sfx.close('bloom', 0, 0, -.4, .3, 70); } catch (_) {}
+  if (w.url) { document.body.classList.add('dzgo'); setTimeout(() => { (window.__dzNav || (u => { location.href = u; }))(w.url); }, 380); return; }
+  unname();
+  if (w.in) { DZ.stack.push(DZ.id); dzTo(w.in); }
+  else if (w.up) { DZ.stack.pop(); dzTo(w.up); }
+  setTimeout(dzShow, 900);
+}
+// go to a part in its own view, even when the view you are in also shows it
+function dzTo(id) { if (/^\d+$/.test(id)) id = +id; const k = typeof VIEWOF === 'function' ? VIEWOF(id) : null; if (k && k !== LAY && typeof fade === 'function' && inView(id)) { if (typeof worldOf === 'function' && worldOf(k) === worldOf(LAY)) { freeView(k); name(id); return; } fade(() => { freeView(k, 1); trans = 0; document.body.style.setProperty('--dim', 0); name(id); }); return; } follow(String(id)); }
+// the pinch: once it can come no closer over a part with a level below, keep pinching to fill the ring and go in
+const nearer0 = nearer;
+nearer = function (k, x, y) {
+  const z0 = HOLD.t.z; nearer0(k, x, y);
+  if (!DZ.ok || !dzFree() || k === 1) return;
+  const r = HOLD.t.z / z0, L = Math.log(k), still = k > 1 ? r < 1 + 1e-3 : r > 1 - 1e-3;
+  if (still && k > 1) { if (DZ.dir !== 1) { DZ.dir = 1; DZ.p = 0; DZ.id = [QH.at(x, y), CARD && CARD.id].find(i => dzWhere(i)) || 0; DZ.w = dzWhere(DZ.id); } if (DZ.w) DZ.p += L; }
+  else if (still && k < 1) { if (DZ.dir !== -1) { DZ.dir = -1; DZ.p = 0; DZ.w = dzOutTo(); } if (DZ.w) DZ.p -= L; }
+  else { DZ.p = Math.max(0, DZ.p - Math.abs(L) * 2); if (!DZ.p) DZ.dir = 0; }
+  const need = DZ.dir > 0 ? .5 : DZ.w && DZ.w.url ? .95 : .7;
+  if (DZ.w && DZ.dir) dzRing(Math.min(1, DZ.p / need), x, y, DZ.w.label);
+  if (DZ.w && DZ.p >= need) { const w = DZ.w; DZ.w = null; DZ.dir = 0; dzGo(w); }
+};
+addEventListener('pointerup', () => { if (PT.size < 2) { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); } }, true);
+addEventListener('pointercancel', () => { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); }, true);
+let dzWheelT = 0; addEventListener('wheel', () => { clearTimeout(dzWheelT); dzWheelT = setTimeout(() => { if (PT.size < 2) { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); } }, 500); }, { passive: true });
+function dzRing(f, x, y, label) {
+  let r = DZ.ring; if (!r) { r = DZ.ring = document.createElement('div'); r.id = 'dzr'; r.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="f" cx="32" cy="32" r="27"/></svg><span></span>'; document.body.appendChild(r); }
+  if (!f && x === undefined) { r.classList.remove('on'); return; }
+  r.classList.add('on'); r.style.left = x + 'px'; r.style.top = y + 'px'; r.querySelector('.f').style.strokeDashoffset = (1 - f) * 170; r.querySelector('span').textContent = (f < .05 ? (DZ.dir > 0 ? 'Keep pinching: ' : 'Keep pinching out: ') : '') + label;
+}
+// a card for a part with a level below offers the same move as a button
+const card0 = card;
+card = function (id, N, x, y) {
+  const r = card0(id, N, x, y); if (!DZ.ok || QUIZ || !CARD || !dzFree()) return r; const w = dzWhere(id); if (!w || w.url && probe.querySelector('.les')) return r;
+  const b = document.createElement('button'); b.className = 'back dzb'; b.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8.5v5M8.5 11h5"/></svg><span>${w.label}</span>`;
+  b.onclick = e => { e.stopPropagation(); interact(); DZ.id = id; dzGo(w); }; probe.appendChild(b); return r;
+};
+// bottom left: the way back out, with where you are
+function dzShow() {
+  if (!dzMicro() && !trans && performance.now() - (DZ.t || 0) > 2500) DZ.stack.length = 0; let b = $('#bOut'); const w = DZ.ok && dzFree() ? dzOutTo() : null;
+  if (!w) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('button'); b.id = 'bOut'; b.onclick = e => { e.stopPropagation(); interact(); const o = dzOutTo(); if (o) dzGo(o); }; const c = $('#cL'); if (!c) return; c.insertBefore(b, c.firstChild); }
+  const path = [DZFROM ? dzTitle(dzSlug(DZFROM[1])) : '', dzTitle(LSN), dzMicro() ? DZNM[LAY] || '' : ''].filter(Boolean).join(' › ');
+  b.hidden = false; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span><small>${path}</small>${w.label}</span>`;
+}
+setInterval(() => { if (DZ.ok) dzShow(); }, 500);
+// arriving from another level: open on the part asked for, and skip the title card
+if (DZ.ok && (DZPART || DZFROM)) (async () => {
+  document.body.classList.add('started', 'dzin'); for (let i = 0; i < 60 && (i < 8 || trans || SC[ST.i]); i++) await wait1(100);
+  if (DZPART && NAMES[DZPART]) { await wait1(500); dzTo(DZPART); }
+  setTimeout(() => document.body.classList.remove('dzin'), 600);
+})();
+// one finger never turns the view, so the parts stay put while you do a step. A long drag with one finger says how to turn it instead
+let twoT = -1e9; function twoTip(p) { if (p.mv < 50 || QUIZ && p.mv < 90) return; const n = performance.now(); if (n - twoT < 8000) return; twoT = n; tip('Use two fingers to turn it, and pinch to come closer.'); }
+window.__dz = { DZ, where: dzWhere, out: dzOutTo, lay: () => typeof LAY !== 'undefined' ? LAY : '' };
 // ── one scene to the next
 let trans = 0, transTo = null, starT = 0; const AUTO = EMBED || params.has('auto');
 function enter(i) { if (QUIZ && i !== 9) { QUIZ = null; document.body.classList.remove('quiz'); }
   ST.i = i; ST.st = 0; ST.t = 0; ST.win = false; ST.idle = 0; ST.k = 0; ST.s = ST.to = 0; ST.got = 0; ST.w = 0; ST.z = null; ST.rk = 0; ST.flash = 0; ST.c = 0; ST.ph = 0; ST.out = false; ST.up = 0; KSP = false; ST.ph2 = false; ST.f2 = 0; ST.f = null; ST.g = -1; night = 0; airV = 0; fresh = 1; lid = 0; focus(null); pace.on = null; BR.to = MINE.rate || 15; BR.depTo = .5; HB.to = 68; blowOff(); mine(false); letBe(); PT.forEach(p => { p.mode = 'none'; });
   document.body.classList.remove('done', 'starring'); starEl.classList.remove('on', 'say'); starT = 0; sayEl.classList.remove('off'); ST.go = null; todo(null); untip(); unname(); const s = SC[i]; document.body.classList.toggle('free', !s); closePops(); if (!s) return free(); s.enter(); hud();
 }
-function free() { setTimeout(courseFree); setLayer('whole', 1); Object.assign(LW, LAYER); look(FV.whole); say('Yours to explore', COARSE ? '<b>Tap any part</b> to read about it. One finger turns it, two come closer. <b>Views</b> and <b>Pace</b> are in the corner, down to the sacs and the tiny hairs.' : '<b>Click any part</b> to read about it. Drag to turn it, scroll to come closer. <b>Views</b> and <b>Pace</b> are in the corner, down to the sacs and the tiny hairs.'); hud(); paceUI(); }
+function free() { setTimeout(courseFree); setLayer('whole', 1); Object.assign(LW, LAYER); look(FV.whole); say('Yours to explore', COARSE ? '<b>Tap any part</b> to read about it. Two fingers turn it, and a pinch comes closer. <b>Views</b> and <b>Pace</b> are in the corner, down to the sacs and the tiny hairs.' : '<b>Click any part</b> to read about it. Drag to turn it, scroll to come closer. <b>Views</b> and <b>Pace</b> are in the corner, down to the sacs and the tiny hairs.'); hud(); paceUI(); }
 function go(i) { if (trans) return; transTo = i; trans = .001; sfx.close('slide', 0, .2, -.5, .3); }
 function hud() { const s = SC[ST.i], n = Object.keys(J.stars).length; $('#hPlace').textContent = s ? `Scene ${ST.i + 1} of 5` : 'Explore'; $('#hStars').innerHTML = SC.map((q, i) => STARSVG.replace('<svg', `<svg class="${J.stars[q.id] && !(starT && starT < 4.2 && i === ST.i) ? 'got' : i === ST.i ? 'now' : ''}"`)).join(''); $('#hStars').setAttribute('aria-label', `${n} of 5 stars`); }
 function win() { if (ST.win) return; if (WATCH && WATCH.hold) { WATCH.owe = true; return; } const s = SC[ST.i]; ST.win = true; J.stars[s.id] = 1; courseScene(s.id); todo(null); untip(); starT = .001; document.body.classList.add('starring'); sayEl.classList.add('off'); sfx.star(); feel('win'); starEl.querySelector('span').textContent = s.n; hud(); }
@@ -1025,7 +1128,7 @@ const nextI = () => { for (let k = 1; k <= 5; k++) { const i = (ST.i + k) % 5; i
 function goNext() { const n = nextI(); starT = 0; document.body.classList.remove('done'); go(n < 0 ? 9 : n); }
 goB.onclick = () => { interact(); const g = ST.go; if (!g || trans) return; ST.go = null; goB.hidden = true; feel('tap'); sfx.close('tap', -.3, 0, -.4, .05, 520); g(); };
 // ── fingers on the glass
-// One finger turns it, unless it starts on the glowing part the words ask for. Two fingers always move it: drag to carry it, pinch to come closer, twist to roll it. A double tap puts it back.
+// One finger does the steps and taps parts, and never turns the view, so the parts stay put while you work. Two fingers hold it: drag to turn it, pinch to come closer, twist to roll it. A double tap puts it back.
 const PT = new Map(); let two = null;
 function spin(v, a, r) { const T = HOLD.t, d = qax(v, a), q = qmul(d, T.q), l = Math.hypot(...q); T.q = q.map(n => n / l); T.o = V3.add(r, qrot(d, V3.sub(T.o, r))); hem(); HOLD.k = 18; }          // turn about a point r, so that what you look at stays where it is
 function roam(dx, dy) { const l = Math.hypot(dx, dy); if (l > 0) spin([dy / l, dx / l, 0], l * .0078, HOLD.r); }
@@ -1044,22 +1147,24 @@ function moveTwo() {
   if (!G.how) { if (spread > .1 && far > 14) G.how = 'near'; else if (mv > 10) G.how = 'turn'; else if (Math.abs(G.tw) > .14) G.how = 'roll'; } else if (G.how !== 'near' && spread > .22 && far > 30) G.how = 'near';
   if (!G.rolls && Math.abs(G.tw) > .14) G.rolls = true; if (!G.how || !was) return;
   if (G.how === 'near') { nearer(k, n.x, n.y); carry(dx, dy); if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
-  else { carry(dx, dy); if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
+  else if (G.how === 'turn') { const e1 = 1 - Math.exp(-dt * 18); roam(dx, dy); HOLD.w = [lerp(HOLD.w[0], dx / dt, e1), lerp(HOLD.w[1], dy / dt, e1)]; if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); }
+  else { if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
   airy(n.x, Math.hypot(dx, dy) + Math.abs(da) * 60);
 }
-let GLOW1 = true;          // did this finger start on the glowing part the words ask for? Only there may a swipe or hold take it: anywhere else, one finger turns the view
+let GLOW1 = true;          // may this finger do the step? On a touch screen always, as one finger never turns the view. With a mouse, only on the glowing part: anywhere else, a drag turns the view
 function glowNear(s, x, y) { const h = s && s.hint && s.hint(); if (!h || !h[0] || !h[1]) return true; const [a, b] = h, dx = (b[0] - a[0]) * .35, dy = (b[1] - a[1]) * .35, l = dx * dx + dy * dy, t = l ? clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l, 0, 1) : 0; return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) < Math.max(reach1() * 1.4, 80); }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; const fresh = !started(); interact(); closeList(); closePops(); document.body.classList.add('touch'); ST.idle = 0; hideHint(); const p = { x, y, x0: x, y0: y, t0: performance.now(), tm: 0, mv: 0, mode: 'turn', fresh, on: false }; PT.set(e.pointerId, p); audio.px = (x / W - .5) * 1.7; if (time < STILL) { p.mode = 'none'; return; } if (PT.size === 1) { two = null; pivot(); if (e.button === 2 || e.shiftKey) { p.mode = 'carry'; return; } }
   const s = SC[ST.i]; if (PT.size > 2) { p.mode = 'none'; return; } if (WATCH) { if (PT.size === 2) takeHold(); return; } if (PT.size === 2) { takeHold(); return; }
   // wait a moment before the step takes this finger: a second one landing now means a pinch or a carry, not a tap on the glowing part
-  p.go = () => { if (!p.go) return; p.go = null; clearTimeout(p.gt); if (p.mode !== 'turn' || PT.get(e.pointerId) !== p || PT.size !== 1) return; const s = SC[ST.i]; GLOW1 = glowNear(s, x, y); if (s && !ST.win && !trans && goB.hidden) s.down(p, x, y); if (p.mode === 'turn') p.on = !!pick(x, y); };
+  p.go = () => { if (!p.go) return; p.go = null; clearTimeout(p.gt); if (p.mode !== 'turn' || PT.get(e.pointerId) !== p || PT.size !== 1) return; const s = SC[ST.i]; GLOW1 = e.pointerType !== 'mouse' || glowNear(s, x, y); if (s && !ST.win && !trans && goB.hidden) s.down(p, x, y); if (p.mode === 'turn') p.on = !!pick(x, y); };
   p.gt = setTimeout(p.go, 70);
 });
 canvas.addEventListener('pointermove', e => {
   const p = PT.get(e.pointerId); if (!p) return; const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); p.x = x; p.y = y; p.mv = Math.max(p.mv, Math.hypot(x - p.x0, y - p.y0)); ST.idle = 0; if (p.go) { if (p.mv < 7) return; p.go(); } audio.px = (x / W - .5) * 1.7;
   if (p.mode === 'two') { if (two && PT.size >= 2) moveTwo(); return; } if (p.mode === 'carry') { carry(dx, dy); airy(x, d); return; } if (p.mode === 'none') return;
   const s = SC[ST.i]; if (s && p.mode !== 'turn') { s.move(p, x, y, d, dx, dy); return; }
+  if (p.mode === 'turn' && p.mv > 5 && e.pointerType !== 'mouse') { twoTip(p); return; }
   if (p.mode === 'turn' && p.mv > 5) { const now = performance.now(), dt = Math.max(4, now - (p.tm || now - 16)) / 1000, e = 1 - Math.exp(-dt * 18); p.tm = now; roam(dx, dy); HOLD.w = [lerp(HOLD.w[0], dx / dt, e), lerp(HOLD.w[1], dy / dt, e)]; airy(x, d); }
 });
 let lastTap = { t: 0, x: 0, y: 0 };          // a double tap beside the steps puts the view back

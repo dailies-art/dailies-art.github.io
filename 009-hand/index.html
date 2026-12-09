@@ -189,6 +189,16 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
 #places .course a.nx{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:14px;color:#ffd88a;border-color:rgba(255,216,138,.5)}
 #title #bCont{margin-top:8px}
 #probe .qv{display:block;margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd88a}#probe .back.qn{min-height:44px}
+#dzr{position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%);opacity:0;transition:opacity .2s;display:grid;justify-items:center}
+#dzr.on{opacity:1}
+#dzr svg{width:84px;height:84px;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(0,0,0,.6))}
+#dzr circle{fill:none;stroke:rgba(255,226,200,.28);stroke-width:3}
+#dzr circle.f{stroke:#ffd88a;stroke-dasharray:170;stroke-dashoffset:170;stroke-linecap:round}
+#dzr span{position:absolute;bottom:96px;white-space:nowrap;font-size:14px;font-weight:600;color:#ffd88a;text-shadow:0 1px 10px #000,0 0 3px #000}
+.cor>#bOut{width:auto;max-width:min(76vw,340px);height:auto;min-height:48px;padding:7px 15px 7px 11px;display:flex;align-items:center;gap:9px;text-align:left;border-color:rgba(255,216,138,.55);color:#ffd88a;font-size:13.5px;font-weight:600;line-height:1.25}
+#bOut small{display:block;font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.02em;margin-bottom:1px}
+#probe .back.dzb{min-height:44px}
+body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 </style>
 </head>
 <body>
@@ -256,7 +266,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
   <ul>
     <li><b>Swipe</b> across the skin and it turns clear.</li>
     <li><b>Pull a cord.</b> Put a finger on it and draw it towards the elbow, or just hold it. You can pull several at once.</li>
-    <li><b>Turn the hand</b> with one finger, anywhere but a cord or the glowing part. <b>Two fingers move it:</b> drag to carry it, pinch to come closer, twist to roll it. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts it back.</li>
+    <li><b>Turn the hand</b> with two fingers: drag to turn it, pinch to come closer, twist to roll it. One finger pulls cords and taps parts. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts it back.</li>
     <li><b>Feel it.</b> Phones that can give a small tick or buzz as you touch. The Menu has a button for it, where your phone allows it. An iPhone ticks only as you lift your finger from a tap.</li>
     <li><b>On a computer,</b> drag beside the hand or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
     <li><b>Not sure what to do?</b> The words at the top say the next step, and the part to touch glows. If you turn the hand away from it, the hand comes back by itself.</li>
@@ -1112,7 +1122,7 @@ function enter(i) { if (QUIZ && i !== 9) { QUIZ = null; document.body.classList.
   FG.forEach(F => { F.gripN = null; F.lock = 0; }); TH.gripN = null; SP.gripN = null; ST.regrip = true; document.body.classList.remove('done', 'starring'); starEl.classList.remove('on', 'say'); starT = 0; sayEl.classList.remove('off'); ST.go = null; todo(null); untip(); $('#bTurn').hidden = !!SC[i];
   const s = SC[i]; if (!s) return free(); ST.N = s.N; s.enter(); hud();
 }
-function free() { setTimeout(courseFree); ST.N = 0; ST.rest = .1; ST.side = 0; ST.play = true; setLayer('cords', 1); look({}); say('Yours to explore', COARSE ? 'Pull a cord, or <b>tap any part</b> to read about it. One finger beside the hand turns it. Two fingers move it, and pinch to come closer. <b>Layers</b> are in the corner.' : 'Pull a cord, or <b>click any part</b> to read about it. Drag beside the hand to turn it, and scroll to come closer. <b>Layers</b> are in the corner.'); hud(); }
+function free() { setTimeout(courseFree); ST.N = 0; ST.rest = .1; ST.side = 0; ST.play = true; setLayer('cords', 1); look({}); say('Yours to explore', COARSE ? 'Pull a cord, or <b>tap any part</b> to read about it. Two fingers turn it, and a pinch comes closer. <b>Layers</b> are in the corner.' : 'Pull a cord, or <b>click any part</b> to read about it. Drag beside the hand to turn it, and scroll to come closer. <b>Layers</b> are in the corner.'); hud(); }
 function go(i) { if (trans) return; transTo = i; trans = .001; sfx.close('slide', 0, .2, -.5, .3); }
 function hud() { const s = SC[ST.i], n = Object.keys(J.stars).length; $('#hPlace').textContent = s ? `Scene ${ST.i + 1} of 5` : 'Explore'; $('#hStars').innerHTML = SC.map((q, i) => STARSVG.replace('<svg', `<svg class="${J.stars[q.id] && !(starT && starT < 4.2 && i === ST.i) ? 'got' : i === ST.i ? 'now' : ''}"`)).join(''); $('#hStars').setAttribute('aria-label', `${n} of 5 stars`); }
 let starT = 0;
@@ -1157,7 +1167,8 @@ function moveTwo() {
   if (!G.how) { if (spread > .1 && far > 14) G.how = 'near'; else if (mv > 10) G.how = 'turn'; else if (Math.abs(G.tw) > .14) G.how = 'roll'; } else if (G.how !== 'near' && spread > .22 && far > 30) G.how = 'near';
   if (!G.rolls && Math.abs(G.tw) > .14) G.rolls = true; if (!G.how || !was) return;
   if (G.how === 'near') { nearer(k, n.x, n.y); carry(dx, dy); if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
-  else { carry(dx, dy); if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
+  else if (G.how === 'turn') { const e1 = 1 - Math.exp(-dt * 18); roam(dx, dy); HOLD.w = [lerp(HOLD.w[0], dx / dt, e1), lerp(HOLD.w[1], dy / dt, e1)]; if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); }
+  else { if (G.rolls) spin([0, 0, 1], -da, under(n.x, n.y)); HOLD.w = [0, 0]; }
   airy(n.x, Math.hypot(dx, dy) + Math.abs(da) * 60);
 }
 canvas.addEventListener('pointerdown', e => {
@@ -1181,6 +1192,7 @@ canvas.addEventListener('pointermove', e => {
   if (p.mode === 'turn' && p.mv < 70 && PT.size === 1) { const s = SC[ST.i]; if (s && s.id === 'cords' && ST.st === 0 && LAY === 'skin' && pick(x, y)) p.mode = 'brush'; }          // a swipe that starts beside the hand and crosses onto it wipes it
   if (p.mode === 'brush') return stroke(p, x, y, Math.hypot(dx, dy)); if (p.mode === 'mend') return mendTo(x, y);
   if (p.mode === 'cord') { const g = GR.get(e.pointerId); if (!g) return; const F = FG[g.f], mm = ((x - g.x0) * g.dir[0] + (y - g.y0) * g.dir[1]) / (CAM.s * zoomNow()), full = g.side > 0 ? Math.min(F.max, 27) : 18, nv = g.side > 0 ? clamp(g.p0 + Math.max(mm, 0) / full, 0, 1.04) : clamp(g.p0 - Math.max(mm, 0) / full, -.04, 1); if (Math.hypot(dx, dy) > .6) g.still = 0; if (mm < -10 && g.side > 0) g.v = clamp(g.p0 + mm / full, 0, 1); else g.v = g.side > 0 ? Math.max(nv, g.held ? g.v - .04 : nv) : nv; g.mm = mm; return; }
+  if (p.mode === 'turn' && p.mv > 5 && e.pointerType !== 'mouse') { twoTip(p); return; }
   if (p.mode === 'turn' && p.mv > 5) { const now = performance.now(), dt = Math.max(4, now - (p.tm || now - 16)) / 1000, e = 1 - Math.exp(-dt * 18); p.tm = now; roam(dx, dy); HOLD.w = [lerp(HOLD.w[0], dx / dt, e), lerp(HOLD.w[1], dy / dt, e)]; airy(x, Math.hypot(dx, dy)); }
 });
 let lastTap = { t: 0, x: 0, y: 0 };          // a double tap beside the hand puts the view back
@@ -1392,7 +1404,7 @@ async function quizNext() { const Z = QUIZ; if (!Z) return; unname(); Z.id = 0; 
   say('Find the parts', `Question ${Z.n + 1} of ${Z.of}. Getting it ready…`); QH.todo(Z.n / Z.of, `${Z.n} of ${Z.of}`);
   for (let w = 0; w < 25 && (trans || starT); w++) await wait1(200); if (Z.n === 0) await wait1(700);          // let the view settle first
   for (let k = 0; k < 30 && Z.pool.length; k++) { const id = Z.pool.shift(); let moved = false; const v = VIEWOF(id); if (v && (LAY !== v || !inView(id))) { freeView(VIEWOF(id), 1); moved = true; await wait1(1300); } if (held()) { homeView(); await wait1(800); } if (QUIZ !== Z) return;
-    if (quizSeen(id) || moved && (await wait1(1100), QUIZ === Z && quizSeen(id))) { Z.id = id; Z.n++; Z.tries = 0; say('Find ' + qName(id), `Question ${Z.n} of ${Z.of}. Tap it where you see it. If it hides, turn the view with one finger.`, { g: 'tap' }); QH.todo((Z.n - 1) / Z.of, `${Z.n} of ${Z.of}`); return; } }
+    if (quizSeen(id) || moved && (await wait1(1100), QUIZ === Z && quizSeen(id))) { Z.id = id; Z.n++; Z.tries = 0; say('Find ' + qName(id), `Question ${Z.n} of ${Z.of}. Tap it where you see it. If it hides, turn it with two fingers.`, { g: 'tap' }); QH.todo((Z.n - 1) / Z.of, `${Z.n} of ${Z.of}`); return; } }
   quizEnd(); }
 function quizTap(x, y) { const Z = QUIZ; if (!Z || !Z.id) return; const got = QH.at(x, y), id = Z.id, Q = CKEEP.d.quiz[LSN] = CKEEP.d.quiz[LSN] || {}, box = Q[id] ? Q[id][0] : 0, last = Z.n >= Z.of ? 'See how you did' : 'Next part';
   if (sameName(got, id)) { Z.right++; Z.id = 0; Q[id] = [Math.min(4, box + 1), Date.now()]; CKEEP.save(); feel('good'); try { sfx.close('bloom', 0, 0, -.4, .2, 84); } catch (_) {} say('Yes: ' + qName(id), 'The card says what it does. Read it, then go on.', { btn: last, go: quizNext }); quizCard(id, x, y, 'Yes, found', last); return; }
@@ -1407,6 +1419,100 @@ function quizStop() { QUIZ = null; document.body.classList.remove('quiz'); todo(
 courseTitle();
 if (params.has('review') && LSN) addEventListener('load', () => setTimeout(() => { interact(); quizStart(); }, 900));
 window.__course = { quizStart, title: courseTitle, get QUIZ() { return QUIZ; }, pick: (x, y) => QH.at(x, y), label: id => QH.label(id), store: () => CKEEP.d };
+// ───────────────────────────────────────────── zoom through levels: pinch past the closest view on a part to go inside it, pinch out past the widest to come back out
+// The whole body opens each organ's own lesson (a new page, on that part). Inside a lesson, an organ opens its close-up view (the cells, the filters, the air sacs).
+// The same move works with a mouse wheel, and the card of any part with a level below has a button for it. Nothing here runs in the gallery's frame.
+const DZALL = {
+  '020-body': { out: { 1: 0, 2: 40, 3: 43, 4: 28, 5: 0, 6: 0, 7: 1, 8: 28, 9: 12, 10: 0, 11: 29, 12: 15, 13: 19, 14: 8, 15: 15, 16: 6, 17: 10, 18: 23, 19: 2, 23: 3, 24: 16, 25: 0, 26: 0, 27: 0, 28: 11, 29: 12, 30: 14, 31: 18, 33: 0, 35: 0, 36: 0, 38: 32, 39: 23, 40: 21, 41: 22, 42: 25, 43: 28, 44: 1, 45: 23, 46: 8, 47: 0, 48: 10, 50: 30, 51: 0, 52: 13, 53: 14, 55: 9 } },
+  '021-hormones': { out: { 1: 0, 2: 40, 3: 43, 4: 28, 5: 0, 6: 0, 7: 1, 8: 28, 9: 12, 10: 0, 11: 29, 12: 15, 13: 19, 14: 8, 15: 15, 16: 6, 17: 10, 18: 23, 19: 2, 23: 3, 24: 16, 25: 0, 26: 0, 27: 0, 28: 11, 29: 12, 30: 14, 31: 18, 33: 0, 35: 0, 36: 0, 38: 32, 39: 23, 40: 21, 41: 22, 42: 25, 43: 28, 44: 1, 45: 23, 46: 8, 47: 0, 48: 10, 50: 30, 51: 0, 52: 13, 53: 14, 55: 9, 56: 46, 57: 51 } },
+  '019-skin': { in: { 1: 33, 2: 30, 3: 30 }, up: { cel: 2, cut: 3 }, nm: { cel: 'Skin cells', cut: 'A small cut' } },
+  '018-step': { in: { 21: 40, 22: 40, 23: 40, 24: 40, 25: 40, 26: 40, 28: 40, 29: 40, 30: 40, 31: 40, 32: 40, 33: 40, 34: 40, 2: 50, 3: 50, 4: 50, 5: 50, 11: 50, 12: 50, 13: 50, 14: 50, 15: 50, 16: 50, 17: 50, 18: 50, 19: 50, 20: 50, 37: 50 }, up: { fil: 21, bon: 12 }, nm: { fil: 'Inside a muscle', bon: 'Inside a bone' } },
+  '013-blood': { in: { 1: 40, 2: 40, 3: 40, 4: 40, 7: 40, 8: 40, 9: 40, 10: 40, 11: 40, 12: 40, 13: 40, 5: 43, 6: 43, 14: 43, 15: 43, 16: 40, 17: 40, 18: 40, 19: 40, 20: 40, 21: 43, 22: 40, 23: 40, 24: 40, 25: 40, 26: 40, 27: 40, 28: 40, 29: 40, 30: 40, 31: 40, 32: 43, 33: 40 }, up: { flow: 1, cut: 1, hunt: 1, cap: 6, node: 1 }, nm: { flow: 'Inside a vessel', cap: 'The thinnest vessels', cut: 'A small cut', hunt: 'Hunting germs', node: 'A lymph node' } },
+  '012-lungs': { in: { 1: 27, 2: 27, 3: 27, 4: 27, 5: 27, 10: 27, 6: 36, 7: 32, 8: 32, 9: 32, 14: 28, 15: 28, 27: 31, 29: 31 }, up: { sacs: 10, wall: 27, hair: 9 }, nm: { sacs: 'The air sacs', wall: 'The wall of a sac', hair: 'Lining of the airways' } },
+  '014-gut': { in: { 14: 47, 15: 50, 16: 50, 17: 58, 19: 58, 23: 58, 24: 58, 25: 58 }, up: { mix: 14, villi: 15, flora: 23 }, nm: { mix: 'Food meets juices', villi: 'Lining of the small intestine', flora: 'Inside the colon' } },
+  '015-filter': { in: { 1: 30, 5: 30, 3: 31, 4: 31, 10: 50, 11: 50, 8: 50, 17: 50, 18: 55, 19: 55 }, up: { lob: 1, knot: 8, tube: 18 }, nm: { lob: 'Inside the liver', knot: 'One kidney filter', tube: 'The filter’s tube' } },
+  '016-eye': { in: { 7: 53, 8: 50, 9: 56 }, up: { ret: 7 }, nm: { ret: 'Inside the retina' } },
+  '017-ear': { in: { 11: 41, 16: 35, 40: 30, 41: 30, 42: 30 }, up: { sna: 11, hair: 40 }, nm: { sna: 'The snail, unrolled', hair: 'The hair cells' } },
+  '022-new-life': { in: { 7: 20, 8: 20, 10: 20, 5: 20, 6: 20, 1: 31, 2: 31 }, up: { cel: 5, emb: 2 }, nm: { cel: 'Egg and sperm', emb: 'The first week' } },
+};
+const DZD = DZALL[LSN] || {}, DZIN = DZD.in || {}, DZUP = DZD.up || {}, DZNM = DZD.nm || {};
+const DZFROM = (params.get('from') || '').match(/^(\d{3})\.(\d+)$/), DZPART = params.get('part');
+const DZ = { p: 0, dir: 0, id: 0, stack: [], ring: null, ok: !EMBED };
+if (DZ.ok && (DZPART !== null || DZFROM) && !params.has('scene')) params.set('scene', 'free');
+const dzSlug = n => (CRS.find(c => c[0].startsWith(n + '-')) || [])[0], dzTitle = slug => (CRS.find(c => c[0] === slug) || [, ''])[1];
+const dzName = id => QH.label(id) ? qName(id) : 'here';
+// where pinching into a part leads: a close-up in this page, or another lesson
+function dzWhere(id) {
+  if (!id || !DZ.ok) return null;
+  if (DZIN[id]) return { in: DZIN[id], label: 'Go inside ' + dzName(id) };
+  const N = NAMES[id], o = DZD.out; if (o && id in o && N && N[5] && dzSlug(N[5])) { const s = dzSlug(N[5]), q = new URLSearchParams(); if (o[id]) q.set('part', o[id]); q.set('from', LSN.slice(0, 3) + '.' + id); return { url: `../${s}/?${q}`, label: 'Look closer at ' + dzName(id) }; }
+  return null;
+}
+const dzHref = (id, N) => (dzWhere(id) || {}).url || `../${N[5]}-${LSLUG[N[5]]}/`;
+const dzMicro = () => typeof LAY !== 'undefined' && LAY in DZUP;
+function dzOutTo() {
+  if (dzMicro()) { const id = DZ.stack.length ? DZ.stack[DZ.stack.length - 1] : DZUP[LAY]; return { up: id, label: 'Back out to ' + dzName(id) }; }
+  if (DZFROM) { const s = dzSlug(DZFROM[1]); if (s) return { url: `../${s}/?part=${DZFROM[2]}`, label: 'Back out to the ' + (s === '020-body' ? 'whole body' : dzTitle(s)) }; }
+  return null;
+}
+const dzFree = () => !SC[ST.i] && !QUIZ && !WATCH && !trans && !document.body.classList.contains('dzgo');
+function dzGo(w) {
+  dzRing(0); DZ.p = 0; if (!w) return; DZ.t = performance.now(); feel('good'); try { sfx.close('bloom', 0, 0, -.4, .3, 70); } catch (_) {}
+  if (w.url) { document.body.classList.add('dzgo'); setTimeout(() => { (window.__dzNav || (u => { location.href = u; }))(w.url); }, 380); return; }
+  unname();
+  if (w.in) { DZ.stack.push(DZ.id); dzTo(w.in); }
+  else if (w.up) { DZ.stack.pop(); dzTo(w.up); }
+  setTimeout(dzShow, 900);
+}
+// go to a part in its own view, even when the view you are in also shows it
+function dzTo(id) { if (/^\d+$/.test(id)) id = +id; const k = typeof VIEWOF === 'function' ? VIEWOF(id) : null; if (k && k !== LAY && typeof fade === 'function' && inView(id)) { if (typeof worldOf === 'function' && worldOf(k) === worldOf(LAY)) { freeView(k); name(id); return; } fade(() => { freeView(k, 1); trans = 0; document.body.style.setProperty('--dim', 0); name(id); }); return; } follow(String(id)); }
+// the pinch: once it can come no closer over a part with a level below, keep pinching to fill the ring and go in
+const nearer0 = nearer;
+nearer = function (k, x, y) {
+  const z0 = HOLD.t.z; nearer0(k, x, y);
+  if (!DZ.ok || !dzFree() || k === 1) return;
+  const r = HOLD.t.z / z0, L = Math.log(k), still = k > 1 ? r < 1 + 1e-3 : r > 1 - 1e-3;
+  if (still && k > 1) { if (DZ.dir !== 1) { DZ.dir = 1; DZ.p = 0; DZ.id = [QH.at(x, y), CARD && CARD.id].find(i => dzWhere(i)) || 0; DZ.w = dzWhere(DZ.id); } if (DZ.w) DZ.p += L; }
+  else if (still && k < 1) { if (DZ.dir !== -1) { DZ.dir = -1; DZ.p = 0; DZ.w = dzOutTo(); } if (DZ.w) DZ.p -= L; }
+  else { DZ.p = Math.max(0, DZ.p - Math.abs(L) * 2); if (!DZ.p) DZ.dir = 0; }
+  const need = DZ.dir > 0 ? .5 : DZ.w && DZ.w.url ? .95 : .7;
+  if (DZ.w && DZ.dir) dzRing(Math.min(1, DZ.p / need), x, y, DZ.w.label);
+  if (DZ.w && DZ.p >= need) { const w = DZ.w; DZ.w = null; DZ.dir = 0; dzGo(w); }
+};
+addEventListener('pointerup', () => { if (PT.size < 2) { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); } }, true);
+addEventListener('pointercancel', () => { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); }, true);
+let dzWheelT = 0; addEventListener('wheel', () => { clearTimeout(dzWheelT); dzWheelT = setTimeout(() => { if (PT.size < 2) { DZ.dir = 0; DZ.p = 0; DZ.w = null; dzRing(0); } }, 500); }, { passive: true });
+function dzRing(f, x, y, label) {
+  let r = DZ.ring; if (!r) { r = DZ.ring = document.createElement('div'); r.id = 'dzr'; r.innerHTML = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="f" cx="32" cy="32" r="27"/></svg><span></span>'; document.body.appendChild(r); }
+  if (!f && x === undefined) { r.classList.remove('on'); return; }
+  r.classList.add('on'); r.style.left = x + 'px'; r.style.top = y + 'px'; r.querySelector('.f').style.strokeDashoffset = (1 - f) * 170; r.querySelector('span').textContent = (f < .05 ? (DZ.dir > 0 ? 'Keep pinching: ' : 'Keep pinching out: ') : '') + label;
+}
+// a card for a part with a level below offers the same move as a button
+const card0 = card;
+card = function (id, N, x, y) {
+  const r = card0(id, N, x, y); if (!DZ.ok || QUIZ || !CARD || !dzFree()) return r; const w = dzWhere(id); if (!w || w.url && probe.querySelector('.les')) return r;
+  const b = document.createElement('button'); b.className = 'back dzb'; b.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8.5v5M8.5 11h5"/></svg><span>${w.label}</span>`;
+  b.onclick = e => { e.stopPropagation(); interact(); DZ.id = id; dzGo(w); }; probe.appendChild(b); return r;
+};
+// bottom left: the way back out, with where you are
+function dzShow() {
+  if (!dzMicro() && !trans && performance.now() - (DZ.t || 0) > 2500) DZ.stack.length = 0; let b = $('#bOut'); const w = DZ.ok && dzFree() ? dzOutTo() : null;
+  if (!w) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('button'); b.id = 'bOut'; b.onclick = e => { e.stopPropagation(); interact(); const o = dzOutTo(); if (o) dzGo(o); }; const c = $('#cL'); if (!c) return; c.insertBefore(b, c.firstChild); }
+  const path = [DZFROM ? dzTitle(dzSlug(DZFROM[1])) : '', dzTitle(LSN), dzMicro() ? DZNM[LAY] || '' : ''].filter(Boolean).join(' › ');
+  b.hidden = false; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M19 12H6M11 6l-6 6 6 6"/></svg><span><small>${path}</small>${w.label}</span>`;
+}
+setInterval(() => { if (DZ.ok) dzShow(); }, 500);
+// arriving from another level: open on the part asked for, and skip the title card
+if (DZ.ok && (DZPART || DZFROM)) (async () => {
+  document.body.classList.add('started', 'dzin'); for (let i = 0; i < 60 && (i < 8 || trans || SC[ST.i]); i++) await wait1(100);
+  if (DZPART && NAMES[DZPART]) { await wait1(500); dzTo(DZPART); }
+  setTimeout(() => document.body.classList.remove('dzin'), 600);
+})();
+// one finger never turns the view, so the parts stay put while you do a step. A long drag with one finger says how to turn it instead
+let twoT = -1e9; function twoTip(p) { if (p.mv < 50 || QUIZ && p.mv < 90) return; const n = performance.now(); if (n - twoT < 8000) return; twoT = n; tip('Use two fingers to turn it, and pinch to come closer.'); }
+window.__dz = { DZ, where: dzWhere, out: dzOutTo, lay: () => typeof LAY !== 'undefined' ? LAY : '' };
+
 window.__hand = { HP, feel, get CARD() { return CARD; }, NAMES, show, follow, canGo, shutCard, homeView, held, groupOf, SEL, partOf, get WATCH() { return WATCH; }, watchOn, watchOff, watchNext, watchHold, brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TONEI = v; }, SEND, CUTMAX, userTurn, HOLD, letBe, zoomNow, facing };
 })();
 </script>

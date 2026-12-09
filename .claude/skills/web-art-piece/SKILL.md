@@ -174,7 +174,7 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 
 ## 3d. Reset view, and a card for every part
 
-- **The same fingers do the same thing in every piece.** One finger turns the subject, unless it starts on the glowing part the words ask for. Two fingers move it: drag carries, pinch comes closer, twist rolls. A double tap beside it puts it back. No step may take one finger anywhere on the subject, or the visitor has no way to turn it in that step. The `3d-body-modeling` skill's holding.md has the code.
+- **The same fingers do the same thing in every piece.** On a touch screen one finger never turns the subject: it does the step and taps parts. When one finger also turned the view, the parts kept moving while people tried to finish a step. Two fingers hold it: drag turns, pinch comes closer, twist rolls. A double tap beside it puts it back. A long one-finger drag that no step takes shows "Use two fingers to turn it" (`twoTip()`, at most every 8 s). A mouse has no second finger, so there a drag beside the glowing part still turns it. The `3d-body-modeling` skill's holding.md has the code.
 - Anything that can be dragged, turned or zoomed gets a **Reset view** button. It appears beside Menu once the view has moved about 70 px or turned, and is always in the Menu and on key `0`. Check at every screen size that the view really can move away before calling a missing button a fault, and that the button covers no other control.
 - In a lesson every part can be tapped, in the guided scenes too. The card sits in the top corner, the subject makes room, and the part lights up in a colour nothing else uses. The card says what the part does, then "Works with …" with links to those parts, then "In use when …" with an everyday example. It stays until it is closed, and a gold button goes back to the current step. See `NAMES` and `card()` in `009-hand` and `010-brain`.
 - If a tap lands between two parts, look again within 24 px. Test that every card fits without scrolling at 375×600 and 844×390.
@@ -191,7 +191,7 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - The visitor's own breath also sets a pace: hold while the air comes in, lift while it goes out, five times, and take the middle value.
 - Other ways in that worked in `011-heart`: the finger **is** the thing (press is the squeeze), the visitor's own pulse sets the pace, hold and let go is a breath, two big buttons in turn for running, and a still finger listens closer.
 
-- **Wait 70 ms before a step takes a finger.** A second finger landing in that time means a pinch or a carry, not a tap on the glowing part. Run the step's `down()` then, on the first move of 7 px or more, or on lift, whichever comes first. The glowing part's reach is `max(reach1 × 1.4, 80 px)`: anything bigger covers most of the subject on a phone, and one finger can no longer turn it.
+- **Wait 70 ms before a step takes a finger.** A second finger landing in that time means a pinch or a turn, not the step. Run the step's `down()` then, on the first move of 7 px or more, or on lift, whichever comes first. On touch every finger may do the step (`GLOW1` is true); with a mouse only one starting within `max(reach1 × 1.4, 80 px)` of the glowing part does.
 - **Where the words say "anywhere", the step takes any touch.** Examples are a flat close-up, a screen-wide scrubber, or dimming the room. Elsewhere it takes only the glow.
 
 ## 3f. A course: ticks, the course map and a find-the-parts quiz
@@ -209,6 +209,22 @@ The body lessons form one course, outside in. One shared file, `cr.js` (in each 
 - **A lesson built differently** passes a `QHOOK` with its own `ids`, `at(x, y)`, `label`, `show` and `todo`, like Hand, whose parts are named keys.
 
 Accounts come later: device first, then sign-in by email code, merging the device's ticks into the account.
+
+## 3g. Zoom through levels: the body, an organ, its cells
+
+The lessons nest like a map: the whole body, then an organ's lesson, then that organ's close-up views (cells, filters, air sacs). One shared file, `dz.js` (after `cr.js`), joins them with the pinch people already use.
+
+- **Pinch past the closest view to go in.** It wraps `nearer()`. Once the zoom is at its limit and the fingers keep spreading over a part that has a level below, a gold ring fills around the pinch with the words "Keep pinching: Go inside the kidney". When the ring is full (a further 1.65× spread), it goes in. Pinching out past the widest view fills it the other way, to come back out.
+  - Leaving the page needs a longer pinch than changing the view (1.65× in, 2× out within a page, 2.6× out to another page), so an ordinary pinch to see the whole organ never throws you out.
+  - Count a gesture as stuck at the limit when the zoom did not move the way the fingers asked, not when it did not move at all. Some views nudge their own zoom each frame.
+  - The part that leads in is the one under the middle of the pinch when the limit is reached, or else the open card.
+  - Once a page change has started, stop listening, or a second pinch can fire a second jump.
+- **The same move without a pinch.** The card of any part with a level below gets a "Go inside …" button. A mouse wheel and the `+` key reach the same limit.
+- **Where you are, and the way back.** A "Back out to the kidney" button sits bottom left, above Views, with a small path above it: "Body › Filter › One kidney filter". Back out goes to the part you came in from (a stack), or the level's own parent part when you arrived by the Views menu.
+- **Between pages.** The whole body's parts open the organ's lesson with `?part=ID&from=020.ID`. The lesson starts in Explore with that part's card open in its own view, and pinching out past its widest view (or Back out) returns to the body with the part shown. Arriving skips the title card.
+- **Inside a page.** A table per lesson maps a part to the first part of the level below (`in: { 8: 50 }`: kidney → knot of vessels), each close-up view to its parent part (`up: { knot: 8 }`), and names each level for the path (`nm`). Go there by switching to that part's own view (`VIEWOF`), even when the view you are in also shows it, or nothing visibly changes.
+- **Levels must look like going in.** A close-up that is just a closer view of the same scene feels like nothing happened. Go to a different scale: the cells, not the same organ larger.
+- Off in the quiz, during Just watch, in guided scenes and under `?embed`.
 
 ## 4. Rendering headless: the screenshot script
 
