@@ -275,7 +275,7 @@ body:not(.free) #cL,body:not(.free) #cP{display:none}#cP{left:calc(max(16px,env(
   </ul>
   <h3>How true is it</h3>
   <p>The skin, bones, muscles, organs and brain are those of one real anatomical model, based on MRI scans of a volunteer in Japan, cut down to about 50 000 points. Arms and legs are stored once and mirrored. The hips are smoothed over, and many small muscles are left out. The vessels are the same as in Blood, No. 013.</p>
-  <p>That model has no spinal cord below the neck and few nerves. The cord, the nerves of the arm and leg, the vagus nerve, the optic nerve and the path for movement in the brain were <b>drawn by us</b>, in about their real place. The small intestine is drawn along its real middle line, and is thicker than in life.</p>
+  <p>That model has no spinal cord below the neck and few nerves. The cord and its roots, the nerves of the arm and leg, the vagus nerve, the optic nerve and the path for movement in the brain were <b>drawn by us</b>, in about their real place. The smaller nerves are grown beside the real arteries, as nerves run in life, and thinned towards their tips. The skin is the scan made smoother, with closed lids laid over the eyes. The small intestine is drawn along its real middle line, and is thicker than in life.</p>
   <p>The numbers are typical for a healthy young adult, and everybody differs: about 5 litres a minute from the heart at rest, and four or five times as much in hard exercise, with most of it going to the muscles while the brain gets the same as before. Signals are slowed down so that you can follow them. Your own reaction time depends on the screen, the browser and the finger, and adds some tens of milliseconds that are not you.</p>
   <p>This is not medical advice. If something about your body worries you, ask a doctor.</p>
   <h3>Keys</h3>
@@ -370,9 +370,51 @@ const PUT = (nm, p, t, lb) => { MESH[nm] = { nm, n: p.length / 3, p: p instanceo
 // a tube along a line. Several lines can go into one mesh, each with its own label
 function hoses(nm, LS, K = 10) { const p = [], t = [], lb = []; for (const [C, id] of LS) { let u = null; const o0 = p.length / 3; C.forEach((c, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)], d = V3.nz(V3.sub(b, a)); u = u ? V3.nz(V3.sub(u, V3.mul(d, V3.dot(u, d)))) : V3.nz(V3.cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0])); const v = V3.cross(d, u), r = c[3] * (i === 0 || i === C.length - 1 ? .4 : 1); for (let k = 0; k < K; k++) { const q = k / K * TAU, x = Math.cos(q) * r, y = Math.sin(q) * r; for (let j = 0; j < 3; j++) p.push(c[j] + u[j] * x + v[j] * y); lb.push(id); } if (i) for (let k = 0; k < K; k++) { const o = o0 + (i - 1) * K, a = o + k, b = o + (k + 1) % K; t.push(a, a + K, b, b, a + K, b + K); } }); } PUT(nm, p, t, lb); }
 const mirX = p => [-p[0] - .07, p[1], p[2], p[3]], MIRX = -.07;
+const EYE4 = new Float32Array(4);
+// the skin made smooth: every triangle split in four, then softened (Taubin, which keeps the volume), more on the face. Closed lids are laid over the eyes, and the hollows get a little shade
+{ const M = MESH.ski, T0 = M.t, n0 = M.n, P = Array.from(M.p), T = [], mid = new Map(), A = Array.from(M.ao);
+  const md = (a, b) => { const k = a < b ? a * 65536 + b : b * 65536 + a; let i = mid.get(k); if (i === undefined) { i = P.length / 3; for (let j = 0; j < 3; j++) P.push((P[a * 3 + j] + P[b * 3 + j]) / 2); A.push((A[a] + A[b]) >> 1); mid.set(k, i); } return i; };
+  for (let i = 0; i < T0.length; i += 3) { const a = T0[i], b = T0[i + 1], c = T0[i + 2], ab = md(a, b), bc = md(b, c), ca = md(c, a); T.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca); }
+  const n = P.length / 3, p = new Float32Array(P), nb = Array.from({ length: n }, () => new Set()); for (let i = 0; i < T.length; i += 3) for (let k = 0; k < 3; k++) { nb[T[i + k]].add(T[i + (k + 1) % 3]); nb[T[i + (k + 1) % 3]].add(T[i + k]); }
+  const NB = nb.map(s => [...s]), q = new Float32Array(n * 3);
+  const pass = (f, w) => { for (let i = 0; i < n; i++) { const L = NB[i], W = f * w(i); let x = 0, y = 0, z = 0; for (const j of L) { x += p[j * 3]; y += p[j * 3 + 1]; z += p[j * 3 + 2]; } const m = L.length || 1; q[i * 3] = p[i * 3] + W * (x / m - p[i * 3]); q[i * 3 + 1] = p[i * 3 + 1] + W * (y / m - p[i * 3 + 1]); q[i * 3 + 2] = p[i * 3 + 2] + W * (z / m - p[i * 3 + 2]); } p.set(q); };
+  const all = () => 1, head = i => sm(150, 162, p[i * 3 + 1]);
+  for (let k = 0; k < 2; k++) { pass(.5, all); pass(-.53, all); } pass(.45, head); pass(-.47, head);
+  // the eyes: centre and size from the eyeball itself. Skin that lies inside is lifted onto a ball a little larger, which makes a closed lid
+  const eo = MESH.org; let c = [0, 0, 0], m = 0; for (let i = 0; i < eo.n; i++) if (eo.lb[i] === 4 && eo.p[i * 3] < -.035) { c[0] += eo.p[i * 3]; c[1] += eo.p[i * 3 + 1]; c[2] += eo.p[i * 3 + 2]; m++; } c = c.map(v => v / (m || 1)); let R = 0; for (let i = 0; i < eo.n; i++) if (eo.lb[i] === 4 && eo.p[i * 3] < -.035) R = Math.max(R, V3.len(V3.sub([eo.p[i * 3], eo.p[i * 3 + 1], eo.p[i * 3 + 2]], c)));
+  const EYES = [c, [-c[0] - .07, c[1], c[2]]], Rl = R + .35, lid = new Uint8Array(n);
+  for (const E of EYES) for (let i = 0; i < n; i++) { const d = [p[i * 3] - E[0], p[i * 3 + 1] - E[1], p[i * 3 + 2] - E[2]], l = Math.hypot(...d); if (l < Rl && d[2] > -R * .2) { for (let j = 0; j < 3; j++) p[i * 3 + j] = E[j] + d[j] / l * Rl; lid[i] = 1; } }
+  const near = i => { const y = p[i * 3 + 1]; return y > 160 && y < 180 ? 1 : 0; }; for (let k = 0; k < 2; k++) { pass(.35, near); pass(-.36, near); }
+  for (const E of EYES) for (let i = 0; i < n; i++) { const d = [p[i * 3] - E[0], p[i * 3 + 1] - E[1], p[i * 3 + 2] - E[2]], l = Math.hypot(...d); if (l < Rl && d[2] > -R * .2) for (let j = 0; j < 3; j++) p[i * 3 + j] = E[j] + d[j] / l * Rl; }
+  // closed lids: a gently curved shell over each eye opening, its edge tucked under the skin round it
+  const LP = [], LT = [], RN = 9, SG = 28; for (const E of EYES) { const o = (n + LP.length / 3) | 0; for (let r = 0; r <= RN; r++) for (let g = 0; g < (r ? SG : 1); g++) { const e = r / RN, a = g / SG * 6.2832, x = Math.cos(a) * e * 1.35 * Rl, y = Math.sin(a) * e * 1.0 * Rl * (Math.sin(a) > 0 ? 1.05 : .9); LP.push(E[0] + x, E[1] + y + .2, E[2] + .5 + Rl * Math.sqrt(Math.max(0, 1 - .62 * e * e)) - .25 * e * e); }
+    const id = (r, g) => r ? o + 1 + (r - 1) * SG + (g % SG) : o; for (let r = 0; r < RN; r++) for (let g = 0; g < SG; g++) { if (r === 0) LT.push(id(0, 0), id(1, g), id(1, g + 1)); else LT.push(id(r, g), id(r + 1, g), id(r + 1, g + 1), id(r, g), id(r + 1, g + 1), id(r, g + 1)); } }
+  const N2 = n + LP.length / 3, p2 = new Float32Array(N2 * 3); p2.set(p); p2.set(LP, n * 3);
+  MESH.ski = { nm: 'ski', n: N2, p: p2, t: new Uint32Array([...T, ...LT]), lb: new Uint8Array(N2), ao: new Uint8Array(N2).fill(27) }; const nn = normals(MESH.ski);
+  // shade in the hollows: how far each point sits below the middle of its neighbours
+  for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0; const L = NB[i]; for (const j of L) { x += p[j * 3]; y += p[j * 3 + 1]; z += p[j * 3 + 2]; } const k = L.length || 1, h = (x / k - p[i * 3]) * nn[i * 3] + (y / k - p[i * 3 + 1]) * nn[i * 3 + 1] + (z / k - p[i * 3 + 2]) * nn[i * 3 + 2]; MESH.ski.ao[i] = Math.round(31 * clamp(1 - h * 1.6, .45, 1)); }
+  MESH.ski.nn = nn; const ce = c[0] > -.035 ? [-c[0] - .07, c[1], c[2]] : c; EYE4.set([...ce, Rl]); }
+
+// more nerves, beside the arteries of the arm, the hand, the chest wall, the leg and the foot, as real nerves run: each a little to one side of its artery, thinner towards the tips. Intercostal ones start at the spinal cord
+function nerveTree() {
+  const T = TREE, G = { 4: 47, 5: 47, 6: 47, 8: 54, 13: 55, 14: 55, 15: 55 }, ok = i => { if (i < 0) return false; const g = T.id[i], x = T.p[i * 3], y = T.p[i * 3 + 1]; if (!(g in G) || x > -1.2) return false; if ((g === 5 || g === 6) && (y < -60 || x > -28)) return false; if (g === 8 && T.r[i] > .7) return false; return true; };
+  const size = new Float32Array(T.n), kids = new Map(); for (let i = T.n - 1; i >= 0; i--) if (ok(i)) { const u = T.up[i]; size[i] += 1; if (ok(u)) { size[u] += size[i]; (kids.get(u) || kids.set(u, []).get(u)).push(i); } }
+  const pt = i => [T.p[i * 3], T.p[i * 3 + 1], T.p[i * 3 + 2]], cordAt = y => { const L = LINE.cord; let b = L[0]; for (const q of L) if (Math.abs(q[1] - y) < Math.abs(b[1] - y)) b = q; return b; }, out = [];
+  const walk = (i, first) => { const path = first ? [first] : []; let k = i; for (;;) { path.push(k); const K = kids.get(k); if (!K) break; K.sort((a, b) => size[b] - size[a]); for (let j = 1; j < K.length; j++) walk(K[j], k); k = K[0]; } emit(path); };
+  const emit = path => { if (path.length < 3) return; const g = T.id[path[path.length - 1]], P = path.map(pt), N = P.length, L = [];
+    if (g === 8 && P[0][2] < -6) { const c = cordAt(P[0][1]); L.push([c[0] - 1, c[1], c[2], .22]); }
+    for (let j = 0; j < N; j++) { const a = P[Math.max(0, j - 2)], b = P[Math.min(N - 1, j + 2)], t = V3.nz(V3.sub(b, a)), s = V3.nz(V3.cross(t, Math.abs(t[2]) > .9 ? [1, 0, 0] : [0, 0, 1])), r = T.r[path[j]], w = clamp(.10 + .42 * r, .09, .42) * (g === 8 ? .7 : 1) * (1 - .55 * sm(.6, 1, j / (N - 1)) * (kids.get(path[N - 1]) ? 0 : 1)); L.push([...V3.add(P[j], V3.mul(s, r + w + .12)), w]); }
+    out.push([curve(L, 1.1), G[g]]); };
+  for (let i = 0; i < T.n; i++) if (ok(i) && !ok(T.up[i])) walk(i, null);
+  // the roots: a pair at every gap between two vertebrae, each with its small swelling (the ganglion), leaving the spine through its side
+  const B = MESH.bom, V = []; for (let k = 4; k <= 27; k++) { let s = [0, 0, 0], m = 0; for (let i = 0; i < B.n; i++) if (B.lb[i] === k) { s[0] += B.p[i * 3]; s[1] += B.p[i * 3 + 1]; s[2] += B.p[i * 3 + 2]; m++; } if (m) V.push(s.map(v => v / m)); }
+  const canal = y => { const L = [...LINE.cord, ...LINE.tail]; let b = L[0]; for (const q of L) if (Math.abs(q[1] - y) < Math.abs(b[1] - y)) b = q; return b; };
+  for (let k = 0; k + 1 < V.length; k++) { const y = (V[k][1] + V[k + 1][1]) / 2, c = canal(y), lo = y < 70, dn = lo ? 4.5 : 2.2, cv = k > 15;
+    out.push([curve([[c[0] - .5, c[1] + (lo ? 2 : 0), c[2], .20], [c[0] - 2.2, y - dn * .4, c[2] + .6, .30], [c[0] - 3.6, y - dn * .7, c[2] + 1.4, .52], [c[0] - 5.2, y - dn, c[2] + 2.8, .36], [c[0] - (cv ? 8.5 : 7.4), y - dn * 1.8, c[2] + (cv ? 5.5 : 4.5), .26]], .7), 46]); }
+  return out; }
 // the nerves, drawn by us beside the real vessels, and the long small intestine along its middle line (both are wider than in life, so that they can be seen)
 const NRV = {}; { const w = (L, r) => L.map(p => [p[0], p[1], p[2], r]); NRV.cord = curve(w(LINE.cord, .78), 1); NRV.tail = curve(w(LINE.tail, .42), 1); NRV.arm = curve(w(LINE.arm, .42), 1.2); NRV.leg = curve(w(LINE.leg, .55), 1.2); NRV.vagus = curve(w(LINE.vagus, .30), 1); NRV.optic = curve(w(LINE.optic, .42), .8); NRV.motor = curve(w(LINE.motor, .40), .8);
-  hoses('crd', [[NRV.cord, 46], [NRV.tail, 46]], 10); hoses('nrv', [[NRV.arm, 47], [NRV.leg, 48], [NRV.vagus, 49], [NRV.optic, 50], [NRV.motor, 52]], 8); }
+  hoses('crd', [[NRV.cord, 46], [NRV.tail, 46]], 10); hoses('nrv', [[NRV.arm, 47], [NRV.leg, 48], [NRV.vagus, 49], [NRV.optic, 50], [NRV.motor, 52], ...nerveTree()], 8); }
 const SIL = curve(LINE.si.map(p => [p[0], p[1], p[2], p[3] * .92]), 1.3); hoses('si', [[SIL, 16]], 10);
 // which card each point belongs to: [card, part]
 const CARDOF = { org: l => [1, 1, 2, 3, 4, 5, 5, 5, 5, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20][l] || 0, si: () => 12, bom: l => l < 2 ? 21 : l === 2 || l === 41 ? 22 : l === 40 ? 24 : 23, dsc: () => 23, bos: l => [21, 24, 24, 25, 26, 26, 27, 28, 29, 29, 30, 31][l], mus: l => 32 + l, ski: () => 51, crd: () => 46, nrv: l => l };
@@ -417,23 +459,28 @@ const CUTS = `uniform float uCut, uCutA; uniform vec3 uCutC;
 float cutAt(vec3 P){ return P.y-uCut; }`;
 // kinds: 0 bone, 1 muscle, 2 disc, 3 nerve, 6 an organ, coloured by what it is
 const FS_M = `${PRE}
-in vec3 vN, vC, vP, vQ; out vec4 o; uniform highp int uKind; uniform vec4 uGl[72]; uniform float uVis, uAct[12], uHide, uUnder;
+in vec3 vN, vC, vP, vQ; out vec4 o; uniform highp int uKind; uniform vec4 uGl[72]; uniform float uVis, uAct[12], uHide, uUnder, uSkin;
 ${GLSL_BG}${NOISE}${LIT}${VESS}${CUTS}
 const vec3 OC[21]=vec3[21](vec3(.5),vec3(.86,.62,.60),vec3(.80,.55,.55),vec3(.82,.66,.58),vec3(.94,.92,.88),vec3(.86,.46,.46),vec3(.62,.12,.10),vec3(.46,.13,.09),vec3(.32,.55,.26),vec3(.86,.52,.44),vec3(.42,.12,.20),vec3(.92,.74,.52),vec3(.90,.58,.50),vec3(.78,.54,.42),vec3(.52,.16,.13),vec3(.88,.70,.54),vec3(.82,.76,.70),vec3(.86,.50,.46),vec3(.70,.26,.22),vec3(.84,.42,.44),vec3(.90,.70,.32));
 void main(){ vec3 v=normalize(-vC), n=normalize(dot(vN,v)>0.?vN:-vN), P=vP, e=vec3(0.); float ro=.36, sss=.32, ao=mix(.30,1.,smoothstep(.02,.95,vQ.y)), f=1.; vec3 a; int id=int(vQ.x+.5), K=uKind; vec3 ge=uGl[id].rgb; float ga=uGl[id].a;
-  float cu=cutAt(P); if(cu>0.||K==1&&P.y<uUnder) discard; if(K==6&&uHide>.5&&id>4&&id!=16&&id!=17&&id!=19) discard; if(uVis<.995&&ign(gl_FragCoord.xy)>uVis) discard;
+  float cu=cutAt(P); if(cu>0.||K==1&&P.y<uUnder) discard; if(K==6&&uHide>.5&&id>4&&id!=16&&id!=17&&id!=19) discard; if(K==6&&id==4&&uSkin>.5||K==0&&uSkin>.97&&vQ.z>39.5&&vQ.z<40.5) discard; if(K==6&&uHide>1.5&&id>4) discard; if(uVis<.995&&ign(gl_FragCoord.xy)>uVis) discard;
   if(K==0){ float g=n3(P*.55), h=n3(P*2.1+4.), k=n3(P*6.); a=mix(vec3(.78,.67,.49),vec3(.92,.85,.71),g*.6+h*.4); a*=.95+.08*k; if(vQ.z>40.5) a=vec3(.93,.90,.82); a=mix(a,a*vec3(.86,.70,.58),(1.-ao)*.5); n=bump(n,vC,h*.07+k*.012); ro=.42; sss=.36; }
   else if(K==1){ float s=n3(P*vec3(1.4,.35,1.4)), t=n3(P*vec3(3.,.8,3.)+3.), g=n3(P*.12+vQ.x), ac=clamp(uAct[int(vQ.z+.5)],0.,1.); a=mix(vec3(.33,.060,.056),vec3(.64,.185,.150),s*.55+t*.35+g*.10); a=mix(a,a*vec3(1.35,1.30,1.10),ac); n=bump(n,vC,(s*.9+t*.35)*.5); ro=.30; sss=.46; e+=vec3(.30,.085,.018)*ac*(.25+1.1*s*s+.3*t); }
   else if(K==2){ float g=n3(P*1.3); a=mix(vec3(.42,.58,.72),vec3(.66,.78,.86),g); ro=.22; sss=.8; e+=a*.05; ao=mix(.6,1.,ao); }
-  else if(K==3){ float s=n3(P*vec3(2.4,.6,2.4)+2.); a=mix(vec3(.80,.62,.30),vec3(.96,.82,.52),s); ro=.30; sss=.5; e+=a*.10; ao=1.; }
+  else if(K==3){ float s=n3(P*vec3(2.4,.6,2.4)+2.), f2=n3(P*3.3+1.), fv=abs(f2-.5); a=mix(vec3(.72,.58,.34),vec3(.93,.83,.60),s*.55+f2*.45); a*=.86+.18*smoothstep(.0,.2,fv); n=bump(n,vC,smoothstep(.0,.2,fv)*.22); ro=.30; sss=.62; e+=a*.035; ao=mix(.75,1.,ao); }
   else { float g=n3(P*.35+float(id)), h=n3(P*1.4+4.), k=n3(P*4.); a=OC[min(id,20)]; if(id==12) a=vec3(.86,.56,.52); a*=.86+.22*g+.08*k; if(id==1){ float fo=abs(n3(P*vec3(.55,.55,.45))-.5); a*=.80+.5*smoothstep(.0,.16,fo); n=bump(n,vC,smoothstep(.0,.16,fo)*.5); } else n=bump(n,vC,h*.10+k*.03); if(id==5){ a*=.9+.2*smoothstep(.55,.7,n3(P*1.8)); sss=.8; } ro=id==7||id==6?.30:.36; sss=max(sss,.55); e+=a*.04; }
   a=a*a*.55+a*.46; e+=ge*ga; if(ga>.01) a=mix(a,ge*.6,min(.55,ga*.55)); vec3 c=lit(n,v,a,ro,sss,ao)+e; c+=uCutC*uCutA*exp(cu*.5)*1.6; f*=deep(vC); ${END} }`;
 // things as glass. 20 the skin, 23 muscle, 24 bone, 25 an organ. uSolid makes the skin nearly whole, as a person looks from outside
 const FS_G = `${PRE}
-in vec3 vN, vC, vP, vQ; out vec4 o; uniform highp int uKind; uniform vec4 uGl[72]; uniform float uVis, uSolid, uFlush, uAct[12]; uniform vec3 uTone; ${GLSL_BG}${NOISE}${LIT}${CUTS}
+in vec3 vN, vC, vP, vQ; out vec4 o; uniform highp int uKind; uniform vec4 uGl[72]; uniform float uVis, uSolid, uFlush, uAct[12]; uniform vec3 uTone; uniform vec4 uEye; ${GLSL_BG}${NOISE}${LIT}${VESS}${CUTS}
 void main(){ vec3 v=normalize(-vC), n=normalize(dot(vN,v)>0.?vN:-vN); float nv=max(dot(n,v),0.), rim=pow(1.-nv,2.2), k=.24, body=.005, al=.010, f=1.; vec3 t=vec3(.80,.74,.76), e=vec3(0.); int id=int(vQ.x+.5); e=uGl[id].rgb*uGl[id].a*(.04+.42*rim);
   float cu=cutAt(vP); if(cu>0.) discard; e+=uCutC*uCutA*exp(cu*.5)*1.4;
-  if(uKind==20){ t=mix(vec3(.95,.74,.64),vec3(1.,.55,.45),uFlush); k=.26; e+=vec3(.6,.12,.06)*uFlush*(.05+.3*rim); if(uSolid>.01){ vec3 a=uTone*(.92+.12*n3(vP*.2)), cl=lit(n,v,a*a*.55+a*.46,.40,.70,mix(.55,1.,vQ.y)); a=mix(t*(rim*k+body),cl,uSolid); o=vec4(tone(a+e),mix(clamp(rim*k*1.05+al,0.,.9),.985,uSolid))*uVis*deep(vC); return; } }
+  if(uKind==20){ t=mix(vec3(.95,.74,.64),vec3(1.,.55,.45),uFlush); k=.26; e+=vec3(.6,.12,.06)*uFlush*(.05+.3*rim); if(uSolid>.01){ vec3 P=vP; float lw=n3(P*.06), mw=n3(P*.23+7.); vec3 a=uTone*(.95+.07*lw+.03*mw);
+    float fy=smoothstep(148.,158.,P.y), bl=fy*smoothstep(2.,14.,P.z)*.55+smoothstep(52.,62.,abs(P.x))*smoothstep(10.,-5.,P.y)*.7+smoothstep(-178.,-192.,P.y)*.6+smoothstep(4.,.0,abs(P.y+97.))*smoothstep(4.,9.,P.z)*.35;
+    a=mix(a,a*vec3(1.07,.86,.84),clamp(bl,0.,1.)*.55); a=mix(vec3(dot(a,vec3(.3,.59,.11))),a,.90);
+    vec3 q=P; if(q.x>-.035) q.x=-q.x-.07; vec3 d=q-uEye.xyz; float R=uEye.w, ln=(1.-smoothstep(.0,.16*R,abs(d.y+.10*R)))*smoothstep(R*1.05,R*.55,abs(d.x))*step(0.,d.z), cr=(1.-smoothstep(.0,.30*R,abs(d.y-.62*R)))*smoothstep(R*1.2,R*.4,abs(d.x))*step(0.,d.z);
+    a*=1.-.40*ln-.12*cr; n=bump(n,vC,mw*.015);
+    vec3 cl=lit(n,v,a*a*.55+a*.46,.60,.36,mix(.40,1.,vQ.y)); a=mix(t*(rim*k+body),cl,uSolid); o=vec4(tone(a+e),mix(clamp(rim*k*1.05+al,0.,.9),.985,uSolid))*uVis*deep(vC); return; } }
   else if(uKind==23){ t=vec3(1.,.46,.38); rim=pow(1.-nv,1.6); k=.30; body=.016; al=.05; float ac=clamp(uAct[int(vQ.z+.5)],0.,1.); e+=vec3(.7,.16,.05)*ac*(.18+.6*rim); al+=.10*ac; }
   else if(uKind==25){ t=vec3(.95,.70,.62); rim=pow(1.-nv,1.7); k=.28; body=.012; al=.035; }
   else { t=vec3(.95,.88,.74); rim=pow(1.-nv,1.8); k=.30; body=.012; al=.03; }
@@ -536,7 +583,7 @@ function bodyRun(dt) { const ez = (a, b, k) => lerp(a, b, 1 - Math.exp(-dt * k))
   BD.brPh += dt * BD.rr / 60; BD.br = BD.depth * (.5 - .5 * Math.cos(BD.brPh * TAU)); const last = BD.brLast || 0; if (Math.floor(BD.brPh) > Math.floor(last)) breathHeard(); BD.brLast = BD.brPh;
   for (let i = 0; i < 3; i++) if (WAVE[i] >= 0) { WAVE[i] += dt * 1100 * BD.hr / 64; if (WAVE[i] > 2300) WAVE[i] = -1; } for (let i = 0; i < 34; i++) VG[i] = ez(VG[i], VGT[i], 3); }
 // ── draw
-const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uMir', 1); f('uBr', BD.br); f('uBeat', BD.beat); f('uChurn', BD.churn); f('uFill', BD.fill); f('uFlush', BD.flush); f('uSolid', 0); f('uHide', LAYER.head || 0); f('uUnder', LW.ski > .5 ? CUT.ski - 3 : -999); f('uCut', 999); f('uCutA', 0); if (u.uCutC) gl.uniform3f(u.uCutC, 1, .62, .16); if (u.uAct) gl.uniform1fv(u.uAct, BD.act); if (u.uLc) { gl.uniform3fv(u.uLc, C.lungR); gl.uniform3fv(u.uHc, C.heart); gl.uniform3fv(u.uSc, C.stom); gl.uniform3fv(u.uBc, C.blad); } if (u.uTone) gl.uniform3fv(u.uTone, toneNow()); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } f('uThin', .46 * 1.3 / (zoomNow() * CAM.s)); };
+const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uMir', 1); f('uBr', BD.br); f('uBeat', BD.beat); f('uChurn', BD.churn); f('uFill', BD.fill); f('uFlush', BD.flush); f('uSolid', 0); f('uHide', LAYER.head || 0); f('uUnder', LW.ski > .5 ? CUT.ski - 3 : -999); f('uCut', 999); f('uCutA', 0); if (u.uCutC) gl.uniform3f(u.uCutC, 1, .62, .16); if (u.uAct) gl.uniform1fv(u.uAct, BD.act); if (u.uLc) { gl.uniform3fv(u.uLc, C.lungR); gl.uniform3fv(u.uHc, C.heart); gl.uniform3fv(u.uSc, C.stom); gl.uniform3fv(u.uBc, C.blad); } if (u.uTone) gl.uniform3fv(u.uTone, toneNow()); if (u.uEye) gl.uniform4fv(u.uEye, EYE4); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } f('uThin', .46 * 1.3 / (zoomNow() * CAM.s)); };
 const over = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }, pxK = () => CAM.s * zoomNow() * DIST * canvas.width / W;
 const cutOf = k => ({ uCut: CUT[k], uCutA: CUT.k === k ? CUT.a : 0 });
 const mesh = (g, k, kind, v = 1, o = {}) => { if (v < .01) return; const G = GP[g], u = G.u; uni(G); gl.uniform1i(u.uKind, kind); if (u.uVis) gl.uniform1f(u.uVis, v); for (const q in o) if (u[q]) typeof o[q] === 'number' ? gl.uniform1f(u[q], o[q]) : o[q].length === 4 ? gl.uniform4fv(u[q], o[q]) : gl.uniform3fv(u[q], o[q]); gl.bindVertexArray(GB[k]); gl.drawElements(gl.TRIANGLES, MESH[k].t.length, gl.UNSIGNED_INT, 0); };
@@ -551,9 +598,9 @@ function vessels() { const a = LW.ves, v = LW.vein, l = LW.lung; if (Math.max(a,
 function render() {
   if (!glOK || gl.isContextLost()) return; camera(time); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); uni(GP.bg); gl.bindVertexArray(GB.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   const L = LW, cb = cutOf('bon'), cm = cutOf('mus'), cs = cutOf('ski');
-  if (L.bon > .01) { mesh('m', 'bom', 0, L.bon, cb); both('m', 'bos', 0, L.bon, cb); mesh('m', 'dsc', 2, L.bon, cb); }
-  if (L.org > .01) { mesh('m', 'org', 6, L.org, cb); mesh('m', 'si', 6, L.org, cb); }
-  if (L.nrv > .01) { mesh('m', 'crd', 3, L.nrv); both('m', 'nrv', 3, L.nrv); }
+  if (L.bon > .01) { mesh('m', 'bom', 0, L.bon, { ...cb, uSkin: L.ski }); both('m', 'bos', 0, L.bon, cb); mesh('m', 'dsc', 2, L.bon, cb); }
+  if (L.org > .01) { mesh('m', 'org', 6, L.org, { ...cb, uSkin: L.ski }); mesh('m', 'si', 6, L.org, cb); }
+  if (L.nrv > .01) { if (L.org < .99) mesh('m', 'org', 6, L.nrv * (1 - L.org), { ...cb, uHide: 2 }); mesh('m', 'crd', 3, L.nrv); both('m', 'nrv', 3, L.nrv); }
   vessels(); if (L.mus > .01) both('m', 'mus', 1, L.mus, cm);
   threads(); softs('s', SL); softs('s0', SM);
   if (L.bg > .01) { glass('bom', 24, L.bg); glass('bos', 24, L.bg, {}, 1); }
@@ -821,6 +868,8 @@ const NAMES = {
   49: ['Vagus nerve', 'nervus vagus', 'A long nerve from the brainstem down to the heart, the lungs and the gut. It slows the heart and helps food along.', 'the [heart|6] and the [stomach|9].', 'you rest, and after a meal.'],
   50: ['Optic nerve', 'nervus opticus', 'Carries what each eye sees to the back of the brain: about a million fibres.', 'the [eyes|4] and the [brain|1].', 'your eyes are open.', '016'],
   51: ['Skin', 'cutis', 'Your largest organ. It keeps water in and germs out, feels every touch, and keeps you at the right warmth.', 'the [vessels|44] below it, and the sweat glands in it.', 'always. When you run, it gets warm and wet.', '019'],
+  54: ['Nerves between the ribs', 'nervi intercostales', 'One under each rib, on each side, from the spinal cord round to the front. They work the small muscles between the ribs and feel the skin of the chest and belly.', 'the [spinal cord|46] and the [lungs|5].', 'every breath.'],
+  55: ['Leg nerves', 'nervus femoralis and nervus tibialis', 'The femoral nerve runs down the front of the thigh and straightens the knee. Below the knee, branches of the sciatic nerve run beside the arteries down to the sole.', 'the [sciatic nerve|48] and the [leg muscles|41].', 'you stand, walk or kick.', '018'],
   52: ['Path for movement', 'tractus corticospinalis', 'From the top of the brain down into the spinal cord: the orders for every move you choose.', 'the [brain|1] and the [spinal cord|46].', 'you decide to move.', '010'],
   53: ['Lung vessels', 'vasa pulmonalia', 'Take dark blood from the heart to the lungs, and bring it back bright red.', 'the [heart|6] and the [lungs|5].', 'always.', '012'] };
 const LESSON = { '009': 'Hand', '010': 'Brain', '011': 'Heart', '012': 'Lungs', '013': 'Blood', '014': 'Gut', '015': 'Filter', '016': 'Eye', '017': 'Ear', '018': 'Step', '019': 'Skin' }, LSLUG = { '009': 'hand', '010': 'brain', '011': 'heart', '012': 'lungs', '013': 'blood', '014': 'gut', '015': 'filter', '016': 'eye', '017': 'ear', '018': 'step', '019': 'skin' };

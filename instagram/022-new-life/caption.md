@@ -9,7 +9,7 @@
 5. `022-new-life-05-hollow-ball.jpg` — day 5: a hollow ball on the lining of the womb
 6. `022-new-life-06-week-12.jpg` — week 12: 5.4 cm, every main organ formed
 7. `022-new-life-07-week-30.jpg` — week 30, starting to turn head down
-8. `022-new-life-08-week-40.jpg` — week 40: head down, ready to be born
+8. `022-new-life-08-week-40.jpg` — week 40: head down, its back towards us, ready to be born
 
 The stills were shot in WebKit, in `?clean&hd&frame=4x5&scene=free`.
 
