@@ -226,6 +226,17 @@ The lessons nest like a map: the whole body, then an organ's lesson, then that o
 - **Levels must look like going in.** A close-up that is just a closer view of the same scene feels like nothing happened. Go to a different scale: the cells, not the same organ larger.
 - Off in the quiz, during Just watch, in guided scenes and under `?embed`.
 
+## 3h. What if: one body underneath, and how its parts answer each other
+
+To show systems working together, run one small state model under the whole piece and let the visitor change one input. Body (No. 020) has it in `bs.js` and `wi.js` in its sources.
+
+- **The model.** A handful of numbers (heart, breaths, carbon dioxide, sugar, insulin, adrenaline, warmth, water, where the blood goes). Each moves towards what its causes ask for, at its own speed: `v += (target - v) * (1 - exp(-dt * rate))`, often faster up than down. Inputs are a few switches (work, fright, sleep, a meal in the stomach). Tune it offline in Node against real resting and peak values before it goes in the page.
+- **It drives the model you see.** When no scene is playing, the state sets the heartbeat, the breathing, the flush and the churning, so the picture and the numbers never disagree.
+- **A chain of links.** Each link has a heading that says what to watch ("Watch the breaths speed up"), one sentence on why, the numbers it concerns, what travels now (a signal along a nerve, adrenaline or sugar round the blood), and a condition for when it has happened. **Then** appears only once it has happened.
+- **Stop the clock while people read.** While a link's words and its Then are up, the model runs at about 3% speed. Otherwise the body races ahead and the next effect has already happened before its cause is explained.
+- **Numbers at the side, on demand.** Only the rows the chain uses, highlighted while their link is up, with a small rising or falling arrow. Short labels (Heart, Breaths, CO₂, Sugar) so the column stays about 84 px wide on a phone; nudge the subject sideways while it shows, and keep it clear of any always-open menu on wide screens. Hide it when a card is open, and with no chain at all.
+- **End with the visitor's choice.** A chain that has an input ends with a button that takes it away ("Stop running", "It was nothing"), so they watch the body settle; a loop ends by naming it ("A loop that keeps it steady").
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
