@@ -271,6 +271,20 @@ Steps like "Swipe the purple into the cells" fail if a bit only moves after the 
 - **Once sent, it arrives.** Mark the bit (`b.go = 1`) and keep its push from fading until it is inside.
 - Tune the reach to the goal: a step that needs 10 of 12 bits can take 3 to 5 per swipe; one that needs 38 of 46 can take about ten. Test a fast swipe (three moves, 16 ms apart) and a slow one with real pointer events, and compare with the old code.
 
+## 3l. Loops that keep a number steady
+
+A feedback loop is easiest to see when the visitor pushes one number off and the loop draws itself while it brings it back. Body's **Keep it steady** (in its What if menu) has five: Warmth, Sugar, Water, Breathing and Blood pressure. Its sources have it in `lp.js`, on top of the `bs.js` model.
+
+- **Hold the answer back until the loop is drawn.** A gain in the model (`BS.g`, 0 to 1) multiplies every answering term (shivering, insulin, ADH, breathing for CO₂, the pressure reflex). It starts at 0, so the push shows plainly; the step that names the answer sets it to 1. Otherwise the body has corrected itself before the visitor has seen what went wrong.
+- **Three roles, three colours:** Senses (blue), Decides (gold), Answers (coral). One part may do two ("Senses and decides": the pancreas). Each step adds one part and one arc; the last arc closes the ring and a pulse starts going round it.
+- **Draw the ring over the model, in SVG.** Arcs between parts on screen bulge to one consistent side by `max(26 px, length × .3)` (a curve that flips side per arc reads as a scribble), with a dark underlay (`rgba(18,10,6,.62)`, 7 px) under a 3 px gold line and an arrowhead at the middle. A pale line on a pale body vanished. Tags sit on the side the data names and are nudged apart; the overlay dims while a card is open.
+- **A steady band under the number.** In the numbers panel, a small bar shows the steady range and a marker for now, with "steady: 36.5 to 37.5". The visitor sees the push leave the band and come back into it.
+- **Frame each loop.** Warmth and sugar span the whole body; water, breathing and pressure sit in the head, neck and chest, so they get their own `look()` (and a `wide` one for landscape, or the free view's wide framing overrides it).
+- **Time speed per loop.** Slow systems (warmth, sugar, water) run at 3× so the return is seen in a few seconds; fast reflexes (breathing, pressure) at 1×.
+- **The end names the loop, then offers What breaks it.** The same push with one link missing, stated as plain fact, no advice: cold water outruns it (below 35° is hypothermia); in type 1 diabetes there is no insulin answer; in diabetes insipidus no ADH; a long snorkel adds stale air the loop cannot fix; a slow pressure reflex leaves you grey and dizzy on standing (a short grey-out over the frame). The broken arc is drawn dashed with a small ×, and the pulse stops at it.
+- **Do not carry a loop down a level.** A loop is its own lesson about the whole body; `caSave` skips it.
+- **Comments in joined lines.** Code here is often several statements on one line. A `//` comment in the middle of one silently turns the rest of the line into a comment: the carbon dioxide update vanished and CO₂ stayed at 40 with no error. Use `/* */` inside lines, and grep for code after a `//` before building.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
