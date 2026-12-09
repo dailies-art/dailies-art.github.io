@@ -213,6 +213,7 @@ body:not(.free) #cL,body:not(.free) #cP{display:none}#cP{left:calc(max(16px,env(
 #bOut small{display:block;font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.02em;margin-bottom:1px}
 #probe .back.dzb{min-height:44px}
 body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
+#probe .nums{display:flex;gap:6px;margin-top:11px}#probe .nums span{flex:1 1 0;min-width:0;padding:7px 9px 8px;border-radius:11px;background:rgba(255,236,214,.05);border:1px solid rgba(255,236,214,.12)}#probe .nums b{font:400 25px/1 var(--serif);color:var(--ink);white-space:nowrap}#probe .nums small{font-size:11px;color:var(--mute);margin-left:3px;white-space:nowrap}#probe .nums i{display:block;font-style:normal;font-size:11.5px;line-height:1.25;color:rgba(255,236,214,.68);margin-top:4px}@media (max-height:500px) and (min-width:700px){#probe{width:352px}#probe.hasnum{width:540px;display:grid;grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:repeat(7,auto) 1fr;column-gap:12px;align-content:start}#probe.hasnum>*{grid-column:1}#probe.hasnum>.nums{grid-column:2;grid-row:1/9;flex-direction:column;align-self:start;margin-top:4px;gap:5px}#probe.hasnum>.x{right:162px}#probe.hasnum:has(>.back){min-height:252px}#probe.hasnum>.back{position:absolute;right:16px;bottom:11px;width:140px;margin:0}#probe.hasnum .nums span{padding:6px 8px 7px}#probe.hasnum .nums b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -286,7 +287,7 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
     <li><b>Feel it.</b> Phones that can give a small tick or buzz as you tap. The Menu has a button for it, where your phone allows it. An iPhone ticks only as you lift your finger from a tap.</li>
     <li><b>Turn it</b> with two fingers: drag to turn it, pinch to come closer, twist to roll it. One finger is for the steps and for tapping parts. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts it back.</li>
     <li><b>On a computer,</b> drag or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
-    <li><b>Tap any part</b> to read what it does, what it works with and when you use it. The words in gold lead to other parts. The lesson waits until you close the card.</li>
+    <li><b>Tap any part</b> to read what it does, what it works with and when you use it, with a few of its numbers: typical adult values, rounded, from Wikipedia’s article on each part (such as <a href="https://en.wikipedia.org/wiki/Circulatory_system" target="_blank" rel="noopener">the circulatory system</a>). Bodies vary. The words in gold lead to other parts. The lesson waits until you close the card.</li>
     <li><b>In Explore,</b> after the last star or from Scenes, Views and Pace are in the bottom left corner. Up close, your finger stirs the blood, and the white cell comes after it.</li>
   </ul>
   <h3>How true is it</h3>
@@ -807,7 +808,7 @@ let CARD = null, lent = null; const CARDV = { k: 1 };
 const rich = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, a, b) => canGo(b) ? `<a class="to" role="button" tabindex="0" data-p="${b}">${a}</a>` : a);
 function card(id, N, x, y) {
   const was = CARD, s = SC[ST.i], paused = was ? was.paused : !!WATCH && !WATCH.hold; CARD = { id, x, y, paused, fix: x !== undefined, t: 0 }; if (paused && !was) watchHold(true);
-  probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.lastElementChild.textContent : 'Go back'}</span></button>` : ''}`;
+  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.lastElementChild.textContent : 'Go back'}</span></button>` : ''}`;
   probe.scrollTop = 0; probe.classList.add('on'); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
 }
 function unname() { const c = CARD; CARD = null; probe.classList.remove('on'); document.body.classList.remove('named'); $('#mark').classList.remove('on'); if (lent && HOLD.t.o.join() === lent[1]) { HOLD.t.o = lent[0]; HOLD.k = 4; } lent = null; if (c && c.paused && WATCH && WATCH.hold) watchHold(false); }
@@ -822,6 +823,38 @@ function homeView() { if (typeof userTurn !== 'undefined') userTurn.yaw = userTu
 let homeOn = null; function homeStep() { const v = started() && (held() || turned()) && !(lent && lent[1] === HOLD.t.o.join() && Math.abs(HOLD.t.q[3]) > .9995 && Math.abs(HOLD.t.z - 1) < .02 && !turned()); if (v !== homeOn) { homeOn = v; $('#bHome').hidden = !v; } }
 for (const b of ['#bHome', '#bHome2']) $(b).addEventListener('click', homeView);
 // ───────────────────────────────────────────── every part: its name, its Latin name, what it does, "Works with …", "In use when …". [words|part] is a link to another part
+const NUM = {
+  1: [["3", "cm", "wide at the arch"], ["120/80", "mmHg", "typical pressure, at rest"]],
+  2: [["6", "mm", "the front two, wide"], ["3", "mm", "the back two, wide"]],
+  3: [["750", "ml", "of blood a minute"], ["15", "%", "of all the heart pumps"]],
+  4: [["120/80", "mmHg", "typical pressure, at rest"]],
+  5: [["60–100", "a minute", "pulse at rest"]],
+  6: [["4", "", "branches to the fingers"]],
+  7: [["2", "", "main ones, left and right"]],
+  8: [["11", "pairs", "from the back"], ["9", "pairs", "from the front"]],
+  9: [["1.3", "cm", "long"]],
+  11: [["5", "mm", "wide"], ["180", "litres", "filtered a day"]],
+  12: [["4", "cm", "long"], ["1", "cm", "wide, or more"]],
+  16: [["25/8", "mmHg", "pressure, kept low"], ["450", "ml", "of blood in the lungs"]],
+  17: [["4", "", "main ones, two a lung"]],
+  18: [["10", "mm", "the neck vein, wide"]],
+  22: [["2.4", "cm", "wide"], ["7", "cm", "long"]],
+  25: [["55", "%", "drains through one vein"]],
+  26: [["3", "", "large ones"], ["6–20", "", "small ones"]],
+  27: [["8", "cm", "long"], ["75", "%", "of the liver’s blood"]],
+  28: [["7.5", "cm", "the left one, long"], ["2.5", "cm", "the right one, long"]],
+  34: [["250–350", "g", "its weight"], ["70", "ml", "pushed out each beat"], ["5", "litres", "pumped a minute"]],
+  40: [["100–120", "days", "each one lives"], ["2.4", "million", "made every second"], ["20–30", "trillion", "in your body"]],
+  43: [["9,000–19,000", "km", "of them, end to end"]],
+  44: [["2–3", "µm", "across"], ["100", "billion", "made each day"], ["250,000", "", "in 1 mm³ of blood"]],
+  45: [["40–70", "%", "of all white cells"], ["100", "billion", "made each day"]],
+  47: [["1.5–4", "g", "raw material per litre"]],
+  48: [["28", "", "kinds in the body"], ["12–17", "%", "of all your protein"]],
+  50: [["30", "trillion", "cells in your body"]],
+  51: [["50–100", "thousand", "feelers on each"], ["10", "billion", "different kinds, in all"]],
+  52: [["5", "", "main kinds"], ["75", "%", "are one kind, IgG"]],
+  55: [["2.7–3", "litres", "in your body"], ["6–8", "%", "is protein"]]
+};
 const NAMES = {
   1: ['Main artery', 'aorta', 'The widest artery in the body. It rises from the heart, bends over, and runs down in front of the spine.', 'the [heart|34], which fills it with every beat. All the other arteries branch off from it.', 'the heart rests between two beats. It was stretched, now it springs back, and helps to keep the blood moving.'],
   2: ['Neck arteries', 'carotid and vertebral arteries', 'Four arteries that climb the neck. Two run in front and two through the bones at the back.', 'the [main artery|1] below, and the [arteries of the brain|3] above.', 'you put two fingers beside your windpipe and feel a pulse.'],

@@ -213,6 +213,7 @@ body:not(.free) #cL,body:not(.free) #cP{display:none}#cP{left:calc(max(16px,env(
 #bOut small{display:block;font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.02em;margin-bottom:1px}
 #probe .back.dzb{min-height:44px}
 body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
+#probe .nums{display:flex;gap:6px;margin-top:11px}#probe .nums span{flex:1 1 0;min-width:0;padding:7px 9px 8px;border-radius:11px;background:rgba(255,236,214,.05);border:1px solid rgba(255,236,214,.12)}#probe .nums b{font:400 25px/1 var(--serif);color:var(--ink);white-space:nowrap}#probe .nums small{font-size:11px;color:var(--mute);margin-left:3px;white-space:nowrap}#probe .nums i{display:block;font-style:normal;font-size:11.5px;line-height:1.25;color:rgba(255,236,214,.68);margin-top:4px}@media (max-height:500px) and (min-width:700px){#probe{width:352px}#probe.hasnum{width:540px;display:grid;grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:repeat(7,auto) 1fr;column-gap:12px;align-content:start}#probe.hasnum>*{grid-column:1}#probe.hasnum>.nums{grid-column:2;grid-row:1/9;flex-direction:column;align-self:start;margin-top:4px;gap:5px}#probe.hasnum>.x{right:162px}#probe.hasnum:has(>.back){min-height:252px}#probe.hasnum>.back{position:absolute;right:16px;bottom:11px;width:140px;margin:0}#probe.hasnum .nums span{padding:6px 8px 7px}#probe.hasnum .nums b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -286,7 +287,7 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
     <li><b>Feel it.</b> Phones that can give a small tick or buzz as you go. The Menu has a button for it, where your phone allows it. An iPhone ticks only as you lift your finger from a tap.</li>
     <li><b>Turn it</b> with two fingers: drag to turn it, pinch to come closer, twist to roll it. One finger is for the steps and for tapping parts. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts it back.</li>
     <li><b>On a computer,</b> drag or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
-    <li><b>Tap any part</b> to read what it does, what it works with and when you use it. The words in gold lead to other parts. The lesson waits until you close the card.</li>
+    <li><b>Tap any part</b> to read what it does, what it works with and when you use it, with a few of its numbers: typical adult values, rounded, from Wikipedia’s article on each part (such as <a href="https://en.wikipedia.org/wiki/Ear" target="_blank" rel="noopener">the ear</a>). Bodies vary. The words in gold lead to other parts. The lesson waits until you close the card.</li>
     <li><b>In Explore,</b> after the last star or from Scenes, slide along the unrolled ribbon to hear its tones, push the roof over the hairs, and turn the head.</li>
   </ul>
   <h3>How true is it</h3>
@@ -826,7 +827,7 @@ let CARD = null, lent = null; const CARDV = { k: 1 };
 const rich = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, a, b) => canGo(b) ? `<a class="to" role="button" tabindex="0" data-p="${b}">${a}</a>` : a);
 function card(id, N, x, y) {
   const was = CARD, s = SC[ST.i], paused = was ? was.paused : !!WATCH && !WATCH.hold; CARD = { id, x, y, paused, fix: x !== undefined, t: 0 }; if (paused && !was) watchHold(true);
-  probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.lastElementChild.textContent : 'Go back'}</span></button>` : ''}`;
+  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.lastElementChild.textContent : 'Go back'}</span></button>` : ''}`;
   probe.scrollTop = 0; probe.classList.add('on'); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
 }
 function unname() { const c = CARD; CARD = null; probe.classList.remove('on'); document.body.classList.remove('named'); $('#mark').classList.remove('on'); if (lent && HOLD.t.o.join() === lent[1]) { HOLD.t.o = lent[0]; HOLD.k = 4; } lent = null; if (c && c.paused && WATCH && WATCH.hold) watchHold(false); }
@@ -841,6 +842,32 @@ function homeView() { if (typeof userTurn !== 'undefined') userTurn.yaw = userTu
 let homeOn = null; function homeStep() { const v = started() && (held() || turned()) && !(lent && lent[1] === HOLD.t.o.join() && Math.abs(HOLD.t.q[3]) > .9995 && Math.abs(HOLD.t.z - 1) < .02 && !turned()); if (v !== homeOn) { homeOn = v; $('#bHome').hidden = !v; } }
 for (const b of ['#bHome', '#bHome2']) $(b).addEventListener('click', homeView);
 // ───────────────────────────────────────────── every part: its name, its Latin name, what it does, "Works with …", "In use when …". [words|part] is a link to another part
+const NUM = {
+  1: [["30–100", "×", "louder, near 3,000 Hz"], ["3", "", "muscles round it"]],
+  3: [["2", "cm", "long, about"]],
+  4: [["1/3", "", "cartilage, the rest bone"], ["2,000–5,000", "Hz", "tones it makes louder"]],
+  5: [["20", "×", "the stirrup foot’s area"]],
+  6: [["0.5", "cm", "of handle on the eardrum"], ["1.3", "×", "as long as the anvil"]],
+  10: [["3", "mm", "wide"], ["1/3", "", "bone, the rest cartilage"]],
+  11: [["3", "", "channels of liquid"], ["15,500", "", "hair cells, about"]],
+  12: [["5", "mm", "front to back"], ["5", "", "openings to the rings"]],
+  13: [["15–20", "mm", "long"], ["2/3", "", "of a circle"]],
+  14: [["18–22", "mm", "long, the longest"]],
+  15: [["12–15", "mm", "long, the shortest"], ["30", "°", "tilted from flat"]],
+  16: [["30,000", "", "fibres"], ["2.5", "cm", "long"], ["8th", "of 12", "head nerves, with balance"]],
+  17: [["4", "", "parts grown into one"]],
+  19: [["0.01", "s", "to steady your eyes"], ["3", "", "nerve cells, ear to eye"], ["8th", "of 12", "head nerves, with hearing"]],
+  30: [["30", "", "fibres on one, at most"]],
+  32: [["50–100", "", "on each hair cell"]],
+  33: [["97", "%", "water"]],
+  34: [["4", "", "rows of hair cells"], ["0.1–0.5", "mm", "wide, start to tip"]],
+  35: [["30,000", "", "in each ear"]],
+  40: [["0.1", "mm", "wide near the stirrup"], ["0.5", "mm", "wide at the tip"]],
+  41: [["0.1", "mm", "the ribbon’s width here"]],
+  42: [["0.5", "mm", "the ribbon’s width here"]],
+  44: [["10", "s", "to settle in a steady turn"]],
+  45: [["5", "", "balance sensors each side"], ["90", "°", "between the rings"]]
+};
 const NAMES = {
   1: ['Outer ear', 'auricula', 'Springy cartilage under thin skin. Its folds gather sound and lead it to the opening. They also change it a little, depending on where it comes from.', 'the [canal|4], which takes the sound inside.', 'there is anything to hear. Cup a hand behind it, and you catch more.'],
   2: ['Small flap', 'tragus', 'A small, stiff flap in front of the opening. Press on it, and it shuts the ear.', 'the [outer ear|1] and the [canal|4] behind it.', 'you want it quiet for a moment.'],
