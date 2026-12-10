@@ -883,7 +883,7 @@ function watchStep(dt) {
 for (const b of ['#bWatch', '#bSee', '#bSee0']) $(b).addEventListener('click', e => { e.stopPropagation(); if (WATCH) { closePops(); watchOff(); } else watchOn(); }); $('#bHold').onclick = () => { wake(); watchHold(); }; $('#bNext').onclick = () => { wake(); watchNext(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && WATCH && !WATCH.hold) keepAwake(true); });
 // the words of each step, told as a story
-const TOLD = {
+const TOLD = { 'Watch it bend far': ['Held close again'],
   'Swipe across the hand': ['Something moves in there', 'Hold your own forearm and wiggle your fingers. Now the skin turns clear, to show what you feel.'],
   'Pull the glowing cord': ['One cord, one finger', 'This cord belongs to the <b>ring finger</b>. Watch the finger when the cord is pulled towards the elbow.'],
   'Pull the other four': ['Four more', 'Every finger has its own cord.', 2.6], 'Pull the other three': ['Four more', 'Every finger has its own cord.', .3], 'Pull the other two': ['Four more', 'Every finger has its own cord.', .3], 'Pull the last cord': ['Four more', 'Every finger has its own cord.', .3],
@@ -1253,7 +1253,7 @@ function tapDo(x, y, fresh) {
   const s = SC[ST.i]; if (!pick(x, y, true) && !pick(x, y)) { if (CARD) return shutCard(); const now = performance.now(); if (now - offT < 420 && held()) { offT = -1e9; letBe(); sfx.close('air', 0, 0, -.5, .2); return; } offT = now; }
   if (s && s.id === 'mend') {
     if (ST.st === 0) { const n = tipNear(x, y); if (!n) return name(x, y) || tip('Tap right on a fingertip.'); if (n.f === 3) { ST.st = 1; demo = 0; setLayer('cords'); LAYER.bands = 0; LAYER.back = 0; look({ yaw: -.12, cy: portrait ? 58 : 60, cx: -4, zoom: portrait ? 1.3 : 1.3 }); sfx.note(3, x, .03); say('Put the cord back', 'The cord that bends this tip has slipped down into the palm. Start at the <b>orange ring</b> and pull it up the finger to the dashed ring.', { g: 'pull' }); } else { sfx.close('tap', 0, 0, -.5, .05, 300); tip(`The ${NICE[n.f]} bends right to its tip. Look for one that stays straight at the end.`); } return; }
-    if (ST.st === 4) { const o = BANDS.off && BANDS.off[1]; let b = null; BANDS[1].forEach((B, i) => { const q = scr(bonePt(B.b, B.c)), d = Math.hypot(x - q[0], y - q[1]); if (o[i] && d < 70 && (!b || d < b.d)) b = { d, i }; }); if (b) { o[b.i] = 0; sfx.close('snap', (x / W - .5) * 1.6, 0, -.35, .08); sfx.note(4 + b.i, x, .035); if (!o.some(v => v)) { ST.st = 5; ST.t = 0; ST.n = 2; hud(); say('Held close again', 'Close to the bone, a short pull of the cord bends the finger a long way.'); todo(null); setTimeout(() => { if (SC[ST.i] === s && ST.st === 5) win(); }, 4200); } return; } } }
+    if (ST.st === 4) { const o = BANDS.off && BANDS.off[1]; let b = null; BANDS[1].forEach((B, i) => { const q = scr(bonePt(B.b, B.c)), d = Math.hypot(x - q[0], y - q[1]); if (o[i] && d < 70 && (!b || d < b.d)) b = { d, i }; }); if (b) { o[b.i] = 0; sfx.close('snap', (x / W - .5) * 1.6, 0, -.35, .08); sfx.note(4 + b.i, x, .035); if (!o.some(v => v)) { ST.st = 5; ST.t = 0; ST.n = 2; hud(); say('Watch it bend far', 'Close to the bone, a short pull of the cord bends the finger a long way.'); todo(null); setTimeout(() => { if (SC[ST.i] === s && ST.st === 5) win(); }, 4200); } return; } } }
   if (!(fresh && s) && name(x, y) || !s) return; if (s.id === 'pulse' && ST.st === 0) tip('Put your finger on the marked spot on the wrist, and keep it there.'); else if (s.id === 'mend' && ST.st === 4) tip('Tap the spots that pulse, on the index finger.'); else if (s.id === 'cords' && !ST.st) tip('Swipe back and forth, as if wiping a window.');
 }
 const PKN = Object.keys(MESH);
@@ -1327,7 +1327,7 @@ function findWay(s, f) { const k = [LAY, userTurn.yaw, userTurn.pitch, ...HOLD.q
 // a soft dot that shows the gesture
 function hideHint() { hintEl.classList.remove('on'); }
 function hintDot(f, s) {
-  let a = null, b = null; if (s && started() && !ST.win && ST.idle > 1.5 && !trans && !PT.size && !CARD && goB.hidden) {
+  let a = null, b = null; if (s && started() && !ST.win && ST.idle > 1 && !trans && !PT.size && !CARD && goB.hidden) {
     if (s.id === 'cords' && ST.st === 0) { a = scr(wld(-26, 40, 20)); b = scr(wld(36, 20, 20)); } else if (f !== null && f !== undefined) { const L = (ST.side < 0 ? EXT : FLEX)[f], q = lineScr(L), i = L.findIndex(p => p.y > (ST.side < 0 ? 30 : 44)), j = Math.max(0, i - 7); if (i > 0) { a = q[i]; b = q[j]; } }
     else if (s.id === 'mend' && ST.st === 1) { const L = DEEP[3], q = lineScr(L), e = SEND - ST.cut, i = L.findIndex(p => p.s > e - 4); a = q[Math.max(0, i)]; b = q[q.length - 1]; } else if (s.id === 'mend' && ST.st === 4) { const k = BANDS.off[1].findIndex(v => v); if (k >= 0) a = b = scr(bonePt(BANDS[1][k].b, BANDS[1][k].c)); } else if (s.id === 'mend' && ST.st === 0 && ST.t > 4) a = b = scr(bonePt(15, TIPS[3]));
     else if (s.id === 'pulse' && ST.st === 0 && !ST.feeling) a = b = scr(bonePt(0, WRIST)); else if (s.id === 'pulse' && ST.st === 3) { const g = segOf(2, 2); a = b = scr(bonePt(12, V3.add(V3.mix(g.A, g.B, .7), V3.mul(g.n, -6)))); } }
