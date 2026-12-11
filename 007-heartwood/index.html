@@ -1424,7 +1424,7 @@ function patter(A, per, lo, hi, sec = 7) {                             // rain a
   for (let i = 0; i < per * sec; i++) { const f = lo * Math.pow(hi / lo, Math.random()), d = .012 + Math.random() * .022, m = d * 5 * sr | 0, v = .1 + .9 * Math.pow(Math.random(), 3), p = .15 + .7 * Math.random(), s = Math.random() * n | 0, up = .2 + Math.random() * .5; let h = 0; for (let j = 0; j < m; j++) { const t = j / sr; h += 6.2832 * f * (1 + up * t / (d * 5)) / sr; const x = Math.sin(h) * v * Math.min(1, t / .004) * Math.exp(-t / d), k = (s + j) % n; L[k] += x * (1 - p); R[k] += x * p; } }
   return b;
 }
-function startBeds() {                                              // what never stops: a little water over stones near the roots, air in the needles, rain on moss
+function startBeds() {                                              // what never stops: air in the needles. Rain on moss only while it rains
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v, out2 = audio.skin) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(out2); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
   B.wind = bed(audio.brown, 'lowpass', 200, .5, .05);
@@ -1433,9 +1433,9 @@ function startBeds() {                                              // what neve
   B.turn = bed(audio.brown, 'lowpass', 180, .7, .3, audio.m);   // wood turning against wood, when the rings are turned
   B.grow = bed(audio.brown, 'lowpass', 240, .8, .4, audio.m);
 }
-const rainK = s => Math.max(clamp(1 - Math.abs(s - 2.35) * 3, 0, 1) * .5, clamp((s - 6.16) * 6, 0, 1) * clamp((6.98 - s) * 5, 0, 1));
+const rainK = () => live('storm');                                    // water is heard only when it rains: the storm you send, then drips for a while after it
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = Math.max(rainK(S) * (1 - dr) * (1 - fi), st * 1.7), breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = cardEl.classList.contains('open') ? .4 : .75, lvl = (b, v, tc = 1) => b.out.gain.setTargetAtTime(v * k * (b === B.turn || b === B.grow ? 1 : duck), t, tc), st = live('storm'), fi = live('fire'), dr = dryness(), up = clamp(cam.cl / 1200, 0, 1), open = clamp(2 - S, 0, 1), tall = clamp((S - 1.6) / 1.6, 0, 1) * clamp(6 - S, 0, 1), ry = st * 1.7, breath = 1 + Math.min(1, st + fi) * (.25 * Math.sin(t * .31 + 1) - .1);          // steady air. It only comes and goes in a storm or a fire
  
   lvl(B.wind, (.07 + open * .05 + up * .22 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.rain, ry, 1.5);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
@@ -1466,6 +1466,7 @@ const CALL = {
     nburst(o, tt + .06, .012, { type: 'highpass', f: 2500, v: .028, a: .001 });
   },
   leafdrop(o, t) { const f = 250 + Math.random() * 520; nburst(o, t, .05, { f, q: 6, v: .05, a: .001 }); tone(o, t, f * 2.2, .04, { v: .01, f2: f * 1.6 }); },
+  twig(o, t, k = 1) { const n = 1 + (Math.random() * 3 | 0); for (let i = 0; i < n; i++) { const f = 1100 + Math.random() * 1500, tt = t + i * (.03 + Math.random() * .09); nburst(o, tt, .012, { f, q: 7, v: .03 * k, a: .0008 }); tone(o, tt, f * .28, .03, { v: .014 * k, f2: f * .2, a: .001 }); } },        // dry wood: a twig, a cone, needles settling on needles
   tap(o, t, f = 700, v = .06) { nburst(o, t, .03, { f, q: 5, v, a: .001 }); tone(o, t, f * .6, .05, { v: v * .5, f2: f * .45, a: .001 }); },
   tick(o, t, k = 1) { const f = 420 + Math.random() * 260; nburst(o, t, .028, { f: f * 2.4, q: 4, v: .05 * k, a: .001 }); tone(o, t, f, .05, { v: .045 * k, f2: f * .7, a: .001 }); },       // one ring passing under the thumb
   creak(o, t, k = 1) { let tt = t; const n = 9 + (Math.random() * 8 | 0); let f = 210 + Math.random() * 120; for (let i = 0; i < n; i++) { f *= 1 + (Math.random() - .42) * .09; tone(o, tt, f, .05, { type: 'sawtooth', v: .028 * k, bp: f * 3.2, q: 5, a: .004 }); nburst(o, tt, .02, { f: f * 5, q: 6, v: .03 * k, a: .001 }); tt += .035 + Math.random() * .05 * (1 + Math.abs(i - n / 2) / n * 2); } },
@@ -1475,14 +1476,14 @@ const CALL = {
   bee(o, t) { tone(o, t, 172, 2.6, { type: 'sawtooth', v: .05, a: .5, hold: .9, bp: 520, q: 1.1, f2: 190, vib: 6, vd: 7 }); tone(o, t + 1.9, 262, .8, { type: 'sawtooth', v: .045, a: .06, hold: .3, bp: 800, q: 1.4 }); },
   threads(o, t) { for (let i = 0; i < 18; i++) { const a = t + Math.random() * 2.8, f = 900 * Math.pow(2, [0, 2, 4, 7, 9, 12, 14][i % 7] / 12) * (i % 3 ? 1 : 2); tone(o, a, f, 1.1, { v: .009, a: .12 }); nburst(o, a, .012, { f: 5200 + Math.random() * 2600, q: 4, v: .03, a: .001 }); } },       // fine, branching, almost nothing
   tiny(o, t) { for (let i = 0; i < 16; i++) nburst(o, t + i * .085 + Math.random() * .04, .009, { f: 4200 + Math.random() * 2400, q: 6, v: .05, a: .001 }); },
-  silk(o, t) { [1318, 1760, 1568, 2093, 2637].forEach((f, i) => { tone(o, t + i * .2, f, 1.3, { v: .016, a: .003 }); nburst(o, t + i * .2, .01, { f: 6000, q: 4, v: .02, a: .001 }); }); for (let i = 0; i < 3; i++) CALL.drip(o, t + 1.2 + i * .3); },
+  silk(o, t) { [1318, 1760, 1568, 2093, 2637].forEach((f, i) => { tone(o, t + i * .2, f, 1.3, { v: .016, a: .003 }); nburst(o, t + i * .2, .01, { f: 6000, q: 4, v: .02, a: .001 }); }); },
   bugle(o, t) { tone(o, t, 420, .7, { v: .035, a: .2, f2: 900, h2: .12 }); tone(o, t + .55, 900, 2.1, { v: .05, a: .12, hold: .8, f2: 1500, fd: .6, f3: 700, vib: 6, vd: 9, h2: .1 }); for (let i = 0; i < 3; i++) nburst(o, t + 3 + i * .36, .18, { f: 420, q: 1.4, v: .05, a: .03, buf: audio.brown }); },
   chatter(o, t) { for (let i = 0; i < 22; i++) tone(o, t + i * .062, 2500 - i * 22, .04, { type: 'triangle', v: .03 * (1 - i / 34), f2: 1900, a: .004 }); for (let i = 0; i < 12; i++) nburst(o, t + 1.8 + i * .09, .02, { f: 2100 + Math.random() * 700, q: 3, v: .05, a: .001 }); },       // a rolling scold, then cone scales coming off
   chickadee(o, t) { for (let i = 0; i < 2; i++) tone(o, t + i * .12, 6200, .08, { v: .02, f2: 5200, a: .008 }); for (let i = 0; i < 3; i++) { tone(o, t + .32 + i * .2, 3700, .15, { type: 'triangle', v: .022, a: .015, f2: 3300, vib: 70, vd: 190 }); nburst(o, t + .32 + i * .2, .13, { f: 4200, q: 3, v: .016, a: .02 }); } },
   pop(o, t) { for (let i = 0; i < 6; i++) { const f = 240 + Math.random() * 220, a = t + i * .26 + Math.random() * .1; tone(o, a, f, .09, { v: .075, f2: f * 2, a: .004 }); nburst(o, a, .05, { f: 900, q: 1, v: .03, a: .004, buf: audio.pink }); } CALL.brush(o, t + .2); },
   bear(o, t) { for (let i = 0; i < 2; i++) nburst(o, t + i * .9, .6, { f: 360, f2: 220, q: 1, v: .12, a: .12, buf: audio.brown }); for (let i = 0; i < 4; i++) { const a = t + 1.9 + i * .42; nburst(o, a, .3, { f: 1300, f2: 2300, q: .9, v: .06, a: .09, buf: audio.pink }); for (let j = 0; j < 6; j++) nburst(o, a + Math.random() * .3, .012, { f: 1800 + Math.random() * 1600, q: 3, v: .05, a: .001 }); } },       // a huff, then bark coming away in strips
   hummer(o, t) { tone(o, t, 62, 2.2, { type: 'sawtooth', v: .05, a: .35, hold: .9, bp: 220, q: .8, f2: 66 }); tone(o, t, 124, 2.2, { type: 'triangle', v: .03, a: .35, hold: .9 }); for (let i = 0; i < 5; i++) tone(o, t + .5 + i * .17, 6800, .03, { v: .009, f2: 5800 }); },
-  damp(o, t) { for (let i = 0; i < 4; i++) nburst(o, t + i * .42, .34, { f: 520 + Math.random() * 260, f2: 300, q: 1.3, v: .055, a: .13, buf: audio.pink }); for (let i = 0; i < 9; i++) CALL.leafdrop(o, t + .2 + Math.random() * 2.2); CALL.drip(o, t + 1.1); CALL.drip(o, t + 1.9); },       // a thumb pressed into wet moss
+  damp(o, t) { for (let i = 0; i < 3; i++) nburst(o, t + i * .42, .3, { f: 300 + Math.random() * 120, f2: 220, q: 1.1, v: .05, a: .12, buf: audio.pink }); for (let i = 0; i < 5; i++) CALL.twig(o, t + .2 + Math.random() * 2, .5); CALL.drip(o, t + 1.9); },       // a thumb pressed into wet moss
   crossbill(o, t) { for (let i = 0; i < 5; i++) tone(o, t + i * .24, 3300, .07, { v: .032, f2: 2500, a: .006, h2: .06 }); for (let i = 0; i < 7; i++) nburst(o, t + 1.5 + i * .16, .022, { f: 2400, q: 4, v: .05, a: .001 }); },
   glide(o, t) { nburst(o, t, 1.4, { f: 500, f2: 1500, q: .8, v: .07, a: .7, buf: audio.pink }); nburst(o, t + 1.35, .14, { type: 'lowpass', f: 420, v: .11, a: .004, buf: audio.brown }); for (let i = 0; i < 5; i++) nburst(o, t + 1.5 + i * .07, .014, { f: 2600, q: 2, v: .035, a: .001 }); tone(o, t + 2, 6400, .12, { v: .01, f2: 7200, a: .02 }); },
   eagle(o, t) { for (let i = 0; i < 8; i++) tone(o, t + i * .15 + (i > 2 ? .12 : 0), 2700 - Math.abs(i - 4) * 130, .12, { v: .028, f2: 2150, a: .012, h2: .08 }); CALL.gust(o, t + .5); },
@@ -1521,15 +1522,17 @@ const FAR = [['junco', 'bee', 'chip'], ['junco', 'chickadee', 'bugle'], ['chicka
 let farT = 6, stirT = 3;
 const up0 = () => clamp(cam.cl / 1200, 0, 1);
 function schedule() {
-  if (!snd() || paused) return; bedLevels(); const k = clamp(Math.floor(S), 0, 7), ry = rainK(S), wet = S > 2.2 ? 1 : .15;
+  if (!snd() || paused) return; bedLevels(); const k = clamp(Math.floor(S), 0, 7), ry = rainK(); audio.wet = Math.max((audio.wet || 0) - .09 / 30, ry); const wet = audio.wet, wood = S < 6 ? clamp(S / 1.5, .3, 1) : .6;
   if ((farT -= .09) <= 0) { farT = 11 + Math.random() * 13; sfx.at(FAR[k][Math.random() * 3 | 0], cam.cx + (Math.random() < .5 ? -1 : 1) * VW * (1.1 + Math.random() * .7), cam.cy - VH * Math.random() * .4, .85); }
   if ((stirT -= .09) <= 0) { stirT = 4 + Math.random() * 6; const l = G.filter(c => c.here && c.sh > .9 && !c.lens && c.act !== 'drum'); const c = l[Math.random() * l.length | 0]; if (c && !busy()) sfx.at(c.walk === 1 ? 'step' : Math.random() < .4 ? c.call : 'brush', c.px, c.py, .4); }
   if (Math.random() < .05 * wet) sfx.at('drip', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .5);
   if (Math.random() < .02 * wet) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .25);
   if (ry > .1 && Math.random() < .8 * ry) { if (Math.random() < .35) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.35 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .3); }
   if (S > 2.4 && S < 6 && Math.random() < .006 + clamp(S - 5, 0, 1) * .008) sfx.close('creak', (Math.random() - .5) * 1.2, .3, -.9, .4, .5);
-  if (Math.random() < .12 * (1 - up0())) sfx.close('brook', -.7 + Math.random() * .4, -.5, -.8, .06);
-  if (Math.random() < .012 + up0() * .02) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
+  if (Math.random() < .035 * wood) sfx.at('twig', cam.cx + (Math.random() - .5) * VW, cam.cy + Math.random() * VH * .5, .45);          // the woods: a twig or a cone dropping, needles settling
+  if (Math.random() < .012 * wood) sfx.close('twig', (Math.random() - .5) * 1.6, Math.random() * .6, -.6 - Math.random() * .4, .3);
+  if (S > 1.4 && S < 6 && Math.random() < .004) sfx.close('creak', (Math.random() - .5) * 1.4, .4, -.95, .22, .35);
+  if (Math.random() < .02 + up0() * .02) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
   if (LENS.on) { const c = lensGuest(); if (c && Math.random() < .05) sfx.at(c.call, null, null, .12, true); else if (Math.random() < .03) sfx.close('creak', .4, 0, -.5, .2, .35); }
 }
 function toggleSound(on, msg) {
