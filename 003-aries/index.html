@@ -108,6 +108,7 @@ body.popside #toast{left:auto;right:var(--popR,22px);top:112px;bottom:auto;trans
 body.popside #toast.on{transform:none}
 body.popside #toast.long{max-width:var(--popW,340px);text-align:right;justify-content:flex-end}
 body.popside #sign{left:var(--popL,22px);width:var(--popW,340px)}
+body.popside #sign{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);max-height:calc(100vh - 100px);max-height:calc(100dvh - max(16px,env(safe-area-inset-bottom)) - 84px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}body.popside #sign::-webkit-scrollbar{display:none}
 body.popside #sign h2{font-size:clamp(27px,calc(var(--popW,340px) / 8.4),40px)}
 body:not(.popside) #toast{top:max(18px,env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-6px)}
 body:not(.popside) #toast.on{transform:translate(-50%,0)}
@@ -1186,7 +1187,7 @@ function fillPlanet(p) {
   if (p.retro) {
     const until = scanFor(p, ms, (q, t) => mod(planetPos(p.k, ms + (t + 1) * 864e5).lam - q.lam + 180, 360) - 180 >= 0, 1, 400);
     why = (p.i < 2 ? `It is swinging round between the Earth and the Sun, overtaking us on the inside, so for a few weeks it seems to slide backwards against the stars.` : `The Earth is overtaking it on the inside lane, so for a while it seems to slide backwards against the stars, though it never really turns.`) + (until != null ? ` It turns forwards again on <b>${fmtDay(sun.day + until)}${Math.floor((sun.day + until) / 365) ? ` ${YEAR + Math.floor((sun.day + until) / 365)}` : ''}</b>.` : '');
-  } else why = `Turn the wheel and watch its path: ${p.i < 2 ? 'every so often' : 'once a year, when the Earth passes it,'} it loops backwards for a while, a retrograde.`;
+  } else why = `Turn the wheel and watch its path: ${p.i < 2 ? 'every so often' : p.k === 'mars' ? 'every 26 months, as the Earth passes it,' : 'once a year, as the Earth passes it,'} it loops backwards for a while, a retrograde.`;
   signEl.querySelector('.traits').innerHTML = why;
   // when it moves into the next sign
   const big = p.i > 4, nx = scanFor(p, ms, q => Math.floor(q.lam / 30) !== si, big ? 20 : 1, big ? 365 * 40 : 900);
@@ -1194,7 +1195,7 @@ function fillPlanet(p) {
   const nl = nx == null ? 0 : planetPos(p.k, ms + nx * 864e5).lam, back = mod(Math.floor(nl / 30) - si + 6, 12) - 6 < 0;
   signEl.querySelector('.fact').innerHTML = nx == null ? '' : `It moves ${back ? 'back into' : 'on into'} ${signIn(nl)} ${big ? 'in' : 'on'} <b>${when}</b>.`;
   const others = PL.filter(q => q !== p && Math.hypot(mod(q.lam - L + 180, 360) - 180, q.b - p.b) < 6).map(q => q.n);
-  signEl.querySelector('.sun').innerHTML = `On <b>${fmtDay(sun.day)} ${YEAR}</b>${others.length ? `, close to ${others.join(' and ')}` : ''}. ${p.k === 'pluto' ? '' : 'Like the Sun and the Moon, it keeps to the band of the zodiac, because the planets all go round in nearly the same flat plane.'}`;
+  signEl.querySelector('.sun').innerHTML = `On <b>${fmtDay(sun.day)} ${YEAR}</b>${others.length ? `, close to ${others.join(' and ')}` : ''}.`;
   signEl.dataset.pl = p.k;
 }
 function showPlanet(p) {
@@ -2186,7 +2187,8 @@ if (!NV.on) { const hs = $('#title .hint span'); hs.textContent = hs.textContent
 function yearUI() { const t = $('#yrT'); if (t) t.textContent = YEAR; $('#bYP').disabled = YEAR <= YMIN; $('#bYN').disabled = YEAR >= YMAX; }
 function stepYear(k) {                                          // the same date, a year on or back
   const [d, m] = dateOf(sun.day); sun.moved = true; sun.to = null; sun.vel = 0; setYear(YEAR + k);
-  sun.lam += mod(lamAt(dayFor(m, Math.min(d, 28 + (m !== 1) * 3 - (m === 3 || m === 5 || m === 8 || m === 10)))) - sun.lam + 180, 360) - 180; sun.day = sun.pd = dayOf(mod(sun.lam, 360)); hush('tap');
+  sun.lam += mod(lamAt(dayFor(m, Math.min(d, 28 + (m !== 1) * 3 - (m === 3 || m === 5 || m === 8 || m === 10)))) - sun.lam + 180, 360) - 180; sun.day = sun.pd = dayOf(mod(sun.lam, 360)); sun.shown = sel; hush('tap');
+  if (plFocus && signEl.classList.contains('on')) setTimeout(() => { if (plFocus) fillPlanet(plFocus); }, 80);   // an open planet card follows the year
 }
 function setOpt(k, v) { opts[k] = v; try { localStorage.setItem('dailies-003-opts', JSON.stringify(opts)); } catch (e) {} $('#bPlanets').setAttribute('aria-pressed', opts.pl); $('#bWords').setAttribute('aria-pressed', opts.words); if (k === 'pl' && !v && signEl.dataset.pl) signEl.classList.remove('on'); }
 $('#bYP').onclick = () => stepYear(-1); $('#bYN').onclick = () => stepYear(1); yearUI();
