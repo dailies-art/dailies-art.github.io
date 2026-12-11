@@ -1756,7 +1756,7 @@ const root = document.documentElement.style;
 // the top safe-area inset (a notch or Dynamic Island in a full-screen app or a home-screen page; 0 in a browser tab)
 let satEl = null;
 function safeTop() {
-  if (!satEl) { satEl = document.createElement('div'); satEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(satEl); }
+  if (!satEl) { satEl = document.createElement('div'); satEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(satEl); let was = -1; if (window.ResizeObserver) new ResizeObserver(() => { const v = satEl.getBoundingClientRect().height; if (was >= 0 && v !== was) dispatchEvent(new Event('resize')); was = v; }).observe(satEl); }
   return satEl.getBoundingClientRect().height || 0;
 }
 function layout() {
