@@ -50,7 +50,8 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #title .hint i{flex:none;width:7px;height:7px;border-radius:50%;background:#ffb45a;box-shadow:0 0 12px #ffb45a;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 body.started #title{opacity:0;transform:translateY(-10px)}
-@media (max-height:500px) and (orientation:landscape){#title{top:calc(max(10px,env(safe-area-inset-top)) + 50px);max-width:min(520px,58vw)}#title .dater{font-size:10.5px;margin-bottom:2px}#title h1{font-size:54px;margin:.06em 0 .1em}#title p{font-size:13px;max-width:44ch;line-height:1.45}#title .hint{margin-top:9px;font-size:12px;padding:7px 12px}}   /* a phone on its side: the card stays clear of the corner buttons */
+@media (max-height:500px) and (orientation:landscape){#title{top:calc(max(10px,env(safe-area-inset-top)) + 50px);max-width:min(520px,58vw)}#title .dater{font-size:10.5px;margin-bottom:2px}#title h1{font-size:54px;margin:.06em 0 .1em}#title p{font-size:13px;max-width:44ch;line-height:1.45}#title .hint{margin-top:9px;font-size:12px;padding:7px 12px}}
+@media (max-height:380px) and (orientation:landscape){#title{top:calc(max(8px,env(safe-area-inset-top)) + 44px);max-width:min(600px,64vw)}#title .dater{font-size:8.5px;margin-bottom:0}#title h1{font-size:44px}#title p{font-size:12.5px;max-width:none;line-height:1.4}#title .hint{margin-top:6px}}   /* Safari's toolbars showing: shorter still */   /* a phone on its side: the card stays clear of the corner buttons */
 #goal{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-8px);display:flex;gap:12px;align-items:center;padding:8px 16px 8px 15px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:13px;color:var(--ink);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .9s ease,transform .9s ease}
 #goal.on{opacity:1;transform:translate(-50%,0)}
 #goal b{font:400 12.5px/1 'IM Fell English SC',var(--serif);letter-spacing:.16em;color:#ffcf8a}
@@ -167,7 +168,8 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
 #bday select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 #bday select option{color:#1a0f08}
 #bday input{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color-scheme:dark;min-width:0}
-#bday #bdY{width:5.4em}#bday #bdT{width:7.2em}#bday #bdY::placeholder{color:var(--mute)}
+#bday #bdY{width:5.4em;flex:none}#bday #bdT{width:7.2em;flex:none}#bday #bdM,#bday #bdZ{flex:1 1 0;min-width:0;max-width:12em}#bday button{flex:none}
+#bday{box-sizing:border-box;width:min(470px,calc(100vw - 16px));grid-template-columns:minmax(0,1fr)}#bday div{min-width:0}   /* never wider than the phone: the month and the time zone give way */#bday #bdY::placeholder{color:var(--mute)}
 #bday small{font-size:12px;line-height:1.35;color:var(--mute);max-width:21em}
 #bday button{font:inherit;font-size:15px;font-weight:500;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
 #bday button:focus-visible,#bday select:focus-visible,#bday input:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
@@ -1318,9 +1320,29 @@ function drawPrint() {
 }
 const signAng = lam => -Math.PI / 2 - (lam - 15) * DEG;      // the wheel as drawn, Aries at the top, the year running anticlockwise
 const wheel = { rot: 0 };
-let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && (v.length === 2 || v.length === 5) ? v : null; } catch (e) { return null; } })();
-// bday is [month, day] or [month, day, year, 'hh:mm' or null, minutes east of UTC]; BI is where the Sun stood
+let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && (v.length === 2 || v.length === 5 || v.length === 6) ? v : null; } catch (e) { return null; } })();
+// bday is [month, day] or [month, day, year, 'hh:mm' or null, minutes east of UTC, time zone name or nothing]; BI is where the Sun stood
 const tzName = z => z === 0 ? 'UTC' : `UTC${z < 0 ? '−' : '+'}${Math.floor(Math.abs(z) / 60)}${Math.abs(z) % 60 ? ':' + String(Math.abs(z) % 60).padStart(2, '0') : ''}`;
+// Named time zones: the offset on the day itself comes from the browser's own time zone history (summer time, and the years it was different)
+const ZONES = [['North America', [['America/New_York', 'EST', 'EDT', 'Eastern'], ['America/Chicago', 'CST', 'CDT', 'Central'], ['America/Denver', 'MST', 'MDT', 'Mountain'], ['America/Phoenix', 'MST', 'MST', 'Arizona'], ['America/Los_Angeles', 'PST', 'PDT', 'Pacific'], ['America/Anchorage', 'AKST', 'AKDT', 'Alaska'], ['Pacific/Honolulu', 'HST', 'HST', 'Hawaii'], ['America/Halifax', 'AST', 'ADT', 'Atlantic'], ['America/St_Johns', 'NST', 'NDT', 'Newfoundland'], ['America/Puerto_Rico', 'AST', 'AST', 'Puerto Rico'], ['America/Mexico_City', 'CST', 'CDT', 'Mexico City']]],
+  ['Central and South America', [['America/Jamaica', 'EST', 'EDT', 'Jamaica'], ['America/Bogota', 'COT', 'COST', 'Colombia'], ['America/Lima', 'PET', 'PEST', 'Peru'], ['America/Caracas', 'VET', 'VET', 'Venezuela'], ['America/Santiago', 'CLT', 'CLST', 'Chile'], ['America/Argentina/Buenos_Aires', 'ART', 'ARST', 'Argentina'], ['America/Sao_Paulo', 'BRT', 'BRST', 'Brazil']]],
+  ['Europe and Africa', [['Europe/London', 'GMT', 'BST', 'UK'], ['Europe/Dublin', 'GMT', 'IST', 'Ireland'], ['Europe/Lisbon', 'WET', 'WEST', 'Portugal'], ['Europe/Paris', 'CET', 'CEST', 'Central Europe'], ['Europe/Athens', 'EET', 'EEST', 'Eastern Europe'], ['Europe/Istanbul', 'TRT', 'TRT', 'Turkey'], ['Europe/Moscow', 'MSK', 'MSK', 'Moscow'], ['Africa/Lagos', 'WAT', 'WAT', 'West Africa'], ['Africa/Cairo', 'EET', 'EEST', 'Egypt'], ['Africa/Nairobi', 'EAT', 'EAT', 'East Africa'], ['Africa/Johannesburg', 'SAST', 'SAST', 'South Africa']]],
+  ['Asia', [['Asia/Jerusalem', 'IST', 'IDT', 'Israel'], ['Asia/Tehran', 'IRST', 'IRDT', 'Iran'], ['Asia/Dubai', 'GST', 'GST', 'Gulf'], ['Asia/Karachi', 'PKT', 'PKST', 'Pakistan'], ['Asia/Kolkata', 'IST', 'IST', 'India'], ['Asia/Kathmandu', 'NPT', 'NPT', 'Nepal'], ['Asia/Dhaka', 'BST', 'BST', 'Bangladesh'], ['Asia/Bangkok', 'ICT', 'ICT', 'Thailand'], ['Asia/Jakarta', 'WIB', 'WIB', 'Jakarta'], ['Asia/Shanghai', 'CST', 'CDT', 'China'], ['Asia/Hong_Kong', 'HKT', 'HKST', 'Hong Kong'], ['Asia/Singapore', 'SGT', 'SGT', 'Singapore'], ['Asia/Manila', 'PHT', 'PHT', 'Philippines'], ['Asia/Seoul', 'KST', 'KDT', 'Korea'], ['Asia/Tokyo', 'JST', 'JDT', 'Japan']]],
+  ['Australia and Pacific', [['Australia/Perth', 'AWST', 'AWDT', 'Perth'], ['Australia/Darwin', 'ACST', 'ACST', 'Darwin'], ['Australia/Adelaide', 'ACST', 'ACDT', 'Adelaide'], ['Australia/Brisbane', 'AEST', 'AEDT', 'Brisbane'], ['Australia/Sydney', 'AEST', 'AEDT', 'Sydney'], ['Pacific/Auckland', 'NZST', 'NZDT', 'New Zealand']]]];
+const ZONE = {}; ZONES.forEach(([, l]) => l.forEach(z => ZONE[z[0]] = z));
+const ZF = {}, zoneOK = tz => { try { ZF[tz] = ZF[tz] || new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }); return true; } catch (e) { return false; } };
+function zoneAt(tz, ms) {                                         // minutes east of UTC in that zone at that moment
+  if (!zoneOK(tz)) return null; const p = {}; ZF[tz].formatToParts(ms).forEach(x => p[x.type] = +x.value);
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - Math.floor(ms / 6e4) * 6e4) / 6e4);
+}
+function zoneOff(tz, y, m, d, hh = 12, mm = 0) { const w = Date.UTC(y, m, d, hh, mm), o = zoneAt(tz, w); return o == null ? null : zoneAt(tz, w - o * 6e4); }   // the offset for a clock time there
+function zoneAbbr(tz, y, m, d, hh = 12, mm = 0) {
+  const z = ZONE[tz], o = zoneOff(tz, y, m, d, hh, mm); if (o == null) return null;
+  const std = Math.min(zoneOff(tz, y, 0, 15), zoneOff(tz, y, 6, 15));
+  if (z) return o > std ? z[2] : z[1];
+  try { const n = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(Date.UTC(y, m, d, hh, mm) - o * 6e4).find(x => x.type === 'timeZoneName').value; return /^GMT[+-]/.test(n) ? tzName(o) : n; } catch (e) { return tzName(o); }
+}
+const zoneText = b => { if (b[5] && b[3]) { const [hh, mm] = b[3].split(':').map(Number), a = zoneAbbr(b[5], b[2], b[0], b[1], hh, mm); if (a) return a; } return tzName(b[4]); };
 const bornMs = (b, hh, mm) => Date.UTC(b[2], b[0], b[1], hh, mm) - (b[4] || 0) * 6e4;
 function bdayInfo() {
   if (!bday) return null;
@@ -1337,7 +1359,7 @@ let BI = bdayInfo();
 const atBday = () => !!BI && (BI.kind === 'day' ? Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6 : sun.to == null && Math.abs(mod(sun.lam - BI.lam + 180, 360) - 180) < 1e-3);
 const dayLabel = () => atBday() && BI.kind !== 'day' ? `${bday[1]} ${MONTHS[bday[0]].slice(0, 3)}` : fmtDay(sun.day, true);
 const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-const bornText = short => `${bday[1]} ${short ? MONTHS[bday[0]].slice(0, 3) : MONTHS[bday[0]]} ${bday[2]}${bday[3] && !short ? `, ${bday[3]} (${tzName(bday[4])})` : ''}`;
+const bornText = short => `${bday[1]} ${short ? MONTHS[bday[0]].slice(0, 3) : MONTHS[bday[0]]} ${bday[2]}${bday[3] && !short ? `, ${bday[3]} ${zoneText(bday)}` : ''}`;
 function drawWheel() {
   const ly = LY.wheel, g = ly.g, k = ly.k, R = G.R, f = G.f, Ro = G.Ro;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ly.c.width, ly.c.height);
@@ -1996,7 +2018,7 @@ function fillSign(i) {
   let first = `On ${day} the Sun is ${at}.`;
   const stars = '.';
   if (isB && BI.kind === 'exact') first = `On <b>${bornText()}</b> the Sun was at <b>${sunDeg(BI.lam, true, true)}</b>${stars}`;
-  else if (isB && BI.kind === 'year' && BI.cross != null) first = `On <b>${bornText()}</b> the Sun left ${SIGNS[(BI.to + 11) % 12].n} for ${SIGNS[BI.to].n} at <b>${hm(BI.cross)}</b> (${tzName(bday[4])}): born before then, your Sun is in ${SIGNS[(BI.to + 11) % 12].n}; after, in ${SIGNS[BI.to].n}. Add the time you were born to know which.`;
+  else if (isB && BI.kind === 'year' && BI.cross != null) first = `On <b>${bornText()}</b> the Sun left ${SIGNS[(BI.to + 11) % 12].n} for ${SIGNS[BI.to].n} at <b>${hm(BI.cross)}</b> ${bday[5] ? zoneAbbr(bday[5], bday[2], bday[0], bday[1], Math.floor(BI.cross / 60), BI.cross % 60) || tzName(bday[4]) : `(${tzName(bday[4])})`}: born before then, your Sun is in ${SIGNS[(BI.to + 11) % 12].n}; after, in ${SIGNS[BI.to].n}. Add the time you were born to know which.`;
   else if (isB && BI.kind === 'year') first = `On <b>${bornText()}</b> the Sun moved from <b>${sunDeg(BI.lo, true)}</b> to <b>${sunDeg(BI.hi, true)}</b>; add the time you were born for its exact degree${stars}`;
   let pls = '';
   if (isB && BI.ms && opts.pl) {                                   // and the planets that day: where each stood
@@ -2143,22 +2165,36 @@ MONTHS.forEach((m, i) => bdM.add(new Option(m, i)));
 const bdYear = () => { const y = Math.round(+bdY.value); return bdY.value && y >= 1800 && y <= 2199 ? y : null; };
 function fillDays() { const m = +bdM.value, y = bdYear(), n = m === 1 && y && (y % 4 || (y % 100 === 0 && y % 400)) ? 28 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], v = +bdD.value || 1; bdD.innerHTML = ''; for (let d = 1; d <= n; d++) bdD.add(new Option(d, d)); bdD.value = Math.min(v, n); }
 bdM.value = bday ? bday[0] : today.getMonth(); fillDays(); bdD.value = bday ? bday[1] : today.getDate();
-[-720, -660, -600, -570, -540, -480, -420, -360, -300, -240, -210, -180, -120, -60, 0, 60, 120, 180, 210, 240, 270, 300, 330, 345, 360, 390, 420, 480, 525, 540, 570, 600, 630, 660, 720, 765, 780, 840].forEach(z => bdZ.add(new Option(tzName(z), z)));
+// the time zone list: named zones (EST, CET, IST…) whose names follow the date chosen (EDT in summer), then plain offsets
+const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; } })();
+const placeOf = tz => tz.split('/').pop().replace(/_/g, ' ');
+const zoneOpt = (tz, place) => { const o = new Option(tz, tz); o.dataset.place = place; return o; };
+ZONES.forEach(([g, l]) => { const og = document.createElement('optgroup'); og.label = g; l.forEach(z => { if (zoneOK(z[0])) og.appendChild(zoneOpt(z[0], z[3])); }); bdZ.appendChild(og); });
+if (HERE && !ZONE[HERE] && zoneOK(HERE)) { const og = document.createElement('optgroup'); og.label = 'Where you are'; og.appendChild(zoneOpt(HERE, placeOf(HERE))); bdZ.insertBefore(og, bdZ.firstChild); }
+const offG = document.createElement('optgroup'); offG.label = 'Hours from UTC'; bdZ.appendChild(offG);
+const addOff = z => { if (![...offG.children].some(o => o.value === 'u' + z)) offG.appendChild(new Option(tzName(z), 'u' + z)); };
+[-720, -660, -600, -570, -540, -480, -420, -360, -300, -240, -210, -180, -120, -60, 0, 60, 120, 180, 210, 240, 270, 300, 330, 345, 360, 390, 420, 480, 525, 540, 570, 600, 630, 660, 720, 765, 780, 840].forEach(addOff);
+function bdClock() { const [hh, mm] = (bdT.value || '12:00').split(':').map(Number); return [bdYear() || today.getFullYear(), +bdM.value, +bdD.value, hh, mm]; }
+function nameZones() {                                           // "EST · Eastern" in winter, "EDT · Eastern" in summer, for the day chosen
+  const c = bdClock(); bdZ.querySelectorAll('option[data-place]').forEach(o => { const a = zoneAbbr(o.value, ...c); o.textContent = `${a || '?'} · ${o.dataset.place}`; });
+}
+const zoneChoice = () => { const v = bdZ.value; if (v[0] === 'u') return [+v.slice(1), null]; const c = bdClock(); return [zoneOff(v, ...c), v]; };
 let tzSet = !!(bday && bday[4] != null);
-function guessTz() {                                             // this device's offset on that date (summer time included), until you choose one
-  if (tzSet) return; const [hh, mm] = (bdT.value || '12:00').split(':').map(Number), z = -new Date(bdYear() || today.getFullYear(), +bdM.value, +bdD.value, hh, mm).getTimezoneOffset();
-  if (![...bdZ.options].some(o => +o.value === z)) bdZ.add(new Option(tzName(z), z)); bdZ.value = z;
+function guessTz() {                                             // where this device is, until you choose
+  nameZones(); if (tzSet) return;
+  if (HERE && zoneOK(HERE)) { bdZ.value = HERE; return; }
+  const c = bdClock(), z = -new Date(c[0], c[1], c[2], c[3], c[4]).getTimezoneOffset(); addOff(z); bdZ.value = 'u' + z;
 }
 if (bday && bday[2] != null) { bdY.value = bday[2]; bdT.value = bday[3] || ''; } fillDays(); if (bday) bdD.value = bday[1];
-if (tzSet) { if (![...bdZ.options].some(o => +o.value === bday[4])) bdZ.add(new Option(tzName(bday[4]), bday[4])); bdZ.value = bday[4]; } else guessTz();
+if (tzSet) { nameZones(); if (bday[5] && zoneOK(bday[5]) && [...bdZ.options].some(o => o.value === bday[5])) bdZ.value = bday[5]; else { addOff(bday[4]); bdZ.value = 'u' + bday[4]; } } else guessTz();
 bdM.onchange = () => { fillDays(); guessTz(); }; bdD.onchange = bdT.onchange = guessTz; bdY.onchange = () => { fillDays(); guessTz(); }; bdZ.onchange = () => { tzSet = true; };
 function openBday() { bdayEl.classList.add('on'); bdayEl.setAttribute('aria-hidden', 'false'); bdayEl.inert = false; $('#bBday').setAttribute('aria-pressed', 'true'); signEl.classList.remove('on'); wake(); setTimeout(() => bdD.focus({ preventScroll: true }), 60); }
 function closeBday() { if (!bdayEl.classList.contains('on')) return; bdayEl.classList.remove('on'); bdayEl.setAttribute('aria-hidden', 'true'); bdayEl.inert = true; $('#bBday').setAttribute('aria-pressed', 'false'); }
 const toggleBday = () => bdayEl.classList.contains('on') ? closeBday() : openBday();
 bdayEl.inert = true;
-bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); const y = bdYear(); goBirthday(+bdM.value, +bdD.value, y, y ? bdT.value || null : null, y ? +bdZ.value : null); });
-function goBirthday(m, d, y = null, t = null, z = null) {         // the sun runs round to your birthday, and your sign walks on
-  bday = y == null ? [m, d] : [m, d, y, t, z]; BI = bdayInfo(); try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
+bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); const y = bdYear(); const [z, tz] = zoneChoice(); goBirthday(+bdM.value, +bdD.value, y, y ? bdT.value || null : null, y ? z : null, y ? tz : null); });
+function goBirthday(m, d, y = null, t = null, z = null, tz = null) {   // the sun runs round to your birthday, and your sign walks on
+  bday = y == null ? [m, d] : tz ? [m, d, y, t, z, tz] : [m, d, y, t, z]; BI = bdayInfo(); try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
   drawWheel(); sun.moved = true; signEl.classList.remove('on');
   const arrive = () => { sun.shown = sel; showSign(sel); starDust(1.1); setTimeout(voice, 2900); setTimeout(() => startQuest(true), 4200); };
   if (BI.ms) travelTo(BI.ms, BI.lam, arrive); else sunTo(BI.lam, null, true, arrive);
