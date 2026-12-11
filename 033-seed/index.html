@@ -1248,7 +1248,7 @@ function rainStep(dt) {
 const LBL = [], SAID = new Set();
 function label(key, html, x, y, ms = 5200) {
   if (SAID.has(key) || CLEAN) return; SAID.add(key); const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = html; $('#labels').appendChild(el);
-  el.style.maxWidth = Math.min(230, W / 2 - 40) + 'px'; const l = { el, x, y, t: 0, ms, key }; LBL.push(l); while (LBL.length > 2) { const o = LBL.shift(); o.el.remove(); } requestAnimationFrame(() => el.classList.add('on'));
+  el.style.maxWidth = Math.min(230, W / 2 - 40) + 'px'; const l = { el, x, y, t: 0, ms, key }; let wait = 0; for (const o of LBL) if (o.t < o.ms) { o.t = o.ms; wait = 450; } LBL.push(l); while (LBL.length > 3) { const o = LBL.shift(); o.el.remove(); } l.t = -wait; setTimeout(() => requestAnimationFrame(() => el.classList.add('on')), wait);
 }
 function labelsStep(dt) {
   for (let i = LBL.length - 1; i >= 0; i--) { const l = LBL[i]; l.t += dt * 1000; if (l.t > l.ms) { l.el.classList.remove('on'); if (l.t > l.ms + 500) { l.el.remove(); LBL.splice(i, 1); } continue; }
