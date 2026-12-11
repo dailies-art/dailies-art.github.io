@@ -1753,6 +1753,12 @@ function hpToggle() { HP.on = !HP.on; try { localStorage.setItem('dailies-feel',
 // ───────────────────────────────────────────── layout: the comb, the map, and the words round them
 let FX = 0, FY = 0, AREA = { x0: 0, x1: 0, y0: 0, y1: 0 }, LAY = {};
 const root = document.documentElement.style;
+// the top safe-area inset (a notch or Dynamic Island in a full-screen app or a home-screen page; 0 in a browser tab)
+let satEl = null;
+function safeTop() {
+  if (!satEl) { satEl = document.createElement('div'); satEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none'; document.body.appendChild(satEl); }
+  return satEl.getBoundingClientRect().height || 0;
+}
 function layout() {
   const vw = innerWidth, vh = innerHeight; let w = vw, h = vh;
   if (FRAME === '4x5' || FRAME === '9x16') { const r = FRAME === '4x5' ? 4 / 5 : 9 / 16; if (vw / vh > r) w = Math.round(vh * r); else h = Math.round(vw / r); }
@@ -1764,7 +1770,7 @@ function layout() {
   portrait = W < H * 1.05 || W < 700;
   const ui = !CLEAN && !FRAME;
   if (portrait) {
-    const top = ui ? 58 : 18;
+    const top = (ui ? 58 : 18) + Math.max(0, safeTop() - (ui ? 14 : 4));   // below the Dailies mark, which keeps clear of a notch or Dynamic Island
     const D = Math.min(W * .7, H * (ui ? .3 : .38), 360); MAP.R = D / 2; MAP.x = W / 2; MAP.y = top + MAP.R;
     LAY.whenY = MAP.y + MAP.R + 4; LAY.sayY = LAY.whenY + 52;
     AREA = { x0: 0, x1: W, y0: ui ? LAY.sayY + 54 : MAP.y + MAP.R + 46, y1: H - (ui ? 84 : 20) };
