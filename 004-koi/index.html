@@ -98,7 +98,22 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
 #kRelease{all:unset;cursor:pointer;padding:11px 20px;border-radius:999px;background:#d8401f;color:#fff;font-weight:500;font-size:14px;display:inline-flex;gap:9px;align-items:center;box-shadow:0 6px 24px rgba(216,64,31,.35)}
 #kRelease:hover{background:#e65230}
 :is(#studio,#pond,#scenes) .fine{font-size:12px;color:var(--mute)}
-#kSize .tb{width:34px;min-width:0;padding:0}#kTools{flex-wrap:nowrap}
+#kSize .tb{width:34px;min-width:0;padding:0}
+#kTabs{display:flex;width:max-content;gap:2px;padding:2px;border-radius:999px;background:rgba(255,255,255,.06);margin:2px 0 4px}
+#kTabs .tab{all:unset;cursor:pointer;height:30px;padding:0 16px;border-radius:999px;font-size:13px;display:inline-flex;align-items:center;color:var(--mute);touch-action:manipulation}
+#kTabs .tab:hover{color:var(--ink)}#kTabs .tab[aria-selected=true]{background:rgba(255,255,255,.2);color:var(--ink)}
+#studio .pane{display:none}#studio .pane.on{display:block}
+#studio #kOpts.on{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:7px 18px;margin:8px 0}
+#kOpts .opt{display:flex;align-items:center;gap:10px;min-width:0}
+#kOpts .ol{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);width:86px;flex:none;white-space:nowrap}
+#studio .act{position:sticky;bottom:-16px;z-index:2;margin:10px -18px -16px;padding:10px 18px 16px;background:rgba(11,18,16,.97);border-radius:0 0 22px 22px}
+#kOpts .seg .tb{padding:0 9px}
+#kVars{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px;max-height:206px;overflow-y:auto;margin:8px 0;padding:2px;touch-action:pan-y!important;scrollbar-width:thin}
+#kVars .vc{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px 7px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;text-align:center;touch-action:pan-y!important}
+#kVars .vc:hover{background:rgba(255,255,255,.12)}#kVars .vc[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42)}
+#kVars .vc canvas{width:96px;height:34px;display:block}
+:is(#studio) .go{display:inline-flex;gap:8px;align-items:center;margin-left:auto}
+@media (max-width:560px){#studio .act{bottom:-12px;margin:8px -12px -12px;padding:8px 12px 12px;border-radius:0 0 18px 18px}#kTabs{margin:0 auto 2px}#kTabs .tab{padding:0 15px}#studio #kOpts.on{grid-template-columns:1fr;gap:5px;margin:6px 0}#kOpts .ol{width:64px;font-size:10px;letter-spacing:.1em}#kOpts .seg .tb{padding:0 8px}#kVars{grid-template-columns:repeat(3,minmax(0,1fr));max-height:234px}#kVars .vc canvas{width:88px;height:31px}:is(#studio) .go{margin:0 auto}}
 :is(#studio,#pond,#scenes) :focus-visible{outline:2px solid #ffb08a;outline-offset:2px}
 @media (max-width:560px){:is(#studio,#pond,#scenes){width:calc(100vw - 12px);bottom:max(6px,env(safe-area-inset-bottom));padding:12px 12px 12px;border-radius:18px;max-height:calc(100% - 12px)}#kName{font-size:22px}#kVar{font-size:22px}#kDesc{font-size:12px;margin-bottom:6px}:is(#studio,#pond,#scenes) .row{gap:6px;margin:6px 0}:is(#studio,#pond,#scenes) .row>.lab{display:none}:is(#studio,#pond,#scenes) .sw{width:29px;height:29px}:is(#studio,#pond,#scenes) .cname{display:none}:is(#studio,#pond,#scenes) .tb{height:30px;padding:0 9px;font-size:12px}:is(#studio,#pond,#scenes) .fine{display:none}:is(#studio,#pond,#scenes) .act{justify-content:center}}
 /* the pond designer: to one side on a wide screen, so the pond stays in view */
@@ -221,20 +236,29 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
   <canvas id="kCan" aria-label="Your koi, seen from above: paint on it"></canvas>
   <div id="kVarRow"><span id="kVarK">A judge would call it</span><span id="kVar">Kohaku</span></div>
   <p id="kDesc"></p>
-  <div class="row" id="kPal"><span class="lab">Paint</span></div>
-  <div class="row" id="kTools"><span class="lab">Brush</span>
-    <span class="seg" id="kSize"><button class="tb" data-s="s" aria-label="Small brush"><i class="dot" style="width:5px;height:5px"></i></button><button class="tb" data-s="m" aria-label="Medium brush"><i class="dot" style="width:9px;height:9px"></i></button><button class="tb" data-s="l" aria-label="Large brush"><i class="dot" style="width:14px;height:14px"></i></button></span>
-    <button class="tb" id="kFill" aria-label="Fill the whole koi with this colour"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14.5c1 1.5 1.5 2.4 1.5 3a1.5 1.5 0 0 1-3 0c0-.6.5-1.5 1.5-3z"/></svg>Fill</button>
-    <button class="tb" id="kUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-    <button class="tb" id="kDice" aria-label="Surprise me"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></button>
+  <div id="kTabs" role="tablist" aria-label="Studio"><button class="tab" role="tab" data-t="paint">Paint</button><button class="tab" role="tab" data-t="vars">Varieties</button><button class="tab" role="tab" data-t="fish">Fish</button></div>
+  <div class="pane" data-t="paint" role="tabpanel" aria-label="Paint">
+    <div class="row" id="kPal"><span class="lab">Paint</span></div>
+    <div class="row" id="kTools"><span class="lab">Brush</span>
+      <span class="seg" id="kTex"><button class="tb" data-v="solid">Solid</button><button class="tb" data-v="soft">Soft</button><button class="tb" data-v="spots">Spots</button></span>
+      <span class="seg" id="kSize"><button class="tb" data-s="s" aria-label="Small brush"><i class="dot" style="width:5px;height:5px"></i></button><button class="tb" data-s="m" aria-label="Medium brush"><i class="dot" style="width:9px;height:9px"></i></button><button class="tb" data-s="l" aria-label="Large brush"><i class="dot" style="width:14px;height:14px"></i></button></span>
+      <button class="tb" id="kMirror" aria-pressed="false" aria-label="Mirror: paint both sides at once (M)"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 2.6"/><path d="M9 7L3.5 17H9z"/><path d="M15 7l5.5 10H15z"/></svg>Mirror</button>
+      <button class="tb" id="kFill" aria-label="Fill the whole koi with this colour"><svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 14.5c1 1.5 1.5 2.4 1.5 3a1.5 1.5 0 0 1-3 0c0-.6.5-1.5 1.5-3z"/></svg>Fill</button>
+      <button class="tb" id="kUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="tb" id="kDice" aria-label="Surprise me"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/></svg></button>
+    </div>
   </div>
-  <div class="row chips" id="kVars"><span class="lab">Start from</span></div>
-  <div class="row" id="kOpts">
-    <span class="seg" id="kScales"><button class="tb" data-v="norm">Scales</button><button class="tb" data-v="doitsu">Doitsu</button><button class="tb" data-v="ginrin">Gin-rin</button></span>
-    <span class="seg" id="kShine"><button class="tb" data-v="0">Matte</button><button class="tb" data-v="1">Metallic</button></span>
-    <span class="seg" id="kFins"><button class="tb" data-v="norm">Fins</button><button class="tb" data-v="butterfly">Butterfly</button></span>
+  <div class="pane" data-t="vars" role="tabpanel" aria-label="Start from a real variety"><div id="kVars"></div></div>
+  <div class="pane" data-t="fish" role="tabpanel" aria-label="The fish" id="kOpts">
+    <div class="opt"><span class="ol">Scales</span><span class="seg" id="kScales"><button class="tb" data-v="norm">Scales</button><button class="tb" data-v="doitsu">Doitsu</button><button class="tb" data-v="ginrin">Gin-rin</button></span></div>
+    <div class="opt"><span class="ol">Shine</span><span class="seg" id="kShine"><button class="tb" data-v="0">Matte</button><button class="tb" data-v="1">Metallic</button></span></div>
+    <div class="opt"><span class="ol">Skin</span><span class="seg" id="kSkin"><button class="tb" data-v="clean">Clean</button><button class="tb" data-v="net">Net</button><button class="tb" data-v="pine">Pinecone</button><button class="tb" data-v="kage">Shadow</button></span></div>
+    <div class="opt"><span class="ol">Fins</span><span class="seg" id="kFins"><button class="tb" data-v="norm">Short</button><button class="tb" data-v="butterfly">Butterfly</button></span></div>
+    <div class="opt"><span class="ol">Fin marks</span><span class="seg" id="kFinc"><button class="tb" data-v="">Clear</button><button class="tb" data-v="guro">Motoguro</button><button class="tb" data-v="aka">Motoaka</button><button class="tb" data-v="stripe">Stripes</button></span></div>
+    <div class="opt"><span class="ol">Build</span><span class="seg" id="kBuild"><button class="tb" data-v="slim">Slim</button><button class="tb" data-v="classic">Classic</button><button class="tb" data-v="full">Full</button></span></div>
+    <div class="opt"><span class="ol">Age</span><span class="seg" id="kAge"><button class="tb" data-v="tosai">Tosai</button><button class="tb" data-v="nisai">Nisai</button><button class="tb" data-v="jumbo">Jumbo</button></span></div>
   </div>
-  <div class="row act"><span class="fine">Paint on the koi. It keeps swimming here next time you visit.</span><button id="kRelease">Let it go in the pond</button></div>
+  <div class="row act"><span class="fine">Paint on the koi. It keeps swimming here next time you visit.</span><span class="go"><button class="tb" id="kCert" aria-label="Save a certificate for this koi"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h5"/><circle cx="15" cy="16" r="2"/></svg>Certificate</button><button id="kRelease">Let it go in the pond</button></span></div>
 </section>
 
 <section id="pond" role="dialog" aria-label="Design the pond" aria-hidden="true">
@@ -260,7 +284,7 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
     <li><b>Feed them</b> with the food button or Space. The pellets float, and the koi rise to gulp them down.</li>
     <li><b>Tap a koi</b> to see its name and variety.</li>
     <li><b>The sky is yours too.</b> The sun sits where it really is for you now, the moon is today’s moon, and the season is yours: cherry petals in spring, lilies and dragonflies in summer, maple leaves in autumn, bare branches in winter. Press Y to see the others.</li>
-    <li><b>Design a koi.</b> Start from a real variety or a blank fish, paint it with the colours breeders use (hi, red; sumi, black; shiro, white; ki, yellow), choose its scales, shine and fins, and see what a judge would call it. Name it and let it go: it stays in your pond on this device. Tap it later to repaint it.</li>
+    <li><b>Design a koi.</b> Start from a real variety or a blank fish, paint it with the colours breeders use (hi, red; sumi, black; shiro, white; ki, yellow), choose its scales, shine, skin (a net, a pinecone or a shadow), fins and the marks on them, its build and its age, and see what a judge would call it. Brushes paint solid, soft or in spots; Mirror paints both sides at once; Certificate saves a breeder’s certificate for your koi. Name it and let it go: it stays in your pond on this device. Tap it later to repaint it.</li>
     <li><b>Choose a pond.</b> Ponds, under Pond (or N), takes you to six ponds and the creatures that really live with koi in each: a rice-paddy pond in Yamakoshi, where coloured koi began, with medaka, frogs and red dragonflies; a Kyoto temple pond with turtles basking on a rock; a lotus pond with frogs on the pads; an English water garden with golden orfe, tench, a sterlet and goldfish; and a firefly evening. Tap a frog, a turtle or a pond skater to meet it.</li>
     <li><b>Design the pond.</b> Design the pond, under Pond (or G), opens the pond itself: how many lily pads and what colour their flowers, lotus, irises at the edge, drifting duckweed, the waterweed on the bottom; the tree overhead (maple, cherry, ginkgo, pine, bamboo, or open sky); clear, jade, tea-dark or blue water over pebbles, sand, slate or moss; the time of day; and lamps: the stone lantern, paper lanterns floating on the water, fireflies, and lights under the water. It all changes as you choose, and your pond is kept on this device.</li>
     <li><b>The weather is yours.</b> The pond opens in the weather outside right now: sun and moving cloud shadows, rain, a thunderstorm, snow settling on the lily pads, fog, wind ruffling the water, and at night a stone lantern. Below freezing, ice creeps in from the edges, and the koi go deep and slow and hardly eat, as real koi do in winter. Press Weather, under Pond (or W), to try the others; go round to Live again to use exactly where you are.</li>
@@ -290,7 +314,7 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
     <dt><kbd>S</kbd></dt><dd>Sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
-    <dt><kbd>1</kbd>–<kbd>8</kbd> <kbd>Z</kbd></dt><dd>In the studio: colours · undo</dd>
+    <dt><kbd>1</kbd>–<kbd>0</kbd> <kbd>M</kbd> <kbd>Z</kbd></dt><dd>In the studio: colours · mirror · undo</dd>
   </dl>
   <p style="margin-top:26px">Made for <a href="../">Dailies</a>, a new web artwork every day.</p>
 </aside>
@@ -321,6 +345,8 @@ const KC = {
   ai: { n: 'Ai', en: 'blue', c: '#6f8ba6' },
   cha: { n: 'Cha', en: 'brown', c: '#8f6136' },
   nezu: { n: 'Nezu', en: 'grey', c: '#8b8f8d' },
+  beni: { n: 'Beni', en: 'deep red', c: '#ad2417' },
+  midori: { n: 'Midori', en: 'green', c: '#93a54c' },
 };
 const KCK = Object.keys(KC);
 for (const k of KCK) KC[k].rgb = hexRGB(KC[k].c);
@@ -384,12 +410,12 @@ const VARIETIES = {
   kohaku: { n: 'Kohaku', gen(g, r) { fill(g, 'shiro'); if (r() < .7) headHi(g, r); steps(g, r, 'hi'); } },
   tancho: { n: 'Tancho', gen(g, r) { fill(g, 'shiro'); col(g, 'hi'); spot(g, .115, .5, 15 + r() * 4, r, .06); } },
   sanke: { n: 'Sanke', gen(g, r) { fill(g, 'shiro'); if (r() < .6) headHi(g, r); steps(g, r, 'hi'); sumiSpots(g, r, 5 + (r() * 4 | 0)); } },
-  showa: { n: 'Showa', gen(g, r) { fill(g, 'shiro'); steps(g, r, 'hi', .1, .9, 3); wraps(g, r, 'sumi', 5); col(g, 'sumi'); g.save(); g.translate(PW * .1, PH * .5); g.rotate(.5); blob(g, 0, 0, PW * .07, PH * .12, r, .2); g.restore(); } },
-  utsuri: { n: 'Utsuri', gen(g, r) { fill(g, 'sumi'); col(g, 'shiro'); for (let i = 0; i < 4; i++) blob(g, PW * (.18 + i * .2 + r() * .06), PH * (.5 + (r() - .5) * .3), PW * (.06 + r() * .04), PH * (.3 + r() * .15), r, .3); blob(g, PW * .07, PH * .5, PW * .05, PH * .3, r, .2); } },
+  showa: { n: 'Showa', finc: 'guro', gen(g, r) { fill(g, 'shiro'); steps(g, r, 'hi', .1, .9, 3); wraps(g, r, 'sumi', 5); col(g, 'sumi'); g.save(); g.translate(PW * .1, PH * .5); g.rotate(.5); blob(g, 0, 0, PW * .07, PH * .12, r, .2); g.restore(); } },
+  utsuri: { n: 'Shiro Utsuri', finc: 'guro', gen(g, r) { fill(g, 'sumi'); col(g, 'shiro'); for (let i = 0; i < 4; i++) blob(g, PW * (.18 + i * .2 + r() * .06), PH * (.5 + (r() - .5) * .3), PW * (.06 + r() * .04), PH * (.3 + r() * .15), r, .3); blob(g, PW * .07, PH * .5, PW * .05, PH * .3, r, .2); } },
   ogon: { n: 'Ogon', metal: 1, gen(g, r) { fill(g, r() < .5 ? 'ki' : 'orenji'); } },
   platinum: { n: 'Platinum', metal: 1, gen(g) { fill(g, 'shiro'); } },
-  asagi: { n: 'Asagi', net: 1, gen(g, r) { fill(g, 'ai'); col(g, 'hi'); for (const v of [0, 1]) blob(g, PW * .5, PH * v, PW * .44, PH * (.2 + r() * .06), r, .25); for (const v of [.08, .92]) blob(g, PW * .09, PH * v, PW * .06, PH * .16, r, .2); g.fillStyle = '#c9d4dc'; blob(g, PW * .08, PH * .5, PW * .07, PH * .26, r, .15); } },
-  shusui: { n: 'Shusui', net: .5, scales: 'doitsu', gen(g, r) { fill(g, 'ai'); g.fillStyle = '#a9bccb'; for (const v of [.12, .88]) blob(g, PW * .5, PH * v, PW * .45, PH * .2, r, .15); col(g, 'hi'); for (const v of [-.02, 1.02]) blob(g, PW * .55, PH * v, PW * .38, PH * .14, r, .25); g.fillStyle = '#c9d4dc'; blob(g, PW * .08, PH * .5, PW * .07, PH * .3, r, .15); } },
+  asagi: { n: 'Asagi', net: 1, finc: 'aka', gen(g, r) { fill(g, 'ai'); col(g, 'hi'); for (const v of [0, 1]) blob(g, PW * .5, PH * v, PW * .44, PH * (.2 + r() * .06), r, .25); for (const v of [.08, .92]) blob(g, PW * .09, PH * v, PW * .06, PH * .16, r, .2); g.fillStyle = '#c9d4dc'; blob(g, PW * .08, PH * .5, PW * .07, PH * .26, r, .15); } },
+  shusui: { n: 'Shusui', net: .5, scales: 'doitsu', finc: 'aka', gen(g, r) { fill(g, 'ai'); g.fillStyle = '#a9bccb'; for (const v of [.12, .88]) blob(g, PW * .5, PH * v, PW * .45, PH * .2, r, .15); col(g, 'hi'); for (const v of [-.02, 1.02]) blob(g, PW * .55, PH * v, PW * .38, PH * .14, r, .25); g.fillStyle = '#c9d4dc'; blob(g, PW * .08, PH * .5, PW * .07, PH * .3, r, .15); } },
   kumonryu: { n: 'Kumonryu', scales: 'doitsu', gen(g, r) { fill(g, 'sumi'); col(g, 'shiro'); for (let i = 0; i < 7; i++) blob(g, PW * (.06 + r() * .9), PH * (r() < .5 ? .1 + r() * .2 : .7 + r() * .2), PW * (.03 + r() * .05), PH * (.15 + r() * .2), r, .4); blob(g, PW * .07, PH * .5, PW * .05, PH * .2, r, .3); } },
   chagoi: { n: 'Chagoi', net: .6, big: 1.25, gen(g) { fill(g, 'cha'); } },
   kujaku: { n: 'Kujaku', metal: 1, net: 1, gen(g, r) { fill(g, 'shiro'); steps(g, r, 'orenji', .14, .94, 3); } },
@@ -397,7 +423,27 @@ const VARIETIES = {
   kigoi: { n: 'Kigoi', gen(g) { fill(g, 'ki'); } },
   blank: { n: 'Blank', gen(g) { fill(g, 'shiro'); } },
 };
-const STUDIO_VARS = ['kohaku', 'tancho', 'sanke', 'showa', 'utsuri', 'asagi', 'shusui', 'kumonryu', 'ogon', 'platinum', 'kujaku', 'chagoi', 'karasu', 'kigoi', 'blank'];
+{ const V = VARIETIES;
+  Object.assign(V, {
+    kiutsuri: { n: 'Ki Utsuri', finc: 'guro', gen(g, r) { fill(g, 'sumi'); col(g, 'ki'); for (let i = 0; i < 4; i++) blob(g, PW * (.18 + i * .2 + r() * .06), PH * (.5 + (r() - .5) * .3), PW * (.06 + r() * .04), PH * (.3 + r() * .15), r, .3); blob(g, PW * .07, PH * .5, PW * .05, PH * .3, r, .2); } },
+    bekko: { n: 'Bekko', finc: 'stripe', gen(g, r) { fill(g, 'shiro'); sumiSpots(g, r, 6 + (r() * 4 | 0), .24, .9, 1.15); } },
+    goshiki: { n: 'Goshiki', net: 1, gen(g, r) { fill(g, 'shiro'); steps(g, r, 'hi', .16, .92, 3); } },
+    kageshowa: { n: 'Kage Showa', skin: 'kage', finc: 'guro', gen: V.showa.gen },
+    kinshowa: { n: 'Kin Showa', metal: 1, finc: 'guro', gen: V.showa.gen },
+    kikokuryu: { n: 'Kikokuryu', metal: 1, scales: 'doitsu', gen: V.kumonryu.gen },
+    hariwake: { n: 'Hariwake', metal: 1, gen(g, r) { fill(g, 'shiro'); steps(g, r, r() < .5 ? 'ki' : 'orenji'); } },
+    matsuba: { n: 'Matsuba', skin: 'pine', gen(g, r) { fill(g, r() < .5 ? 'ki' : 'hi'); } },
+    ochiba: { n: 'Ochiba', gen(g, r) { fill(g, 'ai'); steps(g, r, 'cha', .16, .93, 2 + (r() * 2 | 0)); g.fillStyle = '#c9d4dc'; blob(g, PW * .08, PH * .5, PW * .07, PH * .26, r, .15); } },
+    soragoi: { n: 'Soragoi', gen(g) { fill(g, 'nezu'); } },
+    benigoi: { n: 'Benigoi', gen(g) { fill(g, 'beni'); } },
+    midorigoi: { n: 'Midorigoi', scales: 'doitsu', gen(g) { fill(g, 'midori'); } },
+  });
+}
+const STUDIO_VARS = ['kohaku', 'tancho', 'sanke', 'showa', 'utsuri', 'kiutsuri', 'bekko', 'goshiki', 'asagi', 'shusui', 'kumonryu', 'kikokuryu', 'kageshowa', 'kinshowa', 'ogon', 'platinum', 'hariwake', 'kujaku', 'matsuba', 'ochiba', 'chagoi', 'soragoi', 'karasu', 'kigoi', 'benigoi', 'midorigoi', 'blank'];
+// the fish tab: skins drawn over the scales, marks on the fins, build and age
+const SKC = { pine: 1, kage: 2 }, FCC = { guro: 1, aka: 2, stripe: 3 };
+const BUILD = { slim: .9, classic: 1, full: 1.12 }, AGE = { tosai: .74, nisai: 1, jumbo: 1.24 };
+const ageOf = sz => sz < .86 ? 'tosai' : sz > 1.12 ? 'jumbo' : 'nisai', buildOf = ft => ft < .95 ? 'slim' : ft > 1.06 ? 'full' : 'classic';
 const VDESC = {
   'Kohaku': 'Red on white: the first variety to be fixed, in Niigata in the late 1800s, and the one judges still rank first.',
   'Tancho': 'One red spot on a white head, like the crown of the red-crowned crane, the tanchō, and the flag of Japan.',
@@ -432,7 +478,15 @@ const VDESC = {
   'Kawarimono': 'The class for koi that fit no other. Anything goes.',
   'Hikarimoyo': 'Metallic, with a pattern of two or more colours.',
   'Orenjigoi': 'Plain orange.',
+  'Goshiki': 'Five colours: red over white, with black and blue in a net across the scales. First bred from Asagi and Kohaku.',
+  'Kikokuryu': 'A Kumonryu with a metallic shine. The name means sparkling black dragon.',
+  'Kin Kikokuryu': 'A Kikokuryu with orange or gold: scaleless, metallic, black and white.',
+  'Ochiba Shigure': 'Grey-blue with brown patches. The name is often put as autumn leaves on the water.',
+  'Midorigoi': 'Green, and rare: a scaleless koi from a Shusui crossed with a yellow Ogon. Its green can fade as it grows.',
 };
+const MATSUBA = 'every scale is dark at its centre, so the back looks like a pine cone. Matsuba means pine needles.';
+const FINW = { guro: ' Motoguro, black at the root of each pectoral fin, is a mark judges look for in Showa and Utsuri.', aka: ' Motoaka, red at the root of the pectoral fins, is the mark of a good Asagi.', stripe: ' Black stripes along the fin rays are often seen on Bekko and Utsuri.' };
+const AGEW = { tosai: ' A tosai: a koi in its first year.', jumbo: ' A jumbo: koi can grow past 90 cm and live for decades.' };
 // the fish that share koi ponds: each with its own outline, colour, size and way of swimming
 const across = (g, st) => { const gr = g.createLinearGradient(0, 0, 0, PH); for (const [o, c] of st) gr.addColorStop(o, c); g.fillStyle = gr; g.fillRect(0, 0, PW, PH); };
 const flecks = (g, rng, n, c, u0, u1, v0, v1, r0, r1) => { g.fillStyle = c; for (let i = 0; i < n; i++) { const r = lerp(r0, r1, rng()); g.beginPath(); g.ellipse(lerp(u0, u1, rng()) * PW, lerp(v0, v1, rng()) * PH, r * 1.3, r, 0, 0, TAU); g.fill(); } };
@@ -477,7 +531,8 @@ function classify(pat, o) {
     f[best] += w; tot += w; if (u < .2) { head[best] += w; htot += w; }
   }
   for (const k of KCK) { f[k] /= tot; head[k] /= htot; }
-  const R = f.hi + f.orenji * (o.metal ? 0 : 1), B = f.sumi, Wt = f.shiro, Y = f.ki, A = f.ai, C = f.cha, G = f.nezu, Or = f.orenji;
+  f.hi += f.beni; head.hi += head.beni; f.beni = 0;
+  const R = f.hi + f.orenji * (o.metal ? 0 : 1), B = f.sumi, Wt = f.shiro, Y = f.ki, A = f.ai, C = f.cha, G = f.nezu, Or = f.orenji, Mi = f.midori;
   // red on the body behind the head, and the steps of red along the back
   let bodyR = 0, n = 0, run = 0, stepsN = 0;
   for (let x = Math.round(.18 * PW); x < .97 * PW; x += 3) {
@@ -487,9 +542,14 @@ function classify(pat, o) {
   }
   if (run >= 4) stepsN++;
   bodyR /= n;
-  const top = Math.max(Wt, f.hi, B, Y, A, C, G, Or);
-  let name;
-  if (o.metal) {
+  const top = Math.max(Wt, f.hi, B, Y, A, C, G, Or, Mi);
+  let name, skinDone = false;
+  if (o.skin === 'pine' && B < .3 && top > .5) {
+    const w = Wt === top ? (o.metal ? 'Gin' : 'Shiro') : (Y === top || Or === top) ? (o.metal ? 'Kin' : 'Ki') : f.hi === top ? 'Aka' : '';
+    name = w ? w + ' Matsuba' : 'Matsuba'; skinDone = true;
+  } else if (o.metal) {
+    if (o.scales === 'doitsu' && B > .25 && Wt > .08) name = f.hi + Or > .04 ? 'Kin Kikokuryu' : 'Kikokuryu';
+    else
     if (top > .88) name = Wt === top ? 'Platinum Ogon' : Y === top ? 'Yamabuki Ogon' : Or === top ? 'Orenji Ogon' : 'Hikarimoyo';
     else if (B > .25 && (f.hi > .04 || Or > .04)) name = 'Kin Showa';
     else if (B > .25) name = 'Gin Shiro';
@@ -499,9 +559,11 @@ function classify(pat, o) {
     else if (Wt > .3 && Y + Or > .08) name = 'Hariwake';
     else name = 'Hikarimoyo';
   } else if (Wt > .35 && R > .005 && head.hi > .04 && bodyR < .02 && B < .33) name = B > .015 ? 'Tancho Sanke' : 'Tancho';
-  else if (top > .9) {
-    name = Wt === top ? 'Shiro Muji' : f.hi === top ? 'Benigoi' : B === top ? 'Karasugoi' : Y === top ? 'Kigoi' : C === top ? 'Chagoi' : A === top ? (o.scales === 'doitsu' ? 'Shusui' : 'Asagi') : Or === top ? 'Orenjigoi' : 'Soragoi';
+  else if (top > .9 && (B < .01 || B === top)) {
+    name = Mi === top ? 'Midorigoi' : Wt === top ? 'Shiro Muji' : f.hi === top ? 'Benigoi' : B === top ? 'Karasugoi' : Y === top ? 'Kigoi' : C === top ? 'Chagoi' : A === top ? (o.scales === 'doitsu' ? 'Shusui' : 'Asagi') : Or === top ? 'Orenjigoi' : 'Soragoi';
   } else if (A > .3 && R > .04) name = o.scales === 'doitsu' ? 'Shusui' : 'Asagi';
+  else if (A + G > .35 && C > .06 && B < .2) name = 'Ochiba Shigure';
+  else if (o.net > .5 && Wt > .25 && R > .04 && B < .33) name = 'Goshiki';
   else if (B > .33) {
     if (R > .06 && Wt > .06) name = 'Showa';
     else if (R > .06) name = 'Hi Utsuri';
@@ -515,7 +577,11 @@ function classify(pat, o) {
   else name = 'Kawarimono';
   let desc = VDESC[name] || '';
   if (name === 'Kohaku' && stepsN >= 2 && stepsN <= 4) { name = STEPN[stepsN] + ' Kohaku'; desc = `Red on white in ${['', '', 'two', 'three', 'four'][stepsN]} steps along the back. ` + VDESC.Kohaku; }
-  const intrinsicDoitsu = name === 'Shusui' || name === 'Kumonryu';
+  if (skinDone) desc = (name.startsWith('Matsuba') ? 'Every scale' : `${{ Gin: 'Metallic white', Shiro: 'White', Kin: 'Metallic gold', Ki: 'Yellow', Aka: 'Red' }[name.split(' ')[0]]}, and every scale`) + MATSUBA.slice(11);
+  if (o.skin === 'kage' && B > .12 && !name.startsWith('Kage')) { name = 'Kage ' + name; desc += ' Kage means shadow: a soft net of black under the white scales.'; }
+  if (FINW[o.finc]) desc += FINW[o.finc];
+  const ag = o.age || (o.user ? ageOf(o.size || 1) : ''); if (AGEW[ag]) desc += AGEW[ag];
+  const intrinsicDoitsu = name === 'Shusui' || name === 'Kumonryu' || name === 'Midorigoi' || name.endsWith('Kikokuryu');
   const pre = [];
   if (o.fins === 'butterfly') { pre.push('Butterfly'); desc += ' Butterfly koi have long flowing fins, bred from Indonesian long-finned carp in the 1980s.'; }
   if (o.scales === 'doitsu' && !intrinsicDoitsu) { pre.push('Doitsu'); desc += ' Doitsu koi have no scales but a row along the back, from German carp crossed in in the early 1900s.'; }
@@ -1113,7 +1179,7 @@ function makeKoi(o) {
   const L = o.L || 150;
   const f = {
     id: o.id || Math.random().toString(36).slice(2, 9), name: o.name, variety: o.variety || '', user: !!o.user, pat: o.pat, row: -1,
-    size: o.size || 1, L: 0, metal: o.metal ? 1 : 0, scales: o.scales || 'norm', net: o.net || 0, fins: o.fins || 'norm', fat: o.fat || 1,
+    size: o.size || 1, L: 0, metal: o.metal ? 1 : 0, scales: o.scales || 'norm', net: o.net || 0, fins: o.fins || 'norm', fat: o.fat || 1, skin: o.skin || '', finc: o.finc || '',
     x: o.x, y: o.y, ang: o.ang ?? Math.random() * TAU, speed: 30, cruise: 40, wa: 0, wt: 0, z: o.z ?? .45, tz: .45, phase: Math.random() * TAU, fin: Math.random() * TAU,
     flee: 0, fx: 0, fy: 0, food: null, foodT: 0, hunger: .6 + Math.random() * .4, curious: true, nib: 0, chain: [], seed: Math.random() * 100, born: now,
     sp: o.sp || '', SP: SPECIES[o.sp] || null, WF: (SPECIES[o.sp] || { WF }).WF,
@@ -1133,7 +1199,7 @@ const RESIDENTS = [['kohaku', 'Hana', 1.12], ['showa', 'Tora', 1.08], ['chagoi',
 function residentKoi(k, rng) {
   const [vk, name, size, fins] = RESIDENTS[k], V = VARIETIES[vk], pat = newPattern(), g = pat.getContext('2d');
   V.gen(g, rng);
-  return { name, variety: vk, pat, size: size * (V.big || 1) / (V.big ? V.big : 1), metal: V.metal, scales: V.scales || (rng() < .15 ? 'ginrin' : 'norm'), net: V.net || 0, fins: fins || 'norm', fat: vk === 'chagoi' ? 1.12 : .96 + rng() * .1 };
+  return { name, variety: vk, pat, size: size * (V.big || 1) / (V.big ? V.big : 1), metal: V.metal, scales: V.scales || (rng() < .15 ? 'ginrin' : 'norm'), net: V.net || 0, finc: V.finc || '', skin: V.skin || '', fins: fins || 'norm', fat: vk === 'chagoi' ? 1.12 : .96 + rng() * .1 };
 }
 function populate() {
   fish.length = 0;
@@ -1483,13 +1549,13 @@ function updateFloaters(dt) {
 let gl = null, glOK = false, ctx2 = null;
 const P = {}, T = {}, FB = {};
 const VS_FISH = `#version 300 es
-layout(location=0) in vec4 aP; layout(location=1) in vec4 aA; layout(location=2) in vec2 aB; layout(location=3) in vec4 aF;
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aA; layout(location=2) in vec2 aB; layout(location=3) in vec4 aF; layout(location=4) in vec2 aG;
 uniform vec2 uWH, uOff; uniform float uShadow;
-out vec2 vUV; out vec4 vA; out vec2 vB; out vec4 vF;
-void main(){ vec2 p = aP.xy + uOff * (1. - aA.z) * uShadow; vUV = aP.zw; vA = aA; vB = aB; vF = aF; gl_Position = vec4(p.x / uWH.x * 2. - 1., 1. - p.y / uWH.y * 2., 0., 1.); }`;
+out vec2 vUV; out vec4 vA; out vec2 vB; out vec4 vF; out vec2 vG;
+void main(){ vec2 p = aP.xy + uOff * (1. - aA.z) * uShadow; vUV = aP.zw; vA = aA; vB = aB; vF = aF; vG = aG; gl_Position = vec4(p.x / uWH.x * 2. - 1., 1. - p.y / uWH.y * 2., 0., 1.); }`;
 const FS_FISH = `#version 300 es
 precision highp float;
-in vec2 vUV; in vec4 vA; in vec2 vB; in vec4 vF;
+in vec2 vUV; in vec4 vA; in vec2 vB; in vec4 vF; in vec2 vG;
 uniform sampler2D uPat; uniform float uRows, uTime, uShadow; uniform vec3 uLd, uWater;
 out vec4 o;
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5453); }
@@ -1519,6 +1585,14 @@ void main(){
         sc = smoothstep(.12, .0, abs(d - .82)) * 1.6 * smoothstep(.1, .06, abs(v - .5));
       }
     }
+    // skins: matsuba, a dark centre to every scale; kage, a soft black net under the white
+    float pine = 0., kage = 0.;
+    if (vG.x > .5 && u > .17) {
+      vec2 c = vec2(u * 25., v * 8.); c.y += .5 * mod(floor(c.x), 2.); vec2 f = fract(c);
+      float edge = smoothstep(.0, .2, v) * smoothstep(1., .8, v);
+      if (vG.x < 1.5) pine = smoothstep(.62, .16, length(vec2((f.x - .36) * 1.05, (f.y - .5) * 1.2))) * edge;
+      else kage = smoothstep(.34, .03, abs(length(vec2(f.x, (f.y - .5) * 1.25)) - .84)) * edge * smoothstep(.5, .82, min(base.r, min(base.g, base.b)));
+    }
     float sp = pow(max(dot(N, Hh), 0.), metal > .5 ? 14. : 50.);
     if (metal > .5) {
       col = base * (.55 + .55 * diff) + mix(vec3(1.), base, .45) * sp * .9 + base * .18 * smoothstep(.3, .5, v) * smoothstep(.7, .5, v);
@@ -1528,6 +1602,7 @@ void main(){
       col = base * (.48 + .62 * diff) + vec3(sp * .32);
       col *= 1. - sc * (.07 + .45 * net);
     }
+    col *= 1. - pine * .62; col = mix(col, col * .42 + vec3(.01, .02, .04), kage * .6);
     col += spark * vec3(1., .98, .9) * .9 * diff;
     // the dorsal fin, a thin ridge down the middle of the back
     float df = smoothstep(.05, .022, abs(v - .5)) * smoothstep(.3, .35, u) * smoothstep(.64, .57, u);
@@ -1548,6 +1623,9 @@ void main(){
     if (uShadow > .5) { o = vec4(a * .45); return; }
     vec3 base = texture(uPat, vec2(vB.x, (row + vB.y) / uRows)).rgb;
     col = mix(base, vec3(.92, .9, .86), .2 + .3 * s) * .95;
+    float fc = vG.y;                                              // fin marks: motoguro, motoaka, stripes
+    if (fc > .5 && fc < 2.5 && kind > 1.5) col = mix(col, fc < 1.5 ? vec3(.05, .045, .04) : vec3(.78, .2, .1), smoothstep(.64, .22, s) * .9);
+    else if (fc > 2.5) col = mix(col, vec3(.06, .05, .045), smoothstep(.25, .85, sin(q * (kind < 1.5 ? 17. : 21.))) * .6 * smoothstep(.06, .3, s));
   }
   // the deeper, the bluer and dimmer
   col = mix(col, uWater * (.6 + .4 * dot(col, vec3(.33))), z * .5) * (1. - .28 * z);
@@ -1685,7 +1763,7 @@ function program(vs, fs, names) {
 function makeTex(filter = gl.LINEAR) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
 function makeFB(w, h) { const t = makeTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; }
 let fishVAO, fishBuf, sprVAO, sprBuf, emptyVAO;
-const FISH_STRIDE = 14, SPR_STRIDE = 8;
+const FISH_STRIDE = 16, SPR_STRIDE = 8;
 let fishData = new Float32Array(FISH_STRIDE * 400 * MAXF), sprData = new Float32Array(SPR_STRIDE * 6 * 900), nSurf = 0;
 function initGL() {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -1702,6 +1780,7 @@ function initGL() {
   gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, fs, 16);
   gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, fs, 32);
   gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.FLOAT, false, fs, 40);
+  gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, fs, 56);
   sprBuf = gl.createBuffer(); sprVAO = gl.createVertexArray(); gl.bindVertexArray(sprVAO); gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf);
   gl.bufferData(gl.ARRAY_BUFFER, sprData.byteLength, gl.DYNAMIC_DRAW);
   const ss = SPR_STRIDE * 4;
@@ -1734,7 +1813,7 @@ let nFishV = 0;
 function pushV(x, y, u, v, row, kind, z, fly, bx, by, f) {
   const d = fishData, o = nFishV * FISH_STRIDE;
   d[o] = x; d[o + 1] = y; d[o + 2] = u; d[o + 3] = v; d[o + 4] = row; d[o + 5] = kind; d[o + 6] = z; d[o + 7] = fly; d[o + 8] = bx; d[o + 9] = by;
-  d[o + 10] = f.metal; d[o + 11] = f.scales === 'doitsu' ? 1 : f.scales === 'ginrin' ? 2 : 0; d[o + 12] = f.net; d[o + 13] = f.seed;
+  d[o + 10] = f.metal; d[o + 11] = f.scales === 'doitsu' ? 1 : f.scales === 'ginrin' ? 2 : 0; d[o + 12] = f.net; d[o + 13] = f.seed; d[o + 14] = SKC[f.skin] || 0; d[o + 15] = FCC[f.finc] || 0;
   nFishV++;
 }
 const MB = 30, BU = new Float32Array(MB); for (let j = 0; j < MB; j++) BU[j] = Math.pow(j / (MB - 1), 1.3);
@@ -2112,7 +2191,7 @@ function frame(ts) {
 }
 
 // ───────────────────────────────────────────── the studio: paint your own koi
-const studio = { open: false, pat: newPattern(), color: 'hi', size: 'm', scales: 'norm', metal: 0, net: 0, fins: 'norm', variety: 'kohaku', undo: [], editing: null, anim: false, label: null, painting: null };
+const studio = { open: false, pat: newPattern(), color: 'hi', size: 'm', tex: 'solid', mirror: false, skin: '', finc: '', fat: 1, age: 'nisai', tab: 'paint', ver: 0, scales: 'norm', metal: 0, net: 0, fins: 'norm', variety: 'kohaku', undo: [], editing: null, anim: false, label: null, painting: null };
 const kCan = $('#kCan'), kg = kCan.getContext('2d'), studioEl = $('#studio');
 const comp = document.createElement('canvas'); comp.width = PW; comp.height = PH;
 const shadeStrip = document.createElement('canvas'); shadeStrip.width = 1; shadeStrip.height = PH;
@@ -2126,9 +2205,25 @@ function scaleTex(kind, net) {
   for (let i = Math.floor(PW * .17 / cu); i < 25; i++) for (let j = -1; j < 9; j++) { const x = i * cu, y = (j + (i % 2 ? .5 : 0) + .5) * cv; g.beginPath(); g.ellipse(x, y, cu * .84, cv * .7, 0, -1.2, 1.2); g.stroke(); }
   return c;
 }
-function edGeo() {
-  const cw = kCan.clientWidth || 600, ch = cw * (COARSE || cw < 560 ? .5 : .42), fly = studio.fins === 'butterfly';
-  const L = cw * (fly ? .6 : .7), x0 = cw * (fly ? .06 : .07);
+let pineCan = null; const kageC = { c: null, ring: null, ver: -1 };
+const scaleGrid = fn => { const cu = PW / 25, cv = PH / 8; for (let i = Math.floor(PW * .17 / cu); i < 25; i++) for (let j = -1; j < 9; j++) fn(i * cu, (j + .5 - .5 * (i % 2)) * cv, cu, cv); };
+function pineTex() {
+  if (pineCan) return pineCan;
+  const c = pineCan = newPattern(), g = c.getContext('2d');
+  scaleGrid((x, y, cu, cv) => { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, 'rgba(10,8,6,.62)'); gr.addColorStop(.45, 'rgba(10,8,6,.5)'); gr.addColorStop(1, 'rgba(10,8,6,0)'); g.save(); g.translate(x + cu * .36, y); g.scale(cu * .56, cv * .5); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); });
+  return c;
+}
+function kageTex() {                                            // a soft black net, only where the koi is white
+  if (!kageC.ring) { const c = kageC.ring = newPattern(), g = c.getContext('2d'); g.strokeStyle = 'rgba(8,10,14,.2)'; g.lineCap = 'round';
+    for (const [lw, a] of [[7, .13], [3.2, .32]]) { g.lineWidth = lw; g.strokeStyle = `rgba(8,10,14,${a})`; scaleGrid((x, y, cu, cv) => { g.beginPath(); g.ellipse(x, y, cu * .84, cv * .67, 0, -1.25, 1.25); g.stroke(); }); } }
+  if (kageC.ver === studio.ver && kageC.c) return kageC.c;
+  const c = kageC.c || (kageC.c = newPattern()), g = c.getContext('2d'), ring = kageC.ring.getContext('2d').getImageData(0, 0, PW, PH), pd = studio.pat.getContext('2d').getImageData(0, 0, PW, PH).data, rd = ring.data;
+  for (let i = 0; i < rd.length; i += 4) { const m = Math.min(pd[i], pd[i + 1], pd[i + 2]) / 255; rd[i + 3] *= clamp((m - .5) / .32, 0, 1); }
+  g.putImageData(ring, 0, 0); kageC.ver = studio.ver; return c;
+}
+function edGeo(o) {
+  const cw = o ? o.cw : kCan.clientWidth || 600, ch = o ? o.ch : Math.min(cw * (COARSE || cw < 560 ? .5 : .42), Math.max(150, innerHeight * .4)), fly = studio.fins === 'butterfly';
+  const L0 = cw * (fly ? .6 : .7), L = Math.min(L0, ch * (fly ? 1.45 : 1.85)), x0 = L < L0 ? (cw - L * (fly ? 1.5 : 1.3)) / 2 : cw * (fly ? .06 : .07);   // on a short screen the koi fits the height
   return { cw, ch, L, x0, cy: ch * .5 };
 }
 function sizeEditor() {
@@ -2136,8 +2231,8 @@ function sizeEditor() {
   kCan.style.height = ch + 'px'; kCan.width = Math.round(cw * d); kCan.height = Math.round(ch * d); kCan.dpr = d;
 }
 function finTint(pat, u, v) { const d = pat.getContext('2d').getImageData(Math.min(PW - 1, u * PW | 0), Math.min(PH - 1, v * PH | 0), 1, 1).data; return [d[0], d[1], d[2]]; }
-function drawEditor() {
-  const { cw, ch, L, x0, cy } = edGeo(), g = kg, d = kCan.dpr || 1, fly = studio.fins === 'butterfly', t = performance.now() / 1000;
+function drawEditor(o) {
+  const { cw, ch, L, x0, cy } = edGeo(o), g = o ? o.g : kg, d = o ? 1 : kCan.dpr || 1, fly = studio.fins === 'butterfly', t = performance.now() / 1000;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, cw, ch);
   // water and a dappled bottom
   let gr = g.createLinearGradient(0, 0, cw, ch); gr.addColorStop(0, '#173a33'); gr.addColorStop(1, '#0b201c'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
@@ -2146,7 +2241,7 @@ function drawEditor() {
   g.globalAlpha = 1;
   // shadow
   g.save(); g.filter = 'blur(10px)'; g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x0 + L * .48 + 14, cy + 18, L * .5, L * .1, 0, 0, TAU); g.fill(); g.restore();
-  const hwAt = u => wf(u) * L;
+  const hwAt = u => wf(u) * L * studio.fat;
   // fins
   const tintP = finTint(studio.pat, .22, .05), tintT = finTint(studio.pat, .975, .5);
   const finCol = (c, a) => `rgba(${lerp(c[0], 240, .35) | 0},${lerp(c[1], 236, .35) | 0},${lerp(c[2], 228, .35) | 0},${a})`;
@@ -2155,7 +2250,10 @@ function drawEditor() {
     const a = (fly ? .8 : .7) + .12 * Math.sin(t * 1.4 + side);
     g.save(); g.translate(xp, cy + side * hwAt(.2) * .8); g.rotate(side * a);
     gr = g.createLinearGradient(0, 0, PL, 0); gr.addColorStop(0, finCol(tintP, .85)); gr.addColorStop(1, finCol(tintP, .3));
-    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -PWd * .15); g.quadraticCurveTo(PL * .7, -PWd * .55, PL, 0); g.quadraticCurveTo(PL * .7, PWd * .55, 0, PWd * .15); g.fill();
+    const fp = new Path2D(); fp.moveTo(0, -PWd * .15); fp.quadraticCurveTo(PL * .7, -PWd * .55, PL, 0); fp.quadraticCurveTo(PL * .7, PWd * .55, 0, PWd * .15);
+    g.fillStyle = gr; g.fill(fp);
+    if (studio.finc === 'guro' || studio.finc === 'aka') { const m = studio.finc === 'guro' ? '14,12,10' : '199,51,25', mg = g.createLinearGradient(0, 0, PL, 0); mg.addColorStop(0, `rgba(${m},.9)`); mg.addColorStop(fly ? .16 : .24, `rgba(${m},.86)`); mg.addColorStop(fly ? .46 : .64, `rgba(${m},0)`); g.fillStyle = mg; g.fill(fp); }
+    if (studio.finc === 'stripe') { g.save(); g.clip(fp); g.strokeStyle = 'rgba(16,13,11,.5)'; g.lineWidth = PWd * .12; for (const k of [-2.2, 0, 2.2]) { g.beginPath(); g.moveTo(PL * .12, 0); g.lineTo(PL, k * PWd * .08); g.stroke(); } g.restore(); }
     g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = .8; for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(0, 0); g.lineTo(PL * .95, k * PWd * .08); g.stroke(); }
     g.restore();
   }
@@ -2164,6 +2262,7 @@ function drawEditor() {
     gr = g.createLinearGradient(0, 0, TL, 0); gr.addColorStop(0, finCol(tintT, .85)); gr.addColorStop(1, finCol(tintT, .35));
     g.fillStyle = gr; g.beginPath(); g.moveTo(0, -w0); g.quadraticCurveTo(TL * .6, -w1 * .7, TL * 1.02, -w1); g.quadraticCurveTo(TL * .72, -w1 * .25, TL * .7, 0); g.quadraticCurveTo(TL * .72, w1 * .25, TL * 1.02, w1); g.quadraticCurveTo(TL * .6, w1 * .7, 0, w0); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = .8; for (let k = -6; k <= 6; k++) { g.beginPath(); g.moveTo(0, k * w0 * .12); g.lineTo(TL * (1 - .28 * (1 - Math.abs(k) / 6)), k * w1 / 6); g.stroke(); }
+    if (studio.finc === 'stripe') { g.strokeStyle = 'rgba(16,13,11,.42)'; g.lineWidth = w1 * .1; for (const k of [-4.4, -1.6, 1.6, 4.4]) { g.beginPath(); g.moveTo(TL * .1, k * w0 * .12); g.lineTo(TL * (1 - .28 * (1 - Math.abs(k) / 6)) * .96, k * w1 / 6); g.stroke(); } }
     g.restore(); }
   // the body: the pattern, shaded and scaled, then warped onto the outline column by column
   const c = comp.getContext('2d');
@@ -2171,6 +2270,7 @@ function drawEditor() {
   const sk = studio.scales === 'doitsu' ? 'doitsu' : 'norm', nk = sk + (studio.net > .5 ? 'n' : '');
   if (!scaleCan[nk]) scaleCan[nk] = scaleTex(sk, studio.net > .5 ? 1 : 0);
   c.drawImage(scaleCan[nk], 0, 0);
+  if (studio.skin === 'pine') c.drawImage(pineTex(), 0, 0); else if (studio.skin === 'kage') c.drawImage(kageTex(), 0, 0);
   c.drawImage(shadeStrip, 0, 0, PW, PH);
   c.globalCompositeOperation = 'lighter';
   gr = c.createLinearGradient(0, 0, 0, PH); const hlA = studio.metal ? .34 : .14; gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.32, `rgba(255,255,255,${hlA})`); gr.addColorStop(.5, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, PW, PH);
@@ -2186,25 +2286,82 @@ function drawEditor() {
   // the dorsal fin ridge
   g.strokeStyle = 'rgba(20,14,10,.28)'; g.lineWidth = L * .012; g.beginPath(); g.moveTo(x0 + L * .32, cy); g.lineTo(x0 + L * .62, cy); g.stroke();
   // brush preview
-  if (studio.hover) { const r = brushR(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(studio.hover[0], studio.hover[1], r, 0, TAU); g.stroke(); }
+  if (studio.hover && !o) { const r = brushR(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(studio.hover[0], studio.hover[1], r, 0, TAU); g.stroke(); }
 }
 const brushR = () => ({ s: 5, m: 11, l: 21 }[studio.size]) * (edGeo().L / 420);
-function edToUV(x, y) { const { L, x0, cy } = edGeo(), u = (x - x0) / L, hw = Math.max(1, wf(clamp(u, 0, 1)) * L); return [u, (y - (cy - hw)) / (2 * hw), hw, L]; }
+function edToUV(x, y) { const { L, x0, cy } = edGeo(), u = (x - x0) / L, hw = Math.max(1, wf(clamp(u, 0, 1)) * L * studio.fat); return [u, (y - (cy - hw)) / (2 * hw), hw, L]; }
 function paintAt(x, y) {
   const [u, v, hw, L] = edToUV(x, y); if (u < -.03 || u > 1.03 || v < -.25 || v > 1.25) return;
-  const r = brushR(), g = studio.pat.getContext('2d');
-  g.fillStyle = KC[studio.color].c; g.beginPath(); g.ellipse(u * PW, v * PH, r / L * PW, r / (2 * hw) * PH, 0, 0, TAU); g.fill();
+  const r = brushR(), g = studio.pat.getContext('2d'), rx = r / L * PW, ry = r / (2 * hw) * PH, K = KC[studio.color], t = studio.tex;
+  const dots = t === 'spots' ? Array.from({ length: Math.random() < .5 ? 1 : 0 }, () => { const a = Math.random() * TAU, q = Math.sqrt(Math.random()) * .8; return [Math.cos(a) * q, Math.sin(a) * q, .16 + Math.random() * .24]; }) : null;
+  for (const m of studio.mirror ? [1, -1] : [1]) {
+    const cx = u * PW, cy = (m > 0 ? v : 1 - v) * PH;
+    if (t === 'soft') { const gr = g.createRadialGradient(0, 0, 0, 0, 0, 1); gr.addColorStop(0, `rgba(${K.rgb},.3)`); gr.addColorStop(.55, `rgba(${K.rgb},.16)`); gr.addColorStop(1, `rgba(${K.rgb},0)`); g.save(); g.translate(cx, cy); g.scale(rx * 1.25, ry * 1.25); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.fill(); g.restore(); }
+    else if (dots) { g.fillStyle = K.c; for (const [dx, dy, rr] of dots) { g.beginPath(); g.ellipse(cx + dx * rx * 1.4, cy + dy * m * ry * 1.4, rr * rx * 1.4, rr * ry * 1.4, 0, 0, TAU); g.fill(); } }
+    else { g.fillStyle = K.c; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); }
+  }
+  studio.ver++;
+}
+function varThumbs() {                                          // a small koi for each variety card, drawn the first time the tab opens
+  for (const b of document.querySelectorAll('#kVars .vc')) {
+    const cv = b.querySelector('canvas'); if (cv.done) continue; cv.done = true;
+    const V = VARIETIES[b.dataset.k], d = Math.min(devicePixelRatio || 1, 2), w = cv.width = Math.round(96 * d), h = cv.height = Math.round(34 * d), g = cv.getContext('2d');
+    const pat = newPattern(); V.gen(pat.getContext('2d'), mulberry32(17 + STUDIO_VARS.indexOf(b.dataset.k)));
+    const c = newPattern(), cg = c.getContext('2d'); cg.drawImage(pat, 0, 0); cg.drawImage(shadeStrip, 0, 0, PW, PH);
+    cg.globalCompositeOperation = 'lighter'; const hg = cg.createLinearGradient(0, 0, 0, PH); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.32, `rgba(255,255,255,${V.metal ? .4 : .14})`); hg.addColorStop(.5, 'rgba(255,255,255,0)'); cg.fillStyle = hg; cg.fillRect(0, 0, PW, PH);
+    const L = w * .7, x0 = w * .06, cy = h * .5, t = finTint(pat, .975, .5), pt = finTint(pat, .22, .05), fc = (q, a) => `rgba(${lerp(q[0], 240, .35) | 0},${lerp(q[1], 236, .35) | 0},${lerp(q[2], 228, .35) | 0},${a})`;
+    g.fillStyle = fc(t, .7); g.beginPath(); g.moveTo(x0 + L * .98, cy - L * .03); g.quadraticCurveTo(x0 + L * 1.18, cy - L * .1, x0 + L * 1.3, cy - L * .16); g.quadraticCurveTo(x0 + L * 1.2, cy, x0 + L * 1.3, cy + L * .16); g.quadraticCurveTo(x0 + L * 1.18, cy + L * .1, x0 + L * .98, cy + L * .03); g.fill();
+    g.fillStyle = fc(pt, .7); for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x0 + L * .27, cy + sd * L * .12, L * .085, L * .035, sd * .7, 0, TAU); g.fill(); }
+    if (V.finc === 'guro' || V.finc === 'aka') { g.fillStyle = V.finc === 'guro' ? 'rgba(14,12,10,.85)' : 'rgba(199,51,25,.85)'; for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(x0 + L * .24, cy + sd * L * .1, L * .045, L * .025, sd * .7, 0, TAU); g.fill(); } }
+    for (let x = x0; x < x0 + L; x += 1) { const u = (x - x0) / L, hw = wf(u) * L; if (hw < .3) continue; g.drawImage(c, Math.min(PW - 1, u * PW), 0, Math.max(1, PW / L), PH, x, cy - hw, 1.6, hw * 2); }
+    g.fillStyle = '#0d0a08'; for (const sd of [-1, 1]) { g.beginPath(); g.arc(x0 + L * .075, cy + sd * wf(.075) * L * .66, Math.max(.8, L * .016), 0, TAU); g.fill(); }
+  }
+}
+function certificate() {                                        // a breeder's certificate, as koi come with: picture, name, variety, marks
+  const r = studio.label || classify(studio.pat, { ...studio, user: true }), name = ($('#kName').value.trim() || $('#kName').placeholder).slice(0, 16);
+  const CW = 1200, CH = 1500, c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+  g.fillStyle = '#f2ece0'; g.fillRect(0, 0, CW, CH);
+  const rnd = mulberry32(9); g.fillStyle = 'rgba(120,96,60,.05)'; for (let i = 0; i < 900; i++) g.fillRect(rnd() * CW, rnd() * CH, 1 + rnd() * 2, 1 + rnd() * 2);
+  g.strokeStyle = '#a8382a'; g.lineWidth = 3; g.strokeRect(40, 40, CW - 80, CH - 80); g.lineWidth = 1.2; g.strokeRect(54, 54, CW - 108, CH - 108);
+  const RED = '#a8382a', INK = '#1f1a14', MUTE = '#6b6052', SER = "'Instrument Serif', Georgia, serif", SC = "'IM Fell English SC', Georgia, serif", SANS = "Inter, system-ui, sans-serif";
+  g.textBaseline = 'alphabetic';
+  // the mark
+  g.font = `400 34px ${SER}`; const mw = g.measureText('Dailies').width + 28; g.strokeStyle = RED; g.lineWidth = 2; g.strokeRect(110, 104, mw, 52); g.lineWidth = 1; g.strokeRect(115, 109, mw - 10, 42); g.fillStyle = RED; g.fillText('Dailies', 124, 141);
+  g.font = `400 22px ${SANS}`; g.fillStyle = MUTE; g.fillText('No. 004 — Koi', 110 + mw + 18, 138);
+  g.font = `400 30px ${SC}`; g.fillStyle = RED; g.textAlign = 'center'; g.letterSpacing = '6px'; g.fillText('Certificate of a koi', CW / 2, 250); g.letterSpacing = '0px';
+  // the koi, in its water
+  const pw = 1000, ph = 420, pc = document.createElement('canvas'); pc.width = pw; pc.height = ph; drawEditor({ g: pc.getContext('2d'), cw: pw, ch: ph });
+  g.save(); const px = (CW - pw) / 2, py = 300; g.beginPath(); g.roundRect(px, py, pw, ph, 18); g.clip(); g.drawImage(pc, px, py); g.restore();
+  g.strokeStyle = 'rgba(31,26,20,.25)'; g.lineWidth = 1; g.beginPath(); g.roundRect(px, py, pw, ph, 18); g.stroke();
+  g.fillStyle = INK; g.font = `400 112px ${SER}`; g.fillText(name, CW / 2, 860);
+  g.font = `italic 400 54px ${SER}`; g.fillStyle = RED; g.fillText(r.name, CW / 2, 936);
+  // its line, wrapped
+  g.font = `400 25px ${SANS}`; g.fillStyle = MUTE; const words = r.desc.split(' '); let line = '', y = 1000; const lines = [];
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > 900 && line) { lines.push(line); line = w; } else line = t; } if (line) lines.push(line);
+  for (const l of lines.slice(0, 5)) { g.fillText(l, CW / 2, y); y += 38; }
+  // the particulars
+  const rows = [['Scales', { norm: 'Scales', doitsu: 'Doitsu', ginrin: 'Gin-rin' }[studio.scales]], ['Shine', studio.metal ? 'Metallic' : 'Matte'], ['Skin', { pine: 'Pinecone', kage: 'Shadow' }[studio.skin] || (studio.net >= .5 ? 'Net' : 'Clean')],
+    ['Fins', (studio.fins === 'butterfly' ? 'Butterfly' : 'Short') + ({ guro: ', motoguro', aka: ', motoaka', stripe: ', striped' }[studio.finc] || '')], ['Build', { slim: 'Slim', classic: 'Classic', full: 'Full' }[buildOf(studio.fat)]], ['Age', { tosai: 'Tosai', nisai: 'Nisai', jumbo: 'Jumbo' }[studio.age]]];
+  y = Math.max(y + 30, 1200); g.textAlign = 'left';
+  rows.forEach(([k, v], i) => { const cx = 170 + (i % 3) * 300, cy2 = y + (i / 3 | 0) * 74; g.font = `400 19px ${SC}`; g.fillStyle = RED; g.letterSpacing = '3px'; g.fillText(k, cx, cy2); g.letterSpacing = '0px'; g.font = `400 34px ${SER}`; g.fillStyle = INK; g.fillText(v, cx, cy2 + 36); });
+  const dt = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  g.font = `400 22px ${SANS}`; g.fillStyle = MUTE; g.fillText(`Bred in your pond, ${dt}`, 170, CH - 110);
+  // the stamp
+  g.save(); g.translate(CW - 210, CH - 160); g.rotate(-.18); g.globalAlpha = .82; g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 74, 0, TAU); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 64, 0, TAU); g.stroke();
+  g.fillStyle = RED; g.textAlign = 'center'; g.font = `400 34px ${SER}`; g.fillText('Dailies', 0, 4); g.font = `400 15px ${SC}`; g.letterSpacing = '2px'; g.fillText('No. 004', 0, 31); g.letterSpacing = '0px'; g.restore();
+  c.toBlob(b => { if (b) { download(b, `dailies-004-koi-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'koi'}-certificate.png`); toastMsg(`A certificate for ${name}, saved`); } }, 'image/png');
 }
 function pushUndo() { studio.undo.push(studio.pat.getContext('2d').getImageData(0, 0, PW, PH)); if (studio.undo.length > 25) studio.undo.shift(); }
 function undo() { const d = studio.undo.pop(); if (!d) return; studio.pat.getContext('2d').putImageData(d, 0, 0); relabel(); drawEditor(); }
 function relabel() {
-  const r = classify(studio.pat, studio); studio.label = r;
+  studio.ver++;
+  const r = classify(studio.pat, { ...studio, user: true }); studio.label = r;
   $('#kVar').textContent = r.name; $('#kDesc').textContent = r.desc;
 }
 function setVariety(k, rng = Math.random) {
   pushUndo(); const V = VARIETIES[k]; studio.variety = k;
   V.gen(studio.pat.getContext('2d'), rng);
-  studio.metal = V.metal ? 1 : 0; studio.net = V.net || 0; studio.scales = V.scales || 'norm';
+  studio.metal = V.metal ? 1 : 0; studio.net = V.net || 0; studio.scales = V.scales || 'norm'; studio.skin = V.skin || ''; studio.finc = V.finc || '';
   syncStudioUI(); relabel(); drawEditor();
 }
 function syncStudioUI() {
@@ -2214,16 +2371,26 @@ function syncStudioUI() {
   for (const b of document.querySelectorAll('#kScales .tb')) b.setAttribute('aria-pressed', b.dataset.v === studio.scales);
   for (const b of document.querySelectorAll('#kShine .tb')) b.setAttribute('aria-pressed', +b.dataset.v === studio.metal);
   for (const b of document.querySelectorAll('#kFins .tb')) b.setAttribute('aria-pressed', b.dataset.v === studio.fins);
-  for (const b of document.querySelectorAll('#kVars .tb')) b.setAttribute('aria-pressed', b.dataset.k === studio.variety);
+  for (const b of document.querySelectorAll('#kVars .vc')) b.setAttribute('aria-pressed', b.dataset.k === studio.variety);
+  for (const b of document.querySelectorAll('#kTex .tb')) b.setAttribute('aria-pressed', b.dataset.v === studio.tex);
+  $('#kMirror').setAttribute('aria-pressed', studio.mirror);
+  const skinK = studio.skin || (studio.net >= .5 ? 'net' : 'clean');
+  for (const b of document.querySelectorAll('#kSkin .tb')) b.setAttribute('aria-pressed', b.dataset.v === skinK);
+  for (const b of document.querySelectorAll('#kFinc .tb')) b.setAttribute('aria-pressed', b.dataset.v === studio.finc);
+  for (const b of document.querySelectorAll('#kBuild .tb')) b.setAttribute('aria-pressed', b.dataset.v === buildOf(studio.fat));
+  for (const b of document.querySelectorAll('#kAge .tb')) b.setAttribute('aria-pressed', b.dataset.v === studio.age);
+  for (const b of document.querySelectorAll('#kTabs .tab')) { const on = b.dataset.t === studio.tab; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; }
+  for (const p of document.querySelectorAll('#studio .pane')) p.classList.toggle('on', p.dataset.t === studio.tab);
+  if (studio.tab === 'vars') varThumbs();
 }
 function openStudio(f, vk) {
   closeScenes();
   if (EMBED) return;
   closePond();
-  studio.editing = f || null; studio.undo = [];
+  studio.editing = f || null; studio.undo = []; studio.tab = 'paint'; studio.ver++;
   const g = studio.pat.getContext('2d');
-  if (f) { g.clearRect(0, 0, PW, PH); g.drawImage(f.pat, 0, 0); studio.metal = f.metal; studio.net = f.net; studio.scales = f.scales; studio.fins = f.fins; studio.variety = ''; $('#kName').value = f.name; }
-  else { const k = vk || ['kohaku', 'sanke', 'showa', 'tancho'][Math.random() * 4 | 0]; studio.fins = 'norm'; VARIETIES[k].gen(g, Math.random); const V = VARIETIES[k]; studio.variety = k; studio.metal = V.metal ? 1 : 0; studio.net = V.net || 0; studio.scales = V.scales || 'norm'; $('#kName').value = ''; }
+  if (f) { g.clearRect(0, 0, PW, PH); g.drawImage(f.pat, 0, 0); studio.metal = f.metal; studio.net = f.net; studio.scales = f.scales; studio.fins = f.fins; studio.skin = f.skin || ''; studio.finc = f.finc || ''; studio.fat = f.fat || 1; studio.age = ageOf(f.size || 1); studio.variety = ''; $('#kName').value = f.name; }
+  else { const k = vk || ['kohaku', 'sanke', 'showa', 'tancho'][Math.random() * 4 | 0]; studio.fins = 'norm'; studio.fat = 1; studio.age = 'nisai'; VARIETIES[k].gen(g, Math.random); const V = VARIETIES[k]; studio.variety = k; studio.metal = V.metal ? 1 : 0; studio.net = V.net || 0; studio.scales = V.scales || 'norm'; studio.skin = V.skin || ''; studio.finc = V.finc || ''; $('#kName').value = ''; }
   $('#kName').placeholder = NAMES[Math.random() * NAMES.length | 0];
   $('#kRelease').textContent = f ? 'Back into the pond' : 'Let it go in the pond';
   studio.open = true; studioEl.classList.add('open'); studioEl.setAttribute('aria-hidden', 'false'); studioEl.inert = false;
@@ -2235,18 +2402,18 @@ function closeStudio() { studio.open = false; studio.anim = false; studioEl.clas
 function releaseKoi() {
   const name = ($('#kName').value.trim() || $('#kName').placeholder).slice(0, 16);
   const pat = newPattern(); pat.getContext('2d').drawImage(studio.pat, 0, 0);
-  const opts = { name, pat, metal: studio.metal, net: studio.net, scales: studio.scales, fins: studio.fins, size: .92 + Math.random() * .16, fat: 1, user: true };
+  const opts = { name, pat, metal: studio.metal, net: studio.net, scales: studio.scales, fins: studio.fins, skin: studio.skin, finc: studio.finc, size: AGE[studio.age] * (.96 + Math.random() * .08), fat: studio.fat, user: true };
   let f;
   if (studio.editing && fish.includes(studio.editing)) {
-    f = studio.editing; Object.assign(f, { name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins }); f.label = classify(pat, f); f.cols = null; updateRow(f);
-    const u = userKoi.find(k => k.id === f.id); if (u) Object.assign(u, { name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins });
+    f = studio.editing; const was = f.size; if (ageOf(was) === studio.age) opts.size = was; Object.assign(f, { name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins, skin: opts.skin, finc: opts.finc, fat: opts.fat, size: opts.size }); f.L *= opts.size / was; f.label = classify(pat, f); f.cols = null; updateRow(f);
+    const u = userKoi.find(k => k.id === f.id); if (u) Object.assign(u, { name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins, skin: opts.skin, finc: opts.finc, fat: opts.fat, size: opts.size });
     toastMsg(`${name} is back in the pond`);
   } else {
     const x = W * .5 + (Math.random() - .5) * W * .2, y = H * (portrait ? .42 : .5);
     f = addFish({ ...opts, x, y, L: baseL(), z: .05, ang: Math.random() * TAU });
     f.speed = 160 * U; f.tz = .5; f.wt = 1.5;
     disturb(x, y, 26 * U, 2.2); setTimeout(() => disturb(x + 10, y, 14 * U, 1), 120); splash();
-    userKoi.push({ id: f.id, name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins, size: opts.size });
+    userKoi.push({ id: f.id, name, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins, skin: opts.skin, finc: opts.finc, fat: opts.fat, size: opts.size });
     if (userKoi.length > 6) { const gone = userKoi.shift(); const gi = fish.findIndex(q => q.id === gone.id); if (gi >= 0) { fish.splice(gi, 1); assignRows(); } setTimeout(() => toastMsg(`${gone.name} swam off to make room`), 2600); }
   }
   saveKoi(); closeStudio();
@@ -2255,7 +2422,7 @@ function releaseKoi() {
 // your koi are kept on this device
 const STORE = 'dailies-004-koi';
 let userKoi = [];
-function saveKoi() { try { localStorage.setItem(STORE, JSON.stringify(userKoi.map(k => ({ id: k.id, name: k.name, png: k.pat.toDataURL('image/png'), metal: k.metal, net: k.net, scales: k.scales, fins: k.fins, size: k.size })))); } catch (e) { toastMsg('Couldn’t keep your koi on this device'); } }
+function saveKoi() { try { localStorage.setItem(STORE, JSON.stringify(userKoi.map(k => ({ id: k.id, name: k.name, png: k.pat.toDataURL('image/png'), metal: k.metal, net: k.net, scales: k.scales, fins: k.fins, skin: k.skin || '', finc: k.finc || '', fat: k.fat || 1, size: k.size })))); } catch (e) { toastMsg('Couldn’t keep your koi on this device'); } }
 function loadKoi() {
   let list = []; try { list = JSON.parse(localStorage.getItem(STORE) || '[]'); } catch (e) {}
   if (params.has('fresh') || CLEAN && !params.has('mine')) list = [];
@@ -2285,17 +2452,26 @@ kCan.addEventListener('pointerup', edUp); kCan.addEventListener('pointercancel',
 kCan.addEventListener('pointerleave', () => { studio.hover = null; });
 {
   const pal = $('#kPal');
-  KCK.forEach((k, i) => { const b = document.createElement('button'); b.className = 'sw'; b.dataset.c = k; b.style.setProperty('--c', KC[k].c); b.setAttribute('aria-label', `${KC[k].n}, ${KC[k].en} (${i + 1})`); b.title = `${KC[k].n} · ${KC[k].en}`; b.onclick = () => { studio.color = k; syncStudioUI(); }; pal.appendChild(b); });
+  KCK.forEach((k, i) => { const b = document.createElement('button'); b.className = 'sw'; b.dataset.c = k; b.style.setProperty('--c', KC[k].c); b.setAttribute('aria-label', `${KC[k].n}, ${KC[k].en} (${(i + 1) % 10})`); b.title = `${KC[k].n} · ${KC[k].en}`; b.onclick = () => { studio.color = k; syncStudioUI(); }; pal.appendChild(b); });
   const cn = document.createElement('span'); cn.className = 'cname'; pal.appendChild(cn);
   const vars = $('#kVars');
-  for (const k of STUDIO_VARS) { const b = document.createElement('button'); b.className = 'tb'; b.dataset.k = k; b.textContent = VARIETIES[k].n; b.onclick = () => setVariety(k); vars.appendChild(b); }
+  for (const k of STUDIO_VARS) { const b = document.createElement('button'); b.className = 'vc'; b.dataset.k = k; b.setAttribute('aria-label', VARIETIES[k].n); const cv = document.createElement('canvas'); b.append(cv, VARIETIES[k].n); b.onclick = () => setVariety(k); vars.appendChild(b); }
+  for (const b of document.querySelectorAll('#kTabs .tab')) b.onclick = () => { studio.tab = b.dataset.t; syncStudioUI(); };
+  $('#kTabs').addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); e.stopPropagation(); const T = ['paint', 'vars', 'fish'], i = (T.indexOf(studio.tab) + (e.key === 'ArrowRight' ? 1 : 2)) % 3; studio.tab = T[i]; syncStudioUI(); $(`#kTabs [data-t=${T[i]}]`).focus(); });
+  for (const b of document.querySelectorAll('#kTex .tb')) b.onclick = () => { studio.tex = b.dataset.v; syncStudioUI(); };
+  $('#kMirror').onclick = () => { studio.mirror = !studio.mirror; syncStudioUI(); };
+  for (const b of document.querySelectorAll('#kSkin .tb')) b.onclick = () => { const v = b.dataset.v; studio.skin = v === 'pine' || v === 'kage' ? v : ''; studio.net = v === 'net' ? 1 : 0; syncStudioUI(); relabel(); drawEditor(); };
+  for (const b of document.querySelectorAll('#kFinc .tb')) b.onclick = () => { studio.finc = b.dataset.v; syncStudioUI(); relabel(); drawEditor(); };
+  for (const b of document.querySelectorAll('#kBuild .tb')) b.onclick = () => { studio.fat = BUILD[b.dataset.v]; syncStudioUI(); drawEditor(); };
+  for (const b of document.querySelectorAll('#kAge .tb')) b.onclick = () => { studio.age = b.dataset.v; syncStudioUI(); relabel(); drawEditor(); };
+  $('#kCert').onclick = certificate;
   for (const b of document.querySelectorAll('#kSize .tb')) b.onclick = () => { studio.size = b.dataset.s; syncStudioUI(); };
   for (const b of document.querySelectorAll('#kScales .tb')) b.onclick = () => { studio.scales = b.dataset.v; syncStudioUI(); relabel(); drawEditor(); };
   for (const b of document.querySelectorAll('#kShine .tb')) b.onclick = () => { studio.metal = +b.dataset.v; syncStudioUI(); relabel(); drawEditor(); };
   for (const b of document.querySelectorAll('#kFins .tb')) b.onclick = () => { studio.fins = b.dataset.v; syncStudioUI(); relabel(); drawEditor(); };
   $('#kFill').onclick = () => { pushUndo(); fill(studio.pat.getContext('2d'), studio.color); studio.variety = ''; syncStudioUI(); relabel(); drawEditor(); };
   $('#kUndo').onclick = undo;
-  $('#kDice').onclick = () => { const k = STUDIO_VARS[Math.random() * (STUDIO_VARS.length - 1) | 0]; setVariety(k); if (Math.random() < .25) { studio.fins = 'butterfly'; } if (Math.random() < .2 && studio.scales === 'norm') studio.scales = 'ginrin'; syncStudioUI(); relabel(); drawEditor(); };
+  $('#kDice').onclick = () => { const k = STUDIO_VARS[Math.random() * (STUDIO_VARS.length - 1) | 0]; setVariety(k); studio.fins = Math.random() < .25 ? 'butterfly' : 'norm'; if (Math.random() < .2 && studio.scales === 'norm') studio.scales = 'ginrin'; studio.fat = [.9, 1, 1, 1.12][Math.random() * 4 | 0]; syncStudioUI(); relabel(); drawEditor(); };
   $('#kRelease').onclick = releaseKoi;
   $('#studio .x').onclick = closeStudio;
   studioEl.inert = true;
@@ -2700,7 +2876,8 @@ window.addEventListener('keydown', e => {
   if (tg.closest && tg.closest('input,select,textarea')) { if (k === 'enter' && studio.open) releaseKoi(); return; }
   if ((k === ' ' || k === 'enter') && tg.closest && tg.closest('button,a,[role=button]')) return;
   if (studio.open) {
-    if (/^[1-8]$/.test(k)) { studio.color = KCK[+k - 1]; syncStudioUI(); return; }
+    if (/^[0-9]$/.test(k)) { studio.color = KCK[(+k + 9) % 10]; syncStudioUI(); return; }
+    if (k === 'm') { studio.mirror = !studio.mirror; syncStudioUI(); return; }
     if (k === 'z') { undo(); return; }
     if (k === '[' || k === ']') { const o = ['s', 'm', 'l'], i = clamp(o.indexOf(studio.size) + (k === ']' ? 1 : -1), 0, 2); studio.size = o[i]; syncStudioUI(); return; }
   }
