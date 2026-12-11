@@ -52,6 +52,8 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 body.started #title{opacity:0;transform:translateY(12px)}
 #title::before{content:'';position:absolute;z-index:-1;left:-18vw;right:-18vw;top:-12vh;bottom:-10vh;background:radial-gradient(closest-side,rgba(20,14,6,.6),rgba(20,14,6,.34) 58%,rgba(1,3,2,0));pointer-events:none}
 @media (max-width:600px){#title{top:calc(max(18px,env(safe-area-inset-top)) + 74px);left:22px}#title h1{font-size:76px}}
+/* a phone on its side: a compact card that keeps clear of the camera and of Whole life */
+@media (max-height:500px) and (orientation:landscape){#title{top:calc(max(14px,env(safe-area-inset-top)) + 58px);left:max(22px,calc(env(safe-area-inset-left) + 12px));max-width:min(430px,46vw)}#title .dater{font-size:11px;margin-bottom:4px}#title h1{font-size:56px}#title p{font-size:13px;line-height:1.45;max-width:42ch}#title .hint{margin-top:10px;font-size:12px;padding:7px 13px}}
 /* toast */
 #toast{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(4,8,6,.86);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;white-space:nowrap;max-width:calc(100vw - 24px);z-index:4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -98,6 +100,7 @@ body.clean #star p{display:none}
 #card .new{display:inline-block;margin-left:8px;font:400 11px/1 var(--fell);letter-spacing:.18em;color:var(--warm);vertical-align:3px}
 #card h2{font:400 38px/1 var(--serif);color:var(--ink);margin:2px 0 2px;letter-spacing:-.005em;padding-right:24px}
 #card .sci{font:italic 400 17px/1.2 var(--serif);color:var(--mute)}
+#card .wxc{font:400 11px/1 var(--fell);letter-spacing:.2em;color:var(--warm);margin-top:8px}
 #card .meta{font-size:12px;margin:6px 0 4px;color:var(--mute)}
 #card .now{margin:10px 0 4px;padding:9px 12px;border-radius:10px;background:rgba(255,216,138,.08);color:var(--ink);font-size:13px}
 #card dl{margin-top:8px}
@@ -136,6 +139,9 @@ body.clean #star p{display:none}
 #guests .sp small i{width:6px;height:6px;border-radius:50%;background:var(--rc);flex:none}
 #guests .sp.no{cursor:default}
 #guests .sp.no b{color:var(--mute)}
+#guests .sp.no.wxg{cursor:pointer}
+#guests .sp .hn{display:block;font-size:11.5px;line-height:1.3;color:var(--mute);margin-top:3px}
+#guests .wxi{font-size:13px;color:var(--mute);margin:-2px 0 10px;line-height:1.45}
 #guests .sp.no canvas{background:none}
 #guests .tonight{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--warm);margin-left:auto}
 #guests .foot{margin-top:28px;font-size:12px;line-height:1.6}
@@ -324,7 +330,7 @@ body.idle #ctl .rb{opacity:1}
     <li><b>Meet the guests.</b> Tap an animal, insect, plant or fungus. Its card says what it gets from the tree, what it gives back, and what changes because it came. Close the card and the years pass until the next one arrives.</li>
     <li><b>Turn the rings.</b> The slice of wood at the bottom is the tree itself, one line for every few years. Turn it, or swipe across it, to move time. Tap one of the eight dots to go to that age. Nothing is locked, so go back whenever you like.</li>
     <li><b>Touch a scar.</b> When something hurts the tree, it stays in the wood: a bear in its youth, a fire in its old age. Tap the mark to go back to that year.</li>
-    <li><b>Send some weather.</b> A storm, a drought or a fire. Each does something different to a seedling, a giant and a log, and while the tree is alive each one leaves its own mark in the rings. Be careful with fire while the tree is young.</li>
+    <li><b>Send some weather.</b> A storm, a drought or a fire. Each does something different to a seedling, a giant and a log, and while the tree is alive each one leaves its own mark in the rings. Be careful with fire while the tree is young. Five guests come only with the weather you send: a burn morel, salmonberry, an orange jelly fungus and two jewel beetles, one drawn to thirsty trees and one to fire. The guest book says when each one comes.</li>
     <li><b>Climb.</b> Drag the picture (or scroll, or use the arrow keys) to go up into the crown or along the fallen log.</li>
     <li><b>Look inside.</b> The lens shows what is under the bark and in the soil. Some guests can only be met through it. Drag it over the tree, and tap whoever you find.</li>
     <li><b>Earn a star.</b> Meet all five guests of an age and it turns to a star, and the tree moves on to the next. If you can't see anyone new, follow the arrow.</li>
@@ -931,6 +937,18 @@ MODEL.chanterelle = { yaw: 0, pitch: .12, br: .01, make() { const p = []; for (c
 MODEL.truffle = { yaw: .3, br: .01, make() { const p = [], R = mulberry32(9); for (const [x, y, r] of [[-15, -10, 12], [9, -8, 9.4], [24, -13, 6.4]]) p.push(vol(x, y, 0, r, [150, 96, 58], { pat: (X, Y) => { BUMP = (fb(X * .4, Y * .4) - .5) * 2.4; GLOSS = .1; return set3([176, 118, 72], [98, 60, 40], fb(X * .3 + 5, Y * .3)); } }), ...Array.from({ length: 5 }, (_, i) => { const a = R() * TAU; return vol(x + Math.cos(a) * r * .6, y + Math.sin(a) * r * .5, r * .4, r * .5, [160, 104, 62], { pat: (X, Y) => { BUMP = (fb(X * .4, Y * .4) - .5) * 2; return set3([176, 118, 72], [98, 60, 40], fb(X * .3 + 5, Y * .3)); } }); })); return { b: 1.4, ao: 3, seed: 355, p }; } };
 MODEL.lettuce = { yaw: 0, pitch: .3, br: .01, make() { const p = [], R = mulberry32(12); for (let i = 0; i < 34; i++) { const a = R() * TAU, d = Math.sqrt(R()) * 26, x = Math.cos(a) * d * 1.3, y = -12 + Math.sin(a) * d * .7, r = 4.6 + R() * 4; for (let j = 0; j < 4; j++) { const b = a + (j - 1.5) * .6; p.push({ a: [x, y, d * .05 + R() * 5], b: [x + Math.cos(b) * r * 1.4, y + Math.sin(b) * r * 1.1, 3 + R() * 7], r0: r * .6, r1: r * .5, c: [186, 206, 138], f: .34, u0: 0, u1: 1, pat: (X, Y, u) => { const w = worley(X * .42, Y * .42); BUMP = sstep(0, .5, w.e - w.d) * 1.1; return set3([132, 156, 92], [214, 226, 164], sstep(.0, .5, w.e - w.d) * .8 + u * .2); } }); } } return { b: .5, ao: 2.4, seed: 356, p }; } };
 MODEL.batbody.sc = 1.2;
+// the guests the weather calls: a burn morel, salmonberry, an orange jelly fungus and two jewel beetles
+MODEL.morel = { yaw: 0, pitch: .14, br: .01, make() { const p = []; for (const [x, z, k] of [[-16, 3, 1], [9, -3, 1.2], [28, 5, .72]]) { const pit = (X, Y) => { if (Y > -10 * k) { BUMP = (vn(X * .8, Y * .8) - .5) * .5; return set3([232, 220, 196], [206, 190, 160], vn(X * .3, Y * .3)); } const w = worley(X * .5 / k, Y * .3 / k), e = sstep(0, .3, w.e - w.d); BUMP = -e * 1.4; GLOSS = .12; return set3([58, 44, 36], [150, 118, 84], e); };
+    p.push(...ch([[x, 1, z, 4 * k], [x, -9 * k, z, 4.4 * k], [x, -12 * k, z, 6.6 * k], [x, -20 * k, z, 6.4 * k], [x, -28 * k, z, 4.6 * k], [x, -34 * k, z, 1.6 * k]], [120, 96, 70], { pat: pit, n: 4 })); } return { b: 1.1, ao: 2.6, seed: 357, sm: .3, p }; } };
+MODEL.jelly = { yaw: 0, pitch: .3, br: .01, make() { const p = [], R = mulberry32(21); for (let i = 0; i < 11; i++) { const x = (R() - .5) * 44, y = -3 - R() * 7, r = 3 + R() * 4.4; p.push(vol(x, y, (R() - .5) * 10, r, [244, 150, 40], { pat: (X, Y) => { GLOSS = .75; BUMP = Math.sin(X * 1.3 + Y * .7) * Math.sin(Y * 1.1 - X * .4) * .6; return set3([252, 176, 52], [222, 112, 28], vn(X * .4, Y * .4)); } })); } return { b: 1.2, ao: 2, seed: 358, sm: .6, p }; } };
+MODEL.salmonberry = { yaw: 0, pitch: .1, br: .01, make() { const p = [], R = mulberry32(41); for (const [x0, lean, h] of [[-8, -24, 70], [4, 30, 80], [-2, 6, 92]]) { const tip = [x0 + lean, -h]; p.push(...ch([[x0, 1, 0, 1.8], [x0 + lean * .3, -h * .6, 0, 1.4], [tip[0], tip[1], 0, .8]], [150, 104, 70], { n: 3, pat: (X, Y) => set3([168, 118, 78], [120, 84, 58], vn(X * .5, Y * .5)) }));
+    for (let i = 0; i < 4; i++) { const t = .35 + i * .19, x = x0 + lean * t * t * .9 + lean * .1, y = -h * t, sd = i % 2 ? 1 : -1; for (const [da, L] of [[0, 15], [-.7, 11], [.7, 11]]) { const a = (sd > 0 ? -.3 : Math.PI + .3) + da * sd; p.push({ a: [x, y, 0], b: [x + Math.cos(a) * L, y - 4 + Math.sin(a) * L * .4, (R() - .5) * 10], r0: 4.4, r1: 1.6, c: [86, 128, 62], f: .22, u0: 0, u1: 1, pat: (X, Y, u, v) => { BUMP = Math.sin(u * 18) * .2; return set3([74, 116, 54], [120, 156, 84], vn(X * .3, Y * .3) * .7); } }); } }
+    const fl = (x, y) => { for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; p.push({ a: [x, y, 0], b: [x + Math.cos(a) * 5.4, y + Math.sin(a) * 5.4, 2], r0: 2.6, r1: 2.2, c: [224, 70, 128], f: .3, u0: 0, u1: 1, pat: () => set3([236, 96, 150], [196, 52, 108], .4) }); } p.push(vol(x, y, 2.4, 1.7, [240, 210, 120])); };
+    const berry = (x, y) => { for (let k = 0; k < 12; k++) { const a = k * 2.4, r = k < 7 ? 3 : 1.6; p.push(vol(x + Math.cos(a) * r, y + (k < 7 ? 0 : -2.4) + Math.sin(a) * r * .5, Math.sin(a) * r, 2.1, [242, 128, 52], { pat: (X, Y) => { GLOSS = .6; return set3([250, 150, 60], [222, 96, 40], vn(X * .9, Y * .9)); } })); } };
+    fl(tip[0], tip[1]); if (lean > 0) berry(x0 + lean * .62, -h * .66 + 4); else fl(x0 + lean * .5, -h * .58); } return { b: .7, ao: 2.2, seed: 360, sm: .4, p }; } };
+const jewel = (seed, sh, lo, hi, gl) => ({ yaw: .35, pitch: .42, sc: 2, walk: 6, make(o) { const m = MODEL.beetle.make(o); m.seed = seed; for (const q of m.p) { q.a = [q.a[0] * 1.14, q.a[1] * sh, q.a[2] * .86]; q.b = [q.b[0] * 1.14, q.b[1] * sh, q.b[2] * .86]; const f = q.pat; q.pat = f ? (X, Y, u, v, ny) => { const c = f(X, Y, u, v, ny), l = (c[0] + c[1] + c[2]) / 3; GLOSS = gl; return set3(lo.map(k => l * k), hi.map(k => l * k), sstep(.3, .9, vn(X * .3, Y * .3))); } : undefined; if (!f && q.c) q.c = q.c.map(k => k * lo[0]); } return m; } });   // the Douglas-fir beetle's body, made into a jewel beetle
+MODEL.borer = jewel(361, .8, [.5, .62, .44], [1.1, .86, .46], .85);       // metallic bronze-green
+MODEL.firebeetle = Object.assign(jewel(362, .86, [.22, .21, .2], [.5, .47, .43], .45), { yaw: .08, pitch: 1.25 });   // seen from behind as it climbs  // dull black
 // ───────────────────────────────────────────── the eight ages, and who comes to the tree in each
 const AGES = [
   { n: 'Seed', t: 'A fire has opened the forest. One winged seed lands in the sun.', end: 'It has roots, and a partner in the soil.', i: 'a seedling' },
@@ -1032,9 +1050,21 @@ const G = [
     gets: 'Nooks for a nest, and spiders by the hundred.', gives: 'The song of the place.', now: 'The log is nearly gone. The roots that held it stand up like stilts.', fact: 'It weighs less than two sheets of paper, yet its long, tumbling song fills the whole forest.' },
   { id: 'seed', st: 7, a: .64, n: 'Douglas fir seed', sci: 'Pseudotsuga menziesii', k: 1.6, L: 'over', f: 1, at: t => [120 + Math.sin(t * .5) * 46, -400 + Math.sin(t * .33) * 40], s: 34, call: 'seed', act: 'spin', por: 'seed', none: 1,
     gets: 'Not here: it is too shady now. It needs open ground and full sun.', gives: 'Everything, all over again.', now: 'The wind lifts it over the trees, toward a place where a fire has been.', fact: 'It weighs less than a grain of rice. Inside is a tree that could live for a thousand years.' },
+  // called by the weather: they come only after you send it (wx: which weather, at which ages; hint: where the book points)
+  { id: 'firebeetle', wx: ['fire', 5.6, 99], go: 5.8, st: 5, a: 0, n: 'Black fire beetle', sci: 'Melanophila acuminata', k: 2.4, L: 'over', at: t => { const p = onTrunk(260, .55); return [p[0], p[1] + Math.sin(t * .3) * 6]; }, s: 36, call: 'chew', rot: -1.57, hint: 'when fire reaches the dead tree',
+    gets: 'Freshly burnt wood. It flies toward smoke and heat, and lays its eggs in trees the fire has just killed, before anything else can move in.', gives: 'Grubs that begin the rot of the burnt wood, and food for the woodpeckers that come after them.', now: 'While the wood still smokes, black beetles land on the charred bark.', fact: 'It has two pits beside its middle legs that sense the heat of a fire from far away, so it can find a burn on the day it starts.' },
+  { id: 'morel', wx: ['fire', 2.3, 5.1], go: 3.5, st: 2, a: 0, n: 'Burn morel', sci: 'Morchella species', k: 2.3, L: 'ground', f: 1, at: () => [-150, gnd(-150) + 2], s: 70, call: 'pop', grow: 1, hint: 'after a fire on the ground under the grown tree',
+    gets: 'Something the fire leaves behind. The spring after a conifer forest burns, morels come up in their thousands, and nobody is quite sure why.', gives: 'Food for squirrels, deer and slugs, and spores for the wind to carry to the next burn.', now: 'The spring after the fire, they push up through the ash.', fact: 'Mushroom hunters follow maps of last year’s fires. A burn fruits for a year or two, then the morels are gone.' },
+  { id: 'salmonberry', wx: ['storm', 2.3, 5.1], go: 3.5, st: 2, a: 0, n: 'Salmonberry', sci: 'Rubus spectabilis', k: 1.2, L: 'ground', f: 1, at: () => [214, gnd(214)], s: 60, call: 'damp', grow: 1, hint: 'when a storm opens the crown',
+    gets: 'Light. When a storm tears limbs from the crown, sun reaches the forest floor, and it grows fast into the gap.', gives: 'Flowers early in spring, just as the rufous hummingbirds arrive, and berries for bears and birds.', now: 'Under the new gap, pink flowers open on the canes.', fact: 'Its berries can be salmon-orange or deep red, on the same bush.' },
+  { id: 'borer', wx: ['drought', 2.3, 5.1], go: 3.5, st: 2, a: 0, n: 'Flatheaded fir borer', sci: 'Phaenops drummondi', k: 1.5, L: 'lens', lens: 1, at: t => [trunkX(170) - trunkR(170) * .9, -170 + Math.sin(t * .3) * 8], s: 34, call: 'chew', rot: 1.57, hint: 'when the grown tree goes thirsty',
+    gets: 'A tree weakened by drought. Its grubs cut flat, winding tunnels just under the bark.', gives: 'A thinning. In dry years it kills the weakest firs, and woodpeckers dig out its grubs.', now: 'In the dry heat, a shining beetle has found the thirsty tree.', fact: 'It is a jewel beetle, with a hard metallic shell. A healthy tree drowns its eggs in resin; a thirsty one cannot make enough.' },
+  { id: 'jelly', wx: ['storm', 5.6, 99], go: 6.4, st: 6, a: 0, n: 'Orange jelly spot', sci: 'Dacrymyces chrysospermus', k: 1.3, L: 'over', at: () => onTrunk(300, .8), s: 40, call: 'pop', grow: 1, hint: 'when rain soaks the dead wood',
+    gets: 'Rain, and dead conifer wood to rot. Dry, it shrinks to a hard orange crust; wet, it swells again within hours.', gives: 'Rot, which softens the log a little more for the beetles, roots and seedlings to come.', now: 'After the rain, bright orange lumps swell out of the cracks.', fact: 'It is a jelly fungus, nearly all water. It can dry out and come back to life again and again.' },
 ];
+const GW = G.filter(g => g.wx), GA = G.filter(g => !g.wx);   // the weather's guests, and everyone else
 const BYID = Object.fromEntries(G.map(g => [g.id, g]));
-const inAge = k => G.filter(g => g.st === k);
+const inAge = k => G.filter(g => g.st === k && !g.wx);
 G.forEach((g, i) => { g.i = i; g.t = 0; g.sh = 0; g.x = g.y = 0; g.m = g.m || g.id; g.seed = i * 1.7; g.f = g.f || 1; g.v = g.v || 0; });
 // ───────────────────────────────────────────── the stage: a slice of ground, the tree standing on it, the valley behind
 const canvas = $('#scene'), ctx = canvas.getContext('2d', { alpha: false }), frameEl = $('#frame');
@@ -1170,7 +1200,7 @@ function render() {
 // ───────────────────────────────────────────── the guests: arriving, settling in, and the marks they leave
 const homeZ = () => H / 1000 / kZoom(S);
 function spr1(id, fr, k, v = 0, pr = 4) { const e = sprite(id, fr, Math.min(4, quarter(homeZ() * DR * k * Math.min(1.3, MODEL[id].sc || 1) * (id === 'sawwhet' ? 1.3 : 1))), v); if (!e.s) e.pr = Math.max(e.pr, pr); return e.s; }
-const arriveAt = c => c.st + c.a, isHere = c => S >= arriveAt(c) - .012 && S < c.st + 1.0;
+const arriveAt = c => c.st + c.a, called = c => (J.call || {})[c.id], isHere = c => { if (c.wx) { const w = called(c); if (w == null) return false; c.st = clamp(Math.floor(w), 0, AN - 1); return S >= w - .012 && S < w + .9 && !(WX.t && WX.u < WX.dur - 1); } return S >= arriveAt(c) - .012 && S < c.st + 1.0; };
 let LENS = { on: false, x: 0, y: 0, r: 100, a: 0 }, sel = null;
 const PT = [];                                                          // specks: chips, dust, seeds, stars
 function speck(x, y, o) { if (PT.length > 260) PT.shift(); PT.push({ x, y, vx: 0, vy: 0, g: 120, l: 1.6, t: 0, r: 2, c: '#d8b484', a: Math.random() * 6, va: (Math.random() - .5) * 8, ...o }); }
@@ -1288,6 +1318,7 @@ const WXT = {
     [6, 'Flames lick up the dry snag, and go out in the damp.', 'The shell is charred hard. It may stand a little longer for it.'],
     [9, 'The log smoulders along its dry edge, and no further.', 'Too wet to burn. The seedlings on top came through.']] };
 const wxText = (t, s) => WXT[t].find(q => s < q[0]);
+const wxCalls = (t, s) => GW.find(c => c.wx[0] === t && (s >= c.wx[1] && s < c.wx[2] || c.wx[3] != null && s >= c.wx[3] && s < c.wx[4]));
 const wxScar = t => t === 'storm' ? 'A storm tore limbs from the crown. The tree sealed the wound with resin, and grew thicker on the side that took the strain.' : t === 'drought' ? 'Dry years. The tree hardly grew, and the rings are as thin as paper. People who study tree rings read old droughts this way.' : 'You sent a fire. It ran along the ground and scorched one side, and the tree grew new wood over the black.';
 const wxOf = t => (J.wx || []).filter(w => w.t === t), after = (w, d) => S < w.s ? 0 : clamp(1 - (S - w.s) / d, 0, 1), live = t => WX.t === t ? WX.k : 0;
 const wxMax = (t, d) => { let m = 0; for (const w of J.wx || []) if (w.t === t && w !== WX.w) m = Math.max(m, after(w, d)); return m; };
@@ -1296,7 +1327,7 @@ const dryness = () => Math.max(live('drought'), wxMax('drought', .16) * .4), hid
 const limbLost = b => { for (const w of J.wx || []) if (w.t === 'storm' && S >= w.s && S < w.s + 1.1 && w.s > 2) { const h = (b.t * 7.31 + w.s * 13.7) % 1; if (h < .26 * (w === WX.w ? clamp((WX.u - 2.5) / 4, 0, 1) : clamp((w.s + 1.1 - S) * 3, 0, 1))) return true; } return false; };
 const blow = () => live('storm') * (1 + .5 * Math.sin(TM * 1.7) + .3 * Math.sin(TM * 4.1));
 function sendWeather(t) {
-  if (WX.t || planting || STAR || due) return; closeCard(true); setLens(false, null, true); play = auto = false; playUI(); trip = null; ST = S; J.wx = J.wx || []; const q = wxText(t, S); Object.assign(WX, { t, u: 0, k: 0, n: 0, flash: 0, kill: t === 'fire' && S < 2.3, fell: t === 'storm' && S >= 5.6 && S < 6, txt: q, w: null });
+  if (WX.t || planting || STAR || due) return; closeCard(true); setLens(false, null, true); play = auto = false; playUI(); trip = null; ST = S; J.wx = J.wx || []; const q = wxText(t, S); Object.assign(WX, { t, u: 0, k: 0, n: 0, flash: 0, kill: t === 'fire' && S < 2.3, fell: t === 'storm' && S >= 5.6 && S < 6, txt: q, w: null, calls: wxCalls(t, S) });
   if (S < 5.1 && !WX.kill || t === 'fire' && !WX.kill) { WX.w = { t, s: +S.toFixed(3) }; if (J.wx.length > 11) J.wx.shift(); J.wx.push(WX.w); saveJ(); } cam.tcl = t === 'fire' ? 0 : cam.tcl; saidAge = ageNow(); sayHold = 1e9; say(WXN[t], q[1]); stuck = 0; document.body.classList.add('wxon'); sfx.weather(t);
 }
 function stepWeather(dt) {
@@ -1305,8 +1336,8 @@ function stepWeather(dt) {
     if (S > 2.3 && S < 6 && Math.random() < dt * 1.6 * WX.k) { const h = Math.min(TR.H, 1500) * (.3 + Math.random() * .5); speck((Math.random() - .3) * 260, -h, { vx: 120 + Math.random() * 120, vy: 40, g: 420, l: 4, r: 9 + Math.random() * 8, c: '#4a3a2a', va: 3 }); } }
   if (WX.fell && u > 4.6) { WX.fell = false; WX.dur = u + 3.4; go(6.2, false); say(WXN.storm, 'The roots let go. It comes down.'); }
   if (WX.kill && u > 6.2) { WX.kill = false; WX.burn = 1; }
-  if (WX.burn) { FADE = clamp(FADE + dt * .9, 0, 1); if (FADE >= 1) { WX.burn = 0; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .06; J.S = .1; saveJ(); cam.zb = 0; dirtyDisc = true; WX.t = null; WX.k = 0; document.body.classList.remove('wxon'); saidAge = 0; sayHold = 9; say('Seed', 'The young tree is gone. But fire clears the ground, and bare ground in the sun is what these seeds need. Another one lands.'); sayT = 9; planting = 2; plantT = 0; } return; }
-  if (u >= D) { const q = WX.txt, t = WX.t; WX.t = null; WX.k = 0; WX.w = null; document.body.classList.remove('wxon'); dirtyDisc = true; sayHold = 8; saidAge = ageNow(); if (q[2]) { say(WXN[t], q[2]); sayT = 9; } else { sayHold = 0; saidAge = -1; } if (S < 5.1) ringGlow = 3; }
+  if (WX.burn) { FADE = clamp(FADE + dt * .9, 0, 1); if (FADE >= 1) { WX.burn = 0; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .06; J.S = .1; saveJ(); cam.zb = 0; dirtyDisc = true; WX.t = null; WX.k = 0; document.body.classList.remove('wxon'); saidAge = 0; sayHold = 9; J.call = {}; saveJ(); say('Seed', 'The young tree is gone. But fire clears the ground, and bare ground in the sun is what these seeds need. Another one lands.'); sayT = 9; planting = 2; plantT = 0; } return; }
+  if (u >= D) { const q = WX.txt, t = WX.t, cw = WX.calls; if (cw) { (J.call = J.call || {})[cw.id] = +S.toFixed(3); saveJ(); } WX.t = null; WX.k = 0; WX.w = null; document.body.classList.remove('wxon'); dirtyDisc = true; sayHold = 8; saidAge = ageNow(); if (q[2] || cw) { say(WXN[t], (q[2] ? q[2] + ' ' : '') + (cw && !met(cw) ? 'And someone new has come with it.' : '')); sayT = 9; } else { sayHold = 0; saidAge = -1; } if (S < 5.1) ringGlow = 3; }
 }
 let ringGlow = 0;
 function weatherLight() {                                              // the sky and the light while it lasts
@@ -1510,7 +1541,7 @@ function toggleSound(on, msg) {
 const PLACE = {
   N: 8, key: 'dailies-007-tree', file: 'dailies-007-heartwood', head: 'DAILIES  ·  NO. 007 — HEARTWOOD', url: 'dailies-art.github.io/007-heartwood', where: 'Douglas fir · Hoh Rainforest, Washington', one: 'tree', many: 'trees', gap: .372, dies: 5.2,
   turn: 'Turn the rings to move through time', tapHint: 'Tap an animal to meet it · turn the rings to move time', lensTip: 'Drag the lens over the bark and the soil.', all: 'All forty met.', last: 'A new seed is on the wind, looking for open ground.', speck: { seed: 1 },
-  lensHint: c => c.por === 'threads' || c.id === 'truffle' ? 'Someone is under the ground. Tap Look inside.' : c.id === 'beetle' ? 'Someone is under the bark. Tap Look inside.' : 'Someone is inside the wood. Tap Look inside.',
+  lensHint: c => c.por === 'threads' || c.id === 'truffle' ? 'Someone is under the ground. Tap Look inside.' : c.id === 'beetle' || c.id === 'borer' ? 'Someone is under the bark. Tap Look inside.' : 'Someone is inside the wood. Tap Look inside.',
   home: s => s > 6.08 ? [430, 0] : s > 5 ? [0, 60] : s > 3 ? [0, 20] : [0, 0],
   speed: s => s > 5.99 && s < FALL1 ? .0285 : s < .9 ? .085 : s > 5.3 && s < 6 ? .1 : .13,
   brake: (s, v) => s >= FALL0 - .003 && s < FALL1 ? .0285 : v,
@@ -1568,6 +1599,7 @@ const entry = k => { const l = inAge(k), un = l.filter(c => !met(c)); return k +
 function go(s, far = true) {                                            // send time somewhere, and go with it
   ST = clamp(s, .02, AN - .02); const d = Math.abs(ST - S); if (d < .004) return; rate = far ? Math.max(.17, d / 4.2) : .12; trip = far ? { to: ST } : null; if (far) { const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; cam.vx = cam.vcl = 0; } stuck = 0;
 }
+function askWeather(c) { closeBook(); closeCard(true); play = auto = false; playUI(); go(c.go); let n = 0; (function w() { if ((trip || WX.t || Math.abs(S - ST) > .01) && n++ < 120) return setTimeout(w, 150); wxPanel(true); say('Called by the weather', `${c.n} comes ${c.hint}. Send the ${c.wx[0]}.`); sayT = 10; })(); }
 const goAge = k => { play = auto = false; playUI(); go(full(k) ? k + .72 : entry(k)); };
 function flow(dt) {
   const S0 = S; let d = ST - S;
@@ -1635,15 +1667,15 @@ function hud(dt = 0) {
 const cardEl = $('#card'), gEl = $('#guests'), infoEl = $('#info'), starEl = $('#star'), nearEl = $('#near'); let cardC = null, cardNew = false;
 const busy = () => cardEl.classList.contains('open') || gEl.classList.contains('open') || infoEl.classList.contains('open'), ease3 = u => 1 - Math.pow(1 - clamp(u, 0, 1), 3);
 function meet(c) {
-  const isNew = !met(c); if (isNew) { J.met[c.id] = 1; J.book[c.id] = 1; J.S = S; stuck = 0; if (full(c.st)) { due = { k: c.st, t: 0, c }; J.stars.push([J.lives, c.st]); } saveJ(); dirtyDisc = true; sfx.met(); const p = c.lens && LENS.on ? inLens(() => toScreen(...bodyAt(c))) : toScreen(...bodyAt(c)), w = toWorld(...p); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, v = 60 + Math.random() * 90; speck(w[0], w[1], { star: 1, free: 1, vx: Math.cos(a) * v / Z * .8, vy: Math.sin(a) * v / Z * .8, g: 0, drag: 2.4, l: 1 + Math.random() * .5, r: 4 + Math.random() * 4, c: '#ffe2a0' }); } }
+  const isNew = !met(c); if (isNew) { J.met[c.id] = 1; J.book[c.id] = 1; J.S = S; stuck = 0; if (!c.wx && full(c.st)) { due = { k: c.st, t: 0, c }; J.stars.push([J.lives, c.st]); } saveJ(); dirtyDisc = true; sfx.met(); const p = c.lens && LENS.on ? inLens(() => toScreen(...bodyAt(c))) : toScreen(...bodyAt(c)), w = toWorld(...p); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, v = 60 + Math.random() * 90; speck(w[0], w[1], { star: 1, free: 1, vx: Math.cos(a) * v / Z * .8, vy: Math.sin(a) * v / Z * .8, g: 0, drag: 2.4, l: 1 + Math.random() * .5, r: 4 + Math.random() * 4, c: '#ffe2a0' }); } }
   openCard(c, isNew);
 }
 const IN = '<svg viewBox="0 0 24 24"><path d="M12 3v13M6.500 11 12 16.500 17.500 11M5 21h14"/></svg>', OUT = '<svg viewBox="0 0 24 24"><path d="M12 17V4M6.500 9.500 12 4l5.500 5.500M5 21h14"/></svg>';
 function openCard(c, isNew, book) {
   cardC = book ? null : c; cardNew = isNew; cardEl.dataset.id = c.id; const left = inAge(c.st).filter(q => !met(q)).length;
-  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button><canvas class="por" aria-hidden="true"></canvas><h2>${c.n}</h2><div class="sci">${c.sci}</div>
+  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button><canvas class="por" aria-hidden="true"></canvas><h2>${c.n}</h2><div class="sci">${c.sci}</div>${c.wx ? `<div class="wxc">Came with ${WXN[c.wx[0]].toLowerCase()}</div>` : ''}
     <dl><dt>${IN}What it gets</dt><dd>${c.gets}</dd><dt>${OUT}What it gives</dt><dd>${c.gives}</dd></dl><div class="now">${c.now}</div><div class="fact">${c.fact}</div>
-    ${isNew ? `<button class="go" data-a="x">${left ? 'Let the years pass' : STARSVG + 'That’s everyone · take your star'}</button>` : ''}
+    ${isNew ? `<button class="go" data-a="x">${c.wx ? `Called by the weather · ${GW.filter(q => J.book[q.id]).length} of ${GW.length}` : left ? 'Let the years pass' : STARSVG + 'That’s everyone · take your star'}</button>` : ''}
     <div class="btns"><button data-a="listen">Listen</button>${book ? `<button data-a="see">Go and see</button>` : '<button data-a="book">Guest book</button>'}</div>`;
   let side = 'R'; if (cardC) { const p = toScreen(...bodyAt(c)), sx = p[0] - 0, sy = p[1]; side = sx > W / 2 ? 'L' : 'R'; const ph = innerWidth <= 600; cam.oyT = ph ? clamp(cam.oy + (sy - H * .27) / H, -.3, .62) : 0; cam.oxT = ph ? cam.ox + (sx - W / 2) / W * .8 : side === 'L' ? Math.min(0, cam.ox + (sx - W * .62) / W) : Math.max(0, cam.ox + (sx - W * .38) / W); if (LENS.on) { LENS.back = [LENS.x, LENS.y]; } }
   cardEl.classList.remove('L', 'R'); cardEl.classList.add(side); if (!cardEl.classList.contains('open')) sfx.close('slide', .3, -.4, -.6); cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carding'); cardEl.scrollTop = 0;
@@ -1654,7 +1686,7 @@ function closeCard(quiet) {
   if (c && nw && !quiet) { say(null, c.now); const un = inAge(c.st).filter(q => !met(q)); if (un.length && ageNow() === c.st) { const s = c.st + Math.min(...un.map(q => q.a)) + .02; if (s > ST) go(s, false); } }
 }
 cardEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = BYID[cardEl.dataset.id]; if (b.classList.contains('x') || b.dataset.a === 'x') closeCard(); else if (b.dataset.a === 'listen') { if (!audio.on) toggleSound(true, false); sfx.at(c.call, null, null, .4, c.lens); } else if (b.dataset.a === 'book') { closeCard(); openBook(); } else if (b.dataset.a === 'see') { closeCard(); visit(c); } });
-function visit(c) { play = auto = false; playUI(); go(c.st + Math.max(c.a + .06, .5 * (c.a + .06) + .4)); const keep = [cam.tx, cam.tcl]; setTimeout(function w() { if (trip) return setTimeout(w, 200); look(c); if (c.lens) { let n = 0; (function z() { if ((cam.tx != null || cam.tcl != null) && n++ < 26) return setTimeout(z, 90); setLens(true, c); })(); } }, 300); }
+function visit(c) { play = auto = false; playUI(); if (c.wx && called(c) == null) return askWeather(c); go(c.wx ? called(c) + .05 : c.st + Math.max(c.a + .06, .5 * (c.a + .06) + .4)); const keep = [cam.tx, cam.tcl]; setTimeout(function w() { if (trip) return setTimeout(w, 200); look(c); if (c.lens) { let n = 0; (function z() { if ((cam.tx != null || cam.tcl != null) && n++ < 26) return setTimeout(z, 90); setLens(true, c); })(); } }, 300); }
 function look(c) { const b = c.sh > 0 ? bodyAt(c) : c.at(TM); if (c.walk === 1 && c.sh > 0) b[0] -= c.ox; cam.vx = cam.vcl = 0; cam.tx = b[0]; cam.tcl = Math.max(0, -b[1] - VH * .16 * 1); }
 const PORT = {};
 function portrait(c, N = 360) {
@@ -1691,13 +1723,14 @@ function portDraw(cv, c, known) { const r = cv.getBoundingClientRect(), d = Math
 // the guest book
 let bRun = 0;
 function openBook() {
-  closeCard(); closeInfo(); const n = G.filter(met).length; $('#gSum').innerHTML = `<b>${n}</b> of ${G.length} met on this ${PLACE.one}${J.lives ? ` · ${J.lives} ${J.lives === 1 ? PLACE.one : PLACE.many} before it` : ''}`; $('#gBar').style.width = n / G.length * 100 + '%';
-  $('#gList').innerHTML = AGES.map((a, k) => `<h3>${a.n}<span>${full(k) ? STARSVG.replace('<svg', '<svg style="width:14px;height:14px;fill:#ffd88a;vertical-align:-2px"') + ' ' : ''}years ${YR[k]} to ${YR[k + 1]}</span></h3><div class="grid">` + inAge(k).map(c => `<button class="sp${J.book[c.id] ? '' : ' no'}" data-id="${c.id}"><canvas></canvas><b>${J.book[c.id] ? c.n : 'Not met yet'}</b>${c.lens ? '<small>seen through the lens</small>' : ''}</button>`).join('') + '</div>').join('');
+  closeCard(); closeInfo(); const n = GA.filter(met).length; $('#gSum').innerHTML = `<b>${n}</b> of ${GA.length} met on this ${PLACE.one}${J.lives ? ` · ${J.lives} ${J.lives === 1 ? PLACE.one : PLACE.many} before it` : ''}`; $('#gBar').style.width = n / GA.length * 100 + '%';
+  $('#gList').innerHTML = AGES.map((a, k) => `<h3>${a.n}<span>${full(k) ? STARSVG.replace('<svg', '<svg style="width:14px;height:14px;fill:#ffd88a;vertical-align:-2px"') + ' ' : ''}years ${YR[k]} to ${YR[k + 1]}</span></h3><div class="grid">` + inAge(k).map(c => `<button class="sp${J.book[c.id] ? '' : ' no'}" data-id="${c.id}"><canvas></canvas><b>${J.book[c.id] ? c.n : 'Not met yet'}</b>${c.lens ? '<small>seen through the lens</small>' : ''}</button>`).join('') + '</div>').join('')
+    + `<h3>Called by the weather<span>${GW.filter(c => J.book[c.id]).length} of ${GW.length}</span></h3><p class="wxi">They come only after the right weather at the right age. Tap an empty one to go there.</p><div class="grid">` + GW.map(c => `<button class="sp wxg${J.book[c.id] ? '' : ' no'}" data-id="${c.id}"><canvas></canvas><b>${J.book[c.id] ? c.n : 'Not met yet'}</b><span class="hn">${J.book[c.id] ? 'came with ' + WXN[c.wx[0]].toLowerCase() : 'Comes ' + c.hint}</span>${c.lens ? '<small>seen through the lens</small>' : ''}</button>`).join('') + '</div>';
   $('#gFoot').innerHTML = 'Tap someone to read their page, or an empty one to go to that age. Your book is kept in this browser. <button id="gReset">Start again from a seed</button>';
   sfx.close('page', 0, -.5, -.5); gEl.classList.add('open'); gEl.setAttribute('aria-hidden', 'false'); gEl.scrollTop = 0; const list = [...gEl.querySelectorAll('.sp')].sort((a, b) => a.classList.contains('no') - b.classList.contains('no')), my = ++bRun, step = () => { const t0 = performance.now(); if (my !== bRun || !gEl.classList.contains('open')) return; while (list.length && performance.now() - t0 < 8) { const b = list.shift(); paintPortrait(b.querySelector('canvas'), BYID[b.dataset.id], !!J.book[b.dataset.id], false); } if (list.length) requestAnimationFrame(step); }; setTimeout(step, 520);
 }
 function closeBook() { PQ.length = 0; if (gEl.classList.contains('open')) sfx.close('slide', 0, -.5, -.5); gEl.classList.remove('open'); gEl.setAttribute('aria-hidden', 'true'); }
-gEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('close')) return closeBook(); if (b.id === 'gReset') { if (b.dataset.sure) { closeBook(); plant(true); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear this one and its guests'; } return; } const c = BYID[b.dataset.id]; if (!c) return; closeBook(); if (J.book[c.id]) openCard(c, false, true); else goAge(c.st); });
+gEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('close')) return closeBook(); if (b.id === 'gReset') { if (b.dataset.sure) { closeBook(); plant(true); } else { b.dataset.sure = 1; b.textContent = 'Tap again to clear this one and its guests'; } return; } const c = BYID[b.dataset.id]; if (!c) return; closeBook(); if (J.book[c.id]) openCard(c, false, true); else if (c.wx) askWeather(c); else goAge(c.st); });
 
 // ── a star for meeting everyone, then on to the next age
 function starTime(dt) {
@@ -1709,7 +1742,7 @@ function starTime(dt) {
 }
 function plant(reset) { if (planting) return; planting = 1; sfx.at('seed', null, null, .5); closeCard(true); setLens(false, null, true); for (let i = 0; i < 30; i++) speck(cam.cx + (Math.random() - .5) * VW * .8, cam.cy + VH * .2 * Math.random(), { ...PLACE.speck, free: 1, vx: 40 + Math.random() * 120, vy: -90 - Math.random() * 130, g: -20, l: 4, va: 14 }); plantT = 0; plantR = reset; }
 let plantT = 0, plantR = false;
-function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1) { FADE = clamp((plantT - 1.4) / 1, 0, 1); if (FADE >= 1) { if (!plantR) J.lives++; else J.book = {}; J.met = {}; J.wx = []; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .03; J.S = .1; saveJ(); trip = null; cam.zb = 0; holdZ = 0; saidAge = -1; planting = 2; plantT = 0; dirtyDisc = true; } } else { FADE = clamp(1 - plantT / 1.2, 0, 1); if (FADE <= 0) { planting = 0; go(.11, false); } } }
+function planting_(dt) { if (!planting) return; plantT += dt; if (planting === 1) { FADE = clamp((plantT - 1.4) / 1, 0, 1); if (FADE >= 1) { if (!plantR) J.lives++; else J.book = {}; J.met = {}; J.wx = []; J.call = {}; reseed(J.seed + 1 + (Math.random() * 900 | 0)); S = ST = .03; J.S = .1; saveJ(); trip = null; cam.zb = 0; holdZ = 0; saidAge = -1; planting = 2; plantT = 0; dirtyDisc = true; } } else { FADE = clamp(1 - plantT / 1.2, 0, 1); if (FADE <= 0) { planting = 0; go(.11, false); } } }
 
 // ── if you can't see who is next, a glow or an arrow shows you
 function nudge(dt) {
