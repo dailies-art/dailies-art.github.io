@@ -88,7 +88,7 @@ body:not(.started) #say{opacity:0}
 #card h2{font:400 36px/1 var(--serif);color:var(--ink);margin:4px 0 2px;padding-right:28px}
 #card .sci{font:italic 400 17px/1.2 var(--serif);color:var(--mute)}
 #card .kind{font-size:12px;margin:6px 0 2px}
-#card .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}
+#card .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}#card .chips.pn{grid-template-columns:repeat(2,1fr);margin:8px 0 2px}#card .chips.pn .chip b{color:var(--gold)}#card .chips.pn .chip:only-child{grid-column:1/-1}
 #card .chip{padding:7px 8px 6px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
 #card .chip b{display:block;font:400 21px/1 var(--serif);color:var(--ink);white-space:nowrap}#card .chip b small{font:400 12px var(--sans);color:var(--mute);margin-left:2px}
 #card .chip span{display:block;font-size:10.5px;line-height:1.25;margin-top:3px}#card .chip.pg{border-style:dashed}#card .chip.pg b{color:var(--mute)}
@@ -280,6 +280,11 @@ body.clean #warm{display:none!important}
 // ───────────────────────────────────────────── the facts: sources, places, plants, sowing calendars
 // Every number shown on a card comes from SRC. Where nobody has measured it, the card says so and the page's own choice is marked "page".
 const SRC = {
+  wroot: ['Root hair, Wikipedia', 'https://en.wikipedia.org/wiki/Root_hair'],
+  frgrav: ['Striking the right chord: signaling enigma during root gravitropism, Frontiers in Plant Science (2017)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5529344/'],
+  wcol: ['Coleoptile, Wikipedia', 'https://en.wikipedia.org/wiki/Coleoptile'],
+  wstoma: ['Stoma, Wikipedia', 'https://en.wikipedia.org/wiki/Stoma'],
+  pucorn: ['Visual indicators of germination in corn, Purdue University (2019)', 'https://extension.entm.purdue.edu/newsletters/pestandcrop/article/visual-indicators-of-germination-in-corn'],
   harr: ['Soil temperatures for vegetable seed germination (Harrington), Oregon State University Extension', 'https://extension.oregonstate.edu/gardening/techniques/soil-temperature-conditions-vegetable-seed-germination'],
   alb: ['Minimum and preferred germination temperatures, Alberta Agriculture (Agdex 1203)', 'https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/agdex1203'],
   alb81: ['Kernel weights of cereals, Alberta Agriculture (Agdex 81)', 'https://www1.agric.gov.ab.ca/$department/deptdocs.nsf/all/agdex81'],
@@ -1145,6 +1150,8 @@ function tone(out, t, f, d, o = {}) {
   os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t); if (o.f2) os.frequency.exponentialRampToValueAtTime(o.f2, t + (o.fd || d));
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0004, t + d);
   os.connect(g); g.connect(out); os.start(t); os.stop(t + d + .05);
+  // a phone's speaker plays little below about 300 Hz: a low sound also gets soft overtones it can play (2× and 3×), so it is heard there too
+  if (f < 400 && !o.pure) for (const [m, k] of f < 220 ? [[2, .5], [3, .3]] : [[2, .4]]) { const o2 = A.createOscillator(), g2 = A.createGain(); o2.frequency.setValueAtTime(f * m, t); if (o.f2) o2.frequency.exponentialRampToValueAtTime(o.f2 * m, t + (o.fd || d)); g2.gain.value = k; o2.connect(g2); g2.connect(g); o2.start(t); o2.stop(t + d + .05); }
 }
 function nburst(out, t, d, o = {}) {
   // nothing may hiss: deep sounds stay as they are, a short one becomes a soft round tick, a long one a low faint hush
@@ -1164,20 +1171,20 @@ function startBeds() {
   const bed = (buf, type, f, q, v) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(audio.m); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
   B.earth = bed(audio.brown, 'lowpass', 105, .8, .12);                  // the low stillness of the ground
   B.rain = bed(patter(A, 44, 300, 1300), 'lowpass', 1700, .4, .085);   // light rain on soil
-  B.soak = bed(patter(A, 26, 160, 520), 'lowpass', 700, .5, .06);      // water drawn down into the pores: tiny, low, wet ticks
+  B.soak = bed(patter(A, 26, 300, 900), 'lowpass', 1100, .5, .06);      // water drawn down into the pores: tiny, low, wet ticks
 }
 function bedLevels() {
   const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = $('#card').classList.contains('open') ? .6 : 1, lvl = (b, v, tc = .6) => b.out.gain.setTargetAtTime(v * k * duck, t, tc);
   lvl(B.earth, .5, 1); lvl(B.rain, watering ? 1 : 0, watering ? .25 : .5); lvl(B.soak, clamp(flowAv * 2.2, 0, 1), .8);
 }
 const CALL = {
-  crumb(o, t) { const n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + Math.random() * .4, .008 + Math.random() * .014, { f: 800 + Math.random() * 1800, q: 2.6, v: .03 + Math.random() * .035, a: .001 }); if (Math.random() < .35) tone(o, t + .15, 140, .09, { v: .028, f2: 96, a: .004 }); },
+  crumb(o, t) { const n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + Math.random() * .4, .008 + Math.random() * .014, { f: 800 + Math.random() * 1800, q: 2.6, v: .045 + Math.random() * .045, a: .001 }); if (Math.random() < .35) tone(o, t + .15, 140, .09, { v: .028, f2: 96, a: .004 }); },
   crack(o, t) { for (let i = 0; i < 3; i++) nburst(o, t + i * .035 + Math.random() * .02, .01, { f: 1500 + Math.random() * 900, q: 3, v: .06, a: .001 }); tone(o, t, 190, .1, { v: .05, f2: 130, a: .002 }); },          // a seed coat giving way
-  drink(o, t) { const f = 180 + Math.random() * 120; tone(o, t, f, .09, { v: .035, f2: f * 1.5, a: .006 }); },
+  drink(o, t) { const f = 180 + Math.random() * 120; tone(o, t, f, .1, { v: .04, f2: f * 1.5, a: .006 }); },
   drop(o, t) { const f = 420 + Math.random() * 700; tone(o, t, f, .1, { v: .04, f2: f * 1.8, a: .002 }); },
   bub(o, t) { const f = 170 + Math.random() * 160; tone(o, t, f, .16, { v: .05, f2: f * 2.2, a: .01 }); },
   pop(o, t) { const f = 230 + Math.random() * 120; tone(o, t, f, .14, { v: .08, f2: f * 1.9, a: .004 }); for (let i = 0; i < 6; i++) nburst(o, t + .02 + Math.random() * .25, .01, { f: 1500 + Math.random() * 2500, q: 1.4, v: .03, a: .001 }); },         // crumbs parting as the shoot comes up
-  slide(o, t) { nburst(o, t, .26, { f: 1400, f2: 2800, q: .5, v: .024, a: .08, buf: audio.pink }); },
+  slide(o, t) { tone(o, t, 480, .3, { v: .03, f2: 640, a: .08 }); for (let i = 0; i < 3; i++) nburst(o, t + .04 + i * .07, .012, { f: 1100 + i * 200, q: 2, v: .04, a: .001 }); },
   unfurl(o, t) { nburst(o, t, .5, { f: 1200, f2: 2000, q: .5, v: .02, a: .2, buf: audio.pink }); tone(o, t + .1, 260, .4, { v: .018, f2: 330, a: .15 }); },
   tick(o, t, k = 1) { const f = 420 + Math.random() * 200; tone(o, t, f, .05, { v: .04 * k, f2: f * .7, a: .001 }); },
   tap(o, t) { tone(o, t, 520, .06, { v: .05, f2: 360, a: .001 }); },
@@ -1321,6 +1328,15 @@ function setWarm(T, user = true) { const o = S.T; S.T = clamp(Math.round(T * 2) 
 function warmToggle(on = !warmOpen) { warmOpen = on; if (on) warmLater(); const big = innerWidth > 820 && innerHeight > 560; $('#warm').classList.toggle('open', on || big); $('#bWarm').setAttribute('aria-expanded', on || big); if (on || big) requestAnimationFrame(warmDraw); }
 
 // ───────────────────────────────────────────── the card for the plant you tapped
+// numbers for a part, where someone has measured them: [value, what, source]
+const HAIR = [['15–17 µm', 'how wide a root hair is', 'wroot'], ['0.08–1.5 mm', 'how long', 'wroot']];
+const PARTN = {
+  seed: [['≈30%', 'of its own weight in water: what a maize grain drinks before it starts', 'pucorn']], grain: [['≈30%', 'of its own weight in water: what a maize grain drinks before it starts', 'pucorn']],
+  radicle: HAIR, seminal: HAIR, lateral: HAIR,
+  tip: [['2–4 min', 'for the starch grains in the cap to settle when the root is turned: how it feels which way is down', 'frgrav']],
+  coleoptile: [['1 day', 'after it comes up, it turns green', 'wcol'], ['7 days', 'and it has withered (wheat)', 'wcol']],
+  cot: [['10–80 µm', 'the length of a stoma, a pore that lets air in', 'wstoma']], true: [['10–80 µm', 'the length of a stoma, a pore that lets air in', 'wstoma']], blade: [['10–80 µm', 'the length of a stoma, a pore that lets air in', 'wstoma']],
+};
 const PARTS = {
   seed: ['The seed', 'A baby plant, the embryo, with its food, all inside a coat.'], grain: ['The grain', 'A whole fruit with one seed. Most of it is starchy food; the embryo sits at one end.'],
   larder: ['Seed leaves, staying below', 'The cotyledons stay in the coat underground and feed the shoot until its own leaves can.'],
@@ -1345,11 +1361,11 @@ function openCard(part) {
   const P = PLT, cl = CL[P.cl], m = P.m || {}, pp = PARTS[part], b = best(P), db = daysBest(P);
   const chip = (v, n, pg) => `<div class="chip${pg ? ' pg' : ''}"><b>${v}</b><span>${n}${pg ? ' · page’s choice' : ''}</span></div>`;
   const kind = P.kind === 'grass' ? 'A grass: one seed leaf, which stays in the grain' : P.kind === 'hypo' ? 'Its seed leaves stay underground' : 'Its seed leaves come up into the light';
-  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button>${pp ? `<div class="part"><b>${pp[0]}</b>${pp[1]}</div>` : ''}<div class="kick">${cl.n} · ${cl.place}</div><h2>${P.n}</h2><div class="sci">${P.sci}</div><div class="kind">${kind}${P.food ? ' · a food plant' : ' · a wild plant'}</div>
+  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button>${pp ? `<div class="part"><b>${pp[0]}</b>${pp[1]}${PARTN[part] ? `<div class="chips pn">${PARTN[part].map(n => chip(n[0], n[1])).join('')}</div>` : ''}</div>` : ''}<div class="kick">${cl.n} · ${cl.place}</div><h2>${P.n}</h2><div class="sci">${P.sci}</div><div class="kind">${kind}${P.food ? ' · a food plant' : ' · a wild plant'}</div>
   <div class="chips">${chip(fmtT(P.T[0]), 'least', m.least)}${chip(fmtT(P.T[1]), 'best', m.best)}${chip(fmtT(P.T[2]), 'most', m.most)}${chip(fmtD(db).replace('days', '<small>days</small>'), 'to come up, at its best', m.d)}${chip(fmtMM(P.dep), P.light ? 'on the surface' : 'sown this deep', !P.q.dep)}${P.mass ? chip(P.mass.split(' ')[0], P.mass.split(' ').slice(1).join(' ')) : chip(fmtMM(P.L), 'seed length', 1)}</div>
   <div class="rate"><canvas id="cRate" aria-hidden="true"></canvas></div>
   <p class="fact">${P.line}</p>${P.tnote ? `<p>${P.tnote}</p>` : ''}<p>${CL[P.cl].soil}.</p>
-  <div class="src">Sources: ${srcList(P).map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('; ')}. Seed and seedling sizes are drawn from photographs and descriptions; the soil is drawn, not measured.</div>`;
+  <div class="src">Sources: ${[...new Set([...(PARTN[part] || []).map(n => n[2]), ...srcList(P)])].map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('; ')}. Seed and seedling sizes are drawn from photographs and descriptions; the soil is drawn, not measured.</div>`;
   cardEl.querySelector('.x').onclick = closeCard; cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carding');
   requestAnimationFrame(() => { const cv = $('#cRate'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = 54 * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const w = r.width, X = T => 4 + (w - 8) * T / WMAX;
     g.strokeStyle = 'rgba(255,216,138,.9)'; g.lineWidth = 1.6; g.beginPath(); for (let T = 0; T <= WMAX; T += .25) { const y = 44 - 36 * rate(P, T) / b.r; T ? g.lineTo(X(T), y) : g.moveTo(X(T), y); } g.stroke(); g.fillStyle = 'rgba(243,238,223,.6)'; g.font = '10.5px Inter, system-ui, sans-serif'; g.fillText('how fast it grows, by warmth', 4, 53); g.textAlign = 'right'; g.fillText(`${fmtT(0, false)} to ${fmtT(WMAX, false)}`, w - 4, 53);
@@ -1513,8 +1529,11 @@ addEventListener('keyup', e => { if (e.key === ' ') waterOff(); });
 addEventListener('blur', waterOff);
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
-const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
-function soundFirstGesture(e) { if (EMBED) return; if (e.target && e.target.closest && e.target.closest('#bSound')) return; for (const ev of soundStartEvents) removeEventListener(ev, soundFirstGesture, true); if (soundPref && !audio.on) toggleSound(true, false); }
+const soundStartEvents = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+function soundFirstGesture(e) {   // the first touch starts the sound: tried on touching down (so holding Water is heard at once), kept until the system lets it run
+  if (EMBED) return; if (e.target && e.target.closest && e.target.closest('#bSound')) return;
+  if (soundPref && !audio.on) toggleSound(true, false); else if (audio.on && audio.A && audio.A.state !== 'running') audio.A.resume();
+  if (!soundPref || (audio.A && audio.A.state === 'running')) for (const ev of soundStartEvents) removeEventListener(ev, soundFirstGesture, true); }
 for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true);
 
 // ───────────────────────────────────────────── photo and clip
@@ -1544,7 +1563,7 @@ setTimeout(() => {
   let rz = 0, lastW = innerWidth, lastH = innerHeight; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 2) return; lastW = innerWidth; lastH = innerHeight; metrics(); const k0 = K; K = scaleFor(PLT); bakeSoil(PLT); bakeSky(PLT); if (Math.abs(K - k0) > .01) { const st = { p: S.p, q: S.q }; ROOTS = []; rootsUpdate(); } warmToggle(warmOpen); }, 160); });
   if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 150); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30);
-window.__seed = { get P() { return PLT; }, get S() { return S; }, get K() { return K; }, get W() { return W; }, get H() { return H; }, get GY() { return GY; }, M, get ROOTS() { return ROOTS; }, PL, PID, SOW, best, rate, daysAt, daysBest, regionFor, sowNow, loadPlant, jump, portrait, render, perf, audio, set paused(v) { paused = v; }, set watering(v) { watering = v; }, setWarm, setLight, openCard, closeCard, guide, get LASTG() { return LASTG; }, startWatch, stopWatch, hitPart, nextPlant, waterStep, step(sec, fps = 30) { for (let i = 0; i < sec * fps; i++) update(1 / fps); render(); words(); hud(); warmDraw(); return JSON.stringify({ day: +S.day.toFixed(1), imb: +S.imb.toFixed(2), p: +S.p.toFixed(3), q: +S.q.toFixed(2), Ms: +seedMoist().toFixed(2), flood: S.flood, h: guide().h }); }, get watering() { return watering; } };
+window.__seed = { sfx, get P() { return PLT; }, get S() { return S; }, get K() { return K; }, get W() { return W; }, get H() { return H; }, get GY() { return GY; }, M, get ROOTS() { return ROOTS; }, PL, PID, SOW, best, rate, daysAt, daysBest, regionFor, sowNow, loadPlant, jump, portrait, render, perf, audio, set paused(v) { paused = v; }, set watering(v) { watering = v; }, setWarm, setLight, openCard, closeCard, guide, get LASTG() { return LASTG; }, startWatch, stopWatch, hitPart, nextPlant, waterStep, step(sec, fps = 30) { for (let i = 0; i < sec * fps; i++) update(1 / fps); render(); words(); hud(); warmDraw(); return JSON.stringify({ day: +S.day.toFixed(1), imb: +S.imb.toFixed(2), p: +S.p.toFixed(3), q: +S.q.toFixed(2), Ms: +seedMoist().toFixed(2), flood: S.flood, h: guide().h }); }, get watering() { return watering; } };
 })();
 </script>
 </body>
