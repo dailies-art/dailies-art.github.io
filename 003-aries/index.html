@@ -102,6 +102,19 @@ body:not(.popside) #sign .more .about,body:not(.popside) #sign .more .traits{fon
 #sky .info b{font:400 19px/1 var(--serif);color:#ffd99a;letter-spacing:.01em}
 #sky.on .info{opacity:1;transition-delay:.35s}
 #sky.on .cap,#sky.on .x,#sky.on .hint{opacity:1;transition-delay:.35s}
+#up{position:fixed;inset:0;z-index:61;background:#04070f;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s;touch-action:none}
+#up.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+#up canvas{position:absolute;inset:0;width:100%;height:100%}
+#up .cap{position:absolute;left:0;right:0;top:max(22px,env(safe-area-inset-top));text-align:center;pointer-events:none}
+#up h3{font:400 30px/1 var(--serif);color:#f3e9d6;margin:0}
+#up .cap p{font:400 12.5px/1.3 'IM Fell English SC',var(--serif);letter-spacing:.12em;color:rgba(243,215,154,.78);margin:7px 0 0}
+#up .x{all:unset;cursor:pointer;position:absolute;top:max(14px,env(safe-area-inset-top));right:12px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;color:#f3e9d6}
+#up .info{position:absolute;left:14px;right:14px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 58px);text-align:center;font-size:13.5px;line-height:1.45;color:rgba(243,233,214,.85);pointer-events:none}
+#up .info b{font:400 19px/1 var(--serif);color:#ffd99a}
+#up .bar{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;max-width:620px;margin:0 auto}
+#up .loc{flex:none;font:500 12.5px/1 Inter,system-ui,sans-serif;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:10px 13px;cursor:pointer}
+#up .tm{flex:1;min-width:0;accent-color:#ffcf8a}
+#up .clock{flex:none;font:400 22px/1 var(--serif);color:#f3e9d6;min-width:3.2em;text-align:right}
 #sky .hint::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:rgba(243,233,214,.28);margin:0 auto 8px}
 @media (max-width:560px){#sky h3{font-size:28px}#sky .cap p{font-size:11.5px}}
 #toast{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,8px);padding:9px 16px;border-radius:999px;background:rgba(20,12,8,.86);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;white-space:nowrap;max-width:calc(100vw - 24px)}
@@ -168,12 +181,12 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
 #bday select{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 #bday select option{color:#1a0f08}
 #bday input{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color-scheme:dark;min-width:0}
-#bday #bdY{width:5.4em;flex:none}#bday #bdT{width:7.2em;flex:none}#bday #bdM,#bday #bdZ{flex:1 1 0;min-width:0;max-width:12em}#bday button{flex:none}
+#bday #bdP{flex:1;width:100%}#bday #frN{flex:1 1 0;min-width:0}#bday #frD{width:4.8em;flex:none}#bday #frM{flex:1 1 0;min-width:0;max-width:9em}#bday #bdY{width:5.4em;flex:none}#bday #bdT{width:7.2em;flex:none}#bday #bdM,#bday #bdZ{flex:1 1 0;min-width:0;max-width:12em}#bday button{flex:none}
 #bday{box-sizing:border-box;width:min(470px,calc(100vw - 16px));grid-template-columns:minmax(0,1fr)}#bday div{min-width:0}   /* never wider than the phone: the month and the time zone give way */#bday #bdY::placeholder{color:var(--mute)}
 #bday small{font-size:12px;line-height:1.35;color:var(--mute);max-width:21em}
 #bday button{font:inherit;font-size:15px;font-weight:500;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap}
 #bday button:focus-visible,#bday select:focus-visible,#bday input:focus-visible{outline:2px solid #ffb45a;outline-offset:2px}
-#sign .sun{font-size:12.5px;line-height:1.5}#sign .sun .pls{display:block;margin-top:6px}
+#sign .sun{font-size:12.5px;line-height:1.5}#sign .sun .pls{display:block;margin-top:6px}#sign .skyShare{display:block;margin-top:10px;font:inherit;font-size:13.5px;font-weight:500;color:#1a0f08;background:#ffcf8a;border:0;border-radius:999px;padding:7px 15px;cursor:pointer}
 @media (max-width:560px){#sunTag{font-size:15.5px}#nightTag{font-size:17px}#nightTag small{font-size:9.5px}#sign .sun{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
 /* the corner menus: what you play with on the left, everything else under Menu on the right, and nothing across the middle */
@@ -230,6 +243,14 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
   </div>
 </section>
 
+<section id="up" aria-hidden="true" aria-label="Tonight, over your horizon">
+  <canvas></canvas>
+  <div class="cap"><h3>Look up tonight</h3><p class="where"></p></div>
+  <button class="x" aria-label="Close">×</button>
+  <div class="info" aria-live="polite"></div>
+  <div class="bar"><button class="loc" type="button">Use where I am</button><input class="tm" type="range" min="0" max="1000" value="0" aria-label="Time tonight"><b class="clock"></b></div>
+</section>
+
 <section id="sky" aria-hidden="true" aria-label="The night sky">
   <canvas></canvas>
   <div class="cap"><h3>The night sky</h3><p>The thirteen constellations on the Sun’s path</p></div>
@@ -248,6 +269,7 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
 <div id="cR" class="cor ui auto">
   <nav id="dock" class="pan" aria-label="Menu">
     <button id="bNight" aria-pressed="false" aria-label="Switch between the night sky and daylight"><svg viewBox="0 0 24 24"><path d="M15.5 4.5a8 8 0 1 0 4 12.2 6.6 6.6 0 0 1-4-12.2z"/><path d="M17.5 6.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="currentColor"/></svg><span class="t">Night or day<kbd>N</kbd></span></button>
+    <button data-x id="bUp" aria-label="Look up tonight: the Moon and planets over your own horizon"><svg viewBox="0 0 24 24"><path d="M2.5 18.5h19M5 18.5c1.5-6 5-9.5 7-9.5s5.5 3.5 7 9.5"/><circle cx="16.5" cy="6" r="1.6" fill="currentColor"/><circle cx="8" cy="9.5" r="1" fill="currentColor"/></svg><span class="t">Look up tonight<kbd>U</kbd></span></button>
     <button id="bPlanets" aria-pressed="true" aria-label="Show the planets"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M3.5 15.5c2.5 1.6 9.2-.4 13.4-4.3 2.4-2.2 3.6-4.3 3-5.2-.6-1-3.5-.4-6.8 1.4"/></svg><span class="t">Planets<kbd>L</kbd></span></button>
     <button id="bWords" aria-pressed="true" aria-label="Show the gifts and shadows round the wheel"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13"/></svg><span class="t">Gifts and shadows<kbd>W</kbd></span></button>
     <button id="bSound" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span class="t">Sound<kbd>S</kbd></span></button>
@@ -262,8 +284,10 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
 <form id="bday" class="ui" aria-hidden="true" aria-label="Your birthday">
   <label for="bdD">Your birthday</label>
   <div><select id="bdD" aria-label="Day"></select><select id="bdM" aria-label="Month"></select><input id="bdY" type="number" inputmode="numeric" min="1800" max="2199" placeholder="Year" aria-label="Year (optional)"></div>
+  <div><input id="bdP" list="bdPL" autocomplete="off" placeholder="Town you were born in" aria-label="Town you were born in (optional)"><datalist id="bdPL"></datalist></div>
+  <div class="fr"><input id="frN" maxlength="16" autocomplete="off" placeholder="Friend’s name" aria-label="A friend’s name (optional)"><select id="frD" aria-label="Their day"></select><select id="frM" aria-label="Their month"></select></div>
   <div><input id="bdT" type="time" aria-label="Time of birth (optional)"><select id="bdZ" aria-label="Time zone where you were born"></select><button type="submit">Show me</button></div>
-  <small>Year, time and time zone are optional. With them, the card gives the Sun’s exact degree, to the second.</small>
+  <small>Year, town, time, time zone and a friend are optional. With them, the card gives the Sun’s exact degree, the Moon’s sign and your rising sign.</small>
 </form>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -281,6 +305,9 @@ body:not(.popside) #sign .more .sun{font-size:14px;line-height:1.55;margin-top:1
     <li><b>The Moon.</b> It goes round the wheel twelve and a half times a year, so it races as you turn. Its lit side always faces the Sun: new beside it, full across from it, in the night. The line over the Sun names each full moon, the Wolf Moon, the Harvest Moon.</li>
     <li><b>The planets.</b> All eight that go round the Sun with us, Mercury to Neptune, and Pluto, stand where they really are on the day the wheel shows. As you turn the wheel each leaves a trail of its last six weeks, and where it slid backwards (a <i>retrograde</i>, as the Earth overtakes it or it overtakes the Earth) the trail and its name turn red. Tap a planet for its card: the sign and the stars it is among, how far away it is in light-minutes, whether it is in the evening or the morning sky, when it turns forwards again and when it moves into the next sign. When two meet close on the sky, a <i>conjunction</i>, the wheel says so. Planets (or L) in the Menu hides them.</li>
     <li><b>Other years.</b> Beside Today, ‹ 2026 › steps a year back or on (or [ and ]), from 1900 to 2050; turn the wheel past New Year and the year turns with it. Give a birthday with its year and the wheel runs back to that year, and the card lists where the Moon and every planet stood the day you were born.</li>
+    <li><b>A friend.</b> Add a friend’s birthday under yours and they get their own blue mark on the rim. Your card says how far apart your Suns are round the wheel and the name astrology gives that angle (conjunction, sextile, square, trine, opposition…), presented as tradition, not as a forecast.</li>
+    <li><b>Look up tonight.</b> The Moon and the planets over your own horizon, from dusk to dawn: each one’s altitude and direction from its ecliptic place, turned to right ascension and declination and then, with the local sidereal time, to altitude and azimuth. The place starts from your time zone’s city; “Use where I am” asks the browser for your location, which stays on your device. The dashed line is the Sun’s path tonight. A fist at arm’s length covers about ten degrees of sky.</li>
+    <li><b>Meteor showers.</b> The eight great showers are marked round the rim with a spark, at their peaks: the Quadrantids, Lyrids, Eta Aquariids, Perseids, Orionids, Leonids, Geminids and Ursids. Each peaks when the Earth crosses an old comet trail, at the same place in its orbit (the same longitude of the Sun) every year, so the dates come from the Sun. Tap a spark for its rate, radiant, parent comet and speed, and how much moonlight there is on the peak night that year (the Moon’s phase and when it is up). Rates are the International Meteor Organization’s zenithal hourly rates.</li>
     <li><b>Eclipses.</b> The eclipses of the year (2026 to 2028) are marked round the rim: a black sun for an eclipse of the Sun, a copper moon for an eclipse of the Moon. Turn one to the top and let go, and the wheel settles on it. On 12 August 2026 the Moon slides over the Sun and the whole wheel goes dark; on 3 March the full Moon turns copper in the Earth’s shadow.</li>
     <li><b>Find your own stars.</b> Once you have given your birthday, your sign’s stars are engraved in red. On your birthday they are behind the Sun, so you can never see them; turn the wheel until they are in the night and they come out in gold.</li>
     <li><b>The night sky.</b> The middle of the wheel opens dark: all thirteen constellations along the Sun’s path shine in gold, figures and names, and turn with the wheel. The stars glimmer, each on its own slow beat, and the brightest star of each figure burns a little stronger. Your own is in red. Tap the Sun (or press N) for daylight: your sign’s shadow puppet steps in front of the Earth, and its shadow is the night. Tap it again for the whole sky. Tap the stars in the middle and the sky opens out to fill the screen, larger and named, with the Milky Way, where the Sun is, and what is up all night. Tap a constellation and it comes to the middle, enlarged, with the name of each of its stars; tap the empty sky to step back. Swipe it down (or press Esc) to put it away.</li>
@@ -490,6 +517,29 @@ const EYEARS = {
 };
 const mkEcl = y => (EYEARS[y] || []).map(([m, d, h, body, k, t, w]) => { const day = dayFor(m, d) - .5 + h / 24; return { day, lam: lamAt(day), body, k, t, w }; });
 let ECLIPSES = mkEcl(YEAR);
+// The major meteor showers (International Meteor Organization): each peaks when the Earth crosses a comet's old trail, at the same
+// solar longitude every year, so the date follows the Sun. Rate = ZHR, the meteors an hour one watcher would see in a dark sky with the radiant overhead.
+const SHOWERS0 = [
+  { n: 'Quadrantids', lam: 283.15, zhr: 80, from: 'Boötes, below the handle of the Plough', parent: 'the asteroid 2003 EH1, perhaps a worn-out comet', v: 41, act: 'from 28 December to 12 January', fact: 'A sharp peak, only a few hours long: miss it and the rate falls to a trickle. Best from the northern hemisphere, before dawn.' },
+  { n: 'Lyrids', lam: 32.32, zhr: 18, from: 'Lyra, near the bright star Vega', parent: 'Comet Thatcher, last seen in 1861', v: 49, act: 'from 14 to 30 April', fact: 'Watched for at least 2,700 years: Chinese records of 687 BC tell of stars falling like rain.' },
+  { n: 'Eta Aquariids', lam: 45.5, zhr: 50, from: 'Aquarius, near the Water Jar', parent: 'Halley’s Comet', v: 66, act: 'from 19 April to 28 May', fact: 'Dust shed by Halley’s Comet, long before it last came by in 1986. Best from the southern hemisphere, in the hour before dawn.' },
+  { n: 'Perseids', lam: 140.0, zhr: 100, from: 'Perseus, below Cassiopeia’s W', parent: 'Comet Swift–Tuttle', v: 59, act: 'from 17 July to 24 August', fact: 'The summer favourite in the north: warm nights and bright meteors, many leaving glowing trails. Swift–Tuttle’s nucleus is 26 km across.' },
+  { n: 'Orionids', lam: 208.0, zhr: 20, from: 'Orion, above Betelgeuse', parent: 'Halley’s Comet', v: 66, act: 'from 2 October to 7 November', fact: 'The second shower from Halley’s Comet: the Earth crosses its trail twice a year, in May and October.' },
+  { n: 'Leonids', lam: 235.27, zhr: 15, from: 'Leo, in the Sickle', parent: 'Comet Tempel–Tuttle', v: 71, act: 'from 6 to 30 November', fact: 'The fastest meteors of the year. Every 33 years or so they can storm: in 1833 and 1966 watchers saw thousands a minute.' },
+  { n: 'Geminids', lam: 262.2, zhr: 150, from: 'Gemini, near the star Castor', parent: 'the asteroid 3200 Phaethon', v: 35, act: 'from 4 to 20 December', fact: 'The richest shower of the year, and slow, so easy to see. Its parent is a rocky asteroid, not a comet: grit baked off it as it swings close to the Sun.' },
+  { n: 'Ursids', lam: 270.7, zhr: 10, from: 'Ursa Minor, near the pole star', parent: 'Comet 8P/Tuttle', v: 33, act: 'from 17 to 26 December', fact: 'A quiet shower round the winter solstice, whose radiant never sets for most of the north.' },
+];
+function peakDay(lam) { let d = mod(lam - lamAt(0), 360) / .9856; for (let k = 0; k < 4; k++) d += (mod(lam - lamAt(d) + 180, 360) - 180) / .9856; return d; }
+const mkShow = () => SHOWERS0.map(s => Object.assign({}, s, { day: peakDay(s.lam) }));
+let SHOWERS = mkShow();
+function moonlight(day) {                                        // how dark the peak night is: the Moon's phase, and when it is up
+  const m = moonAt(day), el = mod(m.lam - lamAt(day), 360), lit = (1 - Math.cos(el * DEG)) / 2;
+  if (lit < .2) return [`hardly any: a ${el < 180 ? 'young' : 'thin old'} Moon. A dark sky, the best kind.`, 1];
+  if (el < 100) return ['a waxing Moon that sets by midnight, leaving the best hours, after midnight, dark.', .8];
+  if (lit > .85) return ['a bright, nearly full Moon, up most of the night: only the brightest meteors will show.', .2];
+  if (el < 180) return ['a waxing Moon that sets in the small hours: watch in the dark before dawn.', .55];
+  return ['a waning Moon that rises before the best hours and washes out the fainter meteors.', .35];
+}
 // The planets. JPL's Keplerian elements for approximate positions (Standish, table 1, good for 1800–2050 to a few arcminutes for the
 // inner planets): each planet's and the Earth's ellipse solved for the moment, the difference taken, corrected for light time and
 // carried from the J2000 ecliptic to the equinox of date. Checked against 2026: Mercury's three retrogrades, Saturn into Aries and
@@ -1001,7 +1051,7 @@ function goToday() { sun.moved = true; travelTo(TODAYMS, SUN0); }
 const absMs = () => Y0 + sun.day * 864e5;
 function setYear(y, quiet) {                                     // the year the wheel stands in: the Moon, the planets and the eclipses follow it
   y = clamp(Math.round(y), YMIN, YMAX); if (y === YEAR) return;
-  YEAR = y; Y0 = Date.UTC(YEAR, 0, 1); J0 = (Y0 - J2000) / 864e5; buildDAYL(); ECLIPSES = mkEcl(YEAR); moon.told = -1;
+  YEAR = y; Y0 = Date.UTC(YEAR, 0, 1); J0 = (Y0 - J2000) / 864e5; buildDAYL(); ECLIPSES = mkEcl(YEAR); SHOWERS = mkShow(); moon.told = -1; moon.stold = -1;
   sun.day = dayOf(mod(sun.lam, 360)); sun.pd = sun.day; drawWheel(); yearUI(); syncURL();
   if (!quiet && !CLEAN) toastMsg(`${YEAR}${EYEARS[YEAR] ? ` · ${EYEARS[YEAR].length} eclipses marked round the rim` : ''}`, true);
 }
@@ -1081,6 +1131,8 @@ function updateMoon(dt) {
   let best = 0, bi = -1; ECLIPSES.forEach((e, i) => { const u = (sun.day - e.day) / .3, v = Math.exp(-u * u); if (v > best) { best = v; bi = i; } });
   moon.ecl = best; moon.ei = best > .02 ? bi : -1;
   if (best > .9 && moon.told !== bi) { moon.told = bi; noteMsg(`${ECLIPSES[bi].t}, ${fmtDay(ECLIPSES[bi].day)} ${YEAR}: ${ECLIPSES[bi].w}`); } else if (best < .2) moon.told = -1;
+  const sh = SHOWERS.findIndex(s => Math.abs(sun.day - s.day) < .55);           // a meteor shower peaking tonight
+  if (sh >= 0 && moon.stold !== sh && !(best > .5)) { moon.stold = sh; const S = SHOWERS[sh]; noteMsg(`The ${S.n} peak around ${fmtDay(S.day)}: up to ${S.zhr} meteors an hour, from ${S.from.split(',')[0]}. Moonlight: ${moonlight(S.day)[0].split(':')[0]}. Tap the spark on the rim for more.`); } else if (sh < 0) moon.stold = -1;
   const e = moon.ei >= 0 ? ECLIPSES[moon.ei] : null;
   moon.dark = e && e.body === 'sun' ? best * e.k : 0;           // the sun's light, cut off by the moon
   moon.red = e && e.body === 'moon' ? best * e.k : 0;           // the moon in the earth's shadow, lit only by every sunset round the earth
@@ -1130,6 +1182,147 @@ function planetHit(x, y) {
   if (!opts.pl) return null; let best = null, bd = 1e9; const z = Math.max(G.f, .75) * (portrait ? 1.05 : 1.3);
   for (const p of PL) { const d = Math.hypot(x - p.x, y - p.y); if (d < Math.max(16, p.r * z + 10) && d < bd) { bd = d; best = p; } }
   return best;
+}
+function showerHit(x, y) {
+  let best = null, bd = 1e9;
+  for (const s of SHOWERS) { if (s.r == null) continue; const a = s.a + wheel.rot, px = G.C[0] + Math.cos(a) * s.r, py = G.C[1] + Math.sin(a) * s.r, d = Math.hypot(x - px, y - py); if (d < 18 && d < bd) { bd = d; best = s; } }
+  return best;
+}
+function birthFacts() {
+  const c = cityOf(bday[6]), md = ms => moonD((ms - J2000) / 864e5).lam, o = { town: c ? c.n.split(',')[0] : null, moonNote: '', risingNote: '' };
+  if (BI.kind === 'exact') o.moon = signIn(md(BI.ms));
+  else {                                                         // no time: the Moon may have changed sign that day
+    const lo = md(bornMs(bday, 0, 0)), hi = md(bornMs(bday, 23, 59)); o.moon = signIn(md(BI.ms));
+    if (Math.floor(lo / 30) !== Math.floor(hi / 30)) { let a = 0, b = 1439; const t = Math.floor(hi / 30) * 30; while (b - a > 1) { const m = (a + b) >> 1; if (mod(md(bornMs(bday, 0, m)) - t + 180, 360) - 180 < 0) a = m; else b = m; } o.moon = signIn(lo); o.moonNote = ` (until ${hm(a)}, then ${signIn(hi)}: it changes sign every two and a half days)`; }
+  }
+  if (BI.kind === 'exact' && c) { const l = ascAt(BI.ms, c.lat, c.lon); o.rising = signIn(l); o.ascDeg = sunDeg(l, true); o.asc = l; }
+  else o.risingNote = !bday[3] ? 'Add the time you were born, and the town, for your rising sign.' : 'Add the town you were born in for your rising sign.';
+  o.planets = PL.map(q => { const a = planetPos(q.k, BI.ms), b = planetPos(q.k, BI.ms + 864e5), r = mod(b.lam - a.lam + 180, 360) - 180 < 0; return `${q.n} in ${signIn(a.lam)}${r ? ' (backwards)' : ''}`; });
+  return o;
+}
+// your birthday sky as a picture to keep or send: the wheel as it stood, and what was where
+function shareSky() {
+  shotCb = () => {
+    const F = birthFacts(), W2 = 1080, H2 = 1350, c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d');
+    g.fillStyle = '#efe6d3'; g.fillRect(0, 0, W2, H2);
+    const vg = g.createRadialGradient(W2 / 2, H2 * .45, 200, W2 / 2, H2 * .45, 900); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(70,45,20,.16)'); g.fillStyle = vg; g.fillRect(0, 0, W2, H2);
+    g.strokeStyle = '#3a2a1c'; g.lineWidth = 2; g.strokeRect(34, 34, W2 - 68, H2 - 68); g.lineWidth = 1; g.strokeRect(44, 44, W2 - 88, H2 - 88);
+    const k = canvas.width / SW, src = document.createElement('canvas'); src.width = canvas.width; src.height = canvas.height; composite(src);
+    const rr = G.Ro * 1.04 * k, cx = G.C[0] * k, cy = G.C[1] * k, side = 820;
+    g.save(); g.beginPath(); g.arc(W2 / 2, 226 + side / 2, side / 2, 0, TAU); g.clip(); g.drawImage(src, cx - rr, cy - rr, rr * 2, rr * 2, (W2 - side) / 2, 226, side, side); g.restore();
+    g.fillStyle = '#2a1d12'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = '500 19px Inter, system-ui, sans-serif'; g.globalAlpha = .7; g.fillText('DAILIES  ·  NO. 003 — ARIES', W2 / 2, 96); g.globalAlpha = 1;
+    g.font = '400 66px "Instrument Serif", Georgia, serif'; g.fillText(`The sky on ${bornText()}`.replace(/, \d\d:\d\d.*$/, ''), W2 / 2, 168);
+    if (bday[3]) { g.font = '400 24px Inter, system-ui, sans-serif'; g.globalAlpha = .75; g.fillText(`${bday[3]} ${zoneText(bday)}${F.town ? ' · ' + F.town : ''}`, W2 / 2, 202); g.globalAlpha = 1; }
+    const y0 = 1084, col = [W2 * .22, W2 * .5, W2 * .78], lab = ['THE SUN', 'THE MOON', 'RISING'], val = [SIGNS[Math.floor(BI.lam / 30)].n, F.moon, F.rising || '—'];
+    for (let i = 0; i < 3; i++) { g.font = '600 15px Inter, system-ui, sans-serif'; g.globalAlpha = .6; g.fillText(lab[i].split('').join(String.fromCharCode(8202)), col[i], y0); g.globalAlpha = 1; g.font = '400 50px "Instrument Serif", Georgia, serif'; g.fillStyle = i === 0 ? '#a8382a' : '#2a1d12'; g.fillText(val[i], col[i], y0 + 54); g.fillStyle = '#2a1d12'; }
+    g.font = '400 21px Inter, system-ui, sans-serif'; g.globalAlpha = .8;
+    const words = F.planets.join(' · ').split(' '); let line = '', yy = y0 + 112;
+    for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > W2 - 180) { g.fillText(line, W2 / 2, yy); line = w; yy += 30; } else line = t; }
+    if (line) g.fillText(line, W2 / 2, yy);
+    g.font = '400 18px Inter, system-ui, sans-serif'; g.globalAlpha = .6; g.fillText('dailies-art.github.io/003-aries', W2 / 2, H2 - 64); g.globalAlpha = 1;
+    c.toBlob(b => {
+      if (!b) return; const name = `my-birthday-sky-${bday[2]}.png`, file = new File([b], name, { type: 'image/png' });
+      if (COARSE && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'The sky on my birthday' }).catch(() => {});
+      else { download(b, name); toastMsg('Your birthday sky is saved'); }
+    }, 'image/png');
+  };
+}
+// Look up tonight: the Moon and planets over your own horizon, from dusk to dawn
+const upEl = $('#up'), upC = upEl.querySelector('canvas'), upT = upEl.querySelector('.tm');
+const UP = { lat: 40.71, lon: -74.01, name: 'New York', t0: 0, t1: 0, ms: 0, sel: null, hits: [] };
+function upHome() { if (UP.home) return; UP.home = true; const c = CITIES.find(c => { try { return c.tz === Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return false; } }); const off = -new Date().getTimezoneOffset() / 60;
+  if (c) { UP.lat = c.lat; UP.lon = c.lon; UP.name = c.n.split(',')[0] + ' (from your time zone)'; } else { UP.lat = 40; UP.lon = off * 15; UP.name = `UTC${off >= 0 ? '+' : '−'}${Math.abs(off)}`; } }
+function sunLon(ms) { const d = ms / 864e5 - 10957.5, g = (357.529 + .98560028 * d) * DEG; return mod(280.459 + .98564736 * d + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g), 360); }
+function altAz(lam, b, ms, lat, lon) {                             // ecliptic place → altitude and azimuth (from north, through east) for a watcher
+  const d = ms / 864e5 + 2440587.5 - 2451545, e = 23.4393 * DEG, l = lam * DEG, bb = b * DEG;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(bb) * Math.sin(e), Math.cos(l)), dec = Math.asin(Math.sin(bb) * Math.cos(e) + Math.cos(bb) * Math.sin(e) * Math.sin(l));
+  const H = mod(280.46061837 + 360.98564736629 * d + lon, 360) * DEG - ra, f = lat * DEG;
+  const alt = Math.asin(Math.sin(f) * Math.sin(dec) + Math.cos(f) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.cos(f) * Math.sin(dec) - Math.sin(f) * Math.cos(dec) * Math.cos(H));
+  return [alt / DEG, mod(az / DEG, 360)];
+}
+const sunAlt = ms => altAz(sunLon(ms), 0, ms, UP.lat, UP.lon)[0];
+function upNight() {                                               // tonight: from the Sun 6° down in the evening to 6° down at dawn
+  const now = Date.now(); let t = now;
+  if (sunAlt(now) < -6) { while (sunAlt(t - 6e5) < -6 && now - t < 864e5) t -= 6e5; } else { while (sunAlt(t) >= -6 && t - now < 864e5) t += 6e5; }
+  UP.t0 = t; let u = t + 6e5; while (sunAlt(u) < -6 && u - t < 864e5) u += 6e5; UP.t1 = u;
+  UP.ms = clamp(now, UP.t0, UP.t1); if (UP.ms === UP.t0) UP.ms = UP.t0 + 45 * 6e4;
+  upT.value = Math.round((UP.ms - UP.t0) / (UP.t1 - UP.t0) * 1000);
+}
+const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const upBodies = ms => {
+  const mo = moonD((ms - J2000) / 864e5), out = [{ n: 'The Moon', k: 'moon', lam: mo.lam, b: mo.b, c: '#f3ead2', r: 9 }];
+  for (const p of PL) if (p.eye || p.k === 'uranus') { const q = planetPos(p.k, ms); out.push({ n: p.n, k: p.k, lam: q.lam, b: q.b, c: p.c, r: p.k === 'venus' ? 4.2 : p.k === 'jupiter' ? 3.8 : p.k === 'uranus' ? 2 : 3.2, eye: p.eye }); }
+  for (const o of out) [o.alt, o.az] = altAz(o.lam, o.b, ms, UP.lat, UP.lon);
+  return out;
+};
+function drawUp() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight; upC.width = w * dpr; upC.height = h * dpr;
+  const g = upC.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const south = UP.lat >= 0, mid = south ? 180 : 0, span = w > h ? 240 : 200, hy = h * .7, top = h * .19, k = (hy - top) / 70;
+  const X = az => w / 2 + (mod(az - mid + 180, 360) - 180) / span * w, Y = alt => hy - Math.min(alt, 75) * k;
+  const sa = sunAlt(UP.ms), dusk = clamp((sa + 18) / 12, 0, 1);
+  const sky = g.createLinearGradient(0, top - 40, 0, hy); sky.addColorStop(0, '#050a1c'); sky.addColorStop(1, `rgb(${18 + 50 * dusk | 0},${26 + 40 * dusk | 0},${58 + 40 * dusk | 0})`);
+  g.fillStyle = sky; g.fillRect(0, 0, w, hy);
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#fff'; for (let i = 0; i < 260; i++) { g.globalAlpha = (.15 + rnd() * .55) * (1 - dusk * .8); g.fillRect(rnd() * w, rnd() * hy, 1.2, 1.2); } g.globalAlpha = 1;
+  // the Sun's path across tonight's sky, through the zodiac's stars
+  g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,215,154,.45)'; g.lineWidth = 1; g.beginPath(); let pen = false;
+  for (let l = 0; l <= 360; l += 2) { const [a, z] = altAz(l, 0, UP.ms, UP.lat, UP.lon), x = X(z); if (a < -2 || Math.abs(mod(z - mid + 180, 360) - 180) > span / 2 + 5) { pen = false; continue; } const y = Y(a); if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; }
+  g.stroke(); g.setLineDash([]);
+  g.font = '11px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.fillStyle = 'rgba(243,215,154,.6)';
+  for (let i = 0; i < 12; i++) { const [a, z] = altAz(i * 30 + 15, 0, UP.ms, UP.lat, UP.lon); if (a > 4 && Math.abs(mod(z - mid + 180, 360) - 180) < span / 2) g.fillText(SIGNS[i].n.toUpperCase().split('').join(String.fromCharCode(8202)), X(z), Y(a) + 16); }
+  // the ground, and the compass
+  const gr = g.createLinearGradient(0, hy, 0, h); gr.addColorStop(0, '#0d0b0a'); gr.addColorStop(1, '#040303'); g.fillStyle = gr; g.fillRect(0, hy, w, h - hy);
+  g.fillStyle = '#0d0b0a'; g.beginPath(); g.moveTo(0, hy); for (let x = 0; x <= w; x += 8) g.lineTo(x, hy - 4 - 5 * Math.abs(Math.sin(x * .013) * Math.sin(x * .0041 + 1))); g.lineTo(w, hy + 2); g.lineTo(0, hy + 2); g.fill();
+  g.font = '13px "IM Fell English SC", Georgia, serif'; g.fillStyle = 'rgba(243,233,214,.75)';
+  for (let i = 0; i < 8; i++) { const z = i * 45, x = X(z); if (x < 14 || x > w - 14) continue; g.fillText(COMPASS[i].toUpperCase().split('').join(String.fromCharCode(8202)), x, hy + 22); g.fillRect(x - .5, hy, 1, 6); }
+  // a fist at arm's length is about ten degrees: a ruler up the side
+  g.textAlign = 'left'; g.font = '10.5px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(243,233,214,.4)';
+  for (let a = 10; a <= 70; a += 10) { g.fillRect(8, Y(a), 6, 1); if (a % 20 === 0) g.fillText(`${a / 10} fists`, 18, Y(a) + 4); }
+  // the Moon and planets
+  UP.hits = []; const below = [];
+  for (const o of upBodies(UP.ms)) {
+    if (o.alt < 0) { below.push(o.n.replace('The ', 'the ')); continue; }
+    const x = X(o.az), y = Y(o.alt); if (x < -20 || x > w + 20) { below.push(o.n.replace('The ', 'the ') + ' (behind you)'); continue; }
+    const halo = g.createRadialGradient(x, y, 0, x, y, o.r * 6); halo.addColorStop(0, 'rgba(255,245,220,.55)'); halo.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = halo; g.beginPath(); g.arc(x, y, o.r * 6, 0, TAU); g.fill();
+    if (o.k === 'moon') { const el = mod(o.lam - sunLon(UP.ms), 360), lit = (1 - Math.cos(el * DEG)) / 2; g.fillStyle = '#2a2c36'; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill();
+      g.save(); g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.clip(); g.fillStyle = o.c; const side = el < 180 ? 1 : -1, tx = o.r * (1 - 2 * lit) * side; g.beginPath(); g.arc(x, y, o.r, -Math.PI / 2, Math.PI / 2, side < 0); g.ellipse(x, y, Math.abs(tx), o.r, 0, Math.PI / 2, -Math.PI / 2, (tx > 0) === (side > 0)); g.fill(); g.restore(); }
+    else { g.fillStyle = o.c; g.beginPath(); g.arc(x, y, o.r, 0, TAU); g.fill(); if (o.k === 'saturn') { g.strokeStyle = 'rgba(240,222,180,.85)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, o.r * 2.1, o.r * .65, -.4, 0, TAU); g.stroke(); } }
+    g.font = '15px "Instrument Serif", Georgia, serif'; g.textAlign = 'center'; g.fillStyle = UP.sel === o.k ? '#ffd99a' : 'rgba(246,226,176,.9)'; g.fillText(o.n.replace('The ', ''), x, y - o.r - 9);
+    if (UP.sel === o.k) { g.strokeStyle = '#ffd99a'; g.setLineDash([2, 3]); g.beginPath(); g.arc(x, y, o.r + 7, 0, TAU); g.stroke(); g.setLineDash([]); }
+    UP.hits.push([x, y, o]);
+  }
+  const d = new Date(UP.ms); upEl.querySelector('.clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  upEl.querySelector('.where').textContent = `${UP.name} · ${d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}`;
+  const info = upEl.querySelector('.info'), sel = UP.sel && UP.hits.find(hh => hh[2].k === UP.sel);
+  if (sel) { const o = sel[2], f = Math.max(1, Math.round(o.alt / 10)); info.innerHTML = `<b>${o.n}</b><br>Face ${COMPASS[Math.round(o.az / 45) % 8]} and look ${f} fist${f > 1 ? 's' : ''} up (${Math.round(o.alt)}°), in ${signIn(o.lam)}.${o.k === 'uranus' ? ' Only just visible to the eye from a very dark place: use binoculars.' : ''}`; }
+  else info.innerHTML = UP.hits.length ? `Tap one to find it. Hold a fist out at arm’s length: it covers about ten degrees.${below.length ? `<br>Below the horizon now: ${below.join(', ')}.` : ''}` : `Nothing bright is up at this time.${below.length ? ` Below the horizon: ${below.join(', ')}.` : ''} Slide the time on.`;
+}
+function openUp() { upHome(); upNight(); UP.sel = null; drawUp(); upEl.classList.add('on'); upEl.setAttribute('aria-hidden', 'false'); closeSky(false); signEl.classList.remove('on'); hush('night'); }
+function closeUp() { upEl.classList.remove('on'); upEl.setAttribute('aria-hidden', 'true'); }
+upEl.querySelector('.x').onclick = closeUp;
+upT.addEventListener('input', () => { UP.ms = UP.t0 + (UP.t1 - UP.t0) * upT.value / 1000; drawUp(); });
+upC.addEventListener('pointerup', e => { let best = null, bd = 34; for (const [x, y, o] of UP.hits) { const d = Math.hypot(e.clientX - x, e.clientY - y); if (d < bd) { bd = d; best = o; } } UP.sel = best && best.k !== UP.sel ? best.k : null; if (best) hush('tap'); drawUp(); });
+upEl.querySelector('.loc').onclick = () => {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(p => { UP.lat = +p.coords.latitude.toFixed(2); UP.lon = +p.coords.longitude.toFixed(2); UP.name = 'Where you are'; upNight(); drawUp(); upEl.querySelector('.loc').textContent = 'Using where you are'; },
+    () => toastMsg('No location, so the sky is shown from your time zone'), { maximumAge: 36e5, timeout: 9000 });
+};
+addEventListener('resize', () => { if (upEl.classList.contains('on')) drawUp(); });
+function showShower(s) {
+  plFocus = null; delete signEl.dataset.pl; const lam = lamAt(s.day), [ml, dark] = moonlight(s.day);
+  signEl.querySelector('.gl path').setAttribute('d', 'M7 3l4 9M12 2l3 7M3 8l5 7M17 14a2.4 2.4 0 1 1 0 .1');
+  signEl.querySelector('h2').textContent = s.n;
+  signEl.querySelector('.sub').textContent = `Meteor shower · peaks ${fmtDay(s.day)} ${YEAR}`;
+  signEl.querySelector('dl').innerHTML = `<dt>Peak</dt><dd>${fmtDay(s.day)} ${YEAR}, the Sun at ${sunDeg(lam, true)}</dd><dt>Up to</dt><dd>${s.zhr} meteors an hour, in a dark sky</dd><dt>From</dt><dd>${s.from}</dd><dt>Dust of</dt><dd>${s.parent}</dd><dt>Speed</dt><dd>${s.v} km a second</dd><dt>Active</dt><dd>${s.act}</dd>`;
+  signEl.querySelector('.about').textContent = s.fact;
+  signEl.querySelector('.traits').innerHTML = `Moonlight on the peak night: ${ml} ${dark > .7 ? '<b>A good year for it.</b>' : dark < .3 ? 'A better year is coming: step the year to find one with a dark peak.' : ''}`;
+  signEl.querySelector('.fact').innerHTML = `How to watch: somewhere dark, lie back and look about halfway up, away from the Moon. Give your eyes twenty minutes; you will see fewer than the full rate unless the radiant is high.`;
+  signEl.querySelector('.sun').innerHTML = `Each streak is a grain of dust, most no bigger than sand, burning up 100 km above you.`;
+  if (!signEl.classList.contains('on')) sheet(false); signEl.classList.add('on'); signShown = true; starDust(.7, 3);
+  clearTimeout(signT); signT = setTimeout(() => { if (!signEl.classList.contains('open')) signEl.classList.remove('on'); }, 30000);
 }
 function drawPlanets(g) {
   if (!opts.pl) return;
@@ -1245,7 +1438,7 @@ function updateYear(dt) {
   sun.still = moving ? 0 : sun.still + dt;
   updateMoon(dt); updatePlanets(dt);
   if (sun.snap && !moving && sun.still > .15) {                 // let go near an eclipse and the wheel settles on it
-    sun.snap = false; const e = ECLIPSES.find(e => Math.abs(sun.day - e.day) < 1.1 && Math.abs(sun.day - e.day) > .04); if (e) sunTo(e.lam, .8);
+    sun.snap = false; const e = ECLIPSES.find(e => Math.abs(sun.day - e.day) < 1.1 && Math.abs(sun.day - e.day) > .04) || SHOWERS.find(e => Math.abs(sun.day - e.day) < .9 && Math.abs(sun.day - e.day) > .04); if (e) sunTo(e.lam || lamAt(e.day), .8);
   }
   // turn the wheel (or tap a sign) and when it comes to rest, the sign's card comes up: on a phone, just its header under the wheel
   if (sun.moved && !EMBED && sun.still > .6 && sun.shown !== sel && !sun.drag && !bdayEl.classList.contains('on')) { sun.shown = sel; showSign(sel); }
@@ -1320,7 +1513,7 @@ function drawPrint() {
 }
 const signAng = lam => -Math.PI / 2 - (lam - 15) * DEG;      // the wheel as drawn, Aries at the top, the year running anticlockwise
 const wheel = { rot: 0 };
-let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && (v.length === 2 || v.length === 5 || v.length === 6) ? v : null; } catch (e) { return null; } })();
+let bday = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-bday')); return Array.isArray(v) && [2, 5, 6, 7].includes(v.length) ? v : null; } catch (e) { return null; } })();
 // bday is [month, day] or [month, day, year, 'hh:mm' or null, minutes east of UTC, time zone name or nothing]; BI is where the Sun stood
 const tzName = z => z === 0 ? 'UTC' : `UTC${z < 0 ? '−' : '+'}${Math.floor(Math.abs(z) / 60)}${Math.abs(z) % 60 ? ':' + String(Math.abs(z) % 60).padStart(2, '0') : ''}`;
 // Named time zones: the offset on the day itself comes from the browser's own time zone history (summer time, and the years it was different)
@@ -1342,6 +1535,14 @@ function zoneAbbr(tz, y, m, d, hh = 12, mm = 0) {
   if (z) return o > std ? z[2] : z[1];
   try { const n = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).formatToParts(Date.UTC(y, m, d, hh, mm) - o * 6e4).find(x => x.type === 'timeZoneName').value; return /^GMT[+-]/.test(n) ? tzName(o) : n; } catch (e) { return tzName(o); }
 }
+// Towns for the rising sign (and their time zones): latitude, longitude east
+const CITIES = `New York, USA|40.71|-74.01|America/New_York;Los Angeles, USA|34.05|-118.24|America/Los_Angeles;Chicago, USA|41.88|-87.63|America/Chicago;Houston, USA|29.76|-95.37|America/Chicago;Phoenix, USA|33.45|-112.07|America/Phoenix;Philadelphia, USA|39.95|-75.17|America/New_York;San Antonio, USA|29.42|-98.49|America/Chicago;San Diego, USA|32.72|-117.16|America/Los_Angeles;Dallas, USA|32.78|-96.8|America/Chicago;Austin, USA|30.27|-97.74|America/Chicago;San Francisco, USA|37.77|-122.42|America/Los_Angeles;Sacramento, USA|38.58|-121.49|America/Los_Angeles;Seattle, USA|47.61|-122.33|America/Los_Angeles;Portland, USA|45.52|-122.68|America/Los_Angeles;Las Vegas, USA|36.17|-115.14|America/Los_Angeles;Denver, USA|39.74|-104.99|America/Denver;Salt Lake City, USA|40.76|-111.89|America/Denver;Albuquerque, USA|35.08|-106.65|America/Denver;Tucson, USA|32.22|-110.97|America/Phoenix;Boston, USA|42.36|-71.06|America/New_York;Washington DC, USA|38.91|-77.04|America/New_York;Baltimore, USA|39.29|-76.61|America/New_York;Pittsburgh, USA|40.44|-79.99|America/New_York;Buffalo, USA|42.89|-78.88|America/New_York;Cleveland, USA|41.5|-81.69|America/New_York;Columbus, USA|39.96|-83|America/New_York;Cincinnati, USA|39.1|-84.51|America/New_York;Detroit, USA|42.33|-83.05|America/Detroit;Indianapolis, USA|39.77|-86.16|America/Indiana/Indianapolis;Louisville, USA|38.25|-85.76|America/Kentucky/Louisville;Atlanta, USA|33.75|-84.39|America/New_York;Charlotte, USA|35.23|-80.84|America/New_York;Raleigh, USA|35.78|-78.64|America/New_York;Richmond, USA|37.54|-77.44|America/New_York;Miami, USA|25.76|-80.19|America/New_York;Orlando, USA|28.54|-81.38|America/New_York;Tampa, USA|27.95|-82.46|America/New_York;Jacksonville, USA|30.33|-81.66|America/New_York;Nashville, USA|36.16|-86.78|America/Chicago;Memphis, USA|35.15|-90.05|America/Chicago;New Orleans, USA|29.95|-90.07|America/Chicago;St. Louis, USA|38.63|-90.2|America/Chicago;Kansas City, USA|39.1|-94.58|America/Chicago;Oklahoma City, USA|35.47|-97.52|America/Chicago;Minneapolis, USA|44.98|-93.27|America/Chicago;Milwaukee, USA|43.04|-87.91|America/Chicago;Honolulu, USA|21.31|-157.86|Pacific/Honolulu;Anchorage, USA|61.22|-149.9|America/Anchorage;Toronto, Canada|43.65|-79.38|America/Toronto;Montreal, Canada|45.5|-73.57|America/Toronto;Ottawa, Canada|45.42|-75.7|America/Toronto;Vancouver, Canada|49.28|-123.12|America/Vancouver;Calgary, Canada|51.05|-114.07|America/Edmonton;Winnipeg, Canada|49.9|-97.14|America/Winnipeg;Halifax, Canada|44.65|-63.57|America/Halifax;St. John’s, Canada|47.56|-52.71|America/St_Johns;Mexico City, Mexico|19.43|-99.13|America/Mexico_City;Guadalajara, Mexico|20.66|-103.35|America/Mexico_City;Monterrey, Mexico|25.69|-100.32|America/Monterrey;Havana, Cuba|23.11|-82.37|America/Havana;Kingston, Jamaica|17.97|-76.79|America/Jamaica;San Juan, Puerto Rico|18.47|-66.11|America/Puerto_Rico;Santo Domingo, Dominican Republic|18.49|-69.93|America/Santo_Domingo;Guatemala City, Guatemala|14.63|-90.51|America/Guatemala;Panama City, Panama|8.98|-79.52|America/Panama;Bogotá, Colombia|4.71|-74.07|America/Bogota;Quito, Ecuador|-0.18|-78.47|America/Guayaquil;Lima, Peru|-12.05|-77.04|America/Lima;Caracas, Venezuela|10.48|-66.9|America/Caracas;Santiago, Chile|-33.45|-70.67|America/Santiago;Buenos Aires, Argentina|-34.6|-58.38|America/Argentina/Buenos_Aires;Montevideo, Uruguay|-34.9|-56.16|America/Montevideo;São Paulo, Brazil|-23.55|-46.63|America/Sao_Paulo;Rio de Janeiro, Brazil|-22.91|-43.17|America/Sao_Paulo;London, UK|51.51|-0.13|Europe/London;Manchester, UK|53.48|-2.24|Europe/London;Birmingham, UK|52.49|-1.89|Europe/London;Liverpool, UK|53.41|-2.98|Europe/London;Leeds, UK|53.8|-1.55|Europe/London;Bristol, UK|51.45|-2.59|Europe/London;Glasgow, UK|55.86|-4.25|Europe/London;Edinburgh, UK|55.95|-3.19|Europe/London;Cardiff, UK|51.48|-3.18|Europe/London;Belfast, UK|54.6|-5.93|Europe/London;Dublin, Ireland|53.35|-6.26|Europe/Dublin;Paris, France|48.86|2.35|Europe/Paris;Lyon, France|45.76|4.84|Europe/Paris;Berlin, Germany|52.52|13.4|Europe/Berlin;Munich, Germany|48.14|11.58|Europe/Berlin;Hamburg, Germany|53.55|9.99|Europe/Berlin;Frankfurt, Germany|50.11|8.68|Europe/Berlin;Madrid, Spain|40.42|-3.7|Europe/Madrid;Barcelona, Spain|41.39|2.17|Europe/Madrid;Lisbon, Portugal|38.72|-9.14|Europe/Lisbon;Rome, Italy|41.9|12.5|Europe/Rome;Milan, Italy|45.46|9.19|Europe/Rome;Naples, Italy|40.85|14.27|Europe/Rome;Amsterdam, Netherlands|52.37|4.9|Europe/Amsterdam;Brussels, Belgium|50.85|4.35|Europe/Brussels;Zurich, Switzerland|47.38|8.54|Europe/Zurich;Geneva, Switzerland|46.2|6.14|Europe/Zurich;Vienna, Austria|48.21|16.37|Europe/Vienna;Prague, Czechia|50.08|14.44|Europe/Prague;Budapest, Hungary|47.5|19.04|Europe/Budapest;Warsaw, Poland|52.23|21.01|Europe/Warsaw;Copenhagen, Denmark|55.68|12.57|Europe/Copenhagen;Stockholm, Sweden|59.33|18.07|Europe/Stockholm;Oslo, Norway|59.91|10.75|Europe/Oslo;Helsinki, Finland|60.17|24.94|Europe/Helsinki;Athens, Greece|37.98|23.73|Europe/Athens;Bucharest, Romania|44.43|26.1|Europe/Bucharest;Kyiv, Ukraine|50.45|30.52|Europe/Kiev;Istanbul, Turkey|41.01|28.98|Europe/Istanbul;Moscow, Russia|55.76|37.62|Europe/Moscow;Cairo, Egypt|30.04|31.24|Africa/Cairo;Casablanca, Morocco|33.57|-7.59|Africa/Casablanca;Lagos, Nigeria|6.52|3.38|Africa/Lagos;Accra, Ghana|5.6|-0.19|Africa/Accra;Addis Ababa, Ethiopia|9.03|38.74|Africa/Addis_Ababa;Nairobi, Kenya|-1.29|36.82|Africa/Nairobi;Johannesburg, South Africa|-26.2|28.05|Africa/Johannesburg;Cape Town, South Africa|-33.92|18.42|Africa/Johannesburg;Jerusalem, Israel|31.77|35.21|Asia/Jerusalem;Tel Aviv, Israel|32.09|34.78|Asia/Jerusalem;Beirut, Lebanon|33.89|35.5|Asia/Beirut;Riyadh, Saudi Arabia|24.71|46.68|Asia/Riyadh;Dubai, UAE|25.2|55.27|Asia/Dubai;Tehran, Iran|35.69|51.39|Asia/Tehran;Karachi, Pakistan|24.86|67.01|Asia/Karachi;Lahore, Pakistan|31.55|74.34|Asia/Karachi;Delhi, India|28.61|77.21|Asia/Kolkata;Mumbai, India|19.08|72.88|Asia/Kolkata;Bengaluru, India|12.97|77.59|Asia/Kolkata;Chennai, India|13.08|80.27|Asia/Kolkata;Hyderabad, India|17.39|78.49|Asia/Kolkata;Kolkata, India|22.57|88.36|Asia/Kolkata;Colombo, Sri Lanka|6.93|79.86|Asia/Colombo;Kathmandu, Nepal|27.72|85.32|Asia/Kathmandu;Dhaka, Bangladesh|23.81|90.41|Asia/Dhaka;Bangkok, Thailand|13.76|100.5|Asia/Bangkok;Hanoi, Vietnam|21.03|105.85|Asia/Ho_Chi_Minh;Ho Chi Minh City, Vietnam|10.82|106.63|Asia/Ho_Chi_Minh;Kuala Lumpur, Malaysia|3.14|101.69|Asia/Kuala_Lumpur;Singapore|1.35|103.82|Asia/Singapore;Jakarta, Indonesia|-6.21|106.85|Asia/Jakarta;Manila, Philippines|14.6|120.98|Asia/Manila;Hong Kong|22.32|114.17|Asia/Hong_Kong;Shanghai, China|31.23|121.47|Asia/Shanghai;Beijing, China|39.9|116.41|Asia/Shanghai;Taipei, Taiwan|25.03|121.57|Asia/Taipei;Seoul, South Korea|37.57|126.98|Asia/Seoul;Tokyo, Japan|35.68|139.69|Asia/Tokyo;Osaka, Japan|34.69|135.5|Asia/Tokyo;Perth, Australia|-31.95|115.86|Australia/Perth;Adelaide, Australia|-34.93|138.6|Australia/Adelaide;Darwin, Australia|-12.46|130.84|Australia/Darwin;Brisbane, Australia|-27.47|153.03|Australia/Brisbane;Sydney, Australia|-33.87|151.21|Australia/Sydney;Melbourne, Australia|-37.81|144.96|Australia/Melbourne;Auckland, New Zealand|-36.85|174.76|Pacific/Auckland;Wellington, New Zealand|-41.29|174.78|Pacific/Auckland`.split(';').map(r => { const [n, a, o, tz] = r.split('|'); return { n, lat: +a, lon: +o, tz }; });
+const cityOf = n => { if (!n) return null; const k = n.trim().toLowerCase(); return CITIES.find(c => c.n.toLowerCase() === k) || CITIES.find(c => c.n.toLowerCase().split(',')[0] === k) || null; };
+// The rising sign: the point of the zodiac coming up over the eastern horizon, from the sidereal time at that place and moment
+function ascAt(ms, lat, lon) {
+  const d = ms / 864e5 + 2440587.5 - 2451545, T = d / 36525, lst = mod(280.46061837 + 360.98564736629 * d + .000387933 * T * T + lon, 360) * DEG, e = (23.4393 - .013 * T) * DEG, f = lat * DEG;
+  return mod(Math.atan2(Math.cos(lst), -(Math.sin(lst) * Math.cos(e) + Math.tan(f) * Math.sin(e))) / DEG, 360);
+}
 const zoneText = b => { if (b[5] && b[3]) { const [hh, mm] = b[3].split(':').map(Number), a = zoneAbbr(b[5], b[2], b[0], b[1], hh, mm); if (a) return a; } return tzName(b[4]); };
 const bornMs = (b, hh, mm) => Date.UTC(b[2], b[0], b[1], hh, mm) - (b[4] || 0) * 6e4;
 function bdayInfo() {
@@ -1356,6 +1557,14 @@ function bdayInfo() {
   return o;
 }
 let BI = bdayInfo();
+let friend = (() => { try { const v = JSON.parse(localStorage.getItem('dailies-003-friend')); return Array.isArray(v) && v.length === 3 ? v : null; } catch (e) { return null; } })();
+const friendLam = () => friend ? lamAt(dayFor(friend[0], friend[1])) : null;
+const ASPECTS = [['the same sign', 'a conjunction: alike, two of a kind, and sometimes too alike'], ['next-door signs', 'a semi-sextile: neighbours who see things differently but learn from each other'], ['two signs apart', 'a sextile: easy friends, chatty and helpful'], ['three signs apart', 'a square: friction that keeps both of you growing'], ['four signs apart', 'a trine: the same element, an easy harmony'], ['five signs apart', 'a quincunx: an odd pairing that needs adjusting to'], ['opposite signs', 'an opposition: opposites that attract, and balance each other']];
+function friendLine() {
+  if (!friend || !BI) return ''; const a = Math.floor(mod(BI.lam, 360) / 30), b = Math.floor(mod(friendLam(), 360) / 30), n = Math.min(mod(b - a, 12), mod(a - b, 12)), [what, trad] = ASPECTS[n];
+  const days = Math.round(Math.abs(mod(dayFor(friend[0], friend[1]) - dayFor(bday[0], bday[1]) + 183, 366) - 183));
+  return `<span class="pls">${friend[2] || 'Your friend'} is ${SIGNS[b].n}: ${what}, ${days} days round the wheel from you. In astrology’s tradition that is ${trad}.</span>`;
+}
 const atBday = () => !!BI && (BI.kind === 'day' ? Math.abs(mod(sun.day - dayFor(bday[0], bday[1]) + 182, 365) - 182) < .6 : sun.to == null && Math.abs(mod(sun.lam - BI.lam + 180, 360) - 180) < 1e-3);
 const dayLabel = () => atBday() && BI.kind !== 'day' ? `${bday[1]} ${MONTHS[bday[0]].slice(0, 3)}` : fmtDay(sun.day, true);
 const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -1421,8 +1630,16 @@ function drawWheel() {
     g.save(); g.translate(Math.cos(a) * r0, Math.sin(a) * r0); g.beginPath(); g.arc(0, 0, z, 0, TAU);
     g.fillStyle = e.body === 'sun' ? '#1e140d' : '#b4532c'; g.fill(); g.lineWidth = 1.3; g.strokeStyle = e.body === 'sun' ? '#d9a84a' : INK; g.stroke(); g.restore();
   }
+  for (const s of SHOWERS) {                                      // the meteor showers at their peaks: a spark of falling streaks
+    const lam = lamAt(s.day), a = signAng(lam), near = ECLIPSES.some(e => Math.abs(mod(e.lam - lam + 180, 360) - 180) < 3.5), r0 = R + (near ? 41 : 29) * f, z = 6.2 * Math.max(f, .8);
+    s.r = r0; s.a = a; g.save(); g.translate(Math.cos(a) * r0, Math.sin(a) * r0); g.rotate(a + Math.PI * .75);
+    g.strokeStyle = '#b07a1c'; g.lineCap = 'round'; g.lineWidth = 1.3;
+    for (const [dx, len] of [[-z * .55, .8], [0, 1.15], [z * .55, .65]]) { g.beginPath(); g.moveTo(dx, -z * .5); g.lineTo(dx, -z * .5 + z * len * 1.1); g.stroke(); }
+    g.beginPath(); g.arc(0, -z * .62, 1.5, 0, TAU); g.fillStyle = '#d9a84a'; g.fill(); g.restore();
+  }
   g.fillStyle = INK;
   if (BI) mark(BI.lam, RED, 'YOU');
+  if (friend) mark(friendLam(), '#3f5f96', (friend[2] || 'FRIEND').toUpperCase().slice(0, 12));
   // the stars along the sun's path, engraved where they really lie: they turn with the wheel
   const sp = st => [Math.cos(st.a0) * st.r, Math.sin(st.a0) * st.r];
   g.save(); g.setLineDash([4, 4]); g.lineWidth = portrait ? .8 : 1.1; g.globalAlpha = .5; g.strokeStyle = INK; g.beginPath();
@@ -2021,9 +2238,11 @@ function fillSign(i) {
   else if (isB && BI.kind === 'year' && BI.cross != null) first = `On <b>${bornText()}</b> the Sun left ${SIGNS[(BI.to + 11) % 12].n} for ${SIGNS[BI.to].n} at <b>${hm(BI.cross)}</b> ${bday[5] ? zoneAbbr(bday[5], bday[2], bday[0], bday[1], Math.floor(BI.cross / 60), BI.cross % 60) || tzName(bday[4]) : `(${tzName(bday[4])})`}: born before then, your Sun is in ${SIGNS[(BI.to + 11) % 12].n}; after, in ${SIGNS[BI.to].n}. Add the time you were born to know which.`;
   else if (isB && BI.kind === 'year') first = `On <b>${bornText()}</b> the Sun moved from <b>${sunDeg(BI.lo, true)}</b> to <b>${sunDeg(BI.hi, true)}</b>; add the time you were born for its exact degree${stars}`;
   let pls = '';
-  if (isB && BI.ms && opts.pl) {                                   // and the planets that day: where each stood
-    const mo = moonD((BI.ms - J2000) / 864e5);
-    pls = `<span class="pls">That day the Moon was in ${signIn(mo.lam)}, ` + PL.map(q => { const a = planetPos(q.k, BI.ms), b = planetPos(q.k, BI.ms + 864e5), r = mod(b.lam - a.lam + 180, 360) - 180 < 0; return `${q.n} in ${signIn(a.lam)}${r ? ' (backwards)' : ''}`; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.</span>';
+  if (isB && BI.ms) {                                              // the Moon, the rising sign and the planets that day
+    const F = birthFacts();
+    pls = `<span class="pls">The Moon was in <b>${F.moon}</b>${F.moonNote}. ${F.rising ? `Rising over the eastern horizon in ${F.town}: <b>${F.ascDeg}</b>, so ${F.rising} is the rising sign of astrology.` : F.risingNote}</span>`;
+    if (opts.pl) pls += `<span class="pls">That day ` + F.planets.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.</span>';
+    pls += friendLine() + `<button class="skyShare" type="button">Share your birthday sky</button>`;
   }
   signEl.querySelector('.sun').innerHTML = `${isB ? '<b>Your birthday.</b> ' : ''}${first}${pls}`;
 }
@@ -2119,7 +2338,7 @@ canvas.addEventListener('pointerdown', e => {
 });
 canvas.addEventListener('pointermove', e => {
   const [x, y] = toStage(e); if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, [x, y]);
-  if (e.pointerType === 'mouse') { wake(); canvas.style.cursor = drag && drag.on ? 'grabbing' : wordAt(x, y) || planetHit(x, y) || shadowHit(x, y) ? 'pointer' : inWheel(x, y) || nearSun(x, y) ? 'grab' : 'default'; }
+  if (e.pointerType === 'mouse') { wake(); canvas.style.cursor = drag && drag.on ? 'grabbing' : wordAt(x, y) || planetHit(x, y) || showerHit(x, y) || shadowHit(x, y) ? 'pointer' : inWheel(x, y) || nearSun(x, y) ? 'grab' : 'default'; }
   if (pinch) return;
   if (tap && tap.id === e.pointerId && Math.hypot(x - tap.sx, y - tap.sy) > 10) tap.moved = true;
   if (drag && drag.id === e.pointerId) {                         // turn the wheel by hand: clockwise runs the year on
@@ -2141,8 +2360,9 @@ function endPointer(e) {
   if (tap && tap.id === e.pointerId && !tap.moved && performance.now() - tap.st < 700 && e.type === 'pointerup') {
     const wd = wordAt(x, y), onSector = inWheel(x, y) && !nearSun(x, y) && Math.floor(lamAtPt(x, y) / 30) === sel && Math.hypot(x - G.C[0], y - G.C[1]) > G.ri;
     if (!onSector) signEl.classList.remove('on');
-    const pp = planetHit(x, y);
+    const pp = planetHit(x, y), sw = pp ? null : showerHit(x, y);
     if (wd) glossWord(wd);
+    else if (sw) showShower(sw);
     else if (pp) { if (plFocus === pp && signEl.classList.contains('on')) { signEl.classList.remove('on'); plFocus = null; } else showPlanet(pp); }
     else if (shadowHit(x, y)) voice();
     else if (nearSun(x, y)) toggleNight();
@@ -2160,11 +2380,14 @@ canvas.addEventListener('wheel', e => {                          // scroll runs 
   nudge(clamp(d, -120, 120) * .05);
 }, { passive: false });
 // your birthday
-const bdayEl = $('#bday'), bdD = $('#bdD'), bdM = $('#bdM'), bdY = $('#bdY'), bdT = $('#bdT'), bdZ = $('#bdZ');
+const bdayEl = $('#bday'), bdD = $('#bdD'), bdM = $('#bdM'), bdY = $('#bdY'), bdT = $('#bdT'), bdZ = $('#bdZ'), bdP = $('#bdP');
+CITIES.forEach(c => $('#bdPL').appendChild(new Option(c.n)));
 MONTHS.forEach((m, i) => bdM.add(new Option(m, i)));
 const bdYear = () => { const y = Math.round(+bdY.value); return bdY.value && y >= 1800 && y <= 2199 ? y : null; };
 function fillDays() { const m = +bdM.value, y = bdYear(), n = m === 1 && y && (y % 4 || (y % 100 === 0 && y % 400)) ? 28 : [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m], v = +bdD.value || 1; bdD.innerHTML = ''; for (let d = 1; d <= n; d++) bdD.add(new Option(d, d)); bdD.value = Math.min(v, n); }
-bdM.value = bday ? bday[0] : today.getMonth(); fillDays(); bdD.value = bday ? bday[1] : today.getDate();
+bdM.value = bday ? bday[0] : today.getMonth(); fillDays();
+{ const frD = $('#frD'), frM = $('#frM'); frD.add(new Option('Day', '')); for (let d = 1; d <= 31; d++) frD.add(new Option(d, d)); frM.add(new Option('Month', '')); MONTHS.forEach((m, i) => frM.add(new Option(m, i)));
+  if (friend) { frM.value = friend[0]; frD.value = friend[1]; $('#frN').value = friend[2] || ''; } } bdD.value = bday ? bday[1] : today.getDate();
 // the time zone list: named zones (EST, CET, IST…) whose names follow the date chosen (EDT in summer), then plain offsets
 const HERE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { return null; } })();
 const placeOf = tz => tz.split('/').pop().replace(/_/g, ' ');
@@ -2186,15 +2409,23 @@ function guessTz() {                                             // where this d
   const c = bdClock(), z = -new Date(c[0], c[1], c[2], c[3], c[4]).getTimezoneOffset(); addOff(z); bdZ.value = 'u' + z;
 }
 if (bday && bday[2] != null) { bdY.value = bday[2]; bdT.value = bday[3] || ''; } fillDays(); if (bday) bdD.value = bday[1];
+if (bday && bday[6]) { bdP.value = bday[6]; bdP.dispatchEvent(new Event('change')); tzSet = true; }
 if (tzSet) { nameZones(); if (bday[5] && zoneOK(bday[5]) && [...bdZ.options].some(o => o.value === bday[5])) bdZ.value = bday[5]; else { addOff(bday[4]); bdZ.value = 'u' + bday[4]; } } else guessTz();
+bdP.addEventListener('change', () => {                           // a town sets its own time zone
+  const c = cityOf(bdP.value); if (!c || !zoneOK(c.tz)) return; bdP.value = c.n;
+  if (![...bdZ.options].some(o => o.value === c.tz)) { let og = bdZ.querySelector('optgroup[data-more]'); if (!og) { og = document.createElement('optgroup'); og.label = 'Towns'; og.dataset.more = 1; bdZ.insertBefore(og, offG); } og.appendChild(zoneOpt(c.tz, c.n.split(',')[0])); }
+  bdZ.value = c.tz; tzSet = true; nameZones();
+});
 bdM.onchange = () => { fillDays(); guessTz(); }; bdD.onchange = bdT.onchange = guessTz; bdY.onchange = () => { fillDays(); guessTz(); }; bdZ.onchange = () => { tzSet = true; };
 function openBday() { bdayEl.classList.add('on'); bdayEl.setAttribute('aria-hidden', 'false'); bdayEl.inert = false; $('#bBday').setAttribute('aria-pressed', 'true'); signEl.classList.remove('on'); wake(); setTimeout(() => bdD.focus({ preventScroll: true }), 60); }
 function closeBday() { if (!bdayEl.classList.contains('on')) return; bdayEl.classList.remove('on'); bdayEl.setAttribute('aria-hidden', 'true'); bdayEl.inert = true; $('#bBday').setAttribute('aria-pressed', 'false'); }
 const toggleBday = () => bdayEl.classList.contains('on') ? closeBday() : openBday();
 bdayEl.inert = true;
-bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday(); const y = bdYear(); const [z, tz] = zoneChoice(); goBirthday(+bdM.value, +bdD.value, y, y ? bdT.value || null : null, y ? z : null, y ? tz : null); });
-function goBirthday(m, d, y = null, t = null, z = null, tz = null) {   // the sun runs round to your birthday, and your sign walks on
-  bday = y == null ? [m, d] : tz ? [m, d, y, t, z, tz] : [m, d, y, t, z]; BI = bdayInfo(); try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
+bdayEl.addEventListener('submit', e => { e.preventDefault(); closeBday();
+  const fd = $('#frD').value, fm = $('#frM').value; friend = fd !== '' && fm !== '' ? [+fm, Math.min(+fd, [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][+fm]), $('#frN').value.trim()] : null;
+  try { if (friend) localStorage.setItem('dailies-003-friend', JSON.stringify(friend)); else localStorage.removeItem('dailies-003-friend'); } catch (er) {} const y = bdYear(); const [z, tz] = zoneChoice(), c = cityOf(bdP.value); goBirthday(+bdM.value, +bdD.value, y, y ? bdT.value || null : null, y ? z : null, y ? tz : null, y && c ? c.n : null); });
+function goBirthday(m, d, y = null, t = null, z = null, tz = null, town = null) {   // the sun runs round to your birthday, and your sign walks on
+  bday = y == null ? [m, d] : town ? [m, d, y, t, z, tz, town] : tz ? [m, d, y, t, z, tz] : [m, d, y, t, z]; BI = bdayInfo(); try { localStorage.setItem('dailies-003-bday', JSON.stringify(bday)); } catch (e) {}
   drawWheel(); sun.moved = true; signEl.classList.remove('on');
   const arrive = () => { sun.shown = sel; showSign(sel); starDust(1.1); setTimeout(voice, 2900); setTimeout(() => startQuest(true), 4200); };
   if (BI.ms) travelTo(BI.ms, BI.lam, arrive); else sunTo(BI.lam, null, true, arrive);
@@ -2242,7 +2473,9 @@ $('#bBday').onclick = toggleBday; $('#bToday').onclick = goToday; $('#bNight').o
 $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink;
+$('#bUp').onclick = () => { openUp(); start(); };
 $('#sign .x').onclick = () => { signEl.classList.remove('on'); sheet(false); };
+signEl.addEventListener('click', e => { if (e.target.closest('.skyShare')) { e.stopPropagation(); shareSky(); } });
 // on a phone the card is a sheet: its header peeks out under the wheel; tap it or swipe up to read it all, tap or swipe down to tuck it away
 // Tap the middle and the night sky opens out of it to fill the screen: the thirteen constellations of the Sun's path, larger and named,
 // over a field of fainter stars and the Milky Way where it crosses. Swipe it down (or ×, or Esc) to put it away.
@@ -2465,7 +2698,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'arrowup' || k === 'arrowdown') { e.preventDefault(); sun.moved = true; sunTo(sun.lam + (k === 'arrowup' ? 30 : -30), .7); }
   else if (k === 't') goToday(); else if (k === 'b') toggleBday(); else if (k === 'n') toggleNight(); else if (k === 'l') $('#bPlanets').click(); else if (k === 'w') $('#bWords').click(); else if (k === '[' || k === ']') stepYear(k === ']' ? 1 : -1);
   else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
-  else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (skyEl.classList.contains('on')) { closeSky(false); return; } closeInfo(); signEl.classList.remove('on'); closeBday(); if (NV.on) toggleNight(false); }
+  else if (k === 'u') upEl.classList.contains('on') ? closeUp() : openUp(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { if (upEl.classList.contains('on')) { closeUp(); return; } if (skyEl.classList.contains('on')) { closeSky(false); return; } closeInfo(); signEl.classList.remove('on'); closeBday(); if (NV.on) toggleNight(false); }
   else return;
   start(); wake();
 });
@@ -2557,7 +2790,7 @@ wake();
 
 window.__aries = {
   get W() { return W; }, get H() { return H; }, get SW() { return SW; }, perf, G, LAMPS, SKYS, SKYL, CONS, sun, anim, night, FIGS, get gl() { return glOK; }, get RS() { return RS; }, get depth() { return depth; },
-  words, wheel, moon, quest, get ECLIPSES() { return ECLIPSES; }, moonAt, PL, planetPos, setYear, travelTo, opts, showPlanet, get YEAR() { return YEAR; }, startQuest, NV, toggleNight, get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
+  words, wheel, moon, quest, get ECLIPSES() { return ECLIPSES; }, get SHOWERS() { return SHOWERS; }, birthFacts, ascAt, cityOf, shareSky, openUp, UP, upBodies, altAz, drawUp, get bday() { return bday; }, goBirthday, showShower, moonlight, moonAt, PL, planetPos, setYear, travelTo, opts, showPlanet, get YEAR() { return YEAR; }, startQuest, NV, toggleNight, get tubes() { return tubes; }, get eyes() { return eyes; }, inHands, shadowHit, get fig() { return fig; }, get sel() { return sel; },
   setDay: (m, d) => { sun.to = null; sun.vel = 0; sun.lam = lamAt(dayFor(m - 1, d)); }, birthday: (m, d, y, t, z) => goBirthday(m - 1, d, y ?? null, t ?? null, z ?? null), sunAt, get BI() { return BI; }, sunTo, lamAt, dayFor, dayOf, fmtDay, consAt, showSign, voice,
   openSky, closeSky, skyTap, skyPaint, get skyHit() { return skyHit; }, formNow: () => { anim.form = 1; anim.formTo = 1; anim.started = anim.formed = true; }, start, photo, stampDater,
 };
