@@ -58,6 +58,8 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #tag button{all:unset;cursor:pointer;font-size:12.5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
 #tag button:hover{background:rgba(255,255,255,.22)}
 #tag button[hidden]{display:none}
+#tag.card{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:12px;row-gap:6px;align-items:baseline;border-radius:16px;padding:10px 16px 11px;width:max-content;max-width:min(520px,calc(100vw - 24px))}#tag.card b{white-space:nowrap}#tag.card span{grid-column:1/-1;max-width:none;display:block}
+@media (max-width:560px){#tag.card{grid-template-columns:1fr;row-gap:4px}#tag.card em{white-space:normal}}
 body:has(#toast.on) #tag{opacity:0;pointer-events:none}
 @media (max-width:560px){#toast,#tag{top:calc(max(18px,env(safe-area-inset-top)) + 46px)}#tag span{display:none}#tag b{font-size:19px}}
 /* the studio: design a koi */
@@ -113,6 +115,7 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
 #sList .scn span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
 #sList .scn i{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--mute)}
 #sList .scn:focus-visible{outline:2px solid #ffb08a;outline-offset:2px}
+@media (max-height:560px) and (min-width:601px){#scenes{width:min(900px,calc(100vw - 24px));padding:10px 14px}#scenes header{margin-bottom:6px}#sList{grid-template-columns:repeat(3,1fr);gap:6px}#sList .scn{padding:7px 10px 8px}#sList .scn b{font-size:17px}}
 @media (max-width:560px){#scenes{left:50%;right:auto;transform:translate(-50%,24px);width:calc(100vw - 12px);padding:10px}#scenes.open{transform:translate(-50%,0)}#scenes header .pt{font-size:19px}#sList{gap:6px}#sList .scn{padding:8px 10px 9px}#sList .scn b{font-size:17px}#sList .scn i{font-size:11.5px}}
 #pond header{margin-bottom:4px}
 #pond header .pt{font:400 22px/1 var(--serif);color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -145,6 +148,8 @@ body:has(:is(#studio,#pond,#scenes).open) .cor,body:has(:is(#studio,#pond,#scene
 #info a{color:var(--ink)}
 #info .close:focus-visible,#info button:focus-visible,#info a:focus-visible{outline:2px solid #ffb08a;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
+@media (max-height:560px) and (min-width:601px){#title{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 74px)}#title .dater{font-size:11px;margin-bottom:4px}#title h1{font-size:clamp(48px,16vh,96px);margin:.08em 0 .1em}#title p{font-size:14px;max-width:56ch;line-height:1.45}#title .wx{margin-top:6px}#title .hint{margin-top:9px;padding:7px 13px}}
+@media (max-height:400px) and (min-width:601px){#title .dater{display:none}}
 /* the corner menus: what you play with on the left, everything else under Menu on the right, and nothing across the middle */
 .cor{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));z-index:auto;display:flex;flex-direction:column;gap:8px;pointer-events:none}.cor>*{pointer-events:auto}
 #cL{left:max(16px,env(safe-area-inset-left));align-items:flex-start}#cR{right:max(16px,env(safe-area-inset-right));align-items:flex-end}.cor .row{display:flex;gap:8px;pointer-events:none}.cor .row>*{pointer-events:auto}
@@ -2302,6 +2307,7 @@ function showTag(f, welcome) {
   tagFish = f; const l = f.label || classify(f.pat, f);
   tagEl.querySelector('b').textContent = f.name;
   tagEl.querySelector('em').textContent = l.name.toUpperCase();
+  tagEl.classList.toggle('card', !!f.SP);
   if (f.SP) { tagEl.querySelector('span').textContent = f.SP.line; $('#tEdit').hidden = true; tagEl.classList.add('on'); tagT = 6; return; }
   tagEl.querySelector('span').textContent = welcome ? (f.user ? 'Your koi, swimming. Tap it any time to repaint it.' : '') : (f.user ? 'Your koi. ' : '') + (VDESC[l.base] || '').split(':')[0].split('.')[0] + '.';
   $('#tEdit').hidden = !f.user;
@@ -2316,7 +2322,7 @@ const CRIT = {
 function showCritter(c) {
   const d = CRIT[c.k === 'frog' ? 'frog' + c.sk : c.k]; tagFish = null;
   tagEl.querySelector('b').textContent = d.name; tagEl.querySelector('em').textContent = d.latin.toUpperCase(); tagEl.querySelector('span').textContent = d.line;
-  $('#tEdit').hidden = true; tagEl.classList.add('on'); tagT = 6;
+  $('#tEdit').hidden = true; tagEl.classList.add('card', 'on'); tagT = 6;
 }
 function hideTag() { tagEl.classList.remove('on'); tagFish = null; tagT = 0; }
 $('#tEdit').onclick = () => { if (tagFish) openStudio(tagFish); };
