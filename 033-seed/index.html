@@ -88,7 +88,7 @@ body:not(.started) #say{opacity:0}
 #card h2{font:400 36px/1 var(--serif);color:var(--ink);margin:4px 0 2px;padding-right:28px}
 #card .sci{font:italic 400 17px/1.2 var(--serif);color:var(--mute)}
 #card .kind{font-size:12px;margin:6px 0 2px}
-#card .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}#card .chips.pn{grid-template-columns:repeat(2,1fr);margin:8px 0 2px}#card .chips.pn .chip b{color:var(--gold)}#card .chips.pn .chip:only-child{grid-column:1/-1}
+#card p.est{font-size:12.5px;color:var(--mute);border-left:2px dashed rgba(255,216,138,.35);padding-left:9px}#card p.est b{color:var(--ink);font-weight:500}#card .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 4px}#card .chips.pn{grid-template-columns:repeat(2,1fr);margin:8px 0 2px}#card .chips.pn .chip b{color:var(--gold)}#card .chips.pn .chip:only-child{grid-column:1/-1}
 #card .chip{padding:7px 8px 6px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
 #card .chip b{display:block;font:400 21px/1 var(--serif);color:var(--ink);white-space:nowrap}#card .chip b small{font:400 12px var(--sans);color:var(--mute);margin-left:2px}
 #card .chip span{display:block;font-size:10.5px;line-height:1.25;margin-top:3px}#card .chip.pg{border-style:dashed}#card .chip.pg b{color:var(--mute)}
@@ -263,8 +263,10 @@ body.clean #warm{display:none!important}
     <li><b>What to sow this week.</b> In the Menu: what can be sown now where you are, from your time zone, or your location if you choose to share it (it is used once and not kept or sent anywhere).</li>
   </ul>
   <h3>How true is it</h3>
-  <p>The temperatures and days come from the sources below. Where a plant's days were measured at several temperatures, the page follows that table; otherwise it draws a straight line from the least to the best and on to the most. Where only the days to germinate are known, the page uses them for the whole way up, so those plants come up a little fast. Cards mark every number the page chose itself.</p>
+  <p>The temperatures and days come from the sources below. Where a plant's days were measured at several temperatures, the page follows that table; otherwise it draws a straight line from the least to the best and on to the most. Where only the days to germinate are known, the page uses them for the whole way up, so those plants come up a little fast. Where no measurement could be found, the number is an estimate: its card marks it with a dashed border, and the list below says what each one is based on.</p>
   <p>Time runs fast: a day passes in a second or two, set for each plant so that it comes up in about half a minute at its best warmth. How water moves through the soil is a simple model, and the soil and the seedlings are drawn larger than life where they are small. The scale bar shows the real size.</p>
+  <h3>Estimates</h3>
+  <ul class="srcs est" id="iEst"></ul>
   <h3>Keys</h3>
   <dl>
     <dt><kbd>Space</kbd></dt><dd>Hold for water</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Warmth down or up</dd><dt><kbd>T</kbd></dt><dd>Warmth</dd><dt><kbd>L</kbd></dt><dd>Light</dd><dt><kbd>N</kbd></dt><dd>Next plant</dd><dt><kbd>B</kbd></dt><dd>All the plants</dd><dt><kbd>G</kbd></dt><dd>What to sow this week</dd><dt><kbd>W</kbd></dt><dd>Just watch</dd><dt><kbd>U</kbd></dt><dd>°F or °C</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
@@ -301,11 +303,13 @@ const SRC = {
   pchick: ['Chickpea, Purdue Alternative Field Crops Manual', 'https://hort.purdue.edu/newcrop/afcm/chickpea.html'],
   grdc: ['Chickpea GrowNote: physiology, GRDC', 'https://grdc.com.au/__data/assets/pdf_file/0029/369443/GrowNote-Chickpea-West-4-Physiology.pdf'],
   sare: ['Arugula, SARE Northeast crop production manual', 'https://www.sare.org/publications/northeast-crop-production-harvest-manual/arugula/'],
-  pinea: ['Germination of stone pine seed at 15, 20 and 25 °C (Turkish populations; from a search summary, not checked)', 'https://link.springer.com/10.1007/s10341-021-00593-3'],
+  pinea: ['Balekoğlu and others (2021), germination of stone pine seed at 15, 20 and 25 °C, Erwerbs-Obstbau', 'https://acikerisim.istanbul.edu.tr/xmlui/handle/20.500.12627/168163'],
+  skord: ['Skordilis and Thanos (1997), seed germination of the seven pines of Greece', 'https://link.springer.com/chapter/10.1007/978-94-011-5716-2_69'],
   euf: ['Pinus pinea technical guidelines, EUFORGEN', 'https://euforgen.org/fileadmin/templates/euforgen.org/upload/Countries/Spain/Technical_guidelines/Pinus_pinea_ESP.pdf'],
   pcorn: ['Germination and emergence of corn, Purdue University', 'https://agry.purdue.edu/ext/corn/news/timeless/GermEmergReq.html'],
   ucr: ['Avocado FAQs, University of California, Riverside', 'https://avocado.ucr.edu/avocado-faqs'],
-  cas: ['California Avocado Society Yearbook 1956', 'https://www.avocadosource.com/CAS_Yearbooks/CAS_40_1956/CAS_1956_PG_089-098.pdf'],
+  proav: ['Persea americana, PROSEA (Whiley, 1991)', 'https://prosea.prota4u.org/view.aspx?id=1532'],
+  rhsav: ['How to grow avocados, Royal Horticultural Society', 'https://rhs.org.uk/advice/profile?pid=957'],
   icraf: ['Theobroma cacao, World Agroforestry tree database', 'https://apps.worldagroforestry.org/treedb2/speciesprofile.php?Spid=1641'],
   prosea: ['Ceiba pentandra, PROSEA', 'https://prosea.prota4u.org/view.aspx?id=6529'],
   icm: ['Mohamed, Clark and Ong (1988), temperatures for pearl millet germination, ICRISAT', 'https://oar.icrisat.org/4947'],
@@ -321,12 +325,23 @@ const SRC = {
   feisf: ['Fireweed, USDA Fire Effects Information System', 'https://www.fs.usda.gov/database/feis/plants/forb/chaang/all.html'],
   umng: ['Planting small grains: how deep, University of Minnesota Extension', 'https://extension.umn.edu/planting-small-grains/how-deep-do-i-drill-wheat-barley'],
   inouye: ['Inouye (1935), temperatures for rice germination, Japanese Journal of Crop Science', 'https://www.jstage.jst.go.jp/article/jcs1927/7/2/7_2_200/_article/-char/en'],
-  yosh: ['Yoshida, Fundamentals of Rice Crop Science, IRRI (from a search summary)', 'http://books.irri.org/9711040522_content.pdf'],
+  luing: ['Luing and Nori (2023), cardinal temperatures and thermal time for germination of Sarawak rice, Malaysian Applied Biology', 'https://jms.mabjournal.com/index.php/mab/article/view/2630'],
+  ncrice: ['Temperature-dependent rice germination, Nature Communications (2022)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9523024/'],
   snork: ['Oxygen supply via the coleoptile triggers seminal root emergence underwater (rice)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9372499/'],
   irrid: ['Plant establishment, IRRI Rice Knowledge Bank (from a search summary)', 'http://www.knowledgebank.irri.org/ericeproduction/PDF_&_Docs/PlantEstablish.pdf'],
   fmung: ['Mungbean germination and temperature, Frontiers in Plant Science', 'https://www.frontiersin.org/articles/10.3389/fpls.2026.1693408/full'],
   pmung: ['Mungbean, Purdue Alternative Field Crops Manual', 'https://hort.purdue.edu/newcrop/afcm/mungbean.html'],
   pigeon: ['Mahendraraj and others (2021), temperatures for pigeonpea germination and emergence', 'https://www.cambridge.org/core/product/268D31BFFBF65726A1B6C036B2C438BB/core-reader'],
+  protapp: ['Cajanus cajan, PROTA (van der Maesen, 2006)', 'https://plantuse.plantnet.org/en/Cajanus_cajan_(PROTA)'],
+  ctahrpp: ['Pigeonpea, University of Hawaiʻi CTAHR', 'https://cms.ctahr.hawaii.edu/soap/Resources/Sustainable-and-Organic-Topics/Pigeonpea'],
+  ugamil: ['Pearl millet for grain, University of Georgia Extension (B1216)', 'https://fieldreport.caes.uga.edu/publications/B1216/pearl-millet-for-grain'],
+  omafra: ['Planting and crop development, Field Crop News, Ontario Ministry of Agriculture (2025)', 'https://fieldcropnews.com/2025/04/planting-and-crop-development/'],
+  pritch: ['Pritchard and Manger (1990), germination rate of Quercus robur at constant temperatures, Journal of Experimental Botany', 'https://academic.oup.com/jxb/article-abstract/41/12/1549/481530'],
+  jastr: ['Jastrzębowski and others (2021), radicle and shoot emergence in acorns of pedunculate oak, Seed Science Research', 'https://cambridge.org/core/services/aop-cambridge-core/content/view/S096025852100009X'],
+  protak: ['Ceiba pentandra, PROTA (Duvall, 2011)', 'https://plantuse.plantnet.org/en/Ceiba_pentandra_(PROTA)'],
+  varela: ['Varela and others (1999) on kapok germination, as cited in Revista Árvore (2007)', 'https://scielo.br/j/rarv/a/Lb4cdTwYtySXH5yGJWYn5sR/?format=html&lang=pt'],
+  ahdboat: ['Feeding cereal grains to livestock: oats, AHDB', 'https://ahdb.org.uk/knowledge-library/feeding-cereal-grains-to-livestock-oats'],
+  chkp: ['Richards, Maphosa and Preston (2022), sowing time and chickpea yield in NSW, Agronomy', 'https://www.mdpi.com/2073-4395/12/1/160/htm'],
   faon: ['Neem seed: germination and storage (Roederer and Bellefontaine), FAO', 'https://www.fao.org/4/t8385e/T8385E09.htm'],
   tnaun: ['Neem nursery, TNAU Agritech Portal', 'https://agritech.tnau.ac.in/forestry/forestry_nursery_azadirachta_indica.html'],
   // sowing calendars
@@ -375,33 +390,38 @@ const PL = [
     L: 3.1, w: 1.6, h: 34, seed: { sh: 'ribbed', c: '#9a7a4e' }, stem: '#b7c48a', roots: { w: .26, lat: 3, hair: .7 },
     cot: { sh: 'strap', L: 13, W: 1.5, c: '#6faa45' }, tl: { sh: 'dissected', L: 13, W: 9, c: '#5f9e3c' }, hc: 16 },
   { id: 'oak', n: 'English oak', sci: 'Quercus robur', cl: 'temperate', kind: 'hypo', food: 0,
-    T: [-1.5, 20, 35], d: 30, m: { best: 1, most: 1, d: 1 }, q: { T: 'oakt', dep: 'tcv', store: 'froak' }, dep: 50,
+    T: [-1.5, 20, 35], d: 30, m: { most: 1, d: 1 }, q: { T: ['oakt', 'pritch'], d: 'jastr', dep: 'tcv', store: 'froak' }, dep: 50,
     line: 'An acorn cannot be dried: it dies below about 40% water, so it must lie in damp ground. Its root goes down at once; the shoot can wait until spring.',
-    tnote: 'One study found acorns start from about −1.5 °C. The best and highest temperatures, and the days to come up, have not been measured: the page uses 20 °C, 35 °C and 30 days.',
+    tnote: 'Acorns start from about −1.5 °C (Annals of Forest Science) and germinate fastest at about 20 °C (Pritchard and Manger, 1990). After a winter of cold, half put out a root within about 11 days at 15 °C by day and 6 °C by night; the shoot comes later (Jastrzębowski and others, 2021).',
+    est: 'Two numbers are estimates. Most 35 °C: no measured highest was found. 30 days to come up: from the root in 11 days plus the weeks before the shoot follows.',
     L: 26, w: 15, h: 100, seed: { sh: 'acorn', c: '#9a6a32', in: '#e8d6a6' }, stem: '#8e6a42', roots: { w: 3.2, lat: 5, hair: 1.6 },
     tl: { sh: 'oak', L: 46, W: 24, c: '#7ea04a', young: '#b88a4a' }, plum: '#c9a86a', recal: 1 },
 
   { id: 'barley', n: 'Barley', sci: 'Hordeum vulgare', cl: 'med', kind: 'grass', food: 1,
     T: [1.5, 20, 40], tt: 150, base: 0, m: { most: 1 }, q: { T: ['umnb', 'alb'], d: 'ahdbb', dep: 'umng', mass: 'alb81' }, mass: '30–50 g per 1,000', dep: 40,
     line: 'One of the first crops anyone grew, in the hills of the Fertile Crescent. It still wakes in soil barely above freezing.',
-    tnote: 'Wakes from 1 to 2 °C (Minnesota Extension); best about 20 °C (Alberta). The highest is not firmly known: one model gives about 40 °C. About 150 day-degrees to come up (AHDB).',
+    tnote: 'Wakes from 1 to 2 °C (Minnesota Extension); best about 20 °C (Alberta). About 150 day-degrees to come up (AHDB).',
+    est: 'Most 40 °C: no measured highest was found, so it is set near the top of other cool-season grains.',
     L: 9, w: 3.6, h: 60, seed: { sh: 'husk', c: '#d8b878' }, roots: { w: .42, n: 6, hair: 1.1 }, leaf: { c: '#5f9a48', w: 3.8, n: 2 } },
   { id: 'chickpea', n: 'Chickpea', sci: 'Cicer arietinum', cl: 'med', kind: 'hypo', food: 1,
-    T: [0, 32.8, 48], d: 7, q: { T: 'covell', d: 'grdc', dep: 'pchick', mass: 'pchick' }, mass: '0.3–0.57 g each', dep: 35,
+    T: [0, 32.8, 48], d: 7, m: { d: 1 }, q: { T: 'covell', d: 'grdc', dep: 'pchick', mass: 'pchick' }, mass: '0.3–0.57 g each', dep: 35,
     line: 'Like the pea, its seed leaves stay underground, which lets it come up from deep, dry soil, as deep as 15 cm.',
-    tnote: 'Its speed rises from 0 °C to a best of 32 to 34 °C, and stops near 48 °C (Covell, 1986). Up in 7 to 30 days in the field (GRDC): the page uses 7 at its best.',
+    tnote: 'Its speed rises from 0 °C to a best of 32 to 34 °C, and stops near 48 °C (Covell, 1986). Up in 7 to 30 days in the field (GRDC).',
+    est: '7 days to come up at its best is the quick end of the field range (GRDC), which is not measured at a set warmth.',
     L: 9, w: 8, h: 44, seed: { sh: 'chick', c: '#d6b37e', in: '#e9d39a' }, stem: '#7fa45e', roots: { w: 1.1, lat: 6, hair: 1.2 },
     tl: { sh: 'pinnate', L: 26, W: 12, n: 4, c: '#6a9a58', serr: 1 }, plum: '#d4d79c' },
   { id: 'rocket', n: 'Rocket', sci: 'Eruca vesicaria', cl: 'med', kind: 'epi', food: 1,
     T: [4.4, 23.9, 40], days: [[4.4, 23], [10, 5], [15.6, 3], [21, 2], [23.9, 1]], m: { most: 1 }, q: { T: 'sare', d: 'sare', dep: 'sare' }, dep: 6,
     line: 'A wild salad of the Mediterranean. Its seed leaves are notched like a heart, as every cabbage cousin’s are.',
-    tnote: 'Will not wake below 4.4 °C; best at 24 °C, where it is up in a day (SARE). The highest is not measured there: one model gives about 40 °C.',
+    tnote: 'Will not wake below 4.4 °C; best at 24 °C, where it is up in a day (SARE).',
+    est: 'Most 40 °C: SARE gives no highest, and none was found measured, so it is an estimate.',
     L: 1.8, w: 1.4, h: 30, seed: { sh: 'round', c: '#9b6b3a' }, stem: '#c9d29a', roots: { w: .2, lat: 3, hair: .7 },
     cot: { sh: 'heart', L: 7, W: 8, c: '#6aa848' }, tl: { sh: 'lobed', L: 17, W: 8, n: 2, c: '#5f9a40' }, hc: 12 },
   { id: 'stonepine', n: 'Stone pine', sci: 'Pinus pinea', cl: 'med', kind: 'epi', food: 1, pine: 1,
-    T: [8, 20, 30], d: 13, m: { least: 1, most: 1 }, q: { T: 'pinea', d: 'pinea', size: 'euf' }, dep: 13,
+    T: [10, 20, 28], days: [[15, 25], [20, 13]], m: { least: 1, most: 1 }, q: { T: ['skord', 'pinea'], d: 'pinea', size: 'euf' }, dep: 13,
     line: 'The seed is a pine nut in a hard shell. It comes up wearing the shell on the tips of its ring of seed leaves, then shrugs it off.',
-    tnote: 'One study found most germinated at 20 °C, in about 13 days (25 at 15 °C); it has not been checked here. The least and most are not measured: the page uses 8 and 30 °C.',
+    tnote: 'It germinates only in a narrow range around 20 °C (Skordilis and Thanos, 1997). Seeds from five Turkish populations germinated best at 20 °C, taking 13 days on average, and 25 days at 15 °C (Balekoğlu and others, 2021).',
+    est: 'Least 10 °C is worked out from the 13 and 25 days: the line through them reaches no growth at about 10 °C. Most 28 °C is an estimate from the narrow range: no measured highest was found.',
     L: 17, w: 9, h: 46, seed: { sh: 'nut', c: '#5a3a26' }, stem: '#a86a52', roots: { w: 1.3, lat: 4, hair: .9 },
     cot: { sh: 'needle', L: 26, W: 1.6, n: 10, c: '#5e8f5a' }, tl: { sh: 'needle', L: 14, W: 1.1, n: 8, c: '#4f8a5a' }, hc: 20, capOn: 1 },
 
@@ -410,28 +430,31 @@ const PL = [
     line: 'Below the sheath a white stalk, the mesocotyl, lifts it towards the light; it stops when the tip feels the sun.',
     L: 10, w: 8, h: 70, seed: { sh: 'kernel', c: '#f0c040' }, roots: { w: .9, n: 4, hair: 1.4 }, leaf: { c: '#4f9a3a', w: 6.5, n: 2 } },
   { id: 'avocado', n: 'Avocado', sci: 'Persea americana', cl: 'tropical', kind: 'hypo', food: 1, rootEnd: -1, upright: 1,
-    T: [12, 25, 35], d: 30, m: { least: 1, best: 1, most: 1 }, q: { d: 'cas', dep: 'ucr', store: 'ucr' }, dep: 32,
+    T: [12, 25, 35], d: 21, m: { least: 1, best: 1, most: 1 }, q: { d: 'proav', T: 'rhsav', dep: 'ucr', store: 'ucr' }, dep: 32,
     line: 'A seed that must never dry out. It splits from the top, sends a thick root down from its base and a shoot up through the crack.',
-    tnote: 'About 30 days to germinate in a warm glasshouse (California Avocado Society). Its temperatures have not been measured: the page uses 12, 25 and 35 °C.',
+    tnote: 'Fresh seed at 25 °C by day and 15 °C by night germinates within 3 weeks (PROSEA); the RHS says 20 to 25 °C and four to eight weeks on a windowsill.',
+    est: 'No study of its germination temperatures was found. Best 25 °C is the warmth of the PROSEA test and the top of the RHS range; least 12 °C is set just below the 15 °C nights of that test; most 35 °C is a guess.',
     L: 46, w: 38, h: 118, seed: { sh: 'big', c: '#a8714a', in: '#efe2b8' }, stem: '#6d8f48', roots: { w: 3.4, lat: 4, hair: 1.4 },
     tl: { sh: 'lan', L: 52, W: 18, c: '#6a8e3e', young: '#a8553a' }, plum: '#c8a070', recal: 1 },
   { id: 'cacao', n: 'Cacao', sci: 'Theobroma cacao', cl: 'tropical', kind: 'epi', food: 1,
     T: [15, 27, 35], d: 8, m: { least: 1, best: 1, most: 1 }, q: { d: 'icraf', store: 'icraf' }, dep: 15,
     line: 'Chocolate starts here, as a bean that lives only days out of its pod. Cold kills it: below about 15 °C it is damaged even in store.',
-    tnote: 'Up in 7 to 10 days (World Agroforestry). Its germination temperatures have not been measured: the page uses 15, 27 and 35 °C, from the cold that damages it in store.',
+    tnote: 'Germinates within 7 to 10 days, with no dormancy; kept between 4 and 15 °C, seeds are damaged (World Agroforestry).',
+    est: 'No measured germination temperatures were found that could be read. Least 15 °C comes from the cold that damages its seeds in store (World Agroforestry); best 27 °C and most 35 °C are guesses for a lowland tropical seed.',
     L: 24, w: 14, h: 92, seed: { sh: 'bean', c: '#7a4a3a', in: '#8a4a6a' }, stem: '#8e5a3c', roots: { w: 1.5, lat: 5, hair: 1.2 },
     cot: { sh: 'kidney', L: 22, W: 15, c: '#7a9a4a', thick: 1 }, tl: { sh: 'lan', L: 44, W: 15, c: '#8a9a56', young: '#c87a7a' }, hc: 46, recal: 1 },
   { id: 'kapok', n: 'Kapok', sci: 'Ceiba pentandra', cl: 'tropical', kind: 'epi', food: 0,
-    T: [16, 28, 40], d: 3, m: { least: 1, best: 1, most: 1 }, q: { d: 'prosea', size: 'prosea' }, dep: 10,
-    line: 'The giant of the rainforest begins as a dark seed in silky floss. It germinates within three days.',
-    tnote: 'Germinates within 3 days of sowing (PROSEA). Its temperatures have not been measured: the page uses 16, 28 and 40 °C.',
+    T: [16, 30, 40], d: 4, m: { least: 1, most: 1 }, q: { T: 'varela', d: 'protak', size: 'prosea' }, dep: 10,
+    line: 'The giant of the rainforest begins as a dark seed in silky floss. Nicked and soaked, it germinates within three to five days.',
+    tnote: 'Fresh seed, scored and soaked, germinates 90 to 100% within 3 to 5 days, best in soil at 20 to 30 °C (PROTA); one study found it germinates best at 30 °C (Varela and others, 1999, as cited).',
+    est: 'Least 16 °C and most 40 °C were not found measured: they are set beyond the 25 and 35 °C at which germination already fell, 5 °C either side of its best.',
     L: 5, w: 4.4, h: 44, seed: { sh: 'round', c: '#4a3426', floss: 1 }, stem: '#7a9a52', roots: { w: .6, lat: 4, hair: .9 },
     cot: { sh: 'kidney', L: 9, W: 12, c: '#6a9e44' }, tl: { sh: 'ov', L: 22, W: 11, c: '#5e9440' }, hc: 22 },
 
   { id: 'millet', n: 'Pearl millet', sci: 'Cenchrus americanus', cl: 'arid', kind: 'grass', food: 1,
-    T: [11, 33, 44], d: 3, m: { d: 1 }, q: { T: 'icm', dep: 'icd', mass: 'arsm' }, mass: '9–20 g per 1,000', dep: 40,
+    T: [11, 33, 44], d: 3, q: { T: 'icm', d: 'ugamil', dep: 'icd', mass: 'arsm' }, mass: '9–20 g per 1,000', dep: 40,
     line: 'The grain of the Sahel. It waits for soil that has warmed past 8 to 13 °C, then races.',
-    tnote: 'Base 8 to 13.5 °C, best 29 to 36.5 °C, highest 41 to 47 °C (Mohamed, Clark and Ong, 1988). Days to come up are not given there: the page uses 3 at its best.',
+    tnote: 'Base 8 to 13.5 °C, best 29 to 36.5 °C, highest 41 to 47 °C (Mohamed, Clark and Ong, 1988). It comes up in 2 to 4 days in warm soil (University of Georgia).',
     L: 3.6, w: 2.5, h: 48, seed: { sh: 'tear', c: '#9a9a7e' }, roots: { w: .3, n: 3, hair: .9 }, leaf: { c: '#5e9642', w: 3.6, n: 2 } },
   { id: 'watermelon', n: 'Watermelon', sci: 'Citrullus lanatus', cl: 'arid', kind: 'epi', food: 1,
     T: [15.6, 35, 40.6], days: [[20, 12], [25, 5], [30, 4], [35, 3]], q: { T: 'harr', d: 'harr', dep: 'uga', mass: 'rut' }, mass: '44–142 mg each', dep: 25,
@@ -441,20 +464,22 @@ const PL = [
   { id: 'mesquite', n: 'Honey mesquite', sci: 'Prosopis glandulosa', cl: 'arid', kind: 'epi', food: 0, scar: 1,
     T: [15, 29, 40], d: 3, m: { least: 1, most: 1, d: 1 }, q: { T: 'azm', d: 'feism', dep: 'feism', size: 'feism' }, dep: 10,
     line: 'Its coat is so hard that water cannot get in. In the wild it is worn through in an animal’s gut, by weather, or by fire.',
-    tnote: 'Grew better at 29 °C than at 21 or 38 °C (Journal of Range Management). With its coat nicked it germinated in about 7 hours at 33 °C (FEIS). The page uses 15 and 40 °C for the least and most, and 3 days to come up.',
+    tnote: 'Grew better at 29 °C than at 21 or 38 °C (Journal of Range Management). With its coat nicked it germinated in about 7 hours at 33 °C (FEIS).',
+    est: 'Least 15 °C and most 40 °C were not found measured: they are set outside the 21 and 38 °C it was grown at. 3 days to come up is an estimate from its 7-hour germination with the coat nicked.',
     L: 7, w: 5, h: 42, seed: { sh: 'flat', c: '#b08a52', pleur: 1 }, stem: '#9ab06a', roots: { w: .55, lat: 3, hair: .9 },
     cot: { sh: 'oval', L: 11, W: 6, c: '#6a9a4a', thick: 1 }, tl: { sh: 'bipin', L: 22, W: 16, n: 6, c: '#5e9448' }, hc: 20 },
   { id: 'saguaro', n: 'Saguaro', sci: 'Carnegiea gigantea', cl: 'arid', kind: 'epi', food: 0, light: 1,
     T: [15, 25, 35], d: 7, m: { least: 1, most: 1 }, q: { T: 'feiss', d: 'feiss', dep: 'feiss', mass: 'npss' }, mass: '1.3 mg each', dep: .6,
     line: 'A cactus that may live 150 years starts as a black seed 1.5 mm long. It needs light to wake, so it must lie almost on top of the ground.',
-    tnote: 'Best at 25 °C, with light; its roots come out in 3 to 14 days, most within 7 (FEIS). The least and most are not measured: the page uses 15 and 35 °C.',
+    tnote: 'Best at 25 °C, with light; its roots come out in 3 to 14 days, most within 7 (FEIS).',
+    est: 'Least 15 °C and most 35 °C were not found measured: they are set 10 °C either side of its best.',
     L: 1.6, w: 1.2, h: 5, seed: { sh: 'tiny', c: '#141012' }, stem: '#7e9a62', roots: { w: .14, lat: 2, hair: .5 },
     cot: { sh: 'fleshy', L: 1.2, W: 1.1, c: '#6e9a58' }, tl: { sh: 'spine', L: 1.6, W: 1.6, c: '#6a925a' }, hc: 2.6 },
 
   { id: 'oats', n: 'Oats', sci: 'Avena sativa', cl: 'boreal', kind: 'grass', food: 1,
-    T: [5, 22, 35], d: 7, m: { d: 1 }, q: { T: 'alb', dep: 'umng', mass: 'alb81' }, mass: '30–45 g per 1,000', dep: 40,
+    T: [5, 22, 35], tt: 160, base: 0, q: { T: 'alb', d: 'omafra', dep: 'umng', mass: 'alb81' }, mass: '30–45 g per 1,000', dep: 40,
     line: 'The grain of cool, wet summers, from Scotland to Finland. The grain comes up still in its husk, under the soil.',
-    tnote: 'Least 5 °C, preferred 20 to 24 °C (Alberta). One study saw no shoots at a steady 35 °C. Days to come up are not given: the page uses 7 at its best.',
+    tnote: 'Least 5 °C, preferred 20 to 24 °C (Alberta). One study saw no shoots at a steady 35 °C. Cereals need about 80 day-degrees above 0 °C to germinate and 50 more for each inch of soil above them (Ontario): about 160 at this depth.',
     L: 10, w: 3, h: 60, seed: { sh: 'husk', c: '#e2d2a2', slim: 1 }, roots: { w: .4, n: 3, hair: 1.1 }, leaf: { c: '#5a9450', w: 3.6, n: 2 } },
   { id: 'radish', n: 'Radish', sci: 'Raphanus sativus', cl: 'boreal', kind: 'epi', food: 1,
     T: [4.4, 29.4, 35], days: [[5, 29], [10, 11], [15, 6], [20, 4], [25, 3], [30, 3]], q: { T: 'harr', d: 'harr', dep: 'mizzou', mass: 'rut' }, mass: '9–11 mg each', dep: 6,
@@ -464,37 +489,41 @@ const PL = [
   { id: 'scotspine', n: 'Scots pine', sci: 'Pinus sylvestris', cl: 'boreal', kind: 'epi', food: 0, pine: 1, lightb: 1,
     T: [6, 20, 32], d: 5, m: { least: 1, most: 1 }, q: { T: 'slup', d: 'slup', store: 'frp' }, dep: 4,
     line: 'The tree of the northern forest. A ring of about six seed leaves opens like a star, still holding the seed coat at their tips.',
-    tnote: '20 °C suits it well in tests (SLU, 1968), and light helps it wake. In one test 98% germinated within 5 days at 20 °C. The least and most are not measured: the page uses 6 and 32 °C.',
+    tnote: '20 °C suits it well in tests (SLU, 1968), and light helps it wake. In one test 98% germinated within 5 days at 20 °C.',
+    est: 'Least 6 °C and most 32 °C were not found measured: they are guesses either side of the 20 °C tests, for a seed of cold northern forests.',
     L: 4, w: 2.4, h: 24, seed: { sh: 'pine', c: '#3e2e24' }, stem: '#a2585a', roots: { w: .4, lat: 3, hair: .8 },
     cot: { sh: 'needle', L: 11, W: .9, n: 6, c: '#5a8e62' }, tl: { sh: 'needle', L: 8, W: .7, n: 6, c: '#4e8a5c' }, hc: 12, capOn: 1 },
   { id: 'fireweed', n: 'Fireweed', sci: 'Chamerion angustifolium', cl: 'boreal', kind: 'epi', food: 0, light: 1,
     T: [8, 30, 36], d: 6, m: { least: 1, most: 1 }, q: { T: 'feisf', d: 'feisf' }, dep: 0,
     line: 'The first flower after a forest fire. Its seeds ride the wind on silk and need bare ground and full light to wake.',
-    tnote: 'At 30 °C 86% germinated; at 12/8 °C only 12% (FEIS). All fresh seed germinated within 10 days (FEIS). The page uses 8 °C for the least and 36 °C for the most, which are not measured.',
+    tnote: 'At 30 °C 86% germinated; at 12/8 °C only 12% (FEIS). All fresh seed germinated within 10 days (FEIS).',
+    est: 'Least 8 °C and most 36 °C were not found measured: 8 °C sits below the 12/8 °C test where few germinated, and 36 °C above the 30 °C where most did.',
     L: 1, w: .36, h: 8, seed: { sh: 'coma', c: '#7a5a40' }, stem: '#b06a7a', roots: { w: .08, lat: 2, hair: .35 },
     cot: { sh: 'oval', L: 1.6, W: 1, c: '#6aa050' }, tl: { sh: 'lan', L: 4.2, W: 1.1, c: '#5a9446', mid: '#b05a6a' }, hc: 2.4 },
 
   { id: 'rice', n: 'Rice', sci: 'Oryza sativa', cl: 'monsoon', kind: 'grass', food: 1, flood: 1,
-    T: [10, 34, 43], days: [[15, 6], [25, 3], [30, 2], [34, 2]], q: { T: 'inouye', d: 'yosh', dep: 'irrid', flood: 'snork' }, dep: 12,
+    T: [10, 32.5, 43], tt: 57.5, base: 10, q: { T: ['inouye', 'luing'], d: ['luing', 'ncrice'], dep: 'irrid', flood: 'snork' }, dep: 12,
     line: 'The one grain here that can wake under water. Its sheath grows first and works as a snorkel, bringing air down so the roots can follow.',
-    tnote: 'Least about 10 °C, best 34 °C, most 42 to 44 °C (Inouye, 1935). About 6 days to germinate at 15 °C, 3 at 25 °C (Yoshida, from a search summary).',
+    tnote: 'Least about 10 °C, best 34 °C, most 42 to 44 °C (Inouye, 1935); a 2023 study of two landraces found 10, 32 to 33 and 43 °C, and 53 to 62 day-degrees above 10 °C to germinate (Luing and Nori): about 3 days at 30 °C, as in a 2022 test that counted every seed by 48 hours at 30 °C.',
     L: 8, w: 3.1, h: 54, seed: { sh: 'husk', c: '#d4a454', rice: 1 }, roots: { w: .34, n: 3, hair: 1 }, leaf: { c: '#62a03e', w: 3, n: 2 } },
   { id: 'mung', n: 'Mung bean', sci: 'Vigna radiata', cl: 'monsoon', kind: 'epi', food: 1,
     T: [9.2, 35, 45], days: [[14, 9.4], [17, 6.5], [20, 4.3]], m: { most: 1 }, q: { T: 'fmung', d: 'fmung', dep: 'pmung', mass: 'fmung', type: 'pmung' }, mass: '41–74 mg each', dep: 38,
     line: 'The bean of dal and bean sprouts. Its plump seed leaves are lifted right out of the ground on a hooked stem.',
-    tnote: 'Base 8.6 to 9.8 °C; best 30 to 40 °C (Frontiers, 2026). Half the seeds germinate in 4.3 days at 20 °C and 9.4 days at 14 °C. The most is not measured: the page uses 45 °C.',
+    tnote: 'Base 8.6 to 9.8 °C; best 30 to 40 °C (Frontiers, 2026). Half the seeds germinate in 4.3 days at 20 °C and 9.4 days at 14 °C.',
+    est: 'Most 45 °C was not found measured: it is set above the top of its 30 to 40 °C best.',
     L: 4.6, w: 3.6, h: 46, seed: { sh: 'mung', c: '#4e8a3a', in: '#e8e0a8' }, stem: '#9a8a5a', roots: { w: .7, lat: 5, hair: 1 },
     cot: { sh: 'oval', L: 7, W: 5, c: '#8aa850', thick: 1 }, tl: { sh: 'ov', L: 26, W: 14, c: '#5a9a3e', pair: 1 }, hc: 26 },
   { id: 'pigeonpea', n: 'Pigeon pea', sci: 'Cajanus cajan', cl: 'monsoon', kind: 'hypo', food: 1,
-    T: [8.4, 35.8, 47], d: 4, m: { d: 1 }, q: { T: 'pigeon' }, dep: 30,
+    T: [8.4, 35.8, 47], d: 14, q: { T: 'pigeon', d: ['protapp', 'ctahrpp'] }, dep: 30,
     line: 'Toor dal. A drought-proof bean sown as the monsoon breaks; its seed leaves stay below and feed the shoot.',
-    tnote: 'Base 8.4 °C, best 34 to 38 °C, most 47 °C for germination (Mahendraraj, 2021). Days to come up are not given: the page uses 4 at its best.',
+    tnote: 'Base 8.4 °C, best 34 to 38 °C, most 47 °C for germination (Mahendraraj, 2021). Seedlings come up 2 to 3 weeks after sowing (PROTA; University of Hawaiʻi): the page uses 14 days.',
     L: 6, w: 5.4, h: 46, seed: { sh: 'round', c: '#d8c49a', speck: '#7a4a3a' }, stem: '#7e9a5a', roots: { w: .8, lat: 6, hair: 1 },
     tl: { sh: 'trifol', L: 22, W: 18, c: '#6a8e58', first: 1 }, plum: '#d8d49a' },
   { id: 'neem', n: 'Neem', sci: 'Azadirachta indica', cl: 'monsoon', kind: 'epi', food: 0,
     T: [7, 25.5, 36], d: 7, m: { most: 1 }, q: { T: 'faon', d: 'tnaun', mass: 'tnaun', store: 'faon' }, mass: 'about 0.25 g each', dep: 15,
     line: 'The village tree of India. Its seed lives only a few months, so it is sown soon after the fruit falls.',
-    tnote: 'Cold of 6 to 7 °C stops it, it does best near 25 to 26 °C, and it suffers above 30 °C (FAO). It sprouts within a week (TNAU). The page uses 36 °C as the most.',
+    tnote: 'Cold of 6 to 7 °C stops it, it does best near 25 to 26 °C, and it suffers above 30 °C (FAO). It sprouts within a week (TNAU).',
+    est: 'Most 36 °C was not found measured: it is set above the 30 °C where FAO says it begins to suffer.',
     L: 12, w: 6, h: 44, seed: { sh: 'oval', c: '#c0a06a', ridge: 1 }, stem: '#8a9a5a', roots: { w: .8, lat: 5, hair: 1 },
     cot: { sh: 'oval', L: 12, W: 7, c: '#6aa04a', thick: 1 }, tl: { sh: 'pinnate', L: 24, W: 14, n: 3, c: '#5a9a40', serr: 1 }, hc: 20 },
 ];
@@ -505,7 +534,7 @@ const PID = Object.fromEntries(PL.map(p => [p.id, p]));
 const SOW = {
   uk: { n: 'Britain and Ireland', h: 'N', q: ['rhs', 'teag', 'teags', 'ahdbb'], at: [54, -3],
     p: { pea: [['03-01', '06-30', 'd'], ['02-01', '03-31', 'i']], carrot: [['04-01', '07-10', 'd'], ['02-01', '03-31', 'c']], radish: [['03-01', '08-31', 'd'], ['02-01', '02-28', 'c']], rocket: [['04-01', '09-10', 'd'], ['02-01', '03-31', 'i'], ['08-01', '09-30', 'c']],
-      maize: [['04-15', '05-31', 'i'], ['05-15', '06-30', 'd']], watermelon: [['04-15', '05-15', 'i']], wheat: [['09-20', '11-10', 'f'], ['02-01', '03-15', 'f']], barley: [['09-20', '11-15', 'f'], ['12-01', '04-25', 'f']], oats: [['09-20', '11-10', 'f']] } },
+      maize: [['04-15', '05-31', 'i'], ['05-15', '06-30', 'd']], watermelon: [['04-15', '05-15', 'i']], wheat: [['09-20', '11-10', 'f'], ['02-01', '03-15', 'f']], barley: [['09-20', '11-15', 'f'], ['12-01', '04-25', 'f']], oats: [['09-15', '10-15', 'f'], ['02-01', '04-30', 'f']] } },
   california: { n: 'California coast (Santa Clara County)', h: 'N', q: ['mgscc'], at: [37.3, -121.9],
     p: { maize: [['05-01', '06-30', 'd']], carrot: [['02-01', '04-30', 'd'], ['09-01', '09-30', 'd']], pea: [['02-01', '03-31', 'd'], ['08-01', '09-30', 'd']], radish: [['03-01', '05-31', 'd'], ['09-01', '10-31', 'd']], rocket: [['03-01', '05-31', 'd'], ['08-01', '10-31', 'd']], watermelon: [['05-01', '06-30', 'd']] } },
   floridac: { n: 'Central Florida', h: 'N', q: ['ifas'], at: [28.5, -81.4],
@@ -521,10 +550,10 @@ const SOW = {
       mung: [['06-15', '07-31', 'd'], ['09-15', '10-31', 'd'], ['12-15', '01-31', 'd'], ['02-01', '03-31', 'd']], millet: [['06-01', '07-31', 'd'], ['09-01', '10-31', 'd'], ['01-01', '04-30', 'd']], maize: [['07-01', '10-31', 'd'], ['01-01', '02-28', 'd']],
       chickpea: [['11-01', '11-30', 'd']], wheat: [['10-15', '11-07', 'f']], barley: [['11-06', '11-15', 'f']], radish: [['09-01', '09-30', 'd']], carrot: [['08-01', '08-31', 'd']], pea: [['02-01', '03-31', 'd'], ['10-01', '11-30', 'd']] } },
   australia: { n: 'South-east Australia (temperate)', h: 'S', q: ['abc'], at: [-35, 148],
-    p: { carrot: [['01-01', '05-31', 'd'], ['09-01', '12-31', 'd']], pea: [['04-01', '09-30', 'd']], radish: [['01-01', '12-31', 'd']], rocket: [['01-01', '05-31', 'd'], ['09-01', '12-31', 'd']], maize: [['10-01', '02-28', 'd']], watermelon: [['08-15', '12-31', 'd']] } },
+    p: { carrot: [['01-01', '05-31', 'd'], ['09-01', '12-31', 'd']], pea: [['04-01', '09-30', 'd']], radish: [['01-01', '12-31', 'd']], rocket: [['01-01', '05-31', 'd'], ['09-01', '12-31', 'd']], maize: [['10-01', '02-28', 'd']], watermelon: [['08-15', '12-31', 'd']], chickpea: [['05-15', '05-31', 'f']] } },
 };
 // the sowing source for each region and plant, where it is not the region's first
-const SOWQ = { uk: { wheat: 'teag', barley: 'ahdbb', oats: 'teag' }, minnesota: { wheat: 'umnsg', barley: 'umnsg', oats: 'umnsg' }, india: { barley: 'icarb' } };
+const SOWQ = { australia: { chickpea: 'chkp' }, uk: { wheat: 'teag', barley: 'ahdbb', oats: 'ahdboat' }, minnesota: { wheat: 'umnsg', barley: 'umnsg', oats: 'umnsg' }, india: { barley: 'icarb' } };
 const HOW = { d: 'Sow outdoors', i: 'Start indoors', c: 'Sow under cover', f: 'Farmers sow' };
 // time zones that point to a region when location is not shared
 const TZR = [[/^Europe\/(London|Dublin|Belfast|Isle_of_Man|Guernsey|Jersey)$/, 'uk'], [/^America\/(Los_Angeles|Tijuana)$/, 'california'], [/^America\/Phoenix$/, 'arizona'], [/^America\/(Chicago|Winnipeg|Menominee)$/, 'minnesota'], [/^America\/(New_York|Detroit|Kentucky|Indiana|Toronto)/, 'minnesota', 1],
@@ -1361,13 +1390,13 @@ const cardEl = $('#card');
 function srcList(P) { const keys = new Set(); for (const v of Object.values(P.q || {})) (Array.isArray(v) ? v : [v]).forEach(k => keys.add(k)); return [...keys].filter(k => SRC[k]); }
 function openCard(part) {
   const P = PLT, cl = CL[P.cl], m = P.m || {}, pp = PARTS[part], b = best(P), db = daysBest(P);
-  const chip = (v, n, pg) => `<div class="chip${pg ? ' pg' : ''}"><b>${v}</b><span>${n}${pg ? ' · page’s choice' : ''}</span></div>`;
+  const chip = (v, n, pg) => `<div class="chip${pg ? ' pg' : ''}"><b>${v}</b><span>${n}${pg ? ' · estimate' : ''}</span></div>`;
   const kind = P.kind === 'grass' ? 'A grass: one seed leaf, which stays in the grain' : P.kind === 'hypo' ? 'Its seed leaves stay underground' : 'Its seed leaves come up into the light';
   cardEl.innerHTML = `<button class="x" aria-label="Close">×</button>${pp ? `<div class="part"><b>${pp[0]}</b>${pp[1]}${PARTN[part] ? `<div class="chips pn">${PARTN[part].map(n => chip(n[0], n[1])).join('')}</div>` : ''}</div>` : ''}<div class="kick">${cl.n} · ${cl.place}</div><h2>${P.n}</h2><div class="sci">${P.sci}</div><div class="kind">${kind}${P.food ? ' · a food plant' : ' · a wild plant'}</div>
   <div class="chips">${chip(fmtT(P.T[0]), 'least', m.least)}${chip(fmtT(P.T[1]), 'best', m.best)}${chip(fmtT(P.T[2]), 'most', m.most)}${chip(fmtD(db).replace('days', '<small>days</small>'), 'to come up, at its best', m.d)}${chip(fmtMM(P.dep), P.light ? 'on the surface' : 'sown this deep', !P.q.dep)}${P.mass ? chip(P.mass.split(' ')[0], P.mass.split(' ').slice(1).join(' ')) : chip(fmtMM(P.L), 'seed length', 1)}</div>
   <div class="rate"><canvas id="cRate" aria-hidden="true"></canvas></div>
-  <p class="fact">${P.line}</p>${P.tnote ? `<p>${P.tnote}</p>` : ''}<p>${CL[P.cl].soil}.</p>
-  <div class="src">Sources: ${[...new Set([...(PARTN[part] || []).map(n => n[2]), ...srcList(P)])].map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('; ')}. Seed and seedling sizes are drawn from photographs and descriptions; the soil is drawn, not measured.</div>`;
+  <p class="fact">${P.line}</p>${P.tnote ? `<p>${P.tnote}</p>` : ''}${P.est ? `<p class="est"><b>Estimates.</b> ${P.est}</p>` : ''}<p>${CL[P.cl].soil}.</p>
+  <div class="src">Sources: ${[...new Set([...(PARTN[part] || []).map(n => n[2]), ...srcList(P)])].map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('; ')}. Seed and seedling sizes are drawn from photographs and descriptions; the soil is drawn, not measured.${!P.q.dep && !P.light ? ' Its sowing depth was not found in these sources: it is an estimate, about one to two seed lengths as for most seeds, deeper for a field crop.' : ''}</div>`;
   cardEl.querySelector('.x').onclick = closeCard; cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carding');
   requestAnimationFrame(() => { const cv = $('#cRate'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = 54 * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const w = r.width, X = T => 4 + (w - 8) * T / WMAX;
     g.strokeStyle = 'rgba(255,216,138,.9)'; g.lineWidth = 1.6; g.beginPath(); for (let T = 0; T <= WMAX; T += .25) { const y = 44 - 36 * rate(P, T) / b.r; T ? g.lineTo(X(T), y) : g.moveTo(X(T), y); } g.stroke(); g.fillStyle = 'rgba(243,238,223,.6)'; g.font = '10.5px Inter, system-ui, sans-serif'; g.fillText('how fast it grows, by warmth', 4, 53); g.textAlign = 'right'; g.fillText(`${fmtT(0, false)} to ${fmtT(WMAX, false)}`, w - 4, 53);
@@ -1508,7 +1537,7 @@ addEventListener('pointerdown', e => { if (warmOpen && e.target.closest && !e.ta
 for (const s of sheets) s.querySelector('.close').onclick = closeAll;
 for (const el of [...sheets, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
 if (COARSE) $('#bFull').hidden = true;
-$('#iSrc').innerHTML = Object.values(SRC).map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('');
+$('#iEst').innerHTML = PL.filter(P => P.est).map(P => `<li><b>${P.n}.</b> ${P.est}</li>`).join('') + `<li><b>Sowing depths.</b> Not found in the sources for ${PL.filter(P => !P.q.dep && !P.light).map(P => P.n.toLowerCase()).join(', ')}: these are estimates, about one to two seed lengths as for most seeds, deeper for a field crop.</li>`; $('#iSrc').innerHTML = Object.values(SRC).map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('');
 // taps on the art: one finger taps (the seed, a part); nothing here turns or moves the view, so there is nothing to reset
 { let down = null; const cv = canvas;
   cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; interact(); });
