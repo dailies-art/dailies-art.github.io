@@ -159,9 +159,9 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <h3>What's going on</h3>
   <ul>
     <li><b>Fracture.</b> A strike makes 3 to 8 radial cracks plus one or two rings. Each new piece is the old piece clipped by a few half-planes, so it stays a convex polygon, and the crack never crosses the lead into the next piece.</li>
-    <li><b>Mirrors.</b> In the kaleidoscope each image has bounced off one more mirror than the one before it, and a silvered mirror keeps only about 95% of the light, so the copies grow a little dimmer the further they are from the first.</li>
+    <li><b>Mirrors.</b> In the kaleidoscope each image has bounced off one more mirror than the one before it, and a silvered mirror keeps only about 95% of the light, so the copies grow a little dimmer the further they are from the first. Every mirror would also repeat the sun, so in the kaleidoscope the sun is a soft glow through the glass instead of a white disc.</li>
     <li><b>Lead and solder.</b> The shader works out each pixel's distance to every edge of its piece. That gives the rounded lead came, the solder blobs where pieces meet and the dark cement along the edges.</li>
-    <li><b>Glass.</b> Six kinds of glass, each a different bump pattern: cathedral, streaky antique, hammered, seedy (with bubbles), milky opal and frosted sea glass. The bumps refract a painted sky behind the window, and thicker glass absorbs more light.</li>
+    <li><b>Glass.</b> Six kinds of glass, each a different bump pattern: cathedral, streaky antique, hammered, seedy (with bubbles), milky opal and frosted sea glass. The bumps refract a painted sky behind the window, and thicker glass absorbs more light. Light caught inside each pane's thickness makes a bright line just inside the lead.</li>
     <li><b>Light.</b> The sun, clouds and swaying leaves are behind the glass. Bright light is blurred toward the sun to make the shafts of coloured light, with bloom, dust in the beams and filmic tone mapping.</li>
     <li><b>Kaleidoscope.</b> A last pass folds every pixel's angle around the centre back into one wedge, mirroring alternate wedges, before it looks up the glass, the light shafts and the glow. Taps go through the same fold in reverse, so you always strike the glass you see.</li>
     <li><b>Endless glass.</b> The window is built panel by panel as you reach it, each from its own seeded random stream, so a shared link rebuilds every panel exactly.</li>
@@ -526,7 +526,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 #define MAXE ${MAXE}
 in vec2 vP; flat in int vId; out vec4 o;
 uniform sampler2D uData;
-uniform float uT, uL, uPx, uOut, uRoom, uAmb, uCloud, uNight, uSunR, uSunI, uLeaf, uA;
+uniform float uT, uL, uPx, uOut, uRoom, uAmb, uCloud, uNight, uSunR, uSunI, uLeaf, uA, uKal;
 uniform vec2 uSun, uPar, uView; uniform vec3 uSunC, uSkyT, uSkyB;
 const float AMP[6] = float[6](.0045, .0011, .00034, .0045, .0016, .00016);
 const float DIF[6] = float[6](.05, .14, .5, .16, .86, .93);
@@ -545,9 +545,9 @@ void main(){
   vec4 m2=texelFetch(uData,ivec2(MAXE+2,vId),0), m3=texelFetch(uData,ivec2(MAXE+3,vId),0);
   int ne=int(m2.w+.5), ty=int(m0.w+.5);
   vec2 p=vP;
-  float d1=1e3, d2=1e3, eb=-99.;
+  float d1=1e3, d2=1e3, eb=-99.; vec2 en=vec2(0.);
   for(int i=0;i<MAXE;i++){ if(i>=ne) break; vec4 e=texelFetch(uData,ivec2(i,vId),0); float d=dot(e.xy,p)+e.z;
-    if(d<d1){ d2=d1; d1=d; eb=e.w; } else if(d<d2) d2=d; }
+    if(d<d1){ d2=d1; d1=d; eb=e.w; en=e.xy; } else if(d<d2) d2=d; }
   float di=length(p-m2.xy);
   float tf=eb+di*.5;                                       // the crack front reaches this edge
   float grow=eb<-50. ? 1. : smoothstep(tf+.1, tf+.75, uT);
@@ -567,7 +567,7 @@ void main(){
   vec2 nrm=g*AMP[ty];
   float D=DIF[ty];
   float bub=0.;
-  if(ty==3||ty==1){ vec2 c=cellN((p+sd)*vec2(64.,64.)); float r=.09+.14*c.y; bub=smoothstep(r,r*.55,c.x)*step(ty==3?.7:.93,c.y); nrm+=(vec2(hash(vec2(c.y,1.)),hash(vec2(c.y,2.)))-.5)*.02*bub; }
+  if(ty==3||ty==1||ty==0){ vec2 c=cellN((p+sd)*vec2(64.,64.)); float r=.09+.14*c.y; bub=smoothstep(r,r*.55,c.x)*step(ty==3?.7:ty==1?.93:.95,c.y); nrm+=(vec2(hash(vec2(c.y,1.)),hash(vec2(c.y,2.)))-.5)*.02*bub; }
   vec2 q0=p-uView+nrm, q=q0+uPar;                         // the sky is fixed to the screen; the glass slides over it
                                  // uPar: the world outside shifts as you tilt
   // what's behind the glass: sky, clouds, the sun, a few leaves
@@ -581,14 +581,15 @@ void main(){
   vec3 Ls=mix(sky,skyAvg,D*.75)*uAmb*(1.-.4*lf);
   float ds=length(q0-uSun);
   float disk=smoothstep(uSunR,uSunR*.8,ds);
-  float spread=mix(.035,.24,D);
+  float spread=mix(.035,.24,D)*mix(1.,1.9,uKal);
   float halo=exp(-ds*ds/(spread*spread))*mix(.9,.3,D);
   float wide=exp(-ds*ds/.16)*.1;
-  float sunV=(disk*(1.-D)*5.+halo+wide)*uSunI*(1.-.72*cl)*(1.-.88*lf);
+  // in the kaleidoscope every mirror repeats the sun: there it is a soft glow through the glass, not a hard white disc
+  float sunV=(disk*(1.-D)*mix(5.,.25,uKal)+halo*mix(1.,.3,uKal)+wide*mix(1.,.45,uKal))*uSunI*(1.-.72*cl)*(1.-.88*lf);
   vec3 Lsun=uSunC*sunV;
   // absorption: thicker glass is deeper in colour
   // hand-made glass is never even: it is thicker and deeper in colour in slow swells across each sheet
-  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4))*(.82+.36*fbm2(p*2.3+sd*3.1));
+  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4))*(.82+.36*fbm2(p*2.3+sd*3.1))*mix(1.,1.18,uKal);
   vec3 T=pow(max(gcol,vec3(1e-4)),vec3(thick));
   vec3 col=(Ls+Lsun)*T;
   if(ty==4){                                               // opal: milky swirls that glow from inside
@@ -596,7 +597,13 @@ void main(){
     vec3 milk=mix(T,vec3(.82,.79,.7)*mix(vec3(1.),T,.35),smoothstep(.38,.78,sw2)*.75);
     col=(Ls*1.15+uSunC*uSunI*(halo*.7+wide*2.5)*(1.-.72*cl))*milk;
   }
+  // cathedral and streaky glass ripple in brightness as the surface swells and thins
+  if(ty==0||ty==3||ty==1) col*=1.+(h0-.5)*.42;
   col*=1.+bub*.5;
+  // the edge of each pane catches light inside its thickness: a bright line just inside the lead, strongest on the side away from the sun
+  float rim=exp(-pow((d1-Lg*2.15)/(Lg*.85),2.));
+  vec2 tos=uSun-p; float face=.55+.45*dot(en,-tos/max(length(tos),1e-4));
+  col+=sqrt(T)*(Ls*.6+Lsun*.3)*rim*face*.8;
   col+=bub*Lsun*T*.12;
   // dark cement along the lead, and a hairline glint as a crack opens
   col*=mix(.5,1.,smoothstep(Lg,Lg*1.9+uPx*1.5,d1));
@@ -782,7 +789,7 @@ function renderGL() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.data); gl.uniform1i(p.u.uData, 0);
   gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uL, Math.max(2.9 * U, .9 / DPR) / H); gl.uniform1f(p.u.uPx, 1 / (H * DPR * Q)); gl.uniform1f(p.u.uOut, OUT);
   gl.uniform1f(p.u.uRoom, cur.room); gl.uniform1f(p.u.uAmb, cur.amb); gl.uniform1f(p.u.uCloud, cur.cloud); gl.uniform1f(p.u.uNight, cur.night);
-  gl.uniform1f(p.u.uSunR, cur.sunR); gl.uniform1f(p.u.uSunI, cur.sunI); gl.uniform1f(p.u.uLeaf, cur.leaf); gl.uniform1f(p.u.uA, A);
+  gl.uniform1f(p.u.uSunR, cur.sunR); gl.uniform1f(p.u.uSunI, cur.sunI); gl.uniform1f(p.u.uLeaf, cur.leaf); gl.uniform1f(p.u.uA, A); gl.uniform1f(p.u.uKal, glOK && KAL ? 1 : 0);
   gl.uniform2f(p.u.uSun, sun.x, sun.y); gl.uniform2f(p.u.uPar, sun.px, sun.py); gl.uniform2f(p.u.uView, view.x, view.y); gl.uniform3fv(p.u.uSunC, cur.sun); gl.uniform3fv(p.u.uSkyT, cur.top); gl.uniform3fv(p.u.uSkyB, cur.bot);
   gl.bindVertexArray(vao.glass); gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   gl.bindVertexArray(vao.full);
@@ -806,7 +813,7 @@ function renderGL() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.scene.t); gl.uniform1i(p.u.uScene, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fb.rays.t); gl.uniform1i(p.u.uRays, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fb.b2.t); gl.uniform1i(p.u.uBloom, 2);
-  gl.uniform1f(p.u.uIn, IN); gl.uniform1f(p.u.uRayK, cur.rays * 1.0); gl.uniform1f(p.u.uBloomK, .35); gl.uniform1f(p.u.uExpo, .9); gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uAsp, A); setKal(p);
+  gl.uniform1f(p.u.uIn, IN); gl.uniform1f(p.u.uRayK, cur.rays * (KAL ? .7 : 1)); gl.uniform1f(p.u.uBloomK, KAL ? .22 : .35); gl.uniform1f(p.u.uExpo, .9); gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uAsp, A); setKal(p);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 6. dust in the beams
   if (cur.rays > .02 && dust) {
