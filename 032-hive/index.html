@@ -59,7 +59,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #say{position:fixed;z-index:3;left:var(--sayX,50%);top:var(--sayY,18px);transform:translateX(-50%);display:flex;width:max-content;gap:10px;align-items:center;max-width:min(560px,calc(100vw - 24px));padding:8px 8px 8px 14px;border-radius:18px;background:rgba(22,14,8,.82);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .4s,transform .4s}
 #say:not(.on){opacity:0;pointer-events:none;transform:translate(-50%,-6px)}
 #say .g{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.6s ease-in-out infinite}
-#say .w{display:grid;gap:2px;min-width:0}
+#say .w{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0}
 #say b{font:400 19px/1.15 var(--serif);font-weight:400}
 #say span{font-size:12.5px;line-height:1.35;color:var(--mute)}#say span:empty{display:none}
 #say button{all:unset;flex:none;cursor:pointer;font-size:13px;padding:8px 13px;border-radius:999px;background:var(--gold);color:#2a1806;font-weight:500;touch-action:manipulation;white-space:nowrap}
@@ -146,11 +146,11 @@ body.started #title{opacity:0;transform:translateY(12px)}
 @media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
 
 /* the guided year: progress under the words, the rim to turn, a fingertip for Just watch */
-#prog{display:flex;align-items:center;gap:4px;margin-top:5px}#prog:empty{display:none}
+#prog{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;min-width:0}#prog:empty{display:none}
 #prog i{width:7px;height:7px;border-radius:50%;border:1.3px solid rgba(255,236,200,.5);box-sizing:border-box;flex:none}
 #prog i.now{border-color:var(--gold);background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 1.4s ease-in-out infinite}
 #prog i.got{background:#ffd88a;border-color:#ffd88a}
-#prog em{font:400 11.5px/1 var(--fell);letter-spacing:.12em;color:#f6cf86;font-style:normal;margin-left:6px;white-space:nowrap}
+#prog em{font:400 11.5px/1.3 var(--fell);letter-spacing:.12em;color:#f6cf86;font-style:normal;margin-left:6px}
 #ov .rim{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-dasharray:3 9;opacity:.85;animation:march 1s linear infinite;filter:drop-shadow(0 0 5px rgba(242,181,68,.9))}
 @keyframes march{to{stroke-dashoffset:-12}}
 #ov .days{fill:none;stroke:#ffe2a6;stroke-width:3;stroke-linecap:round}
@@ -2465,6 +2465,7 @@ function fanStart() {
   for (const c of cells) setCell(c, 5, .5 + cellHash(c) * .45, Math.floor(cellHash(c) * 97) % 16);
   Object.assign(FAN, { on: true, hold: false, water: 76, cells, capped: 0, done: false });
   const near = bees.filter(b => b.kind === 0 && b.role === 'walk' && !b.hide).sort((a, b) => Math.hypot((a.x - z.x) / 2, a.y - z.y) - Math.hypot((b.x - z.x) / 2, b.y - z.y)).slice(0, 44);
+  camTo(z.x, z.y + 6, home.s * 1.7); camMovedByUser = true; $('#bReset').hidden = false;     // the nectar comes into the clear, never under the words
   for (const b of near) { b.fanSel = 1; const a = rndB() * TAU, r = Math.sqrt(rndB()); b.tx = z.x + Math.cos(a) * r * z.rx * .95; b.ty = z.y + Math.sin(a) * r * z.ry * .9; b.st = 'walk'; }
 }
 function updFan(dt) {
@@ -2677,7 +2678,7 @@ const STEPS = [
     },
     words: () => GUIDE.sub === 0 ? ['Tap a drone', 'Autumn: the flowers are ending. The drones are the broad bees with big eyes. They do no work, and the colony cannot feed them through the winter.'] : ['Watch the workers turn the drones out', 'They stop feeding them, drag them to the entrance by their wings and push them out.'],
     glow() {
-      if (GUIDE.sub === 0) { let d = GUIDE.drone; if (!d || d.hide || d.role !== 'drone') { d = GUIDE.drone = bees.filter(b => b.kind === 1 && b.role === 'drone' && !b.hide).sort((a, b) => Math.hypot(a.x - CW / 2, a.y - CH / 2) - Math.hypot(b.x - CW / 2, b.y - CH / 2))[0]; } if (!d) return ''; const [x, y] = W2S(d.x, d.y); return RING(x, y, 11 * cam.s); }
+      if (GUIDE.sub === 0) { let d = GUIDE.drone; if (!d || d.hide || d.role !== 'drone' || !bees.includes(d)) { /* a new month brings a new population: pick again */ d = GUIDE.drone = bees.filter(b => b.kind === 1 && b.role === 'drone' && !b.hide).sort((a, b) => Math.hypot(a.x - CW / 2, a.y - CH / 2) - Math.hypot(b.x - CW / 2, b.y - CH / 2))[0]; } if (!d) return ''; const [x, y] = W2S(d.x, d.y); return RING(x, y, 11 * cam.s); }
       const [x, y] = W2S(ENTR.x + 4, ENTR.y); return RING(x, y, 14 * cam.s / home.s + 8);
     },
     check: () => GUIDE.sub === 1 && EVICT <= 0 && !bees.some(b => b.kind === 1 && !b.hide),
