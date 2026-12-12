@@ -159,6 +159,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <h3>What's going on</h3>
   <ul>
     <li><b>Fracture.</b> A strike makes 3 to 8 radial cracks plus one or two rings. Each new piece is the old piece clipped by a few half-planes, so it stays a convex polygon, and the crack never crosses the lead into the next piece.</li>
+    <li><b>Mirrors.</b> In the kaleidoscope each image has bounced off one more mirror than the one before it, and a silvered mirror keeps only about 95% of the light, so the copies grow a little dimmer the further they are from the first.</li>
     <li><b>Lead and solder.</b> The shader works out each pixel's distance to every edge of its piece. That gives the rounded lead came, the solder blobs where pieces meet and the dark cement along the edges.</li>
     <li><b>Glass.</b> Six kinds of glass, each a different bump pattern: cathedral, streaky antique, hammered, seedy (with bubbles), milky opal and frosted sea glass. The bumps refract a painted sky behind the window, and thicker glass absorbs more light.</li>
     <li><b>Light.</b> The sun, clouds and swaying leaves are behind the glass. Bright light is blurred toward the sun to make the shafts of coloured light, with bloom, dust in the beams and filmic tone mapping.</li>
@@ -586,7 +587,8 @@ void main(){
   float sunV=(disk*(1.-D)*5.+halo+wide)*uSunI*(1.-.72*cl)*(1.-.88*lf);
   vec3 Lsun=uSunC*sunV;
   // absorption: thicker glass is deeper in colour
-  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4));
+  // hand-made glass is never even: it is thicker and deeper in colour in slow swells across each sheet
+  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4))*(.82+.36*fbm2(p*2.3+sd*3.1));
   vec3 T=pow(max(gcol,vec3(1e-4)),vec3(thick));
   vec3 col=(Ls+Lsun)*T;
   if(ty==4){                                               // opal: milky swirls that glow from inside
@@ -644,7 +646,12 @@ vec2 kal(vec2 uv){                                       // fold the angle aroun
   return 1.-abs(1.-mod(q,2.)); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+uT*7.)*43758.5453); }
+float kref(vec2 uv){                                     // how many mirrors this image has bounced off: each one keeps about 95% of the light
+  if(uKN<.5) return 0.;
+  vec2 c=(uv-.5)*vec2(uAsp,1.); float seg=6.2831853/uKN, a=mod(atan(c.y,c.x)-uKRot,6.2831853), j=floor(a/(seg*.5));
+  return min(j, 2.*uKN-j); }
 void main(){ vec2 ku=kal(vUv); vec3 c=texture(uScene,ku).rgb*uIn; c+=texture(uRays,ku).rgb*uRayK; c+=texture(uBloom,ku).rgb*uBloomK;
+  float nr=kref(vUv); c*=pow(vec3(.95,.958,.952),vec3(nr));
   c=aces(c*uExpo); vec2 d=vUv-.5; d.x*=uAsp; c*=1.-.32*smoothstep(.25,1.,dot(d,d)*2.2);
   c=pow(c,vec3(1./2.2)); c+=(h(gl_FragCoord.xy)-.5)*.018; o=vec4(c,1.); }`;
 const VS_DUST = `#version 300 es
@@ -773,7 +780,7 @@ function renderGL() {
   gl.clearColor(.004 * OUT, .004 * OUT, .005 * OUT, 1); gl.clear(gl.COLOR_BUFFER_BIT);
   let p = progs.glass; gl.useProgram(p.p);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.data); gl.uniform1i(p.u.uData, 0);
-  gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uL, Math.max(2.3 * U, .75 / DPR) / H); gl.uniform1f(p.u.uPx, 1 / (H * DPR * Q)); gl.uniform1f(p.u.uOut, OUT);
+  gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uL, Math.max(2.9 * U, .9 / DPR) / H); gl.uniform1f(p.u.uPx, 1 / (H * DPR * Q)); gl.uniform1f(p.u.uOut, OUT);
   gl.uniform1f(p.u.uRoom, cur.room); gl.uniform1f(p.u.uAmb, cur.amb); gl.uniform1f(p.u.uCloud, cur.cloud); gl.uniform1f(p.u.uNight, cur.night);
   gl.uniform1f(p.u.uSunR, cur.sunR); gl.uniform1f(p.u.uSunI, cur.sunI); gl.uniform1f(p.u.uLeaf, cur.leaf); gl.uniform1f(p.u.uA, A);
   gl.uniform2f(p.u.uSun, sun.x, sun.y); gl.uniform2f(p.u.uPar, sun.px, sun.py); gl.uniform2f(p.u.uView, view.x, view.y); gl.uniform3fv(p.u.uSunC, cur.sun); gl.uniform3fv(p.u.uSkyT, cur.top); gl.uniform3fv(p.u.uSkyB, cur.bot);
