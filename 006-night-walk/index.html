@@ -272,12 +272,12 @@ body.clean #star p{display:none}
   </ul>
   <h3>What's going on</h3>
   <ul>
-    <li><b>The forest</b> is grown from a random seed each night: giant buttressed kapoks, stilt palms, strangler figs, lianas and monkey ladders, aerial roots, heliconias, ferns, bromeliads, spider webs, a fallen log with bracket fungi, and leaf litter. It is drawn once into four layers at different depths, which slide past each other at different speeds as you look around (parallax).</li>
+    <li><b>The forest</b> is grown from a random seed each night: giant buttressed kapoks, stilt palms, strangler figs, lianas and monkey ladders, aerial roots, heliconias, ferns, bromeliads, spider webs, a fallen log with bracket fungi, and leaf litter. Each leaf is shaded as a real one is: folded a little along its midrib so one half faces the light, darker towards the stalk, with a thin rim and side veins. It is drawn once into four layers at different depths, which slide past each other at different speeds as you look around (parallax).</li>
     <li><b>The light</b> is worked out for every pixel in a WebGL shader. Each layer is lit by the torch according to how far away it is (the light falls off with distance, so the leaves nearest you flare and the far trees barely show), by faint moonlight through the canopy, and in shadow wherever a nearer layer blocks the beam from your hand. The beam itself glows in the humid air, with drifting mist.</li>
     <li><b>Daylight</b> is the same shader with the sun up: a bright sky in the gaps, distant leaves fading into green haze, shafts slanting through the damp air, and moving patches of sun on everything below.</li>
     <li><b>Eyeshine</b> is a reflection that sends light back toward its source, so each animal's eyes are added on top in their own colour, as bright as the light reaching them, visible even at the edge of the beam.</li>
     <li><b>Water</b> mirrors the forest above it, rippled, and the torch makes a glittering path across it.</li>
-    <li><b>The animals</b> are sculpted by code. Each is modelled in three dimensions from dozens of soft, tapering volumes that melt into one another, then turned three-quarters toward you. Every pixel is lit from the shape of the surface, with shadow in the creases and a shine on wet skin, and patterned with its own markings: rosettes, scales, warts, bands. Then the coat goes on, hair by hair and feather by feather, each starting in the colour of the skin beneath it. Wings are painted separately and beaten as they fly. Each has its own behaviour: ants marching with leaf pieces, moths drawn to your light, bats crossing, a caiman sinking if you stare too long, a dolphin surfacing to breathe, shy cats and tapirs slipping away.</li>
+    <li><b>The animals</b> are sculpted by code. Those longer than about 60 cm are drawn true to size, against each other and against the plants; smaller ones are drawn larger than life so you can find them, but all on one smooth curve, so the order of sizes stays true (a katydid is smaller than a gecko, a gecko smaller than an owl). Each is modelled in three dimensions from dozens of soft, tapering volumes that melt into one another, then turned three-quarters toward you. Every pixel is lit from the shape of the surface, with shadow in the creases and a shine on wet skin, and patterned with its own markings: rosettes, scales, warts, bands. Then the coat goes on, hair by hair and feather by feather, each starting in the colour of the skin beneath it. Wings are painted separately and beaten as they fly. Each has its own behaviour: ants marching with leaf pieces, moths drawn to your light, bats crossing, a caiman sinking if you stare too long, a dolphin surfacing to breathe, shy cats and tapirs slipping away.</li>
     <li><b>Rarity</b> comes from a per-night chance for each species, and another for the day, set from how often each is seen on guided walks in the Amazon (approximate).</li>
     <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, leaves stirring in the canopy, running water, rain and far-off thunder; and by day the screaming piha, a tinamou's long pure notes, the musician wren's flute, doves, toucans and the hum of a hummingbird. They are placed left and right by where they are in the forest, in a reverb made for the forest. Close by, made to be heard on headphones and placed around your head (HRTF): your footsteps in the leaf litter, leaves brushing past, rain tapping the leaves beside you, the journal's pages and a pencil writing each new find.</li>
   </ul>
@@ -757,11 +757,19 @@ function leafPath(g, L, w, bend = 0) {
   g.bezierCurveTo(L * .22, -w * 1.05, L * .68, -w * .9 + bend * L * .2, L, bend * L * .32);
   g.bezierCurveTo(L * .68, w * .9 + bend * L * .2, L * .22, w * 1.05, 0, 0);
 }
+// a leaf lit as a real one: folded a little along the midrib so one half faces the light, darker at the stalk, a thin dark rim
+function leafShade(g, L, w, c, bend = 0, veins = 0) {
+  const gr = g.createLinearGradient(0, -w, 0, w); gr.addColorStop(0, rgb(mixc(c, [214, 236, 170], .2))); gr.addColorStop(.47, rgb(mixc(c, [214, 236, 170], .05))); gr.addColorStop(.53, rgb(mixc(c, [0, 4, 0], .16))); gr.addColorStop(1, rgb(mixc(c, [0, 6, 4], .36)));
+  g.fillStyle = gr; g.fill();
+  const gl = g.createLinearGradient(0, 0, L, 0); gl.addColorStop(0, 'rgba(4,10,8,.32)'); gl.addColorStop(.32, 'rgba(4,10,8,0)'); gl.addColorStop(.85, 'rgba(255,248,190,0)'); gl.addColorStop(1, 'rgba(255,248,190,.08)'); g.fillStyle = gl; g.fill();
+  if (w > 2.5) { g.strokeStyle = rgb(mixc(c, [0, 0, 0], .45), .55); g.lineWidth = Math.max(.5, w * .05); g.stroke(); }
+  if (veins && L > 30) { g.strokeStyle = rgb(mixc(c, [0, 0, 0], .3), .35); g.lineWidth = Math.max(.5, w * .035); g.beginPath();
+    for (let i = 1; i < 9; i++) { const t = i / 9, px = L * t, py = bend * L * .3 * t * t, sp = w * .62 * Math.sin(t * Math.PI * .92 + .1); g.moveTo(px, py); g.quadraticCurveTo(px + L * .05, py - sp * .5, px + L * .13, py - sp); g.moveTo(px, py); g.quadraticCurveTo(px + L * .05, py + sp * .5, px + L * .13, py + sp); } g.stroke(); }
+}
 function leaf(g, x, y, a, L, w, c, bend = 0, detail = 1) {
   g.save(); g.translate(x, y); g.rotate(a);
-  leafPath(g, L, w, bend); g.fillStyle = rgb(c); g.fill();
+  leafPath(g, L, w, bend); if (detail) leafShade(g, L, w, c, bend, detail > 1 ? 0 : 1); else { g.fillStyle = rgb(c); g.fill(); }
   if (detail) {
-    g.save(); g.clip(); g.fillStyle = rgb(mixc(c, [210, 230, 170], .14)); g.beginPath(); g.ellipse(L * .45, -w * .55, L * .55, w * .7, 0, 0, TAU); g.fill(); g.restore();
     g.strokeStyle = rgb(mixc(c, [215, 225, 170], .35), .7); g.lineWidth = Math.max(.6, w * .09);
     g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * .6, bend * L * .12, L * .97, bend * L * .3); g.stroke();
     if (L > 40 && detail > 1) { g.lineWidth *= .5; g.beginPath(); for (let i = 1; i < 7; i++) { const t = i / 7, px = L * t, py = bend * L * .3 * t * t; g.moveTo(px, py); g.lineTo(px + L * .1, py - w * .75 * Math.sin(t * Math.PI)); g.moveTo(px, py); g.lineTo(px + L * .1, py + w * .75 * Math.sin(t * Math.PI)); } g.stroke(); }
@@ -905,7 +913,7 @@ function heliconia(g, o, k = 1, rnd = mulberry32(o.seed || 1)) {
     const ex = sx + Math.cos(a) * stem, ey = o.y * k + Math.sin(a) * stem;
     g.strokeStyle = rgb(mixc(o.c, [0, 0, 0], .2)); g.lineWidth = 4 * k; g.beginPath(); g.moveTo(sx, o.y * k); g.lineTo(ex, ey); g.stroke();
     const la = a + (rnd() - .5) * .9, ll = L * .6, lw = ll * .17;
-    g.save(); g.translate(ex, ey); g.rotate(la); leafPath(g, ll, lw, .1); g.fillStyle = rgb(o.c); g.fill();
+    g.save(); g.translate(ex, ey); g.rotate(la); leafPath(g, ll, lw, .1); leafShade(g, ll, lw, o.c, .1, 1);
     g.strokeStyle = rgb(mixc(o.c, [0, 0, 0], .5), .8); g.lineWidth = 1.1 * k;                   // torn the way banana and heliconia leaves tear
     for (let t = .15; t < .95; t += .05 + rnd() * .12) if (rnd() < .5) { const s = rnd() < .5 ? -1 : 1; g.beginPath(); g.moveTo(ll * t, s * lw * .05); g.lineTo(ll * t + ll * .02, s * lw * .95); g.stroke(); }
     g.strokeStyle = rgb(mixc(o.c, [220, 230, 170], .35), .7); g.lineWidth = 2 * k; g.beginPath(); g.moveTo(0, 0); g.lineTo(ll, ll * .03); g.stroke();
@@ -926,7 +934,7 @@ function plant(g, o) {
   if (o.t === 'fern') { const n = 6 + (rnd() * 6 | 0); for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (i / (n - 1) - .5) * 2.6 + (rnd() - .5) * .2; frond(g, x, y, a, o.h * (.6 + rnd() * .5), 6 + rnd() * 3, mixc(o.c, [30, 60, 10], rnd() * .2), rnd, .5); } return; }
   if (o.t === 'palmlet') { g.strokeStyle = '#3d3a2e'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - o.h * .5); g.stroke(); for (let i = 0; i < 7; i++) frond(g, x, y - o.h * .5, -Math.PI / 2 + (i / 6 - .5) * 3.2, o.h * .7, 8, o.c, rnd, .6); return; }
   if (o.t === 'calathea') { for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (rnd() - .5) * 1.4, L = o.h * (.5 + rnd() * .5); g.strokeStyle = rgb(mixc(o.c, [0, 0, 0], .2)); g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); const ex = x + Math.cos(a) * L * .5, ey = y + Math.sin(a) * L * .5; g.lineTo(ex, ey); g.stroke();
-      const la = a + (rnd() - .5) * .8, ll = L * .55; g.save(); g.translate(ex, ey); g.rotate(la); leafPath(g, ll, ll * .28, .05); g.fillStyle = rgb(o.c); g.fill(); g.save(); g.clip(); g.strokeStyle = rgb(mixc(o.c, [200, 220, 160], .3), .55); g.lineWidth = 3; for (let t = .1; t < 1; t += .12) { g.beginPath(); g.moveTo(ll * t, 0); g.lineTo(ll * (t + .08), -ll * .3); g.moveTo(ll * t, 0); g.lineTo(ll * (t + .08), ll * .3); g.stroke(); } g.restore(); g.restore();
+      const la = a + (rnd() - .5) * .8, ll = L * .55; g.save(); g.translate(ex, ey); g.rotate(la); leafPath(g, ll, ll * .28, .05); leafShade(g, ll, ll * .28, o.c, .05, 0); g.save(); g.clip(); g.strokeStyle = rgb(mixc(o.c, [200, 220, 160], .3), .55); g.lineWidth = 3; for (let t = .1; t < 1; t += .12) { g.beginPath(); g.moveTo(ll * t, 0); g.lineTo(ll * (t + .08), -ll * .3); g.moveTo(ll * t, 0); g.lineTo(ll * (t + .08), ll * .3); g.stroke(); } g.restore(); g.restore();
       F.LV.push({ x: ex + Math.cos(la) * ll * .5, y: ey + Math.sin(la) * ll * .5, a: la, L: ll }); } return; }
   if (o.t === 'philo') { for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (rnd() - .5) * 1.2, L = o.h * (.5 + rnd() * .4), ex = x + Math.cos(a) * L * .6, ey = y + Math.sin(a) * L * .6; g.strokeStyle = rgb(o.c); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x, ey, ex, ey); g.stroke(); heart(g, ex, ey, a + 2.2 + (rnd() - .5), L * .45, o.c, rnd() < .5); F.LV.push({ x: ex, y: ey + L * .2, a: a + 2.2, L: L * .4 }); } return; }
   // a sapling: a thin stem with a few big leaves along it
@@ -937,7 +945,7 @@ function plant(g, o) {
 function heart(g, x, y, a, s, c, holes) {
   g.save(); g.translate(x, y); g.rotate(a);
   g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-s * .28, -s * .42, s * .3, -s * .62, s, 0); g.bezierCurveTo(s * .3, s * .62, -s * .28, s * .42, 0, 0);
-  g.fillStyle = rgb(c); g.fill();
+  leafShade(g, s, s * .45, c, 0, 1);
   if (holes) { g.globalCompositeOperation = 'destination-out'; g.lineWidth = s * .035; for (let i = 0; i < 6; i++) { const t = .2 + i * .12, side = i % 2 ? 1 : -1; g.beginPath(); g.moveTo(s * t, side * s * .1); g.lineTo(s * (t + .08), side * s * .6); g.stroke(); } g.globalCompositeOperation = 'source-over'; }
   g.strokeStyle = rgb(mixc(c, [220, 230, 170], .3), .7); g.lineWidth = Math.max(1, s * .03); g.beginPath(); g.moveTo(0, 0); g.lineTo(s, 0); g.stroke();
   g.restore();
@@ -1041,7 +1049,7 @@ function drawFarItem(g, o, LWu, LHu) {
 }
 function drawFrontItem(g, o, LWu, LHu, k) {
   const rnd = mulberry32(o.seed), x = o.x * LWu, s = o.s, c = o.c;
-  if (o.t === 'heliF') { for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (rnd() - .5) * 1.4, L = (420 + rnd() * 260) * s; g.save(); g.translate(x + (rnd() - .5) * 120, LHu + 40); g.rotate(a); leafPath(g, L, L * .17, .12); g.fillStyle = rgb(mixc(c, [0, 0, 0], rnd() * .3)); g.fill(); g.strokeStyle = rgb(mixc(c, [210, 220, 160], .3), .6); g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(L, L * .04); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1.5; for (let t = .2; t < .95; t += .07 + rnd() * .1) if (rnd() < .5) { g.beginPath(); g.moveTo(L * t, 0); g.lineTo(L * t + 8, (rnd() < .5 ? -1 : 1) * L * .16); g.stroke(); } g.restore(); } return; }
+  if (o.t === 'heliF') { for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (rnd() - .5) * 1.4, L = (420 + rnd() * 260) * s; g.save(); g.translate(x + (rnd() - .5) * 120, LHu + 40); g.rotate(a); leafPath(g, L, L * .17, .12); leafShade(g, L, L * .17, mixc(c, [0, 0, 0], rnd() * .3), .12, 1); g.strokeStyle = rgb(mixc(c, [210, 220, 160], .3), .6); g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(L, L * .04); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1.5; for (let t = .2; t < .95; t += .07 + rnd() * .1) if (rnd() < .5) { g.beginPath(); g.moveTo(L * t, 0); g.lineTo(L * t + 8, (rnd() < .5 ? -1 : 1) * L * .16); g.stroke(); } g.restore(); } return; }
   if (o.t === 'palmF') { const y0 = -60, n = 3 + (rnd() * 3 | 0); for (let i = 0; i < n; i++) frond(g, x + (rnd() - .5) * 200, y0, Math.PI / 2 + (rnd() - .5) * 1.6, (380 + rnd() * 240) * s, 16 * s, mixc(c, [0, 0, 0], rnd() * .3), rnd, -.3); return; }
   if (o.t === 'fernF') { const n = 7; for (let i = 0; i < n; i++) frond(g, x, LHu + 30, -Math.PI / 2 + (i / (n - 1) - .5) * 2.4, (260 + rnd() * 160) * s, 11 * s, mixc(c, [10, 30, 0], rnd() * .3), rnd, .55); return; }
   if (o.t === 'monF') { const side = o.side ? -1 : 1, y = LHu * (.35 + rnd() * .5); for (let i = 0; i < 2; i++) heart(g, x, y + i * 160 * s, side > 0 ? -.4 + rnd() * .4 : Math.PI + .4 - rnd() * .4, (220 + rnd() * 120) * s, mixc(c, [0, 0, 0], rnd() * .25), true); return; }
@@ -1517,6 +1525,10 @@ MODEL.butterbody = { yaw: .1, pitch: .9, sc: 1.6, make({ v }) { const C = v ? [2
 
 // how big each is in the forest, next to the others
 for (const [id, k] of Object.entries({ poisonfrog: .56, glassfrog: .6, polkadot: .68, maptree: .88, milkfrog: .92, canetoad: 1.08, monkeyfrog: .85, gecko: .62, whipspider: .72, pinktoe: .8, scorpion: .68, wanderer: .85, goliath: 1, centipede: .75, katydid: .7, stick: .85, lanternbug: .7, hercules: .72, clickbeetle: .6, hummingbird: .8, macaw: .9, hoatzin: .9, treeboa: 1.15, iguana: 1.05, batbody: 1 })) MODEL[id].k = k;
+// sizes against each other (measured 11 Dec 2026 from each sculpt's drawn length against the species' real length): anything over about 60 cm is drawn true to size;
+// smaller animals are still drawn larger than life so they can be found, but on one smooth curve (drawn = 60 cm × (real / 60 cm)^0.3), so a katydid is no longer as long as a kinkajou or an owl twice a toucan
+const SIZEF = { glassfrog: .7, poisonfrog: .67, polkadot: .7, maptree: .64, milkfrog: .63, monkeyfrog: .54, canetoad: .6, gecko: .58, clickbeetle: .76, katydid: .4, scorpion: .43, lanternbug: .42, hercules: .51, pinktoe: .62, wanderer: .5, goliath: .45, whipspider: .42, centipede: .6, stick: .49, hummingbird: .71, owl: .58, toucan: .67, hoatzin: .65, macaw: .73, turtle: .66, agouti: .73, capybara: .8, opossum: .7, giantotter: 1.3, potoo: .36, nightmonkey: .52 };
+for (const [id, f] of Object.entries(SIZEF)) { MODEL[id].k = (MODEL[id].k || 1) * f; const sp = SPECIES.find(q => q.id === id); if (sp) sp.szF = f; }
 
 // ───────────────────────────────────────────── the animals out tonight
 let STAR = null, NUDGE = null;                                      // the star being given; the animal you are being led to
@@ -1756,7 +1768,7 @@ const DRAW = {
 const drawCreature = (g, c) => DRAW[c.sp.id] ? DRAW[c.sp.id](g, c) : drawModel(g, c);
 // where each animal's body is, for the light to find it, relative to its origin (units)
 function bodyOf(c) {
-  const s = c.sp, k = c.s;
+  const s = c.sp, k = c.s * (c.sp.szF || 1);
   if (s.act === 'trail') return null;
   const big = s.sz * k;
   switch (s.where) {
@@ -1973,7 +1985,7 @@ function drawAnimals(dt) {
     if (uv && s.uv) {                                               // what fluoresces, drawn as a mask and tinted
       c.uvPass = 1; flg.setTransform(1, 0, 0, 1, sx * k, sy * k); flg.rotate(rot); flg.scale(face * sc, sc);
       flg.globalCompositeOperation = 'source-over'; const keep = EYES; EYES = null; try { drawCreature(flg, c); } catch (e) {} EYES = keep; c.uvPass = 0;
-      flg.setTransform(1, 0, 0, 1, 0, 0); flg.globalCompositeOperation = 'source-atop'; flg.globalAlpha = .72; flg.fillStyle = s.uv; const r = s.sz * c.s * Z * k * 1.6; flg.fillRect(sx * k - r, sy * k - r, r * 2, r * 2); flg.globalAlpha = 1; flg.globalCompositeOperation = 'source-over';
+      flg.setTransform(1, 0, 0, 1, 0, 0); flg.globalCompositeOperation = 'source-atop'; flg.globalAlpha = .72; flg.fillStyle = s.uv; const r = s.sz * (s.szF || 1) * c.s * Z * k * 1.6; flg.fillRect(sx * k - r, sy * k - r, r * 2, r * 2); flg.globalAlpha = 1; flg.globalCompositeOperation = 'source-over';
     }
     c.eyes = EYES;
     if (s.eye) {
