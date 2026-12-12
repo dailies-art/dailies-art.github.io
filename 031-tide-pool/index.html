@@ -152,9 +152,10 @@ body.lesson .cor .row button.want:not(.glow){animation:none;box-shadow:none;bord
 
 /* looking down into the pool: the View button, the Moon dial, Reset view once the view has moved */
 #bMoon{display:none;place-items:center;width:56px;height:56px;border-radius:18px;background:rgba(6,12,14,.74);border:1px solid rgba(255,255,255,.2);box-sizing:border-box;touch-action:none;cursor:grab;pointer-events:auto}#bMoon canvas{width:46px;height:46px}
-body.top #bMoon{display:grid}body.top #bGuide,body.top #guide{display:none!important}
+#bMoon{display:grid}#bMoon.glow{animation:glowb 1.4s infinite;border-color:#ffd88a}body.top #bGuide,body.top #guide{display:none!important}
 #bReset{display:none!important}body.top.moved #bReset{display:grid!important}
 @media (max-width:400px){.cor .row button{min-width:52px;height:54px}#bMoon{width:54px;height:54px}.cor .row{gap:6px}}
+@media (max-width:380px){.cor .row button{min-width:48px;padding-left:4px;padding-right:4px}#bMoon{width:48px}#bMoon canvas{width:44px;height:44px}.cor .row{gap:4px}}
 /* the lesson: one action a step; the thing to touch glows on the art; explanations wait for Next */
 #title .twatch{display:block;margin-top:10px;pointer-events:auto;font:500 13px var(--sans);color:var(--ink);background:none;border:0;padding:6px 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
 body.started #title .twatch{pointer-events:none}
@@ -234,8 +235,8 @@ body.carding #lesson,body.clean #lesson{opacity:0!important;pointer-events:none!
 <h3>How to play</h3>
 <ul>
 <li><b>The lesson.</b> Every visit starts at the real moment, with nine short steps, one action each: take the tide out with the Moon, tap a barnacle, bring the sea back, watch them feed, find the crab, see where the limpet went, look down into the pool, then the real tide now. What it means waits for Next. <b>Or just watch</b> plays all of it by itself (Space pauses; touch the screen to take over). Then it is yours. The Menu starts it again.</li>
-<li><b>Move the tide with the Moon.</b> Drag the Moon along its path across the sky (or drag anywhere across the picture): one pass is a lunar day, 24 hours 50 minutes, and past the edge the days roll on, so its phase changes as well. The sea follows the real tide for that shore at that moment, and the date and time sit beside the Moon. With a mouse, drag or use the scroll wheel; the arrow keys work too. The gold mark on the scale beside the pool shows the height, in metres above the shore's chart datum. A soft tick each hour while you drag, and a gentle bump at each high and low.</li>
-<li><b>Look down into the pool.</b> When the sea drops below the pool's rim the view tilts to look straight down, and tilts back when the sea comes over the rim again; <b>View</b> does it by hand. From above, the small Moon dial bottom left moves the tide: drag it round. Tap anyone to see what it does: an anemone shuts and slowly opens again, a sea star lifts an arm tip to show its tube feet, a hermit crab pulls into its shell, a shore crab scuttles sideways to a stone, an octopus flashes and flows under its ledge. Drag a loose stone aside to find who hides under it; let go and it settles back. Swipe the water for ripples. Two fingers pan and zoom, a double tap or <b>Reset view</b> puts it back.</li>
+<li><b>Move the tide with the Moon.</b> Drag the Moon dial bottom left round (clockwise is forward), or drag sideways anywhere across the picture to move the Moon along its path across the sky: one pass is a lunar day, 24 hours 50 minutes, and past the edge the days roll on, so its phase changes as well. The sea follows the real tide for that shore at that moment, and the date and time sit beside the Moon. When it is below the horizon a faint ring on the horizon shows where it will rise, and when. With a mouse, drag or use the scroll wheel; the arrow keys work too. The gold mark on the scale beside the pool shows the height, in metres above the shore's chart datum. A soft tick each hour while you drag, and a gentle bump at each high and low.</li>
+<li><b>Look down into the pool.</b> When the sea drops below the pool's rim the view tilts to look straight down, and tilts back when the sea comes over the rim again; <b>View</b> does it by hand. From above, the Moon dial moves the tide just the same. Tap anyone to see what it does: an anemone shuts and slowly opens again, a sea star lifts an arm tip to show its tube feet, a hermit crab pulls into its shell, a shore crab scuttles sideways to a stone, an octopus flashes and flows under its ledge. Drag a loose stone aside to find who hides under it; let go and it settles back. Swipe the water for ripples. Two fingers pan and zoom, a double tap or <b>Reset view</b> puts it back.</li>
 <li><b>Watch who answers.</b> Each creature does what it really does, at its own pace: barnacles start kicking for food within moments of the water reaching them, anemones take minutes to open, an owl limpet waits about twenty minutes before it sets off to graze. While you move the tide, time on the shore runs as fast as a real tide would take to move that far, and when you stop it runs two minutes to the second, so the slow ones keep up.</li>
 <li><b>Tap a creature</b> for its card: what it is doing now and why, and a few numbers, each with its source. <b>Follow it through today</b> on the card plays today's real tides with that one ringed in gold, and the card tells what it is doing, hour by hour. <b>Who's out</b> lists everyone on this shore, out or hiding.</li>
 <li><b>Now</b> takes the sea back to the real tide at this shore at this moment. <b>Play today's tides</b> runs the whole of today there, a minute for the day.</li>
@@ -1720,14 +1721,14 @@ function instOf(role, wet) {   // the one to point at: out on the open rock if t
 }
 const zMax = () => mToZ(SH.ext[1]), zMin = () => mToZ(SH.ext[0]);
 const STEPS = [
-  { kind: 'pull', dir: -1, h: () => 'Drag the Moon to take the tide out', s: () => 'Along its path across the sky (or drag anywhere across the picture). The sea follows the real tide.',
+  { kind: 'pull', el: '#bMoon', dir: -1, h: () => 'Drag the Moon to take the tide out', s: () => 'Drag the glowing Moon dial round, bottom left, or drag sideways anywhere across the picture. The sea follows the real tide.',
     tell: () => `Low water at ${SH.n}. The rock is out in the air, and everything living on it has shut itself in to keep wet. Only the pool keeps its sea.` },
   { kind: 'tap', role: 'barnacle', h: () => 'Tap a barnacle', s: () => 'One of the little cones high on the rock, by the gold ring.' },
-  { kind: 'pull', dir: 1, h: () => 'Drag the Moon to bring the tide in', s: () => LES.far ? 'These barnacles live high: only the big tides near new and full Moon reach them. Keep dragging, a day at a time.' : 'On to the next high water, over the barnacles at the top.' },
+  { kind: 'pull', el: '#bMoon', dir: 1, h: () => 'Drag the Moon to bring the tide in', s: () => LES.far ? 'These barnacles live high: only the big tides near new and full Moon reach them. Keep dragging, a day at a time.' : 'On to the next high water, over the barnacles at the top.' },
   { kind: 'watch', role: 'barnacle', wet: 1, until: () => LIFE.some(I => I.role === 'barnacle' && I.out), h: () => 'Watch the barnacles start to feed', s: () => 'Under the sea again, each kind answers at its own pace.',
     tell: () => { const b = dOf('barnacle'), a = dOf('anemone'), w = dOf('weed'); return `${b.n}: ${lc(b.on)}` + (a ? ` ${a.n}: ${lc(a.on)}` : '') + (w ? ` ${w.n}: ${lc(w.on)}` : ''); } },
   { kind: 'tap', role: 'crab', h: () => 'Tap the crab', s: () => dOf('crab') && dOf('crab').out === 'dry' ? 'It is under the boulder: this one comes out in the air, not the sea.' : 'It came out when the sea came back.' },
-  { kind: 'pull', dir: -1, slow: 1, h: () => 'Drag the Moon slowly to take the tide out', s: () => 'Keep an eye on the limpets as the water leaves them.' },
+  { kind: 'pull', el: '#bMoon', dir: -1, slow: 1, h: () => 'Drag the Moon slowly to take the tide out', s: () => 'Keep an eye on the limpets as the water leaves them.' },
   { kind: 'tap', role: 'limpet', h: () => 'Tap a limpet', s: () => 'The low cone shell by the gold ring. Where did it end up?' },
   { kind: 'btn', el: '#bView', until: () => VIEW.k > .98, h: () => 'Tap View to look down into the pool', s: () => 'The sea has left the rim, but the pool keeps its water.',
     tell: () => `The pool at ${SH.n} from above. ${SH.top.noOct ? SH.top.noOct + ' ' : ''}When you play on your own, tap anyone, drag a loose stone aside to see who hides under it, and swipe the water.` },
@@ -1839,7 +1840,8 @@ function drawLesson() {
   if (!LES.on || LES.ph !== 'do' || LES.ease != null) return;
   const st = STEPS[LES.i];
   if (st.kind === 'pull') {
-    const p = moonXY(), x = p.x, y = p.below ? G.yHor - p.r - 3 : p.y; ring(x, y, p.r + 8 * U);
+    const p = moonXY(); if (p.below || VIEW.k > .5) return;   // when it is down the dial is the thing to drag (it glows); no ring on an empty sky
+    const x = p.x, y = p.y; ring(x, y, p.r + 8 * U);
     ctx.save(); ctx.strokeStyle = '#ffd88a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const k = (T * 1.4) % 1, sd = LES.tdir;
     for (let j = 0; j < 3; j++) { const t = (k + j / 3) % 1, xx = x + sd * (p.r + 16 * U + t * 46 * U); ctx.globalAlpha = Math.sin(t * Math.PI) * .9; ctx.beginPath(); ctx.moveTo(xx - sd * 6 * U, y - 7 * U); ctx.lineTo(xx, y); ctx.lineTo(xx - sd * 6 * U, y + 7 * U); ctx.stroke(); }
     ctx.restore();
@@ -1912,6 +1914,16 @@ function moonXY() {   // where it is drawn: across the screen by its hour angle 
   const y = G.yHor - alt * (G.yHor - top);
   return { x, y, r, below: y - r * .6 > G.yHor, M };
 }
+let riseK = '', RISE = null;
+function moonRise() {   // when it is below the horizon: the next moonrise (time, and where on the horizon its arc starts)
+  const k = SH.id + Math.round(shoreMs / 6e5); if (k === riseK) return RISE; riseK = k; RISE = null;
+  for (let t = shoreMs + 6e5; t < shoreMs + 30 * 36e5; t += 6e5) { const m = moonAt(t); if (m.alt > 0) { RISE = { t, H: m.H }; break; } }
+  return RISE;
+}
+function moonGhost(p) {   // the faint ring on the horizon where it will come up
+  const R = moonRise(), x = R ? W * (.5 + R.H / (2 * Math.PI)) : p.x;
+  return { x: clamp(x, p.r + 10, W - p.r - 10), y: G.yHor - p.r - 3, R };
+}
 let pathK = '', PATH = [];
 function drawMoon() {
   if (VIEW.k >= 1) return; const p = moonXY(), M = p.M, night = NIGHT, dayInk = night < .35;
@@ -1919,28 +1931,30 @@ function drawMoon() {
   const pk = SH.id + Math.round(shoreMs / 18e5) + W + H; if (pk !== pathK) { pathK = pk; PATH = []; const top = Math.max(24 * U, p.r + 8); for (let i = -24; i <= 24; i++) { const m = moonAt(shoreMs + i / 48 * LDAY), x = W * (.5 + m.H / (2 * Math.PI)), y = G.yHor - m.alt / (Math.PI / 2) * (G.yHor - top); if (y < G.yHor - 3) PATH.push([x, y]); } }
   if (!EMBED && !document.body.classList.contains('clean')) { ctx.fillStyle = dayInk ? 'rgba(255,255,255,.55)' : 'rgba(244,240,226,.35)'; for (const [x, y] of PATH) { ctx.beginPath(); ctx.arc(x, y, 1.3 * U, 0, 7); ctx.fill(); } }
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, G.yHor); ctx.clip();
-  if (!p.below) { if (dayInk) { ctx.strokeStyle = 'rgba(40,52,60,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + .5, 0, 7); ctx.stroke(); } drawMoonDisc(ctx, p.x, p.y, p.r, M, night, .95); }
+  if (!p.below) { { ctx.strokeStyle = dayInk ? 'rgba(40,52,60,.35)' : 'rgba(244,240,226,.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + .5, 0, 7); ctx.stroke(); } drawMoonDisc(ctx, p.x, p.y, p.r, M, night, .95); }
   ctx.restore();
-  if (p.below) { ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = dayInk ? 'rgba(30,40,46,.5)' : 'rgba(244,240,226,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p.x, G.yHor - p.r - 3, p.r, 0, 7); ctx.stroke(); ctx.restore(); }
+  const gh = p.below ? moonGhost(p) : null;
+  if (gh) { ctx.save(); ctx.setLineDash([3, 4]); ctx.strokeStyle = dayInk ? 'rgba(30,40,46,.5)' : 'rgba(244,240,226,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(gh.x, gh.y, p.r, 0, 7); ctx.stroke(); ctx.restore(); }
   if (EMBED || document.body.classList.contains('clean')) return;
   // the date and time beside it, small, in Instrument Serif
-  const ty = p.below ? G.yHor - p.r - 3 : Math.min(p.y, G.yHor - 16 * U), right = p.x < W - 150 * Math.max(.8, U), tx = p.x + (right ? 1 : -1) * (p.r + 9);
+  const px = gh ? gh.x : p.x, ty = gh ? gh.y : Math.min(p.y, G.yHor - 16 * U), right = px < W - 150 * Math.max(.8, U), tx = px + (right ? 1 : -1) * (p.r + 9);
   ctx.save(); ctx.textAlign = right ? 'left' : 'right'; ctx.shadowColor = dayInk ? 'rgba(255,255,255,.7)' : 'rgba(4,10,12,.75)'; ctx.shadowBlur = 5; ctx.fillStyle = dayInk ? 'rgba(22,30,34,.9)' : 'rgba(246,244,234,.94)';
   ctx.font = `400 ${Math.round(clamp(15 * U, 13, 18))}px "Instrument Serif", Georgia, serif`; ctx.fillText(`${dayLabel(shoreMs, SH.tz)}, ${hhmm(shoreMs, SH.tz)}`, tx, ty - 1);
-  ctx.font = `400 ${Math.round(clamp(12.5 * U, 11, 14))}px "Instrument Serif", Georgia, serif`; ctx.fillStyle = dayInk ? 'rgba(22,30,34,.7)' : 'rgba(246,244,234,.72)'; ctx.fillText(p.below ? `${phaseName(M.phase)}, below the horizon` : phaseName(M.phase), tx, ty + clamp(14 * U, 12, 16));
+  ctx.font = `400 ${Math.round(clamp(12.5 * U, 11, 14))}px "Instrument Serif", Georgia, serif`; ctx.fillStyle = dayInk ? 'rgba(22,30,34,.7)' : 'rgba(246,244,234,.72)'; ctx.fillText(gh ? `${phaseName(M.phase)} Moon below the horizon` + (gh.R ? `, rises ${dayLabel(gh.R.t, SH.tz) !== dayLabel(shoreMs, SH.tz) ? 'tomorrow ' : ''}${hhmm(gh.R.t, SH.tz)}` : '') : phaseName(M.phase), tx, ty + clamp(14 * U, 12, 16));
   ctx.restore();
 }
 // the Moon dial, bottom left, when looking down into the pool: the Moon at its hour angle, highest at the top; the lower half is below the horizon
 const dialEl = $('#bMoon'), dialC = dialEl && dialEl.querySelector('canvas');
 let dialK = '';
 function drawDial() {
-  if (!dialC || VIEW.k < .5) return; const M = moonState(), k = (shoreMs / 6e4 | 0) + SH.id; if (k === dialK) return; dialK = k;
+  if (!dialC) return; const M = moonState(), k = (shoreMs / 6e4 | 0) + SH.id; if (k === dialK) return; dialK = k;
   const d = Math.min(2, devicePixelRatio || 1), S = 46; if (dialC.width !== S * d) { dialC.width = dialC.height = S * d; }
   const g = dialC.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S, S); const c = S / 2, R = 16;
   g.fillStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.arc(c, c, R + 5, 0, Math.PI); g.fill();   // below the horizon
   g.strokeStyle = 'rgba(244,240,226,.32)'; g.lineWidth = 1; g.beginPath(); g.arc(c, c, R, 0, 7); g.stroke(); g.beginPath(); g.moveTo(c - R - 5, c); g.lineTo(c + R + 5, c); g.stroke();
   const a = -Math.PI / 2 + M.H, mx = c + Math.cos(a) * R, my = c + Math.sin(a) * R;
   drawMoonDisc(g, mx, my, 6.5, M, 1, 1);
+  g.strokeStyle = 'rgba(244,240,226,.75)'; g.lineWidth = 1.1; g.beginPath(); g.arc(mx, my, 7.2, 0, 7); g.stroke();   // its whole round, so even a thin new Moon is there to grab
 }
 // moving the Moon: time on the shore jumps with it; a soft tick each hour, a gentle bump at each high and low
 function pullT(dms) {
@@ -1970,9 +1984,13 @@ function lunitidal() {
 // the side view: one finger dragging anywhere moves the Moon along its path (left to right is forward in time)
 const moonDragTo = dx => pullT(dx / Math.max(320, W) * LDAY);
 if (dialEl) {   // the dial: drag round it, clockwise is forward
-  let a0 = null, id = null; const ang = e => { const r = dialEl.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
-  dialEl.addEventListener('pointerdown', e => { id = e.pointerId; a0 = ang(e); dialEl.setPointerCapture && dialEl.setPointerCapture(id); interact(); MOON.drag = 1; e.preventDefault(); });
-  dialEl.addEventListener('pointermove', e => { if (e.pointerId !== id || a0 == null) return; const a = ang(e); let da = a - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; a0 = a; pullT(da / (2 * Math.PI) * LDAY); });
+  let a0 = null, id = null, lx = 0, ly = 0;
+  dialEl.addEventListener('pointerdown', e => { id = e.pointerId; a0 = 1; lx = e.clientX; ly = e.clientY; try { dialEl.setPointerCapture(id); } catch (er) {} interact(); MOON.drag = 1; e.preventDefault(); });
+  dialEl.addEventListener('pointermove', e => {
+    if (e.pointerId !== id || a0 == null) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    const a = -Math.PI / 2 + moonState().H, along = dx * -Math.sin(a) + dy * Math.cos(a);   // the finger's motion along the circle where the Moon is (clockwise is forward)
+    pullT(along / 150 * LDAY);   // 150 px of finger for one lunar day
+  });
   const up = e => { if (e.pointerId !== id) return; a0 = null; id = null; MOON.drag = 0; }; dialEl.addEventListener('pointerup', up); dialEl.addEventListener('pointercancel', up);
   dialEl.addEventListener('click', e => e.preventDefault());
 }
