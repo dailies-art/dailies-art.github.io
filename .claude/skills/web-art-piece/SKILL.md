@@ -292,6 +292,13 @@ A feedback loop is easiest to see when the visitor pushes one number off and the
 - **Do not carry a loop down a level.** A loop is its own lesson about the whole body; `caSave` skips it.
 - **Comments in joined lines.** Code here is often several statements on one line. A `//` comment in the middle of one silently turns the rest of the line into a comment: the carbon dioxide update vanished and CO₂ stayed at 40 with no error. Use `/* */` inside lines, and grep for code after a `//` before building.
 
+## 3m. The play kit: one goal line, Show me, goals, paths (next.js)
+New pieces, and pieces reworked to play, use `next/next.js` (README beside it). It puts one goal line bottom left, just above the play controls: verb first, 12 words or fewer, changing the moment the goal is met. Under it are three layers: **Show me** (six steps or fewer), **Goals** (a list with "n of N", the next goal always named) and **Free play** (opens after the first find). After the first run it offers 2 or 3 **doors**, each a different order through the same goals. Stuck help comes at 8 s (the target pulses, a small hand shows the move) and at 20 s (a Show me button does that one step); never a timer. There is a **today** goal from the real date (`window.dailiesToday()`, which the app widget mirrors) and a finish screen (done, still unfound, next door). Progress is saved on the device only, under one localStorage key; every load starts at the beginning, with Continue offered.
+- Points are finds, shown as "n of N". The piece calls `NX.meet(id)` whenever something is found; the kit rings the soft bell and gives the haptic tick.
+- Pieces with sources replace `/*NEXT*/` with the file at build time. Single-page pieces keep it between `/*NEXT.JS*/ … /*END NEXT.JS*/`, refreshed with `node next/inline.mjs PAGE`.
+- Check: `bash scripts/walkplay.sh 390 844 PIECE`, then again at 1280 800, in WebKit. Every Show me step, its explanation, the doors, each goal and the finish must have something glowing or the goal line on screen and uncovered.
+- Lessons from Tide Pool: the goal box needs `pointer-events:auto` on its buttons (the box itself lets touches through). On a large screen it sits beside the controls, not above an open tools panel. Tips move up by `var(--nxH)`. Controls never fade while one of them glows. A guess is answered only once the fastest creature has actually answered the water.
+
 ## 4. Rendering headless: the screenshot script
 
 The built-in browser pane can lose WebGL for the whole session after a few GPU context losses. Use real headless Chrome over the DevTools protocol instead. The script is bundled: [scripts/shoot.mjs](scripts/shoot.mjs). It needs Node 22+ and Google Chrome.
