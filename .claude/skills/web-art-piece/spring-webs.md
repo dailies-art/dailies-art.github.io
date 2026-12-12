@@ -61,3 +61,17 @@ Learned building `034-silk` (sources in `plans/silk-src/src/`, mostly `c-web.js`
 ## A designer that only builds real animals
 
 - Rows of choices, each with a one-line meaning. A rule list returns the first mismatch with a gentle reason, the nearest real choice and a one-tap fix button; only a clean design builds. The closest real species (with a sourced line, good at / hard for) is chosen by rules, not by distance in a feature space, so the card always names a real animal. The design then drives the same engine: the place her silk belongs to, the place scaled by (her length / the place spider's)^0.8, her drawing spec.
+
+## Controls that must stay usable on a phone (Silk, 2026-12-12: "the controls are not available sometimes")
+
+- **Never dim the dock while a finger is on the art.** Silk added `body.touch` on a canvas `pointerdown` and removed it in a *capture-phase* `pointerup` only when the pointer map was empty, but capture runs before the canvas's own handler deletes the pointer, so after the first touch the dock stayed at 25 % with `pointer-events:none` for good. A mouse never sets it, so desktop tests never saw it. Don't build such a state; if one is needed, clear it on `pointerup`, `pointercancel` and `touchend` without conditions.
+- Every idle rule (opacity, pointer-events) goes inside `@media (hover:hover) and (pointer:fine)`, including the ones nested in size queries.
+- One way on at a time: when the words at the top carry their own button, the bar's Next hides (checked when the words or a card change, not only on a frame timer).
+- **The control audit** (`audit.js`, WebKit, `?coarse` to take the phone paths on a Mac): for every step of every place, after a synthetic touch tap (`new PointerEvent('pointerdown', {pointerType:'touch', …})` on the canvas), mid-Next, at 8×, rewinding, at night, with each panel, a card, a toast and Just watch: each visible control's centre must hit-test to it (`document.elementFromPoint`), with opacity ≥ 0.97 up its ancestors, pointer-events not none, not disabled, Menu present, exactly one Next. Run at 390×844, 375×667 and 1280×800.
+
+## Touch and sound on an iPhone, the house way
+
+- Wrap the canvas and the main buttons in `<label for=hpSw>` (the switch trick, `hpFeel` from 011-heart): a real tap ticks as the finger lifts, on every iOS. A scripted `label.click()` ticks only before iOS 26.5; keep using it for arrivals, but skip it within 150 ms of a real tap on a wrapped element (or it ticks twice), and keep ticks ≥ 75 ms apart.
+- A pattern a single tick can carry: a near arrival is one tick, a far one two ticks 85 ms apart (the side is in the sound); while a finger rests near a struggling insect, ticks come 700 ms apart far off and 90 ms on top of it.
+- `label.textContent = …` wipes a label laid inside a button: lay it again after changing the words.
+- Sound: one-shot voices go through a pool (at most 24; the oldest fades out) and disconnect every node on `onended`, since WebKit keeps connected nodes alive. Resume the context on `touchend`/`click`, on `pageshow`, on `visibilitychange`, and from `onstatechange` whenever it is not `running` (iOS uses `interrupted`). A wingbeat under 300 Hz is inaudible on a phone speaker: add a softer partial two octaves up at the same beat. Touches measured at -21 to -14 dBFS peak.

@@ -103,10 +103,12 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 .cor .pan i.n{font:400 17px/1 var(--serif);font-style:normal;width:21px;text-align:center;flex:none;color:var(--gold)}
 .cor kbd{display:none;font:500 11px/1 var(--sans);opacity:.55;margin-left:auto;padding-left:14px}#bRec.on{color:#ff7a6a}
 @media (hover:hover){.cor .row button:hover{background:rgba(16,22,20,.95);border-color:rgba(255,240,205,.42)}.cor .row button[aria-expanded=true]:hover{background:var(--ink)}.cor .pan button:hover{background:rgba(255,255,255,.12)}}
-.cor.open{z-index:7}body.touch .cor{opacity:.25;pointer-events:none;transition:opacity .35s .18s}body.touch .cor *{pointer-events:none}body.clean .cor *{pointer-events:none}
+.cor.open{z-index:7}body.clean .cor *{pointer-events:none}
 @keyframes cor{from{opacity:0;transform:translateY(8px)}}
-@media (max-width:820px),(max-height:560px){body.idle .cor.ui.auto{opacity:.42}.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
-@media (min-width:821px) and (min-height:561px){body.idle .cor *{pointer-events:none}:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:36px;font-size:13px}#cL .pan kbd{display:block}
+@media (hover:hover) and (pointer:fine) and (max-width:820px),(hover:hover) and (pointer:fine) and (max-height:560px){body.idle .cor.ui.auto{opacity:.42}}
+@media (max-width:820px),(max-height:560px){.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
+@media (hover:hover) and (pointer:fine) and (min-width:821px) and (min-height:561px){body.idle .cor *{pointer-events:none}}
+@media (min-width:821px) and (min-height:561px){:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:36px;font-size:13px}#cL .pan kbd{display:block}
  #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(16,22,20,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
 @media (max-width:560px){.cor{bottom:max(12px,env(safe-area-inset-bottom))}#cL{left:12px}#cR{right:12px}}
 @media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
@@ -203,7 +205,7 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
 </style>
 </head>
 <body>
-<div id="frame"><canvas id="scene" role="img" aria-label="Six spiders and their silk. First a garden spider's orb web between two stems at dawn: build it with her thread by thread, then rest a finger on the middle and feel what lands, the way she does."></canvas></div>
+<div id="frame"><canvas id="scene" data-feel role="img" aria-label="Six spiders and their silk. First a garden spider's orb web between two stems at dawn: build it with her thread by thread, then rest a finger on the middle and feel what lands, the way she does."></canvas></div>
 <svg id="ov" aria-hidden="true"><g id="ovRings"></g><circle id="ovHub" class="ring p" r="0" cx="-99" cy="-99"/><path id="ovSw" class="sw" d=""/><circle id="ovTip" class="tip" r="0" cx="-99" cy="-99"/></svg>
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 034 — Silk</span></a>
@@ -432,7 +434,7 @@ const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'), FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COARSE = matchMedia('(pointer: coarse)').matches;
+const COARSE = matchMedia('(pointer: coarse)').matches || /[?&]coarse\b/.test(location.search);   // ?coarse: test a phone's paths (touch labels, ticks) on a desktop browser
 const NATIVE = () => !!(window.__silkHX && window.webkit && webkit.messageHandlers && webkit.messageHandlers.dailies);
 const HXTEST = params.has('hxtest');
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -889,31 +891,62 @@ function felt(I, S, pan, pat, again) {
   const finger = LS.src === 'finger';
   if (finger && !again) sound.thrum(I, S, pan);
   if (finger) HX.pulse(I, S, pat);
+  if (finger && !again && HP.can === 'switch') { if (I > .45) feel('tap'); else feelSeq(2, 85); }
   EVLOG.push([+SIMT.toFixed(3), LS.src, +I.toFixed(2), +S.toFixed(2), +pan.toFixed(2)]); if (EVLOG.length > 300) EVLOG.shift();
 }
 const EVLOG = [];
 
 // ───────────────────────────────────────────── touch you can feel
 // in the Silk app the page talks to the Taptic Engine directly (Core Haptics): strength, sharpness and timing of every pulse.
-// on Android, navigator.vibrate; on an iPhone in Safari, a tick only on taps (the switch trick).
-const HP = { on: true, can: '', t: 0, sw: null, lb: null };
+// on Android, navigator.vibrate. On an iPhone in Safari there is no vibrate, but its own switch control ticks when a <label> tied to
+// it gets a real tap, as the finger lifts: so the web (the canvas) and the main buttons are wrapped in such labels (as in 011-heart).
+// A tick asked for by script (a fly arriving, the finger nearing it) clicks the label too: that still ticks on iPhones before iOS 26.5
+// and does nothing on later ones, where the real taps still tick. Ticks are kept 75 ms apart or iOS drops them.
+const HP = { on: true, can: '', t: 0, sw: null, lb: null, nat: 0, seq: [], near: 0 };
+const HP_GAP = 75;
 function hpInit() {
   if (EMBED) return; try { HP.on = localStorage.getItem('dailies-feel') !== 'off'; } catch (e) {}
   const i = document.createElement('input'); i.type = 'checkbox';
   HP.can = NATIVE() ? 'native' : navigator.vibrate && COARSE ? 'buzz' : 'switch' in i && COARSE ? 'switch' : '';
   const b = $('#bFeel'); if (b) b.hidden = !HP.can; if (!HP.can) return;
   if (HP.can === 'switch') { i.setAttribute('switch', ''); i.id = 'hpSw'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); i.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(i); HP.sw = i;
-    HP.lb = document.createElement('label'); HP.lb.htmlFor = 'hpSw'; HP.lb.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(HP.lb); }
+    HP.lb = document.createElement('label'); HP.lb.htmlFor = 'hpSw'; HP.lb.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(HP.lb);
+    for (const id of ['#bStep', '#bBack', '#bRew', '#bFwd', '#bMoon', '#bTools', '#bJr', '#bLand', '#bChange', '#bWatch', '#bMenu', '#sayB', '#sayQ']) { const e = $(id); if (e) e.dataset.feel = ''; }
+    document.querySelectorAll('[data-feel]').forEach(hpFeel);
+    // a real tap on a wrapped thing has just ticked by itself: a scripted tick straight after would be a second one
+    addEventListener('touchend', e => { if (e.target.closest && e.target.closest('label.feel')) HP.nat = performance.now(); }, { passive: true, capture: true }); }
   hpUI();
 }
-function hpUI() { const b = $('#bFeel'); if (b) b.setAttribute('aria-pressed', HP.on); }
-function feel(k = 'tap') {                       // a tick for a button or a pluck
-  if (!HP.can || !HP.on || document.hidden || WATCH.on) return; const t = performance.now(); if (t - HP.t < 55) return; HP.t = t;
-  if (HP.can === 'native') HX.post({ t: 'hx', k: 'p', e: [[0, k === 'good' ? .7 : .45, .6]] });
-  else if (HP.can === 'buzz') { try { navigator.vibrate(k === 'good' ? [14, 60, 22] : 10); } catch (e) {} }
-  else if (HP.lb) HP.lb.click();
+// wrap the canvas in a label, or lay one over a button, so that a real tap on it ticks
+function hpFeel(el) {
+  if (HP.can !== 'switch' || el.dataset.felt) return; el.dataset.felt = 1; const l = document.createElement('label'); l.className = 'feel';
+  if (el.tagName === 'CANVAS') { el.parentNode.insertBefore(l, el); l.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'; l.appendChild(el); }
+  else { l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:absolute;inset:0;border-radius:inherit;cursor:inherit'; if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.appendChild(l); }
 }
-function hpToggle() { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} if (!HP.on) HX.cont(0, 0); hpUI(); feel('good'); toastMsg(HP.on ? 'Touch feedback on' : 'Touch feedback off', true); }
+function hpUI() { const b = $('#bFeel'); if (b) b.setAttribute('aria-pressed', HP.on); if (HP.sw) document.querySelectorAll('label.feel').forEach(l => { if (HP.on) l.htmlFor = 'hpSw'; else l.removeAttribute('for'); }); }
+const hpOk = () => HP.can && HP.on && !document.hidden && !WATCH.on;
+// one tick now, as strong as the phone can say: the app's Taptic Engine takes a strength, Android a length, Safari a click
+function tick1(k) {
+  const now = performance.now(); if (now - HP.t < HP_GAP) return false; HP.t = now;
+  if (HP.can === 'native') HX.post({ t: 'hx', k: 'p', e: [[0, k === 'good' ? .7 : k === 'soft' ? .3 : .45, k === 'soft' ? .4 : .6]] });
+  else if (HP.can === 'buzz') { try { navigator.vibrate(k === 'good' ? [14, 60, 22] : k === 'soft' ? 8 : 10); } catch (e) {} }
+  else if (HP.lb && now - HP.nat > 150) HP.lb.click();
+  return true;
+}
+function feel(k = 'tap') { if (hpOk()) tick1(k); }      // a tick for a button, a pluck, a find
+// a few ticks in a row, each at least HP_GAP apart (a far arrival is two)
+function feelSeq(n, gap = 85, k = 'tap') { if (!hpOk()) return; HP.seq.length = 0; const t = performance.now(); for (let j = 0; j < n; j++) HP.seq.push([t + j * Math.max(gap, HP_GAP), k]); }
+// called every frame: plays queued ticks, and while a finger rests on the web with an insect shaking in it, ticks that come
+// closer together as the finger comes closer to it (700 ms apart far off, 90 ms on top of it)
+function hpUpd(dt) {
+  const now = performance.now();
+  while (HP.seq.length && HP.seq[0][0] <= now) { const [, k] = HP.seq.shift(); if (hpOk()) tick1(k); }
+  if (!hpOk() || !FING.down || FING.virt) { HP.near = 0; return; }
+  let best = 1e9; for (const f of flies) if ((f.st === 'stuck' || f.st === 'wrapping') && f.burst) { const [fx, fy] = flyScreen(f); best = Math.min(best, Math.hypot(FING.x - fx, FING.y - fy)); }
+  if (best > 1e8) { HP.near = 0; return; }
+  HP.near -= dt * 1000; if (HP.near > 0) return; HP.near = clamp(90 + best * 2.2, 90, 700); tick1('soft');
+}
+function hpToggle() { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} if (!HP.on) HX.cont(0, 0); hpUI(); if (HP.on) feel('good'); toastMsg(HP.on ? 'Touch feedback on' : 'Touch feedback off', true); }
 const HX = {
   log: [], lastC: -1, lastCt: 0,
   ok() { return HXTEST || (HP.on && HP.can && !WATCH.on && !document.hidden); },
@@ -931,6 +964,7 @@ const HX = {
 };
 
 // ───────────────────────────────────────────── sound: almost nothing, and only in answer to you. A plucked thread rings; the web hums under a resting finger, placed left or right; a bell for each find. No birds, no calls, no music, no loops.
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // before any context, so the silent switch and the speaker behave (as in Hive)
 const sound = (() => {
   const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: null, log: [] };
   const note = k => { S.log.push([+(performance.now() / 1000).toFixed(2), k]); if (S.log.length > 300) S.log.shift(); };   // every sound, for checking that nothing repeats on its own
@@ -943,17 +977,30 @@ const sound = (() => {
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
     S.master.connect(comp); comp.connect(c.destination);
     try { S.dest = c.createMediaStreamDestination(); comp.connect(S.dest); } catch (e) {}
+    S.comp = comp;
+    // an iPhone suspends or 'interrupts' the context (a call, the lock button, another app's sound): note it, and the next touch resumes it
+    c.onstatechange = () => { note('ctx-' + c.state); if (c.state !== 'running' && S.on && !document.hidden) c.resume().catch(() => {}); };
     // Safari stays silent on its first panner until it is warmed: keep one running at nothing
     const o = c.createOscillator(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; g.gain.value = 0; o.connect(g); if (p) { g.connect(p); p.connect(S.master); } else g.connect(S.master); o.start();
   }
+  // a small pool of voices: each one-shot sound's nodes are let go when it ends (WebKit keeps connected nodes alive otherwise),
+  // and if more than 24 sound at once the oldest is faded out quickly, so a busy moment never piles up or drops the newest
+  const V = []; S.voices = V; S.made = 0;
+  function voice(o, g, nodes, t0) {
+    const v = { o, g, nodes }; S.made++;
+    while (V.length >= 24) { const w = V.shift(); try { const n = S.ctx.currentTime; w.g.gain.cancelScheduledValues(n); w.g.gain.setTargetAtTime(0, n, .008); w.o.stop(n + .04); } catch (e) {} }
+    V.push(v);
+    o.onended = () => { const i = V.indexOf(v); if (i >= 0) V.splice(i, 1); try { o.disconnect(); for (const n of nodes) n.disconnect(); } catch (e) {} };
+  }
   function tone(f, dur, gain, pan = 0, when = 0, att = .005, lp = 2200) {
-    if (!S.on || !S.ctx) return; const c = S.ctx, t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
+    if (!S.on || !S.ctx) return; const c = S.ctx, t = c.currentTime + when, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(), nodes = [fl, g];
     o.type = 'sine'; o.frequency.setValueAtTime(f, t); fl.type = 'lowpass'; fl.frequency.value = lp;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(fl); fl.connect(g);
-    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); p.connect(S.master); } else g.connect(S.master);
-    o.start(t); o.stop(t + dur + .03);
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); p.connect(S.master); nodes.push(p); } else g.connect(S.master);
+    o.start(t); o.stop(t + dur + .03); voice(o, g, nodes, t);
   }
+  // called from every touchend and click (an iPhone lets sound start only there): makes the context, or resumes it from any state but running
   S.unlock = () => { if (!S.want) return; init(); if (!S.ctx) return; if (S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); if (!S.on) { S.on = true; S.master.gain.setTargetAtTime(.95, S.ctx.currentTime, .4); uiSound(); } };
   S.toggle = () => { S.want = !S.want; try { localStorage.setItem('dailies-sound', S.want ? 'on' : 'off'); } catch (e) {} if (S.want) S.unlock(); else if (S.ctx) { S.on = false; S.master.gain.setTargetAtTime(0, S.ctx.currentTime, .15); } uiSound(); toastMsg(S.want ? 'Sound on' : 'Sound off', true); };
   // Sound rule: nothing on a timer, no stream of blips. Something you start makes a sound once; a sound lasts only while your finger rests on the web.
@@ -966,7 +1013,7 @@ const sound = (() => {
     else { tone(340, .22, g * .8, pan, 0, .008, 900); tone(510, .16, g * .25, pan, 0, .008, 900); tone(85, .3, g * .9, pan, 0, .01, 400); }
   };
   // a plucked thread: a quiet harp string
-  S.ping = (f, pan, g = .09) => { if (S.on) note('ping'); tone(f, 1.7, g, pan, 0, .004, 2400); tone(f * 2.003, 1.0, g * .32, pan, 0, .004, 2400); tone(f * 3.01, .5, g * .1, pan, 0, .004, 2400); };
+  S.ping = (f, pan, g = .09) => { if (S.on) note('ping'); g *= 1.7; tone(f, 1.7, g, pan, 0, .004, 2400); tone(f * 2.003, 1.0, g * (f < 400 ? .5 : .32), pan, 0, .004, 2400); tone(f * 3.01, .5, g * .1, pan, 0, .004, 2400); };
   S.land = (pan, soft) => { if (S.on) note(soft ? 'land-leaf' : 'land-fly'); if (soft) { tone(300, .18, .05, pan, 0, .02, 700); return; } tone(420, .12, .07, pan, 0, .004, 1200); tone(210, .16, .05, pan); };
   S.chime = () => { if (S.on) note('bell'); tone(523, 1.2, .05); tone(784, 1.4, .035, 0, .14); };
   S.find = () => { if (S.on) note('find'); tone(659, 1.4, .045); tone(988, 1.6, .03, 0, .16); tone(1319, 1.2, .012, 0, .3); };
@@ -976,31 +1023,33 @@ const sound = (() => {
     if (!S.hum) {
       if (lv <= .02) return; note('hum-start');
       const g = c.createGain(), fl = c.createBiquadFilter(), p = c.createStereoPanner(); g.gain.value = 0; fl.type = 'lowpass'; fl.frequency.value = 900; fl.Q.value = .3;
-      const os = [[330, 1], [495, .3], [110, .6]].map(([f, a]) => { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(fl); o.start(); return o; });
-      fl.connect(g); g.connect(p); p.connect(S.master); S.hum = { g, fl, p, os };
+      const ogs = [], os = [[330, 1], [495, .3], [660, .14], [110, .6]].map(([f, a]) => { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og); og.connect(fl); o.start(); ogs.push(og); return o; });
+      fl.connect(g); g.connect(p); p.connect(S.master); S.hum = { g, fl, p, os, ogs };
     }
     const h = S.hum; h.g.gain.setTargetAtTime(clamp(lv, 0, 1) * .07, t, .03); h.p.pan.setTargetAtTime(clamp(pan, -1, 1) * .8, t, .08); h.fl.frequency.setTargetAtTime(700 + 900 * sharp, t, .1);
   };
-  S.humStop = () => { const h = S.hum; if (!h || !S.ctx) return; S.hum = null; note('hum-stop'); const t = S.ctx.currentTime; h.g.gain.setTargetAtTime(0, t, .05); for (const o of h.os) o.stop(t + .4); };
+  S.humStop = () => { const h = S.hum; if (!h || !S.ctx) return; S.hum = null; note('hum-stop'); const t = S.ctx.currentTime; h.g.gain.setTargetAtTime(0, t, .05); for (const o of h.os) o.stop(t + .4); h.os[0].onended = () => { try { for (const n of [...h.os, ...h.ogs, h.fl, h.g, h.p]) n.disconnect(); } catch (e) {} }; };
   // building: a soft round tick as a thread is laid, its pitch by how long the thread is
   let lastTick = 0;
   S.tick = (f = 520, g = .035, pan = 0) => { const now = performance.now(); if (!S.on || now - lastTick < 45) return; lastTick = now; note('tick'); tone(f, .12, g, pan, 0, .004, 1400); tone(f * .5, .1, g * .5, pan, 0, .006, 700); };
   // silk drawn out under a moving finger: a low soft hum that follows the hand, stopped on lift
   S.draw = (lv, pan) => S.humSet(lv * .7, .1, pan);
   // under water: one air bubble let go, a round blip that rises
-  S.bubble = (pan = 0) => { if (!S.on || !S.ctx) return; note('bubble'); const c = S.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(620, t + .09); fl.type = 'lowpass'; fl.frequency.value = 1200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(fl); fl.connect(g); const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); p.connect(S.master); o.start(t); o.stop(t + .2); };
+  S.bubble = (pan = 0) => { if (!S.on || !S.ctx) return; note('bubble'); const c = S.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter(); o.type = 'sine'; o.frequency.setValueAtTime(260, t); o.frequency.exponentialRampToValueAtTime(620, t + .09); fl.type = 'lowpass'; fl.frequency.value = 1200; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.06, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(fl); fl.connect(g); const p = c.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); p.connect(S.master); o.start(t); o.stop(t + .2); voice(o, g, [fl, g, p], t); };
   // a soft woody knock: the net cast, the bola swung
   S.knock = (pan = 0, g = .07) => { if (!S.on) return; note('knock'); tone(180, .14, g, pan, 0, .004, 600); tone(95, .2, g * .8, pan, 0, .006, 400); };
   // an insect's wings felt through the threads under a resting finger: at its own wingbeat, soft and short, only while the finger stays down.
   // Fast wings (a fly, a bee, a midge, a mosquito) are a quiet hum at that pitch; slow wings (a moth, a lacewing, a locust) are a flutter of soft taps at that rate.
   S.buzz = (hz, lv, pan) => {
     if (!S.on || !S.ctx || lv < .05) return; note('buzz');
-    const g = .012 + .03 * lv;
+    const g = .04 + .07 * lv;   // about -20 dBFS at the peak: audible on a phone's speaker, still soft
     if (hz >= 90) { const c = S.ctx, t = c.currentTime, o = c.createOscillator(), gg = c.createGain(), fl = c.createBiquadFilter(), p = c.createStereoPanner();
       o.type = 'triangle'; o.frequency.setValueAtTime(hz * (1 + (Math.random() - .5) * .04), t); fl.type = 'lowpass'; fl.frequency.value = Math.min(2400, hz * 2.2);
       gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(g * (hz > 400 ? .45 : 1), t + .03); gg.gain.linearRampToValueAtTime(g * .7, t + .17); gg.gain.linearRampToValueAtTime(0, t + .23);
-      p.pan.value = clamp(pan, -1, 1) * .8; o.connect(fl); fl.connect(gg); gg.connect(p); p.connect(S.master); o.start(t); o.stop(t + .25); }
-    else { const n = Math.max(2, Math.round(hz * .2)); for (let k = 0; k < n; k++) tone(150 + hz, .05, g * .8, pan, k / hz, .003, 700); }
+      p.pan.value = clamp(pan, -1, 1) * .8; o.connect(fl); fl.connect(gg); gg.connect(p); p.connect(S.master); o.start(t); o.stop(t + .25); voice(o, gg, [fl, gg, p], t);
+      // a phone's speaker plays little under 300 Hz: a low wingbeat also sounds softly an octave or two up, at the same beat
+      if (hz < 400) { const up = hz < 200 ? 4 : 2; tone(hz * up, .2, g * .35, pan, 0, .03, 2400); } }
+    else { const n = Math.max(2, Math.round(hz * .2)); for (let k = 0; k < n; k++) { tone(150 + hz, .05, g * .8, pan, k / hz, .003, 700); tone(440 + hz * 2, .04, g * .4, pan, k / hz, .003, 1400); } }
   };
   return S;
 })();
@@ -1936,7 +1985,7 @@ function fill(t) {
 function pipOf(id) { const fl = FLOW[PLACE.id], gr = GROUPS[PLACE.id], i = fl.indexOf(id); let p = 0; gr.forEach(([g], k) => { if (fl.indexOf(g) <= i) p = k; }); return p; }
 function say(h, p, b, q) {
   sayEl.querySelector('b').textContent = h; sayEl.querySelector('span').textContent = p || '';
-  sayB.hidden = !b; if (b) sayB.textContent = b; sayQ.hidden = !q; if (q) sayQ.textContent = q;
+  sayB.hidden = !b; if (b) { sayB.textContent = b; if (HP.sw) { delete sayB.dataset.felt; hpFeel(sayB); hpUI(); } } oneNext(); sayQ.hidden = !q; if (q) sayQ.textContent = q;
   const pip = pipOf(STATE.id), pe = sayEl.querySelector('.pips'), n = GROUPS[PLACE.id].length;
   if (pe.children.length !== n) pe.innerHTML = '<i></i>'.repeat(n);
   [...pe.children].forEach((e, i) => { e.className = i < pip ? 'd' : i === pip ? 'c' : ''; });
@@ -2572,9 +2621,9 @@ function openCard(pid, i) {
   cardEl.querySelector('.x').textContent = got ? c.x : c.hint;
   cardEl.querySelector('.nums').innerHTML = got ? c.nums.map(([v, u, l]) => u === '°C' ? `<div><b>${tu(v)}</b><span>${l}</span></div>` : `<div><b>${v}${u ? `<small>${u}</small>` : ''}</b><span>${l}</span></div>`).join('') : '';
   cardEl.querySelector('.src').innerHTML = got ? 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.' : '';
-  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); feel('tap');
+  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
 }
-function closeCard() { if (!CARD) return; CARD = null; cardEl.classList.remove('on'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carded'); }
+function closeCard() { if (!CARD) return; CARD = null; cardEl.classList.remove('on'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carded');  oneNext(); }
 jrEl.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.matches('.close')) closeJr();
@@ -2599,7 +2648,7 @@ function travel(id) {
 // ───────────────────────────────────────────── menus, about, toast, idle
 const toastEl = $('#toast'), infoEl = $('#info'); let toastT = 0, idleT = 0, infoFrom = null;
 function toastMsg(html, quick) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), quick ? 1400 : 2800); }
-const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches;      // controls fade when idle only with a mouse
+const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches && !COARSE;      // controls fade when idle only with a mouse
 function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); if (!MOUSE) return; idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !jrEl.classList.contains('open') && !document.querySelector('.cor:hover,.cor.open')) document.body.classList.add('idle'); }, 3200); }
 function openInfo() { closeMenus(); closeJr(); infoFrom = document.activeElement; infoEl.classList.add('open'); infoEl.removeAttribute('inert'); infoEl.setAttribute('aria-hidden', 'false'); infoEl.querySelector('.close').focus({ preventScroll: true }); wake(); }
 function closeInfo() { if (!infoEl.classList.contains('open')) return; infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); infoEl.setAttribute('inert', ''); if (infoFrom && infoFrom.focus) infoFrom.focus({ preventScroll: true }); }
@@ -2611,8 +2660,8 @@ function toggleMenu(id, btn) { const el = $(id), open = !el.classList.contains('
 function setDot(on) { DOT = on; try { localStorage.setItem('dailies-silk-dot', on ? 'on' : 'off'); } catch (e) {} $('#bDot').setAttribute('aria-pressed', on); toastMsg(on ? 'Every spider is a small gold light now' : 'The spiders are back', true); }
 $('#bTools').addEventListener('click', e => { e.stopPropagation(); toggleMenu('#cL', '#bTools'); start(); });
 $('#bMenu').addEventListener('click', e => { e.stopPropagation(); toggleMenu('#cR', '#bMenu'); start(); });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.cor')) closeMenus(); if (e.target === canvas && e.pointerType !== 'mouse') document.body.classList.add('touch'); }, true);
-addEventListener('pointerup', () => { if (!ptrs.size) document.body.classList.remove('touch'); }, true);
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.cor')) closeMenus(); }, true);
+// (the dock used to dim while a finger was on the web; its class was taken off before the finger was let go, so it stayed dim and untappable. Never again: the controls stay as they are on touch)
 document.querySelectorAll('.cor [data-x]').forEach(b => b.addEventListener('click', () => setTimeout(closeMenus, 60)));
 $('#bWatch').addEventListener('click', () => { start(); sound.unlock(); if (WATCH.on) pauseWatch(); });
 $('#bWatchM').addEventListener('click', () => { start(); sound.unlock(); WATCH.on ? stopWatch() : startWatch(); });
@@ -2886,9 +2935,12 @@ function trUI() {
   $('#bRew').setAttribute('aria-pressed', RATE < 0); $('#bFwd').setAttribute('aria-pressed', RATE > 1);
   $('#trRate').textContent = RATE === 1 ? '' : (RATE < 0 ? '◀ ' : '') + Math.abs(RATE) + '×';
 }
+function oneNext() { const b = $('#bStep'); if (!b) return; const sayNext = !sayB.hidden && sayEl.classList.contains('on') && !document.body.classList.contains('carded'); if (b.hidden !== sayNext) b.hidden = sayNext; }
 function trDraw() {
   if (!trEl || CLEAN) return; const fl = FLOW[PLACE.id], i = Math.max(0, fl.indexOf(STATE.id));
   let p = i / Math.max(1, fl.length - 1); if (PLACE.kind === 'orb' && fl.indexOf('built') > i) p = buildB() / 6 * fl.indexOf('built') / (fl.length - 1);
+  // one Next on screen: while the words at the top carry their own gold button (an explanation, "Next"), the bar's Next steps aside
+  oneNext();
   tlFill.style.width = (p * 100).toFixed(1) + '%'; const tx = clockText(CLK.ms); if (tlClock.textContent !== tx) tlClock.textContent = tx;
   if (SKY.M && (trDraw.k !== Math.round(SKY.M.phase * 60) + (SKY.n > .5 ? 1000 : 0))) { trDraw.k = Math.round(SKY.M.phase * 60) + (SKY.n > .5 ? 1000 : 0); const c = moonCv.getContext('2d'), r = moonCv.width / 2; c.clearRect(0, 0, r * 2, r * 2); drawMoonDisc(c, r, r, r * .82, Object.assign({}, SKY.M, { beta: Math.PI / 2 }), 1); $('#bMoon').setAttribute('aria-label', `${phaseName(SKY.M.phase)}. Jump to dusk, midnight or dawn`); }
 }
@@ -3089,7 +3141,7 @@ function openNote(id) {
   cardEl.querySelector('.x').textContent = got ? c.x : 'Comes in free play: choose what lands, or change the weather.';
   cardEl.querySelector('.nums').innerHTML = got ? c.nums.map(([v, u, l]) => `<div><b>${v}${u ? `<small>${u}</small>` : ''}</b><span>${l}</span></div>`).join('') : '';
   cardEl.querySelector('.src').innerHTML = got ? 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return k < 0 ? s : SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.' : '';
-  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); feel('tap');
+  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
 }
 function notesHTML() { const n = J.n || {}, got = NOTES.filter(c => n[c.id]).length; return `<div class="pl notes"><div class="ph"><div class="pw"><div class="pn">Field notes</div><div class="ps">${got} of ${NOTES.length}. Extra cards from free play; they do not count towards the stars.</div></div></div><div class="cs">${NOTES.map(c => `<button class="c${n[c.id] ? ' got' : ''}" data-nt="${c.id}"><small>Note</small>${n[c.id] ? c.t : '?'}</button>`).join('')}</div></div>`; }
 
@@ -3320,7 +3372,7 @@ function openDesignCard() {
   cardEl.querySelector('.x').innerHTML = bad ? bad.m : `<i>${c.la}</i>. ${c.x}<br><b>Good at:</b> ${c.good}<br><b>Hard for her:</b> ${c.bad}<br><b>Hours:</b> ${d.eyes === 'net' || d.silk === 'bolas' ? 'she hunts at night' : d.silk === 'bell' ? 'day and night, under water' : 'her web works day and night'}.`;
   cardEl.querySelector('.nums').innerHTML = `<div><b>${d.size >= 10 ? d.size / 10 : d.size}<small>${d.size >= 10 ? 'cm' : 'mm'}</small></b><span>your design's body</span></div>`;
   cardEl.querySelector('.src').innerHTML = bad ? '' : 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return k < 0 ? s : SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.';
-  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); feel('tap');
+  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
 }
 function designTileHTML() {
   const open = has('garden', 'build') || J.design; if (!open) return '';
@@ -3354,7 +3406,7 @@ let last = performance.now(), simAcc = 0, T = 0;
 function update(dt) {
   T += dt; camStep(dt); camPrep();
   if (FING.down) FING.t += dt;
-  timeUpd(dt); nxUpd(dt);
+  timeUpd(dt); nxUpd(dt); hpUpd(dt);
   if (DESIGN.on) { designUpd(dt); return; }
   // rewinding: the recorded build plays backwards; the threads still move as threads do
   if (RATE < 0) { if (rewindUpd(dt)) { physics(dt, 24); spiderUpd(dt); if (RATE < 0) return; } }
@@ -3389,6 +3441,7 @@ function frame(now) {
   perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05); perf.fps = lerp(perf.fps, 1 / Math.max(dt, 1e-3), .05);
   perf.frames.push(t2 - t0); if (perf.frames.length > 600) perf.frames.shift();
 }
+addEventListener('pageshow', () => { if (sound.ctx && sound.on && sound.ctx.state !== 'running') sound.ctx.resume().catch(() => {}); });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (sound.ctx) { if (document.hidden) sound.ctx.suspend().catch(() => {}); else if (sound.on) sound.ctx.resume().catch(() => {}); } if (document.hidden) HX.cont(0, 0); });
 
 // ───────────────────────────────────────────── boot: every load starts at the beginning, in the garden
@@ -3409,9 +3462,9 @@ function boot() {
   if (params.has('watch')) { start(); startWatch(); }
   setTimeout(() => { if (!started && !EMBED) start(); }, 12000);
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__silk = { sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
+  window.__silk = { sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
     get PREY() { return PREY; }, get PLACE() { return PLACE.id; }, get T() { return T; },
-    go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
+    go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
     disp() { let xy = 0, z = 0, ni = -1; for (let i = 0; i < NN; i++) { const d = Math.hypot(X[i] - X0[i], Y[i] - Y0[i]); if (d > xy) { xy = d; ni = i; } z = Math.max(z, Math.abs(Z[i])); } return [+xy.toFixed(2), +z.toFixed(2), +X0[ni].toFixed(1), +Y0[ni].toFixed(1)]; },
