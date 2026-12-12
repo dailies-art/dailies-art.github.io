@@ -2775,7 +2775,7 @@ function updGauge() {
     const s = `<div class="n core ${cls}">${Math.round(w)}<small>%</small></div><div class="t">water in<br>the nectar</div><div class="n">${FAN.capped}</div><div class="t">cells sealed<br>of ${FAN.cells.length}</div><div class="bar wet"><u style="left:${pos(18.6)}%;width:${pos(17) - pos(18.6) + 1}%"></u><i style="left:${pos(w)}%"></i></div><div class="t" style="grid-column:1/-1">${w <= 18.01 ? 'Ripe: about 18% water' : FAN.hold ? 'Fanning…' : 'Ripe at about 18%'}</div>`;
     if (s !== gaugeLast) { gaugeEl.innerHTML = s; gaugeLast = s; } return;
   }
-  const on = winterMode() && (WARM.on || WARM.done);
+  const on = winterMode() && (WARM.on || (WARM.done && !(GUIDE.on && GUIDE.i > 0)));   // in the guided year it leaves with step 1, off the map
   gaugeEl.classList.toggle('on', on && started); if (!on) return;
   const Tc = WARM.Tc, cls = Tc < WARM.band[0] - .3 ? 'cold' : Tc > WARM.band[1] + .3 ? 'hot' : 'ok', pos = v => clamp((v - 10) / 30 * 100, 0, 100);
   const left = Math.max(0, WARM.dur - WARM.t), s = `<div class="n core ${cls}">${Tc.toFixed(1)}<small>°C</small></div><div class="t">the core<br>of the cluster</div>
