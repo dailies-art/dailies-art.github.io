@@ -1169,13 +1169,11 @@ function patter(A, per, lo, hi, sec = 7) {                             // rain a
 function startBeds() {
   const A = audio.A, t = A.currentTime, B = audio.beds;
   const bed = (buf, type, f, q, v) => { const s = src(buf), fl = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), sd = A.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v; out.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(out); out.connect(audio.m); sd.gain.value = .2; out.connect(sd); sd.connect(audio.verb); s.start(t, Math.random() * 2); return { fl, g, out }; };
-  B.earth = bed(audio.brown, 'lowpass', 105, .8, .12);                  // the low stillness of the ground
-  B.rain = bed(patter(A, 44, 300, 1300), 'lowpass', 1700, .4, .085);   // light rain on soil
-  B.soak = bed(patter(A, 26, 300, 900), 'lowpass', 1100, .5, .06);      // water drawn down into the pores: tiny, low, wet ticks
+  B.rain = bed(patter(A, 44, 300, 1300, 12), 'lowpass', 1700, .4, .085);   // light rain on soil, only while Water is held: drops wrap round the end of the loop, so it has no seam
 }
 function bedLevels() {
   const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on ? 1 : 0, duck = $('#card').classList.contains('open') ? .6 : 1, lvl = (b, v, tc = .6) => b.out.gain.setTargetAtTime(v * k * duck, t, tc);
-  lvl(B.earth, .5, 1); lvl(B.rain, watering ? 1 : 0, watering ? .25 : .5); lvl(B.soak, clamp(flowAv * 2.2, 0, 1), .8);
+  lvl(B.rain, watering ? 1 : 0, watering ? .25 : .5);
 }
 const CALL = {
   crumb(o, t) { const n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) nburst(o, t + Math.random() * .4, .008 + Math.random() * .014, { f: 800 + Math.random() * 1800, q: 2.6, v: .045 + Math.random() * .045, a: .001 }); if (Math.random() < .35) tone(o, t + .15, 140, .09, { v: .028, f2: 96, a: .004 }); },
@@ -1185,21 +1183,25 @@ const CALL = {
   bub(o, t) { const f = 170 + Math.random() * 160; tone(o, t, f, .16, { v: .05, f2: f * 2.2, a: .01 }); },
   pop(o, t) { const f = 230 + Math.random() * 120; tone(o, t, f, .14, { v: .08, f2: f * 1.9, a: .004 }); for (let i = 0; i < 6; i++) nburst(o, t + .02 + Math.random() * .25, .01, { f: 1500 + Math.random() * 2500, q: 1.4, v: .03, a: .001 }); },         // crumbs parting as the shoot comes up
   slide(o, t) { tone(o, t, 480, .3, { v: .03, f2: 640, a: .08 }); for (let i = 0; i < 3; i++) nburst(o, t + .04 + i * .07, .012, { f: 1100 + i * 200, q: 2, v: .04, a: .001 }); },
-  unfurl(o, t) { nburst(o, t, .5, { f: 1200, f2: 2000, q: .5, v: .02, a: .2, buf: audio.pink }); tone(o, t + .1, 260, .4, { v: .018, f2: 330, a: .15 }); },
+  unfurl(o, t) { nburst(o, t, .5, { f: 1200, f2: 2000, q: .5, v: .02, a: .2, buf: audio.pink }); tone(o, t + .1, 260, .5, { v: .04, f2: 330, a: .15 }); tone(o, t + .2, 660, .6, { v: .018, f2: 740, a: .2, pure: 1 }); },
+  bell(o, t, k = 0) {   // a warm, short bell for each stage reached, rising: C, D, E, G, A; the last, with the plant done, a little fuller
+    const f = [523.25, 587.33, 659.25, 783.99, 880][Math.min(4, k)], full = k >= 5;
+    for (const [m, v, d] of [[1, .06, 1.1], [2, .016, .6], [2.76, .008, .35]]) tone(o, t, f * m, d, { v: v * (full ? 1.2 : 1), a: .006, pure: 1 });
+    if (full) { tone(o, t + .16, 659.25, 1.2, { v: .045, a: .01, pure: 1 }); tone(o, t + .32, 1046.5, 1.3, { v: .035, a: .01, pure: 1 }); }
+  },
   tick(o, t, k = 1) { const f = 420 + Math.random() * 200; tone(o, t, f, .05, { v: .04 * k, f2: f * .7, a: .001 }); },
   tap(o, t) { tone(o, t, 520, .06, { v: .05, f2: 360, a: .001 }); },
   roll(o, t) { for (let i = 0; i < 5; i++) nburst(o, t + i * .05, .02, { f: 900 + i * 120, q: 2, v: .03, a: .002 }); tone(o, t, 160, .22, { v: .03, f2: 120, a: .02 }); },
 };
-const sfx = { close(kind, x = 0, y = 0, z = -.6, send = .1, k) { if (snd()) CALL[kind](near(x, y, z, send), audio.A.currentTime + .015, k); } };
+const QUIET = { tick: .3, tap: .35, slide: .3, roll: .4 };   // the controls' own sounds stay very quiet
+const sfx = { close(kind, x = 0, y = 0, z = -.6, send = .1, k) { if (audio.log) audio.log.push([kind, S ? +S.day.toFixed(1) : 0]); if (!snd()) return; const o = near(x, y, z, send); o.gain.value = QUIET[kind] ?? 1; CALL[kind](o, audio.A.currentTime + .015, k); } };
+function bells() {   // one bell as each stage on the bar is reached
+  const n = [S.imb >= 1, S.p >= pRoot(), S.p >= pShoot(), S.up, S.done].filter(Boolean).length;
+  if (S.bellN == null || n < S.bellN) { S.bellN = n; return; } if (n > S.bellN) { S.bellN = n; sfx.close('bell', panX(), .2, -.7, .2, n === 5 ? 5 : n - 1); }
+}
 const panX = () => clamp((SX(0) / W - .5) * 2, -1, 1);
-let crumbT = 1, dropT = 0;
 function schedule() {
-  if (!snd() || paused) return; bedLevels();
-  if (watering && Math.random() < .7) sfx.close('drop', (Math.random() - .5) * 1.8, .3, -.6, .15);
-  if (S && S.imb > 0 && S.imb < 1 && Math.random() < .35) sfx.close('drink', panX(), -.4, -.45, .06);
-  const growing = S && S.p > pRoot() && !S.done && rate(PLT, S.T) > 0 && seedMoist() > .18 && !flooded();
-  if (growing && (crumbT -= .09 * (.4 + rate(PLT, S.T) / best(PLT).r)) <= 0) { crumbT = .9 + Math.random() * 2.2; sfx.close('crumb', panX() + (Math.random() - .5) * .4, -.6, -.45, .1); }
-  if (S && S.flood > .5 && Math.random() < .3) sfx.close('bub', panX(), -.5, -.5, .1);
+  if (!snd() || paused) return; bedLevels();   // only the rain's level: no sound repeats on a timer
 }
 function toggleSound(on, msg) {
   if (on && !audio.A && !initAudio()) return; audio.on = on; if (audio.A) on ? audio.A.resume() : audio.A.suspend();
@@ -1258,13 +1260,13 @@ function labelsStep(dt) {
     l.el.style.transform = `translate(${Math.round(x + off)}px,${Math.round(y + offy)}px)`; }
 }
 function events() {
-  const P = PLT; while (EV.length) { const e = EV.shift(), sp = seedPos();
+  bells(); const P = PLT; while (EV.length) { const e = EV.shift(), sp = seedPos();
     if (e === 'crack') { sfx.close('crack', panX(), -.5, -.4, .08); feel('soft'); label('crack', '<b>The coat splits</b>The swollen seed breaks its coat at the end where the root lies.', sp.x + P.L * .5, sp.y); }
     if (e === 'root') { feel('tap'); const r = () => ROOTS[0] ? ROOTS[0].pts[ROOTS[0].pts.length - 1] : [sp.x, sp.y]; label('root', P.kind === 'grass' ? '<b>The first root</b>It pushes out through a pale sheath, the coleorhiza. More seminal roots follow.' : '<b>The radicle: root first</b>The first thing out is always the root, to drink and hold on.', () => r()[0], () => r()[1]); }
     if (e === 'shoot') { const g = () => LASTG ? LASTG.end : [sp.x, sp.y]; label('shoot', P.kind === 'grass' ? '<b>The coleoptile</b>A stiff sheath that pushes up through the soil with the first leaf safe inside it.' : P.kind === 'hypo' ? '<b>A hook, not a spear</b>The shoot comes up bent over, so its soft tip is pulled up behind it. The seed leaves stay below.' : '<b>A hook, not a spear</b>The stem comes up bent over, pulling the seed leaves up behind it through the soil.', () => g()[0], () => g()[1]); }
     if (e === 'up') { sfx.close('pop', panX(), .1, -.5, .12); feel('good'); toastMsg(`Up, on day ${Math.max(1, Math.round(S.day))}`); }
     if (e === 'open') { sfx.close('unfurl', panX(), .3, -.6, .15); feel('soft'); const g = () => LASTG ? LASTG.end : [0, -5]; if (P.kind !== 'grass') label('open', P.kind === 'hypo' ? '<b>Light opens the hook</b>A pigment, phytochrome, feels the light. The shoot straightens and its first leaves unfold.' : '<b>Seed leaves</b>The cotyledons open and turn green: they were the food store, and now they feed the plant from light.', () => g()[0], () => g()[1]); }
-    if (e === 'done') { sfx.close('unfurl', panX(), .4, -.6, .2); feel('win'); J.done[P.id] = 1; saveJ(); plantsList(); $('#bNext').hidden = false; const g = () => LASTG ? LASTG.end : [0, -5]; label('true', P.kind === 'grass' ? '<b>True leaves</b>Each new leaf grows up inside the last one.' : '<b>True leaves</b>These are shaped like the grown plant’s leaves. Tap the plant to read about it.', () => g()[0], () => g()[1] - P.h * .25); }
+    if (e === 'done') { feel('win'); J.done[P.id] = 1; saveJ(); plantsList(); $('#bNext').hidden = false; const g = () => LASTG ? LASTG.end : [0, -5]; label('true', P.kind === 'grass' ? '<b>True leaves</b>Each new leaf grows up inside the last one.' : '<b>True leaves</b>These are shaped like the grown plant’s leaves. Tap the plant to read about it.', () => g()[0], () => g()[1] - P.h * .25); }
     if (e === 'capoff') label('cap', '<b>It drops the coat</b>The seed leaves spread and push off the shell they carried up.', () => (LASTG ? LASTG.end[0] : 0), () => (LASTG ? LASTG.end[1] : -5));
   }
   // simple hormones and senses, said once each when they can be seen
