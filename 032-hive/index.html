@@ -275,7 +275,7 @@ body.started #title .see{pointer-events:none}
     <li><b>The comb</b> is drawn pixel by pixel: every cell's contents sit in a small texture, one texel per cell, and a shader looks into each cell from where you are, so off-centre cells show their inner walls, the rhombus floor, the egg, the curled larva, the shine on nectar, the cap of honey or brood, and pollen packed in layers.</li>
     <li><b>The brood</b> is laid in rings that move outward a day at a time, as a queen lays: eggs at the edge, larvae inside them, capped cells in the middle, 21 days in all for a worker.</li>
     <li><b>The sun</b> comes from a short solar formula for your place and the date and hour. A dancer's angle on the comb is the flowers' bearing minus the sun's.</li>
-    <li><b>The land</b> is grown from a seed: fields, hedges, woods, a river and a village, with each plant of the region in its own place, flowering in its own months.</li>
+    <li><b>The land</b> is grown from a seed: fields, hedges, woods, a river and a village, with each plant of the region in its own place, flowering in its own months. It is shaded as land looks from the air: the lie of the ground lit from the north-west, tree crowns in the woods and hedgerows with their shadows, drill rows and mown stripes at each field's own angle, and orchard trees in rows.</li>
     <li><b>The wild bees</b> are sculpted the same way as the honey bees, from each species' own shape, size, hair, bands, metal sheen and wing tint, and drawn at their true lengths against the honey bee.</li>
     <li><b>Sound</b> is made live with Web Audio, and nothing plays on its own. While your finger is on the hive you hear the colony's wingbeats, a warm low hum with soft upper partials between about 460 and 930 Hz whose levels and pitch wander on their own, so it never loops. Everything else is played once, when it happens: the whirr of wings when the foragers you sent leave and come home, the plain 200–300 Hz buzz of a waggle run when you look close, the rising hum while you hold the cluster, the fanning while you hold the nectar, the workers' piping before the swarm, the new queen's toot and the quacks that answer it, and a soft bell for each step done.</li>
   </ul>
@@ -1719,23 +1719,50 @@ function bakeLand(px) {
     const u = x * Math.cos(ra) + y * Math.sin(ra), v = -x * Math.sin(ra) + y * Math.cos(ra), rv = v - (Math.sin(u * 3.1 + 1) * .12 + u * rk + .18);
     riv[o] = Math.abs(rv) < .014 ? 2 : Math.abs(rv) < .026 ? 1 : 0;
   }
-  landField = { S, fld, edge, riv, ty, sx, sy, N };
+  // what the land looks like from the air, worked out once: a gentle lie of the land lit from the north-west, tree crowns in the woods and
+  // hedges, drill rows in arable fields at each field's own angle, mown stripes in grass, orchard trees in rows, and the shadows they cast
+  const hh = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return lerp(lerp(hh(i, j), hh(i + 1, j), u), lerp(hh(i, j + 1), hh(i + 1, j + 1), u), v); };
+  const ht = (x, y) => vn(x * 2.2 + 7, y * 2.2) * .7 + vn(x * 5 + 3, y * 5 + 1) * .3;
+  const crown = (x, y, c) => { const gx = x / c, gy = y / c, ci = Math.floor(gx), cj = Math.floor(gy); let bd = 9, bx = 0, by = 0, bk = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const ii = ci + a, jj = cj + b, px2 = ii + .15 + hh(ii, jj) * .7, py2 = jj + .15 + hh(jj + 91, ii) * .7, dx = gx - px2, dy = gy - py2, d = dx * dx + dy * dy; if (d < bd) { bd = d; bx = dx; by = dy; bk = hh(ii + 7, jj + 3); } }
+    const r = .5 + bk * .22, q = Math.sqrt(bd) / r; if (q >= 1) return [.58, bk]; const z = Math.sqrt(1 - q * q); return [.66 + .3 * z + .32 * (-bx - by) / r * .7, bk]; };
+  const mul = new Float32Array(S * S), occ = new Uint8Array(S * S), hed = new Uint8Array(S * S), tint = new Float32Array(S * S), ang = new Float32Array(N), e = 2 / S;
+  for (let k = 0; k < N; k++) ang[k] = hh(k, 17) * Math.PI;
+  const cW = Math.max(2.2, S / 64), cH = Math.max(1.6, S / 120);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const o = j * S + i, x = (i + .5) / S * 2 - 1, y = (j + .5) / S * 2 - 1, k = fld[o], t = ty[k];
+    let m = 1 + ((ht(x - e, y) - ht(x + e, y)) + (ht(x, y - e) - ht(x, y + e))) * 12;                              // lit from the north-west
+    const hb = vn(i / (S / 14) + 40, j / (S / 14)), hw = hb < .32 ? 1.6 : 2.4 + vn(i / (S / 40), j / (S / 40)) * 5.5;    // some boundaries are only a fence
+    if (edge[o] < hw && t !== 4 && !riv[o]) { const [c, bk] = crown(i, j, cH); m *= c; hed[o] = 1; occ[o] = 1; tint[o] = bk - .5; }
+    else if (t === 3) { const [c, bk] = crown(i, j, cW); m *= c; occ[o] = 1; tint[o] = bk - .5; }
+    else if (t >= 60) { const c = Math.max(2.5, S / 110), gx = i / c, gy = j / c, fx = gx - Math.floor(gx) - .5, fy = gy - Math.floor(gy) - .5, q = Math.hypot(fx, fy) / .36;
+      if (q < 1) { m *= .62 + .3 * Math.sqrt(1 - q * q) - .25 * (fx + fy); occ[o] = 2; } else m *= .98; }
+    else if (t !== 4) { const a = ang[k], u = i * Math.cos(a) + j * Math.sin(a), w = -i * Math.sin(a) + j * Math.cos(a);
+      if (t === 1 || (t >= 10 && t < 60)) m *= 1 + Math.sin(u * 2.1) * .05 + (vn(i / 9, j / 9) - .5) * .08;
+      else if (t === 0) m *= 1 + (Math.floor(w / (S / 90)) & 1 ? .035 : -.035) + (vn(i / 14, j / 14) - .5) * .12;
+      else m *= 1 + (hh(i, j) - .5) * .14 + (vn(i / 6, j / 6) - .5) * .1; }
+    mul[o] = m;
+  }
+  const sh = Math.max(1, Math.round(S / 200));
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const o = j * S + i; if (occ[o]) continue; let n = 0; for (let d = 1; d <= sh * 2; d++) { const ii = i - d, jj = j - d; if (ii < 0 || jj < 0) break; if (occ[jj * S + ii]) { n = 1 - (d - 1) / (sh * 2); break; } } if (n) mul[o] *= 1 - .32 * n; }
+  landField = { S, fld, edge, riv, ty, sx, sy, N, mul, hed, tint };
 }
 function landImage(m) {
   const S = Math.round(clamp(MAP.RL * 2 * Math.min(DPR, 2), 120, 720));
   if (!landField || landField.S !== S) { bakeLand(S); landCache.clear(); }
   const bucket = Math.floor(m * 2), key = bucket + ':' + (HIDDEN && !FOUND.has(HIDDEN.id) ? HIDDEN.id : '') + ':' + isNight();
   if (landCache.has(key)) return landCache.get(key);
-  const { fld, edge, riv, ty } = landField, c = document.createElement('canvas'); c.width = c.height = S;
+  const { fld, riv, ty, mul, hed, tint } = landField, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), im = g.createImageData(S, S), d = im.data, G = seasonG(m), mm = (REGIONS[LOC.region].south ? m + 6 : m) % 12;
   const ever = LOC.region === 'au' || LOC.region === 'usw';
   const fieldCol = new Array(256);
   for (let k = 0; k < landField.N; k++) {
     const t = ty[k], h = ((k * 2654435761) >>> 0) / 4294967296; let c3;
-    if (t === 0) c3 = [lerp(120, 78, G) + h * 14, lerp(118, 132, G) + h * 14, lerp(76, 58, G)];
-    else if (t === 1) c3 = mm < 2.5 || mm > 9.5 ? [112 + h * 20, 86 + h * 12, 62] : mm < 6 ? [96 + h * 20, 132 + h * 16, 64] : mm < 8.3 ? [200 + h * 20, 170 + h * 14, 96] : [176, 150, 104];
-    else if (t === 2) c3 = [lerp(132, 104, G), lerp(126, 140, G), lerp(84, 70, G)];
-    else if (t === 3) c3 = ever ? [70, 92, 64] : [lerp(98, 46, G), lerp(84, 82, G), lerp(70, 44, G)];
+    if (t === 0) c3 = [lerp(122, 94, G) + h * 16, lerp(118, 124, G) + h * 14, lerp(78, 62, G)];
+    else if (t === 1) c3 = mm < 2.5 || mm > 9.5 ? [112 + h * 20, 86 + h * 12, 62] : mm < 6 ? [110 + h * 20, 128 + h * 14, 70] : mm < 8.3 ? [200 + h * 20, 170 + h * 14, 96] : [176, 150, 104];
+    else if (t === 2) c3 = [lerp(132, 120, G), lerp(126, 132, G), lerp(84, 76, G)];
+    else if (t === 3) c3 = ever ? [70, 92, 64] : [lerp(98, 54, G), lerp(84, 76, G), lerp(70, 46, G)];
     else if (t === 4) c3 = [150, 138, 126];
     else if (t === 5) c3 = [118, 96, 82];
     else { const p = PATCHES[t >= 60 ? t - 60 : t - 10], b = p && isKnown(p) ? bloomOf(p) : 0, fc = p ? hexRGB(p.flower) : [0, 0, 0];
@@ -1745,12 +1772,11 @@ function landImage(m) {
   }
   for (let o = 0, n = S * S; o < n; o++) {
     const k = fld[o], t = ty[k]; let [R, Gc, B] = fieldCol[k];
-    const i = o % S, j = (o / S) | 0, nz = ((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1;
-    if (t === 3) { const cl = Math.sin(i * .9) * Math.sin(j * .9 + i * .2); R *= .85 + cl * .12 + nz * .1; Gc *= .85 + cl * .12 + nz * .1; B *= .85 + nz * .1; }
-    else if (t === 4) { const cell = ((i >> 2) + (j >> 2) * 3) % 5; if ((i & 3) && (j & 3)) { R = cell < 2 ? 168 : cell < 4 ? 140 : 120; Gc = cell < 2 ? 96 : cell < 4 ? 132 : 116; B = cell < 2 ? 76 : cell < 4 ? 124 : 104; } else { R = 120; Gc = 112; B = 100; } }
-    else if (t >= 60) { if ((i % 5 < 3) && (j % 5 < 3)) { R *= .7; Gc *= .78; B *= .7; } }
-    else { R *= .94 + nz * .1; Gc *= .94 + nz * .1; B *= .94 + nz * .1; if (t === 1) { const st = Math.sin((i + j * .3) * 1.4) * .04; R *= 1 + st; Gc *= 1 + st; } }
-    if (edge[o] < 9 && t !== 4) { const hg = ever ? [62, 80, 54] : [lerp(92, 44, G), lerp(80, 74, G), lerp(62, 40, G)]; const kk = edge[o] / 9; R = lerp(hg[0], R, kk); Gc = lerp(hg[1], Gc, kk); B = lerp(hg[2], B, kk); }
+    const i = o % S, j = (o / S) | 0;
+    if (hed[o]) { const hg = ever ? [62, 80, 54] : [lerp(92, 50, G), lerp(80, 78, G), lerp(62, 42, G)]; R = hg[0]; Gc = hg[1]; B = hg[2]; }
+    if (t === 4 && !hed[o]) { const cell = ((i >> 2) + (j >> 2) * 3) % 5; if ((i & 3) && (j & 3)) { R = cell < 2 ? 168 : cell < 4 ? 140 : 120; Gc = cell < 2 ? 96 : cell < 4 ? 132 : 116; B = cell < 2 ? 76 : cell < 4 ? 124 : 104; } else { R = 120; Gc = 112; B = 100; } }
+    const tn = tint[o]; if (tn) { R *= 1 + tn * .22; B *= 1 - tn * .12; }
+    const L = R * .3 + Gc * .55 + B * .15, mu = mul[o]; R = lerp(L, R, .8) * mu; Gc = lerp(L, Gc, .8) * mu; B = lerp(L, B, .8) * mu;   // a touch less saturated, as land looks from the air
     if (riv[o]) { const w = riv[o] === 2 ? 1 : .55; R = lerp(R, 86, w); Gc = lerp(Gc, 116, w); B = lerp(B, 132, w); }
     const q = o * 4; d[q] = R; d[q + 1] = Gc; d[q + 2] = B; d[q + 3] = 255;
   }
