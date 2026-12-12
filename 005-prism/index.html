@@ -172,7 +172,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Bumpers and slingshots</b> kick the ball away harder than it arrived. The gate at the top of the launch lane lets the ball out but never back in; balls that fall on it from above roll off into play.</li>
     <li><b>The rainbow road</b> is one curve, sampled every few units, offset sideways seven times, one for each colour, with dashes of light running along it the way the ball goes.</li>
     <li><b>The tunnel</b> is a smooth curve (a Catmull-Rom spline through nine points) measured along its length. Inside it the ball leaves the physics and is carried along the curve at a steady speed, then handed back at the far end, moving the way the tube points.</li>
-    <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit.</li>
+    <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit. A beam of white light rises from the drain into the prism, because a prism makes no colour of its own: it bends the colours already mixed in white light by different amounts and spreads them apart. Bumpers, flippers and the ball cast soft shadows on the glass, and the table's front edge shows its thickness.</li>
     <li><b>The shifts</b> fade each piece in or out over half a second; a piece only becomes solid once it is mostly there. The black hole pulls the ball toward its middle, harder the nearer it gets but never as hard as gravity, so it can bend a shot but never hold the ball. Speed is the length of each physics step: at 105% the same seven hundred steps a second each cover 5% more time.</li>
     <li><b>Tilt</b> comes from the phone's orientation sensor (on an iPhone it asks first). Left and right turn the hue of every light with the same colour matrix CSS uses for hue-rotate; forward and back brighten the rays.</li>
     <li><b>The sky.</b> The stars are drawn once; the brighter quarter of them then twinkle, each at its own pace, and the brightest few catch the light with a four-pointed glint at the top of each twinkle, warm, cool or, now and then, in every colour. Behind them three soft washes of neighbouring colours wander across space and turn slowly round the spectrum, once every two and a half minutes.</li>
@@ -666,7 +666,16 @@ function bake() {
   b.lineCap = 'butt'; b.lineJoin = 'round'; b.strokeStyle = 'rgba(4,2,14,.92)'; b.lineWidth = ROAD.RW + 2; b.stroke(ROAD.mid);
   // the launch lane
   b.fillStyle = 'rgba(255,255,255,.03)'; b.fillRect(540, 340, 40, 700);
+  // a bevel just inside the rim, where the glass catches the light
+  b.strokeStyle = 'rgba(200,190,255,.07)'; b.lineWidth = 14; b.stroke(TABLEPATH);
+  b.strokeStyle = 'rgba(235,230,255,.16)'; b.lineWidth = 1.5; b.stroke(TABLEPATH);
   b.restore();
+  // the slab's front edge: its thickness seen from just above, split into colour like the edge of a prism
+  gr = b.createLinearGradient(0, 1040, 0, 1056); gr.addColorStop(0, 'rgba(150,130,255,.42)'); gr.addColorStop(.35, 'rgba(70,50,170,.3)'); gr.addColorStop(1, 'rgba(20,10,60,0)');
+  b.fillStyle = gr; b.beginPath(); b.moveTo(20, 1040); b.lineTo(580, 1040); b.lineTo(574, 1054); b.lineTo(26, 1054); b.closePath(); b.fill();
+  gr = b.createLinearGradient(20, 0, 580, 0); SPEC.forEach((c, i) => gr.addColorStop(i / 6, rgba(c.rgb, .38)));
+  b.strokeStyle = gr; b.lineWidth = 1.2; b.beginPath(); b.moveTo(24, 1046); b.lineTo(576, 1046); b.stroke();
+  b.strokeStyle = 'rgba(240,236,255,.5)'; b.lineWidth = 1; b.beginPath(); b.moveTo(20, 1040.5); b.lineTo(580, 1040.5); b.stroke();
 }
 let hudDirty = true;
 const hEl = { s: $('#hScore'), l: $('#hLine'), p: $('#hPips') };
@@ -700,6 +709,19 @@ function drawRoad() {
 function drawFloor() {                                           // seven rays of colour fanning out from the prism
   g.save(); g.clip(FIELD); g.globalCompositeOperation = 'lighter';
   const pr = game.prism > 0;
+  { // white light rises from the drain into the prism and leaves it only as colours: the glass splits light, it does not make it
+    const bx = RAYS.x, y0 = 1040, y1 = RAYS.y + 16, bw = 8 + game.flash * 5, k = 1 + game.flash * .8;
+    let bg = g.createLinearGradient(bx - bw * 4, 0, bx + bw * 4, 0);
+    bg.addColorStop(0, 'rgba(230,232,255,0)'); bg.addColorStop(.38, `rgba(230,232,255,${.035 * k})`); bg.addColorStop(.5, `rgba(250,250,255,${.16 * k})`); bg.addColorStop(.62, `rgba(230,232,255,${.035 * k})`); bg.addColorStop(1, 'rgba(230,232,255,0)');
+    g.fillStyle = bg; g.fillRect(bx - bw * 4, y1, bw * 8, y0 - y1);
+    bg = g.createLinearGradient(bx - bw * .5, 0, bx + bw * .5, 0); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(.5, `rgba(255,255,255,${.12 * k})`); bg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = bg; g.fillRect(bx - bw * .5, y1, bw, y0 - y1);
+    // a pool of the same light on the floor below, so the lower table is lit glass rather than a black gap
+    bg = g.createRadialGradient(bx, 1010, 10, bx, 960, 300); bg.addColorStop(0, `rgba(200,200,255,${.09 * k})`); bg.addColorStop(1, 'rgba(120,100,255,0)');
+    g.fillStyle = bg; g.fillRect(bx - 300, 700, 600, 340);
+    for (let i = 0; i < 6; i++) { const u = ((T * .35 + i / 6) % 1), y = lerp(y0, y1, u); g.globalAlpha = Math.sin(u * Math.PI) * .28; g.drawImage(GLOW, bx - 6, y - 6, 12, 12); }
+    g.globalAlpha = 1;
+  }
   for (let k = 0; k < 7; k++) {
     const lit = pr || k < game.lit, c = pr ? rainbow(k / 7 - T * .3 + HUE) : rainbow(k / 7 + HUE), a = ((lit ? .17 : .06) + game.flash * .1) * (1 + tilt.y * .35), p = (T * .22 + k * .13) % 1;
     const gr = g.createRadialGradient(RAYS.x, RAYS.y, 6, RAYS.x, RAYS.y, 820);
@@ -778,7 +800,13 @@ function drawSpinStars() {
   }
   g.globalAlpha = 1; FA = 1;
 }
+function shade(x, y, rx, ry, a) {                                  // a soft shadow cast on the glass, a little below and right of the thing
+  g.globalCompositeOperation = 'source-over'; g.save(); g.translate(x + rx * .12, y + ry * .3); g.scale(1, ry / rx);
+  const gr = g.createRadialGradient(0, 0, rx * .2, 0, 0, rx * 1.25); gr.addColorStop(0, `rgba(2,0,12,${a})`); gr.addColorStop(1, 'rgba(2,0,12,0)');
+  g.fillStyle = gr; g.fillRect(-rx * 1.3, -rx * 1.3, rx * 2.6, rx * 2.6); g.restore();
+}
 function bumperArt(x, y, r, c, f, A) {
+  g.globalAlpha = A; shade(x, y, r, r, .5); g.globalAlpha = 1;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = A * (.45 + f * .55); g.drawImage(glowOf(c), x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4);
   g.globalAlpha = A; g.globalCompositeOperation = 'source-over';
   const gr = g.createRadialGradient(x - r * .3, y - r * .35, 1, x, y, r); gr.addColorStop(0, rgba(mix(c, WHITE, .75 + f * .2))); gr.addColorStop(.45, rgba(c)); gr.addColorStop(1, rgba(mix(c, [10, 5, 30], .7)));
@@ -867,8 +895,12 @@ function drawTable() {
     const c = hueRot(SPEC[k.h].rgb, HUE), rr = k.r + k.f * 4;
     g.globalAlpha = .45 + k.f * .55; g.drawImage(glowOf(c), k.x - rr * 2.2, k.y - rr * 2.2, rr * 4.4, rr * 4.4); g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
+    shade(k.x, k.y + 4, rr * 1.05, rr, .55);
+    g.fillStyle = rgba(mix(c, [8, 4, 26], .6)); g.beginPath(); g.arc(k.x, k.y + 6, rr, 0, TAU); g.fill();   // the skirt it stands on
+    g.strokeStyle = rgba(c, .5); g.lineWidth = 1.5; g.beginPath(); g.arc(k.x, k.y + 6, rr - .5, .15 * Math.PI, .85 * Math.PI); g.stroke();
     const gr = g.createRadialGradient(k.x - rr * .3, k.y - rr * .35, 2, k.x, k.y, rr); gr.addColorStop(0, rgba(mix(c, WHITE, .75 + k.f * .2))); gr.addColorStop(.45, rgba(c)); gr.addColorStop(1, rgba(mix(c, [10, 5, 30], .7)));
     g.fillStyle = gr; g.beginPath(); g.arc(k.x, k.y, rr, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; g.beginPath(); g.arc(k.x, k.y, rr - 3, 1.08 * Math.PI, 1.45 * Math.PI); g.stroke();
     g.globalCompositeOperation = 'lighter';
     g.strokeStyle = rgba(mix(c, WHITE, .5), .9); g.lineWidth = 2.2; g.beginPath(); g.arc(k.x, k.y, rr + 3, 0, TAU); g.stroke();
     if (game.star > 0) { g.strokeStyle = `rgba(255,240,170,${.45 + .35 * Math.sin(T * 8)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(k.x, k.y, rr + 9, 0, TAU); g.stroke(); }
@@ -885,6 +917,8 @@ function drawTable() {
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = .35 + PL.pull * .5; g.drawImage(glowOf(TINT), 530, py - 26, 60, 50); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   // the flippers
   for (const f of FLIPS) {
+    g.save(); g.translate(f.x + 3, f.y + 7); g.rotate(f.a); g.fillStyle = 'rgba(2,0,12,.4)';
+    g.beginPath(); g.moveTo(0, -f.r0); g.lineTo(f.L, -f.r1); g.arc(f.L, 0, f.r1, -Math.PI / 2, Math.PI / 2); g.lineTo(0, f.r0); g.arc(0, 0, f.r0, Math.PI / 2, Math.PI * 1.5); g.fill(); g.restore();
     g.save(); g.translate(f.x, f.y); g.rotate(f.a);
     const p = new Path2D(); p.moveTo(0, -f.r0); p.lineTo(f.L, -f.r1); p.arc(f.L, 0, f.r1, -Math.PI / 2, Math.PI / 2); p.lineTo(0, f.r0); p.arc(0, 0, f.r0, Math.PI / 2, Math.PI * 1.5); p.closePath();
     const gr = g.createLinearGradient(0, -f.r0, 0, f.r0); gr.addColorStop(0, rgba(mix(TINT, WHITE, .85))); gr.addColorStop(1, rgba(mix(TINT, [20, 10, 50], .2)));
@@ -902,7 +936,7 @@ function drawBalls() {
     g.globalAlpha = .5; g.drawImage(glowOf(rainbow(T * .6)), b.x - BR * 3, b.y - BR * 3, BR * 6, BR * 6); g.globalAlpha = 1;
   }
   g.globalCompositeOperation = 'source-over';
-  for (const b of balls) if (b.tun < 0) g.drawImage(BALL, b.x - BR * 1.06, b.y - BR * 1.06, BR * 2.12, BR * 2.12);
+  for (const b of balls) if (b.tun < 0) { shade(b.x, b.y, BR * 1.1, BR * .9, .6); g.drawImage(BALL, b.x - BR * 1.06, b.y - BR * 1.06, BR * 2.12, BR * 2.12); }
 }
 function drawFx() {
   g.globalCompositeOperation = 'lighter';
@@ -922,7 +956,7 @@ function drawFx() {
     g.restore();
   } else if (game.mode !== 'play' && !CLEAN && document.body.classList.contains('started') && (T % 2.4) < 1.7) {
     g.font = '400 16px "IM Fell English SC", Georgia, serif'; g.fillStyle = 'rgba(244,241,255,.82)'; g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 8;
-    g.fillText((game.mode === 'over' ? 'press a button to play again' : 'press a button to play').toUpperCase().split('').join(' '), 285, 556); g.shadowBlur = 0;
+    g.fillText((game.mode === 'over' ? 'press a button to play again' : 'press a button to play').toUpperCase().split('').join(' '), 285, 758); g.shadowBlur = 0;
   }
 }
 function render() {
