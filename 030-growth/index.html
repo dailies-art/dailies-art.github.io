@@ -423,24 +423,24 @@ for (const [nm, k] of [['bhd', 6], ['bh5', 5]]) { const S = BALL[6], N = S.n, p 
 // the parts of the head at an age: [centre, radii] of each, in the grown-up's frame (the eyes on the scan's eye line). A child (c, 1 at birth) has a rounder skull, a
 // short face, full cheeks, a small nose with a low bridge, a small chin and soft lips; a baby (b) more so. With age (o) the hair greys and the face settles a little
 function HDP(a, nk) {
-  const c = faceAt(a), b = babyAt(a), o = sm(35, 80, a), L = sm(.15, .6, a), P = new Float32Array(96), put = (i, v, w = 0) => P.set([v[0], v[1], v[2], w], i * 4), Y = y => y < 172.7 ? 172.7 + (y - 172.7) * (1 - .4 * c) : y;
+  const c = faceAt(a), cj = Math.max(c, .55 * (1 - sm(11, 18, a))) /* the jaw grows late, through the teens */, b = babyAt(a), o = sm(35, 80, a), L = sm(.15, .6, a), P = new Float32Array(96), put = (i, v, w = 0) => P.set([v[0], v[1], v[2], w], i * 4), Y = y => y < 172.7 ? 172.7 + (y - 172.7) * (1 - .4 * c) : y;
   const cr = la([0, 184, -8.5, 20.4, 22, 24.5], [0, 186.4, -8.5, 18.3, 21, 21.6], c); put(0, cr); put(1, cr.slice(3));
   const fh = la([0, 185.5, 2.6, 15.4, 11, 13.4], [0, 187, 1.6, 15, 12.4, 12.8], c); put(2, fh); put(3, fh.slice(3), 6);
-  const jw = la([0, 160.6, 1.2, 15.6, 13, 15.2, .22], [0, 166.4, 1.2, 13.6, 8.6, 13, .2], c); put(4, jw, jw[6]); put(5, jw.slice(3), la([6.5], [6.5], c)[0]);
+  const jw = la([0, 160.6, 1.2, 14.8, 13, 15.2, .24], [0, 166.4, 1.2, 13.6, 8.6, 13, .2], cj); put(4, jw, jw[6]); put(5, jw.slice(3), la([6.5], [6.5], c)[0]);
   const ck = la([11.6, 169.6, 5.4, 5.4, 3.8, 5.6], [7.4, 166.6, 8.4, 5.6, 5, 5.8], c); put(6, ck); put(7, ck.slice(3), la([8], [5.5], c)[0]);
-  const ch = la([0, 151.2, 12.6, 5, 3.6, 4.2], [0, 160.4, 9, 4.4, 2.4, 3.6], c); put(8, ch); put(9, ch.slice(3), la([4], [4.2], c)[0]);
-  const nn = la([0, 176.6, 12.2, 2.1], [0, 174.4, 11, 2], c), nt = la([0, 168.6, 18.4, 1.75], [0, 170.6, 15.3, 1.3], c), al = la([2.7, 167.4, 16.4, 1.55], [2.3, 170, 13.9, 1.2], c);
+  const ch = la([0, 151.6, 12, 4.6, 3.2, 3.8], [0, 160.4, 9, 4.4, 2.4, 3.6], cj); put(8, ch); put(9, ch.slice(3), la([4], [4.2], cj)[0]);
+  const nn = la([0, 176.6, 12.2, 2.1], [0, 174.4, 11, 2], cj), nt = la([0, 168.6, 18.4, 1.75], [0, 170.6, 15.3, 1.3], cj), al = la([2.7, 167.4, 16.4, 1.55], [2.3, 170, 13.9, 1.2], cj);
   put(10, nn, nn[3]); put(11, nt, nt[3]); put(12, al, al[3]);
-  const mo = la([159.7, 16.4, 5.8, 1.15], [166, 13.4, 4.2, .8], c); put(13, mo, mo[3]);
+  const mo = la([159.7, 16.2, 5.5, 1.05], [166, 13.4, 4.2, .8], cj); put(13, mo, mo[3]);
   const E = [lerp(7.9, 7.5, c), 176.73, FA0([0, 176.73, 11.03], c)[2] + .4 * c], R = 2.95 * (1 + .15 * c), w = lerp(1.3, 1.06, c); put(14, E, R);
   const lid = [lerp(-.08, lerp(.4, .5, c), L), lerp(.08, lerp(.42, .46, c), L), w, lerp(.26, .36 * (1 + .1 * c), L)]; P.set(lid, 15 * 4);
   const ey = Y(173), ez = la([-7.6], [-7.2], c)[0], cx = cr[3] * Math.sqrt(Math.max(.05, 1 - ((ey - cr[1]) / cr[4]) ** 2 - ((ez - cr[2]) / cr[5]) ** 2)), er = la([1.5, 7.6, 3.8, 1.9], [1.35, 6.6, 3.3, 1.6], c);
   put(16, [cx + 1.3, ey, ez], .22); put(17, er, er[3]);
   P.set(nk || [14.6, 17.4, -9.2, 135], 18 * 4);
-  const th = .2 + 2.2 * sm(0, 3, a) - .3 * o, kid = sm(.3, 1.2, a) * Math.min(1, c / .55), hp = [th, lerp(194.2, 190.4, kid) + 1.6 * o, Y(180), lerp(163.2, 166.2, c)], h2 = [2.6 * o, lerp(3.6, 2.6, kid), lerp(.35, .15, o), lerp(.3, 1, kid)];
+  const th = .2 + 2.2 * sm(0, 3, a) - .3 * o, kid = sm(.3, 1.2, a) * Math.min(1, c / .55), hp = [th, lerp(194.2, 190.4, kid) + 1.6 * o, Y(180), lerp(163.2, 166.2, c)], h2 = [2.6 * o, lerp(5.4, 4.6, kid), lerp(.35, .15, o), lerp(.3, 1, kid)];
   P.set(hp, 19 * 4); P.set(h2, 20 * 4);
   const bw = [5.4, 180.2, 9 + 3.8 * (1 - c), 5.2, 1.8, 3]; put(21, bw); put(22, bw.slice(3), 3);
-  put(23, [lerp(10, 2, c), 155, -4.5]);
+  put(23, [lerp(10, 2, cj), 155, -4.5]);
   const top = cr[1] + cr[4] + th * .6, chin = ch[1] - ch[4];
   // what the skin's paint needs: the cheeks, the mouth, the eyes, the hair's colour, the lids, the lips and brows, the nostrils, where the hair begins
   const hc = la([.30, .21, .14], [.42, .31, .21], b * .9), hg = la(hc, [.64, .62, .60], o * .95), F = new Float32Array(36);
@@ -480,33 +480,42 @@ const mm3 = (A, B) => [0, 1, 2].flatMap(i => [0, 1, 2].map(j => A[i * 3] * B[j] 
 const POSE = { 4: [-4, 0, 3], 5: [-14, 0, 0], 6: [-6, 0, 0], 10: [-12, -14, -6], 11: [24, 0, 11], 12: [-12, 0, -5] };
 // and a baby lying on its back (l, until it can stand): hips bent up and open, knees bent, arms out and bent up beside the head, the head turned a little to one side
 const LPOSE = { 3: [6, -30, 0], 4: [-25, 0, -62], 5: [-62, 0, 28], 6: [-12, 0, 0], 10: [-72, -16, -30], 11: [98, 0, 6], 12: [-14, 0, 0] };
-function lrot(s, b, l = 0) { const m = s > 6 && s < 10 ? s - 3 : s > 12 ? s - 3 : s, r = POSE[m] || [0, 0, 0], q = LPOSE[m] || [0, 0, 0]; if ((!POSE[m] || b < .002) && (!LPOSE[m] || l < .002)) return I3;
-  const e = [0, 1, 2].map(i => (r[i] * b * (1 - l) + q[i] * l) * RAD); let M = mm3(rotM([0, 0, 1], e[2]), mm3(rotM([0, 1, 0], e[1]), rotM([1, 0, 0], e[0])));
+// sitting up (about six to ten months: WHO motor milestones, sitting without support at a median of 5.9 months, standing alone at 10.8): the back upright and a little
+// rounded, the legs out in front, wide and a little bent, the hands down by the knees. Then a crouch on the way to standing: knees deep, feet flat, leaning forward
+const SPOSE = { 1: [-8, 0, 0], 3: [-6, 0, 0], 4: [-6, 0, -12], 5: [-26, 0, 4], 10: [-86, -24, -20], 11: [34, 0, 0], 12: [-6, 0, 0] };
+const QPOSE = { 1: [-24, 0, 0], 3: [10, 0, 0], 4: [-48, 0, -12], 5: [-24, 0, 0], 10: [-100, -16, -14], 11: [124, 0, 0], 12: [-26, 0, 0] };
+function lrot(s, b, l = 0, sv = 0, qv = 0) { const m = s > 6 && s < 10 ? s - 3 : s > 12 ? s - 3 : s, r = POSE[m] || [0, 0, 0], q = LPOSE[m] || [0, 0, 0], sp = SPOSE[m] || [0, 0, 0], qp = QPOSE[m] || [0, 0, 0]; if ((!POSE[m] || b < .002) && (!LPOSE[m] || l < .002) && (!SPOSE[m] || sv < .002) && (!QPOSE[m] || qv < .002)) return I3;
+  const e = [0, 1, 2].map(i => (r[i] * b * Math.max(0, 1 - l - sv - qv) + q[i] * l + sp[i] * sv + qp[i] * qv) * RAD); let M = mm3(rotM([0, 0, 1], e[2]), mm3(rotM([0, 1, 0], e[1]), rotM([1, 0, 0], e[0])));
   if ((s > 6 && s < 10) || s > 12) M = M.map((v, i) => v * ((i / 3 | 0) === 0 ? -1 : 1) * (i % 3 === 0 ? -1 : 1)); return M; }
 // where the shoulders sit: lower and nearer the neck in a baby (the same drop is made in the shader, SD)
 const shoD = (p, b) => { const x = p[0] + .15, s = sm(10, 30, Math.abs(x)) * sm(95, 120, p[1]); return [-Math.sign(x) * 4.5 * s * b, -8 * s * b, 0]; };
-function chain(R, b = 0, lie = 0) { const F = []; for (let s = 0; s < 16; s++) { const [p, Jr] = SEGD[s], [l, g] = R[s], Rs = p < 0 ? lrot(s, b, lie) : mm3(F[p].R, lrot(s, b, lie)), m = mm3(Rs, mat(l, g, AXS[s])), Jn = p < 0 ? Jr : ap1(F[p], s === 4 || s === 7 ? V3.add(Jr, shoD(Jr, b)) : Jr); F.push({ m, t: V3.sub(Jn, mv3(m, Jr)), r: g / l, R: Rs }); } return F; }
+function chain(R, b = 0, lie = 0, sv = 0, qv = 0) { const F = []; for (let s = 0; s < 16; s++) { const [p, Jr] = SEGD[s], [l, g] = R[s], Rs = p < 0 ? lrot(s, b, lie, sv, qv) : mm3(F[p].R, lrot(s, b, lie, sv, qv)), m = mm3(Rs, mat(l, g, AXS[s])), Jn = p < 0 ? Jr : ap1(F[p], s === 4 || s === 7 ? V3.add(Jr, shoD(Jr, b)) : Jr); F.push({ m, t: V3.sub(Jn, mv3(m, Jr)), r: g / l, R: Rs }); } return F; }
 const FOOTB = [JO.ank[0], FLY, JO.ank[2] + 8], TOPP = [-.15, TOPY, -6];
-// a baby lies on its back until about six months and is standing by a year; the turn from standing to lying (120 degrees about one axis: up to the left, front to up)
-const lieAt = a => 1 - sm(.6, .95, a), LIEAX = V3.nz([-1, 1, 1]), LIEA = 2 * Math.PI / 3;
+// a baby lies on its back until about five months, sits up (seen from the side) until about ten, crouches, and stands by eleven months, turning to face us as it
+// gets up. Lying is the body tipped back (front up) and turned a quarter (head to the left); sitting keeps the quarter turn with the back upright. Nothing is ever
+// tipped part way in the air: the pose changes on the floor, and the lowest point always rests on it
+const lieAt = a => 1 - sm(.42, .58, a), sitAt = a => sm(.42, .58, a) * (1 - sm(.76, .86, a)), crouchAt = a => sm(.76, .86, a) * (1 - sm(.86, .96, a)), turnAt = a => 1 - sm(.8, .96, a);
 // a figure at an age, standing on the floor, made k times its size and moved by off
 function figure(a, k = 1, off = [0, 0, 0], o = {}) {
   let sc = scales(a), F, st, hh; const want = sc.S * STAT0, hd = HDP(a);
   for (let it = 0; it < 5; it++) { F = chain(sc.R, sc.b); const y0 = ap1(F[12], FOOTB)[1], top = ap1(F[3], [-.15, hd.top, -6])[1], chin = ap1(F[3], [-.15, hd.chin, 10])[1]; st = top - y0; hh = top - chin;
     const H = sc.Hd * sc.hf * want / hh, T = sc.Th + (want - st - (H - sc.Hd) * (TOPY - JO.hea[1])) / (JO.hea[1] - HIPC[1]); sc = scales(a, H, T); }
-  const lie = o.lie ?? lieAt(a), len = st; F = chain(sc.R, sc.b, lie); const dy = FLY - ap1(F[12], FOOTB)[1];
+  const auto = o.lie === undefined && a < 1, lie = o.lie ?? lieAt(a), sv = auto ? sitAt(a) : 0, qv = auto ? crouchAt(a) : 0, tv = auto ? turnAt(a) : lie, len = st; F = chain(sc.R, sc.b, lie, sv, qv); const dy = FLY - ap1(F[12], FOOTB)[1];
   for (const f of F) { f.t[1] += dy; f.m = f.m.map(v => v * k); f.t = [f.t[0] * k + off[0], (f.t[1] - FLY) * k + FLY + off[1], f.t[2] * k + off[2]]; }
   // lying down: the whole body turns onto its back, its head to the left, and rests on the floor where it stood
-  if (lie > .001) { const G = rotM(LIEAX, LIEA * lie), c = [off[0] - .15 * k, FLY + len * k * .45, off[2]]; for (const f of F) { f.m = mm3(G, f.m); f.t = V3.add(mv3(G, V3.sub(f.t, c)), c); f.R = mm3(G, f.R); }
-    let lo = 1e9, x0 = 1e9, x1 = -1e9; for (let i = 0; i < SKV.n; i += 5) { const a2 = SKV.ax, p = [SKV.p[i * 3], SKV.p[i * 3 + 1], SKV.p[i * 3 + 2]], s1 = a2[i * 4], s2 = a2[i * 4 + 1], w = a2[i * 4 + 2]; if (s1 === 3 || a2[i * 4 + 3] > 0) continue;
-      const q = w > .001 ? V3.mix(ap1(F[s1], p), ap1(F[s2], p), w) : ap1(F[s1], p); lo = Math.min(lo, q[1]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); }
-    const ht = ap1(F[3], [-.15, hd.top, -6]); lo = Math.min(lo, ap1(F[3], [-.15, 173, -4 - 22])[1]); x0 = Math.min(x0, ht[0]);
-    const sh = [lerp(0, off[0] - (x0 + x1) / 2, sm(.3, 1, lie)), FLY - lo, 0]; for (const f of F) f.t = V3.add(f.t, sh); }
+  let hi = -1e9, x0 = 1e9, x1 = -1e9;
+  if (lie > .001 || sv + qv > .001 || tv > .001) { const G = mm3(rotM([0, 1, 0], Math.PI / 2 * tv), rotM([1, 0, 0], -Math.PI / 2 * lie + (26 * sv + 10 * qv) * RAD)), c = [off[0] - .15 * k, FLY + len * k * .45, off[2]]; for (const f of F) { f.m = mm3(G, f.m); f.t = V3.add(mv3(G, V3.sub(f.t, c)), c); f.R = mm3(G, f.R); }
+    let lo = 1e9; for (let i = 0; i < SKV.n; i += 5) { const a2 = SKV.ax, p = [SKV.p[i * 3], SKV.p[i * 3 + 1], SKV.p[i * 3 + 2]], s1 = a2[i * 4], s2 = a2[i * 4 + 1], w = a2[i * 4 + 2]; if (s1 === 3 || a2[i * 4 + 3] > 0) continue;
+      const q = w > .001 ? V3.mix(ap1(F[s1], p), ap1(F[s2], p), w) : ap1(F[s1], p); lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); }
+    const ht = ap1(F[3], [-.15, hd.top, -6]); lo = Math.min(lo, ap1(F[3], [-.15, 173, -4 - 22])[1]); x0 = Math.min(x0, ht[0]); x1 = Math.max(x1, ht[0]); hi = Math.max(hi, ht[1]);
+    const sh = [lerp(0, off[0] - (x0 + x1) / 2, auto ? 1 - sm(.9, 1, a) : sm(.3, 1, lie)), FLY - lo, 0]; for (const f of F) f.t = V3.add(f.t, sh); hi += sh[1]; x0 += sh[0]; x1 += sh[0]; }
   const U = new Float32Array(256); F.forEach((f, s) => { for (let i = 0; i < 3; i++) U.set([f.m[i * 3], f.m[i * 3 + 1], f.m[i * 3 + 2], f.t[i]], s * 16 + i * 4); const x = AXS[s]; U.set(x ? [...x, f.r] : [0, 1, 0, 1], s * 16 + 12); });
   // the head's own neck, as wide as the body's at this age (its fat too) seen in the head's frame, and long enough to reach below where the body's neck ends (VS_A)
   const Hd = sc.Hd, [l2, g2] = sc.R[2], B = sc.b, nk = [(11.8 + 2.4 * B) * g2 / Hd, (14 + 2.2 * B) * g2 / Hd, -9.2, JO.hea[1] - 40 * l2 / Hd]; const H2 = HDP(a, nk);
   const hp = ap1(F[3], [-.15, hd.top, -6]), fp = ap1(F[12], FOOTB), dir = V3.nz(V3.sub(hp, [fp[0], FLY, fp[2]]));
-  return { a, k, off, F, U, b: sc.b, fc: faceAt(a), hd: H2, S: sc.S, hf: sc.hf, top: hp[1], hp, fp, dir, lie, cy: FLY + lerp((hp[1] - FLY) * .54, 24 * k, lie), ext: Math.max(hp[1] - FLY, len * k * lie * Math.max(.75, typeof innerWidth === 'number' ? .48 * innerHeight / innerWidth : 1)), stat: len, cm: heightAt(a) };
+  const asp = Math.max(.75, typeof innerWidth === 'number' ? .48 * innerHeight / innerWidth : 1), lay = auto ? sm(.3, .7, lie + sv + qv) : lie;          // lay: the head marks lie on the floor
+  if (auto) { const top = Math.max(hp[1], hi); return { a, k, off, F, U, b: sc.b, fc: faceAt(a), hd: H2, S: sc.S, hf: sc.hf, top: hp[1], hp, fp, dir, lie: lay, cy: FLY + lerp((top - FLY) * .54, 24 * k, lie), ext: Math.max(top - FLY, (x1 - x0) * asp * Math.max(lie, sv, qv, tv)), stat: len, cm: heightAt(a) }; }
+  return { a, k, off, F, U, b: sc.b, fc: faceAt(a), hd: H2, S: sc.S, hf: sc.hf, top: hp[1], hp, fp, dir, lie, cy: FLY + lerp((hp[1] - FLY) * .54, 24 * k, lie), ext: Math.max(hp[1] - FLY, len * k * lie * asp), stat: len, cm: heightAt(a) };
 }
 // where a point of the grown-up is, in a figure
 function warp(Fg, p, s1, s2, w, fw, mir) { if (mir) { p = mirX(p); if (s1 > 3) s1 += 3; if (s2 > 3) s2 += 3; } if (fw) p = FA0(p, Fg.fc * fw); const a = ap1(Fg.F[s1], p); return w > .001 ? V3.mix(a, ap1(Fg.F[s2], p), w) : a; }
@@ -583,7 +592,12 @@ void main(){ float so=dot(aS,aS)>.25?1.:0.; vec3 p=aP, n=aN, sn=so>.5?normalize(
   if(uHA>.5&&so>.5){ if(a==3){ a=b; wb=0.; wa=1.; } else if(b==3){ wb=0.; wa=1.; } float cs=smoothstep(.02,.3,aX.w), cn=smoothstep(135.,141.,p.y)*(1.-smoothstep(12.,18.,abs(p.x+.15))); p.xz=vec2(-.15,-9.5)+(p.xz-vec2(-.15,-9.5))*(1.-.7*cs-.22*cn*(1.-cs)); p.y=mix(p.y,min(p.y,150.),cs); k=0.; } vec3 e0=p.x<-.15?uEye[0]:uEye[1], e1=e0+vec3(2.95,0.,0.); if(uHM>.5){ e0=vec3(-.15+sign(p.x+.15)*uHE.x,uHE.y,uHE.z); e1=e0+vec3(uHE.w,0.,0.); }
   if(B>.002){ p+=sn*(FT[a]*wa+FT[b]*wb)*B*so;                                   // softer, rounder limbs
     vec3 bq=vec3((p.x+.15)/18.,(p.y-34.)/22.,0.); p+=sn*exp(-dot(bq,bq))*smoothstep(-8.,8.,p.z)*6.*B*so;          // a round belly
-    float hs=(a==6||a==9?wa:0.)+(b==6||b==9?wb:0.); if(hs>0.){ vec3 q=p; bool L=q.x>-.15; if(L) q.x=-q.x-.3; vec3 ah=normalize(TIP-WRI); float t=dot(q-WRI,ah); q-=ah*max(t-21.,0.)*.26*B*hs; if(L) q.x=-q.x-.3; p=q; } }   // short fingers
+    float hs=(a==6||a==9?wa:0.)+(b==6||b==9?wb:0.); if(hs>0.){ vec3 q=p; bool L=q.x>-.15; if(L) q.x=-q.x-.3; vec3 ah=normalize(TIP-WRI); float t=dot(q-WRI,ah); q-=ah*max(t-21.,0.)*.26*B*hs; if(L) q.x=-q.x-.3; p=q; }   // short fingers
+    float cu=smoothstep(.86,.98,B)*hs; if(cu>.01){ vec3 q=p, qn=n, qs=sn; bool L=q.x>-.15; if(L){ q.x=-q.x-.3; qn.x=-qn.x; qs.x=-qs.x; }      // a newborn's fingers lie curled into the palm (the grasp of the first months), the thumb left out
+      vec3 ah=normalize(TIP-WRI), pn=vec3(.203,.417,.886); pn=normalize(pn-ah*dot(pn,ah)); vec3 sd=cross(ah,pn), r=q-WRI; float t=dot(r,ah), d=dot(r,sd), e=dot(r,pn), wt=cu*(1.-smoothstep(9.,11.5,d)*(1.-smoothstep(29.,32.,t)));
+      if(wt>.01&&t>21.){ float Rc=6.4/wt, ph=(t-21.)/Rc, c=cos(ph), sp=sin(ph); q=WRI+ah*21.+sd*d+pn*Rc+(-pn*c+ah*sp)*(Rc-e);
+        float a1=dot(qn,ah), b1=dot(qn,pn); qn+=ah*(a1*c-b1*sp-a1)+pn*(a1*sp+b1*c-b1); a1=dot(qs,ah); b1=dot(qs,pn); qs+=ah*(a1*c-b1*sp-a1)+pn*(a1*sp+b1*c-b1); }
+      if(L){ q.x=-q.x-.3; qn.x=-qn.x; qs.x=-qs.x; } p=q; n=qn; sn=qs; } }
   float hw=0.; vec3 hn=sn; if(k>.002){ e0=FA0(e0,k); e1=FA0(e1,k); p=FA0(p,k); if(so>.5){ float x=abs(p.x+.15); vec3 cq=vec3(x-11.5,p.y-166.5,p.z-7.); p+=sn*exp(-dot(cq,cq)/80.)*k*4.6;                 // fuller cheeks
       vec3 nq=p-vec3(-.15,170.5,17.); p-=vec3(0.,.25,1.)*exp(-dot(nq,nq)/20.)*k*3.2;                                                  // a smaller nose
       vec3 bq=vec3(x-8.,p.y-181.5,p.z-14.); p.z-=exp(-dot(bq,bq)/60.)*k*2.; p.y+=exp(-dot(bq,bq)/60.)*k*.8;                         // no brow ridge
@@ -593,7 +607,10 @@ void main(){ float so=dot(aS,aS)>.25?1.:0.; vec3 p=aP, n=aN, sn=so>.5?normalize(
     vec3 eq=p-e0; float es=1.+.15*k*exp(-dot(eq,eq)/26.); p=e0+eq*es; e1=e0+(e1-e0)*(1.+.15*k); }                                    // larger eyes
   // a child's face takes its smoothed light (sn, by k), so no hard adult brow shows
   vH=p; vec3 pa=p, pb=p; if(B>.002){ vec3 d=SD(p)*B; if(a==1) pa+=d; if(b==1) pb+=d; }
-  vec3 nn=normalize(mix(mix(mix(n,sn,.85*B*so*(1.-aX.w)),sn,.8*k*so),hn,hw)); vec3 q=mix(W(a,pa),W(b,pb),wb), m=normalize(mix(WN(a,nn),WN(b,nn),wb)); vX=vec4(aX.xyz,1.); vQ=vec3(aQ.x,hm,uHM>.5?hao:aQ.y);
+  vec3 nn=normalize(mix(mix(mix(n,sn,.85*B*so*(1.-aX.w)),sn,.8*k*so),hn,hw));
+  // where the head's own neck meets the body's, both take the same round light (a neck is near enough a column there), so the line where they cross does not show
+  if(uHA>.5&&(uHM>.5||so>.5)){ float x=abs(vH.x+.15), wn=uHM>.5?1.-smoothstep(146.,155.,vH.y):smoothstep(127.,136.,vH.y)*(1.-smoothstep(158.,166.,vH.y))*(1.-smoothstep(11.,16.,x))*(a==2||b==2||a==1?1.:0.);
+    vec3 rd=normalize(vec3(vH.x+.15,.12,vH.z+9.4)); nn=normalize(mix(nn,rd,wn*.85)); if(uHM>.5) hao=mix(hao,1.,wn); } vec3 q=mix(W(a,pa),W(b,pb),wb), m=normalize(mix(WN(a,nn),WN(b,nn),wb)); vX=vec4(aX.xyz,1.); vQ=vec3(aQ.x,hm,uHM>.5?hao:aQ.y);
   vec4 c=uV*vec4(q,1.); vC=c.xyz; vN=mat3(uV)*m; gl_Position=uPr*c; vec3 E0=(uV*vec4(W(a,e0),1.)).xyz; vEy=vec4(E0,length((uV*vec4(W(a,e1),1.)).xyz-E0)); vEf=normalize(mat3(uV)*vec3(0.,-.06,1.)); vEu=normalize(mat3(uV)*vec3(0.,1.,0.)); }`;
 // up close, no age: a part may be stretched along a line (the shaft of a growing bone), each label moved and sized about its own middle, and a plate grows to its height
 const VS_C = `${PRE}
@@ -640,9 +657,10 @@ void main(){ vec3 v=normalize(-vC), n=normalize(dot(vN,v)>0.?vN:-vN), P=vP, e=ve
     vec3 nq=(h-uHF[6].xyz-vec3(-.75,-.8*uHF[6].w,-.2))/vec3(.75,.42,.9)/uHF[6].w; sk*=1.-.38*exp(-dot(nq,nq)*1.6);
     if(uHF[5].z>.01){ vec2 a0=uHF[6].xy+vec2(.6,-.5), a1=vec2(M.w+.5,M.y-1.4*s); vec2 pa=h.xy-a0, ba=a1-a0; float t=clamp(dot(pa,ba)/dot(ba,ba),0.,1.); sk*=1.-.1*uHF[5].z*smoothstep(.8,0.,length(pa-ba*t))*step(M.z-4.,h.z); }
     vec4 hp=uHF[7], h2=uHF[8]; float hl=hp.w+(hp.z-hp.w)*smoothstep(-24.,-10.,h.z)+(hp.y-hp.z)*smoothstep(-5.,12.,h.z); hl+=h2.x*exp(-(h.x-7.5)*(h.x-7.5)/18.)*smoothstep(3.,10.,h.z)+h2.w*(n3(vec3(h.x*.55,0.,h.z*.4))-.5)*smoothstep(4.,10.,h.z);
-    float hh=smoothstep(hl-.2,hl+h2.y*.55,h.y)*smoothstep(.0,.25,hm+.2)*HC.w; a=mix(sk,hc,hh); ro=mix(.52,.42,hh); sss=mix(.58,.12,hh); e+=sk*vec3(.10,.04,.02)*uWarmB*(1.-hh);
-    if(hh>.01) n=bump(n,vC,hh*(n3(vH*vec3(7.,2.,7.))*.05+n3(vH*vec3(18.,4.,18.))*.025));
-    float wn=smoothstep(uHF[1].x+1.,uHF[1].x-5.,h.y)*(1.-hh); ao=mix(mix(.4,1.,vQ.z)*mix(.85,1.,smoothstep(-.2,.6,dot(n,v))),mix(.6,1.,smoothstep(-.2,.6,dot(n,v))),wn); sss=mix(sss,.55,wn); ro=mix(ro,.52,wn); }
+    float hn=n3(vH*vec3(5.,1.2,5.))-.5+.5*(n3(vH*vec3(17.,3.,17.))-.5), hh=smoothstep(0.,1.,(h.y-hl+.9+1.6*hn)/(h2.y*.75+.9))*smoothstep(.0,.25,hm+.2)*HC.w; a=mix(sk,hc,hh); ro=mix(.52,.42,hh); sss=mix(.58,.12,hh); e+=sk*vec3(.10,.04,.02)*uWarmB*(1.-hh);
+    if(hh>.01) n=normalize(mix(n,bump(n,vC,n3(vH*vec3(7.,2.,7.))*.05+n3(vH*vec3(18.,4.,18.))*.025),hh));          // the hair's grain, without the hairline's own edge in it (that made a line of sparks)
+    
+    float wn=smoothstep(uHF[1].x+1.,uHF[1].x-5.,h.y)*(1.-hh); ao=mix(mix(.4,1.,vQ.z)*mix(.85,1.,smoothstep(-.2,.6,dot(n,v))),mix(.6,1.,smoothstep(-.2,.6,dot(n,v))),wn); sss=mix(sss,.55,wn); ro=mix(ro,.52,wn); ao=mix(ao,mix(.72,1.,ao),hh); }
   else if(K==11&&id!=15){ float g=n3(P*.8), h=n3(P*3.+2.); a=mix(vec3(.46,.07,.07),vec3(.70,.16,.13),g*.6+h*.4); ro=.30; sss=.8; e+=vec3(.55,.08,.05)*uBeat*.5; n=bump(n,vC,h*.08); ao=mix(.5,1.,ao); }
   else if(K==12||K==11){ if(id==14||K==11) discard; float sh=0.; vec3 dr=normalize(vC), w0=vC-vEy.xyz; float R=vEy.w*(1.+.06*sh), bb=dot(w0,dr), cc=dot(w0,w0)-R*R, ds=bb*bb-cc; vec3 d=ds>0.?(w0+dr*(-bb-sqrt(ds)))/R:normalize(w0); float z=dot(d,vEf), an=atan(dot(d,cross(vEf,vec3(1.,0.,0.))),d.x);
     float i0=mix(.875,.815,uF), ir=smoothstep(i0,i0+.015,z), pu=smoothstep(mix(.982,.972,uF),mix(.986,.976,uF),z), lr=ir*(1.-smoothstep(i0+.015,i0+.045,z));
@@ -708,17 +726,17 @@ float HDs(vec3 p, out float hr){ vec3 q=p; q.x=sqrt((q.x+.15)*(q.x+.15)+.5);    
   vec4 nk=uHP[18]; vec2 nr=nk.xy*(1.-.07*smoothstep(nk.w+6.,166.,q.y)-.06*smoothstep(nk.w+2.5,nk.w,q.y))*vec2(1.-.22*smoothstep(nk.w+8.,166.,q.y),1.); float dn=max(max((length((q.xz-vec2(0.,nk.z))/nr)-1.)*min(nr.x,nr.y),nk.w-q.y),q.y-166.); d=smn(d,dn,3.);   // the neck
   vec3 a=uHP[10].xyz, ba=uHP[11].xyz-a, w=q-a; float h=clamp(dot(w,ba)/dot(ba,ba),0.,1.); vec3 e=w-ba*h; e.x*=.85;    // the nose: a bridge, a tip and two wings
   float ns=smn(length(e)-mix(uHP[10].w,uHP[11].w,h*h),length(q-uHP[12].xyz)-uHP[12].w,2.); d=smn(d,ns,1.6);
-  vec4 m=uHP[13]; float s=m.w; vec3 qm=q; qm.y-=.012*q.x*q.x; float lu=sdE(qm-vec3(0.,m.x+.62*s,m.y),vec3(m.z,.78*s,1.*s)), ll=sdE(qm-vec3(0.,m.x-.72*s,m.y-.25*s),vec3(m.z*.84,.86*s,1.*s)); d=smn(d,smn(lu,ll,.7*s),1.5*s);   // the lips, their corners turned up a little (qm): a resting face that looks kind, not cross
+  vec4 m=uHP[13]; float s=m.w; vec3 qm=q; qm.y-=.012*q.x*q.x; float cx=clamp(abs(q.x+.15)/m.z,0.,1.); qm.z+=.8*s*cx*cx*cx; /* the corners sink into the cheeks: lips, not a bar */ float lu=sdE(qm-vec3(0.,m.x+.62*s,m.y),vec3(m.z,.78*s,1.*s)), ll=sdE(qm-vec3(0.,m.x-.72*s,m.y-.25*s),vec3(m.z*.84,.86*s,1.*s)); d=smn(d,smn(lu,ll,.7*s),1.5*s);   // the lips, their corners turned up a little (qm): a resting face that looks kind, not cross
   vec4 E=uHP[14], Ld=uHP[15]; vec3 ev=q-E.xyz; float el=length(ev/vec3(Ld.z,1.,1.));
   vec3 u=ev/E.w; float xs=u.x/Ld.z, xx=clamp(xs,-1.,1.), f=1.-xx*xx, yU=Ld.x*pow(f,.75)+.07*xs, yL=-Ld.y*pow(f,.9)+.07*xs;
   float op=max(smx(smx(u.y-yU,yL-u.y,.06),abs(xs)-1.,.08)*E.w,-(u.z+.1)*E.w);
   d=smn(d,el-E.w-Ld.w,1.);                       // the skin lies over each eye, as the eye pushes it out a little
   d=smx(d,-op,.16); d=min(d,el-E.w);             // and opens between the lids, on the eye
   vec4 ec=uHP[16], er=uHP[17]; vec3 eq=q-ec.xyz; float ct=cos(ec.w), st=sin(ec.w); eq.yz=vec2(ct*eq.y+st*eq.z,-st*eq.y+ct*eq.z);
-  float ear=smx(sdE(eq,er.xyz),-(length(eq-vec3(er.x*1.6,-er.y*.08,er.z*.1))-er.w),.6); d=smn(d,ear,1.2);           // the ears, each with its bowl
+  float dp=d; float ear=smx(sdE(eq,er.xyz),-(length(eq-vec3(er.x*1.6,-er.y*.08,er.z*.1))-er.w),.6); d=smn(d,ear,1.2);           // the ears, each with its bowl
   vec4 hp=uHP[19], h2=uHP[20]; float hl=hp.w+(hp.z-hp.w)*smoothstep(-24.,-10.,q.z)+(hp.y-hp.z)*smoothstep(-5.,12.,q.z);  // where the hair begins: the nape, above the ears, the forehead
   hl+=h2.x*exp(-(q.x-7.5)*(q.x-7.5)/18.)*smoothstep(3.,10.,q.z)+h2.w*(n3(vec3(q.x*.55,0.,q.z*.4))-.5)*smoothstep(4.,10.,q.z);
-  float hw=smoothstep(hl,hl+h2.y,q.y), dh=sk-hp.x*hw*(.55+.45*smoothstep(178.,194.,q.y)+h2.z*smoothstep(186.,202.,q.y)+.12*(n3(q*.45)-.5)); hr=clamp((d-dh)/max(.35*hp.x,.04),0.,1.);
+  float hw=smoothstep(hl,hl+h2.y,q.y), dh=dp-hp.x*hw*(.55+.45*smoothstep(178.,194.,q.y)+h2.z*smoothstep(186.,202.,q.y)+.12*(n3(q*.45)-.5)); hr=clamp((d-dh)/max(.35*hp.x,.04),0.,1.);
   return min(d,dh); }
 void main(){ ivec2 t=ivec2(gl_FragCoord.xy); vec3 dr=texelFetch(uDir,t,0).xyz; float hr, r=54., rp=r;
   for(int i=0;i<96;i++){ float d=HDs(uHC+dr*r,hr); if(d<.004) break; rp=r; r-=max(d*.7,.02); if(r<2.) break; }
