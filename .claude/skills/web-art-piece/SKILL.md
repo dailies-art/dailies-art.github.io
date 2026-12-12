@@ -161,6 +161,8 @@ The house sound is ASMR: small soft noises beside the ear over an almost silent,
 - Pink noise is far quieter than white at the same gain (about 2.6×), so brushes vanish under the bed unless you raise them.
 - Don't make a panner for every grain: share one per gesture, or keep five fixed places for sounds that repeat while dragging.
 - Measure it. Patch `AudioNode.prototype.connect` before the first tap so whatever goes to the destination goes to a recorder instead, play a scripted scene in WebKit, then compare loudness, peak, the biggest 10 ms jump and the energy per band with the old version. Beds sit around -35 to -25 dBFS RMS, and touches peak around -18 to -10.
+- **Nothing on a timer, no stream of blips** (Seed and Hive, 2026-12-11). Random blips from a scheduler, periodic ticks and sine LFOs on a bed all read as "a loop". A piece has one quiet bed (the subject's own sound, such as a colony's hum), sounds that last only while the visitor does something (holding, fanning), one soft bell for each thing done (debounced, so two reports of one success ring once), and a few one-off moments played once (the swarm leaving, piping). Let a bed's partials wander by a random walk (new target level and detune every 1–5 s, slow glide) rather than with an LFO. Many actors doing the same thing make one sound, not one each: a whole send of foragers whirrs once leaving and once landing. Log every call (`sound.log`, time and name) and read the log over a full Just watch.
+- **Phone speakers.** Anything under about 300 Hz is nearly lost on a phone. Give a low hum soft partials at 400–1,000 Hz (two close pitches per partial beat gently) and set `navigator.audioSession.type = 'playback'` before the AudioContext, or the silent switch mutes it.
 
 ## 3c. Just watch: a hands-free run of a guided piece
 
@@ -171,6 +173,7 @@ Pieces with steps can play themselves (`009-hand`, `010-brain`). The code is the
 - Offer it on the title card and under the first words ("Or just watch"), and in the Menu. Pause and Next sit bottom left. A tap on the art pauses, and turning the subject waits. "Play it myself" hands over at the same step.
 - Keep the screen awake (`navigator.wakeLock`). `?watch` starts it, `W` switches it, `N` is next, and Space pauses.
 - Test the whole run untouched in WebKit and log each heading with its time, then test starting from Explore: the old scene is still current while the scene changes.
+- **A real-time piece gets a guided path too** (Hive, "A year in the hive"). Each step is an object: `enter()` sets the season and hour it needs, `words()` gives the action line by sub-state, `glow()` draws the ring, `check()` says it is done, `explain()` gives the title, line and button, and `auto(dt, go)` returns where the fingertip goes and does the step when `go`. Steps that need holding for a while also give `busy()`, so Just watch keeps holding while the words change. While the guide is on, `say()` lets only the guide's own words through. A step that is not about the year puts the month back if the visitor turns the rim. Free-play controls (a season, Today, another place) end the guide, with a toast saying how to start it again.
 
 ## 3d. Reset view, and a card for every part
 
