@@ -18,6 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#151c1a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;touch-action:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#scene,label.feel,.cor,.cor *,#say,#say *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#151c1a}
 #scene{display:block;width:100%;height:100%;touch-action:none}
 #ov{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
@@ -55,19 +56,31 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 @media (max-height:560px) and (min-width:601px){#title{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 70px)}#title .dater{font-size:11px;margin-bottom:4px}#title h1{font-size:clamp(48px,15vh,92px);margin:.08em 0 .1em}#title p{font-size:14px;max-width:52ch;line-height:1.45}#title .hint{margin-top:8px;padding:7px 13px}#title .more{margin-top:4px}}
 @media (max-height:400px) and (min-width:601px){#title .dater{display:none}}
 /* the heading: what to do now */
-#say{position:fixed;z-index:3;left:50%;top:var(--sayY,18px);transform:translateX(-50%);display:flex;width:max-content;gap:10px;align-items:center;max-width:min(560px,calc(100vw - 24px));padding:9px 9px 9px 14px;border-radius:18px;background:rgba(16,22,20,.82);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.35);transition:opacity .4s,transform .4s}
-#say:not(.on){opacity:0;pointer-events:none;transform:translate(-50%,-6px)}
-#say .g{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.6s ease-in-out infinite}
-#say .w{display:grid;gap:3px;min-width:0}
-#say b{font:400 20px/1.15 var(--serif);font-weight:400}
-#say span{font-size:12.5px;line-height:1.4;color:var(--mute)}#say span:empty{display:none}
-#say .pips{display:flex;gap:5px;margin-top:3px}#say .pips i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.18)}#say .pips i.d{background:rgba(243,198,107,.6)}#say .pips i.c{background:var(--gold);box-shadow:0 0 6px var(--gold)}
-#say .bs{display:flex;flex-direction:column;gap:6px;flex:none}
-#say button{all:unset;flex:none;cursor:pointer;font-size:13px;padding:8px 13px;border-radius:999px;background:var(--gold);color:#2a1d06;font-weight:500;touch-action:manipulation;white-space:nowrap;text-align:center}
-#say button.q{background:rgba(255,255,255,.12);color:var(--ink);font-weight:400}
+/* the goal line: one short goal, bottom left just above the controls (plan 021, the play kit); the why waits in a sheet */
+#say{position:relative;align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;box-sizing:border-box;max-width:min(460px,calc(100vw - 24px));padding:6px 6px 8px 12px;border-radius:16px;background:rgba(16,22,20,.84);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .4s;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#say:not(.on){display:none}
+#say .g{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.6s ease-in-out infinite}
+#say .w{flex:1 1 150px;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+#say b{font:400 17px/1.15 var(--serif);font-weight:400;color:var(--ink)}
+#say .w>span.p{display:none}
+#say .ct{font:400 14px/1 var(--serif);color:var(--gold);white-space:nowrap}#say .ct:empty{display:none}
+#say .pips{position:absolute;left:12px;right:12px;bottom:3px;display:flex;gap:2px;height:2px;pointer-events:none}#say .pips i{flex:1;border-radius:1px;background:rgba(255,255,255,.14)}#say .pips i.d{background:rgba(243,198,107,.55)}#say .pips i.c{background:var(--gold)}
+#say .bs{display:flex;gap:6px;flex:none;align-items:center;margin-left:auto}
+#say button{all:unset;flex:none;box-sizing:border-box;cursor:pointer;font-size:13px;min-height:36px;padding:8px 13px;border-radius:999px;background:var(--gold);color:#2a1d06;font-weight:500;touch-action:manipulation;white-space:nowrap;text-align:center;position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#say button.q,#say #bStep{background:rgba(255,255,255,.12);color:var(--ink);font-weight:400}
+#say #bStep{display:inline-flex;align-items:center;gap:2px;padding-right:9px}#say #bStep svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#say button.why{min-width:36px;padding:8px 10px;background:transparent;border:1px solid rgba(255,240,205,.28);color:var(--ink);font-weight:400}
 #say button[hidden]{display:none}#say button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (hover:hover){#say button:hover{filter:brightness(1.08)}}
-#toast{position:fixed;z-index:6;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);transform:translate(-50%,8px);padding:9px 16px;border-radius:16px;background:rgba(16,22,20,.9);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;max-width:min(470px,calc(100vw - 32px));text-align:center;line-height:1.4}
+/* the why: on demand, from the bottom, above the controls; a tap anywhere closes it */
+#sheet{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left));bottom:calc(var(--cLB,190px) + 8px);box-sizing:border-box;width:min(420px,calc(100vw - 32px));padding:12px 40px 12px 14px;border-radius:16px;background:rgba(16,22,20,.94);border:1px solid rgba(243,198,107,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
+#sheet:not(.on){opacity:0;transform:translateY(8px);pointer-events:none}
+#sheet b{display:block;font:400 19px/1.15 var(--serif);font-weight:400;margin-bottom:4px}
+#sheet p{margin:0;font-size:13px;line-height:1.42;color:var(--mute)}
+#sheet .x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;font-size:19px;color:var(--ink);opacity:.7}
+@media (max-width:560px){#sheet{left:12px;width:calc(100vw - 24px)}#sheet p{font-size:12.5px}}
+@media (min-width:821px) and (min-height:561px){body.sheeting #cL .pan{display:none}}
+#toast{position:fixed;z-index:6;left:50%;bottom:calc(var(--cLB,190px) + 8px);transform:translate(-50%,8px);padding:9px 16px;border-radius:16px;background:rgba(16,22,20,.9);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;max-width:min(470px,calc(100vw - 32px));text-align:center;line-height:1.4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px;animation:pulse 1s infinite}
 /* about */
@@ -111,17 +124,16 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 @media (min-width:821px) and (min-height:561px){:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:36px;font-size:13px}#cL .pan kbd{display:block}
  #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(16,22,20,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
 @media (max-width:560px){.cor{bottom:max(12px,env(safe-area-inset-bottom))}#cL{left:12px}#cR{right:12px}}
+@media (max-width:400px){.cor .row{gap:6px}.cor .row button{min-width:51px;padding:0 3px;font-size:10px}}
 @media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
 @media (max-height:500px){.cor{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}.cor.open .pan{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}}
 @media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
-@media (max-width:560px){#say{padding:8px 8px 8px 12px;border-radius:16px}#say b{font-size:18px}#say span{font-size:12px}}
+@media (max-width:560px){#say b{font-size:16px}}
 /* a wide, short screen (a phone on its side): keep the words clear of the Dailies mark */
-@media (min-width:601px) and (max-height:560px){#say{max-width:calc(100vw - 440px)}}
+
 /* on a big screen the steps list is always open: it waits until the title card has gone, so the two never overlap */
 @media (min-width:821px) and (min-height:561px){body:not(.started) #cL .pan{visibility:hidden}}
 /* ── Silk: the six places ── */
-#say .pips{flex-wrap:wrap;max-width:300px}#say .pips i{width:14px}
-#say .ct{font:400 15px/1 var(--serif);color:var(--gold);margin-left:4px}
 .cor .row button.glow,.cor .pan button.glow{box-shadow:0 0 0 1.5px var(--gold),0 0 16px rgba(243,198,107,.55);animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 1.5px rgba(243,198,107,.5),0 0 6px rgba(243,198,107,.25)}}
 .cor .row .badge{position:absolute;right:-5px;top:-6px;min-width:20px;box-sizing:border-box;text-align:center;font:400 14px/1 var(--serif);border-radius:9px;padding:3px 6px 2px;background:#d9583f;color:#fff;pointer-events:none}.cor .row .badge:empty{display:none}
@@ -137,15 +149,16 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 #tl .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}#tlFill{display:block;height:100%;width:0;background:var(--gold);border-radius:2px}
 #tl .lab{display:flex;justify-content:space-between;font:400 14px/1 var(--serif);color:var(--ink)}#trRate{color:var(--gold);font-size:13px}
 #moonIco{width:24px;height:24px;display:block}
-.pop{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 120px);display:none;flex-direction:column;padding:4px;border-radius:18px;background:rgba(16,22,20,.93);border:1px solid rgba(255,240,205,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100dvh - 190px);overflow-y:auto;min-width:210px}
+.pop{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:calc(var(--cLB,190px) + 8px);display:none;flex-direction:column;padding:4px;border-radius:18px;background:rgba(16,22,20,.93);border:1px solid rgba(255,240,205,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100dvh - 190px);overflow-y:auto;min-width:210px}
 .pop.open{display:flex;animation:cor .22s ease both}
 .pop button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;height:40px;padding:0 14px;border-radius:13px;font-size:14px;color:var(--ink);white-space:nowrap}
 .pop button[aria-pressed=true]{background:rgba(243,198,107,.16);color:var(--gold)}.pop button.dim{opacity:.55}.pop button em{font-style:normal;font-size:11px;color:var(--mute);margin-left:auto}
 .pop .lbl{font:400 11px/1 var(--fell);letter-spacing:.16em;color:var(--mute);padding:10px 14px 4px}.pop .sep{height:1px;margin:4px 10px;background:rgba(255,255,255,.1);flex:none}
 .pop .info{font-size:12.5px;color:var(--mute);padding:8px 14px 6px;line-height:1.4}
 #lpWx{display:flex;flex-wrap:wrap}
+@media (min-width:821px) and (min-height:561px){#toast{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px);left:calc(50% + var(--cLW,380px) / 2 + 8px);max-width:min(470px,calc(100vw - var(--cLW,380px) - 140px))}.pop{left:calc(max(16px,env(safe-area-inset-left)) + var(--cLW,380px) + 10px);bottom:max(16px,env(safe-area-inset-bottom))}}
 @media (hover:hover){#tbar button:hover,.pop button:hover{background:rgba(255,255,255,.12)}}
-@media (max-width:560px){#tl{width:74px}#tl .lab span:first-child{font-size:12.5px}#tbar{gap:3px;padding:4px}#tbar button{min-width:38px;padding:0 4px}.pop{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 116px);left:12px}#toast{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px)}}
+@media (max-width:560px){#tl{width:74px}#tl .lab span:first-child{font-size:12.5px}#tbar{gap:3px;padding:4px}#tbar button{min-width:38px;padding:0 4px}.pop{bottom:calc(var(--cLB,190px) + 8px);left:12px}#toast{bottom:calc(var(--cLB,190px) + 8px)}}
 @media (max-width:360px){#tl{display:none}}
 body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{display:none}
 .dch{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px!important}
@@ -190,6 +203,7 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
 /* a card, on demand */
 #card{position:fixed;z-index:6;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:min(370px,calc(100vw - 24px));padding:16px 18px 16px;border-radius:18px;background:rgba(16,22,20,.93);border:1px solid rgba(243,198,107,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 34px rgba(0,0,0,.45);transition:opacity .35s,transform .35s;font-size:13.5px;line-height:1.5;color:var(--mute)}
 #card:not(.on){opacity:0;pointer-events:none;transform:translateY(-8px)}
+#card{max-height:calc(100dvh - var(--cLB,190px) - 30px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
 #card .k{font:400 11px/1 var(--fell);letter-spacing:.16em;color:var(--gold)}
 #card h3{font:400 26px/1.08 var(--serif);color:var(--ink);margin:6px 34px 8px 0}
 #card .nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -197,7 +211,10 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
 #card .nums b{font:400 23px/1 var(--serif);color:var(--ink);font-weight:400}#card .nums b small{font:400 12px/1 var(--sans);color:var(--mute);margin-left:3px}
 #card .nums span{display:block;font-size:11px;line-height:1.3;margin-top:3px}
 #card .src{font-size:11px;margin-top:10px;opacity:.75}
-@media (max-width:600px){#card{left:12px;right:12px;width:auto;top:max(12px,env(safe-area-inset-top))}body.carded #say{opacity:0;pointer-events:none}#card h3{font-size:23px}}
+#card .odd{display:block;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(243,198,107,.1);color:var(--ink);font-size:13px;line-height:1.4}
+#card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#card .acts button{all:unset;position:relative;cursor:pointer;padding:9px 14px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.1);color:var(--ink);touch-action:manipulation}#card .acts button.gold{background:var(--gold);color:#2a1d06;font-weight:500}
+body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;flex-basis:100%;font-size:12.5px;line-height:1.35;color:var(--mute)}body.designing #say b{font-size:15px}body.designing #say .bs{display:none}
+@media (max-width:600px){#card{left:12px;right:12px;width:auto;top:max(12px,env(safe-area-inset-top))}#card h3{font-size:23px}}
 #title .where{font-size:13px;color:var(--mute);margin-top:6px}
 #loadT{position:fixed;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none;opacity:0;transition:opacity .5s;font:400 15px/1.4 var(--serif);color:var(--ink);text-align:center}
 #loadT.on{opacity:1}
@@ -214,11 +231,11 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
   <div class="dater thump" aria-label="No. 034, 7 January 2027"><small>No.</small><b>034</b><small>7 Jan 2027</small></div>
   <h1>Silk</h1>
   <p>Six spiders, six ways with silk. Build a garden spider's web with her, thread by thread, then feel it the way she does: she hears with her feet.</p>
-  <div class="hint"><i></i><span>Hold a finger on her, up in the breeze</span></div>
+  <div class="hint"><i></i><span>Keep a finger on Hold, bottom left</span></div>
   <div class="more"><button id="tWatch">Or just watch</button><button id="tDot">Rather not see a spider? Show her as a dot</button></div>
 </section>
 
-<div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><b></b><span></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayB" hidden></button><button id="sayQ" class="q" hidden></button></div></div>
+<div id="sheet" class="ui" role="dialog" aria-label="Why" aria-hidden="true"><b></b><p></p><span class="x" aria-hidden="true">×</span></div>
 
 <div id="cL" class="cor ui auto">
   <nav id="tools" class="pan" aria-label="Steps">
@@ -228,15 +245,16 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
     <button data-x id="bChangeM" aria-label="Change something"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="t" id="chT">Change</span><kbd>C</kbd></button>
     <button data-x id="bWatchM" aria-label="Just watch: it plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="t">Just watch</span><kbd>W</kbd></button>
   </nav>
+  <div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><b></b><span class="ct"></span><span class="p"></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayW" class="why" aria-label="Why? More about this step" aria-expanded="false">Why?</button><button id="bStep" aria-label="Next step: she finishes this one (full stop key)"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="sayB" hidden></button><button id="sayQ" class="q" hidden></button></div></div>
   <div id="tbar" role="group" aria-label="Time: back, rewind, fast forward, next">
     <button id="bBack" aria-label="Back a step (comma key)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button id="bRew" aria-pressed="false" aria-label="Rewind: hold, or tap for 4 times then 8 times ([ key)"><svg viewBox="0 0 24 24"><path d="M12 6l-7 6 7 6zM20 6l-7 6 7 6z" fill="currentColor" stroke="none"/></svg></button>
     <div id="tl" role="slider" aria-label="The build so far: drag back to rewind" aria-valuemin="0" aria-valuemax="100"><div class="lab"><span id="tlClock"></span><span id="trRate"></span></div><div class="bar"><i id="tlFill"></i></div></div>
     <button id="bFwd" aria-pressed="false" aria-label="Fast forward: hold, or tap for 4 times then 8 times (] key)"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor" stroke="none"/></svg></button>
-    <button id="bStep" aria-label="Next step: she finishes this one (full stop key)"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button id="bMoon" aria-label="The Moon: jump to dusk, midnight or dawn"><canvas id="moonIco" width="48" height="48"></canvas></button>
   </div>
   <div class="row">
+    <button id="bHold" aria-pressed="false" aria-label="Hold: press and keep a finger on it to feel the web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.6" stroke-dasharray="2.2 2.8"/></svg><span class="t">Hold</span></button>
     <button id="bTools" aria-expanded="false" aria-label="Open the steps"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/></svg><span class="t">Steps</span></button>
     <button id="bJr" aria-label="Places and finds"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg><span class="t">Finds</span><span class="badge" id="jrBadge"></span></button>
     <button id="bLand" hidden aria-label="What lands, weather, tear a gap"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="2.6" ry="5"/><circle cx="12" cy="7.6" r="1.8"/><path d="M10 11.5c-3-3-6.5-3-7-1 0 2.4 4 3 7 2.6M14 11.5c3-3 6.5-3 7-1 0 2.4-4 3-7 2.6"/></svg><span class="t">What lands</span></button>
@@ -248,6 +266,7 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
 <div id="cR" class="cor ui auto">
   <nav id="dock" class="pan" aria-label="Menu">
     <button data-x id="bDesign" aria-label="Design a spider"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14.5" rx="3.2" ry="4.2"/><circle cx="12" cy="8" r="2.2"/><path d="M9.4 12.5L4 9M9.2 14.5H3.5M9.4 16.5L4.5 20M14.6 12.5L20 9M14.8 14.5h5.7M14.6 16.5l4.9 3.5M10.5 6.2L8 3M13.5 6.2L16 3"/></svg><span class="t">Design a spider<kbd>G</kbd></span></button>
+    <button data-x id="bDCard" hidden aria-label="Her card: your spider"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="t">Her card</span></button>
     <button data-x id="bPlaces" aria-label="Places"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="t">Places<kbd>T</kbd></span></button>
     <button id="bDot" aria-pressed="false" aria-label="Show her as a dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/></svg><span class="t">Show her as a dot<kbd>D</kbd></span></button>
     <button id="bUnits" aria-label="Temperatures in °C"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></svg><span class="t" id="uT">Show °C<kbd>U</kbd></span></button>
@@ -297,14 +316,14 @@ body.designing #cL,body.designing #tbar{display:none}body.designing #say .pips{d
   <h3>How to play</h3>
   <ul>
     <li><b>Do what the words at the top say.</b> One thing at a time; whatever to touch next glows. A row of marks under the words shows how far you are. Explanations wait for you to tap the gold button.</li>
-    <li><b>Build the web with her</b> (the garden, Queensland and Madagascar): hold a finger on her in the breeze to let out a line, drag down to drop the Y, tap the anchor points to frame it, drag out from the middle to lay spokes, then move your finger round and round the middle for the two spirals.</li>
-    <li><b>Then feel it.</b> Rest a finger on the middle, where she sits. Something lands: follow the thread that shakes most out to it. With sound on, the shaking is heard on the side it comes from; on phones that can, it is felt too.</li>
+    <li><b>Build the web with her</b> (the garden, Queensland and Madagascar): keep a finger on <b>Hold</b> (bottom left) to let out a line, drag down to drop the Y, tap the anchor points to frame it, drag out from the middle to lay spokes, then move your finger round and round the middle for the two spirals.</li>
+    <li><b>Then feel it.</b> Keep a finger on <b>Hold</b>: it rests a finger on the middle for you, where she sits, so your hand never covers the web. Something lands: follow the thread that shakes most out to it. A finger resting on the web plays its hum too. Each step's goal is one line, bottom left; <b>Why?</b> beside it tells you more. With sound on, the shaking is heard on the side it comes from; on phones that can, it is felt too.</li>
     <li><b>Pluck a thread</b>: swipe across the spokes like harp strings.</li>
     <li><b>Six places, four finds each.</b> Three come with the steps (the silk, the build, the catch). The fourth needs something changed: use the button bottom left. Finds and stars are kept on this device only; every visit starts at the beginning.</li>
     <li><b>Next, Back, faster, rewind</b> (bottom left). <b>Next</b> lets her finish the step she is on, quickly, and moves on; <b>‹</b> goes back to the step before. Hold <b>▶▶</b> to run at 4× (8× after a second), or tap it to keep it running; hold <b>◀◀</b> to rewind: the build is recorded as it happens, so threads come up again in the order she laid them. Drag back along the little timeline to play the build back to any point.</li>
     <li><b>A real day and night.</b> Each place keeps its own time, from your date and time now: the Sun and Moon are where they really are there, and the Moon's phase is tonight's. Fast forward runs the clock too, half an hour a second (an hour at 8×). By moonlight the threads show as fine silver lines; under a new Moon there is only starlight. Dew gathers on the glue through the night and shines at sunrise. The Moon button takes you to dusk, midnight or dawn. The net-casting and bolas spiders hunt only at night, so their places keep to the real night there. Fast forward through a night in the garden and she takes her web down in the dark, eats it, and builds a new one before dawn.</li>
     <li><b>What lands</b> (bottom left, once her web is finished): choose an insect, each true to the place, or swipe in from the edge of the screen to send one. Each shakes the threads its own way: a midge or a mosquito barely, a moth with slow beats, a grasshopper with hard kicks that tear threads. She answers each as orb weavers do: a quick bite for small flies, a long bite at once for a moth before it slips free on its scales, wrapping first, from a little way off, for a bee or a grasshopper. A ladybird bleeds bitter drops from its knees; she waits, then wraps it anyway. With a finger resting on the web you hear the insect's own wingbeat, softly, only while you touch. The same panel has the weather (a breeze she does not mistake for prey, light rain beading on the glue) and <b>Tear a gap</b>: then drag one or two fingers through the web, and she comes and mends it.</li>
-    <li><b>Design a spider</b> (Menu, or the Finds list once you have built the garden web): choose her size, body, colours, eyes, legs and silk. Each choice says what it means; only combinations real spiders have will build, and a mismatch says why and offers the nearest real choice. Then she goes where her silk belongs and builds and hunts there, at her own size, and her card names the real spider she is closest to. She is kept on this device, and the Silk app's widget shows her web.</li>
+    <li><b>Design a spider</b> (Menu, or the Finds list once you have built the garden web): choose her size, body, colours, eyes, legs and silk. Each choice says what it means, and any mix builds: she goes where her silk belongs and builds and hunts at her own size. Her card (Menu, or tap her) gives her name, the real spider she comes closest to, what she is good at and finds hard, and what she has caught; if no known spider has her mix, it says so in a line and offers to make her like a real one. Then she goes where her silk belongs and builds and hunts there, at her own size, and her card names the real spider she is closest to. She is kept on this device, and the Silk app's widget shows her web.</li>
     <li><b>Field notes.</b> Free play earns extra cards (insects, weather, mending, the Moon), listed under the finds. They do not count towards the 24 finds or the stars.</li>
     <li><b>Two fingers</b> turn the scene (drag), bring it closer (pinch) and roll it (twist). A double tap puts it back. With a mouse, drag beside the web to turn it and use the wheel.</li>
     <li><b>Show her as a dot</b> (Menu, or the title card) turns every spider into a small gold light.</li>
@@ -911,7 +930,7 @@ function hpInit() {
   const b = $('#bFeel'); if (b) b.hidden = !HP.can; if (!HP.can) return;
   if (HP.can === 'switch') { i.setAttribute('switch', ''); i.id = 'hpSw'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); i.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(i); HP.sw = i;
     HP.lb = document.createElement('label'); HP.lb.htmlFor = 'hpSw'; HP.lb.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(HP.lb);
-    for (const id of ['#bStep', '#bBack', '#bRew', '#bFwd', '#bMoon', '#bTools', '#bJr', '#bLand', '#bChange', '#bWatch', '#bMenu', '#sayB', '#sayQ']) { const e = $(id); if (e) e.dataset.feel = ''; }
+    for (const id of ['#bHold', '#sayW', '#bStep', '#bBack', '#bRew', '#bFwd', '#bMoon', '#bTools', '#bJr', '#bLand', '#bChange', '#bWatch', '#bMenu', '#sayB', '#sayQ']) { const e = $(id); if (e) e.dataset.feel = ''; }
     document.querySelectorAll('[data-feel]').forEach(hpFeel);
     // a real tap on a wrapped thing has just ticked by itself: a scripted tick straight after would be a second one
     addEventListener('touchend', e => { if (e.target.closest && e.target.closest('label.feel')) HP.nat = performance.now(); }, { passive: true, capture: true }); }
@@ -941,7 +960,7 @@ function feelSeq(n, gap = 85, k = 'tap') { if (!hpOk()) return; HP.seq.length = 
 function hpUpd(dt) {
   const now = performance.now();
   while (HP.seq.length && HP.seq[0][0] <= now) { const [, k] = HP.seq.shift(); if (hpOk()) tick1(k); }
-  if (!hpOk() || !FING.down || FING.virt) { HP.near = 0; return; }
+  if (!hpOk() || !FING.down || FING.virt && !FING.hold) { HP.near = 0; return; }     // a real finger, or Hold's
   let best = 1e9; for (const f of flies) if ((f.st === 'stuck' || f.st === 'wrapping') && f.burst) { const [fx, fy] = flyScreen(f); best = Math.min(best, Math.hypot(FING.x - fx, FING.y - fy)); }
   if (best > 1e8) { HP.near = 0; return; }
   HP.near -= dt * 1000; if (HP.near > 0) return; HP.near = clamp(90 + best * 2.2, 90, 700); tick1('soft');
@@ -1360,7 +1379,7 @@ function landingSpot(angDeg, rFrac) {
   return { s, u, x: lerp(X0[SA[s]], X0[SB[s]], u), y: lerp(Y0[SA[s]], Y0[SB[s]], u) };
 }
 function sendFly(spot, kind) {
-  kind = kind || (PLACE.prey === 'mayfly' ? 'mayfly' : 'fly');
+  kind = kind || (DSG.active && DSG.d && DSG.d.size <= 5 ? 'midge' : PLACE.prey === 'mayfly' ? 'mayfly' : 'fly');     // a tiny spider's web takes tiny insects
   const side = spot.x > 0 ? 1 : -1, f = { kind, st: 'fly', t: 0, dur: kind === 'dragonfly' ? 2.4 : 1.5, sx: side * 2.0 * R, sy: -1.1 * R + Math.random() * .4 * R, ...spot, ang: 0, wrap: 0, burst: 0, bt: .4, ph: 0, dir: Math.random() * TAU, z: -3, found: false, life: 0 };
   flies.push(f); return f;
 }
@@ -1436,7 +1455,7 @@ function spiderUpd(dt) {
     if (!f || f.wrap >= 1) { if (f) { f.st = 'carried'; freeFly(f); } SP.path = SP.path.slice().reverse(); SP.path[0] = [SP.x, SP.y]; SP.path[SP.path.length - 1] = [HOME.x, HOME.y]; SP.pi = 0; SP.mode = 'back'; SP.speed = 2.0 * Math.max(1, BS); }
   } else if (SP.mode === 'settle') {
     const da = angDiff(SP.ang, Math.PI / 2); SP.ang += clamp(da, -dt * 1.2, dt * 1.2);
-    if (Math.abs(da) < .02) { SP.mode = 'hub'; if (SP.prey) { SP.prey.st = 'parcel'; SP.prey.px = HOME.x; SP.prey.py = HOME.y - .95 * BS; SP.prey = null; } }
+    if (Math.abs(da) < .02) { SP.mode = 'hub'; if (SP.prey) { dCatch(SP.prey.kind); SP.prey.st = 'parcel'; SP.prey.px = HOME.x; SP.prey.py = HOME.y - .95 * BS; SP.prey = null; } }
   } else if (SP.mode === 'hub') {
     const want = Math.PI / 2 + SP.look; SP.ang += angDiff(SP.ang, want) * (1 - Math.exp(-dt * 2));
   }
@@ -1463,6 +1482,9 @@ function layout() {
   const f = FIT[PLACE.look], bw = (f[1] - f[0]) * R, bh = (f[3] - f[2]) * R;
   VIEW.sc = Math.min((W - 12) / bw, H * (portrait ? .74 : .86) / bh);
   VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; VIEW.cy = H * (portrait ? .5 : .52) - (f[2] + f[3]) / 2 * R * VIEW.sc;
+  // on a phone held upright the top is clear (the brand only) and the goal line and controls are at the bottom, with room above
+  // them for the why: the scene sits between, a little smaller on a short phone so the why never covers it
+  if (portrait && !CLEAN && !FRAME) { const top = 64, ui = 200, room = ui + 110; VIEW.sc = Math.min(VIEW.sc, Math.max(H * .38, H - top - room) / bh); const hh = bh * VIEW.sc / 2; const c = Math.max(top + hh, Math.min((top + H - ui) / 2, H - room - hh)); VIEW.cy = c - (f[2] + f[3]) / 2 * R * VIEW.sc; VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; }
   const L = LOOK[PLACE.look]; SUNX = W * L.sun[0]; SUNY = H * L.sun[1]; [LX, LY, LZ] = L.light;
   const sayY = W <= 600 ? 62 : 18; document.documentElement.style.setProperty('--sayY', `calc(max(${sayY}px, env(safe-area-inset-top) + ${sayY - 4}px))`);
   camPrep(); spScale(); bakeBG(); threadCols();
@@ -1760,7 +1782,7 @@ function netUpd(dt) {
   if (NETS.castT > 0) { NETS.castT += dt; NETS.cast = clamp(NETS.castT / 1.4, 0, 1);
     if (NETS.cast > .42 && !NETS.hitDone) { NETS.hitDone = true; sound.knock(clamp((NETS.tx || 0) / 14, -1, 1)); const b = NETS.beetles.find(b => b.st === 'walk' && Math.abs(b.x - (NETS.tx || 0)) < 2.6); if (b) { b.st = 'netted'; NETS.hit = b; } }
     if (NETS.cast >= 1) { NETS.castT = 0; NETS.cast = 0; NETS.hitDone = false; if (NETS.hit) { NETS.wrapT = .001; NETS.held = 0; } } }
-  if (NETS.wrapT > 0) { NETS.wrapT += dt; if (NETS.wrapT > 3) { NETS.wrapT = 0; NETS.hit.st = 'parcel'; NETS.catches++; netCaught(NETS.hit); NETS.hit = false; NETS.comb = 0; NETS.reknit = 1; } }
+  if (NETS.wrapT > 0) { NETS.wrapT += dt; if (NETS.wrapT > 3) { NETS.wrapT = 0; NETS.hit.st = 'parcel'; NETS.catches++; dCatch(NETS.hit.kind || 'beetle'); netCaught(NETS.hit); NETS.hit = false; NETS.comb = 0; NETS.reknit = 1; } }
   if (NETS.reknit) { NETS.comb = Math.min(1, NETS.comb + dt / 3); if (NETS.comb >= 1) { NETS.reknit = 0; NETS.held = 1; } }
   const dy = sstep(0, .45, c) * (1 - sstep(.6, 1, c)) * 4.5;
   SP.x = lerp(SP.x, (NETS.tx || 0) * sstep(0, .45, c) * (1 - sstep(.6, 1, c)) * .5, .2); SP.y = hang[1] + dy; SP.ang = Math.PI / 2;
@@ -1840,7 +1862,7 @@ function bolasUpd(dt) {
     m.near = clamp(1 - Math.hypot(m.x - bx, m.y - by) / 14, 0, 1);
     if (BOL.drop > 0) { const [bx2, by2] = bolaBall(); if (Math.hypot(m.x - bx2, m.y - by2) < .9 + .3) { m.st = 'stuck'; BOL.reel = 1; sound.knock(.3, .05); feel('good'); } }
   } else if (m.st === 'stuck') { const [bx, by] = bolaBall(); m.x = bx; m.y = by; if (BOL.L < .9) { m.st = 'wrap'; m.t = 0; } }
-  else if (m.st === 'wrap') { const [bx, by] = bolaBall(); m.x = bx; m.y = by; if (m.t > 3) { m.st = 'parcel'; BOL.catches++; BOL.reel = 0; BOL.drop = 0; BOL.L = 0; BOL.th = 0; BOL.om = 0; bolasCaught(m); } }
+  else if (m.st === 'wrap') { const [bx, by] = bolaBall(); m.x = bx; m.y = by; if (m.t > 3) { m.st = 'parcel'; BOL.catches++; dCatch('moth'); BOL.reel = 0; BOL.drop = 0; BOL.L = 0; BOL.th = 0; BOL.om = 0; bolasCaught(m); } }
   else if (m.st === 'parcel') { m.x = BLF.A[0] + 1.2; m.y = BLF.A[1] + .5; }
 }
 function bolaSwing(v) { if (BOL.drop <= 0 || BOL.reel) return false; BOL.om += clamp(v, -9, 9); sound.knock(clamp(v / 9, -1, 1), .04); feel('tap'); return true; }
@@ -1930,7 +1952,7 @@ const GROUPS = {
   bell: [['sheet', 'Spin a sheet'], ['air', 'Fill the bell'], ['rest', 'Wait and feel'], ['free', 'Change something']]
 };
 const STEPS = {
-  line: { h: 'Hold a finger on her, up in the breeze', p: 'She lets out a line and the breeze carries it across.' },
+  line: { h: 'Keep a finger on Hold to let out a line', p: 'Hold rests a finger on her, up in the breeze. She lets out a line and the breeze carries it across.' },
   y: { h: 'Drag down from the middle of the line', p: 'She drops on a thread and pulls it into a Y. Where the arms meet will be the middle.' },
   frame: { h: 'Tap the glowing points to frame it', p: 'Frame threads join them. {n} of {N}.' },
   spokes: { h: 'Drag from the middle out to the edge', p: 'Lay a spoke. {n} of {N}.' },
@@ -1938,26 +1960,26 @@ const STEPS = {
   out: { h: 'Circle round the middle to spiral out', p: 'A wide dry spiral, from the middle outwards: scaffolding to walk on.' },
   in: { h: 'Circle in from the edge', p: 'The sticky spiral, close-set and beaded with glue. She takes the scaffold down as she goes.' },
   built: { h: 'Her web is finished', p: 'Frame and spokes are strong dry silk; the sticky spiral is a stretchier silk. She took the scaffold down as she went, and now she waits in the middle, head down.', b: 'Next' },
-  rest: { h: 'Rest a finger on the middle of the web', p: 'Where she sits. Keep it there.' },
-  wait: { h: 'Keep your finger there and wait', p: 'Something is coming.' },
-  find: { h: 'Follow the shaking spoke to the fly', p: 'Slide your finger out along the thread that shakes most. It gets stronger as you get closer.' },
+  rest: { h: 'Keep a finger on Hold to feel the web', p: 'Hold rests a finger on the middle, where she sits, and you feel what she feels.' },
+  wait: { h: 'Keep holding and wait', p: 'Something is coming.' },
+  find: { h: 'Follow the shaking spoke to the fly', p: 'Slide a finger out along the thread that shakes most. It gets stronger as you get closer.' },
   wrap: { h: 'Watch her wrap it in silk', p: '' },
   why1: { h: 'How she knew', p: 'Every thread is a string. The fly shook the spoke it hung on, and that spoke carried it to the middle soonest and strongest. She feels it through slit-shaped sense organs in her legs, and turns to the side that shakes most.', b: 'Next' },
-  rest2: { h: 'Rest a finger on the middle again', p: 'Feel what lands next.' },
-  leaf: { h: 'Keep still and feel it land', p: '' },
+  rest2: { h: 'Keep a finger on Hold again', p: 'Feel what lands next.' },
+  leaf: { h: 'Keep holding and feel it land', p: '' },
   why2: { h: 'A leaf, not food', p: 'One dull thump, then stillness. A fly keeps struggling; a leaf lies still. So she stays where she is.', b: 'Next' },
   pluck: { h: 'Pluck a thread three times', p: 'Swipe across a spoke, like a harp string.' },
   why3: { h: 'How a male says hello', p: 'A male garden spider risks being taken for food. So he plucks a thread joined to her web, the way you just did, and she holds back.', b: 'Play freely' },
-  free: { h: 'Change something', p: '“{c}” is bottom left. Or rest a finger anywhere and wait.' },
-  nline: { h: 'Hold a finger on her to let out a line', p: 'A dry line from twig to twig, to hang from.' },
+  free: { h: 'Change something, or keep a finger on Hold', p: '“{c}” is bottom left. Or keep a finger on Hold and wait: something lands.' },
+  nline: { h: 'Keep a finger on Hold to let out a line', p: 'A dry line from twig to twig, to hang from.' },
   comb: { h: 'Swipe back and forth across the glow', p: 'She combs the net out of woolly silk. {pct}' },
   ready: { h: 'Tap her to pick up the net', p: 'She holds it in her front four legs, head down.' },
   nwait: { h: 'Wait for something to walk underneath', p: 'She watches the ground below.' },
   cast: { h: 'Swipe down from her to cast the net', p: 'Now, while it is underneath.' },
   nwrap: { h: 'Watch her wrap it', p: '' },
   nwhy: { h: 'Cast downwards', p: 'She lunged down and opened the net over it: it stretches to two or three times its size. Then she wrapped her catch.', b: 'Next' },
-  tline: { h: 'Hold a finger on her to let out a line', p: 'Only a short line under the leaf, to hang from.' },
-  bwait: { h: 'Rest a finger on her line and wait', p: 'She gives off a scent. Something is coming up it.' },
+  tline: { h: 'Keep a finger on Hold to let out a line', p: 'Only a short line under the leaf, to hang from.' },
+  bwait: { h: 'Keep a finger on Hold and wait', p: 'She gives off a scent. Something is coming up it.' },
   drop: { h: 'Drag down from her to let down the drop', p: 'She felt its wings. One thread, with a sticky drop at its end.' },
   swing: { h: 'Swipe sideways to swing it at the moth', p: 'As it comes close.' },
   bwrap: { h: 'Watch her reel it in', p: '' },
@@ -1969,11 +1991,12 @@ const STEPS = {
 const TXT = {
   golden: { line: { p: 'The breeze carries it to the next sapling.' }, built: { p: 'She keeps this web for days and mends it. The hub sits high, and a loose tangle of barrier threads stands beside it.' }, why1: { p: 'The fly shook the threads it hung on, and the spokes carried it to her feet at the hub, soonest and strongest from its own side. She wraps it and hangs it at the hub.' } },
   bark: { line: { p: 'She lets out a great deal of silk, and the wind carries it right across the river.' }, y: { p: 'Her web will hang below this bridge, out over the water.' }, built: { p: 'An orb out over open water, below the bridge, with twice as many spokes in its upper half.' }, find: { h: 'Follow the shaking spoke to the mayfly' }, why1: { p: 'A mayfly flying along the river hit the web. Its shaking ran down the spokes to her feet.' } },
-  bell: { rest: { h: 'Rest a finger on the bell', p: 'Where she waits.' }, wait: { p: 'Something is moving in the weed.' }, find: { h: 'Follow the shaking thread to it', p: 'Slide your finger out along the thread that shakes most.' }, wrap: { h: 'Watch her bring it in' }, why1: { h: 'Trip-wires', p: 'A water slater bumped a thread, and the thread carried the bump to her in the bell. She went out along it.' } }
+  bell: { rest: { h: 'Keep a finger on Hold to feel the bell', p: 'Hold rests a finger on the bell, where she waits.' }, wait: { p: 'Something is moving in the weed.' }, find: { h: 'Follow the shaking thread to it', p: 'Slide your finger out along the thread that shakes most.' }, wrap: { h: 'Watch her bring it in' }, why1: { h: 'Trip-wires', p: 'A water slater bumped a thread, and the thread carried the bump to her in the bell. She went out along it.' } }
 };
 const HAND = { garden: 6, golden: 4, bark: 4 }, TURNS = { out: 2, in: 3 };
 const STATE = { id: '', t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0, q: 0, auto: 0 };
-const sayEl = $('#say'), sayB = $('#sayB'), sayQ = $('#sayQ');
+const sayEl = $('#say'), sayB = $('#sayB'), sayQ = $('#sayQ'), sayW = $('#sayW'), sheetEl = $('#sheet');
+const COUNTED = new Set(['frame', 'spokes', 'air', 'comb', 'sheet']);
 let started = false;
 function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); }
 function stepText(id) { const s = Object.assign({}, STEPS[id], (TXT[PLACE.id] || {})[id]); if (id === 'spokes' && STATE.auto) Object.assign(s, STEPS.spokes2); return s; }
@@ -1984,20 +2007,32 @@ function fill(t) {
 }
 function pipOf(id) { const fl = FLOW[PLACE.id], gr = GROUPS[PLACE.id], i = fl.indexOf(id); let p = 0; gr.forEach(([g], k) => { if (fl.indexOf(g) <= i) p = k; }); return p; }
 function say(h, p, b, q) {
-  sayEl.querySelector('b').textContent = h; sayEl.querySelector('span').textContent = p || '';
+  sayEl.querySelector('b').textContent = h; sayEl.querySelector('.p').textContent = p || '';
+  const m = COUNTED.has(STATE.id) && (p || '').match(/(\d+ of \d+|\d+%)/); sayEl.querySelector('.ct').textContent = m ? m[1] : '';
+  sayW.hidden = !p || DESIGN.on; if (sheetOn()) sheetFill();
   sayB.hidden = !b; if (b) { sayB.textContent = b; if (HP.sw) { delete sayB.dataset.felt; hpFeel(sayB); hpUI(); } } oneNext(); sayQ.hidden = !q; if (q) sayQ.textContent = q;
   const pip = pipOf(STATE.id), pe = sayEl.querySelector('.pips'), n = GROUPS[PLACE.id].length;
   if (pe.children.length !== n) pe.innerHTML = '<i></i>'.repeat(n);
   [...pe.children].forEach((e, i) => { e.className = i < pip ? 'd' : i === pip ? 'c' : ''; });
   document.querySelectorAll('#stepList [data-go]').forEach((e, i) => { e.classList.toggle('cur', i === pip); e.classList.toggle('done', i < pip); });
 }
-function quiet() { return WATCH.on ? 'Play it myself' : STATE.id === FLOW[PLACE.id][0] ? 'Or just watch' : ''; }
-function showStep(tip) { const s = stepText(STATE.id); say(s.h, fill(tip || s.p), s.b, quiet()); }
+function quiet() { return WATCH.on ? 'Play it myself' : ''; }
+// a tip (a nudge, a count) takes the goal line's place for a moment; the step's why stays in the sheet
+function showStep(tip) { const s = stepText(STATE.id); say(tip || fill(s.h), fill(s.p), s.b, quiet()); }
+// the why: opens on demand from Why?, and by itself when a step has finished (her web is done, how she knew); any tap closes it
+const sheetOn = () => sheetEl.classList.contains('on');
+function sheetFill() { sheetEl.querySelector('b').textContent = sayEl.querySelector('b').textContent; sheetEl.querySelector('p').textContent = sayEl.querySelector('.p').textContent; }
+function sheetOpen() { if (DESIGN.on || CLEAN || !sayEl.querySelector('.p').textContent) return; sheetFill(); document.body.classList.add('sheeting'); cornerH(); sheetEl.classList.add('on'); sheetEl.setAttribute('aria-hidden', 'false'); sayW.setAttribute('aria-expanded', 'true'); }
+function sheetClose() { if (!sheetOn()) return; sheetEl.classList.remove('on'); document.body.classList.remove('sheeting'); cornerH(); sheetEl.setAttribute('aria-hidden', 'true'); sayW.setAttribute('aria-expanded', 'false'); }
+sayW.addEventListener('click', e => { e.stopPropagation(); start(); sheetOn() ? sheetClose() : sheetOpen(); feel('tap'); });
+addEventListener('pointerdown', e => { if (sheetOn() && !sayW.contains(e.target)) sheetClose(); }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOn()) { sheetClose(); e.stopImmediatePropagation(); } }, true);
 function go(id) {
   Object.assign(STATE, { id, t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0, q: 0, auto: 0, lay: null, done1: 0, caught: 0 }); if (!FING.down) { STATE.sx = STATE.sy = undefined; } WATCH.t = 0; WATCH.did = 0; ACT.q.length = 0;
   if (id === 'rest' || id === 'rest2' || id === 'pluck' || id === 'free') clearScene(id);
   if (/^why|nwhy|bwhy|built/.test(id)) sound.chime();
   showStep(); feel('tap'); chUI(); landUI();
+  if (dReady(id)) sheetClose(); else if (/^why|nwhy|bwhy|built/.test(id)) sheetOpen(); else sheetClose();
 }
 function clearScene(id) {
   for (const f of flies) if (f.st === 'stuck' || f.st === 'wrapping') freeFly(f);
@@ -2032,7 +2067,7 @@ function setPlace(id, step, des) {
   const p = PL.find(x => x.id === id) || PL[0]; if (!GATE(p.id)) return false;
   // a designed spider (l-design.js) takes the place of its own, at her size; any other visit puts the place's own spider back
   if (!des) DSG.active = false;
-  PLACE = p; PLC = p.cm * (DSG.active ? DSG.plcK : 1); SPS = DSG.active ? DSG.spec : SPEC[p.id];
+  PLACE = p; PLC = p.cm * (DSG.active ? DSG.plcK : 1); SPS = DSG.active ? DSG.spec : SPEC[p.id]; $('#bDCard').hidden = !DSG.active;
   RATE = 1; HOLDR = 0; HIST.length = 0; HPOS = -1; NX.on = false; BACK.to = -1; TORN.length = 0; REP.st = ''; LAPSE.on = false; LAPSE.ph = ''; SCALES.length = 0; WX.drops.length = 0; SKY.k = -1e15; skyUpd(); dewStart(); NIGHT = p.kind === 'net' ? .6 : p.kind === 'bolas' ? .7 : 0; AIR = p.kind === 'bell' ? 1.6 : .7;
   flies.length = 0; leaves.length = 0; PREY = null; CHG.on = false; CHG.k = ''; CHG.ask = ''; MINIS.length = 0;
   Object.assign(NETS, { line: 0, comb: 0, held: 0, cast: 0, castT: 0, hit: false, beetles: [], dark: 0, darkTo: 0, catches: 0, wrapT: 0, scaf: 0, reknit: 0, hitDone: false });
@@ -2096,12 +2131,14 @@ function stepUpd(dt) {
   const id = STATE.id; STATE.t += dt; const F = FING; growUpd(dt);
   if (PLACE.kind === 'net') netUpd(dt); else if (PLACE.kind === 'bolas') bolasUpd(dt); else if (PLACE.kind === 'bell') bellUpd(dt);
   chUpd(dt);
-  const onHer = F.down && dist(herPt(), F.x, F.y) < Math.max(44, 2.2 * BS * K0);
+  // a hold is the Hold button's (or Just watch's) virtual finger: a real finger resting on her would cover her, so it only listens
+  const held = F.down && F.virt, onHer = F.down && dist(herPt(), F.x, F.y) < Math.max(44, 2.2 * BS * K0);
   const onHub = F.down && Math.hypot(F.x - SX[HUB], F.y - SY[HUB]) < Math.max(30, 1.4 * K0);
+  const useHold = () => { if (F.down && !F.virt && F.t > .8) nudge('Keep a finger on Hold, bottom left.', 0); };
   const nudge = (txt, after = 5) => { if (STATE.t > after && STATE.tipT < STATE.t - 7) { STATE.tipT = STATE.t; showStep(txt); } };
   // ── an orb, built thread by thread
   if (id === 'line') {
-    if (!DRIFT.on) { if (onHer) { STATE.hold += dt; if (STATE.hold > .55) { const bR = G.bridgeN[G.bridgeN.length - 1]; Object.assign(DRIFT, { on: true, t: 0, from: [SP.x, SP.y], to: [X0[bR], Y0[bR]], caught: false }); sound.tick(300, .03, -.5); } } else { STATE.hold = 0; if (F.down && F.t > .8) nudge('Hold your finger on her, at the top left.', 0); } }
+    if (!DRIFT.on) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { const bR = G.bridgeN[G.bridgeN.length - 1]; Object.assign(DRIFT, { on: true, t: 0, from: [SP.x, SP.y], to: [X0[bR], Y0[bR]], caught: false }); sound.tick(300, .03, -.5); } } else { STATE.hold = 0; useHold(); } }
     else if (!DRIFT.caught) { DRIFT.t += dt / 2.4; if (DRIFT.t >= 1) { DRIFT.caught = true; DRIFT.t = 1; sound.tick(520, .04, .6); grow(setLine, .8, () => { DRIFT.on = false; award('silk'); go('y'); }); } }
     return;
   }
@@ -2121,14 +2158,14 @@ function stepUpd(dt) {
   if (id === 'out' || id === 'in') {
     const turns = TURNS[id] * (PLACE.id === 'garden' ? 1 : .75); STATE.acc += circle(F); const p = clamp(STATE.acc / (turns * TAU), 0, 1);
     if (id === 'out') { if (p > BLD.temp) { setTemp(p); if (Math.floor(p * 40) !== Math.floor(STATE.q)) sound.tick(300 + 300 * p, .02); STATE.q = p * 40; } atFront(TEMP, BLD.temp); if (p >= 1) go('in'); }
-    else { if (p > BLD.sticky) { setSticky(p); if (Math.floor(p * 60) !== Math.floor(STATE.q)) sound.tick(700 - 300 * p, .018); STATE.q = p * 60; } atFront(SPIRAL, BLD.sticky, true); if (p >= 1) { webFull(); saveWeb(); walkTo(0, .05, 3); setTimeout(() => { SP.mode = 'hub'; SP.ang = Math.PI / 2; }, 900); award('build'); go('built'); } }
+    else { if (p > BLD.sticky) { setSticky(p); if (Math.floor(p * 60) !== Math.floor(STATE.q)) sound.tick(700 - 300 * p, .018); STATE.q = p * 60; } atFront(SPIRAL, BLD.sticky, true); if (p >= 1) { webFull(); saveWeb(); walkTo(0, .05, 3); setTimeout(() => { if (!SP.prey && !/walk|wrap|back|settle/.test(SP.mode)) { SP.mode = 'hub'; SP.ang = Math.PI / 2; } }, 900); award('build'); go('built'); } }
     if (!F.down && STATE.t > 4) nudge('Put a finger near the middle and move it round and round.', 4);
     return;
   }
   // ── feel the web (orb and bell)
   if (id === 'rest' || id === 'rest2') {
-    if (onHub) { STATE.hold += dt; if (STATE.hold > .5) go(id === 'rest' ? 'wait' : 'leaf'); }
-    else { STATE.hold = 0; if (F.down && F.t > .8 && STATE.tipT < STATE.t - 4) { STATE.tipT = STATE.t; showStep('A little closer to the middle, where she sits.'); } }
+    if (held && onHub) { STATE.hold += dt; if (STATE.hold > .5) go(id === 'rest' ? 'wait' : 'leaf'); }
+    else { STATE.hold = 0; useHold(); }
   } else if (id === 'wait') {
     if (STATE.t > 1.6 && !PREY) PREY = PLACE.kind === 'bell' ? sendSlater(1) : sendFly(landingSpot(params.has('flyat') ? +params.get('flyat') : 28, .66));
     if (PREY && PREY.st === 'stuck' && PREY.t > .15) go('find');
@@ -2137,7 +2174,7 @@ function stepUpd(dt) {
     const [fx, fy] = flyScreen(f), d = F.down ? Math.hypot(F.x - fx, F.y - fy) : 1e9;
     if (d < Math.max(26, 1.0 * K0)) { f.found = true; goTo(f); go('wrap'); sound.chime(); feel('good'); return; }
     if (STATE.t > 30 && !f.found) { goTo(f); go('wrap'); showStep('She found it herself.'); return; }
-    if (!F.down && STATE.t > 5 && STATE.tipT < STATE.t - 6) { STATE.tipT = STATE.t; showStep('Rest on the middle first, then slide out along the thread that shakes most.'); }
+    if (!F.down && STATE.t > 5 && STATE.tipT < STATE.t - 6) { STATE.tipT = STATE.t; showStep('Slide a finger out along the thread that shakes most.'); }
   } else if (id === 'wrap') {
     if (SP.mode === 'hub' && STATE.t > 1) { award('catch'); go('why1'); }
   } else if (id === 'leaf') {
@@ -2152,7 +2189,7 @@ function stepUpd(dt) {
   }
   // ── the net-casting spider
   else if (id === 'nline') {
-    if (!STATE.busy) { if (onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.4); grow(t => { NETS.line = t; }, 1.6, () => { sound.tick(520, .03, .4); grow(t => { NETS.scaf = t; SP.x = lerp(NET.A[0] + 1, NET.hang[0], t); SP.y = lerp(NET.A[1] + .8, NET.hang[1], t); }, 1.6, () => { SP.pose = netPose; go('comb'); }); }); } } else { STATE.hold = 0; if (F.down && F.t > .8) nudge('Hold your finger on her, on the twig.', 0); } }
+    if (!STATE.busy) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.4); grow(t => { NETS.line = t; }, 1.6, () => { sound.tick(520, .03, .4); grow(t => { NETS.scaf = t; SP.x = lerp(NET.A[0] + 1, NET.hang[0], t); SP.y = lerp(NET.A[1] + .8, NET.hang[1], t); }, 1.6, () => { SP.pose = netPose; go('comb'); }); }); } } else { STATE.hold = 0; useHold(); } }
   } else if (id === 'comb') {
     if (NETS.comb >= 1) { award('silk'); go('ready'); }
     else if (!F.down && STATE.t > 5) nudge('Move your finger back and forth over the glowing patch under her.', 5);
@@ -2169,9 +2206,9 @@ function stepUpd(dt) {
   }
   // ── the bolas spider
   else if (id === 'tline') {
-    if (!STATE.busy) { if (onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.3); grow(t => { BOL.line = t; }, 1.4, () => { sound.tick(520, .03, .3); award('silk'); go('bwait'); }); } } else { STATE.hold = 0; if (F.down && F.t > .8) nudge('Hold your finger on her, under the leaf.', 0); } }
+    if (!STATE.busy) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.3); grow(t => { BOL.line = t; }, 1.4, () => { sound.tick(520, .03, .3); award('silk'); go('bwait'); }); } } else { STATE.hold = 0; useHold(); } }
   } else if (id === 'bwait') {
-    const resting = F.down && dist(herPt(), F.x, F.y) < Math.max(70, 4 * K0);
+    const resting = held && dist(herPt(), F.x, F.y) < Math.max(70, 4 * K0); useHold();
     if (resting) STATE.hold += dt;
     if (!BOL.moth && (STATE.hold > .5 || STATE.t > 7)) sendMoth();
     if (BOL.moth) wings(dt, resting);
@@ -2308,7 +2345,7 @@ const combRect = () => { const a = scr(-1.25, .45), b = scr(1.25, 3.2); return [
 const sheetRect = () => { const a = scr(-3.1, -2.2), b = scr(3.1, 2.2); return [a[0], a[1], b[0], b[1]]; };
 const inRect = (r, x, y, m = 24) => x > Math.min(r[0], r[2]) - m && x < Math.max(r[0], r[2]) + m && y > Math.min(r[1], r[3]) - m && y < Math.max(r[1], r[3]) + m;
 function fingerDown(x, y, virt) {
-  Object.assign(FING, { down: true, x, y, px: x, py: y, t: 0, virt: !!virt, plucks: 0, moved: 0, path: [[x, y]], sent: false, flick: !virt && flickStart(x, y), tore: 0 });
+  Object.assign(FING, { down: true, hold: false, x, y, px: x, py: y, t: 0, virt: !!virt, plucks: 0, moved: 0, path: [[x, y]], sent: false, flick: !virt && flickStart(x, y), tore: 0 });
   STATE.sx = x; STATE.sy = y; STATE.done1 = 0;
   if (webby()) { const w = unproject(x, y); if (w) listenAt(w[0], w[1], 'finger'); }
   if (!virt) { start(); sound.unlock(); }
@@ -2338,6 +2375,7 @@ function fingerMove(x, y) {
 }
 function fingerUp() {
   if (!FING.down) return; FING.down = false; HX.cont(0, 0); sound.humStop();
+  if (FING.hold) { FING.hold = false; if (webby()) spiderListen(); return; }     // Hold let go: no pluck, no tap
   const id = STATE.id;
   if (TEARARM && FING.tore) { TEARARM = false; showStep('A gap. She will come and mend it.'); }
   if (FING.flick && flickEnd()) { FING.flick = false; return; }
@@ -2493,31 +2531,30 @@ function overlay() {
   const id = STATE.id, rings = [], f = FING.down && !FING.virt, rr = Math.max(22, 1.2 * K0); let sw = '';
   const ln = (a, b) => `M${(a[0] + FXo).toFixed(1)} ${(a[1] + FYo).toFixed(1)}L${(b[0] + FXo).toFixed(1)} ${(b[1] + FYo).toFixed(1)}`;
   const rect = r => `M${(r[0] + FXo).toFixed(1)} ${(r[1] + FYo).toFixed(1)}H${(r[2] + FXo).toFixed(1)}V${(r[3] + FYo).toFixed(1)}H${(r[0] + FXo).toFixed(1)}Z`;
-  if (!started && !CLEAN) rings.push([...herPt(), Math.max(24, 2.2 * BS * K0)]);
-  else if (started && !f && CHG.on && CHG.ask && !(WATCH.on && ACT.q.length)) {     // a change that waits for the visitor: cast, or swing at the late moth
+  if (started && !f && CHG.on && CHG.ask && !(WATCH.on && ACT.q.length)) {     // a change that waits for the visitor: cast, or swing at the late moth
     const p = herPt();
     if (CHG.ask === 'cast' || !(BOL.drop > 0)) { rings.push([...p, 20]); sw = ln(p, [p[0], p[1] + Math.max(100, 5 * K0)]); }
     else { const q = scr(...bolaBall()); sw = ln([q[0] - 70, q[1] - 20], [q[0] + 70, q[1] - 20]); }
   }
   else if (started && !f && !CHG.on && !(WATCH.on && ACT.q.length)) {
-    if ((id === 'line' && !DRIFT.on) || id === 'nline' || id === 'tline' || id === 'ready') rings.push([...herPt(), Math.max(24, 2.2 * BS * K0)]);
+    if (id === 'ready') rings.push([...herPt(), Math.max(24, 2.2 * BS * K0)]);
     else if (id === 'y' && !STATE.busy) { const p = bridgeMid(); rings.push([...p, 18]); sw = ln(p, [p[0], p[1] + Math.max(110, .6 * R * K0)]); }
     else if (id === 'frame') G.fN.forEach((n, i) => { if (!BLD.frame.has(i)) rings.push([SX[n], SY[n], 16]); });
     else if (id === 'spokes' && !STATE.auto) { const i = suggSpoke(); if (i >= 0) { const e = RADS[i].nodes[RADS[i].nodes.length - 1]; rings.push([SX[HUB], SY[HUB], 18]); sw = ln([SX[HUB], SY[HUB]], [SX[e], SY[e]]); } }
     else if (id === 'out' || id === 'in') { const r = Math.max(48, .42 * R * K0), c = [SX[HUB] + FXo, SY[HUB] + FYo]; const R1 = r.toFixed(1); sw = `M${(c[0] + r).toFixed(1)} ${c[1].toFixed(1)}A${R1} ${R1} 0 1 1 ${(c[0] - r).toFixed(1)} ${c[1].toFixed(1)}A${R1} ${R1} 0 1 1 ${(c[0] + r).toFixed(1)} ${c[1].toFixed(1)}`; }
-    else if (id === 'rest' || id === 'rest2' || id === 'wait' || id === 'find') rings.push([SX[HUB], SY[HUB], rr]);     // a finger lifted mid-listen: back to the middle
+    else if (id === 'find' && !(FING.down && FING.hold)) rings.push([SX[HUB], SY[HUB], rr]);     // slide out from the middle
     else if (id === 'pluck') { const ra = RADS[Math.floor(RADS.length * .2)].a, r = R * .55, n = [-Math.sin(ra), Math.cos(ra)]; sw = ln(scr(Math.cos(ra) * r - n[0] * 1.6, Math.sin(ra) * r - n[1] * 1.6), scr(Math.cos(ra) * r + n[0] * 1.6, Math.sin(ra) * r + n[1] * 1.6)); }
     else if (id === 'comb') sw = rect(combRect());
     else if (id === 'sheet') sw = rect(sheetRect());
     else if (id === 'cast' || id === 'drop') { const p = herPt(); rings.push([...p, 20]); sw = ln(p, [p[0], p[1] + Math.max(100, 5 * K0)]); }
-    else if (id === 'bwait') rings.push([...herPt(), Math.max(30, 3 * K0)]);
     else if (id === 'swing' && BOL.drop > 0) { const p = scr(...bolaBall()); sw = ln([p[0] - 70, p[1] - 20], [p[0] + 70, p[1] - 20]); }
     else if (id === 'air' && !STATE.busy) { proj(-1, SURF, 0); rings.push([PO[0], PO[1], 20]); }
   }
   // the next glow comes within two seconds: a step whose glow would be hidden still lights the button that answers it
   RINGS.forEach((c, i) => { const r = rings[i]; if (r) { c.setAttribute('cx', (r[0] + FXo).toFixed(1)); c.setAttribute('cy', (r[1] + FYo).toFixed(1)); c.setAttribute('r', r[2].toFixed(1)); } else if (c.getAttribute('r') !== '0') c.setAttribute('r', 0); });
   ovHub.setAttribute('r', 0);
-  ovTip.setAttribute('r', VF.vis && WATCH.on ? (VF.down ? 15 : 19) : 0); ovTip.setAttribute('cx', (VF.x + FXo).toFixed(1)); ovTip.setAttribute('cy', (VF.y + FYo).toFixed(1));
+  const hf = FING.down && FING.hold, tx = hf ? FING.x : VF.x, ty = hf ? FING.y : VF.y;
+  ovTip.setAttribute('r', hf ? 15 : VF.vis && WATCH.on ? (VF.down ? 15 : 19) : 0); ovTip.setAttribute('cx', (tx + FXo).toFixed(1)); ovTip.setAttribute('cy', (ty + FYo).toFixed(1));
   if (ovSw.getAttribute('d') !== sw) ovSw.setAttribute('d', sw);
 }
 
@@ -2561,6 +2598,7 @@ function up(e) {
   if (gest && (gest.two ? ptrs.size < 2 : true)) { if (!ptrs.size) gest = null; return; }
   // a double tap puts the view back
   const now = performance.now(), quick = now - p.t < 300 && Math.hypot(p.x - p.x0, p.y - p.y0) < 10;
+  if (quick && DSG.active && !WATCH.on && STATE.id !== 'ready' && dist(herPt(), p.x, p.y) < Math.max(30, 2.4 * BS * K0)) { openDesignCard(); lastTap.t = 0; return; }
   if (quick) { if (now - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 40 && !camHome()) { resetView(); lastTap.t = 0; } else lastTap = { t: now, x: p.x, y: p.y }; }
 }
 function wheel(e) { e.preventDefault(); wake(); cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * .0015), .8, 4.5); camT.on = false; updReset(); }
@@ -2616,7 +2654,7 @@ function openJr() { closeMenus(); closeCard(); jrList(); jrEl.classList.add('ope
 function closeJr() { if (!jrEl.classList.contains('open')) return; jrEl.classList.remove('open'); jrEl.setAttribute('aria-hidden', 'true'); jrEl.setAttribute('inert', ''); LASTNEW = ''; }
 let CARD = null;
 function openCard(pid, i) {
-  const p = PL.find(x => x.id === pid), c = p.cards[i], got = has(pid, c.k); CARD = [pid, i];
+  const p = PL.find(x => x.id === pid), c = p.cards[i], got = has(pid, c.k); CARD = [pid, i]; sheetClose();
   cardEl.querySelector('.k').textContent = `${KL[c.k]} · ${p.sp}`; cardEl.querySelector('h3').textContent = got ? c.t : 'Not found yet';
   cardEl.querySelector('.x').textContent = got ? c.x : c.hint;
   cardEl.querySelector('.nums').innerHTML = got ? c.nums.map(([v, u, l]) => u === '°C' ? `<div><b>${tu(v)}</b><span>${l}</span></div>` : `<div><b>${v}${u ? `<small>${u}</small>` : ''}</b><span>${l}</span></div>`).join('') : '';
@@ -2664,6 +2702,33 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.cor')) c
 // (the dock used to dim while a finger was on the web; its class was taken off before the finger was let go, so it stayed dim and untappable. Never again: the controls stay as they are on touch)
 document.querySelectorAll('.cor [data-x]').forEach(b => b.addEventListener('click', () => setTimeout(closeMenus, 60)));
 $('#bWatch').addEventListener('click', () => { start(); sound.unlock(); if (WATCH.on) pauseWatch(); });
+// how much of the screen the bottom-left corner takes, for what must clear it (the why, a toast, a popup)
+function cornerH() { const el = DESIGN.on ? $('#dsg') : $('#cL'); if (!el) return; const r = el.getBoundingClientRect(); document.documentElement.style.setProperty('--cLB', Math.round(r.height ? innerHeight - r.top : 0) + 'px'); document.documentElement.style.setProperty('--cLW', Math.round(r.width) + 'px'); }
+new ResizeObserver(cornerH).observe($('#cL')); addEventListener('resize', cornerH);
+// ───────────────────────────────────────────── Hold: press and keep a finger on it, and it rests a finger on the web for you
+// (on her for a line, on the middle to feel), so the hand never covers her. It lets go when the finger lifts.
+const bHold = $('#bHold'), HOLDS = new Set(['line', 'nline', 'tline', 'rest', 'rest2', 'wait', 'leaf', 'bwait']);
+function holdTarget() { const id = STATE.id; return (PLACE.kind === 'orb' || PLACE.kind === 'bell') && id !== 'line' ? [SX[HUB], SY[HUB]] : herPt(); }
+function holdDown(e) {
+  if (DESIGN.on) return; start(); sound.unlock(); if (WATCH.on) stopWatch(true); closeMenus(); closeCard();
+  if (FING.down && !FING.virt) return;                      // a finger is already on the web
+  if (FING.down) fingerUp();
+  const [x, y] = holdTarget(); fingerDown(x, y, true); FING.hold = true; FING.hid = STATE.id; bHold.setAttribute('aria-pressed', 'true'); feel('tap');
+  try { if (e && e.pointerId !== undefined) bHold.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function holdUp() { if (bHold.getAttribute('aria-pressed') !== 'true') return; bHold.setAttribute('aria-pressed', 'false'); if (FING.down && FING.hold) fingerUp(); }
+bHold.addEventListener('pointerdown', holdDown);
+for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) bHold.addEventListener(k, holdUp);
+bHold.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('contextmenu', e => e.preventDefault());
+bHold.addEventListener('click', e => e.stopPropagation());
+// keep it on the right spot as the steps change under it, and light it when it is the thing to do
+function holdUpd() {
+  const on = FING.down && FING.hold;
+  if (on && FING.hid !== STATE.id) { FING.hid = STATE.id; const [x, y] = holdTarget(); if (Math.hypot(x - FING.x, y - FING.y) > 24) { fingerUp(); fingerDown(x, y, true); FING.hold = true; FING.hid = STATE.id; } }
+  if (!on && bHold.getAttribute('aria-pressed') === 'true') bHold.setAttribute('aria-pressed', 'false');
+  const want = started && !WATCH.on && !on && HOLDS.has(STATE.id) && !(STATE.id === 'line' && DRIFT.on) && !((STATE.id === 'nline' || STATE.id === 'tline') && STATE.busy);
+  if (bHold.classList.contains('glow') !== want) bHold.classList.toggle('glow', want);
+}
 $('#bWatchM').addEventListener('click', () => { start(); sound.unlock(); WATCH.on ? stopWatch() : startWatch(); });
 $('#bNext').addEventListener('click', () => nextStep());
 $('#bChange').addEventListener('click', doChange); $('#bChangeM').addEventListener('click', doChange);
@@ -2935,7 +3000,8 @@ function trUI() {
   $('#bRew').setAttribute('aria-pressed', RATE < 0); $('#bFwd').setAttribute('aria-pressed', RATE > 1);
   $('#trRate').textContent = RATE === 1 ? '' : (RATE < 0 ? '◀ ' : '') + Math.abs(RATE) + '×';
 }
-function oneNext() { const b = $('#bStep'); if (!b) return; const sayNext = !sayB.hidden && sayEl.classList.contains('on') && !document.body.classList.contains('carded'); if (b.hidden !== sayNext) b.hidden = sayNext; }
+// one Next, on the goal line: the step's own button when it has one (Next, Play freely), else the plain Next; none in the designer
+function oneNext() { const b = $('#bStep'); if (!b) return; const hide = DESIGN.on || !sayB.hidden || STATE.id === 'free'; if (b.hidden !== hide) b.hidden = hide; }
 function trDraw() {
   if (!trEl || CLEAN) return; const fl = FLOW[PLACE.id], i = Math.max(0, fl.indexOf(STATE.id));
   let p = i / Math.max(1, fl.length - 1); if (PLACE.kind === 'orb' && fl.indexOf('built') > i) p = buildB() / 6 * fl.indexOf('built') / (fl.length - 1);
@@ -3141,7 +3207,7 @@ function openNote(id) {
   cardEl.querySelector('.x').textContent = got ? c.x : 'Comes in free play: choose what lands, or change the weather.';
   cardEl.querySelector('.nums').innerHTML = got ? c.nums.map(([v, u, l]) => `<div><b>${v}${u ? `<small>${u}</small>` : ''}</b><span>${l}</span></div>`).join('') : '';
   cardEl.querySelector('.src').innerHTML = got ? 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return k < 0 ? s : SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.' : '';
-  cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
+  sheetClose(); cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
 }
 function notesHTML() { const n = J.n || {}, got = NOTES.filter(c => n[c.id]).length; return `<div class="pl notes"><div class="ph"><div class="pw"><div class="pn">Field notes</div><div class="ps">${got} of ${NOTES.length}. Extra cards from free play; they do not count towards the stars.</div></div></div><div class="cs">${NOTES.map(c => `<button class="c${n[c.id] ? ' got' : ''}" data-nt="${c.id}"><small>Note</small>${n[c.id] ? c.t : '?'}</button>`).join('')}</div></div>`; }
 
@@ -3227,7 +3293,8 @@ function insDraw(f, flap, blur, tw) {
 }
 
 // ═════ l-design.js
-// ───────────────────────────────────────────── design a spider: a few real choices, each with its meaning; only real combinations build
+// ───────────────────────────────────────────── design a spider: a few real choices, each with its meaning. Any mix builds;
+// her card says, kindly, if no known spider has her mix, and offers to make her like a real one.
 // She is shown large on a plain leaf, from above, at a body length's distance; then she goes to the place her silk belongs to and builds and hunts there.
 const DESIGN = { on: false, d: null, t: 0 };
 const DSG = { active: false, d: null, spec: null, plcK: 1, orb: null, sp: null };
@@ -3248,23 +3315,30 @@ const DMEAN = {
   legs: { long: 'Long, thin legs reach far across the threads.', stout: 'Short, stout legs: a sturdy, slow-moving spider.', fwd: 'Front legs held forward.', out: 'Front legs spread out to the sides.' },
   silk: { orb: 'An orb web: a wheel of spokes and a sticky spiral.', net: 'A small square net, held in four legs and thrown over prey.', bolas: 'One line with a sticky ball, swung at moths at night.', bell: 'A silk bell under water, filled with air from the surface.' }
 };
+const DNAME = { col: { cross: 'cross-backed', green: 'leaf-green', bark: 'bark-brown', gold: 'gold-banded', bright: 'bright', silver: 'silver', dropping: 'bird-dropping' }, silk: { orb: 'orb weaver', net: 'net-caster', bolas: 'bolas spider', bell: 'bell spider' } };
+const dSize = d => d.size >= 10 ? d.size / 10 + ' cm' : d.size + ' mm';
+function dName(d) { return `Your ${dSize(d)} ${DNAME.col[d.col] || ''} ${DNAME.silk[d.silk] || 'spider'}`.replace(/\s+/g, ' '); }
+// "the garden orb weaver", "a ray spider", "Darwin's bark spider"
+function realName(c) { return /^A /.test(c.n) ? 'a ' + c.n.slice(2) : /^Darwin/.test(c.n) ? c.n : 'the ' + c.n[0].toLowerCase() + c.n.slice(1); }
+// every mismatch put right, one after another: her nearest real self
+function dReal(d) { const r = Object.assign({}, d); for (let k = 0; k < 12; k++) { const o = dCheck(r); if (!o) break; Object.assign(r, o.fix); } return r; }
 const DDEF = { size: 10, abd: 'round', col: 'cross', eyes: 'orb', legs: 'long', front: 'out', silk: 'orb' };
-// only real combinations: each check finds a mismatch and the nearest real choice
+// what no known spider has together: each check finds one, says why in a line (m) and in a few words (s), and the nearest real choice (fix)
 function dCheck(d) {
-  if (d.eyes === 'jump') return { m: 'Big front eyes are a jumping spider\'s: she hunts by sight, by day, and most jumping spiders spin no web at all (Portia, one that does, spins a tangle). Try eight small eyes.', fix: { eyes: 'orb' }, b: 'Eight small eyes' };
-  if (d.silk === 'net' && d.eyes !== 'net') return { m: 'A net-caster throws her net in the dark: she needs the two giant eyes to see prey walk below her.', fix: { eyes: 'net' }, b: 'Two giant eyes' };
-  if (d.eyes === 'net' && d.silk !== 'net') return { m: 'Giant night eyes belong to the net-casting spider, who holds her net and looks down. Try a net.', fix: { silk: 'net' }, b: 'A net' };
-  if (d.silk === 'net' && d.abd !== 'long') return { m: 'Net-casters have long, stick-thin bodies. Try long.', fix: { abd: 'long' }, b: 'Long body' };
-  if (d.silk === 'net' && (d.size < 10 || d.size > 20)) return { m: 'A net-casting spider\'s body is about 2.5 cm. Try 2 cm.', fix: { size: 20 }, b: '2 cm' };
-  if (d.silk === 'bell' && d.col !== 'silver') return { m: 'The bell needs a body that holds air: dense water-repellent hairs, which shine silver under water. Try silver.', fix: { col: 'silver' }, b: 'Silver' };
-  if (d.silk === 'bell' && (d.size < 5 || d.size > 20)) return { m: 'Diving bell spiders are about 8 to 13 mm. Try 1 cm.', fix: { size: 10 }, b: '1 cm' };
-  if (d.silk === 'bell' && d.abd !== 'round') return { m: 'A diving bell spider\'s body is plain and round, to carry its silver skin of air. Try round.', fix: { abd: 'round' }, b: 'Round body' };
-  if (d.silk === 'bolas' && (d.abd === 'long' || d.abd === 'spiny')) return { m: 'Bolas spiders are round and lumpy, like a bird dropping on a leaf. Try bumpy.', fix: { abd: 'bumpy' }, b: 'Bumpy body' };
-  if (d.silk === 'bolas' && (d.size < 5 || d.size > 20)) return { m: 'Bolas spider females are about 1 to 2 cm. Try 1 cm.', fix: { size: 10 }, b: '1 cm' };
-  if (d.col === 'dropping' && d.silk === 'orb') return { m: 'Spiders dressed as bird droppings hunt moths at night by scent, not with an orb: the bolas spider swings a sticky ball, the bird-dropping spider grabs with its front legs. Try the line and sticky ball.', fix: { silk: 'bolas' }, b: 'Line and sticky ball' };
-  if (d.abd === 'spiny' && d.size > 10) return { m: 'Spiny orb weavers are small: 5 to 9 mm long, and wider than long. Try 5 mm.', fix: { size: 5 }, b: '5 mm' };
-  if (d.size === 50 && d.abd !== 'long') return { m: 'The only orb weavers this big are the golden orb weavers, with long bodies. Try long.', fix: { abd: 'long' }, b: 'Long body' };
-  if (d.size === 2 && d.silk === 'orb' && d.abd !== 'round') return { m: 'The tiniest orb weavers, ray spiders, are simple and round. Try round.', fix: { abd: 'round' }, b: 'Round body' };
+  if (d.eyes === 'jump') return { m: 'Big front eyes are a jumping spider\'s: she hunts by sight, by day, and most jumping spiders spin no web at all (Portia, one that does, spins a tangle). Try eight small eyes.', s: 'big front eyes belong to jumping spiders, which hunt by sight and mostly spin no web', fix: { eyes: 'orb' }, b: 'Eight small eyes' };
+  if (d.silk === 'net' && d.eyes !== 'net') return { m: 'A net-caster throws her net in the dark: she needs the two giant eyes to see prey walk below her.', s: 'a net-caster needs two giant eyes to see prey walk below her in the dark', fix: { eyes: 'net' }, b: 'Two giant eyes' };
+  if (d.eyes === 'net' && d.silk !== 'net') return { m: 'Giant night eyes belong to the net-casting spider, who holds her net and looks down. Try a net.', s: 'two giant night eyes go with the net-casting spider\'s net', fix: { silk: 'net' }, b: 'A net' };
+  if (d.silk === 'net' && d.abd !== 'long') return { m: 'Net-casters have long, stick-thin bodies. Try long.', s: 'net-casters have long, stick-thin bodies', fix: { abd: 'long' }, b: 'Long body' };
+  if (d.silk === 'net' && (d.size < 10 || d.size > 20)) return { m: 'A net-casting spider\'s body is about 2.5 cm. Try 2 cm.', s: 'net-casters are about 2.5 cm long', fix: { size: 20 }, b: '2 cm' };
+  if (d.silk === 'bell' && d.col !== 'silver') return { m: 'The bell needs a body that holds air: dense water-repellent hairs, which shine silver under water. Try silver.', s: 'a diving bell spider\'s air-holding hairs shine silver under water', fix: { col: 'silver' }, b: 'Silver' };
+  if (d.silk === 'bell' && (d.size < 5 || d.size > 20)) return { m: 'Diving bell spiders are about 8 to 13 mm. Try 1 cm.', s: 'diving bell spiders are about 8 to 13 mm', fix: { size: 10 }, b: '1 cm' };
+  if (d.silk === 'bell' && d.abd !== 'round') return { m: 'A diving bell spider\'s body is plain and round, to carry its silver skin of air. Try round.', s: 'a diving bell spider\'s body is plain and round', fix: { abd: 'round' }, b: 'Round body' };
+  if (d.silk === 'bolas' && (d.abd === 'long' || d.abd === 'spiny')) return { m: 'Bolas spiders are round and lumpy, like a bird dropping on a leaf. Try bumpy.', s: 'bolas spiders are round and lumpy', fix: { abd: 'bumpy' }, b: 'Bumpy body' };
+  if (d.silk === 'bolas' && (d.size < 5 || d.size > 20)) return { m: 'Bolas spider females are about 1 to 2 cm. Try 1 cm.', s: 'bolas spider females are about 1 to 2 cm', fix: { size: 10 }, b: '1 cm' };
+  if (d.col === 'dropping' && d.silk === 'orb') return { m: 'Spiders dressed as bird droppings hunt moths at night by scent, not with an orb: the bolas spider swings a sticky ball, the bird-dropping spider grabs with its front legs. Try the line and sticky ball.', s: 'spiders dressed as bird droppings hunt moths by scent, not with an orb', fix: { silk: 'bolas' }, b: 'Line and sticky ball' };
+  if (d.abd === 'spiny' && d.size > 10) return { m: 'Spiny orb weavers are small: 5 to 9 mm long, and wider than long. Try 5 mm.', s: 'spiny orb weavers are small, 5 to 9 mm', fix: { size: 5 }, b: '5 mm' };
+  if (d.size === 50 && d.abd !== 'long') return { m: 'The only orb weavers this big are the golden orb weavers, with long bodies. Try long.', s: 'the only orb weavers this big are golden orb weavers, with long bodies', fix: { abd: 'long' }, b: 'Long body' };
+  if (d.size === 2 && d.silk === 'orb' && d.abd !== 'round') return { m: 'The tiniest orb weavers, ray spiders, are simple and round. Try round.', s: 'the tiniest orb weavers, ray spiders, are round', fix: { abd: 'round' }, b: 'Round body' };
   return null;
 }
 // the real spider a design comes closest to: who, how big, one sourced line, and what the design is good and bad at
@@ -3339,41 +3413,64 @@ function dRows() {
   $('#dsgRows').innerHTML = DOPT.map(([key, lbl, opts]) => `<div class="drow"><div class="dl">${lbl}</div><div class="dch">${opts.map(([v, t]) => { const k = key === 'legs' && (v === 'fwd' || v === 'out') ? 'front' : key; return `<button data-k="${k}" data-v="${v}" aria-pressed="${String(d[k]) === String(v)}">${t}</button>`; }).join('')}</div></div>`).join('');
 }
 function dSay(key) {
-  const d = DESIGN.d, bad = dCheck(d), c = dClosest(d);
-  $('#dsgBuild').disabled = !!bad; $('#dsgBuild').classList.toggle('glow', !bad);
-  if (bad) say('Not quite a real spider', bad.m, 'Use: ' + bad.b, '');
-  else say(key ? DMEAN[key === 'front' ? 'legs' : key][d[key]] : 'Design a spider', `Closest real spider: ${c.n} (${c.la}). ${key ? '' : 'Every choice means something. Pick one in each row.'}`.trim(), '', '');
+  const d = DESIGN.d, odd = dCheck(d), c = dClosest(d);
+  $('#dsgBuild').disabled = false; $('#dsgBuild').classList.add('glow');
+  say(key ? DMEAN[key === 'front' ? 'legs' : key][d[key]] : 'Pick one in each row, then build her', `Closest real spider: ${c.n} (${c.la}).${odd ? ' No known spider has all of these together; she will build anyway.' : ''}`, '', '');
 }
 function openDesign() {
   start(); sound.unlock(); if (WATCH.on) stopWatch(true); closeMenus(); closeCard(); closeJr(); setRate(1); NX.on = false;
   DESIGN.on = true; DESIGN.d = Object.assign({}, DDEF, J.design || {}); DESIGN.t = 0; LEAF = null;
   cam.yaw = cam.pitch = cam.roll = cam.px = cam.py = 0; cam.zoom = 1; camT.on = false; camPrep();
-  document.body.classList.add('designing'); dsgEl.hidden = false; dRows(); dSay(); feel('tap');
+  document.body.classList.add('designing'); dsgEl.hidden = false; dsgEl.prepend(sayEl); dRows(); dSay(); feel('tap'); cornerH();
 }
-function closeDesign() { DESIGN.on = false; document.body.classList.remove('designing'); dsgEl.hidden = true; showStep(); trUI(); }
+function closeDesign() { DESIGN.on = false; document.body.classList.remove('designing'); dsgEl.hidden = true; $('#cL').insertBefore(sayEl, $('#tbar')); showStep(); trUI(); oneNext(); cornerH(); }
 // build: she goes where her silk belongs, and builds and hunts there with the same web, at her own size
 function designPlay() {
-  const d = DESIGN.d; if (dCheck(d)) return; J.design = Object.assign({}, d); saveJ();
+  const d = Object.assign({}, DESIGN.d); delete d.finds; J.design = Object.assign({}, d, { finds: {} }); saveJ();
   const c = dClosest(d), spec = dSpec(d), place = d.silk === 'net' ? 'net' : d.silk === 'bolas' ? 'bolas' : d.silk === 'bell' ? 'bell' : d.size >= 20 ? 'golden' : 'garden';
   const base = SPEC[place].len, p = PL.find(x => x.id === place);
-  DSG.active = true; DSG.d = d; DSG.spec = spec; DSG.sp = c;
+  DSG.active = true; DSG.d = d; DSG.spec = spec; DSG.sp = c; DSG.finds = {}; DSG.carded = false;
   // her size sets the web: its scale with her, and the threads (fewer spokes and turns on a small web)
-  DSG.plcK = p.kind === 'orb' ? Math.pow(spec.len / base, .8) : 1;
+  // (for a net, a line and drop, or a bell too: a giant swings a big line, a tiny one a small one; within what the scenes can show)
+  DSG.plcK = clamp(Math.pow(spec.len / base, .8), p.kind === 'orb' ? .1 : .35, p.kind === 'orb' ? 4 : 2.6);
   DSG.orb = p.kind === 'orb' ? { NR: d.size <= 2 ? 16 : d.size <= 5 ? 22 : d.size <= 10 ? 28 : d.size <= 20 ? 32 : 36, NT: d.size <= 2 ? 18 : d.size <= 5 ? 24 : d.size <= 10 ? 30 : 30 } : null;
-  closeDesign(); setPlace(place, undefined, true); start();
+  closeDesign(); closeCard(); setPlace(place, undefined, true); start(); $('#bDCard').hidden = false;
   loadT.querySelector('b').textContent = 'Your spider'; loadT.querySelector('span').textContent = `Closest: ${c.n} · ${p.n}`;
   loadT.classList.add('on'); clearTimeout(loadT.tm); loadT.tm = setTimeout(() => loadT.classList.remove('on'), 2200);
-  toastMsg(`Your ${d.size >= 10 ? d.size / 10 + ' cm' : d.size + ' mm'} spider, in ${p.short}. Her finds do not count towards the stars.`, true);
+  toastMsg(`${dName(d)}, in ${p.short}. Her card is in the Menu, or tap her. Her finds do not count towards the stars.`, true);
 }
-// her card: the closest real spider, one sourced line, and what this design is good and bad at
+// her card: her name, the real spider she comes closest to (and, kindly, if no known spider has her mix), good and hard, her finds
+const DPLUR = { beetle: 'beetles', fly: 'flies', midge: 'midges', aphid: 'aphids', mosquito: 'mosquitoes', moth: 'moths', lacewing: 'lacewings', bee: 'honeybees', ladybird: 'ladybirds', grasshopper: 'grasshoppers', mayfly: 'mayflies', dragonfly: 'dragonflies', slater: 'water slaters', flea: 'water fleas', larva: 'mosquito larvae' };
+function dFindsText(fd) { const e = Object.entries(fd || {}); if (!e.length) return 'nothing yet: keep a finger on Hold and wait'; return e.map(([k, n]) => n + ' ' + (n === 1 ? (INS[k] || { n: k }).n.toLowerCase() : DPLUR[k] || k)).join(', '); }
 function openDesignCard() {
-  const d = DESIGN.on ? DESIGN.d : DSG.d || J.design; if (!d) return; const c = dClosest(d), bad = dCheck(d); CARD = ['design'];
-  cardEl.querySelector('.k').textContent = 'Your spider'; cardEl.querySelector('h3').textContent = bad ? 'Not quite real yet' : `Closest: ${c.n}`;
-  cardEl.querySelector('.x').innerHTML = bad ? bad.m : `<i>${c.la}</i>. ${c.x}<br><b>Good at:</b> ${c.good}<br><b>Hard for her:</b> ${c.bad}<br><b>Hours:</b> ${d.eyes === 'net' || d.silk === 'bolas' ? 'she hunts at night' : d.silk === 'bell' ? 'day and night, under water' : 'her web works day and night'}.`;
-  cardEl.querySelector('.nums').innerHTML = `<div><b>${d.size >= 10 ? d.size / 10 : d.size}<small>${d.size >= 10 ? 'cm' : 'mm'}</small></b><span>your design's body</span></div>`;
-  cardEl.querySelector('.src').innerHTML = bad ? '' : 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return k < 0 ? s : SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.';
+  const d = DESIGN.on ? DESIGN.d : DSG.d || J.design; if (!d) return; const c = dClosest(d), odd = dCheck(d), fd = DESIGN.on ? null : DSG.active ? DSG.finds : (J.design || {}).finds;
+  sheetClose(); CARD = ['design']; DSG.cardK = (DSG.cardK || 0) + 1; const n = Object.values(fd || {}).reduce((a, b) => a + b, 0);
+  cardEl.querySelector('.k').textContent = 'Your spider'; cardEl.querySelector('h3').textContent = dName(d);
+  cardEl.querySelector('.x').innerHTML = (odd ? `<span class="odd">No known spider has these together: ${odd.s}. The closest real one is ${realName(c)}.</span>` : '')
+    + `<b>Closest real spider:</b> ${c.n} (<i>${c.la}</i>). ${c.x}<br><b>Good at:</b> ${c.good}<br><b>Hard for her:</b> ${c.bad}<br><b>Hours:</b> ${d.eyes === 'net' || d.silk === 'bolas' ? 'she hunts at night' : d.silk === 'bell' ? 'day and night, under water' : 'her web works day and night'}.`
+    + (fd ? `<br><b>Her finds:</b> ${dFindsText(fd)}.` : '')
+    + `<span class="acts">${odd ? '<button data-real class="gold">Make her like a real spider</button>' : ''}<button data-change>Change her</button></span>`;
+  cardEl.querySelector('.nums').innerHTML = `<div><b>${d.size >= 10 ? d.size / 10 : d.size}<small>${d.size >= 10 ? 'cm' : 'mm'}</small></b><span>her body</span></div>` + (fd ? `<div><b>${n}</b><span>caught so far</span></div>` : '');
+  cardEl.querySelector('.src').innerHTML = 'Sources: ' + c.src.map(s => { const k = SRC.findIndex(x => x.id === s); return k < 0 ? s : SRC[k].t.replace(/\..*$/s, '').replace(/<[^>]+>/g, '') + ` [${k + 1}]`; }).join('; ') + '. Full list in About.';
   cardEl.classList.add('on'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carded'); oneNext(); feel('tap');
+  if (HP.sw) cardEl.querySelectorAll('.acts button').forEach(b => { hpFeel(b); }); hpUI();
 }
+// what she catches, for her card (and kept with her design, so the card still has them next time)
+function dCatch(kind) {
+  if (!DSG.active || !kind) return; DSG.finds[kind] = (DSG.finds[kind] || 0) + 1;
+  if (J.design) { J.design.finds = Object.assign({}, DSG.finds); saveJ(); }
+  if (CARD && CARD[0] === 'design') openDesignCard();
+}
+// her card opens by itself once, when her silk is ready
+const DREADY = { orb: 'built', net: 'nwait', bolas: 'bwait', bell: 'rest' };
+function dReady(id) { if (!DSG.active || DSG.carded || id !== DREADY[PLACE.kind]) return false; DSG.carded = true; const k = DSG.cardK = (DSG.cardK || 0) + 1; setTimeout(() => { if (DSG.active && !DESIGN.on && DSG.cardK === k) openDesignCard(); }, 900); return true; }
+cardEl.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || !CARD || CARD[0] !== 'design') return;
+  if (t.dataset.real !== undefined) { e.stopPropagation(); const base = DESIGN.on ? DESIGN.d : DSG.d || J.design; DESIGN.d = dReal(Object.assign({}, DDEF, base)); delete DESIGN.d.finds; closeCard(); if (DESIGN.on) { dRows(); dSay(); } else designPlay(); }
+  else if (t.dataset.change !== undefined) { e.stopPropagation(); closeCard(); openDesign(); }
+});
+$('#bDCard').addEventListener('click', () => { start(); openDesignCard(); });
+if (dsgEl) new ResizeObserver(cornerH).observe(dsgEl);
 function designTileHTML() {
   const open = has('garden', 'build') || J.design; if (!open) return '';
   const c = J.design ? dClosest(Object.assign({}, DDEF, J.design)) : null;
@@ -3387,8 +3484,6 @@ if (dsgEl) {
     else if (b.id === 'dsgCard') openDesignCard();
     else if (b.id === 'dsgClose') closeDesign();
   });
-  // the gold button on the words at the top takes the suggested real choice
-  sayB.addEventListener('click', e => { if (!DESIGN.on) return; e.stopImmediatePropagation(); const bad = dCheck(DESIGN.d); if (bad) { Object.assign(DESIGN.d, bad.fix); dRows(); dSay(Object.keys(bad.fix)[0]); } }, true);
   addEventListener('keydown', e => { if (DESIGN.on && e.key === 'Escape') { closeDesign(); e.stopImmediatePropagation(); } }, true);
 }
 // which insects notice her, by her colours: yellow draws bees by day (and night insects), an ultraviolet-bright body draws pollinators
@@ -3406,7 +3501,7 @@ let last = performance.now(), simAcc = 0, T = 0;
 function update(dt) {
   T += dt; camStep(dt); camPrep();
   if (FING.down) FING.t += dt;
-  timeUpd(dt); nxUpd(dt); hpUpd(dt);
+  timeUpd(dt); nxUpd(dt); hpUpd(dt); holdUpd();
   if (DESIGN.on) { designUpd(dt); return; }
   // rewinding: the recorded build plays backwards; the threads still move as threads do
   if (RATE < 0) { if (rewindUpd(dt)) { physics(dt, 24); spiderUpd(dt); if (RATE < 0) return; } }
@@ -3465,7 +3560,7 @@ function boot() {
   window.__silk = { sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
     get PREY() { return PREY; }, get PLACE() { return PLACE.id; }, get T() { return T; },
     go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
-    hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
+    hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], herPt: () => { const p = herPt(); return [p[0] + FXo, p[1] + FYo]; }, dReal, dName, sheetOpen, sheetClose, scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
     disp() { let xy = 0, z = 0, ni = -1; for (let i = 0; i < NN; i++) { const d = Math.hypot(X[i] - X0[i], Y[i] - Y0[i]); if (d > xy) { xy = d; ni = i; } z = Math.max(z, Math.abs(Z[i])); } return [+xy.toFixed(2), +z.toFixed(2), +X0[ni].toFixed(1), +Y0[ni].toFixed(1)]; },
     bad() { let n = 0, mx = 0; for (let i = 0; i < NN; i++) { if (!isFinite(X[i] + Y[i] + Z[i])) n++; else mx = Math.max(mx, Math.hypot(X[i] - X0[i], Y[i] - Y0[i], Z[i])); } return [n, +mx.toFixed(2)]; },
