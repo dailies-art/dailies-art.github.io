@@ -489,7 +489,7 @@ void main(){ vec3 v=normalize(-vC), n=normalize(dot(vN,v)>0.?vN:-vN), P=vP, e=ve
   else if(K==2){ float g=n3(P*1.3); a=mix(vec3(.42,.58,.72),vec3(.66,.78,.86),g); ro=.22; sss=.8; e+=a*.05; ao=mix(.6,1.,ao); }
   else if(K==4){ float g=n3(P*1.6+float(id)); a=id==67?vec3(.86,.50,.48):id==68?vec3(.64,.13,.11):id>=62?mix(vec3(.66,.74,.44),vec3(.84,.86,.58),g):mix(vec3(.58,.74,.48),vec3(.74,.86,.60),g); n=bump(n,vC,n3(P*3.)*.08); ro=.30; sss=.62; e+=a*.07; ao=mix(.7,1.,ao); }
   else if(K==3){ float s=n3(P*vec3(2.4,.6,2.4)+2.); a=mix(vec3(.80,.62,.30),vec3(.96,.82,.52),s); ro=.30; sss=.5; e+=a*.10; ao=1.; }
-  else { float g=n3(P*.35+float(id)), h=n3(P*1.4+4.), k=n3(P*4.); a=OC[id>=54?id-33:min(id,20)]; if(id==12) a=vec3(.86,.56,.52); a*=.86+.22*g+.08*k; if(id==1){ float fo=abs(n3(P*vec3(.55,.55,.45))-.5); a*=.80+.5*smoothstep(.0,.16,fo); n=bump(n,vC,smoothstep(.0,.16,fo)*.5); } else n=bump(n,vC,h*.10+k*.03); if(id==5){ a*=.9+.2*smoothstep(.55,.7,n3(P*1.8)); sss=.8; } ro=id==7||id==6?.30:.36; sss=max(sss,.55); e+=a*.04; }
+  else { float g=n3(P*.35+float(id)), h=n3(P*1.4+4.), k=n3(P*4.); a=OC[id>=54?id-33:min(id,20)]; if(id==12) a=vec3(.86,.56,.52); a*=.86+.22*g+.08*k; if(id==1){ float fo=abs(n3(P*vec3(.55,.55,.45))-.5), fw=1.-smoothstep(.22,.45,length(fwidth(P))), fs=smoothstep(.0,.16,fo); a*=mix(.92,.80+.5*fs,fw)*.88; n=bump(n,vC,fs*.2*fw); } else n=bump(n,vC,h*.10+k*.03); if(id==5){ a*=.9+.2*smoothstep(.55,.7,n3(P*1.8)); sss=.8; } ro=id==7||id==6?.30:.36; sss=max(sss,.55); e+=a*.04; }
   a=a*a*.55+a*.46; e+=ge*ga; if(ga>.01) a=mix(a,ge*.6,min(.55,ga*.55)); vec3 c=lit(n,v,a,ro,sss,ao)+e; c+=uCutC*uCutA*exp(cu*.5)*1.6; f*=deep(vC); ${END} }`;
 // things as glass. 20 the skin, 23 muscle, 24 bone, 25 an organ. uSolid makes the skin nearly whole, as a person looks from outside
 const FS_G = `${PRE}
@@ -1258,7 +1258,7 @@ const SC = [
       if (st === 3) { if (KSP) TEMP.t = Math.max(37, TEMP.t - dt * .3); BD.hrT = 64 + 30 * (TEMP.t - 37) / 1.5; if (TEMP.t <= 37.02 && !ST.win) { ST.st = 4; BD.flushT = 0; todo(this.L, 4); feel('win'); win(); } }
       if (KSP && !ST.kp && (st === 0 || st === 2)) this.hit(); ST.kp = KSP; },
     paint() { const st = ST.st; glow([62, 67], HOT, st < 3 ? pulse(.35, .1) : .1, 6); glow(56, HOT, .2 + .3 * (TEMP.set - 37) / 1.5, 8); if (st === 3 && BD.flush > .3) sweat(50);
-      if (!ST.busy) { if (st === 0 || st === 2) glowAt(C.hyp, 10, .34); if (st === 1 && !modeOn('own') && !KSP) glowAt(C.chestR, 30, .26); } },
+      if (!ST.busy) { if (st === 0 || st === 2) glowAt(C.hyp, 12, .44); if (st === 1 && !modeOn('own') && !KSP) glowAt(C.chestR, 30, .26); } },
     down(p, x, y) { const st = ST.st; if (ST.busy || st > 3) return; if (st === 1) { if (onBody(x, y)) { p.mode = 'own'; feel('soft'); } return; } if (st === 3) { p.mode = 'sw'; p.ly = y; return; } if (hit1(x, y, C.hyp, 1.4)) { p.mode = 'none'; this.hit(); } },
     move(p, x, y) { if (p.mode !== 'sw' || ST.st !== 3) return; const d = Math.max(0, y - p.ly); p.ly = y; TEMP.t = Math.max(37, TEMP.t - d / (Math.max(H, 500) * 1.6)); if (d > 2) { strokeV = Math.min(1, strokeV + d * .02); } }, up(p) { if (p.mode === 'own' && ST.st === 1 && TEMP.t < 38.5) tip('Keep holding: shivering makes the heat.'); },
     miss() { if (!ST.busy) tip(['Tap the glow at the base of the brain.', 'Hold your finger anywhere on the body.', 'Tap the glow at the base of the brain.', 'Swipe down over the body.'][Math.min(3, ST.st)]); },
