@@ -362,7 +362,7 @@ body:not(.started) .nx-tell{display:none!important}
     for (const el of [box, list]) for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
-      if ((e.key === 'g' || e.key === 'G') && S.layer !== 'title') { toggleList(); e.preventDefault(); }
+      if (e.key.toLowerCase() === (o.listKey || 'g') && S.layer !== 'title') { toggleList(); e.preventDefault(); e.stopImmediatePropagation(); }
       else if (e.key === 'Escape' && S.open) { toggleList(false); }
       else if (e.key === 'Enter' && S.layer === 'show' && S.ph === 'tell' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); next(); }
       else if (S.ask && /^[1-4]$/.test(e.key)) { const k = +e.key - 1; if (k < S.ask.o.length) { e.preventDefault(); e.stopImmediatePropagation(); answer(k); } }
@@ -421,7 +421,7 @@ body:not(.started) .nx-tell{display:none!important}
     if (S.ph === 'tell') { setLine('Tap Next to go on', n); tell(`<p>${st.tell()}</p>`, [{ t: S.i + 1 < STEPS.length ? 'Next' : 'Choose a path', cls: 'go', f: next }, ...w]); return; }
     if (S.ask) return;   // a guess is on screen
     setLine(st.h, n); const extra = [];
-    if (!S.watch) { if (o.watch !== false) extra.push({ t: 'Or just watch', f: () => setWatch(true) }); if (S.i === 0 && S.cont) extra.unshift({ t: 'Continue · ' + countOf(saved.found) + ' found', cls: 'go', f: cont }); extra.push({ t: 'Skip', label: 'Skip the guided start', f: skip }); }
+    if (!S.watch && S.i === 0) { if (o.watch !== false) extra.push({ t: 'Or just watch', f: () => setWatch(true) }); if (S.i === 0 && S.cont) extra.unshift({ t: 'Continue · ' + countOf(saved.found) + ' found', cls: 'go', f: cont }); extra.push({ t: 'Skip', label: 'Skip the guided start', f: skip }); }   // on the first step only: after that the box keeps to the one line, so the subject stays clear
     tell(st.s ? `<p>${st.s}</p>` : '', [...extra, ...w]);
   }
   function skip() { D.shown = 1; save(); setWatch(false); unglow(); doors(true); }
@@ -464,7 +464,7 @@ body:not(.started) .nx-tell{display:none!important}
     const g = goals().find(x => x.id === id); if (!g || isFound(id) || OFF) return false;
     D.found[id] = { t: Date.now(), p: g.pts || 1 }; if (note) D.found[id].n = note; save(); bell(); feel('good'); progress();
     const first = countOf(D.found) === 1;
-    flash(`Found: ${esc(nameOf(g))}${g.pts > 1 ? ` <b>+${g.pts}</b>` : ''}${first && S.layer !== 'show' ? ' · Free play is open' : ''}`);
+    flash(`${esc(o.foundWord || "Found")}: ${esc(nameOf(g))}${g.pts > 1 ? ` <b>+${g.pts}</b>` : ''}${first && S.layer !== 'show' ? ' · Free play is open' : ''}`);
     o.onMeet && o.onMeet(g); if (S.open) renderList();
     if ((S.layer === 'goals' || S.layer === 'free') && !nextGoal()) { S.ask = null; tell(''); finish(); } else if (S.layer === 'goals' || S.layer === 'free') line();
     return true;

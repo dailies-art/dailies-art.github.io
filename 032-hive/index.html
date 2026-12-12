@@ -181,6 +181,15 @@ body.started #title .see{pointer-events:none}
 #card .mb:focus-visible{outline:2px solid var(--gold)}
 #gauge .bar.wet{background:linear-gradient(90deg,#9cc8ff,#cfa86a 60%,#e9a73a)}
 @media (max-width:560px){#say{padding:7px 7px 7px 12px;border-radius:16px}#say b{font-size:17px}#say span{font-size:12px}#card{padding:14px 15px 12px}#card h2{font-size:26px}#when b{font-size:18px}#when em{font-size:11px}#when span{font-size:11px}}
+/* the play kit: one goal line bottom left; following one bee, a strip at the top of the comb with her age and today's job */
+:root{--nx-accent:#f2b544}
+body.guide #nx,body.guide #fb{display:none!important}
+#fb{position:fixed;z-index:3;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;padding:7px 12px 8px;border-radius:14px;background:rgba(22,14,8,.8);border:1px solid rgba(255,236,200,.22);color:var(--ink);pointer-events:none;max-width:calc(100vw - 24px);text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#fb[hidden]{display:none}#fb b{font:400 16px/1.15 var(--serif)}#fb span{font-size:12px;line-height:1.3;color:var(--mute)}
+#fb .pips{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}#fb .pips i{font:normal 500 10.5px/1 var(--sans,Inter,system-ui,sans-serif);padding:4px 7px;border-radius:999px;border:1px solid rgba(255,236,200,.2);color:var(--mute)}
+#fb .pips i.got{color:var(--ink);border-color:rgba(242,181,68,.55)}#fb .pips i.got::before{content:'✓ ';color:var(--gold)}#fb .pips i.now{background:var(--gold);border-color:var(--gold);color:rgb(22,14,8)}
+#card .spot{border-left:2px solid var(--gold);padding-left:9px}
+body.clean #fb{display:none}
 </style>
 </head>
 <body>
@@ -209,7 +218,7 @@ body.started #title .see{pointer-events:none}
     <button data-x data-ph="flow"><i class="dot" style="background:#e99a3a"></i><span class="t">Summer flow</span><kbd>4</kbd></button>
     <button data-x data-ph="autumn"><i class="dot" style="background:#c0643a"></i><span class="t">Autumn</span><kbd>5</kbd></button>
     <div class="sep"></div>
-    <button data-x id="bYear" aria-label="A year in the hive, step by step, from the start"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M3.5 3.5V9H9"/><path d="M12 7.5V12l3 2"/></svg><span class="t">A year in the hive</span></button>
+    <button data-x id="bYear" aria-label="A year in the hive, step by step, from the start"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M3.5 3.5V9H9"/><path d="M12 7.5V12l3 2"/></svg><span class="t">Show me: a year in ten steps</span></button>
     <button data-x id="bToday" aria-label="Back to today and the time now"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span class="t">Today, now</span><kbd>T</kbd></button>
     <button data-x id="bRegion" aria-label="Choose where the hive is"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span class="t" id="regT">Where: UK</span><kbd>G</kbd></button>
     <button data-x id="bLoc" aria-label="Use my location for the sun and the flowers"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span class="t">Use my location</span><kbd>L</kbd></button>
@@ -221,6 +230,8 @@ body.started #title .see{pointer-events:none}
     <button id="bNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M6 6l7 6-7 6M14 6l5 6-5 6"/></svg><span class="t">Next</span></button>
     <button id="bMine" aria-label="Play it myself"><svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11M12 10V4.5a1.5 1.5 0 0 1 3 0V11M15 10.5V6.5a1.5 1.5 0 0 1 3 0v7c0 4-2.5 6.5-6 6.5-2.6 0-4-1.3-5.5-3.6L4 12.6a1.5 1.5 0 0 1 2.5-1.6L9 14V8a1.5 1.5 0 0 1 3 0"/></svg><span class="t">Play it myself</span></button>
     <button id="bAct" aria-label="Watch a scout dance"><svg viewBox="0 0 24 24"><path id="actIco" d="M7 18c4-1 6-5 5-9M12 9l-2 1M12 9l1 2M14 6.5a2 2 0 1 0 0 .1"/></svg><span class="t" id="actT">Dance</span></button>
+    <button id="bWeeks" hidden aria-pressed="false" aria-label="Run her weeks faster"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/><path d="M17.5 6.5l1.5-1.5"/></svg><span class="t">Her weeks</span></button>
+    <button id="bUnfollow" hidden aria-label="Stop following her"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span class="t">Stop</span></button>
   </div>
 </div>
 <div id="cR" class="cor ui auto">
@@ -246,7 +257,7 @@ body.started #title .see{pointer-events:none}
   <h2>Hive</h2>
   <p class="lede">One comb of a honey bee colony, behind glass, through a whole year. Around it, the land the bees fly over, drawn as a round map: its rim is the year, and the sun sits where it really is.</p>
   <h3>How to play</h3>
-  <p>The hive opens at the start of <b>A year in the hive</b>: ten steps, one thing to do in each, with the next thing to touch glowing. The dots under the words show how far you are. Or press <b>Just watch</b> and the year plays itself, a fingertip doing each step; Pause and Next sit bottom left, and a tap on the hive pauses it.</p>
+  <p><b>Watching is the way in.</b> Every visit starts at the beginning with five short steps: tap a bee and the view stays with her; <b>Her weeks</b>, bottom left, runs her life faster, so you see her change jobs; then a scout dances, you read her dance on the map, and the foragers fly where she meant. The line bottom left always says what to do next; tap it, or press <kbd>C</kbd>, for the whole list. After that, choose a path: <i>Follow one bee</i>, <i>The spotter&rsquo;s list</i> or <i>Read the dance</i>. Eighteen things to see, counted &ldquo;9 of 18 seen&rdquo; and kept on this device only, with <b>Continue</b> next time.</p><ul><li><b>Follow one bee.</b> Her strip, at the top of the comb, gives her age and today&rsquo;s job: cleaner (days 1&ndash;2), nurse (to about day 12), builder (to 18), guard (to 21), forager (from about three weeks), after Wikipedia, <i>Worker bee</i>. See all five.</li><li><b>The spotter&rsquo;s list.</b> The queen laying (about 1,500 eggs a day at the peak, Wikipedia; over 2,000 in a strong colony, Penn State Extension); fanning at the door (from about 36 &deg;C, air at up to 3 m/s, Peters et al. 2019); a waggle dance; a guard turning away a wasp, in late summer and autumn (Oregon State Extension EM 9211; five to ten guards keep the door, University of Sussex); a drone being fed by a worker (EurekAlert 1110526); and the winter cluster, its core near 30 &deg;C and its outside near 12 &deg;C (Stabentheiner 2003). Some come only in one season: turn the year on the map&rsquo;s rim.</li><li><b>Read the dance.</b> The angle of the waggle run from straight up is the bearing of the flowers from the sun; the longer she waggles, the further away they are (up to about a kilometre, roughly 0.3 s plus 1.4 s per km, Kohl &amp; Rutschmann 2021). A right answer sends foragers.</li><li><b>Today.</b> One small goal each day, from the real date and season where you are (the app&rsquo;s widget shows the same). Stuck? After 8 seconds the thing to touch pulses and a small hand shows the move; after 20, <b>Show me</b> does that one step.</li></ul><p><b>Show me: a year in ten steps</b>, under Year, is the guided year: ten steps, one thing to do in each, with the next thing to touch glowing. Or press <b>Just watch</b> and the year plays itself, a fingertip doing each step.</p>
   <ol>
     <li><b>A cold night.</b> Hold the cluster to keep the brood at 34–35 °C. Heater bees shiver their flight muscles; every bit of heat costs honey.</li>
     <li><b>Spring.</b> Swipe round the rim of the map, which is the year, on to spring.</li>
@@ -349,6 +360,304 @@ body.started #title .see{pointer-events:none}
 </aside>
 
 
+<script>
+/*NEXT.JS*/
+/* Dailies play kit, next.js (plan 021, Work 1). Master copy: .claude/skills/web-art-piece/next/next.js (mirrored in ~/.claude/skills).
+   Each piece inlines this file at build time (see README.md). Nothing here is piece-specific: the piece hands in its steps, goals,
+   doors and today, and calls meet(id) when something is found. One goal line is always on screen, bottom left above the play controls.
+   Layers: Show me (the guided first run, six steps or fewer), then Goals (a list with a count, the next one always named), then
+   Free play (opens after the first goal, never before). Stuck help: 8 s without progress, the thing to touch pulses and a small hand
+   shows the movement; 20 s, a "Show me" button does that one step. Nothing moves the visitor on by a timer (Just watch aside, which
+   the visitor chose). Progress is kept on the device only, under one localStorage key; every load starts at the beginning, with
+   Continue offered. window.__next is the hook for the walk-through check (scripts/walkplay.sh). */
+function DailiesNext(o) {
+  'use strict';
+  const $ = s => document.querySelector(s), now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length, readT = s => clamp(words(s) / 3.1 + 1.5, 3.4, 15);
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const OFF = !!o.off, STEPS = o.steps || [], DOORS = o.doors || [], feel = o.feel || (() => {}), bell = o.bell || (() => {});
+  if (STEPS.length > 6) console.warn('next.js: Show me has ' + STEPS.length + ' steps; keep it to six or fewer');
+  const goals = () => (typeof o.goals === 'function' ? o.goals() : o.goals) || [];
+  const level = () => (o.level ? o.level() : null);
+  const hOf = g => (typeof g.h === 'function' ? g.h() : g.h), nameOf = g => g.name || hOf(g);
+  // ── saving: one key per piece, on this device only
+  const load = () => { if (OFF) return null; try { const d = JSON.parse(localStorage.getItem(o.store) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } };
+  const saved = load();
+  const D = { v: 1, found: {}, door: null, shown: 0, today: null, x: {} };   // x: the piece's own extras (cards filed, guesses), saved with the rest
+  const save = () => { if (OFF) return; try { localStorage.setItem(o.store, JSON.stringify(D)); } catch (e) {} };
+  const S = { layer: 'title', i: 0, ph: 'do', last: now(), stuck: 0, watch: false, paused: false, wt: 0, ask: null, flashT: 0, open: false, cont: !!(saved && (Object.keys(saved.found || {}).length || saved.shown)) };
+
+  // ── the look: injected once; colours follow the piece through CSS variables
+  const css = `
+.nx,#nxList,#nxRing,#nxHand{--nxa:var(--nx-accent,#ffd88a);--nxp:var(--nx-panel,rgba(10,12,14,.84))}
+.nx{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:84px;width:min(400px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;pointer-events:none;font-family:var(--sans,Inter,system-ui,sans-serif);color:var(--ink,#f1efe9);transition:opacity .4s}
+.nx>*{pointer-events:auto}.nx [hidden]{display:none!important}body.clean .nx,body.clean #nxList,body.clean #nxRing,body.clean #nxHand{display:none!important}
+.nx-line{all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px 8px 12px;border-radius:16px;background:var(--nxp);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 26px rgba(0,0,0,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent;max-width:100%}
+.nx-line:focus-visible,.nx button:focus-visible,#nxList button:focus-visible{outline:2px solid var(--nxa);outline-offset:2px}
+.nx-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--nxa);box-shadow:0 0 10px var(--nxa);animation:nxp 1.6s ease-in-out infinite}.nx.free .nx-dot{animation:none;opacity:.6;box-shadow:none}
+.nx-h{flex:1;font:400 19px/1.15 var(--serif,'Instrument Serif',Georgia,serif);letter-spacing:.005em;text-wrap:balance}
+.nx-n{flex:none;font:400 15px/1 var(--serif,'Instrument Serif',Georgia,serif);color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums;white-space:nowrap}.nx-n b{font-weight:400;color:var(--nxa)}
+.nx-tag{flex:none;font:400 10.5px/1 var(--fell,'IM Fell English SC',serif);letter-spacing:.14em;color:rgba(255,255,255,.6)}
+.nx-tell{padding:12px 14px 12px;border-radius:16px;background:var(--nxp);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 26px rgba(0,0,0,.3);max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain}
+.nx-tell p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88)}.nx-tell p+p{margin-top:6px}.nx-tell h4{margin:0 0 6px;font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65)}
+.nx-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.nx-acts:empty{display:none}
+.nx button.b,#nxList button.b{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:9px 15px;border-radius:999px;font:500 13px/1.2 var(--sans,Inter,system-ui,sans-serif);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nx button.go,#nxList button.go{background:var(--nxa);border-color:var(--nxa);color:#1b1407;animation:nxg 1.6s infinite}
+.nx button.door{display:grid;gap:2px;width:100%;border-radius:14px;padding:10px 14px;text-align:left}.nx button.door b{font:400 18px/1.1 var(--serif,'Instrument Serif',Georgia,serif)}.nx button.door small{font-size:12px;color:rgba(255,255,255,.72)}
+.nx button.door:first-child{border-color:var(--nxa)}
+.nx button.ch{min-width:44px;text-align:center;border-color:var(--nxa);animation:nxg 1.6s infinite}
+.nx-help{all:unset;pointer-events:auto;align-self:flex-start;cursor:pointer;min-height:40px;box-sizing:border-box;padding:9px 16px;border-radius:999px;background:var(--nxa);color:#1b1407;font:500 13px/1.2 var(--sans,Inter,system-ui,sans-serif);animation:nxg 1.6s infinite;touch-action:manipulation}
+.nx-flash{align-self:flex-start;padding:7px 13px;border-radius:999px;background:rgba(255,216,138,.16);border:1px solid rgba(255,216,138,.45);font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}.nx-flash.on{opacity:1;transform:none}.nx-flash b{font:400 15px/1 var(--serif,'Instrument Serif',Georgia,serif);color:var(--nxa)}
+@keyframes nxp{50%{opacity:.35}}@keyframes nxg{0%,100%{box-shadow:0 0 0 0 rgba(255,216,138,.55)}50%{box-shadow:0 0 0 8px rgba(255,216,138,0)}}
+#nxRing{position:fixed;z-index:5;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;border:2px solid var(--nx-accent,#ffd88a);box-shadow:0 0 12px rgba(255,216,138,.7),inset 0 0 8px rgba(255,216,138,.35)}
+#nxRing.on{opacity:1;animation:nxr 1.5s ease-in-out infinite}#nxRing.hard{animation:nxr2 .9s ease-in-out infinite}
+@keyframes nxr{50%{transform:scale(1.14)}}@keyframes nxr2{0%{transform:scale(1);box-shadow:0 0 12px rgba(255,216,138,.7),0 0 0 0 rgba(255,216,138,.6)}70%{transform:scale(1.22);box-shadow:0 0 18px rgba(255,216,138,.9),0 0 0 16px rgba(255,216,138,0)}100%{transform:scale(1)}}
+#nxHand{position:fixed;z-index:8;left:0;top:0;width:46px;height:46px;margin:-4px 0 0 -15px;pointer-events:none;opacity:0;transition:opacity .35s;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}#nxHand.on{opacity:.96}
+#nxList{position:fixed;z-index:9;top:calc(max(16px,env(safe-area-inset-top)) + 56px);left:max(16px,env(safe-area-inset-left));width:min(400px,calc(100vw - 24px));max-height:calc(100% - 190px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 18px 16px;border-radius:18px;background:var(--nx-panel-solid,rgba(10,12,14,.94));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--ink,#f1efe9);font-family:var(--sans,Inter,system-ui,sans-serif);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#nxList.open{opacity:1;transform:none;pointer-events:auto}
+#nxList .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+#nxList .k{font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65);padding-right:34px}
+#nxList h2{font:400 32px/1 var(--serif,'Instrument Serif',Georgia,serif);margin:4px 0 4px;padding-right:30px}
+#nxList .cnt{font:400 17px/1.3 var(--serif,'Instrument Serif',Georgia,serif);color:rgba(255,255,255,.8)}#nxList .cnt b{font-weight:400;color:var(--nx-accent,#ffd88a);font-size:22px}
+#nxList .nxt{margin:10px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(255,216,138,.1);font-size:13.5px;line-height:1.4}#nxList .nxt b{font-weight:500}
+#nxList h3{margin:16px 0 6px;font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65)}
+#nxList ul{list-style:none;margin:0;padding:0}#nxList li{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.62)}
+#nxList li i{flex:none;width:14px;text-align:center;font-style:normal;color:rgba(255,255,255,.35)}#nxList li.ok{color:var(--ink,#f1efe9)}#nxList li.ok i{color:var(--nx-accent,#ffd88a)}#nxList li.nx-next{color:var(--ink,#f1efe9)}#nxList li.nx-next i{color:var(--nx-accent,#ffd88a)}
+#nxList li em{margin-left:auto;flex:none;font:400 14px/1 var(--serif,'Instrument Serif',Georgia,serif);font-style:normal;color:rgba(255,255,255,.55)}
+#nxList .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}#nxList .today{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.4}#nxList .today b{font:400 17px/1.2 var(--serif,'Instrument Serif',Georgia,serif);font-weight:400;display:block}
+#nxList .today.ok{border-color:rgba(255,216,138,.5)}#nxList .lock{font-size:12px;color:rgba(255,255,255,.55);align-self:center}
+@media (max-width:600px){.nx-h{font-size:17.5px}.nx{width:calc(100vw - 24px);left:12px}#nxList{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);max-height:calc(100% - 170px)}}
+@media (max-height:500px){.nx{width:min(380px,calc(100vw - 200px))}.nx-tell{max-height:42vh}.nx-h{font-size:16.5px}.nx-line{min-height:40px;padding:6px 11px}#nxList{top:max(10px,env(safe-area-inset-top));max-height:calc(100% - 20px);width:min(440px,calc(100vw - 24px))}}
+body:not(.started) .nx-tell{display:none!important}
+@media (prefers-reduced-motion:reduce){.nx-dot,.nx button.go,.nx-help,#nxRing.on,#nxRing.hard{animation:none}}
+@media (hover:hover) and (pointer:fine){.nx button.b:hover,#nxList button.b:hover{background:rgba(255,255,255,.14)}.nx button.go:hover{filter:brightness(1.06)}.nx-line:hover{border-color:rgba(255,255,255,.3)}}`;
+  const HAND = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 26V9.5a3.2 3.2 0 0 1 6.4 0V22l.1-3.6a3.1 3.1 0 0 1 6.2.2V23l.1-2.4a3 3 0 0 1 6 .3V25l.1-1.2a2.9 2.9 0 0 1 5.8.4V33c0 7-4.5 12-11.7 12h-2.4c-4.6 0-7.3-2-9.9-5.6L8.6 31.6a3.1 3.1 0 0 1 4.6-4.1L17 31z" fill="#fff8ec" stroke="#2a2118" stroke-width="2" stroke-linejoin="round"/><path d="M23.4 22v6M29.7 23v5M35.8 25v4" stroke="#2a2118" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".55"/></svg>';
+
+  // ── the parts on the page
+  let box, lineB, lineH, lineN, tellEl, helpB, flashEl, ring, hand, list;
+  function build() {
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    box = document.createElement('div'); box.className = 'nx ui'; box.id = 'nx'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'What to do next');
+    box.innerHTML = '<div class="nx-flash" role="status" aria-live="polite"></div><div class="nx-tell" hidden></div><button class="nx-help nx-glow" hidden>Show me</button><button class="nx-line" aria-live="polite"><i class="nx-dot"></i><span class="nx-h"></span><span class="nx-tag" hidden>Free play</span><span class="nx-n"></span></button>';
+    document.body.appendChild(box);
+    [flashEl, tellEl, helpB, lineB] = box.children; lineH = lineB.querySelector('.nx-h'); lineN = lineB.querySelector('.nx-n');
+    ring = document.createElement('div'); ring.id = 'nxRing'; document.body.appendChild(ring);
+    hand = document.createElement('div'); hand.id = 'nxHand'; hand.innerHTML = HAND; document.body.appendChild(hand);
+    list = document.createElement('aside'); list.id = 'nxList'; list.setAttribute('role', 'dialog'); list.setAttribute('aria-label', o.title || 'Goals'); list.inert = true; document.body.appendChild(list);
+    lineB.addEventListener('click', e => { e.stopPropagation(); feel('tap'); if (S.layer === 'title') return showMe(); toggleList(); });
+    helpB.addEventListener('click', e => { e.stopPropagation(); feel('tap'); doNow(); });
+    for (const el of [box, list]) for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      if (e.key.toLowerCase() === (o.listKey || 'g') && S.layer !== 'title') { toggleList(); e.preventDefault(); e.stopImmediatePropagation(); }
+      else if (e.key === 'Escape' && S.open) { toggleList(false); }
+      else if (e.key === 'Enter' && S.layer === 'show' && S.ph === 'tell' && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); next(); }
+      else if (S.ask && /^[1-4]$/.test(e.key)) { const k = +e.key - 1; if (k < S.ask.o.length) { e.preventDefault(); e.stopImmediatePropagation(); answer(k); } }
+    }, true);
+    const cL = $(o.anchor || '#cL'); if (window.ResizeObserver) { const ro = new ResizeObserver(place); if (cL) ro.observe(cL); ro.observe(box); } addEventListener('resize', place); LARGE.addEventListener && LARGE.addEventListener('change', place); place();
+    if (S.cont && o.titleEl) { const t = $(o.titleEl); if (t) { const b = document.createElement('button'); b.className = 'nx-cont'; b.style.cssText = 'all:unset;display:inline-block;pointer-events:auto;cursor:pointer;margin-top:12px;padding:9px 16px;border-radius:999px;background:var(--nx-accent,#ffd88a);color:#1b1407;font:500 13px var(--sans,Inter,sans-serif)'; b.textContent = 'Continue · ' + countOf(saved.found) + ' of ' + goals().length + ' found'; b.onclick = e => { e.stopPropagation(); feel('tap'); cont(); }; t.appendChild(b); S.contB = b; } }
+  }
+  const LARGE = matchMedia('(min-width:821px) and (min-height:561px)');
+  function place() {   // just above what the visitor plays with, bottom left; on a large screen, where the tools panel stands open above them, beside them
+    if (!box) return; const cL = $(o.anchor || '#cL'); let b = 84, l = null, w = null;
+    if (cL) { const r = cL.getBoundingClientRect(); if (r.height > 0) b = Math.max(10, innerHeight - r.top + 8);
+      const row = cL.querySelector('.row'); if (LARGE.matches && row) { const bs = [...row.children].map(e => e.getBoundingClientRect()).filter(q => q.width > 0); if (bs.length) { const right = Math.max(...bs.map(q => q.right)), bot = Math.max(...bs.map(q => q.bottom)); l = right + 14; b = innerHeight - bot; const cR = $('#cR'), rr = cR ? cR.getBoundingClientRect() : null; w = Math.min(420, (rr && rr.width ? rr.left : innerWidth) - l - 16); } } }
+    box.style.bottom = b + 'px'; box.style.left = l == null ? '' : l + 'px'; box.style.width = w == null ? '' : Math.max(260, w) + 'px';
+    const lh = box.querySelector('.nx-line').getBoundingClientRect().height; document.documentElement.style.setProperty('--nxH', Math.max(0, l == null ? Math.ceil(box.getBoundingClientRect().height + b - 64) : Math.ceil(box.getBoundingClientRect().height - lh)) + 'px');
+  }
+  const countOf = f => Object.keys(f || {}).filter(id => goals().some(g => g.id === id)).length;
+
+  // ── the goal line: one verb and one thing, twelve words at most
+  function setLine(h, n, opts = {}) {
+    if (!box) return; const key = h + '|' + n + '|' + S.layer; if (key === S.lineKey) return; S.lineKey = key; if (words(h) > 12) console.warn('next.js: goal line over 12 words: ' + h);
+    if (lineH.textContent !== h) { lineH.textContent = h; box.dataset.h = h; }
+    lineN.innerHTML = n || ''; box.classList.toggle('free', S.layer === 'free'); lineB.querySelector('.nx-tag').hidden = S.layer !== 'free';
+    lineB.setAttribute('aria-label', h + (opts.label ? '. ' + opts.label : '') + (S.layer === 'title' ? '' : '. Tap for the list.'));
+    requestAnimationFrame(place);
+  }
+  function tell(html, acts = []) {   // the words above the line, and their buttons
+    if (!html && !acts.length) { tellEl.hidden = true; tellEl.innerHTML = ''; requestAnimationFrame(place); return; }
+    tellEl.hidden = false; tellEl.innerHTML = (html || '') + '<div class="nx-acts"></div>'; const A = tellEl.querySelector('.nx-acts');
+    for (const a of acts) { const b = document.createElement('button'); b.className = 'b ' + (a.cls || '') + (/\b(go|ch|door)\b/.test(a.cls || '') ? ' nx-glow' : ''); b.innerHTML = a.html || esc(a.t); if (a.label) b.setAttribute('aria-label', a.label); b.onclick = e => { e.stopPropagation(); feel('tap'); a.f(); }; A.appendChild(b); }
+    requestAnimationFrame(place);
+  }
+  function flash(html, ms = 2600) { if (!flashEl) return; flashEl.innerHTML = html; flashEl.classList.add('on'); clearTimeout(S.flashT); S.flashT = setTimeout(() => flashEl.classList.remove('on'), ms); }
+
+  // ── layer 1: Show me
+  function showMe(watch = false) {
+    if (OFF) return; closeList(); S.layer = 'show'; S.i = 0; S.ask = null; o.onLayer && o.onLayer('show');
+    if (S.contB) S.contB.remove(); go(0); if (watch) setWatch(true);
+  }
+  function go(i) {
+    S.i = i; S.ph = 'do'; S.ask = null; progress(); const st = STEPS[i]; unglow();
+    if (st.enter) st.enter(); if (st.el) { const e = $(st.el); if (e) e.classList.add('glow'); }
+    S.wt = readT(st.h + ' ' + (st.s || '')); render();
+  }
+  function stepDone() {   // the step is done: say what it means and wait for Next, or go straight on
+    if (S.layer !== 'show' || S.ph !== 'do') return; const st = STEPS[S.i]; unglow(); feel('good'); bell();
+    const t = st.tell && st.tell(); if (t) { S.ph = 'tell'; S.wt = readT(t); render(); return; } next();
+  }
+  function next() {
+    if (S.layer !== 'show') return; const st = STEPS[S.i]; if (st.leave) st.leave();
+    if (S.i + 1 < STEPS.length) return go(S.i + 1);
+    D.shown = 1; save(); setWatch(false); doors(true);
+  }
+  function render() {
+    if (S.layer !== 'show') return; const st = STEPS[S.i], n = `${S.i + 1} of ${STEPS.length}`;
+    const w = S.watch ? [{ t: S.paused ? 'Play' : 'Pause', f: () => { S.paused = !S.paused; render(); } }, { t: 'Play it myself', f: () => setWatch(false) }] : [];
+    if (S.ph === 'tell') { setLine('Tap Next to go on', n); tell(`<p>${st.tell()}</p>`, [{ t: S.i + 1 < STEPS.length ? 'Next' : 'Choose a path', cls: 'go', f: next }, ...w]); return; }
+    if (S.ask) return;   // a guess is on screen
+    setLine(st.h, n); const extra = [];
+    if (!S.watch && S.i === 0) { if (o.watch !== false) extra.push({ t: 'Or just watch', f: () => setWatch(true) }); if (S.i === 0 && S.cont) extra.unshift({ t: 'Continue · ' + countOf(saved.found) + ' found', cls: 'go', f: cont }); extra.push({ t: 'Skip', label: 'Skip the guided start', f: skip }); }   // on the first step only: after that the box keeps to the one line, so the subject stays clear
+    tell(st.s ? `<p>${st.s}</p>` : '', [...extra, ...w]);
+  }
+  function skip() { D.shown = 1; save(); setWatch(false); unglow(); doors(true); }
+  function setWatch(on) {
+    S.watch = on; S.paused = false; document.body.classList.toggle('watching', on); o.onWatch && o.onWatch(on);
+    if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { S.lock = l; }).catch(() => {}); else if (!on && S.lock) { S.lock.release().catch(() => {}); S.lock = null; }
+    if (on && S.layer !== 'show') showMe(); else if (S.layer === 'show') render();
+  }
+
+  // ── a guess before the answer (Predict): nothing is marked wrong
+  function ask(q, opts, then, line = 'Choose your guess below') {
+    S.ask = { q, o: opts, then }; setLine(line, S.layer === 'show' ? `${S.i + 1} of ${STEPS.length}` : count());
+    tell(`<h4>Predict</h4><p>${q}</p>`, opts.map((t, k) => ({ html: `${k + 1} · ${esc(t)}`, cls: 'ch', label: t, f: () => answer(k) })));
+    progress();
+  }
+  function answer(k) { const A = S.ask; if (!A) return; S.ask = null; tell(''); feel('tap'); progress(); A.then(k, A.o[k]); if (S.layer === 'show') render(); else line(); }
+
+  // ── after the first run: two or three doors, each a different order through the same goals
+  function doors(first) {
+    S.layer = 'door'; S.ask = null; unglow(); o.onLayer && o.onLayer('door'); closeList();
+    setLine('Choose a path: tap one below', count());
+    tell(`<h4>${first ? 'Where next?' : 'Another path'}</h4><p>${esc(o.doorsLine || 'Each path goes through the same finds in a different order.')}</p>`,
+      DOORS.map(d => ({ html: `<b>${esc(d.name)}</b><small>${esc(d.line)}</small>`, cls: 'door', label: d.name + ': ' + d.line, f: () => pick(d.id) })));
+  }
+  function pick(id) { D.door = id; save(); S.layer = S.layer === 'free' ? 'free' : 'goals'; tell(''); o.onLayer && o.onLayer(S.layer); progress(); line(); const d = DOORS.find(x => x.id === id); if (d && d.start) d.start(); }
+  const door = () => DOORS.find(d => d.id === D.door) || DOORS[0];
+  function order() { const G = goals(), d = door(); if (!d || !d.order) return G; const ids = d.order(G); const seen = new Set(ids); return [...ids.map(id => G.find(g => g.id === id)).filter(Boolean), ...G.filter(g => !seen.has(g.id))]; }
+  const isFound = id => !!D.found[id], anyFound = () => countOf(D.found) > 0;
+  function nextGoal() { const L = order(); const lv = level(); const here = L.find(g => !isFound(g.id) && (!door() || !door().levelFirst || g.level == null || g.level === lv)); return here || L.find(g => !isFound(g.id)) || null; }
+  function count() { const G = goals(), n = countOf(D.found), lv = level(); if (lv != null && G.some(g => g.level != null)) { const L = G.filter(g => g.level === lv); const m = L.filter(g => isFound(g.id)).length; return `<b>${m}</b> of ${L.length}`; } return `<b>${n}</b> of ${G.length}`; }
+  function line() {   // the goal line in the Goals and Free play layers: the next goal, named
+    if (S.layer !== 'goals' && S.layer !== 'free') return; if (S.ask) return;
+    const g = nextGoal(); if (!g) return finish();
+    const lv = level(); let h = hOf(g); if (g.level != null && lv != null && g.level !== lv && o.travel) h = o.travel(g.level, g);
+    setLine(h, count()); S.goal = g.id;
+  }
+
+  // ── finds
+  function meet(id, note) {
+    const g = goals().find(x => x.id === id); if (!g || isFound(id) || OFF) return false;
+    D.found[id] = { t: Date.now(), p: g.pts || 1 }; if (note) D.found[id].n = note; save(); bell(); feel('good'); progress();
+    const first = countOf(D.found) === 1;
+    flash(`${esc(o.foundWord || "Found")}: ${esc(nameOf(g))}${g.pts > 1 ? ` <b>+${g.pts}</b>` : ''}${first && S.layer !== 'show' ? ' · Free play is open' : ''}`);
+    o.onMeet && o.onMeet(g); if (S.open) renderList();
+    if ((S.layer === 'goals' || S.layer === 'free') && !nextGoal()) { S.ask = null; tell(''); finish(); } else if (S.layer === 'goals' || S.layer === 'free') line();
+    return true;
+  }
+  function checkToday() {
+    if (!o.today || OFF) return; const T = o.today(); if (!T) return; const d = T.date || new Date().toISOString().slice(0, 10);
+    if (T.done && !(D.today && D.today.d === d && D.today.done)) { D.today = { d, done: 1 }; save(); bell(); feel('good'); flash(`Today's goal done: ${esc(T.h)}`, 3600); if (S.open) renderList(); }
+  }
+
+  // ── the finish: what you did, what is still unfound, and the next door
+  function finish() {
+    if (S.layer === 'finish') return; S.layer = 'finish'; unglow(); o.onLayer && o.onLayer('finish'); bell(); feel('good');
+    setLine('Choose another path in the list', count()); renderList(true); openList();
+  }
+
+  // ── the list (and the finish screen): the count, the next goal named, today, the doors, every goal ticked or not
+  function renderList(fin = S.layer === 'finish') {
+    const G = goals(), n = countOf(D.found), g = nextGoal(), pts = G.filter(x => isFound(x.id)).reduce((a, x) => a + (x.pts || 1), 0), any = G.some(x => (x.pts || 1) > 1);
+    const T = o.today && o.today(), td = T && D.today && D.today.d === (T.date || '') && D.today.done;
+    const groups = []; for (const x of order()) { const k = x.group || ''; let gr = groups.find(q => q.k === k); if (!gr) groups.push(gr = { k, L: [] }); gr.L.push(x); }
+    const li = x => `<li class="${isFound(x.id) ? 'ok' : g && g.id === x.id ? 'nx-next' : ''}"><i>${isFound(x.id) ? '✓' : g && g.id === x.id ? '→' : '○'}</i><span>${esc(nameOf(x))}</span>${(x.pts || 1) > 1 ? `<em>${x.pts}</em>` : ''}</li>`;
+    const doneL = G.filter(x => isFound(x.id)), left = G.filter(x => !isFound(x.id));
+    let h = `<button class="x" aria-label="Close">×</button><div class="k">${esc(o.kicker || o.title || 'Goals')}</div><h2>${fin ? esc(o.finishTitle || 'Well found') : esc(o.title || 'Goals')}</h2>`;
+    h += `<div class="cnt"><b>${n}</b> of ${G.length} ${esc(o.unit || 'found')}${any ? ` · ${pts} points` : ''}</div>`;
+    if (fin) {
+      h += `<div class="nxt">${doneL.length ? `You found ${esc(doneL.slice(-4).map(nameOf).join(', '))}${doneL.length > 4 ? ` and ${doneL.length - 4} more` : ''}.` : ''} ${left.length ? `Still unfound: ${left.length}.` : 'Everything is found.'}</div>`;
+      h += `<h3>Next path</h3><div class="row">${DOORS.filter(d => d.id !== D.door).map(d => `<button class="b go" data-door="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
+    } else if (g) h += `<div class="nxt">Next: <b>${esc(hOf(g))}</b>${g.s ? `<br>${esc(g.s)}` : ''}</div>`;
+    if (o.extraList) h += o.extraList();
+    if (T) h += `<div class="today${td ? ' ok' : ''}"><span class="k" style="padding:0">Today${T.date ? ', ' + esc(T.dateText || T.date) : ''}</span><b>${td ? '✓ ' : ''}${esc(T.h)}</b>${T.sub ? esc(T.sub) : ''}</div>`;
+    if (!fin) { h += `<h3>Path</h3><div class="row">${DOORS.map(d => `<button class="b${d.id === (door() && door().id) ? ' go' : ''}" data-door="${d.id}" aria-pressed="${d.id === (door() && door().id)}">${esc(d.name)}</button>`).join('')}</div>`;
+      h += `<div class="row">${anyFound() ? `<button class="b" data-free>${S.layer === 'free' ? 'Back to the goals' : 'Free play'}</button>` : `<span class="lock">Free play opens after your first find.</span>`}<button class="b" data-show>Show me again</button></div>`; }
+    if (fin) for (const gr of [{ k: 'Still unfound', L: left }]) if (gr.L.length) h += `<h3>${esc(gr.k)}</h3><ul>${gr.L.map(li).join('')}</ul>`;
+    for (const gr of groups) h += `<h3>${esc(gr.k || 'Goals')} <span style="letter-spacing:0">· ${gr.L.filter(x => isFound(x.id)).length} of ${gr.L.length}</span></h3><ul>${gr.L.map(li).join('')}</ul>`;
+    list.innerHTML = h;
+    list.querySelector('.x').onclick = e => { e.stopPropagation(); toggleList(false); };
+    list.querySelectorAll('[data-door]').forEach(b => b.onclick = e => { e.stopPropagation(); feel('tap'); toggleList(false); S.layer = S.layer === 'finish' ? 'goals' : S.layer; pick(b.dataset.door); });
+    const fb = list.querySelector('[data-free]'); if (fb) fb.onclick = e => { e.stopPropagation(); feel('tap'); S.layer = S.layer === 'free' ? 'goals' : 'free'; o.onLayer && o.onLayer(S.layer); unglow(); toggleList(false); line(); };
+    const sb = list.querySelector('[data-show]'); if (sb) sb.onclick = e => { e.stopPropagation(); toggleList(false); showMe(); };
+  }
+  function openList() { if (!list) return; o.onList && o.onList(true); renderList(); S.open = true; list.classList.add('open'); list.inert = false; const x = list.querySelector('.x'); if (x) x.focus({ preventScroll: true }); }
+  function closeList() { if (!list || !S.open) return; S.open = false; list.classList.remove('open'); list.inert = true; o.onList && o.onList(false); if (S.layer === 'finish') { S.layer = 'goals'; line(); } }
+  function toggleList(on = !S.open) { on ? openList() : closeList(); }
+
+  // ── stuck help and the glow: the ring on the thing to touch, the hand that shows the movement, the Show me button
+  function progress() { S.last = now(); S.stuck = 0; if (helpB) helpB.hidden = true; if (hand) hand.classList.remove('on'); if (ring) ring.classList.remove('hard'); }
+  function unglow() { document.querySelectorAll('.glow').forEach(e => { if (!e.closest('.nx')) e.classList.remove('glow'); }); if (ring) ring.classList.remove('on', 'hard'); if (hand) hand.classList.remove('on'); if (helpB) helpB.hidden = true; }
+  function cur() {   // what the visitor should touch now: { at(), move, doIt } from the step or the goal
+    if (S.layer === 'show' && S.ph === 'do' && !S.ask) return STEPS[S.i];
+    if (S.layer === 'goals') { const g = goals().find(x => x.id === S.goal); if (!g) return null; const lv = level(); if (g.level != null && lv != null && g.level !== lv && o.travelHint) return o.travelHint(g.level, g); return g.hint ? g.hint() : null; }
+    return null;
+  }
+  const atOf = c => { if (!c) return null; let p = c.at ? c.at() : null; if (!p && c.el) { const e = $(c.el); if (e) { const r = e.getBoundingClientRect(); if (r.width) p = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 + 4, el: 1 }; } } return p; };
+  function tick() {
+    if (OFF || !box) return; const t = now(), c = cur(), busy = o.busy && o.busy();
+    // the glow: a ring on the canvas target (DOM targets carry the piece's own .glow)
+    const p = c && !busy ? atOf(c) : null, onScr = p && p.x > -4 && p.y > -4 && p.x < innerWidth + 4 && p.y < innerHeight + 4;
+    if (p && onScr && !p.el) { const r = Math.max(18, p.r || 22); ring.style.width = ring.style.height = 2 * r + 'px'; ring.style.margin = `${-r}px 0 0 ${-r}px`; ring.style.transform = ''; ring.style.left = p.x + 'px'; ring.style.top = p.y + 'px'; ring.classList.add('on'); }
+    else ring.classList.remove('on');
+    S.glowAt = p && onScr ? { x: Math.round(p.x), y: Math.round(p.y), el: !!p.el } : null;
+    // stuck: never in free play, never while the piece is busy (a card open, the tide moving by itself)
+    if (busy || S.layer === 'free' || S.watch || !c) { if (S.stuck) progress(); else S.last = Math.max(S.last, t - 2000); }
+    const idle = (t - S.last) / 1000;
+    if (c && !busy && !S.watch && S.layer !== 'free') {
+      if (idle > 8 && S.stuck < 1) { S.stuck = 1; ring.classList.add('hard'); o.onStuck && o.onStuck(1); }
+      if (idle > 20 && S.stuck < 2 && c.doIt) { S.stuck = 2; helpB.hidden = false; helpB.textContent = 'Show me'; place(); o.onStuck && o.onStuck(2); }
+    }
+    if (S.stuck >= 1 && p && onScr) { handAt(p, c.move, t); hand.classList.add('on'); if (p.el) { const e = $(c.el); if (e) e.classList.add('glow'); } } else hand.classList.remove('on');
+    // Show me: is the step done? (polled, so a piece needs only a test)
+    if (S.layer === 'show' && S.ph === 'do' && !S.ask) { const st = STEPS[S.i]; if (st.done && st.done()) stepDone(); }
+    if (S.layer === 'goals' || S.layer === 'free') { for (const g of goals()) if (!isFound(g.id) && g.done && g.done()) meet(g.id); }
+    if ((S.layer === 'goals' || S.layer === 'free') && !S.ask) line();
+    checkToday();
+    // Just watch: the page does each step itself after its reading time
+    if (S.watch && S.layer === 'show' && !S.paused) { S.wt -= .25; if (S.wt <= 0) { S.wt = 4; if (S.ask) { const A = S.ask; S.ask = null; tell(''); A.then(-1, null); render(); } else if (S.ph === 'tell') next(); else if (STEPS[S.i].doIt) STEPS[S.i].doIt(true); } }
+  }
+  function handAt(p, move, t) {   // the hand shows the movement: a tap, a drag, or a turn of a dial
+    const k = (t / 1000) % 1.8 / 1.8; let x = p.x, y = p.y, s = 1;
+    if (!move || move === 'tap') { s = k < .35 ? 1 : k < .5 ? .86 : 1; y += k < .35 ? (1 - k / .35) * 14 : 0; }
+    else if (move === 'turn') { const a = -Math.PI / 2 + k * Math.PI * 1.2, r = (p.r || 24) * .9; x += Math.cos(a) * r; y += Math.sin(a) * r; s = .92; }
+    else { const e = Math.min(1, k / .75), ee = e * e * (3 - 2 * e); x += (move.dx || 0) * ee; y += (move.dy || 0) * ee; s = k > .8 ? 1 : .9; }
+    hand.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  }
+  function doNow() { const c = cur(); if (c && c.doIt) { c.doIt(false); progress(); } }
+
+  // ── continue: the saved finds, the chosen door, straight to the goals
+  function cont() { if (!saved) return; Object.assign(D, saved, { x: saved.x || {} }); S.cont = false; if (S.contB) S.contB.remove(); setWatch(false); unglow(); closeList(); o.onContinue && o.onContinue(D.x);
+    if (D.door) { S.layer = 'goals'; tell(''); o.onLayer && o.onLayer('goals'); line(); progress(); } else doors(true); }
+
+  // ── start
+  if (!OFF) { build(); setLine(o.firstLine || (STEPS[0] && STEPS[0].h) || 'Tap to begin', ''); setInterval(tick, 250);
+    let raf = 0; const loop = () => { raf = requestAnimationFrame(loop); if (hand && hand.classList.contains('on')) { const c = cur(), p = atOf(c); if (p) handAt(p, c.move, now()); } }; loop(); void raf; }
+  const api = {
+    get layer() { return S.layer; }, get step() { return S.i; }, get phase() { return S.ph; }, get asking() { return !!S.ask; }, get watching() { return S.watch; },
+    get data() { return D.x; }, get found() { return D.found; }, get door() { return D.door; }, get free() { return S.layer === 'free'; },
+    showMe, next, skip, doors, pick, meet, ask, flash, progress, save, setWatch, openList, closeList, toggleList, isFound, count: () => countOf(D.found), total: () => goals().length,
+    stepDone, line, say(html, acts) { if (!S.ask) tell(html, acts || []); }, refresh() { if (S.layer === 'show') render(); else line(); if (S.open) renderList(); }, nextGoal,
+    today: () => (o.today ? o.today() : null), doNow, ids: () => goals().map(g => g.id), levelIds: () => { const lv = level(); return goals().filter(g => lv == null || g.level == null || g.level === lv).map(g => g.id); },
+    state() { const g = S.layer === 'goals' || S.layer === 'free' ? nextGoal() : null; const r = box && box.getBoundingClientRect();
+      return { layer: S.layer, i: S.i, n: STEPS.length, ph: S.ph, asking: !!S.ask, line: lineH ? lineH.textContent : '', lineBox: r ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } : null, glow: S.glowAt || null, stuck: S.stuck, goal: g && g.id, door: D.door, found: countOf(D.found), total: goals().length, finish: S.layer === 'finish', list: S.open }; },
+  };
+  window.__next = api; window.dailiesToday = api.today;
+  return api;
+}
+/*END NEXT.JS*/
+</script>
 <script>
 (() => {
 'use strict';
@@ -1444,6 +1753,9 @@ function updBees(dt) {
       case 'court': { if (!queen || queen.hide) { b.role = 'walk'; break; } const a = b.k / 10 * TAU + Math.sin(now * .3 + b.k) * .15, r = 10.5 + Math.sin(now * .7 + b.k * 2) * .8;
         b.tx = queen.x + Math.cos(a) * r; b.ty = queen.y + Math.sin(a) * r * 1.15; if (!steer(b, dt, 9)) break; b.a = Math.atan2(queen.x - b.x, -(queen.y - b.y)); break; }
       case 'nurse': case 'builder': updWorker(b, dt, b.role === 'nurse'); break;
+      case 'cleaner': updWorker(b, dt, false); break;                           // a followed bee in her first days: cleaning cells
+      case 'toguard': if (steer(b, dt, 9)) { b.role = 'guard'; b.a = -Math.PI / 2; } break;
+      case 'feeder': case 'fed': break;                                          // a worker feeding a drone (updDF moves them)
       case 'forager': updForager(b, dt); break;
       case 'receiver': updReceiver(b, dt); break;
       case 'dancer': break;
@@ -1604,7 +1916,7 @@ function endWarm() {
   WARM.on = false; WARM.done = true; const pct = Math.round(WARM.inBand / WARM.dur * 100), g = Math.round(WARM.honey);
   const r = REGIONS[LOC.region];
   say(pct > 70 ? 'Morning: the brood stayed warm' : 'Morning came', `The core stayed at ${WARM.band[0]}–${WARM.band[1]} °C for ${pct}% of the night, and the cluster burned about ${g} g of honey. A colony in ${r.name} needs ${r.store} of honey to see the winter through.`, ['Another night', startWarm], 'warm');
-  feel('good'); sound.chime();
+  feel('good'); sound.chime(); if (pct > 70) sight('warm');
 }
 
 // ───────────────────────────────────────────── swarming and the drones turned out
@@ -2290,6 +2602,7 @@ sayQ.addEventListener('click', e => { e.stopPropagation(); const f = SAY.fq; fee
 function bloomingNow() { return PATCHES.filter(p => isKnown(p) && bloomOf(p) > .08); }
 function sayDefault(force) {
   if (GUIDE.on || READ.on || swarm.on || (EVICT > 0)) return;
+  if (NXON()) { sayEl.classList.remove('on'); SAY.tag = 'idle'; return; }   // the goal line, bottom left, says what to do next
   if (!force && SAY.tag !== 'idle' && now < SAY.until) return;
   let t, l = '', b = null;
   if (WARM.on) { t = `Hold the cluster to keep the core at ${WARM.band[0]}–${WARM.band[1]} °C`; l = 'Let go when it is warm enough: every bit of heat costs honey.'; }
@@ -2354,7 +2667,8 @@ function guessAt(x, y) {
 function reveal() { const p = READ.patch; READ.answer = true; found(p, false); }
 function found(p, own) {
   FOUND.add(p.id); mapDirty = true; READ.step = 'done'; READ.own = own;
-  if (own) { READ.answer = true; feel('good'); sound.chime(); }
+  if (own) { READ.answer = true; feel('good'); sound.chime(); for (const n of [1, 2, 3]) if (NX && !NX.isFound('dance:' + n)) { sight('dance:' + n); break; } sight('dance'); }
+  sight('spot:dance');
   const w = danceWords({ p });
   say(own ? `You read it: ${p.name.toLowerCase()}` : `She meant the ${p.name.toLowerCase()}`, `${w.km.toFixed(1)} km away, ${Math.abs(w.a)}° ${w.a >= 0 ? 'right' : 'left'} of the sun. The followers will fly there now.`, ['Send foragers', () => { endRead(); sendForagers(p, 10); sayDefault(true); }], 'read', ['Another dance', startRead]);
   if (DANCE) DANCE.max = DANCE.runs + 1;
@@ -2401,21 +2715,22 @@ function drawOv() {
     if (READ.help === 'dist' || READ.answer) { s += `<circle class="ans" cx="${(MAP.x + FX).toFixed(1)}" cy="${(MAP.y + FY).toFixed(1)}" r="${(p.dist / 3200 * MAP.RL).toFixed(1)}"/>`; }
     if (READ.answer) { const [px, py] = patchXY(p); s += `<circle class="ring p" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="13"/>`; }
     if (READ.guess) s += `<circle class="guess" cx="${(READ.guess.x + FX).toFixed(1)}" cy="${(READ.guess.y + FY).toFixed(1)}" r="7"/>`;
-  } else if (!GUIDE.on && started && !SENT && !winterMode() && !isNight() && !SEL.patch && !cardOpen) {
+  } else if (!GUIDE.on && !NXON() && started && !SENT && !winterMode() && !isNight() && !SEL.patch && !cardOpen) {
     const c = bloomingNow().sort((a, b) => bloomOf(b) - bloomOf(a))[0];      // the next thing glows: the best patch in flower
     if (c) { const [px, py] = patchXY(c); s += `<circle class="ring p" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="${clamp(MAP.RL * .09, 10, 18).toFixed(1)}"/>`; }
   }
-  if (!GUIDE.on && winterMode() && !WARM.hold && started && !cardOpen) { const cl = clusterAt(), [cx, cy] = W2S(cl.x, cl.y); s += `<circle class="ring p" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(cl.r * cam.s * 1.05).toFixed(1)}"/>`; }
+  if (!GUIDE.on && !NXON() && winterMode() && !WARM.hold && started && !cardOpen) { const cl = clusterAt(), [cx, cy] = W2S(cl.x, cl.y); s += `<circle class="ring p" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(cl.r * cam.s * 1.05).toFixed(1)}"/>`; }
   if (SEL.cell) { const [cx, cy] = W2S(SEL.cell.x, SEL.cell.y), r = (SEL.cell.dr ? DD : DW) * .62 * cam.s + 2; s += `<circle class="ring" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${r.toFixed(1)}"/>`; }
   if (SEL.qc) { const [cx, cy] = W2S(SEL.qc.x, SEL.qc.y); s += `<circle class="ring" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(9 * cam.s).toFixed(1)}"/>`; }
   if (SEL.patch) { const [px, py] = patchXY(SEL.patch); s += `<circle class="ring" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="${clamp(MAP.RL * .09, 10, 18).toFixed(1)}"/>`; }
   if (SEL.sun) s += `<circle class="ring" cx="${(MAP.sun[0] + FX).toFixed(1)}" cy="${(MAP.sun[1] + FY).toFixed(1)}" r="15"/>`;
+  s += waspOv();
   if (s !== ovLast) { ov.innerHTML = s; ovLast = s; }
 }
 
 // ───────────────────────────────────────────── cards
 const cardEl = $('#card'), cardIn = $('#cardIn'); let cardOpen = false;
-const BEE_CARD = { queen: 'queen', nurse: 'nurse', builder: 'builder', receiver: 'receiver', fanner: 'fanner', guard: 'guard', forager: 'forager', dancer: 'dancer', follower: 'follower', court: 'worker', walk: 'worker', evict: 'worker', swarmer: 'worker', drone: 'drone' };
+const BEE_CARD = { queen: 'queen', nurse: 'nurse', builder: 'builder', receiver: 'receiver', fanner: 'fanner', guard: 'guard', forager: 'forager', dancer: 'dancer', follower: 'follower', court: 'worker', walk: 'worker', evict: 'worker', swarmer: 'worker', drone: 'drone', cleaner: 'worker', toguard: 'guard', feeder: 'worker', fed: 'drone' };
 const CELL_CARD = ['empty', 'egg', 'larva', 'wbrood', 'dbrood', 'nectar', 'honey', 'pollen', 'empty', 'newwax'];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const nums = list => `<div class="nums">${list.map(([v, u, l]) => `<div><b>${esc(v)}</b>${u ? `<small>${esc(u)}</small>` : ''}<span>${esc(l)}</span></div>`).join('')}</div>`;
@@ -2507,6 +2822,7 @@ function fanEnd() { FAN.on = false; FAN.hold = false; for (const b of bees) { b.
 
 // ───────────────────────────────────────────── a worker's age and her job (Seeley 1982, as summarised by Johnson 2010)
 function beeDay(b) {
+  if (FB.b === b && b.kind === 0 && b.role !== 'cluster') return FB.day;   // the bee you follow ages with her weeks
   if (b.newborn) return 0;
   const h = (hash(b.id) % 1000) / 1000;
   switch (b.role) {
@@ -2518,7 +2834,7 @@ function beeDay(b) {
     default: return b.age < .14 ? 1 + h * 2 : 3 + b.age * 18;
   }
 }
-const jobOf = d => d < 3 ? 'cleaning cells' : d < 12 ? 'a nurse' : d < 21 ? 'building, storing, guarding' : 'a forager';
+const jobOf = d => d < 3 ? 'cleaning cells' : d < 13 ? 'a nurse' : d < 18 ? 'a builder' : d < 21 ? 'a guard' : 'a forager';   // the same steps as her strip (JOBS)
 function lifeLine(d) {
   const M = 42, x = clamp(d / M * 100, 1, 99);
   return `<div class="life"><div class="seg"><i style="flex:3"></i><i style="flex:9">Nurse</i><i style="flex:9">Build, guard</i><i style="flex:21">Forage</i></div><u style="left:${x.toFixed(1)}%"><b>day ${Math.round(d)}</b></u><div class="ax"><span>0</span><span style="left:${(3 / M * 100).toFixed(1)}%">3</span><span style="left:${(12 / M * 100).toFixed(1)}%">12</span><span style="left:${(21 / M * 100).toFixed(1)}%">21</span><span style="right:0">about 42 days</span></div></div><div class="src">Her first days: cleaning cells. Jobs by age after Seeley 1982; the ages bend to what the colony needs.</div>`;
@@ -2541,7 +2857,7 @@ function casteExtra(key, b) {
   return `<div class="pics"></div><p><i>Made:</i> from a fertilised egg; the larva gets rich jelly at first, then plainer food: 21 days to a worker. She lives about 5–6 weeks in summer; bees raised in autumn live through the winter, up to about 6 months.</p>`;
 }
 function openWild(id) {
-  const w = WILD[id]; if (!w) return; const sh = wildShape(w); meet(id);
+  const w = WILD[id]; if (!w) return; const sh = wildShape(w); meet(id); sight('wild:bee');
   const reg = w.regions[LOC.region], mon = reg ? monthsRange(reg.m) + (reg.w ? `, and in winter ${monthsRange(reg.w.m)} on ${reg.w.p.map(pid => (PLANTS[LOC.region].find(p => p.id === pid) || {}).name).filter(Boolean).join(', ').toLowerCase() || 'winter flowers'}` : '') : '';
   const html = `<div class="k">Wild bee · ${esc(KINDW[w.kind] || 'Bee')}</div><h2>${esc(w.name)}</h2><div class="l">${esc(w.latin)}</div><div class="pics"></div>
   <p>${esc(w.life)}. <i>Nest:</i> ${esc(w.nest)}.</p><p><i>Pollinates:</i> ${esc(w.pollinates.replace(/\.$/, ''))}.</p><p><i>True:</i> ${esc(w.fact)}</p>${w.range ? `<p class="note">${esc(w.range)}</p>` : ''}
@@ -2815,7 +3131,7 @@ function updGauge() {
 
 // ───────────────────────────────────────────── taps, holds and two fingers
 const ptrs = new Map(); let gest = null, lastTap = { t: 0, x: 0, y: 0 }, tipT = -99, started = false;
-function start() { if (started) return; started = true; document.body.classList.add('started'); sayDefault(true); sayEl.classList.add('on'); }
+function start() { if (started) return; started = true; document.body.classList.add('started'); sayDefault(true); if (!NXON()) sayEl.classList.add('on'); }
 function hitMap(x, y) {
   const d = Math.hypot(x - MAP.x, y - MAP.y);
   if (MAP.sun && Math.hypot(x - MAP.sun[0], y - MAP.sun[1]) < Math.max(16, MAP.RL * .1)) return 'sun';
@@ -2841,6 +3157,7 @@ function pickBee(wx, wy, r) {
 }
 function tapComb(x, y) {
   const [wx, wy] = S2W(x, y); closeCard();
+  if (playTapWasp(wx, wy)) return;
   // the step's own target wins over the bees crowding round it: the queen in her court, a queen cell under its workers, a drone among workers
   const r = Math.max(7, 18 / cam.s), d2 = o => Math.hypot(o.x - wx, o.y - wy);
   if (GUIDE.on && !GUIDE.ok && GUIDE.sub === 0) {
@@ -2848,11 +3165,12 @@ function tapComb(x, y) {
     if (isStep('drones') && bees.some(o => o.kind === 1 && o.role === 'drone' && !o.hide && d2(o) < r)) { GUIDE.sub = 1; startEvict(); feel('tap'); sound.tap(); return; }
     if (isStep('swarm') && swarm.cells.some(c => d2(c) < r)) { GUIDE.sub = 1; startSwarm(); feel('tap'); sound.tap(); return; }
   }
-  const b = pickBee(wx, wy, Math.max(4.5, 12 / cam.s));
+  const b = PICK && bees.includes(PICK) ? PICK : pickBee(wx, wy, Math.max(4.5, 12 / cam.s)); PICK = null;   // a tap the page makes for you (Show me) lands on the bee it means
   if (b) {
+    if (!GUIDE.on && FB.b !== b) follow(b);
     SEL.bee = b; b.glow = 1;
     const key = b.kind === 2 ? 'queen' : b.kind === 1 ? 'drone' : b.role === 'cluster' ? (b.cu < .55 && WARM.heat > .1 ? 'heater' : b.cu < .55 ? 'heater' : 'winterbee') : BEE_CARD[b.role] || 'worker';
-    let extra = '';
+    let extra = playTapBee(b);
     if (b.role === 'forager' && b.patch) extra = `<p><i>Now:</i> working the ${esc(b.patch.name.toLowerCase())}, ${(b.patch.dist / 1000).toFixed(1)} km away.${b.load >= 0 ? ` <span class="sw" style="background:${b.patch.pollen}"></span>Her pollen loads are its colour.` : ''}</p>`;
     if (b.role === 'dancer' && DANCE && DANCE.b === b) { const w = danceWords(DANCE); extra = `<p><i>Now:</i> she runs ${w.side}, waggling ${w.s.toFixed(1)} s${DANCE.scout && !FOUND.has(DANCE.p.id) ? '' : `: the ${esc(DANCE.p.name.toLowerCase())}, ${w.km.toFixed(1)} km away`}.</p>`; }
     if (b.kind === 0 && b.role !== 'cluster') { const d = beeDay(b); extra += `<p><i>Her age:</i> about ${b.newborn ? 'one hour' : `${Math.round(d)} days`}, so she is ${jobOf(d)}.</p>${lifeLine(d)}`; }
@@ -2862,7 +3180,7 @@ function tapComb(x, y) {
   if (q && GUIDE.on && !GUIDE.ok && isStep('swarm') && GUIDE.sub === 0) { GUIDE.sub = 1; startSwarm(); feel('tap'); sound.tap(); return; }
   if (q) { openCard('qcell', 'map'); SEL.qc = q; feel('tap'); return; }
   if (wx < 0 || wx > CW || wy < 0 || wy > CH) return;
-  if (winterMode()) { const cl = clusterAt(); if (Math.hypot(wx - cl.x, wy - cl.y) < cl.r) { openCard('cluster', 'map'); feel('tap'); return; } }
+  if (winterMode()) { const cl = clusterAt(); if (Math.hypot(wx - cl.x, wy - cl.y) < cl.r) { sight('spot:cluster'); openCard('cluster', 'map'); feel('tap'); return; } }
   const c = cellAt(wx, wy); if (!c) return;
   const t = cellType(c); let key = CELL_CARD[t] || 'empty', extra = '';
   if (t === 7) { const id = PAL.ids[STATE[c.i * 4 + 2]], pl = plants().find(p => p.id === id); if (pl) extra = `<p><span class="sw" style="background:${pl.pollen}"></span><i>This cell:</i> pollen from ${esc(pl.name.toLowerCase())}.</p>`; }
@@ -2937,7 +3255,7 @@ function up(e) {
   const dist = Math.hypot(p.x - g.x0, p.y - g.y0), quick = performance.now() - g.t < 600;
   if ((g.type === 'tap' || (g.type === 'mouse' && !g.moved)) && dist < 12 && quick) {
     const t = performance.now();
-    if (g.where === 'comb' && t - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { closeCard(); resetView(); lastTap.t = 0; return; }
+    if (g.where === 'comb' && t - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { closeCard(); resetView(); unfollow(); lastTap.t = 0; return; }
     lastTap = { t, x: p.x, y: p.y };
     if (g.where === 'map') tapMap(p.x, p.y); else tapComb(p.x, p.y);
   }
@@ -3000,8 +3318,10 @@ $('#bRegion').addEventListener('click', () => { start(); guideEnd(true); const i
 $('#bLoc').addEventListener('click', () => { start(); useLocation(); });
 $('#bHow').addEventListener('click', () => { start(); openHow(); });
 $('#bAct').addEventListener('click', e => { e.stopPropagation(); start(); sound.unlock(); closeMenus(); if (winterMode()) startWarm(); else if (READ.on) endRead(); else startRead(); });
-$('#bReset').addEventListener('click', () => { resetView(); feel('tap'); });
-$('#bResetM').addEventListener('click', () => { resetView(); feel('tap'); });
+$('#bReset').addEventListener('click', () => { resetView(); unfollow(); feel('tap'); });
+$('#bResetM').addEventListener('click', () => { resetView(); unfollow(); feel('tap'); });
+$('#bWeeks').addEventListener('click', e => { e.stopPropagation(); start(); toggleWeeks(); });
+$('#bUnfollow').addEventListener('click', e => { e.stopPropagation(); unfollow(); resetView(); feel('tap'); });
 $('#bSound').addEventListener('click', () => sound.toggle());
 $('#bFeel').addEventListener('click', hpToggle);
 $('#bPhoto').addEventListener('click', photo);
@@ -3027,7 +3347,7 @@ addEventListener('keydown', e => {
   else if (k === '[') setMonth(TM.m - 7 / 30.4); else if (k === ']') setMonth(TM.m + 7 / 30.4);
   else if (k === ',') setHour(TM.hour - 1); else if (k === '.') setHour(TM.hour + 1);
   else if (lk === 't') goToday(); else if (lk === 'g') $('#bRegion').click(); else if (lk === 'l') useLocation();
-  else if (k === '+' || k === '=') zoomAt(VC.x, VC.y, 1.25); else if (k === '-' || k === '_') zoomAt(VC.x, VC.y, .8); else if (k === '0') resetView();
+  else if (k === '+' || k === '=') zoomAt(VC.x, VC.y, 1.25); else if (k === '-' || k === '_') zoomAt(VC.x, VC.y, .8); else if (k === '0') { resetView(); unfollow(); }
   else if (lk === 's') sound.toggle(); else if (lk === 'h') document.body.classList.toggle('clean');
   else if (lk === 'p') photo(); else if (lk === 'r') startRec(); else if (lk === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (lk === 'f') fullscreen(); else if (k === '?') openHow(); else if (lk === 'b') openMet();
@@ -3056,13 +3376,274 @@ function frame(t) {
   if ((!REDUCED || now % 2 < dt * 2) && !(GUIDE.on && (isStep('egg') || isStep('forage') && GUIDE.sub === 1 || isStep('swarm')))) updAuto(dt);
   updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt);
   guideTick(dt); watchTick(dt);
-  if (FOLLOW && cardOpen && SEL.bee === FOLLOW && !GUIDE.on) { if (!FOLLOW.hide && bees.includes(FOLLOW)) { camTo(clamp(FOLLOW.x, 10, CW - 10), clamp(FOLLOW.y, 10, CH - 10), Math.max(camT.on ? camT.s : cam.s, home.s * 2.2)); camMovedByUser = true; $('#bReset').hidden = false; } }
+  playTick(dt);   // follow one bee, the wasp at the door, a drone fed (the play block)
   HEATVIEW = winterMode() ? .32 : 0;
   if (SAY.tag !== 'idle' && SAY.tag !== 'read' && SAY.until && now > SAY.until) sayDefault(true);
   sound.tick(dt);
   render(); drawOv(); updGauge();
   if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
   if (params.has('perf') && Math.floor(now * 2) !== Math.floor((now - dt) * 2)) toastMsg(`${perf.fps.toFixed(0)} fps · ${perf.r.toFixed(1)} ms · ${bees.length} bees · DPR ${DPR.toFixed(2)}`, true);
+}
+
+// ───────────────────────────────────────────── boot
+// ───────────────────────────────────────────── playing it, on the Dailies play kit (next.js, plan 021)
+// Watching is the way in: follow one bee through her jobs, keep a spotter's list, read the dance. The ten set steps of
+// "A year in the hive" stay as a Show me path, under Year. Finds are counted "n of 18 seen", kept on this device only.
+// A worker's jobs by age (Wikipedia, Worker bee): cleaning cells days 1–2, nursing 3–12, comb building 13–18, guarding 18–21, foraging from 21.
+const JOBS = [['cleaner', 'Cleaner', 3], ['nurse', 'Nurse', 13], ['builder', 'Builder', 18], ['guard', 'Guard', 21], ['forager', 'Forager', 99]];
+const jobAt = d => (JOBS.find(j => d < j[2]) || JOBS[4])[0], jobName = k => (JOBS.find(j => j[0] === k) || JOBS[0])[1];
+const FB = { b: null, day: 0, fast: false, job: '', jobs: new Set(), rt: 0, key: '' };
+const NXON = () => !!(NX && !GUIDE.on && NX.layer !== 'title' && !EMBED);
+const smon = () => REGIONS[LOC.region].south ? (TM.m + 6) % 12 : TM.m;   // the month as the north has it, 0 = January
+const inM = (a, b) => { const m = smon(); return a <= b ? m >= a && m < b : m >= a || m < b; };
+const workerOK = b => b && b.kind === 0 && b.role !== 'cluster';
+// ── follow one bee: the camera stays with her, a strip gives her age and today's job, and her weeks can run fast
+function follow(b) {
+  FB.b = null; const day = workerOK(b) ? beeDay(b) : 0;   // her age as the hive has it, before she is the one followed
+  FB.b = b; FB.fast = false; FB.rt = 0; FB.jobs = new Set(); FB.job = ''; FB.day = day;
+  if (workerOK(b) && !winterMode()) { FB.job = jobAt(FB.day); FB.jobs.add(FB.job); if (b.role === 'walk') setJob(b, FB.job); sightJob(); }
+  fbUI();
+}
+function unfollow() { if (!FB.b) return; FB.b = null; FB.fast = false; fbUI(); }
+function toggleWeeks() { if (!workerOK(FB.b) || winterMode()) return; if (FB.day >= 41.9) FB.day = beeDay(FB.b) % 3; FB.fast = !FB.fast; feel('tap'); sound.tap(); fbUI(); }
+function forageOne(b) {   // she flies out to the best patch in flower, or waits by the door when nothing flowers or it is night
+  const c = bloomingNow().filter(p => bloomOf(p) > .15).sort((p, q) => p.dist - q.dist);
+  if (!c.length || isNight() || winterMode()) { b.role = 'walk'; b.st = 'walk'; b.tx = 26 + rndB() * 20; b.ty = ENY - 20 + rndB() * 30; return false; }
+  const p = c[Math.floor(rndB() * Math.min(3, c.length))];
+  Object.assign(b, { role: 'forager', patch: p, st: 'out', rounds: 3, tx: ENTR.x, ty: ENTR.y, load: -1, nectar: 0, delay: 0, head: 0 }); return true;
+}
+function setJob(b, j) {   // her next job: where she goes and what she does there
+  b.head = 0; b.fan = 0; b.st = 'rest'; b.t = .3;
+  if (j === 'cleaner') b.role = 'cleaner';
+  else if (j === 'nurse') b.role = 'nurse';
+  else if (j === 'builder') { b.role = 'builder'; const [x, y] = spot('edge', rndB); b.tx = x; b.ty = y; b.st = 'walk'; }
+  else if (j === 'guard') { b.role = 'toguard'; b.tx = 4 + rndB() * 6; b.ty = ENY - 7 + rndB() * 14; }
+  else forageOne(b);
+}
+function sightJob() { if (workerOK(FB.b) && FB.job && !winterMode()) { sight('job:' + FB.job); if (FB.jobs.size >= 2) sight('jobs2'); } }
+const fbEl = (() => { const e = document.createElement('div'); e.id = 'fb'; e.className = 'ui'; e.setAttribute('aria-live', 'polite'); e.hidden = true; document.body.appendChild(e); return e; })();
+function fbUI() {
+  const b = FB.b, on = !!b && !GUIDE.on, w = on && workerOK(b) && !winterMode();
+  $('#bWeeks').hidden = !w; $('#bUnfollow').hidden = !on; $('#bWeeks').setAttribute('aria-pressed', FB.fast); $('#bWeeks .t').textContent = FB.fast ? 'Weeks: fast' : 'Her weeks';
+  if (!on) { fbEl.hidden = true; FB.key = ''; return; }
+  let t, sub = '';
+  if (b.kind === 2) { t = 'Following the queen'; sub = b.st === 'lay' || b.st === 'toLay' ? 'Laying an egg' : 'Looking for empty cells'; }
+  else if (b.kind === 1) { t = 'Following a drone'; sub = b.role === 'fed' ? 'Being fed by a worker' : 'Waiting for a warm afternoon to fly'; }
+  else if (!w) { t = 'Following a winter bee'; sub = 'Raised in autumn, she lives for months, not weeks'; }
+  else { const d = Math.floor(FB.day); t = `Following a worker · day ${Math.max(1, d)}`; sub = b.hide ? `${jobName(FB.job)}: out at the ${(b.patch && b.patch.name || 'flowers').toLowerCase()}` : jobName(FB.job) + (FB.job === 'forager' && b.role === 'walk' ? ': waiting for daylight and flowers' : ''); }
+  const pips = w ? JOBS.map(([k, n]) => `<i class="${k === FB.job ? 'now' : ''}${NX && NX.isFound('job:' + k) ? ' got' : ''}">${n}</i>`).join('') : '';
+  const key = t + sub + pips; if (key !== FB.key) { FB.key = key; fbEl.innerHTML = `<b>${esc(t)}</b><span>${esc(sub)}</span>${pips ? `<div class="pips">${pips}</div>` : ''}`; }
+  fbEl.hidden = false; fbEl.style.left = (FX + (CLIP.x0 + Math.min(W, CLIP.x1)) / 2) + 'px'; fbEl.style.top = (FY + CLIP.y0 + 8) + 'px';
+}
+// ── a wasp at the door, late summer and autumn: a guard steps out and turns it away (Oregon State EM 9211; Sussex LASI)
+const WASP = { on: false, t: 0, ph: '', x: 0, y: 0, g: null, next: 6 };
+const waspSeason = () => !winterMode() && !isNight() && inM(7, 10.5);
+function waspGo() {
+  const g = bees.filter(b => b.role === 'guard' && !b.hide).sort((a, b) => Math.abs(a.y - ENY) - Math.abs(b.y - ENY))[0];
+  Object.assign(WASP, { on: true, t: 0, ph: 'in', g, sx: -40, sy: ENY - 36, x: -40, y: ENY - 36, tx: 1, ty: ENY - 2 });
+}
+function updWasp(dt) {
+  const A = WASP;
+  if (!A.on) { if (waspSeason() && !GUIDE.on && !EMBED) { A.next -= dt; if (A.next <= 0) { A.next = 24 + rndB() * 14; waspGo(); } } return; }
+  A.t += dt; const g = A.g && bees.includes(A.g) ? A.g : null;
+  if (A.ph === 'in') { const k = Math.min(1, A.t / 3.2), e = k * k * (3 - 2 * k); A.x = lerp(A.sx, A.tx, e) + Math.sin(A.t * 9) * 1.4; A.y = lerp(A.sy, A.ty, e) + Math.cos(A.t * 7) * 1.4;
+    if (g && k > .4) { g.tx = 6; g.ty = A.ty + 1; steer(g, dt, 14); g.a = Math.atan2(A.x - g.x, -(A.y - g.y)); } if (k >= 1) { A.ph = 'face'; A.t = 0; } }
+  else if (A.ph === 'face') { A.x = A.tx - 3 + Math.sin(A.t * 13) * 2.4; A.y = A.ty + Math.cos(A.t * 11) * 1.8; if (g) { g.jx = (rndB() - .5) * .9; g.a = Math.atan2(A.x - g.x, -(A.y - g.y)); } if (A.t > 3.8) { A.ph = 'off'; A.t = 0; A.sx = A.x; A.sy = A.y; } }
+  else { const k = Math.min(1, A.t / 1.8); A.x = A.sx - 50 * k; A.y = A.sy - 34 * k + Math.sin(A.t * 10); if (k >= 1) { A.on = false; if (g) g.jx = 0; } }
+}
+function waspOv() {   // drawn over the comb: yellow and black, a little longer than a worker (about 15 mm)
+  if (!WASP.on) return ''; const [sx, sy] = W2S(WASP.x, WASP.y), L = 15 * cam.s, x = sx + FX, y = sy + FY;
+  const a = WASP.ph === 'off' ? -120 : WASP.ph === 'face' ? 90 : 60 + Math.sin(WASP.t * 6) * 10, fl = (Math.sin(now * 90) * .5 + .5) * .5 + .3;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${a.toFixed(1)}) scale(${(L / 15).toFixed(3)})" style="pointer-events:none">`
+    + `<ellipse cx="-3" cy="-3.6" rx="4.6" ry="1.7" fill="rgba(230,240,255,${fl.toFixed(2)})" transform="rotate(-24 -3 -3.6)"/><ellipse cx="-3" cy="3.6" rx="4.6" ry="1.7" fill="rgba(230,240,255,${fl.toFixed(2)})" transform="rotate(24 -3 3.6)"/>`
+    + `<ellipse cx="-4.6" cy="0" rx="4.4" ry="2.5" fill="#f2c21b"/><rect x="-6.9" y="-2.4" width="1.1" height="4.8" fill="#1d1508"/><rect x="-4.7" y="-2.5" width="1.2" height="5" fill="#1d1508"/><rect x="-2.5" y="-2.3" width="1" height="4.6" fill="#1d1508"/>`
+    + `<ellipse cx="1.1" cy="0" rx="2" ry="1.7" fill="#1d1508"/><circle cx="3.9" cy="0" r="1.45" fill="#f2c21b"/><circle cx="4.3" cy="-.8" r=".55" fill="#1d1508"/><circle cx="4.3" cy=".8" r=".55" fill="#1d1508"/></g>`;
+}
+// ── a worker feeding a drone, mouth to mouth, while drones are about (EurekAlert 1110526; Wikipedia, Drone (bee))
+const DF = { on: false, d: null, w: null, t: 0, next: 5 };
+const droneAbout = () => !winterMode() && bees.some(b => b.kind === 1 && (b.role === 'drone' || b.role === 'fed') && !b.hide);
+function dfGo(near) {
+  const ds = bees.filter(b => b.kind === 1 && b.role === 'drone' && !b.hide); if (!ds.length) return false;
+  const d = near ? ds.sort((a, b) => Math.hypot(a.x - near[0], a.y - near[1]) - Math.hypot(b.x - near[0], b.y - near[1]))[0] : ds[Math.floor(rndB() * ds.length)];
+  const w = bees.filter(b => b.role === 'walk' && b.kind === 0 && !b.hide && b !== FB.b).sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y))[0]; if (!w) return false;
+  Object.assign(DF, { on: true, d, w, t: 0 }); w.role = 'feeder'; w.st = 'come'; d.role = 'fed'; d.st = 'wait'; return d;
+}
+function dfEnd() { const { d, w } = DF; if (w && w.role === 'feeder') { w.role = 'walk'; w.st = 'rest'; w.t = 1; } if (d && d.role === 'fed') { d.role = 'drone'; d.st = 'rest'; d.t = 2; } DF.on = false; DF.d = DF.w = null; }
+function updDF(dt) {
+  if (!DF.on) { if (droneAbout() && !GUIDE.on && !EMBED) { DF.next -= dt; if (DF.next <= 0) { DF.next = 16 + rndB() * 10; dfGo(); } } return; }
+  const { d, w } = DF; if (!bees.includes(d) || !bees.includes(w) || winterMode() || d.hide || w.hide) { dfEnd(); return; }
+  DF.t += dt;
+  if (w.st === 'come') { w.tx = d.x + Math.sin(d.a) * 9.5; w.ty = d.y - Math.cos(d.a) * 9.5; if (steer(w, dt, 10)) { w.a = Math.atan2(d.x - w.x, -(d.y - w.y)); d.a = w.a + Math.PI; w.st = 'give'; DF.t = 0; } else if (DF.t > 14) dfEnd(); }
+  else if (DF.t > 6) dfEnd();
+}
+const feeding = b => DF.on && DF.w && DF.w.st === 'give' && (b === DF.d || b === DF.w);
+// ── what a tap on the comb sees: finds for the spotter's list, and a line for the card
+function playTapWasp(wx, wy) {
+  if (!WASP.on) return false; const r = Math.max(9, 20 / cam.s), g = WASP.g;
+  if (Math.hypot(WASP.x - wx, WASP.y - wy) > r && !(g && Math.hypot(g.x - wx, g.y - wy) < r * .7)) return false;
+  sight('spot:wasp'); showCard(`<div class="k">Spotted</div><h2>A guard turns away a wasp</h2><div class="l">At the entrance, late summer and autumn</div><p>A common wasp (yellowjacket) comes to rob honey or catch bees. A guard steps out to meet it, faces it with her jaws open and wings raised, and the wasp backs off. Five to ten guards keep the entrance, checking each bee by her smell.</p><p><i>In use:</i> from late summer, when wasp colonies are at their biggest and short of food, into autumn.</p><div class="src">Sources: Oregon State University Extension, EM 9211 (yellowjackets, late summer and autumn); University of Sussex, LASI (guards at the entrance).</div>`, 'map');
+  feel('tap'); sound.tap(); return true;
+}
+function playTapBee(b) {   // returns a line for her card
+  let x = '';
+  if (b.kind === 2) { sight('caste:queen'); if (b.st === 'lay' || b.st === 'toLay') { sight('spot:laying'); x = '<p class="spot"><i>Spotted:</i> the queen laying. She backs her abdomen into the cell and lays one egg at the bottom: about 1,500 a day at the peak (Wikipedia, Queen bee), over 2,000 in a strong colony (Penn State Extension).</p>'; } }
+  else if (b.kind === 1) { sight('caste:drone'); if (feeding(b)) { sight('spot:dronefed'); x = '<p class="spot"><i>Spotted:</i> a drone being fed. Workers feed the drones mouth to mouth, food from their own stores; in autumn they stop, and turn the drones out (EurekAlert 1110526; Wikipedia, Drone (bee)).</p>'; } }
+  else if (b.role === 'cluster') { sight('spot:cluster'); x = '<p class="spot"><i>Spotted:</i> the winter cluster. The core stays near 30 °C while the outside of the ball is about 12 °C (Stabentheiner 2003), and bees can move between the cool mantle and the warm middle.</p>'; }
+  else {
+    if (feeding(b)) { sight('spot:dronefed'); x = '<p class="spot"><i>Spotted:</i> a worker feeding a drone, mouth to mouth (EurekAlert 1110526).</p>'; }
+    if (b.role === 'fanner' && !winterMode()) { sight('spot:fan'); x = '<p class="spot"><i>Spotted:</i> fanning at the door. Fanners pull air through the hive to cool it and dry the nectar; they start when the brood nest nears 36 °C and move air at up to 3 m/s (Peters et al. 2019, PMC6364655).</p>'; }
+    if (b.role === 'dancer') sight('spot:dance');
+    if (b.role === 'forager' && b.load >= 0) sight('forage:pollen');
+  }
+  if (FB.b === b && workerOK(b) && !winterMode()) x += `<p><i>Following her:</i> tap <b>Her weeks</b>, bottom left, to run her life faster.</p>`;
+  return x;
+}
+// ── one sighting: a find the first time, and logged for today's goal
+function ymdNow() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function sight(id) {
+  if (EMBED || !NX) return; const x = NX.data, d = ymdNow(); if (!x.td || x.td.d !== d) x.td = { d, ids: [] }; if (!x.td.ids.includes(id)) { x.td.ids.push(id); NX.save(); }
+  NX.meet(id); if (FB.b) fbUI();
+}
+// ── today: one small goal from the real date and season where you are (the app's widget shows the same)
+/*TODAY*/
+const HIVE_TODAY = [
+  { k: 'laying', id: 'spot:laying', h: 'Watch the queen lay an egg', m: [2.5, 9.5] },
+  { k: 'fan', id: 'spot:fan', h: 'Find a bee fanning at the door', m: [4, 9.5] },
+  { k: 'dance', id: 'dance', h: 'Read a waggle dance and send the foragers', m: [3, 9.5] },
+  { k: 'wasp', id: 'spot:wasp', h: 'See a guard turn away a wasp', m: [7, 10.5] },
+  { k: 'dronefed', id: 'spot:dronefed', h: 'Find a worker feeding a drone', m: [3.5, 8] },
+  { k: 'jobs', id: 'jobs2', h: 'Follow one bee through two of her jobs', m: [2.5, 10] },
+  { k: 'wild', id: 'wild:bee', h: 'Tap a wild bee on the flowers of the map', m: [3, 9.5] },
+  { k: 'cluster', id: 'spot:cluster', h: 'Tap the winter cluster to see it keep warm', m: [10.5, 2.5] },
+  { k: 'warm', id: 'warm', h: 'Hold the cluster warm through a cold night', m: [10.5, 2.5] },
+];
+function hiveTodayPick(ymd, monthNorth) {   // monthNorth: 0 = January as the north has it (six months on in the south)
+  const n = Math.floor(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 864e5), m = ((monthNorth % 12) + 12) % 12;
+  const L = HIVE_TODAY.filter(t => t.m[0] <= t.m[1] ? m >= t.m[0] && m < t.m[1] : m >= t.m[0] || m < t.m[1]);
+  return L[((n % L.length) + L.length) % L.length];
+}
+/*END TODAY*/
+function today() {
+  const d = new Date(), ymd = ymdNow(), mN = (HiveMath.monthOf(d) + (REGIONS[LOC.region].south ? 6 : 0)) % 12, t = hiveTodayPick(ymd, mN), x = NX.data;
+  return { date: ymd, dateText: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), h: t.h, k: t.k, sub: `The hive as it is today in ${REGIONS[LOC.region].name}. Tap Year, then Today, to come back to it.`, done: !!(x.td && x.td.d === ymd && x.td.ids.includes(t.id)) };
+}
+// ── where to look: rings on bees and places, and the season a goal needs
+const ringW = (x, y, r) => { const [sx, sy] = W2S(x, y); return { x: sx + FX, y: sy + FY, r: Math.max(18, r * cam.s) }; };
+const ringB = b => b && ringW(b.x, b.y, 9);
+function visBottom() { const e = document.getElementById('nx'); if (!e || !e.offsetParent) return H; const r = e.getBoundingClientRect(); return r.height && r.left < FX + (CLIP.x0 + Math.min(W, CLIP.x1)) / 2 + 80 ? Math.min(H, r.top - FY - 8) : H; }   // the comb you can see: above the goal box
+const onComb = b => { if (!b || b.hide) return false; const [sx, sy] = W2S(b.x, b.y); return sx > CLIP.x0 + 8 && sx < Math.min(W, CLIP.x1) - 8 && sy > CLIP.y0 + 8 && sy < visBottom() - 6; };
+const nearest = L => L.filter(onComb).sort((a, b) => Math.hypot(a.x - cam.x, a.y - cam.y) - Math.hypot(b.x - cam.x, b.y - cam.y))[0] || L[0];
+let PICK = null;
+function tapBeeNow(b) { if (!b) return; PICK = b; if (!onComb(b)) { const sc = Math.max(cam.s, home.s * 2.2); camTo(clamp(b.x, 20, CW - 20), clamp(b.y, 20, CH - 20) + (VC.y - (CLIP.y0 + visBottom()) / 2) / sc, sc); cam.x = camT.x; cam.y = camT.y; cam.s = camT.s; camMovedByUser = true; $('#bReset').hidden = false; } const [sx, sy] = W2S(b.x, b.y); tapComb(sx, sy); }
+function elRing(sel) { const e = $(sel); if (!e || e.hidden || !e.offsetParent) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 + 6 } : null; }
+const SEASON = { winter: [.5, 'winter'], summer: [6, 'summer'], spring: [4.5, 'late spring'], early: [5.5, 'early summer'], late: [8.6, 'late summer'] };
+function goSeason(k) { const m = SEASON[k][0]; setMonth(REGIONS[LOC.region].south ? (m + 6) % 12 : m); if (isNight()) setHour(10.5); feel('tap'); sound.tap(); }
+function seasonHint(k) {   // the place on the rim of the map, which is the year, for that season here
+  return { move: 'turn', doIt: () => goSeason(k), at: () => { const m = (SEASON[k][0] + (REGIONS[LOC.region].south ? 6 : 0)) % 12, a = m / 12 * TAU - Math.PI / 2, r = (MAP.R + MAP.RL) / 2; return { x: FX + MAP.x + Math.cos(a) * r, y: FY + MAP.y + Math.sin(a) * r, r: 18 }; } };
+}
+const sunHint = () => ({ move: 'turn', doIt: () => setHour(10.5), at: () => MAP.sun ? { x: FX + MAP.sun[0], y: FY + MAP.sun[1], r: 18 } : null });
+const daySeason = () => !winterMode() && !isNight() && bloomingNow().length > 0;
+function need(g) {   // the season or hour a goal waits for, or '' if it is here now
+  const k = g.season; if (!k) return '';
+  if (k === 'winter') return winterMode() ? '' : 'winter';
+  if (winterMode()) return k === 'day' ? 'summer' : k;
+  if (k === 'late') return inM(7, 10.5) ? (isNight() ? 'night' : '') : 'late';
+  if (k === 'early') return droneAbout() ? '' : 'early';
+  if (k === 'spring') return PR.brood > .1 ? '' : 'spring';
+  if (k === 'day') return !bloomingNow().length ? 'summer' : isNight() ? 'night' : '';
+  return '';
+}
+const needH = n => n === 'night' ? 'Swipe the sun round the map to the morning' : `Turn the year round the map’s rim to ${SEASON[n][1]}`;
+function readHint() {
+  if (!READ.on) return { el: '#bAct', move: 'tap', doIt: () => startRead() };
+  if (READ.step === 'watch') return { at: () => elRing('#sayB'), move: 'tap', doIt: () => readyGuess() };
+  if (READ.step === 'guess') return { at: () => ({ x: FX + MAP.x, y: FY + MAP.y, r: MAP.RL }), move: 'tap', doIt: () => { const [px, py] = patchXY(READ.patch); guessAt(px, py); } };
+  return { at: () => elRing('#sayB'), move: 'tap', doIt: () => { if (SAY.fn) SAY.fn(); } };
+}
+const readH = n => !READ.on ? (n === 1 ? 'Tap Dance, then read where the scout points' : 'Tap Dance and read another scout’s dance') : READ.step === 'watch' ? 'Watch her waggle run, then tap I’ve got it' : READ.step === 'guess' ? 'Tap the map where her dance points' : 'Tap Send foragers to send them there';
+function jobHint(k) {
+  const end = JOBS.find(j => j[0] === k)[2];
+  if (workerOK(FB.b) && FB.day < end) return { el: '#bWeeks', move: 'tap', doIt: () => { if (!FB.fast) toggleWeeks(); } };
+  const young = bees.filter(b => b.kind === 0 && !b.hide && b !== FB.b && ['walk', 'nurse', 'court', 'cleaner'].includes(b.role) && beeDay(b) < Math.min(end, 12));
+  const b = nearest(young); return b && { at: () => ringB(b), move: 'tap', doIt: () => tapBeeNow(b) };
+}
+const G18 = [
+  ...JOBS.map(([k, n], i) => ({ id: 'job:' + k, group: 'Follow one bee', name: `Her job: ${n.toLowerCase()}`, season: 'summer', job: k,
+    h: () => { const end = JOBS[i][2]; return workerOK(FB.b) && FB.day < end ? (FB.fast ? `Watch her weeks run until she is a ${n.toLowerCase()}` : `Tap Her weeks to age her until she is a ${n.toLowerCase()}`) : i === 0 ? 'Tap a young bee near the brood to follow her' : 'Tap a worker on the comb to follow her'; }, hint: () => jobHint(k) })),
+  { id: 'spot:laying', group: 'Spotter’s list', name: 'The queen laying', season: 'spring', h: 'Tap the queen as she lays an egg in a cell',
+    hint: () => queen && !queen.hide ? { at: () => ringB(queen), move: 'tap', doIt: () => { if (queen.st === 'lay' || queen.st === 'toLay') tapBeeNow(queen); else { const c = nearCell(queen.x, queen.y, c => cellType(c) === 0 && !c.dr, 24); if (c) { headInto(queen, c); queen.cell = c; queen.st = 'toLay'; } camTo(queen.x, queen.y, Math.max(cam.s, home.s * 3)); camMovedByUser = true; $('#bReset').hidden = false; } } } : null },
+  { id: 'spot:fan', group: 'Spotter’s list', name: 'Fanning at the door', season: 'summer', h: 'Tap a bee fanning her wings by the door',
+    hint: () => { const b = nearest(bees.filter(b => b.role === 'fanner' && !b.hide)); return b && { at: () => ringB(b), move: 'tap', doIt: () => tapBeeNow(b) }; } },
+  { id: 'spot:dance', group: 'Spotter’s list', name: 'A waggle dance', season: 'day', h: () => DANCE && !READ.on ? 'Tap the dancing bee as she waggles' : 'Tap Dance to watch a scout dance',
+    hint: () => DANCE && !READ.on && !DANCE.b.hide ? { at: () => ringB(DANCE.b), move: 'tap', doIt: () => tapBeeNow(DANCE.b) } : readHint() },
+  { id: 'spot:wasp', group: 'Spotter’s list', name: 'A guard turning away a wasp', season: 'late', h: () => WASP.on ? 'Tap the wasp as a guard turns it away' : 'Watch the door for a wasp, then tap it',
+    hint: () => WASP.on ? { at: () => ringW(WASP.x, WASP.y, 10), move: 'tap', doIt: () => { const [sx, sy] = W2S(WASP.x, WASP.y); tapComb(sx, sy); } } : { at: () => ringW(10, ENY, 16), move: 'tap', doIt: () => { waspGo(); camTo(40, ENY - 14, Math.max(cam.s, home.s * 2.6)); camMovedByUser = true; $('#bReset').hidden = false; } } },
+  { id: 'spot:dronefed', group: 'Spotter’s list', name: 'A drone being fed', season: 'early', h: () => DF.on ? 'Tap the drone while the worker feeds him' : 'Watch the drones for one being fed, then tap',
+    hint: () => DF.on ? { at: () => ringB(DF.d), move: 'tap', doIt: () => { if (DF.w.st === 'give') tapBeeNow(DF.d); } } : { at: () => { const d = nearest(bees.filter(b => b.kind === 1 && !b.hide)); return ringB(d); }, move: 'tap', doIt: () => { const d = dfGo([cam.x, cam.y]); if (d) { camTo(clamp(d.x, 20, CW - 20), clamp(d.y, 20, CH - 20), Math.max(cam.s, home.s * 2.6)); camMovedByUser = true; $('#bReset').hidden = false; } } } },
+  { id: 'spot:cluster', group: 'Spotter’s list', name: 'The winter cluster', season: 'winter', h: 'Tap the winter cluster to see its bees',
+    hint: () => { const b = nearest(bees.filter(b => b.role === 'cluster' && b.cu > .5)); return b && { at: () => { const cl = clusterAt(); return ringW(cl.x, cl.y, cl.r); }, move: 'tap', doIt: () => tapBeeNow(b) }; } },
+  ...[1, 2, 3].map(n => ({ id: 'dance:' + n, group: 'Read the dance', name: ['A dance read', 'A second dance read', 'A third dance read'][n - 1], season: 'day', h: () => readH(n), hint: readHint })),
+  { id: 'caste:queen', group: 'Around the hive', name: 'The queen', h: 'Tap the queen, the longest bee on the comb', hint: () => queen && { at: () => ringB(queen), move: 'tap', doIt: () => tapBeeNow(queen) } },
+  { id: 'caste:drone', group: 'Around the hive', name: 'A drone', season: 'early', h: 'Tap a drone: broad, with big eyes',
+    hint: () => { const d = nearest(bees.filter(b => b.kind === 1 && !b.hide)); return d && { at: () => ringB(d), move: 'tap', doIt: () => tapBeeNow(d) }; } },
+  { id: 'forage:pollen', group: 'Around the hive', name: 'Pollen coming home', season: 'day', h: () => bees.some(b => b.role === 'forager' && b.load >= 0 && !b.hide) ? 'Tap a forager coming home with pollen' : 'Tap a flower patch on the map to send foragers',
+    hint: () => { const f = nearest(bees.filter(b => b.role === 'forager' && b.load >= 0 && !b.hide)); if (f) return { at: () => ringB(f), move: 'tap', doIt: () => tapBeeNow(f) }; const p = bestPollen(); return p && { at: () => { const [x, y] = patchXY(p); return { x: FX + x, y: FY + y, r: 16 }; }, move: 'tap', doIt: () => { if (sendForagers(p, 8)) sentSay(p); } }; } },
+  { id: 'wild:bee', group: 'Around the hive', name: 'A wild bee', season: 'day', h: 'Tap a wild bee on the flowers of the map',
+    hint: () => { const v = wildTarget(); return v && { at: () => { const [x, y] = wildXY(v); return { x: FX + x, y: FY + y, r: 16 }; }, move: 'tap', doIt: () => openWild(v.id) }; } },
+];
+for (const g of G18) { const h = g.h, hint = g.hint; g.h = () => { const n = need(g); return n ? needH(n) : typeof h === 'function' ? h() : h; }; g.hint = () => { const n = need(g); return n ? (n === 'night' ? sunHint() : seasonHint(n)) : hint(); }; }
+const ids = k => G18.filter(g => g.group === k).map(g => g.id);
+const STEPH = {};
+function prepDay() {   // the walk-through needs a working day in the hive: summer and morning if it is winter or night here now
+  if (winterMode() || !bloomingNow().length) { goSeason('summer'); NX.flash('A summer day in the hive. Tap Year, then Today, for now.', 4200); }
+  else if (isNight()) { setHour(10.5); NX.flash('Morning in the hive. Tap Year, then Today, for now.', 4200); }
+}
+function introBee() { return nearest(bees.filter(b => b.kind === 0 && !b.hide && ['walk', 'nurse'].includes(b.role) && beeDay(b) < 10 && Math.hypot(b.x - BC.x, b.y - BC.y) < 110)); }
+const NX = EMBED ? null : DailiesNext({
+  store: 'dailies.hive.v1', title: 'Spotter’s list', kicker: 'Hive · watch the colony', unit: 'seen', foundWord: 'Seen', finishTitle: 'All eighteen seen', titleEl: '#title', anchor: '#cL', listKey: 'c',
+  feel, bell: () => sound.chime(), goals: G18, today,
+  doorsLine: 'Each path goes through the same eighteen things to see, in its own order.',
+  doors: [
+    { id: 'follow', name: 'Follow one bee', line: 'One worker from cleaner to forager, then the rest of the hive.', order: () => [...ids('Follow one bee'), ...ids('Around the hive'), ...ids('Spotter’s list'), ...ids('Read the dance')] },
+    { id: 'spot', name: 'The spotter’s list', line: 'Six things bees do, some only in one season.', order: () => [...G18.filter(g => g.group === 'Spotter’s list').sort((a, b) => !!need(a) - !!need(b)).map(g => g.id), ...ids('Around the hive'), ...ids('Read the dance'), ...ids('Follow one bee')] },
+    { id: 'dance', name: 'Read the dance', line: 'Three scouts, three patches of flowers, then the rest.', order: () => [...ids('Read the dance'), 'spot:dance', 'forage:pollen', 'wild:bee', ...ids('Follow one bee'), ...ids('Spotter’s list'), 'caste:queen', 'caste:drone'] },
+  ],
+  busy: () => cardOpen || GUIDE.on || infoEl.classList.contains('open'),
+  onLayer: () => sayDefault(true),
+  extraList: () => { if (!FB.b) return '<h3>Follow one bee</h3><div class="nxt">Tap a worker on the comb and the view stays with her. <b>Her weeks</b>, bottom left, runs her life faster: cleaner, nurse, builder, guard, forager.</div>'; return `<h3>Following</h3><div class="nxt">${esc(fbEl.querySelector('b') ? fbEl.querySelector('b').textContent : '')}. ${esc(fbEl.querySelector('span') ? fbEl.querySelector('span').textContent : '')}.</div>`; },
+  steps: [
+    { h: 'Tap a bee on the comb to follow her', s: 'One finger taps a bee. Two fingers turn and zoom the comb.', move: 'tap',
+      enter: () => prepDay(), at: () => { const b = introBee(); return b && ringB(b); }, done: () => workerOK(FB.b), doIt: () => tapBeeNow(introBee()),
+      tell: () => `She is about ${Math.max(1, Math.round(FB.day))} days old, so she is a ${jobName(FB.job).toLowerCase()}. A worker’s job changes as she gets older, and the view stays with her.` },
+    { h: 'Tap Her weeks to run her life faster', s: 'Bottom left. Watch her day count, and her job.', el: '#bWeeks', move: 'tap',
+      enter: () => { STEPH.j = FB.jobs.size; if (!workerOK(FB.b)) tapBeeNow(introBee()); }, done: () => workerOK(FB.b) && FB.jobs.size > STEPH.j, doIt: () => { if (!FB.fast) toggleWeeks(); },
+      tell: () => 'She cleans cells for her first two days, nurses the brood to about day 12, builds comb, guards the door, and from about three weeks old she flies out to forage. Five jobs to see.' },
+    { h: 'Tap Dance to watch a scout dance', s: 'Bottom left. Straight up the comb stands for the sun.', el: '#bAct', move: 'tap', enter: () => { if (FB.fast) toggleWeeks(); unfollow(); }, done: () => READ.on, doIt: () => startRead() },
+    { h: 'Watch her run, then tap the map where she points', s: '', move: 'tap',
+      at: () => readHint().at ? readHint().at() : null, done: () => READ.step === 'done' || !READ.on && STEPH.read, enter: () => { STEPH.read = 0; }, doIt: () => readHint().doIt(),
+      tell: () => 'The angle of her waggle run from straight up is the angle of the flowers from the sun, and the longer she waggles, the further away they are. Up to about a kilometre, each second of waggling is about 700 metres.' },
+    { h: 'Tap Send foragers to send them to her flowers', s: '', move: 'tap', enter: () => { STEPH.sent = SENT; STEPH.f = FLY.length; },
+      at: () => READ.on && READ.step === 'done' ? elRing('#sayB') : null, done: () => SENT > STEPH.sent || !READ.on, doIt: () => { if (READ.on && READ.step === 'done' && SAY.fn) SAY.fn(); else endRead(); },
+      tell: () => 'A right answer sends foragers. They fly out over the map and come home with pollen in the colour of those flowers, for the brood.' },
+  ],
+});
+window.dailiesToday = window.dailiesToday || (() => NX ? NX.today() : null);
+function playTick(dt) {
+  updWasp(dt); updDF(dt);
+  const b = FB.b;
+  if (b) {
+    if (!bees.includes(b) || b.gone || GUIDE.on) unfollow();
+    else {
+      if (workerOK(b) && !winterMode()) {
+        if (FB.fast && !b.hide) { FB.day = Math.min(42, FB.day + dt / 1.3); if (FB.day >= 42) { FB.fast = false; toastMsg('Six weeks: a summer worker’s whole life. Tap Her weeks to start again.'); } }
+        const j = jobAt(FB.day); if (j !== FB.job) { FB.job = j; FB.jobs.add(j); setJob(b, j); feel('soft'); sightJob(); if (cardOpen && SEL.bee === b) closeCard(); }   // her card was for her last job: the strip says the new one
+        else if (j === 'forager' && b.role === 'walk' && (FB.rt += dt) > 2.5) { FB.rt = 0; forageOne(b); }
+      }
+      if (b.kind === 2 && b.st === 'lay') sight('spot:laying');
+      if (!b.hide && !READ.on && !gest && !document.body.classList.contains('clean')) { const sc = Math.max(camT.on ? camT.s : cam.s, home.s * 2.2), vcy = (CLIP.y0 + visBottom()) / 2; camTo(clamp(b.x, 10, CW - 10), clamp(b.y, 10, CH - 10) + (VC.y - vcy) / sc, sc); camMovedByUser = true; $('#bReset').hidden = false; }   // she sits in the middle of the comb you can see
+      fbUI();
+    }
+  }
 }
 
 // ───────────────────────────────────────────── boot
@@ -3080,9 +3661,9 @@ function boot() {
   layout(); genComb(); populate(); makeQueenCells(); uploadPal();
   $('#regT').textContent = 'Where: ' + REGIONS[LOC.region].short; updWhere(); updWhen(); updAct();
   const guided = !EMBED && !CLEAN && !FRAME && !['free', 'month', 'day', 'hour', 'dance', 'warm', 'read', 'swarm'].some(k => params.has(k));
-  if (guided) guideStart();
-  $('#hintT').textContent = GUIDE.on ? 'Hold the cluster to keep the brood warm' : winterMode() ? 'Hold the cluster to keep the brood warm' : isNight() ? 'Swipe the sun round the map to the morning' : 'Tap a flower patch on the map to send foragers';
-  $('#bSee0').hidden = !GUIDE.on;
+  if (guided && NX) NX.showMe();   // watching is the way in; the ten steps of A year in the hive wait under Year
+  $('#hintT').textContent = guided && NX ? 'Tap a bee on the comb to follow her' : GUIDE.on ? 'Hold the cluster to keep the brood warm' : winterMode() ? 'Hold the cluster to keep the brood warm' : isNight() ? 'Swipe the sun round the map to the morning' : 'Tap a flower patch on the map to send foragers';
+  $('#bSee0').hidden = true;
   $('#wildSrc').innerHTML = Object.values(WILD).map(w => `<li><b>${esc(w.name)}</b> (<i>${esc(w.latin)}</i>), ${esc(w.size)}: ${esc(w.src)}. <a href="${esc(w.url)}" target="_blank" rel="noopener">link</a></li>`).join('');
   // a few bees already out and coming home, so the land is alive from the first frame
   if (!winterMode() && !isNight()) for (let i = 0; i < 3; i++) updAuto(99);
@@ -3103,6 +3684,7 @@ function boot() {
   if (params.has('watch')) watchOn();
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); guideTick(dt); watchTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; } };
+  window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 boot();
 })();
