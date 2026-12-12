@@ -7,7 +7,7 @@
 set -e
 T="$(cd "$(dirname "$0")" && pwd)"; W=$1; H=$2; shift 2; OUT="${OUT:-$PWD/shots/wp}"; PORT="${PORT:-8731}"; mkdir -p "$OUT"
 WK="${WK:-${TMPDIR:-/tmp}/wk-runner}"; [ -x "$WK" ] && [ "$WK" -nt "$T/wk.swift" ] || swiftc -O "$T/wk.swift" -o "$WK"
-one() { local n; n=$(basename "$1"); "$WK" $W $H "http://localhost:$PORT/$1/?tag=$n-$W&out=$OUT/&goals=${GOALS:-6}&v=$RANDOM$Q" x 600 "$T/walkplay.js" 900 2>&1 | grep -E "^LOG RES|^LOG H|ERR|TIMEOUT|LOG error|CRASH" > "$OUT/play-$n-$W.txt" || true; echo "done $1 at $W×$H"; }
+one() { local n; n=$(basename "$1"); "$WK" $W $H "http://localhost:$PORT/$1/?tag=$n-$W&out=$OUT/&goals=${GOALS:-6}&v=$RANDOM$Q" "$OUT/last-$n-$W.png" 600 "$T/walkplay.js" 900 2>&1 | grep -E "^LOG RES|^LOG H|ERR|TIMEOUT|LOG error|CRASH" > "$OUT/play-$n-$W.txt" || true; echo "done $1 at $W×$H"; }
 for d in "$@"; do one $d & done; wait
 python3 - "$OUT" "$W" "$@" <<'PY'
 import json, re, sys
