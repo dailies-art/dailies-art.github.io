@@ -277,7 +277,7 @@ body.started #title .see{pointer-events:none}
     <li><b>The sun</b> comes from a short solar formula for your place and the date and hour. A dancer's angle on the comb is the flowers' bearing minus the sun's.</li>
     <li><b>The land</b> is grown from a seed: fields, hedges, woods, a river and a village, with each plant of the region in its own place, flowering in its own months.</li>
     <li><b>The wild bees</b> are sculpted the same way as the honey bees, from each species' own shape, size, hair, bands, metal sheen and wing tint, and drawn at their true lengths against the honey bee.</li>
-    <li><b>Sound</b> is made live with Web Audio, and only the hum plays all the time: the colony's wingbeats, a warm low hum with soft upper partials between about 460 and 930 Hz whose levels and pitch wander on their own, so it never loops. Everything else is played once, when it happens: the whirr of wings when the foragers you sent leave and come home, the plain 200–300 Hz buzz of a waggle run when you look close, the rising hum while you hold the cluster, the fanning while you hold the nectar, the workers' piping before the swarm, the new queen's toot and the quacks that answer it, and a soft bell for each step done.</li>
+    <li><b>Sound</b> is made live with Web Audio, and nothing plays on its own. While your finger is on the hive you hear the colony's wingbeats, a warm low hum with soft upper partials between about 460 and 930 Hz whose levels and pitch wander on their own, so it never loops. Everything else is played once, when it happens: the whirr of wings when the foragers you sent leave and come home, the plain 200–300 Hz buzz of a waggle run when you look close, the rising hum while you hold the cluster, the fanning while you hold the nectar, the workers' piping before the swarm, the new queen's toot and the quacks that answer it, and a soft bell for each step done.</li>
   </ul>
   <h3>What's true here</h3>
   <ul>
@@ -2076,7 +2076,8 @@ const sound = (() => {
     const win = winterMode(), act = win ? .3 + .5 * WARM.heat : isNight() ? .45 : .6 + .3 * PR.nectar + Math.min(.25, FLY.length * .006);
     S.boost = Math.max(0, S.boost - dt * .12);
     const zoom = clamp(cam.s / home.s, 1, 4), near = .8 + .2 * zoom;
-    S.humG.gain.setTargetAtTime((.075 + .075 * act + .08 * S.boost) * near, t, .5);
+    const touch = ptrs.size > 0 || GH.down || WARM.hold || FAN.hold;   // the hum only while a finger (or Just watch's) is on the hive
+    S.humG.gain.setTargetAtTime(touch ? (.075 + .075 * act + .08 * S.boost) * near : 0, t, touch ? .2 : .7);
     // each wing's level and pitch wander on their own, never on a cycle, so the hum never loops
     for (const v of S.drift) { v.t -= dt; if (v.t <= 0) { v.t = 1.2 + Math.random() * 3.4; v.g.setTargetAtTime(v.a * (1 - v.k + Math.random() * v.k * 2), t, .9 + Math.random() * 1.5); v.d.setTargetAtTime((Math.random() - .5) * 14, t, 2.5); } }
     const fan = FAN.hold ? .05 : 0;
