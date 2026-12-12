@@ -1324,6 +1324,7 @@ function showShower(s) {
   if (!signEl.classList.contains('on')) sheet(false); signEl.classList.add('on'); signShown = true; starDust(.7, 3);
   clearTimeout(signT); signT = setTimeout(() => { if (!signEl.classList.contains('open')) signEl.classList.remove('on'); }, 30000);
 }
+const NAMEBOX = { e: 0, b: [] };                                  // where the night's constellation names sit this frame, so planet names keep clear of them
 function drawPlanets(g) {
   if (!opts.pl) return;
   const z = Math.max(G.f, .75) * (portrait ? 1.05 : 1.3), tr = plTrail.a;
@@ -1334,6 +1335,7 @@ function drawPlanets(g) {
   }
   const ez = (portrait ? 6 : 9) * Math.max(G.f, .8), boxes = [[moon.x - 14 * z, moon.y - 14 * z, 28 * z, 28 * z], [G.C[0] - 46 * (portrait ? .85 : 1), G.C[1] - ez - 2, 92 * (portrait ? .85 : 1), 2 * ez + (portrait ? 20 : 26)]];   // the Moon, and the Earth and its name
   for (const p of PL) boxes.push([p.x - p.r * z - 2, p.y - p.r * z - 2, 2 * p.r * z + 4, 2 * p.r * z + 4]);
+  if (NAMEBOX.e > .3) boxes.push(...NAMEBOX.b);
   for (const p of PL) {
     const s = p.r * z * (1 + .25 * p.meet), nt = p.night;
     g.save(); g.translate(p.x, p.y);
@@ -1356,9 +1358,10 @@ function drawPlanets(g) {
   for (const p of [...PL].sort((a, b) => b.r - a.r)) {
     const t = p.n.toUpperCase().split('').join(' '), w = g.measureText(t).width + 4, h = fs * 1.15, ux = (G.C[0] - p.x), uy = (G.C[1] - p.y), ul = Math.hypot(ux, uy) || 1, s = p.r * z;
     const cands = []; for (const f of [1, 1.9]) for (const [dx, dy] of [[ux / ul, uy / ul], [-ux / ul, -uy / ul], [1, 0], [-1, 0], [0, -1], [0, 1]]) cands.push([p.x + dx * (s + 4 + (Math.abs(dx) > .5 ? w / 2 : h / 2)) * f, p.y + dy * (s + 4 + (Math.abs(dx) > .5 ? w / 2 : h / 2)) * f]);
-    let at = null; for (const [x, y] of cands) { const bx = [x - w / 2, y - h / 2, w, h]; if (!boxes.some(o => o[0] < bx[0] + bx[2] && bx[0] < o[0] + o[2] && o[1] < bx[1] + bx[3] && bx[1] < o[1] + o[3])) { at = [x, y]; boxes.push(bx); break; } }
+    const inD = NAMEBOX.e > .5 && Math.hypot(p.x - G.C[0], p.y - G.C[1]) < G.ri; let at = null; for (const [x, y] of cands) { const bx = [x - w / 2, y - h / 2, w, h]; if (inD && Math.hypot(Math.abs(x - G.C[0]) + w / 2, Math.abs(y - G.C[1]) + h / 2) > G.ri * .98) continue; if (!boxes.some(o => o[0] < bx[0] + bx[2] && bx[0] < o[0] + o[2] && o[1] < bx[1] + bx[3] && bx[1] < o[1] + o[3])) { at = [x, y]; boxes.push(bx); break; } }
     if (!at) continue;
-    g.globalAlpha = p.eye ? .92 : .7; g.fillStyle = p.retro ? (p.night > .5 ? '#ff9c86' : RED) : p.night > .5 ? '#f3d79a' : INK; g.fillText(t, at[0], at[1]);
+    const dk = p.night > .5 || (NAMEBOX.e > .5 && Math.hypot(at[0] - G.C[0], at[1] - G.C[1]) < G.ri);   // on the dark disc, light ink
+    g.globalAlpha = p.eye ? .92 : .7; g.fillStyle = p.retro ? (dk ? '#ff9c86' : RED) : dk ? '#e9eefc' : INK; if (dk) { g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 5; } g.fillText(t, at[0], at[1]); g.shadowBlur = 0;
   }
   g.globalAlpha = 1;
 }
@@ -2008,7 +2011,7 @@ function drawNight(g) {
     let goal = nm.goal !== undefined && !hit(nm.goal) ? nm.goal : 0;
     if (hit(goal)) for (const o of [lh, -lh, 2 * lh, -2 * lh, 3 * lh, -3 * lh]) if (!hit(o)) { goal = o; break; }
     nm.goal = goal; nm.oy += (goal - nm.oy) * .18;
-    placed.push({ x, y: y + goal, w: nm.w });
+    placed.push({ x, y: y + goal, w: nm.w }); NAMEBOX.b.push([x - nm.w / 2, y + nm.oy - lh / 2, nm.w, lh]); NAMEBOX.e = e;
     g.globalAlpha = e * .9; g.fillStyle = nm.own ? '#ff9c84' : '#f3d79a';
     g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 6 * og.k;
     g.fillText(nm.t, x, y + nm.oy);
@@ -2024,7 +2027,7 @@ function drawOver() {
   const g = og; og.k = over.width / SW;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, over.width, over.height);
   g.setTransform(og.k, 0, 0, og.k, 0, 0);
-  drawSun(g); drawNight(g); drawMoon(g); drawPlanets(g); if (opts.words) drawWords(g); else words.hits = [];
+  NAMEBOX.e = 0; NAMEBOX.b.length = 0; drawSun(g); drawNight(g); drawMoon(g); drawPlanets(g); if (opts.words) drawWords(g); else words.hits = [];
 }
 
 // ───────────────────────────────────────────── sound
