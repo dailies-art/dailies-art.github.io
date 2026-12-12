@@ -239,7 +239,7 @@ body.carding #lesson,body.clean #lesson{opacity:0!important;pointer-events:none!
 <p>Checked against each office's own published high and low tides on five to eight days between December 2026 and September 2027: the times agree to within 2 minutes on average (9 minutes at most, where a tide turns very slowly), and the heights to within 2 cm on average (5 cm at most). Real water also moves with the weather, the wind and the waves, which no prediction includes.</p>
 <h3>How true is it</h3>
 <p>The creatures and what they do come from field studies and natural history surveys, named on each card. Where the sources disagree or are silent, the card says so: for example, nobody has studied whether the Hawaiian ʻopihi keeps a home spot. Where a shore has no true mussel or sea star high on the rock, the nearest real neighbour stands in (Honolulu's purse shell).</p>
-<p>Every creature is drawn at its true size compared with the others (a 3 cm snail beside a 10 cm sculpin), all at one magnification, chosen for each shore so that its smallest snail, limpet or anemone clump is big enough to find and tap on a phone: the line above the scale says how many times larger than the rock that is. Long seaweed is drawn shorter than life, and barnacles stay tiny, as they are, at least 3 pixels across. The heights on the shore are true to each kind's zone: barnacles highest, mussels in the middle, sea stars low. The pool is a made-up one, but every shore has pools like it.</p>
+<p>Every creature is drawn at its true size compared with the others (a 3 cm snail beside a 10 cm sculpin), all at one magnification, chosen for each shore so that its smallest snail, limpet or anemone clump is big enough to find and tap on a phone: the line above the scale says how many times larger than the rock that is. The largest creatures, like stars, mussels and big anemones, are drawn smaller than true, so the pool and everything smaller stay in view. Long seaweed is drawn shorter than life, and barnacles stay tiny, as they are, at least 3 pixels across. The heights on the shore are true to each kind's zone: barnacles highest, mussels in the middle, sea stars low. The pool is a made-up one, but every shore has pools like it.</p>
 <h3>The shores</h3>
 <p><b>Neah Bay</b>, Olympic coast, Washington. Two highs and two lows a day here, and they are not alike: the usual swing from the higher high to the lower low is about 2.4 m. This year's tides run from −0.88 m to 3.11 m. The rock: Thin beds of dark grey siltstone and sandstone, the Makah Formation, cut flat by the waves (<a href="https://ngmdb.usgs.gov/Geolex/UnitRefs/MakahRefs_5960.html" target="_blank" rel="noopener">source</a>). Who lives here: Giant green anemone, Finger limpet, Acorn barnacle, Purple shore crab, California mussel, Checkered periwinkle, Tidepool sculpin, Ochre sea star, Rockweed.</p>
 <p><b>Eastport</b>, Bay of Fundy, Maine. The Bay of Fundy has the biggest tides in the world. At Eastport the sea rises and falls about 5.6 m twice a day, and more at spring tides. This year's tides run from −0.77 m to 6.61 m. The rock: Hard dark volcanic rock, basalt and rhyolite of the Eastport Formation (<a href="https://www.usgs.gov/publications/bimodal-silurian-and-lower-devonian-volcanic-rock-assemblages-machias-eastport-area" target="_blank" rel="noopener">source</a>). Who lives here: Northern red (dahlia) anemone, Tortoiseshell limpet, Northern rock barnacle, European green crab, Blue mussel, Common periwinkle, Rock gunnel, Green sea urchin, Knotted wrack.</p>
@@ -765,7 +765,7 @@ function place() {
       else { const list = cands(zr || ZONE.mid, 1.1, false); for (let i = 0; i < ROLE_N.urchin; i++) add(d, { x: pick(list, u0), s: u0 * (.8 + rnd() * .3) }); }
     } else if (d.role === 'weed') {
       const list = cands(zr || ZONE.mid, 1.4, false); const I = add(d, { x: 0, s: 0, weed: 1 });
-      for (let i = 0; i < ROLE_N.weed; i++) { const x = pick(list, 16 * CS); makeWeed(I, x, ground(x), rnd, false); }
+      for (let i = 0; i < ROLE_N.weed; i++) { const x = pick(list, 16 * CS); makeWeed(I, x, ground(x), rnd, false, PORT && Math.abs(x - b.x) < b.w * 1.4); }   // on a phone, thinner weed round the boulder so what lives under it shows
       // one more holdfast just inside the pool's right rim: in the pool it is always under water
       const px = P.x1 - pw * (.08 + rnd() * .06); makeWeed(I, px, ground(px), rnd, true);
     }
@@ -886,13 +886,15 @@ function fish(I, dt, fall) {
 
 // ───────────────────────────────────────────── weed: chains that float up on their bladders and lie down in air
 const WCM = { rockweed: .8, 'bladder-wrack': 1.4, silvetia: .5, 'knotted-wrack': .7, 'limu-kala': .5, hijiki: .35 };   // blade width, cm
-function makeWeed(I, x, y, rnd, pool) {
-  const A = I.A, nF = (A.kind === 'fork' || A.kind === 'bladder' ? 2 : 3) + (rnd() * 2 | 0);
+function makeWeed(I, x, y, rnd, pool, thin) {
+  const A = I.A, nF = (A.kind === 'fork' || A.kind === 'bladder' ? 2 : 3) + (rnd() * 2 | 0), keep = thin ? Math.max(1, Math.round(nF * 2 / 3)) : nF;
   for (let f = 0; f < nF; f++) {
     const len = Math.min(cmOf(I.d) * pxcm() * fitOf(cmOf(I.d) * pxcm()), Math.min(W, H) * .36) * (.8 + rnd() * .35) * (pool ? .7 : 1), n = 11, seg = len / n, nodes = [], a0 = -Math.PI / 2 + (rnd() - .5) * 1.2;
     for (let i = 0; i <= n; i++) { const px = x + Math.cos(a0) * seg * i * .2, py = y + Math.sin(a0) * seg * i * .2; nodes.push({ x: px, y: py, ox: px, oy: py }); }
     const bl = []; for (let i = 3; i <= n; i += A.kind === 'knot' ? 2 : 3) if (A.kind === 'knot' || A.kind === 'bladder' || A.kind === 'hijiki') bl.push(i - (rnd() < .5 ? .5 : 0));
-    WEED.push({ I, x, y, n, seg, nodes, w: clamp((WCM[I.sp] || .8) * pxcm(), 5 * CS, 15 * CS) * (.9 + rnd() * .2), bl, pool, ph: rnd() * 9, wet: 0, fork: [3 + (rnd() * 2 | 0), 6 + (rnd() * 2 | 0)], side: rnd() < .5 ? -1 : 1 });
+    if (f >= keep) { for (let k = 0; k < 5; k++) rnd(); continue; }   // the random draws still happen, so nothing else on the shore moves
+    if (thin) { for (const p of nodes) { p.x = x + (p.x - x) * .85; p.y = y + (p.y - y) * .85; p.ox = p.x; p.oy = p.y; } }
+    WEED.push({ I, x, y, n, seg: thin ? seg * .85 : seg, nodes, w: clamp((WCM[I.sp] || .8) * pxcm(), 5 * CS, 15 * CS) * (.9 + rnd() * .2), bl, pool, ph: rnd() * 9, wet: 0, fork: [3 + (rnd() * 2 | 0), 6 + (rnd() * 2 | 0)], side: rnd() < .5 ? -1 : 1 });
   }
 }
 function weedStep(dt) {
