@@ -172,7 +172,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <li><b>Bumpers and slingshots</b> kick the ball away harder than it arrived. The gate at the top of the launch lane lets the ball out but never back in; balls that fall on it from above roll off into play.</li>
     <li><b>The rainbow road</b> is one curve, sampled every few units, offset sideways seven times, one for each colour, with dashes of light running along it the way the ball goes.</li>
     <li><b>The tunnel</b> is a smooth curve (a Catmull-Rom spline through nine points) measured along its length. Inside it the ball leaves the physics and is carried along the curve at a steady speed, then handed back at the far end, moving the way the tube points.</li>
-    <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit. A beam of white light rises from the drain into the prism, because a prism makes no colour of its own: it bends the colours already mixed in white light by different amounts and spreads them apart. Bumpers, flippers and the ball cast soft shadows on the glass, and the table's front edge shows its thickness.</li>
+    <li><b>The floor</b> is lit by seven rays fanning out from a glass prism in the middle, one for each colour of the spectrum, each a radial gradient with a pulse of light running outwards. A ray brightens when its colour is lit. A soft glow of white light rises into the prism from below, because a prism makes no colour of its own: it bends the colours already mixed in white light by different amounts and spreads them apart. Bumpers, flippers and the ball cast soft shadows on the glass, and the table's front edge shows its thickness.</li>
     <li><b>The shifts</b> fade each piece in or out over half a second; a piece only becomes solid once it is mostly there. The black hole pulls the ball toward its middle, harder the nearer it gets but never as hard as gravity, so it can bend a shot but never hold the ball. Speed is the length of each physics step: at 105% the same seven hundred steps a second each cover 5% more time.</li>
     <li><b>Tilt</b> comes from the phone's orientation sensor (on an iPhone it asks first). Left and right turn the hue of every light with the same colour matrix CSS uses for hue-rotate; forward and back brighten the rays.</li>
     <li><b>The sky.</b> The stars are drawn once; the brighter quarter of them then twinkle, each at its own pace, and the brightest few catch the light with a four-pointed glint at the top of each twinkle, warm, cool or, now and then, in every colour. Behind them three soft washes of neighbouring colours wander across space and turn slowly round the spectrum, once every two and a half minutes.</li>
@@ -709,17 +709,15 @@ function drawRoad() {
 function drawFloor() {                                           // seven rays of colour fanning out from the prism
   g.save(); g.clip(FIELD); g.globalCompositeOperation = 'lighter';
   const pr = game.prism > 0;
-  { // white light rises from the drain into the prism and leaves it only as colours: the glass splits light, it does not make it
-    const bx = RAYS.x, y0 = 1040, y1 = RAYS.y + 16, bw = 8 + game.flash * 5, k = 1 + game.flash * .8;
-    let bg = g.createLinearGradient(bx - bw * 4, 0, bx + bw * 4, 0);
-    bg.addColorStop(0, 'rgba(230,232,255,0)'); bg.addColorStop(.38, `rgba(230,232,255,${.035 * k})`); bg.addColorStop(.5, `rgba(250,250,255,${.16 * k})`); bg.addColorStop(.62, `rgba(230,232,255,${.035 * k})`); bg.addColorStop(1, 'rgba(230,232,255,0)');
-    g.fillStyle = bg; g.fillRect(bx - bw * 4, y1, bw * 8, y0 - y1);
-    bg = g.createLinearGradient(bx - bw * .5, 0, bx + bw * .5, 0); bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(.5, `rgba(255,255,255,${.12 * k})`); bg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = bg; g.fillRect(bx - bw * .5, y1, bw, y0 - y1);
-    // a pool of the same light on the floor below, so the lower table is lit glass rather than a black gap
-    bg = g.createRadialGradient(bx, 1010, 10, bx, 960, 300); bg.addColorStop(0, `rgba(200,200,255,${.09 * k})`); bg.addColorStop(1, 'rgba(120,100,255,0)');
-    g.fillStyle = bg; g.fillRect(bx - 300, 700, 600, 340);
-    for (let i = 0; i < 6; i++) { const u = ((T * .35 + i / 6) % 1), y = lerp(y0, y1, u); g.globalAlpha = Math.sin(u * Math.PI) * .28; g.drawImage(GLOW, bx - 6, y - 6, 12, 12); }
+  { // white light rises into the prism and leaves it only as colours: the glass splits light, it does not make it.
+    // A soft glow from the drain, faint until it nears the prism and gone well short of the table's foot, so it never reads as a lane.
+    const bx = RAYS.x, y1 = RAYS.y + 16, y0 = 960, k = 1 + game.flash * .8;
+    for (let i = 0; i <= 12; i++) {   // soft round glows stacked up the beam, narrower and brighter toward the prism
+      const u = i / 12, y = lerp(y0, y1, u), w = lerp(80, 24, u), h = 70;
+      g.globalAlpha = (.012 + .14 * u * u * u) * k; g.drawImage(GLOW, bx - w / 2, y - h / 2, w, h);
+    }
+    g.globalAlpha = .22 * k; g.drawImage(GLOW, bx - 40, y1 - 30, 80, 70);
+    for (let i = 0; i < 4; i++) { const u = ((T * .3 + i / 4) % 1), y = lerp(y0 - 30, y1, u); g.globalAlpha = u * u * .3; g.drawImage(GLOW, bx - 6, y - 6, 12, 12); }
     g.globalAlpha = 1;
   }
   for (let k = 0; k < 7; k++) {
