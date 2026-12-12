@@ -807,9 +807,13 @@ function drawTree(g, o) {
   if (o.kind === 'kapok') {
     for (let k = 0; k < ri(3, 5); k++) {
       const dir = k % 2 ? 1 : -1, h = 220 + rnd() * 240, reach = w * .5 + 90 + rnd() * 240, y0 = yb - h, x0 = xAt(y0) + dir * w * .3;
-      const gr = g.createLinearGradient(x0, 0, x0 + dir * reach, 0); gr.addColorStop(0, rgb(mixc(base, [0, 0, 0], .1))); gr.addColorStop(1, rgb(mixc(base, [0, 0, 0], .45)));
+      const gr = g.createLinearGradient(x0, 0, x0 + dir * reach, 0); gr.addColorStop(0, rgb(mixc(base, [0, 0, 0], .2))); gr.addColorStop(.6, rgb(mixc(base, [0, 0, 0], .4))); gr.addColorStop(1, rgb(mixc(base, [0, 0, 0], .58)));
       g.fillStyle = gr; g.beginPath(); g.moveTo(x0 - dir * w * .2, y0 - 40); g.quadraticCurveTo(x0 + dir * reach * .25, yb - h * .25, x0 + dir * reach, yb + 8);
       g.lineTo(x0 + dir * (reach - 40) - dir * 30, yb + 12); g.quadraticCurveTo(x0 + dir * reach * .1, yb - h * .05, x0 - dir * w * .2, yb); g.fill();
+      // a buttress is a thin wall of wood: shade it darker towards the wet ground and run the bark's fibres along its curve, so it reads as a fin, not a flat cut-out
+      const sh = g.createLinearGradient(0, y0, 0, yb + 12); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(.55, 'rgba(10,8,4,.22)'); sh.addColorStop(1, 'rgba(10,8,4,.5)'); g.fillStyle = sh; g.fill();
+      for (let f = 0; f < 9; f++) { const t = .12 + f / 9 * .85, ex = x0 + dir * lerp(reach * .15, reach - 30, t), ey = yb + 8; g.strokeStyle = rgb(mixc(base, f & 1 ? [0, 0, 0] : [240, 232, 214], f & 1 ? .45 : .12), .3); g.lineWidth = 1.5 + rnd() * 2;
+        g.beginPath(); g.moveTo(x0 - dir * w * .12, lerp(y0 - 30, yb - 10, t * .7)); g.quadraticCurveTo(x0 + dir * reach * .22 * t, lerp(yb - h * .25, yb - 6, t * .8), ex, ey); g.stroke(); }
       g.strokeStyle = rgb(mixc(base, [230, 225, 210], .25), .35); g.lineWidth = 2; g.beginPath(); g.moveTo(x0 - dir * w * .15, y0 - 30); g.quadraticCurveTo(x0 + dir * reach * .25, yb - h * .25, x0 + dir * reach, yb + 8); g.stroke();
     }
   }
