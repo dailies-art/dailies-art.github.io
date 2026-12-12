@@ -252,13 +252,13 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
     <li><b>Built in her order.</b> The whole web is worked out first and let settle; then each thread is laid in the order she lays it, held loosely in place until the last one is down, so the finished web is already in balance.</li>
     <li><b>Listening.</b> Under your finger (or under her eight feet) the page measures how fast the threads move, leaves out the slow sway of the breeze and notes when a new pulse arrives, how strong it is and how quick it shakes. A struggling fly sends pulse after pulse, felt as crisp taps; a leaf sags the web once, felt as one soft push. Those arrivals make the buzz you feel (the Silk app plays them on the iPhone's Taptic Engine; Android phones vibrate) and the soft sound, placed left or right by comparing eight points around your finger, as her eight legs would. Where nothing can be felt, the shaking threads glow gold and their shiver is drawn three times larger.</li>
     <li><b>The light.</b> Each thread is a thin glass cylinder: it glints only where it lies across the line between the sun and your eye, so bright arcs cross the web and move when you turn it. Glue beads and dew drops are small lenses with the sun in them.</li>
-    <li><b>The places</b> are painted once, small, then enlarged so they fall out of focus. The spiders are drawn as round, shaded bodies and jointed legs, to each species' own proportions and colours. Sound is made live with Web Audio and only answers you: a plucked thread rings like a quiet harp string, a resting finger hums with the threads under it, and each find rings a soft bell. No birds, no calls, no music.</li>
+    <li><b>The places</b> are painted once, small, then enlarged so they fall out of focus. The spiders are drawn as round, shaded bodies and jointed legs, to each species' own proportions and colours. The net-casting spider is drawn as herself: a long, slender, shaded body (about 25 mm), the two great eyes about 1.4 mm across catching the moon, and legs that taper segment by segment. Sound is made live with Web Audio and only answers you: a plucked thread rings like a quiet harp string, a resting finger hums with the threads under it, and each find rings a soft bell. No birds, no calls, no music.</li>
   </ul>
   <h3>What is made simpler</h3>
   <ul>
     <li>The waves are slowed down so that you can feel which way they come from. In a real web they cross it in a few thousandths of a second: silk carries waves at hundreds to thousands of metres a second (Mortimer et al. 2014).</li>
     <li>Building takes minutes here, not an hour; the spider lays most spokes and turns herself once you have laid a few. The Y is drawn as its own three threads, which in a real web become spokes and frame.</li>
-    <li>The bigger webs are drawn to scale, but the spiders on them are never drawn smaller than about a fingertip, so that you can find them. Darwin's bark spider's web is about a metre across here.</li>
+    <li>The bigger webs are drawn to scale, but the spiders on them are never drawn smaller than about a fingertip, so that you can find them. The bolas spider's and diving bell spider's places are framed close; on a phone the diving bell spider is drawn about one and a half times life size. Darwin's bark spider's web is about a metre across here.</li>
     <li>Food or not: a struggling insect keeps shaking the threads, a leaf lies still. That difference, as played here, is our simple version of a question scientists still study (Masters 1984; Landolfa &amp; Barth 1996; Mortimer et al. 2016, 2019). Courting males pluck a thread to be known (Wignall &amp; Herberstein 2013, in <i>Argiope</i>).</li>
     <li>The catch is shown as wrapping, from a distance (Robinson et al. 1969).</li>
     <li>The temperatures are averages for a nearby weather station, not the spider's own spot. The Madagascar one comes from a travel site that works from climate records, the nearest figure we found.</li>
@@ -496,7 +496,9 @@ const ORB = {
   golden: { NR: 36, NT: 30, TT: 5, FA: [-95, -40, 8, 55, 98, 140, 192], FRr: [.62, .8, 1.02, 1.32, 1.46, 1.3, .9], stems: [-1.3, 1.34], tops: [-1.4, -1.36], bridgeY: [-1.02, -.98], hubDrop: 0,
     tie: [[0, 'b', 3], [1, 'b', 5], [6, 'b', 1], [2, 'R', .15], [3, 'R', 1.25], [4, 'L', 1.55], [5, 'L', .85]] },
   bark: { NR: 36, NT: 26, TT: 5, up2: true, FA: [-92, -36, 10, 56, 100, 144, 196], FRr: [.96, 1.04, 1.1, 1.12, 1.1, 1.1, 1.02], stems: [-3.6, 3.6], tops: [-1.6, -1.6], bridgeY: [-1.3, -1.36], far: true,
-    tie: [[0, 'b', 3], [1, 'b', 4], [6, 'b', 2], [2, 'R', .3], [5, 'L', .45], [3, 'R', 1.45], [4, 'L', 1.5]] }      // the bottom tied down to both banks, or it would hang slack
+    // the bottom tied down to both banks, or it would hang slack; the top hung from the long bridge by a fan of lines (bo: the knot
+    // that many along from the nearest), so a big catch pulls on several points of the bridge, not one
+    tie: [[0, 'b', 3], [0, 'bo', -2], [0, 'bo', 2], [1, 'b', 4], [1, 'bo', 2], [6, 'b', 2], [6, 'bo', -2], [2, 'R', .3], [5, 'L', .45], [3, 'R', 1.45], [4, 'L', 1.5]] }
 };
 let OP = ORB.garden;
 function buildOrb(key) {
@@ -511,11 +513,12 @@ function buildOrb(key) {
   const bL = fix(STEMS.L, P.bridgeY[0] * R), bR = fix(STEMS.R, P.bridgeY[1] * R), bridge = [bL], nb = P.far ? 10 : 6;
   for (let k = 1; k < nb; k++) { const t = k / nb; bridge.push(node(lerp(X[bL], X[bR], t), lerp(Y[bL], Y[bR], t) + Math.sin(t * Math.PI) * .05 * R, false)); }
   bridge.push(bR); for (let k = 0; k < nb; k++) G.bridge.push(spring(bridge[k], bridge[k + 1], 'anchor'));
+  if (P.far) for (const s of G.bridge) { K[s] *= 4; KD[s] *= 2; }      // a river-wide bridge line is many strands laid together: far stiffer than one
   G.bridgeN = bridge;
   // which bridge knot a frame corner ties to: the one nearest above it
-  const bAt = i => { let best = 1, bd = 1e9; for (let k = 1; k < nb; k++) { const d = Math.abs(X[bridge[k]] - F[i][0] * 1.15); if (d < bd) { bd = d; best = k; } } return bridge[best]; };
+  const bAt = (i, o = 0) => { let best = 1, bd = 1e9; for (let k = 1; k < nb; k++) { const d = Math.abs(X[bridge[k]] - F[i][0] * 1.15); if (d < bd) { bd = d; best = k; } } return bridge[clamp(best + o, 1, nb - 1)]; };
   for (let e = 0; e < F.length; e++) G.fanc[e] = [];
-  for (const [i, w, v] of P.tie) G.fanc[i].push(spring(fN[i], w === 'b' ? bAt(i) : fix(STEMS[w], v * R), 'anchor'));
+  for (const [i, w, v] of P.tie) G.fanc[i].push(spring(fN[i], w === 'b' ? bAt(i) : w === 'bo' ? bAt(i, v) : fix(STEMS[w], v * R), 'anchor'));
   const hub = node(0, 0, false); M[hub] = 2; HUB = hub;
   // spoke angles: even, a little uneven by hand; Darwin's bark spider doubles them in the upper half
   const ang = [];
@@ -910,13 +913,13 @@ const SPEC = {
   golden: { len: 4.2, leg: 1.45, abd: [-.62, .66, .26], cep: [.22, .24, .19], A: ['#efe3b8', '#c9b06a', '#8a6a30', '#4a3616'], C: ['#d8d2c0', '#8c8478', '#3a342c'], L: ['rgba(14,12,10,.97)', '#3a3226'], ring: 'rgba(240,206,70,.95)', mark: 'golden', palp: '#b8402c' },
   bark: { len: 2.0, leg: .95, abd: [-.46, .54, .5], cep: [.24, .26, .21], A: ['#6a5e52', '#3c342c', '#211c17', '#120f0c'], C: ['#5a4e44', '#2e2620', '#141009'], L: ['rgba(18,14,11,.97)', '#4a3e34'], ring: 'rgba(210,200,185,.55)', mark: 'bark' },
   net: { len: 2.5, leg: 1.2, abd: [-.6, .62, .17], cep: [.25, .27, .15], A: ['#e2b08e', '#b07c5c', '#7a5038', '#4a2e1e'], C: ['#d4a482', '#9a6a4c', '#5a3a26'], L: ['rgba(90,58,38,.95)', '#c8946e'], ring: 'rgba(240,210,180,.5)', mark: 'net', eyes: 1 },
-  bolas: { len: 1.4, leg: .78, abd: [-.42, .56, .56], cep: [.24, .24, .21], A: ['#f6f1e6', '#e2d8c4', '#a89a80', '#6a5a44'], C: ['#d8cdb6', '#9a8a6e', '#5a4a36'], L: ['rgba(110,90,66,.95)', '#d8ccb4'], ring: 'rgba(250,246,236,.7)', mark: 'bolas' },
-  bell: { len: 1.1, leg: 1.05, abd: [-.44, .5, .36], cep: [.24, .25, .19], A: ['#6e6a66', '#46423e', '#2a2724', '#181614'], C: ['#8a5a36', '#5a3a22', '#2e1e10'], L: ['rgba(40,26,16,.95)', '#7a5434'], ring: 'rgba(200,190,175,.35)', mark: 'bell' }
+  bolas: { len: 1.4, leg: .78, abd: [-.42, .56, .56], cep: [.24, .24, .21], A: ['#f6f1e6', '#e2d8c4', '#a89a80', '#6a5a44'], C: ['#d8cdb6', '#9a8a6e', '#5a4a36'], L: ['rgba(110,90,66,.95)', '#d8ccb4'], ring: 'rgba(250,246,236,.7)', mark: 'bolas', minPx: 30 },
+  bell: { len: 1.1, leg: 1.05, abd: [-.44, .5, .36], cep: [.24, .25, .19], A: ['#6e6a66', '#46423e', '#2a2724', '#181614'], C: ['#8a5a36', '#5a3a22', '#2e1e10'], L: ['rgba(40,26,16,.95)', '#7a5434'], ring: 'rgba(200,190,175,.35)', mark: 'bell', minPx: 30 }
 };
 let SPS = SPEC.garden, BS = 1;          // the species, and how many world units one unit of her drawing is
 let LEGS = LEGS0;
 function spScale() {          // true size, but never smaller than about a fingertip's width on screen
-  const real = SPS.len / PLC / 1.45, minPx = 15; BS = Math.max(real, minPx / (1.45 * Math.max(K0, 1)));
+  const real = SPS.len / PLC / 1.45, minPx = SPS.minPx || 15;      // the two smallest, seen in a wide place, are shown at least the size of a fingertip pad BS = Math.max(real, minPx / (1.45 * Math.max(K0, 1)));
   LEGS = LEGS0.map(([a, r, l]) => [a, r * SPS.leg, l * SPS.leg]);
 }
 let DOT = false; try { DOT = localStorage.getItem('dailies-silk-dot') === 'on'; } catch (e) {} if (params.has('dot')) DOT = true;
@@ -958,12 +961,13 @@ function drawSpiderAt(sx, sy, ang, bz, feet, spec, scale, alpha = 1) {
     const side = k < 4 ? -1 : 1, L = LEGS0[k % 4], ha = ang + side * L[0] * Math.PI / 180 * .8, legL = L[2] * spec.leg * scale;
     const hx = sx + ca * .26 * scale + Math.cos(ha) * .16 * scale, hy = sy + sa * .26 * scale + Math.sin(ha) * .16 * scale;
     const [fx, fy, fz] = feet[k]; const dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 1, half = legL / 2;
-    const h = Math.sqrt(Math.max(0, half * half - (d / 2) * (d / 2))) * .9, nx = -dy / d, ny = dx / d, out = (nx * (hx - sx) + ny * (hy - sy)) > 0 ? 1 : -1;
+    const h = Math.sqrt(Math.max(0, half * half - (d / 2) * (d / 2))) * .9, nx = -dy / d, ny = dx / d, out = spec.mark === 'net' ? ((nx * -sa + ny * ca) * ((hx - sx) * -sa + (hy - sy) * ca) > 0 ? 1 : -1) : (nx * (hx - sx) + ny * (hy - sy)) > 0 ? 1 : -1;   // her long legs run along her body: bend each knee out to its own side
     const kx = hx + dx * .42 + nx * h * out, ky = hy + dy * .42 + ny * h * out;
     const ax = kx + (fx - kx) * .55 + nx * h * out * .12, ay = ky + (fy - ky) * .55 + ny * h * out * .12;
     proj(hx, hy, bz); const p0 = [PO[0], PO[1]], kk = PO[3] * scale; proj(kx, ky, bz - .22 * scale); const p1 = [PO[0], PO[1]]; proj(ax, ay, (bz + fz) / 2 - .06 * scale); const p2 = [PO[0], PO[1]]; proj(fx, fy, fz); const p3 = [PO[0], PO[1]];
     segs.push([p0, p1, p2, p3, kk]);
   }
+  if (spec.mark === 'net') { const r = drawDeinopis(sx, sy, ang, bz, segs, spec, scale); ctx.globalAlpha = 1; return r; }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const thin = spec.mark === 'net' ? .62 : spec.mark === 'golden' ? .8 : 1;
   const legPass = (col, f) => { ctx.strokeStyle = col; for (const [p0, p1, p2, p3, kk] of segs) {
@@ -1042,6 +1046,77 @@ function drawSpiderAt(sx, sy, ang, bz, feet, spec, scale, alpha = 1) {
   ctx.restore(); ctx.globalAlpha = 1;
   return [x, y];
 }
+// The net-casting spider (Deinopidae), drawn as herself: a long stick of a body with flesh and shading, two huge eyes at the
+// front of the head, and long tapering legs, the front two pairs holding the net. Proportions: body about 25 mm (Australian
+// Museum), each big eye about 1.4 mm across (BioNumbers 116061), so about 1/18 of her length; legs I and II the longest.
+function taper(a, b, w0, w1) {          // one leg segment as a filled, tapering limb
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+  ctx.beginPath(); ctx.moveTo(a[0] + nx * w0, a[1] + ny * w0); ctx.lineTo(b[0] + nx * w1, b[1] + ny * w1); ctx.arc(b[0], b[1], w1, Math.atan2(ny, nx), Math.atan2(ny, nx) + Math.PI, true);
+  ctx.lineTo(a[0] - nx * w0, a[1] - ny * w0); ctx.arc(a[0], a[1], w0, Math.atan2(-ny, -nx), Math.atan2(-ny, -nx) + Math.PI, true); ctx.closePath(); ctx.fill();
+}
+function drawDeinopis(sx, sy, ang, bz, segs, spec, scale) {
+  const night = NIGHT > .5, LX = -.55, LY = -.83;            // the moon, up and to the left on screen
+  const hi = night ? 'rgba(200,214,242,' : 'rgba(255,226,196,', base = '#6a4230', mid = '#8a5a3e', dark = '#3a2216';
+  // legs: femur, tibia with patella, metatarsus and tarsus, each narrower than the last; the far pairs first
+  const W = [[.036, .029], [.027, .02], [.019, .008]];      // half-widths: slender legs, each segment narrower than the one before
+  for (const order of [[2, 3, 6, 7], [0, 1, 4, 5]]) for (const k of order) {
+    const [p0, p1, p2, p3, kk] = segs[k], pts = [p0, p1, p2, p3], f = (k % 4) < 2 ? 1.12 : .95;
+    for (let j = 0; j < 3; j++) {
+      const a = pts[j], b = pts[j + 1], w0 = Math.max(1.1 - j * .2, W[j][0] * kk * f), w1 = Math.max(.85 - j * .25, W[j][1] * kk * f);      // never thinner than a drawn limb with a lit and a shaded side
+      ctx.fillStyle = j === 0 ? base : mid; taper(a, b, w0, w1);
+      // a line of light down the moonlit side of each segment: it reads as a round limb, not a stroke
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sd = nx * LX + ny * LY > 0 ? 1 : -1;
+      ctx.fillStyle = hi + (night ? .38 : .45) + ')'; taper([a[0] + nx * sd * w0 * .45, a[1] + ny * sd * w0 * .45], [b[0] + nx * sd * w1 * .45, b[1] + ny * sd * w1 * .45], w0 * .28, w1 * .28);
+      ctx.fillStyle = dark; ctx.globalAlpha *= .55; taper([a[0] - nx * sd * w0 * .55, a[1] - ny * sd * w0 * .55], [b[0] - nx * sd * w1 * .55, b[1] - ny * sd * w1 * .55], w0 * .3, w1 * .3); ctx.globalAlpha /= .55;
+      ctx.fillStyle = '#4a2c1c'; ctx.beginPath(); ctx.arc(b[0], b[1], w1 * 1.15, 0, TAU); ctx.fill();          // the joint
+    }
+  }
+  proj(sx, sy, bz); const x = PO[0], y = PO[1], k = PO[3] * scale;
+  proj(sx + Math.cos(ang), sy + Math.sin(ang), bz); const sang = Math.atan2(PO[1] - y, PO[0] - x);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(sang); ctx.scale(k, k);
+  const lx = Math.cos(-sang) * LX - Math.sin(-sang) * LY, ly = Math.sin(-sang) * LX + Math.cos(-sang) * LY, ls = ly > 0 ? 1 : -1;
+  // a soft shadow on the dark behind her
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(-.4, .05, .95, .17, 0, 0, TAU); ctx.fill();
+  // the body as a long round shape: its outline from a width along its length
+  const shape = (x0, x1, hw) => { const n = 28, top = [], bot = []; for (let q = 0; q <= n; q++) { const t = q / n, xx = lerp(x0, x1, t), w = hw(t); top.push([xx, -w]); bot.push([xx, w]); }
+    ctx.beginPath(); ctx.moveTo(top[0][0], top[0][1]); for (const p of top) ctx.lineTo(p[0], p[1]); for (let q = bot.length - 1; q >= 0; q--) ctx.lineTo(bot[q][0], bot[q][1]); ctx.closePath(); };
+  const round = (x0, x1, hw, cols) => {          // shaded across its width like a cylinder, lit from the moon's side
+    const g = ctx.createLinearGradient(0, -.14 * ls, 0, .14 * ls); g.addColorStop(0, cols[0]); g.addColorStop(.32, cols[1]); g.addColorStop(.7, cols[2]); g.addColorStop(1, cols[3]);
+    shape(x0, x1, hw); ctx.fillStyle = g; ctx.fill(); };
+  // abdomen: a long stick, a little wider behind, with the pair of small humps of the female
+  const abW = t => { const front = Math.min(1, t / .08), end = Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, t - .86) / .14, 2))), hump = .022 * Math.exp(-Math.pow((t - .66) / .05, 2));
+    return (.066 + .034 * Math.min(1, t / .5) + hump) * Math.sqrt(front) * end; };
+  round(-.06, -1.34, abW, ['#e6b892', '#b47c58', '#6e4430', '#2e1a10']);
+  ctx.save(); shape(-.06, -1.34, abW); ctx.clip();
+  ctx.fillStyle = 'rgba(60,32,20,.55)'; shape(-.1, -1.28, t => .016 + .008 * Math.sin(t * 9)); ctx.fill();            // the dark band down her back
+  ctx.strokeStyle = 'rgba(246,214,184,.45)'; ctx.lineWidth = .008; for (const sd of [-1, 1]) { ctx.beginPath(); for (let q = 0; q <= 20; q++) { const t = q / 20, xx = lerp(-.12, -1.24, t), w = (.03 + .01 * Math.sin(t * 9)) * sd; q ? ctx.lineTo(xx, w) : ctx.moveTo(xx, w); } ctx.stroke(); }
+  ctx.fillStyle = 'rgba(40,22,14,.35)'; for (let q = 0; q < 60; q++) { const t = (q * .618) % 1, xx = lerp(-.1, -1.28, t), w = abW(t * .96 + .02) * (((q * 7) % 11) / 5.5 - 1); ctx.beginPath(); ctx.arc(xx, w, .007, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = hi + '.55)'; ctx.lineWidth = .012; ctx.beginPath(); for (let q = 2; q <= 26; q++) { const t = q / 28, xx = lerp(-.06, -1.34, t), w = -abW(t) * ls * .82; q > 2 ? ctx.lineTo(xx, w) : ctx.moveTo(xx, w); } ctx.stroke();   // rim light
+  for (const sd of [-1, 1]) { ctx.fillStyle = hi + '.35)'; ctx.beginPath(); ctx.arc(-.94, sd * .07, .02, 0, TAU); ctx.fill(); }      // light on the humps
+  // the narrow waist, then the head and thorax: longer than wide, widest at the eyes
+  ctx.fillStyle = '#5a3424'; ctx.beginPath(); ctx.ellipse(-.03, 0, .04, .03, 0, 0, TAU); ctx.fill();
+  const ceW = t => (.05 + .06 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2)) * Math.sqrt(Math.min(1, t / .1)) * (t > .9 ? Math.sqrt(1 - (t - .9) / .1 * .6) : 1);
+  round(0, .44, ceW, ['#e2b490', '#a8714e', '#6a402a', '#2c180e']);
+  ctx.strokeStyle = 'rgba(50,28,18,.5)'; ctx.lineWidth = .012; ctx.beginPath(); ctx.moveTo(.05, 0); ctx.lineTo(.3, 0); ctx.stroke();
+  // jaws and the short palps, just in front
+  ctx.fillStyle = '#5a3222'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(.47, sd * .028, .045, .026, 0, 0, TAU); ctx.fill(); }
+  ctx.strokeStyle = '#7a4c34'; ctx.lineWidth = .02; ctx.lineCap = 'round'; ctx.beginPath(); for (const sd of [-1, 1]) { ctx.moveTo(.44, sd * .07); ctx.quadraticCurveTo(.52, sd * .11, .56, sd * .08); } ctx.stroke();
+  // the two great eyes: dark glass domes facing forward, the moon caught in each
+  for (const sd of [-1, 1]) {
+    const ex = .42, ey = sd * .062, r = .052;
+    let g = ctx.createRadialGradient(ex - .012, ey - .012, .004, ex, ey, r); g.addColorStop(0, '#3a2a22'); g.addColorStop(.6, '#120a06'); g.addColorStop(1, '#040202');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,110,80,.6)'; ctx.lineWidth = .01; ctx.beginPath(); ctx.arc(ex, ey, r + .004, 0, TAU); ctx.stroke();
+    const sh = .4 + .5 * NIGHT;                 // the night lens shows a deep glow when the light is low
+    g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * .9); g.addColorStop(0, `rgba(150,170,200,${(.18 * sh).toFixed(3)})`); g.addColorStop(1, 'rgba(150,170,200,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r * .9, 0, TAU); ctx.fill();
+    ctx.fillStyle = `rgba(235,242,255,${(.55 + .35 * sh).toFixed(2)})`; ctx.beginPath(); ctx.ellipse(ex + lx * r * .42, ey + ly * r * .42, r * .26, r * .17, Math.atan2(ly, lx), 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(ex + lx * r * .5, ey + ly * r * .5, r * .09, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = '#1a0e08'; for (const [ex, ey] of [[.37, -.115], [.37, .115], [.33, -.03], [.33, .03]]) { ctx.beginPath(); ctx.arc(ex, ey, .013, 0, TAU); ctx.fill(); }   // the small eyes
+  ctx.restore();
+  return [x, y];
+}
 function drawSpider() {
   if (SP.hide >= 1) return; const bz = bodyZ(), feet = []; for (let k = 0; k < 8; k++) feet.push(footPos(SP.feet[k], k));
   const [x, y] = drawSpiderAt(SP.x, SP.y, SP.ang, bz, feet, SPS, BS, 1 - SP.hide);
@@ -1081,7 +1156,11 @@ function preyMass(f) { return f.kind === 'dragonfly' ? 2.4 : .5; }
 function stickFly(f) {
   f.st = 'stuck'; f.t = 0; f.a = SA[f.s]; f.b = SB[f.s];
   const m = preyMass(f); addMass(f.a, m * (1 - f.u)); addMass(f.b, m * f.u);
-  kick(f.x, f.y, f.kind === 'dragonfly' ? 4 : 1.6, 0, f.kind === 'dragonfly' ? 22 : 6, f.kind === 'dragonfly' ? 80 : 34); sound.land(clamp(f.x / R, -1, 1));
+  if (f.kind === 'dragonfly') {          // a 5.5 cm dragonfly lies across several threads: its pull is shared by every knot under it
+    f.nb = []; let sw = 0; for (const i of near(f.x, f.y, 2.6)) { if (!IM[i] || !nodeOn(i)) continue; const w = 1 - Math.hypot(X0[i] - f.x, Y0[i] - f.y) / 2.6; if (w > 0) { f.nb.push([i, w]); sw += w; } }
+    for (const q of f.nb) q[1] /= sw || 1;
+  }
+  kick(f.x, f.y, f.kind === 'dragonfly' ? 4 : 1.6, 0, f.kind === 'dragonfly' ? 14 : 6, f.kind === 'dragonfly' ? 50 : 34); sound.land(clamp(f.x / R, -1, 1));
   f.ang = Math.atan2(f.y, f.x) + Math.PI / 2 + (Math.random() - .5) * .8;
 }
 function freeFly(f) { const m = preyMass(f); addMass(f.a, -m * (1 - f.u)); addMass(f.b, -m * f.u); }
@@ -1094,8 +1173,9 @@ function flyForces(h) {
     f.bt -= h; if (f.bt <= 0) { f.burst = f.burst ? 0 : 1; f.bt = f.burst ? .35 + Math.random() * .7 : .25 + Math.random() * .6; f.dir = Math.random() * TAU; }
     if (!f.burst) continue;
     // it pulls hard on the threads it hangs from: those pulls run along the stiff spokes to the middle (sideways shaking dies out within a few knots)
-    const big = f.kind === 'dragonfly' ? 2 : 1, k = (1 - f.wrap) * (f.life < 30 ? 1 : .5) * big, w = SIMT * TAU * (f.kind === 'dragonfly' ? 14 : 22), s1 = Math.sin(w) * 1200 * k, s2 = Math.sin(w * 1.37 + 1) * 45 * k;
+    const big = f.kind === 'dragonfly' ? 1.25 : 1, k = (1 - f.wrap) * (f.life < 30 ? 1 : .5) * big, w = SIMT * TAU * (f.kind === 'dragonfly' ? 14 : 22), s1 = Math.sin(w) * 1200 * k, s2 = Math.sin(w * 1.37 + 1) * 45 * k;
     const fx = Math.cos(f.dir) * s1, fy = Math.sin(f.dir) * s1, fz = s2;
+    if (f.nb && f.nb.length) { for (const [i, w] of f.nb) { EX[i] += fx * w; EY[i] += fy * w; EZ[i] += fz * w; } continue; }
     EX[f.a] += fx * (1 - f.u); EY[f.a] += fy * (1 - f.u); EZ[f.a] += fz * (1 - f.u);
     EX[f.b] += fx * f.u; EY[f.b] += fy * f.u; EZ[f.b] += fz * f.u;
   }
@@ -1153,7 +1233,7 @@ let SUNX = 0, SUNY = 0;
 // light and eye: the sun is low and behind the web, so the silk is lit from behind (the moon at night, the sky above under water)
 let LX = -.74, LY = .26, LZ = .62;
 // what each place frames, in web units ÷ R: [left, right, top, bottom]
-const FIT = { garden: [-1.42, 1.44, -1.42, 1.25], golden: [-1.46, 1.48, -1.12, 1.58], bark: [-1.2, 1.2, -1.5, 1.2], net: [-1.05, 1.05, -1.0, 1.0], bolas: [-1.05, 1.05, -.95, 1.0], bell: [-1.25, 1.25, -1.05, 1.05] };
+const FIT = { garden: [-1.42, 1.44, -1.42, 1.25], golden: [-1.46, 1.48, -1.12, 1.58], bark: [-1.2, 1.2, -1.5, 1.2], net: [-.5, .5, -.88, .76], bolas: [-.58, .7, -.7, .1], bell: [-.78, .78, -1.02, .7] };
 function layout() {
   const vw = innerWidth, vh = innerHeight; let w = vw, h = vh;
   if (FRAME) { const m = FRAME.match(/^(\d+)x(\d+)$/); if (m) { const r = +m[1] / +m[2]; if (vw / vh > r) w = Math.round(vh * r); else h = Math.round(vw / r); } }
@@ -1335,9 +1415,10 @@ function drawStems() {
     const ls = s === STEMS.L ? [[-1.2, 1, 2.6], [.2, -1, 3.0], [1.5, 1, 2.4]] : [[-1.0, -1, 2.4], [.6, 1, 2.8], [1.9, -1, 2.6]];
     for (const [yy, side, len] of ls) { const y = yy * R, x = s.x + Math.sin(y / R * 1.4 + (s === STEMS.L ? 0 : 2)) * .05 * R; gold ? leafAt(x, y, 1.5, side, len * 1.6, 1.1, '#2d4a26', '#5e8a3a', 'rgba(250,240,170,.4)') : leafAt(x, y, 1.5, side, len, .55, '#2c3b22', '#4f5f2c', 'rgba(240,205,120,.45)'); }
   }
-  if (gold) {                 // the barrier web: a loose tangle beside the orb, a little behind it
+  const nb = gold ? Math.round(BARRIER.length * (BLD.done ? 1 : sstep(.15, 1, BLD.sticky))) : 0;
+  if (nb) {                   // the barrier web: a loose tangle beside the orb, a little behind it, spun as she lays the sticky spiral; never there before
     ctx.strokeStyle = 'rgba(255,230,150,.22)'; ctx.lineWidth = .6; ctx.beginPath();
-    for (const [a, b] of BARRIER) { proj(a[0], a[1], a[2]); ctx.moveTo(PO[0], PO[1]); proj(b[0], b[1], b[2]); ctx.lineTo(PO[0], PO[1]); }
+    for (let q = 0; q < nb; q++) { const [a, b] = BARRIER[q]; proj(a[0], a[1], a[2]); ctx.moveTo(PO[0], PO[1]); proj(b[0], b[1], b[2]); ctx.lineTo(PO[0], PO[1]); }
     ctx.stroke();
   }
 }
@@ -1442,7 +1523,8 @@ function netCorners() {          // the net's four corners: upper pair, lower pa
   const w = 1.0 * open, h = 1.15 * open; return [[cx - w, cy - h], [cx + w, cy - h], [cx - w * 1.05, cy + h], [cx + w * 1.05, cy + h]];
 }
 function netPose(k) {
-  const side = k < 4 ? 0 : 1, i = k % 4, c = netCorners(), dy = sstep(0, .45, NETS.cast) * (1 - sstep(.6, 1, NETS.cast)) * 4.5;
+  // legs 0–3 are on her right, which is the screen's right as she hangs head down
+  const side = k < 4 ? 1 : 0, i = k % 4, c = netCorners(), dy = sstep(0, .45, NETS.cast) * (1 - sstep(.6, 1, NETS.cast)) * 4.5;
   if (NETS.held < .5 && i < 2) { const fold = [SP.x + (side ? 1 : -1) * (.6 + i * .5), SP.y + 1.4 - i * .3, -.3]; return fold; }
   if (i === 0) return [c[2 + side][0], c[2 + side][1], -.2];
   if (i === 1) return [c[side][0], c[side][1], -.2];
@@ -1559,7 +1641,7 @@ function drawBolasScene() {
     ctx.strokeStyle = 'rgba(160,180,210,.3)'; ctx.lineWidth = 1; ctx.stroke(); ctx.strokeStyle = 'rgba(10,14,10,.6)'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo((ux + dx) / 2, (uy + dy) / 2 - 4, bx, by); ctx.stroke(); }
   if (BOL.line > 0) { const t = clamp(BOL.line, 0, 1); silkLine(BLF.A, [lerp(BLF.A[0], BLF.B[0], t), lerp(BLF.A[1], BLF.B[1], t)], .7); }
   // the bola: one thread and a sticky drop at its end
-  if (BOL.drop > 0) { const [px, py] = BLF.piv(), [bx, by] = bolaBall(); silkLine([px, py], [bx, by], .75, .8); proj(bx, by, 0); const r = Math.max(3.2, .125 * PO[3]); const g = ctx.createRadialGradient(PO[0] - r * .3, PO[1] - r * .3, r * .1, PO[0], PO[1], r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.5, 'rgba(210,225,250,.6)'); g.addColorStop(1, 'rgba(190,210,240,.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PO[0], PO[1], r, 0, TAU); ctx.fill(); }
+  if (BOL.drop > 0) { const [px, py] = BLF.piv(), [bx, by] = bolaBall(); silkLine([px, py], [bx, by], .75, .8); proj(bx, by, 0); const r = Math.max(4.2, .125 * PO[3]); { const hg = ctx.createRadialGradient(PO[0], PO[1], 0, PO[0], PO[1], r * 3.2); hg.addColorStop(0, 'rgba(210,225,255,.28)'); hg.addColorStop(1, 'rgba(210,225,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(PO[0], PO[1], r * 3.2, 0, TAU); ctx.fill(); } const g = ctx.createRadialGradient(PO[0] - r * .3, PO[1] - r * .3, r * .1, PO[0], PO[1], r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.5, 'rgba(210,225,250,.6)'); g.addColorStop(1, 'rgba(190,210,240,.25)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PO[0], PO[1], r, 0, TAU); ctx.fill(); }
   if (BOL.moth) drawMoth(BOL.moth);
 }
 
@@ -1589,6 +1671,11 @@ function drawBell() {
   const v = bellR(); if (v <= .01) return; proj(0, 1.1, 0); const k = PO[3], x = PO[0], y = PO[1], rx = 2.3 * v * k, ry = 2.0 * v * k;
   let g = ctx.createRadialGradient(x - rx * .38, y - ry * .55, rx * .03, x, y - ry * .2, rx * 1.05); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(.12, 'rgba(235,245,242,.35)'); g.addColorStop(.6, 'rgba(190,215,210,.12)'); g.addColorStop(.9, 'rgba(235,245,240,.55)'); g.addColorStop(1, 'rgba(235,245,240,.0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, TAU); ctx.lineTo(x + rx, y + ry * .12); ctx.quadraticCurveTo(x, y + ry * .32, x - rx, y + ry * .12); ctx.closePath(); ctx.fill();
+  // the silver of the air: a mirror-bright skin where the dome meets the water, brightest at the top
+  ctx.strokeStyle = 'rgba(236,246,250,.7)'; ctx.lineWidth = Math.max(1.2, rx * .035); ctx.beginPath(); ctx.ellipse(x, y, rx * .985, ry * .985, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1.5, rx * .06); ctx.beginPath(); ctx.ellipse(x, y, rx * .9, ry * .9, 0, Math.PI * 1.22, Math.PI * 1.42); ctx.stroke();
+  g = ctx.createLinearGradient(x, y - ry, x, y + ry * .2); g.addColorStop(0, 'rgba(225,235,240,0)'); g.addColorStop(.7, 'rgba(225,235,240,0)'); g.addColorStop(1, 'rgba(235,242,246,.45)'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, Math.PI, TAU); ctx.lineTo(x + rx, y + ry * .12); ctx.quadraticCurveTo(x, y + ry * .32, x - rx, y + ry * .12); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(250,255,250,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - rx, y + ry * .12); ctx.quadraticCurveTo(x, y + ry * .32, x + rx, y + ry * .12); ctx.stroke();
   // oxygen seeping in, carbon dioxide seeping out, while the hours pass
   if (BEL.run || BEL.hours > 0) for (const p of BEL.o2) { proj(p.x, p.y, 0); ctx.fillStyle = p.in ? 'rgba(200,240,255,.7)' : 'rgba(255,220,180,.5)'; ctx.beginPath(); ctx.arc(PO[0], PO[1], 1.6, 0, TAU); ctx.fill(); }
@@ -1889,7 +1976,7 @@ function yGo() {
 }
 // a slater walking up a stem bumps a trip line
 function sendSlater(j) {
-  const r = RADS[j % RADS.length], s = r.sp[Math.floor(r.sp.length * .72)], u = .5, x = lerp(X0[SA[s]], X0[SB[s]], u), y = lerp(Y0[SA[s]], Y0[SB[s]], u), end = r.nodes[r.nodes.length - 1];
+  const r = RADS[j % RADS.length], s = r.sp[Math.floor(r.sp.length * .55)], u = .5, x = lerp(X0[SA[s]], X0[SB[s]], u), y = lerp(Y0[SA[s]], Y0[SB[s]], u), end = r.nodes[r.nodes.length - 1];
   const f = { kind: 'slater', st: 'walk', t: 0, dur: 2.6, sx: X0[end], sy: Y0[end] + 5, s, u, x, y, ang: Math.atan2(y - Y0[end] - 5, x - X0[end]) + Math.PI / 2, wrap: 0, burst: 0, bt: .4, dir: 0, z: 0, found: false, life: 0 };
   flies.push(f); return f;
 }
@@ -2425,6 +2512,7 @@ function boot() {
     go, prepare, setPlace, travel, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
+    disp() { let xy = 0, z = 0, ni = -1; for (let i = 0; i < NN; i++) { const d = Math.hypot(X[i] - X0[i], Y[i] - Y0[i]); if (d > xy) { xy = d; ni = i; } z = Math.max(z, Math.abs(Z[i])); } return [+xy.toFixed(2), +z.toFixed(2), +X0[ni].toFixed(1), +Y0[ni].toFixed(1)]; },
     bad() { let n = 0, mx = 0; for (let i = 0; i < NN; i++) { if (!isFinite(X[i] + Y[i] + Z[i])) n++; else mx = Math.max(mx, Math.hypot(X[i] - X0[i], Y[i] - Y0[i], Z[i])); } return [n, +mx.toFixed(2)]; },
     // run the page forward without waiting (for tests and shots): sec of time at 30 steps a second
     tick(sec, draw = true) { const n = Math.round(sec * 30); for (let i = 0; i < n; i++) { update(1 / 30); projectAll(); } if (draw) { render(T, 1 / 30); overlay(); } return { t: +T.toFixed(2), step: STATE.id, sp: SP.mode, place: PLACE.id }; },
