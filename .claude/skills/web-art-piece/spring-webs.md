@@ -37,3 +37,27 @@ Learned building `034-silk` (sources in `plans/silk-src/src/`, mostly `c-web.js`
 - `walk.js` drives Just watch place by place: logs each step change with its time, snaps it, snaps the fourth find, records how long each step took to glow, and prints `DONE place … bad=[nan, maxDrift] frame={med,p95,max,fps}` and a `NOGLOW` list. `STUCK` after 45 s on one step.
 - A URL flag the page itself reads (here `?dot`) changes every place in the run, not only the last shot: keep page flags out of the walker's own query.
 - Run phone and desktop sizes in parallel; each takes 8–10 minutes for six places.
+
+## Time you can run: Next, Back, fast forward and a true rewind
+
+- **Physics never takes a bigger step.** Fast forward multiplies the time to simulate, then runs more of the same small steps (`physics(d, cap)`: h = 1/600 s, at most 24 a frame at 1×, 48 when faster). A bigger dt blows a tension-only spring web apart.
+- **Rewind plays back a record, not the physics backwards.** Every 0.2 s store a snapshot: the step, the build position as one number (`buildB()`: 0 line … 6 built, with the fraction of the current stage), the spider's place and mode, the clock. Rewinding walks the record back and rebuilds the threads from scratch for that number (`applyB`), so they come up again in the order she laid them. Letting go cuts the record there and resumes from that snapshot. Fractional history indices: `Math.floor` before setting `length`, or a RangeError.
+- **Next = do the step as she would, quickly**: set 4× and perform the step's own action (`act(id)`), so it looks like her work, not a jump cut. Back rewinds at 8× to the first record of the previous step. Keep the clock calm during Next (a minute a second), or the sky flashes through a day.
+- Transport bar sits above the play row in the corner menu: ‹ Back, ◀◀ (hold), a thin timeline you can drag back along, ▶▶ (hold 4×, 8× after a second, tap to latch), Next, and a Moon button. Keys `,` `.` step and `[` `]` hold to rewind or run.
+- Headless Chrome on a busy machine may give 2 frames a second: tests that wait in real time then see nothing move. Drive the page's own `tick(1/30)` from the test with 30 ms waits, and render once before a shot.
+
+## A real sky for a place
+
+- Low-precision Sun and Moon (the SunCalc formulas, after Meeus) from latitude, longitude and the visitor's own `Date.now()`: altitude, azimuth, the Moon's lit fraction and which side is lit. 60 lines, no library.
+- Night strength from the Sun's altitude (`clamp((2 − sunDeg)/10)`); moonlight multiplies by the lit fraction, so a new Moon night is starlight only. Threads blend to silver by moonlight; dew grows through the night and glints at sunrise.
+- Recompute the sky only when the clock has moved more than 15 s; set the key to −1e15 to force it.
+- A night-only hunter keeps to the night: if the clock is in daylight, jump to 75 minutes after civil dusk and say so in a toast. Its "Dawn" button becomes "Before dawn" (the Sun 13° down, rising).
+
+## Insects with their own signatures
+
+- One table per insect: drawn length in cm, real wingbeat Hz (for the sound under a resting finger), a slower shake frequency the web can carry, strength, mass, and how she answers (`bite`, `long` bite at once, `wrap` first from a distance, `bleed` then wrap). Habitat lists per place pick what lands.
+- Big insects spread over several knots and can tear threads; the tear calls the same repair the visitor's two-finger tear does: walk to the gap, spokes first, then the spiral.
+
+## A designer that only builds real animals
+
+- Rows of choices, each with a one-line meaning. A rule list returns the first mismatch with a gentle reason, the nearest real choice and a one-tap fix button; only a clean design builds. The closest real species (with a sourced line, good at / hard for) is chosen by rules, not by distance in a feature space, so the card always names a real animal. The design then drives the same engine: the place her silk belongs to, the place scaled by (her length / the place spider's)^0.8, her drawing spec.
