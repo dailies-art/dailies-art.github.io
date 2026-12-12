@@ -239,7 +239,7 @@ body.carding #lesson,body.clean #lesson{opacity:0!important;pointer-events:none!
 <p>Checked against each office's own published high and low tides on five to eight days between December 2026 and September 2027: the times agree to within 2 minutes on average (9 minutes at most, where a tide turns very slowly), and the heights to within 2 cm on average (5 cm at most). Real water also moves with the weather, the wind and the waves, which no prediction includes.</p>
 <h3>How true is it</h3>
 <p>The creatures and what they do come from field studies and natural history surveys, named on each card. Where the sources disagree or are silent, the card says so: for example, nobody has studied whether the Hawaiian ʻopihi keeps a home spot. Where a shore has no true mussel or sea star high on the rock, the nearest real neighbour stands in (Honolulu's purse shell).</p>
-<p>The creatures are drawn much larger than life, so you can see them. The heights on the shore are true to each kind's zone: barnacles highest, mussels in the middle, sea stars low. The pool is a made-up one, but every shore has pools like it.</p>
+<p>Every creature is drawn at its true size compared with the others (a 3 cm snail beside a 10 cm sculpin), all at one magnification, so you can see them: the line above the scale says how many times larger than the rock that is on this shore and screen. Seaweed longer than 45 cm is drawn shorter, and the very smallest barnacles at least 3 pixels across. The heights on the shore are true to each kind's zone: barnacles highest, mussels in the middle, sea stars low. The pool is a made-up one, but every shore has pools like it.</p>
 <h3>The shores</h3>
 <p><b>Neah Bay</b>, Olympic coast, Washington. Two highs and two lows a day here, and they are not alike: the usual swing from the higher high to the lower low is about 2.4 m. This year's tides run from −0.88 m to 3.11 m. The rock: Thin beds of dark grey siltstone and sandstone, the Makah Formation, cut flat by the waves (<a href="https://ngmdb.usgs.gov/Geolex/UnitRefs/MakahRefs_5960.html" target="_blank" rel="noopener">source</a>). Who lives here: Giant green anemone, Finger limpet, Acorn barnacle, Purple shore crab, California mussel, Checkered periwinkle, Tidepool sculpin, Ochre sea star, Rockweed.</p>
 <p><b>Eastport</b>, Bay of Fundy, Maine. The Bay of Fundy has the biggest tides in the world. At Eastport the sea rises and falls about 5.6 m twice a day, and more at spring tides. This year's tides run from −0.77 m to 6.61 m. The rock: Hard dark volcanic rock, basalt and rhyolite of the Eastport Formation (<a href="https://www.usgs.gov/publications/bimodal-silurian-and-lower-devonian-volcanic-rock-assemblages-machias-eastport-area" target="_blank" rel="noopener">source</a>). Who lives here: Northern red (dahlia) anemone, Tortoiseshell limpet, Northern rock barnacle, European green crab, Blue mussel, Common periwinkle, Rock gunnel, Green sea urchin, Knotted wrack.</p>
@@ -525,7 +525,7 @@ let RK = null, RKW = null, PB = null, MASK = null, MASKB = null;
 function rockPath(g, dx = 0) { g.beginPath(); g.moveTo(-2, H + 2); for (let x = -2; x <= W + 2; x += 2) g.lineTo(x, G.surf[clamp(x, 0, W) | 0] + dx); g.lineTo(W + 2, H + 2); g.closePath(); }
 function boulderPath(g, grow = 0) { const b = G.bould; g.beginPath(); for (let i = 0; i <= 64; i++) { const a = Math.PI + i / 64 * Math.PI * 2, x = b.x + Math.cos(a) * (b.w * .5 + grow), yt = boulderTop(clamp(x, b.x - b.w * .499, b.x + b.w * .499)); const y = Math.sin(a) < 0 ? yt - grow : b.y + Math.sin(a) * b.h * .46 + grow; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); }
 function bakeRock() {
-  const R = ROCK[SH.id], rnd = mulberry32(hashStr(SH.id) + 3), TS = W * H < 6e5 ? 1 : 2, w = Math.ceil(W / TS), h = Math.ceil(H / TS);   // the rock's grain: full size on a phone, half on a big screen
+  const R = ROCK[SH.id], rnd = mulberry32(hashStr(SH.id) + 3), TS = W * H < 1.15e6 ? 1 : 2, w = Math.ceil(W / TS), h = Math.ceil(H / TS);   // the rock's grain: full size on a phone, half on a big screen
   // 1. texture, pixel by pixel at half size
   const tc = mk(w, h), tg = tc.getContext('2d'), im = tg.createImageData(w, h), d = im.data;
   const base = hex(R.base), b2 = hex(R.b2), vein = hex(R.vein), bands = (R.bands || []).map(hex), reef = R.reef ? hex(R.reef) : null, sid = hashStr(SH.id) % 97;
@@ -534,10 +534,11 @@ function bakeRock() {
     const dep = y - s, big = fbm(x / 140 + sid, y / 140, 3); let c = mixc(base, b2, smst(.3, .75, big));
     if (R.strata) { const warp = fbm(x / 220, y / 90 + sid, 2) * 30 + x * (R.strata === 2 ? .04 : .015); const bh = R.strata === 2 ? 15 : 7, k = (y + warp) / (bh * U), bi = Math.floor(k), bc = bands[((bi % bands.length) + bands.length) % bands.length]; c = mixc(c, bc, .78); if (k - bi < .1) c = shade(c, -.18); }
     if (R.gneiss) { const f = Math.sin((y * .07 + fbm(x / 90 + sid, y / 70, 3) * 7 + x * .012) * 1.3); c = mixc(c, f > .45 ? shade(base, .22) : f < -.6 ? shade(b2, -.18) : c, .45); }
-    if (R.granite) { const q = vnoise(x / 2.2 + sid, y / 2.2); if (q > .87) c = mixc(c, [52, 46, 42], .7); else if (q < .12) c = shade(c, .18); }
+    if (R.granite) { const q = vnoise(x / 3.4 + sid, y / 3.4); c = mixc(c, [52, 46, 42], .7 * smst(.8, .92, q)); c = shade(c, .18 * (1 - smst(.08, .2, q))); }
     if (R.holes && reef) { const t = smst(-.04, .04, x / W - .5) * (1 - smst(50 * U, 56 * U, dep + (fbm(x / 40, y / 40, 3) - .5) * 60 * U)); if (t > 0) c = mixc(c, mixc(reef, shade(reef, -.25), fbm(x / 30, y / 30, 2)), t); }
     if (R.jag) { const v = Math.abs(fbm(x / 90 + sid, y / 90, 3) - .5); if (v < .008) c = mixc(c, vein, .45); }
-    const gr = (fbm(x / 5, y / 5, 2) - .5) * 34; let k = 1.12 - .2 * smst(0, 360 * U, dep) - .06 * (y / H);
+    const e = 2.5 * U, h0 = fbm(x / (34 * U) + sid, y / (34 * U), 3), rl = (fbm((x - e) / (34 * U) + sid, (y - e) / (34 * U), 3) - h0) * 9;
+    const gr = (fbm(x / 4, y / 4, 2) - .5) * 15 + (vnoise(x / 1.6 + sid, y / 1.6) - .5) * 9 + rl * 30; let k = 1.08 - .26 * smst(0, 300 * U, dep) - .06 * (y / H) - .1 * (1 - smst(0, 22 * U, dep)) * smst(3 * U, 8 * U, dep);
     if (dep < 3 * U) k *= 1.18;
     const o = (j * w + i) * 4; d[o] = clamp(c[0] * k + gr, 0, 255); d[o + 1] = clamp(c[1] * k + gr, 0, 255); d[o + 2] = clamp(c[2] * k + gr * .9, 0, 255); d[o + 3] = 255;
   }
@@ -570,8 +571,10 @@ function bakeRock() {
   bakeRuler(g);
   // 3. the wet rock: darker, glossier
   RKW = RKW || mk(1, 1); RKW.width = RK.width; RKW.height = RK.height; const w2 = RKW.getContext('2d');
-  w2.drawImage(RK, 0, 0); w2.globalCompositeOperation = 'source-atop'; w2.fillStyle = 'rgba(8,10,16,.36)'; w2.fillRect(0, 0, RKW.width, RKW.height); w2.setTransform(DPR, 0, 0, DPR, 0, 0);
-  for (let i = 0; i < W * H / (160 * U * U); i++) { const x = rnd() * W, y = rnd() * H; w2.fillStyle = `rgba(255,255,255,${.05 + rnd() * .14})`; w2.fillRect(x, y, (1 + rnd() * 2.5) * U, .9 * U); }
+  w2.drawImage(RK, 0, 0); w2.globalCompositeOperation = 'source-atop'; w2.setTransform(DPR, 0, 0, DPR, 0, 0); w2.fillStyle = 'rgba(8,10,16,.07)'; w2.fillRect(0, 0, W, H);
+  const band = d => { w2.beginPath(); for (let x = -2; x <= W + 2; x += 2) { const y = ground(clamp(x, 0, W)); x < 0 ? w2.moveTo(x, y - 2) : w2.lineTo(x, y - 2); } for (let x = W + 2; x >= -2; x -= 2) w2.lineTo(x, ground(clamp(x, 0, W)) + d); w2.closePath(); w2.fill(); };
+  w2.fillStyle = 'rgba(8,10,16,.042)'; for (let d = 32; d > 2; d -= 3) band(d * U);
+  for (let i = 0; i < W * 1.4 / U; i++) { const x = rnd() * W, y = ground(x) + Math.pow(rnd(), 2) * 16 * U; w2.fillStyle = `rgba(255,255,255,${.08 + rnd() * .2})`; w2.fillRect(x, y, (1 + rnd() * 2.5) * U, .8 * U); }
   w2.globalCompositeOperation = 'source-over';
   // 4. the pool's far wall, seen through the water, and the hollow under the boulder
   PB = PB || mk(1, 1); PB.width = RK.width; PB.height = RK.height; const p = PB.getContext('2d'); p.setTransform(DPR, 0, 0, DPR, 0, 0); p.clearRect(0, 0, W, H);
@@ -598,6 +601,7 @@ function bakeRuler(g) {
   }
   g.fillStyle = 'rgba(244,238,220,.72)'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.font = `400 ${13 * U}px "Instrument Serif", Georgia, serif`;
   for (let m = m0; m <= m1 + 1e-6; m += s) { const y = zToY(mToZ(m)); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3; g.fillText((Math.abs(m) < 1e-6 ? '0' : (+m.toFixed(2)).toString()) + (m === m1 ? ' m' : ''), x - 12 * U, y); }
+  const lx = lifeX(); g.textAlign = 'left'; g.font = `400 ${11.5 * U}px "Instrument Serif", Georgia, serif`; g.fillStyle = 'rgba(244,238,220,.62)'; g.textBaseline = 'bottom'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3; g.fillText(lx < 1.25 ? 'life drawn to this scale' : `life drawn ${lx < 3 ? lx.toFixed(1).replace('.0', '') : Math.round(lx)}× larger`, x - 10 * U, y0 - 8 * U);
   g.restore();
 }
 
@@ -691,10 +695,23 @@ const ART = {
   'paoo': { col: '#5b5b4b', mot: '#2b2b23', bel: '#a8a890', h: .18, L: 1.05, fin: '#7a7a68', bars: 1 }, 'agohaze': { col: '#7b6b53', mot: '#c8b898', bel: '#dccdb0', h: .17, L: .9, fin: '#9a8a70' },
   'shanny': { col: '#5b613f', mot: '#3b4128', bel: '#c8c09a', h: .2, L: 1, fin: '#7a805a', blenny: 1 }, 'woolly-sculpin': { col: '#5b6b4b', mot: '#3b4b2b', bel: '#c8c8a0', h: .2, L: .9, fin: '#7a8a5c', big: 1 },
   'ochre-star': { col: '#7b3b6b', spine: '#eadff0' }, 'common-starfish': { col: '#c96a2b', spine: '#f4c79a' },
-  'green-urchin': { col: '#5e7d37', spine: '#8fb04a', sl: .7, n: 60 }, 'haukeuke': { col: '#3b1b23', spine: '#5a2a34', shingle: 1 }, 'murasaki-uni': { col: '#2b1b2b', spine: '#3d2a44', sl: 1.5, n: 34 }, 'purple-urchin': { col: '#6b2a7b', spine: '#9a48b0', sl: 1, n: 44 },
+  'green-urchin': { col: '#5e7d37', spine: '#8fb04a', sl: .3, n: 70 }, 'haukeuke': { col: '#3b1b23', spine: '#5a2a34', shingle: 1 }, 'murasaki-uni': { col: '#2b1b2b', spine: '#3d2a44', sl: .75, n: 46 }, 'purple-urchin': { col: '#6b2a7b', spine: '#9a48b0', sl: .42, n: 60 },
   'rockweed': { col: '#5d5124', kind: 'fork', w: .9, len: .8 }, 'knotted-wrack': { col: '#5b5a28', kind: 'knot', w: .55, len: 1.5 }, 'limu-kala': { col: '#6b5222', kind: 'leafy', w: .5, len: .8 },
   'hijiki': { col: '#3b3122', kind: 'hijiki', w: .35, len: 1.1 }, 'bladder-wrack': { col: '#5b5324', kind: 'bladder', w: 1, len: 1.1 }, 'silvetia': { col: '#6a5c28', kind: 'fork', w: .7, len: .75 },
 };
+// ───────────────────────────────────────────── true sizes: every kind at one magnification, so a 3 cm snail is a third of a 9 cm fish
+// cm: barnacle and urchin across, limpet and mussel long, snail tall, anemone crown across, crab shell across, fish long, star arm, weed long (typical adults, inside each card's sourced range)
+const CM = {
+  'giant-green-anemone': 17, 'finger-limpet': 2.5, 'acorn-barnacle': 1.5, 'purple-shore-crab': 4, 'california-mussel': 12, 'checkered-periwinkle': 1.2, 'tidepool-sculpin': 7, 'ochre-star': 10, 'rockweed': 30,
+  'dahlia-anemone': 12, 'tortoiseshell-limpet': 2.5, 'rock-barnacle': 1.2, 'green-crab': 7, 'blue-mussel': 6, 'common-periwinkle': 2.6, 'rock-gunnel': 15, 'green-urchin': 5, 'knotted-wrack': 100,
+  'dusky-anemone': 1.9, 'opihi-makaiauli': 3.5, 'caribbean-barnacle': 1, 'aama-crab': 7, 'nahawele': 3.5, 'pipipi': 1.5, 'paoo': 12, 'haukeuke': 6, 'limu-kala': 30,
+  'orange-striped-anemone': 3.5, 'karamatsu-gai': 1.8, 'kurofujitsubo': 3, 'isogani': 3.5, 'murasaki-inko': 3.5, 'ishidatami': 2.5, 'agohaze': 8, 'murasaki-uni': 6, 'hijiki': 50,
+  'beadlet-anemone': 6, 'common-limpet': 4.5, 'shore-crab': 6, 'flat-periwinkle': 1.2, 'shanny': 10, 'common-starfish': 10, 'bladder-wrack': 60,
+  'aggregating-anemone': 6, 'owl-limpet': 8, 'little-acorn-barnacle': .7, 'lined-shore-crab': 4, 'black-turban': 2.8, 'woolly-sculpin': 10, 'purple-urchin': 7, 'silvetia': 25,
+};
+const KCM = 3.4;                                                     // screen pixels per real centimetre, times CS
+const cmOf = d => CM[d.id] || 5, pxcm = () => KCM * CS;
+const lifeX = () => pxcm() / (G.ppz / (SH.hi - SH.lo) / 100);      // how many times larger than the rock's own scale the life is drawn
 const ROLE_N = { barnacle: 26, limpet: 3, snail: 5, mussel: 13, anemone: 4, crab: 1, fish: 2, star: 2, urchin: 3, weed: 5 };
 const ZONE = { high: [.84, 1.2], mid: [.46, .8], low: [.04, .34] };
 let LIFE = [], WEED = [], SPEC = {}, SEL = null;
@@ -713,29 +730,31 @@ function place() {
     if (d.role === 'barnacle') {
       const top = Math.min(1.22, mToZ(SH.ext[1]) - .1), hz = zr || ZONE.high, list = cands([hz[0], Math.min(hz[1], top)], 2.6, false).concat(cands([hz[0], top], 2.6, false)), list2 = list.length > 6 ? list : list.concat(cands([hz[0], top], 9, false));
       if (list2.length < 4) for (let x = 24 * U; x < (G.pool.x0 - 4 * U); x += 2) { const z = yToZ(ground(x)); if (z >= hz[0] && z <= top) list2.push(x); }   // a shore whose highest tides barely top the rock (Eastport): the steep face by the scale   // never above the year's highest tide: a barnacle must be covered sometimes
-      for (let i = 0; i < ROLE_N.barnacle; i++) { const x = list2.length ? list2[rnd() * list2.length | 0] : W * .2; const s = (13 + rnd() * 9) * CS * (A.s || 1); add(d, { x, s, home: x }); }
+      const b0 = cmOf(d) * pxcm(), nB = clamp(Math.round(560 / Math.max(b0, 3)), 26, 110); for (let i = 0; i < nB; i++) { const x = list2.length ? list2[rnd() * list2.length | 0] : W * .2; const s = Math.max(3, b0 * (.6 + rnd() * .55)); add(d, { x, s, home: x }); }
     } else if (d.role === 'mussel') {
-      const z = d.id === 'nahawele' ? [.78, 1.15] : [.42, .7], list = cands(z, 1.3, false).filter(x => Math.abs(x - b.x) > b.w * .75); let cx = pick(list, 62 * CS);
-      for (let i = 0; i < ROLE_N.mussel; i++) { let x = clamp(cx + (i / (ROLE_N.mussel - 1) - .5) * 110 * CS + (rnd() - .5) * 12 * CS, 10, W - 10); if (Math.abs(x - b.x) < b.w * .7) x = cx; add(d, { x, s: (19 + rnd() * 10) * CS * (A.L || 1), tilt: (rnd() - .5) * .7 }); }
+      const z = d.id === 'nahawele' ? [.78, 1.15] : [.42, .7], list = cands(z, 1.3, false).filter(x => Math.abs(x - b.x) > b.w * .75), m0 = cmOf(d) * pxcm(), nM = clamp(Math.round(230 / cmOf(d)), 18, 44), bed = Math.max(110 * CS, nM * m0 * .26); let cx = pick(list, bed * .5);
+      for (let i = 0; i < nM; i++) { let x = clamp(cx + (i / (nM - 1) - .5) * bed + (rnd() - .5) * m0 * .3, 10, W - 10); if (Math.abs(x - b.x) < b.w * .7) x = cx; add(d, { x, s: m0 * (.7 + rnd() * .45), tilt: (rnd() - .5) * .7 }); }
     } else if (d.role === 'limpet') {
-      const list = cands(zr || ZONE.mid, 1.3, false); for (let i = 0; i < ROLE_N.limpet; i++) { const x = pick(list, 30 * CS); add(d, { x, home: x, s: (21 + rnd() * 7) * CS * (A.w || 1), st: 'home', homing: !!d.home }); }
+      const list = cands(zr || ZONE.mid, 1.3, false), l0 = cmOf(d) * pxcm(); for (let i = 0, n = cmOf(d) < 3 ? 5 : 3; i < n; i++) { const x = pick(list, Math.max(14 * CS, l0)); add(d, { x, home: x, s: l0 * (.8 + rnd() * .3), st: 'home', homing: !!d.home }); }
     } else if (d.role === 'snail') {
-      const list = cands(zr || ZONE.mid, 1.4, false); for (let i = 0; i < ROLE_N.snail; i++) { const x = pick(list, 12 * CS); add(d, { x, home: x, s: (13 + rnd() * 6) * CS * (A.s || 1), dir: rnd() < .5 ? -1 : 1 }); }
+      const list = cands(zr || ZONE.mid, 1.4, false), h0 = cmOf(d) * pxcm(); for (let i = 0, n = clamp(Math.round(16 / cmOf(d)), 5, 12); i < n; i++) { const x = pick(list, Math.max(6 * CS, h0 * .8)); add(d, { x, home: x, s: h0 * (.75 + rnd() * .35), dir: rnd() < .5 ? -1 : 1 }); }
     } else if (d.role === 'anemone') {
       const poolN = d.zone === 'pool' ? 2 : 1, rockN = d.zone === 'pool' ? 1 : 3;
       const fl = []; for (let x = P.x0 + pw * .14; x < P.x1 - pw * .14; x += 2) if (Math.abs(slope(x)) < .9) fl.push(x);
-      for (let i = 0; i < poolN; i++) add(d, { x: pick(fl, 26 * CS), s: (20 + rnd() * 8) * CS * (A.s || 1), open: 1, pool: 1 });
-      const list = cands(d.zone === 'pool' ? ZONE.low : zr, 1.2, false); for (let i = 0; i < rockN; i++) add(d, { x: pick(list, 22 * CS), s: (18 + rnd() * 8) * CS * (A.s || 1), open: 0 });
+      const a0 = cmOf(d) / 3 * pxcm(), na = cmOf(d) < 4 ? 3 : cmOf(d) < 8 ? 2 : 1;   // the column is about a third of the open crown; small ones live in clumps
+      for (let i = 0; i < poolN * na; i++) add(d, { x: pick(fl, a0 * 1.2), s: a0 * (.85 + rnd() * .3), open: 1, pool: 1 });
+      const list = cands(d.zone === 'pool' ? ZONE.low : zr, 1.2, false); for (let i = 0; i < rockN * na; i++) add(d, { x: pick(list, a0 * 1.1), s: a0 * (.8 + rnd() * .3), open: 0 });
     } else if (d.role === 'crab') {
-      const n = d.out === 'dry' ? 2 : 1; for (let i = 0; i < n; i++) add(d, { x: G.hide.x - i * 8 * CS, s: (46 + rnd() * 8 - i * 10) * CS, st: 'hid', walk: 0, face: 1, tx: G.hide.x, wait: 0, pick: 0 });
+      const n = d.out === 'dry' ? 2 : 1, c0 = cmOf(d) * pxcm(); for (let i = 0; i < n; i++) add(d, { x: G.hide.x - i * 8 * CS, s: c0 * (1 - i * .18), st: 'hid', walk: 0, face: 1, tx: G.hide.x, wait: 0, pick: 0 });
     } else if (d.role === 'fish') {
-      for (let i = 0; i < ROLE_N.fish; i++) { const x = lerp(P.x0 + pw * .25, P.x1 - pw * .25, rnd()), y = lerp(P.rimY + 30 * U, P.floorY - 20 * U, rnd()); add(d, { x, y, vx: 0, vy: 0, s: (i ? 44 : 60) * CS * (ART[d.id] ? 1 : 1), dir: rnd() < .5 ? -1 : 1, tx: x, ty: y, wait: 1, st: 'pool', swim: 0 }); }
+      for (let i = 0; i < ROLE_N.fish; i++) { const x = lerp(P.x0 + pw * .25, P.x1 - pw * .25, rnd()), y = lerp(P.rimY + 30 * U, P.floorY - 20 * U, rnd()); add(d, { x, y, vx: 0, vy: 0, s: cmOf(d) * pxcm() / (A.L || 1) * (i ? .78 : 1), dir: rnd() < .5 ? -1 : 1, tx: x, ty: y, wait: 1, st: 'pool', swim: 0 }); }
     } else if (d.role === 'star') {
-      const list = cands(zr || ZONE.low, 1, false); add(d, { x: pick(list, 40 * CS), s: (34 + rnd() * 6) * CS, rot: rnd() * 6, home: 0, floor: 1 });
-      add(d, { x: lerp(P.x0 + pw * .3, P.x1 - pw * .3, rnd()), y: lerp(P.rimY + (P.floorY - P.rimY) * .35, P.floorY - (P.floorY - P.rimY) * .3, rnd()), s: (30 + rnd() * 6) * CS, rot: rnd() * 6, wall: 1, pool: 1 });
+      const list = cands(zr || ZONE.low, 1, false); const r0 = cmOf(d) * pxcm(); add(d, { x: pick(list, r0 * 1.1), s: r0 * (.95 + rnd() * .15), rot: rnd() * 6, home: 0, floor: 1 });
+      add(d, { x: lerp(P.x0 + pw * .3, P.x1 - pw * .3, rnd()), y: lerp(P.rimY + (P.floorY - P.rimY) * .35, P.floorY - (P.floorY - P.rimY) * .3, rnd()), s: r0 * (.8 + rnd() * .15), rot: rnd() * 6, wall: 1, pool: 1 });
     } else if (d.role === 'urchin') {
-      if (d.zone === 'pool') { const fl = []; for (let x = P.x0 + pw * .08; x < P.x1 - pw * .08; x += 2) fl.push(x); for (let i = 0; i < ROLE_N.urchin; i++) add(d, { x: pick(fl, 22 * CS), s: (17 + rnd() * 6) * CS, pool: 1 }); }
-      else { const list = cands(zr || ZONE.mid, 1.1, false); for (let i = 0; i < ROLE_N.urchin; i++) add(d, { x: pick(list, 20 * CS), s: (16 + rnd() * 5) * CS }); }
+      const u0 = cmOf(d) * pxcm() / (A.shingle ? 1.44 : 1.16);
+      if (d.zone === 'pool') { const fl = []; for (let x = P.x0 + pw * .08; x < P.x1 - pw * .08; x += 2) fl.push(x); for (let i = 0; i < ROLE_N.urchin; i++) add(d, { x: pick(fl, u0 * 1.1), s: u0 * (.8 + rnd() * .3), pool: 1 }); }
+      else { const list = cands(zr || ZONE.mid, 1.1, false); for (let i = 0; i < ROLE_N.urchin; i++) add(d, { x: pick(list, u0), s: u0 * (.8 + rnd() * .3) }); }
     } else if (d.role === 'weed') {
       const list = cands(zr || ZONE.mid, 1.4, false); const I = add(d, { x: 0, s: 0, weed: 1 });
       for (let i = 0; i < ROLE_N.weed; i++) { const x = pick(list, 16 * CS); makeWeed(I, x, ground(x), rnd, false); }
@@ -861,7 +880,7 @@ function fish(I, dt, fall) {
 function makeWeed(I, x, y, rnd, pool) {
   const A = I.A, nF = 3 + (rnd() * 2 | 0);
   for (let f = 0; f < nF; f++) {
-    const len = (A.len || 1) * (52 + rnd() * 38) * CS * (pool ? .7 : 1), n = 11, seg = len / n, nodes = [], a0 = -Math.PI / 2 + (rnd() - .5) * 1.2;
+    const len = Math.min(cmOf(I.d), 45) * pxcm() * (.8 + rnd() * .35) * (pool ? .7 : 1), n = 11, seg = len / n, nodes = [], a0 = -Math.PI / 2 + (rnd() - .5) * 1.2;
     for (let i = 0; i <= n; i++) { const px = x + Math.cos(a0) * seg * i * .2, py = y + Math.sin(a0) * seg * i * .2; nodes.push({ x: px, y: py, ox: px, oy: py }); }
     const bl = []; for (let i = 3; i <= n; i += A.kind === 'knot' ? 2 : 3) if (A.kind === 'knot' || A.kind === 'bladder' || A.kind === 'hijiki') bl.push(i - (rnd() < .5 ? .5 : 0));
     WEED.push({ I, x, y, n, seg, nodes, w: (A.w || 1) * (7 + rnd() * 2.5) * CS, bl, pool, ph: rnd() * 9, wet: 0, fork: [3 + (rnd() * 2 | 0), 6 + (rnd() * 2 | 0)], side: rnd() < .5 ? -1 : 1 });
@@ -964,26 +983,47 @@ function musselSpr(I, open) {
     const um = g.createRadialGradient(L * .05, 0, 0, L * .05, 0, L * .4); um.addColorStop(0, rgba(rib, .65)); um.addColorStop(1, rgba(rib, 0)); g.fillStyle = um; g.fillRect(0, -wd, L * .5, wd * 2);
     g.lineWidth = Math.max(.5, L * .012);
     for (let k = 1; k < 7; k++) { const f = k / 7; g.strokeStyle = `rgba(255,255,255,${.06 + .05 * (k % 2)})`; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * .25 * f, -wd * .62 * f, L * .75 * f, -wd * .74 * f, L * f, -wd * .2 * f); g.bezierCurveTo(L * 1.03 * f, wd * .12 * f, L * .72 * f, wd * .34 * f, L * .38 * f, wd * .24 * f); g.stroke(); }
-    if (A.ribs) for (let k = 0; k < 10; k++) { const t = (k + .5) / 10; g.strokeStyle = rgba(rib, .35); g.lineWidth = L * .018; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * (.6 + .45 * Math.sin(t * 3)), lerp(-wd * .7, wd * .3, t)); g.stroke(); }
+    if (A.ribs) for (let k = 0; k < 14; k++) { const t = (k + .5) / 14; g.strokeStyle = rgba(rib, .16); g.lineWidth = L * .018; g.beginPath(); g.moveTo(0, 0); g.lineTo(L * (.6 + .45 * Math.sin(t * 3)), lerp(-wd * .7, wd * .3, t)); g.stroke(); }
     g.restore();
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(.7, L * .025); g.lineCap = 'round'; g.beginPath(); g.moveTo(L * .18, -wd * .3); g.bezierCurveTo(L * .35, -wd * .55, L * .62, -wd * .6, L * .82, -wd * .42); g.stroke();
     gloss(g, L * .45, -wd * .35, L * .14, wd * .12, -.2, .45);
   });
 }
-function drawMussel(I) { const a = angAt(I.x) - Math.PI / 2 + I.tilt * 1.6, g = I.g || 0; ctx.fillStyle = 'rgba(40,30,22,.55)'; ell(ctx, I.x, I.y + 1, I.s * .28, I.s * .1); ctx.fill(); stamp(musselSpr(I, g > .5), I.x, I.y + 3 + (I.r > .5 ? I.s * .12 : 0), a); }
-function snailSpr(I) {
-  const A = I.A, s = Math.round(I.s), key = 's' + I.sp + s;
-  return sprite(key, s * 1.6, s * 1.7, s * .8, s * 1.35, g => {
-    const col = hex(A.col), pat = hex(A.pat), r = mulberry32(s + 5), k = A.kind;
-    g.fillStyle = 'rgba(0,0,0,.35)'; ell(g, 0, 0, s * .5, s * .1); g.fill();
-    const wh = k === 'top' ? [[0, -s * .36, s * .52, s * .36], [s * .12, -s * .74, s * .36, s * .26], [s * .2, -s * 1.02, s * .2, s * .16]] : k === 'nerite' || k === 'flat' ? [[0, -s * .44, s * .5, s * .44], [s * .2, -s * .78, s * .16, s * .12]] : [[0, -s * .42, s * .5, s * .42], [s * .16, -s * .84, s * .3, s * .25], [s * .27, -s * 1.1, s * .17, s * .14]];
-    for (let i = wh.length - 1; i >= 0; i--) { const [x, y, rx, ry] = wh[i]; const rg = g.createRadialGradient(x - rx * .4, y - ry * .5, 0, x, y, rx * 1.2); rg.addColorStop(0, rgba(shade(col, .4), 1)); rg.addColorStop(.6, rgba(col, 1)); rg.addColorStop(1, rgba(shade(col, -.55), 1)); g.fillStyle = rg; ell(g, x, y, rx, ry, -.35); g.fill();
-      g.save(); ell(g, x, y, rx, ry, -.35); g.clip();
-      if (A.check) for (let j = 0; j < 22; j++) { g.fillStyle = rgba(pat, .7); g.fillRect(x + (r() - .5) * rx * 2, y + (r() - .5) * ry * 2, s * .07, s * .06); }
-      if (A.spiral) { g.strokeStyle = rgba(pat, .45); g.lineWidth = s * .025; for (let j = -2; j < 3; j++) { g.beginPath(); g.ellipse(x, y + j * ry * .3, rx, ry * .5, -.35, 3.4, 6); g.stroke(); } }
-      g.restore(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = s * .03; g.beginPath(); g.ellipse(x, y, rx, ry, -.35, 3.6, 5.8); g.stroke(); }
-    g.fillStyle = rgba(shade(col, -.7), 1); ell(g, -s * .22, -s * .2, s * .16, s * .13, .3); g.fill(); g.strokeStyle = rgba(shade(col, .35), .8); g.lineWidth = s * .04; g.beginPath(); g.ellipse(-s * .22, -s * .2, s * .17, s * .14, .3, 1.2, 4.2); g.stroke();
-    gloss(g, -s * .15, -s * .62, s * .16, s * .1, -.6, .6);
+function drawMussel(I) { const a = angAt(I.x) * .5 - Math.PI / 2 + I.tilt * .9, g = I.g || 0; ctx.fillStyle = 'rgba(40,30,22,.55)'; ell(ctx, I.x, I.y + 1, I.s * .28, I.s * .1); ctx.fill(); stamp(musselSpr(I, g > .5), I.x, I.y + 3 + (I.r > .5 ? I.s * .12 : 0), a); }
+function snailSpr(I) {            // a coiled shell in side view: whorls that grow by a fixed ratio, stepped at each suture, the opening low on one side (s = its height)
+  const A = I.A, s = Math.max(4, Math.round(I.s * 2) / 2), k = A.kind, key = 's' + I.sp + s;
+  const [wr, nW, f, hk, bk] = { top: [1.02, 4, .66, .62, 1.05], peri: [.8, 5, .6, .78, 1.25], nerite: [1.2, 2, .34, .4, 1.25], flat: [1.15, 3, .38, .32, 1.35] }[k] || [.85, 4, .6, .7, 1.2];
+  return sprite(key, s * wr * 1.5 + 4, s * 1.35 + 4, s * wr * .75 + 2, s * 1.18 + 2, g => {
+    const col = hex(A.col), pat = hex(A.pat), r = mulberry32(s * 13 + 5), r0 = s * wr / 2, R = [], Hh = [];
+    for (let i = 0; i < nW; i++) { R.push(r0 * Math.pow(f, i)); Hh.push(R[i] * (i ? hk : bk)); }
+    const sc = s / Hh.reduce((a, b) => a + b, 0); for (let i = 0; i < nW; i++) Hh[i] *= sc;
+    const Y = [0]; for (let i = 0; i < nW; i++) Y.push(Y[i] - Hh[i]);      // Y[i] bottom of whorl i, Y[i+1] its top
+    const rad = y => { let i = 0; while (i < nW - 1 && y < Y[i + 1]) i++; const t = clamp((y - Y[i + 1]) / (Y[i] - Y[i + 1]), 0, 1), ri = R[i];
+      if (i === nW - 1) return ri * Math.pow(t, .55) * (t > .6 ? 1 : 1);                                   // the apex
+      let q = lerp(ri * .8, ri, Math.sin(Math.PI / 2 * Math.min(1, t / .5)));
+      if (i === 0 && t > .55) q = ri * lerp(1, .3, Math.pow((t - .55) / .45, 1.6));                          // the base rounds in
+      return q; };
+    const N = 40, out = []; for (let j = 0; j <= N; j++) { const y = lerp(-s, 0, j / N); out.push([rad(y), y]); }
+    const tilt = -.22 * (k === 'peri' ? 1 : .7);
+    g.fillStyle = 'rgba(0,0,0,.32)'; ell(g, 0, 0, r0 * 1.05, Math.max(1, s * .07)); g.fill();
+    g.save(); g.rotate(tilt);
+    const shell = () => { g.beginPath(); out.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); for (let j = N; j >= 0; j--) g.lineTo(-out[j][0], out[j][1]); g.closePath(); };
+    shell(); const lg = g.createLinearGradient(-r0, 0, r0, 0); lg.addColorStop(0, rgba(shade(col, .32), 1)); lg.addColorStop(.38, rgba(shade(col, .08), 1)); lg.addColorStop(1, rgba(shade(col, -.55), 1)); g.fillStyle = lg; g.fill();
+    g.save(); shell(); g.clip();
+    const vg = g.createLinearGradient(0, -s, 0, 0); vg.addColorStop(0, 'rgba(255,255,255,.08)'); vg.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = vg; g.fillRect(-r0 * 1.2, -s, r0 * 2.4, s);
+    if (I.sp === 'black-turban') { g.fillStyle = 'rgba(214,170,120,.75)'; g.fillRect(-r0, -s, r0 * 2, Y[nW - 1] + s + Hh[nW - 2] * .3); }       // the worn top shows pale, as on old turbans
+    for (let i = 0; i < nW; i++) {
+      const yb = Y[i], yt = Y[i + 1], ri = R[i];
+      if (A.spiral || k === 'top') { g.strokeStyle = rgba(k === 'top' && !A.check ? shade(col, .22) : pat, k === 'top' ? .28 : .4); g.lineWidth = Math.max(.35, s * .018); for (let q = .2; q < 1; q += k === 'top' ? .22 : .16) { const y = lerp(yt, yb, q); g.beginPath(); g.moveTo(-ri, y + ri * .14); g.quadraticCurveTo(0, y + ri * .02, ri, y - ri * .14); g.stroke(); } }
+      if (A.check) for (let j = 0; j < 12 + i * 2; j++) { const u = r() * 2 - 1, v = lerp(yt, yb, .15 + r() * .7); g.fillStyle = rgba(pat, .62); g.fillRect(u * ri * .95, v - u * ri * .14, Math.max(.6, s * .07), Math.max(.5, s * .045)); }
+      if (i < nW - 1) { g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = Math.max(.4, s * .025); g.beginPath(); g.moveTo(-R[i] * .82, yt + ri * .16); g.quadraticCurveTo(0, yt + ri * .05, R[i] * .82, yt - ri * .16); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(-R[i] * .78, yt + ri * .16 + .8); g.quadraticCurveTo(0, yt + ri * .05 + .8, R[i] * .78, yt - ri * .16 + .8); g.stroke(); }
+    }
+    g.restore();
+    // the opening, low on the left: the shut door, with a pale lip (pearly in turbans and top shells)
+    const ax = -r0 * .38, ay = -Hh[0] * .3, lip = k === 'top' ? [222, 214, 196] : k === 'nerite' ? [236, 232, 220] : shade(col, .45);
+    g.strokeStyle = rgba(lip, .7); g.lineWidth = Math.max(.6, s * .05); g.lineCap = 'round'; g.beginPath(); g.ellipse(ax, ay, r0 * .52, Hh[0] * .3, -.5, 1.6, 3.3); g.stroke();
+    gloss(g, -r0 * .35, -Hh[0] * .62, r0 * .32, Hh[0] * .2, -.5, .5); gloss(g, -R[1] * .3, Y[1] - Hh[1] * .5, R[1] * .25, Hh[1] * .2, -.5, .45);
+    g.restore();
   });
 }
 function drawSnail(I) {
