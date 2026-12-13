@@ -231,7 +231,12 @@ body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.n
 #probe{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px + var(--lineH,48px));max-height:34vh!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
 #probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back{display:none!important}
 @media (min-width:821px) and (min-height:561px){#say{bottom:28px;left:max(24px,env(safe-area-inset-left))!important}#probe{bottom:calc(28px + var(--lineH,48px))}}
-#bWhy::before{content:'i'}</style>
+#bWhy::before{content:'i'}
+/* the card as a bottom sheet (regression round 2): the name stays on top, the words scroll, the number tiles stay whole at the bottom */
+@media (min-height:501px),(max-width:699px){#probe{display:flex;flex-direction:column;overflow:hidden}#probe>*{flex:none}#probe>.cb{flex:0 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#probe>.cb.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#probe .nums{margin-top:8px;gap:5px}#probe .nums span{padding:5px 8px 6px;border-radius:10px}#probe .nums b{font-size:20px}#probe .nums small{font-size:10.5px}#probe .nums i{font-size:11px;line-height:1.2;margin-top:3px}#probe .nums:has(>span:nth-child(4)){gap:4px}#probe .nums:has(>span:nth-child(4)) span{padding:5px 6px 6px}#probe .nums:has(>span:nth-child(4)) i{font-size:10.5px}}
+/* the readout beside the bar never runs off the screen: it keeps inside the line's width, and drops under the bar when it does not fit */
+#todo{max-width:100%}#todo:has(em){flex-wrap:wrap;row-gap:4px}#todo em{white-space:normal;max-width:100%}
+</style>
 </head>
 <body>
 <div id="frame"><canvas id="scene" data-feel role="img" aria-label="Real human lungs behind their ribs, seen from the front. Pull the red muscle below them down to make them breathe, then do what the words say. Hold Space to do the next step with the keyboard, and use the arrow keys to turn them."></canvas></div>
@@ -548,10 +553,10 @@ void main(){
     else if(vSub==14||vSub==7) alb=mix(vec3(.60,.13,.095),vec3(.68,.17,.12),n3(P*.2));
     else alb=mix(vec3(.66,.110,.070),vec3(.74,.170,.110),n3(P*.12)*.7+n3(P*.5)*.3);
     if(vSub<0) alb=mix(vec3(.220,.026,.022),vec3(.330,.056,.043),n3(P*.12)); ro=max(ro,.34); }
-  else if(uKind==10){                                                        // sacs: a thin rosy skin under a close net of the finest vessels. The net is a raised mesh of thin soft lines, fading to an even tint once a mesh is under about 5 pixels
-    float per=1./.26, k=smoothstep(4.,9.,per/max(px,1e-4)); vec2 c=cellD(P*.26); float w=c.y-c.x, net=(1.-smoothstep(.04,.11,w))*k, sc=1.-smoothstep(36.,48.,P.z-1235.); float side=smoothstep(-24.,30.,P.x+(n3(P*.04)-.5)*36.); vec3 bl=mix(vec3(.24,.12,.36),vec3(.60,.075,.055),side);
+  else if(uKind==10){                                                        // sacs: a thin rosy skin under a close net of the finest vessels. The net is a raised mesh of thin soft lines, fading to an even tint once a mesh is under about 5 pixels; a line is never drawn under 1.25 px wide (thinner ones are drawn that wide and fainter), so it stays a continuous line, not dots. Its pixel size comes from the smooth fwidth(P), not fwidth(w): w has a sharp crease on the line itself, where fwidth(w) drops to 0 in some 2x2 quads and leaves hard single-pixel dots
+    float per=1./.26, k=smoothstep(4.,9.,per/max(px,1e-4)); vec2 c=cellD(P*.26); float w=c.y-c.x, fw=max(.26*px*1.2,1e-4), lw=max(.075,1.25*fw), net=(1.-smoothstep(lw-.8*fw,lw+.8*fw,w))*(.075/lw)*k, bh=smoothstep(1.6,3.2,.075/fw), sc=1.-smoothstep(36.,48.,P.z-1235.); float side=smoothstep(-24.,30.,P.x+(n3(P*.04)-.5)*36.); vec3 bl=mix(vec3(.24,.12,.36),vec3(.60,.075,.055),side);
     alb=mix(vec3(.50,.215,.185),vec3(.56,.265,.225),n3(P*.07)); alb=mix(alb,bl,(.28+net*.55)*sc); alb=mix(mix(vec3(.60,.46,.42),vec3(.68,.56,.51),n3(P*.2)),alb,sc);
-    if(net*sc>.01){ vec3 dx=dFdx(vC), dy=dFdy(vC), r1=cross(dy,n), r2=cross(n,dx); float h=(1.-smoothstep(.02,.10,w))*.22*k*sc, det=dot(dx,r1); vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); n=normalize(abs(det)*n+g); } ro=.40; sp=.55; sss=.5; }
+    if(net*sc>.01){ vec3 dx=dFdx(vC), dy=dFdy(vC), r1=cross(dy,n), r2=cross(n,dx); float h=(1.-smoothstep(lw-.8*fw,lw+.8*fw,w))*.22*k*sc*bh, det=dot(dx,r1); vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); n=normalize(abs(det)*n+g); } ro=.40; sp=.55; sss=.5; }
   else if(uKind==13){ bool g=vId==33; alb=g?mix(vec3(.30,.215,.25),vec3(.34,.25,.285),n3(P*.15)):mix(vec3(.36,.095,.082),vec3(.46,.150,.125),n3(P*.25)); alb*=mix(.6,1.,ao); ro=g?.34:.5; sp=g?.32:.25; sss=.4; }
   else alb=vec3(.6);
   if(vG.a>.004){ vec3 gc=vG.rgb/vG.a; alb=mix(alb,gc*.75,clamp(vG.a*1.1,0.,.62)); } alb*=mix(1.,.34,uQuiet); sp*=1.-.5*uQuiet;
@@ -853,9 +858,14 @@ let CARD = null, lent = null; const CARDV = { k: 1 };
 const rich = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, a, b) => canGo(b) ? `<a class="to" role="button" tabindex="0" data-p="${b}">${a}</a>` : a);
 function card(id, N, x, y) {
   const was = CARD, s = SC[ST.i], paused = was ? was.paused : !!WATCH && !WATCH.hold; CARD = { id, x, y, paused, fix: x !== undefined, t: 0 }; if (paused && !was) watchHold(true);
-  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.querySelector('span').textContent : 'Go back'}</span></button>` : ''}`;
-  probe.scrollTop = 0; probe.classList.add('on'); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
+  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<div class="cb"><p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}</div>${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.querySelector('span').textContent : 'Go back'}</span></button>` : ''}`;
+  probe.scrollTop = 0; probe.classList.add('on'); numFit(); cbMore(); requestAnimationFrame(cbMore); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
 }
+// the words scroll above the number tiles; a soft fade at the foot says there is more
+function cbMore() { const c = probe.querySelector('.cb'); if (c) c.classList.toggle('more', c.scrollHeight - c.scrollTop - c.clientHeight > 4); }
+// a number too wide for its tile (a long unit beside it) is set smaller, so it stays inside
+function numFit() { for (const t of probe.querySelectorAll('.nums span')) { const b = t.firstChild; b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize); while (t.scrollWidth > t.clientWidth + 1 && f > 13) b.style.fontSize = (f -= 1) + 'px'; } }
+$('#probe').addEventListener('scroll', e => { if (e.target.id !== 'probe') cbMore(); }, true); addEventListener('resize', cbMore);
 function unname() { const c = CARD; CARD = null; probe.classList.remove('on'); document.body.classList.remove('named'); $('#mark').classList.remove('on'); if (lent && HOLD.t.o.join() === lent[1]) { HOLD.t.o = lent[0]; HOLD.k = 4; } lent = null; if (c && c.paused && WATCH && WATCH.hold) watchHold(false); }
 function shutCard() { if (!CARD) return; ST.idle = 0; unname(); cardShut(); sfx.close('tap', -.3, 0, -.4, .05, 420); }
 $('#probe').addEventListener('click', e => { const b = e.target.closest('button,a'); if (!b) return; wake(); if (b.dataset.p) follow(b.dataset.p); else shutCard(); });
@@ -1442,7 +1452,7 @@ function lkPaint(dt) {
     tags.push([tag, bx, by, s]); }
   // tags beside their ring, on the outer side, and nudged apart so none sits on another
   tags.sort((p, q) => p[2] - q[2]); const put = [];
-  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right ? bx + 12 : bx - 12 - w, y = by - 11; for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26; x = Math.max(6, Math.min(innerWidth - w - 6, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
+  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right ? bx + 12 : bx - 12 - w, y = by - 11; for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26; x = Math.max(10, Math.min(innerWidth - w - 10, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
 }
 { const p0 = paint; let t0 = 0; paint = function () { p0.apply(this, arguments); const t = performance.now() / 1000, dt = t0 ? Math.min(.05, t - t0) : .016; t0 = t; lkPaint(dt); }; }
 // ── one scene to the next
