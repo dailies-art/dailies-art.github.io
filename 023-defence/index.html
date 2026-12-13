@@ -589,7 +589,7 @@ const FS_P = `${PRE} in vec4 vC; out vec4 o; void main(){ vec2 q=gl_PointCoord*2
 const GP = {}, GB = {};
 function prog(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const q = gl.createShader(t); gl.shaderSource(q, s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(q) + s.slice(0, 200)); gl.attachShader(p, q); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p)); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); } return { p, u }; }
 // the lists that are filled anew for every picture
-const list = (max, w) => ({ max, w, n: 0, b: new Float32Array(max * w), put(...a) { if (this.n < max) { this.b.set(a, this.n++ * w); } } }), SL = list(900, 16), SM = list(1200, 16), GL2 = list(420, 16), FL = list(6000, 12), PL = list(5000, 8), LISTS = [SL, SM, GL2, FL, PL];
+const list = (max, w) => ({ max, w, n: 0, b: new Float32Array(max * w), put(...a) { if (this.n < max) { this.b.set(a, this.n++ * w); } } }), SL = list(900, 16), SM = list(1200, 16), GL2 = list(420, 16), FL = list(9000, 12), PL = list(5000, 8), LISTS = [SL, SM, GL2, FL, PL];
 const dotAt = (p, s, c, a) => PL.put(p[0], p[1], p[2], s, c[0], c[1], c[2], a), soft = (p, r, c, kind = 0, o = {}) => ((o.al ?? 1) < .995 ? GL2 : r < 7.5 && kind === 0 ? SM : SL).put(p[0], p[1], p[2], r, c[0], c[1], c[2], kind, ...(o.ax || [0, 0, 1]), o.flat ?? 1, o.arm || 0, o.seed || 0, o.e || 0, o.al ?? 1), thread = (a, b, ra, rb, c, al = 1) => FL.put(a[0], a[1], a[2], ra, b[0], b[1], b[2], rb, c[0], c[1], c[2], al);
 function initGL() {
   gl = canvas.getContext('webgl2', { antialias: (devicePixelRatio || 1) < 1.5 || innerWidth * innerHeight * 4 <= 1.7e6, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); if (!gl) return false;
@@ -831,10 +831,10 @@ const SKY = { night: 0, nT: 0 };
 function calm() { Object.assign(BD, { hrT: 64, rrT: 14, depthT: .5, churnT: 0, fillT: .15, flushT: 0 }); BD.actT.fill(0); VGT.fill(0); SIG.length = 0; BEAT.hear = BEAT.feel = 0; SKY.nT = 0; BLOOD.t = 0; BLOOD.k = .25; KEEP = []; Object.assign(CUT, { ski: TOPY, mus: TOPY, bon: TOPY, ves: TOPY, a: 0, k: '' }); }
 function bodyStep(dt) { bodyRun(dt); sigStep(dt); BLOOD.a = lerp(BLOOD.a, BLOOD.t, 1 - Math.exp(-dt * 1.5)); BLOOD.t = Math.max(0, BLOOD.t - dt * BLOOD.k * BLOOD.t); for (let i = 0; i < 3; i++) BLOOD.col[i] = lerp(BLOOD.col[i], BLOOD.c[i], 1 - Math.exp(-dt * 3)); if (LAYER.gla) { const b = LAYERS[LAY] || LAYER; LAYER.ves = b.ves + .6 * BLOOD.a; LAYER.vein = b.vein + .4 * BLOOD.a; } SKY.night = lerp(SKY.night, SKY.nT, 1 - Math.exp(-dt * 1.2)); VGT.fill(0); }
 function skyStep() { const a = DARK.bod, b = DARK.sleep, k = SKY.night; for (let i = 0; i < 3; i++) { BGC[0][i] = lerp(a[0][i], b[0][i], k); BGC[1][i] = lerp(a[1][i], b[1][i], k); } MI.vis = MI.on && SC[ST.i] && SC[ST.i].id === 'thorn' ? 1 : 0; if (MI.vis) { const m = [[.062 + .035 * MI.k, .030 + .004 * MI.k, .032], [.015 + .008 * MI.k, .007, .008]]; for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) BGC[j][i] = m[j][i]; } if (NDM.on && SC[ST.i] && SC[ST.i].id === 'node') { const m = [[.040, .036, .060], [.009, .008, .014]]; for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) BGC[j][i] = m[j][i]; } FOG[0] = 40; FOG[1] = 90; FOG[2] = 0; LAYER.quiet = Math.max(LAYERS[LAY] ? LAYERS[LAY].quiet || 0 : 0, k * .45); }
-function bodPaint() { sigPaint(); if (BLOOD.a > .02) vglow(ALLVG, BLOOD.a * .75); }
+function bodPaint() { sigPaint(); lymPaint(); if (BLOOD.a > .02) vglow(ALLVG, BLOOD.a * .75); }
 // ───────────────────────────────────────────── the lymph: drawn by us, beside the real veins, because the scans have no lymph vessels or nodes
 // Vessels gather the fluid from the feet, the hands, the head and the gut, pass it through clusters of nodes, and pour it back into the big veins at the base of the neck.
-// The left side and the legs run into the thoracic duct, up in front of the spine; the right arm and the right of the head into the short right duct. Nodes are drawn a little larger than in life.
+// The left side and the legs run into the thoracic duct, up in front of the spine; the right arm and the right of the head into the short right duct. Nodes and the duct are drawn at life size; the larger vessels a little wider than in life (about 1.5-2 mm), so a finger can find them.
 const LY = {}; {
   const p = [], t = [], lb = [], put = (q, id) => { p.push(q[0], q[1], q[2]); lb.push(id); };
   // a tube along a line, with a width at every point
@@ -850,30 +850,48 @@ const LY = {}; {
   // where they end: the two corners where the vein of the neck meets the vein from the arm, just above the collarbones
   const VA = s => [6.6 * s, 135.2, 2.4], CIS = [-.6, 62, 2.3];          // measured on this model: the venous angle where the internal jugular meets the subclavian vein; the sac (cisterna chyli) on the front of L1-L2, right of the aorta (anatomy.md 5.7)
   const atY = (P, y) => { let b = P[0], d = 1e9; for (const q of P) { const e = Math.abs(q[1] - y); if (e < d) { d = e; b = q; } } return b; };
+  const nearOn = (P, q) => { let b = P[0], d = 1e9; for (const m of P) { const e = V3.len(V3.sub(m, q)); if (e < d) { d = e; b = m; } } return b; };
+  // The fine vessels: in life most lymph vessels are under half a millimetre wide, clear, and many, so they are drawn as thin threads, every frame, beside the few larger ones above
+  const FINE = [], fine = (P, r0, r1) => { for (let i = 1; i < P.length; i++) { const t0 = (i - 1) / (P.length - 1), t1 = i / (P.length - 1); FINE.push([P[i - 1][0], P[i - 1][1], P[i - 1][2], lerp(r0, r1, t0), P[i][0], P[i][1], P[i][2], lerp(r0, r1, t1)]); } };
+  const bend = (a, b, k) => { const m = V3.mix(a, b, .5); return curve([[...a, 0], [m[0] + (rnd() - .5) * k, m[1] + (rnd() - .5) * k, m[2] + (rnd() - .5) * k * .4, 0], [...b, 0]], .6); };
+  // side vessels that join a path: they run back along it towards where the lymph comes from, and fork once
+  const twigs = (P, every, len, out = 1) => { for (let i = Math.ceil(every * rnd()) + 1; i < P.length - 2; i += Math.max(2, Math.round(every * (.5 + rnd())))) { const p = P[i], t = V3.nz(V3.sub(P[i + 1], P[i - 1])), sd = V3.nz(V3.cross(t, [0, 0, 1])), z = (rnd() - .5) * .5, s = rnd() < .5 ? -1 : 1, L = len * (.7 + .6 * rnd()), d = V3.nz([-t[0] + sd[0] * s * (.2 + .4 * rnd()) * out, -t[1] + sd[1] * s * (.2 + .4 * rnd()) * out, -t[2] + z]), e = V3.add(p, V3.mul(d, L)); fine(bend(p, e, L * .25), .045, .025); const m = V3.mix(p, e, .45 + .2 * rnd()), d2 = V3.nz([d[0] + sd[0] * s * .7, d[1] + sd[1] * s * .7, d[2] + (rnd() - .5) * .4]); fine(bend(m, V3.add(m, V3.mul(d2, L * .5)), L * .15), .03, .02); } };
+  // more vessels side by side with a path: a limb has many collecting vessels running together, not one
+  const beside = (P, off, n = 2) => { for (let k = 0; k < n; k++) { const sg = k % 2 ? -1 : 1, o = off * (.7 + .5 * rnd()), ph = rnd() * 6, Q = []; for (let i = 0; i < P.length; i += 2) { const t = i / (P.length - 1), a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], sd = V3.nz(V3.cross(V3.sub(b, a), [0, 0, 1])), w = o * Math.sin(Math.PI * Math.min(1, t * 1.15)) * (1 + .25 * Math.sin(i * .21 + ph)) * sg; Q.push([P[i][0] + sd[0] * w, P[i][1] + sd[1] * w, P[i][2] + sd[2] * w + (k > 1 ? .5 : 0)]); } fine(Q, .05, .05); } };
+  // A node is a bean, 2 to 20 mm long, with a dent (the hilum) on the side that faces the vessel going on. The vessel that leaves (efferent) starts at the dent; two or three come in (afferent) on the round side
+  const node = (q, L, id, P, fr = [0, -1, 0]) => { const m = nearOn(P, q); let h = V3.sub(m, q); if (V3.len(h) < .05) h = [1, 0, 0]; h = V3.nz(h); const w = V3.nz(V3.cross(h, V3.nz([rnd() - .5, rnd() - .5, rnd() - .5]))), l = V3.cross(w, h), R = [L * .3, L * .5, L * .23], nu = 8, nv = 12, o0 = p.length / 3;
+    const pt = (a, b) => { let ux = Math.sin(a) * Math.cos(b); const uy = Math.cos(a), uz = Math.sin(a) * Math.sin(b); if (ux > 0) ux -= .6 * ux * ux * Math.exp(-uy * uy * 5) * Math.exp(-uz * uz * 3); const x = ux * R[0], y = uy * R[1], z = uz * R[2]; put([q[0] + h[0] * x + l[0] * y + w[0] * z, q[1] + h[1] * x + l[1] * y + w[1] * z, q[2] + h[2] * x + l[2] * y + w[2] * z], id); };
+    pt(0, 0); for (let i = 1; i < nu; i++) for (let j = 0; j < nv; j++) pt(i / nu * Math.PI, j / nv * TAU); pt(Math.PI, 0); const e = o0 + 1 + (nu - 1) * nv;
+    for (let j = 0; j < nv; j++) t.push(o0, o0 + 1 + (j + 1) % nv, o0 + 1 + j); for (let i = 0; i < nu - 2; i++) for (let j = 0; j < nv; j++) { const a1 = o0 + 1 + i * nv + j, a2 = o0 + 1 + i * nv + (j + 1) % nv; t.push(a1, a2, a1 + nv, a2, a2 + nv, a1 + nv); } const b0 = o0 + 1 + (nu - 2) * nv; for (let j = 0; j < nv; j++) t.push(e, b0 + j, b0 + (j + 1) % nv);
+    const hil = V3.add(q, V3.mul(h, R[0] * .4)); fine(bend(hil, m, V3.len(V3.sub(m, hil)) * .12), .05, .055);
+    const na = 1 + (rnd() < .6 ? 1 : 0); for (let k = 0; k < na; k++) { const sp = (k - (na - 1) / 2) * .9, s0 = V3.add(q, V3.add(V3.mul(h, -R[0] * .92), V3.mul(l, sp * R[1] * .6))), d = V3.nz(V3.add(V3.mul(h, -1), V3.add(V3.mul(fr, .5), V3.mul(l, sp * .7 + (rnd() - .5) * .5)))), L2 = 1.2 + rnd() * 1.4; fine(bend(V3.add(s0, V3.mul(d, L2)), s0, L2 * .1), .025, .04); } };
   const NODES = { neck: [], arm: [], groin: [], chest: [], gut: [] };
-  const cluster = (k, c, n, sp, id, big = 1) => { for (let i = 0; i < n; i++) { const q = jit(c, sp); NODES[k].push(q); bean(q, [1.05 * big * (.8 + .4 * rnd()), 1.6 * big * (.8 + .4 * rnd()), .95 * big], id, (rnd() - .5) * 1.4); } };
+  // sizes measured as the long axis: 2-20 mm in life; the ones drawn here are the larger ones, 9-18 mm (up to 20 in the armpit and groin)
+  const cluster = (k, c, n, sp, id, P, big = 1, fr) => { for (let i = 0; i < n; i++) { const q = jit(c, sp); NODES[k].push(q); node(q, Math.min(2, big * (.95 + .6 * rnd() * rnd() + .3 * rnd())), id, P, fr); } };
   for (const s of [-1, 1]) {
     // the leg: from the top of the foot, up beside the big vein, to the nodes in the groin, then in through the belly to the sac at the foot of the duct
-    const leg = off(fromEnd(WAY.toFoot, q => q[1] < -8).map(q => [q[0], q[1], q[2], .34]), 1.6, 1.6), legS = side(leg, s);
-    const g0 = [s * 14.5, 8, 7]; const up = curve([[...legS[legS.length - 1]], [g0[0], g0[1] - 4, g0[2], .34], [...g0, .36], [s * 9.5, 26, 1, .38], [s * 5.2, 45, 3.6, .4], ...(s > 0 ? [[3.1, 56, 2.4, .42]] : [[-5.0, 56, 1.0, .42]]), [...CIS, .45]], 1.2);
-    LY['leg' + (s < 0 ? 'R' : 'L')] = chain(curve(legS, 1.6), up); tube(LY['leg' + (s < 0 ? 'R' : 'L')], 60); cluster('groin', g0, 6, 6.5, 64);
+    const leg = off(fromEnd(WAY.toFoot, q => q[1] < -8).map(q => [q[0], q[1], q[2], .08]), 1.6, 1.6), legS = side(leg, s);
+    const g0 = [s * 14.5, 8, 7]; const up = curve([[...legS[legS.length - 1]], [g0[0], g0[1] - 4, g0[2], .08], [...g0, .09], [s * 9.5, 26, 1, .1], [s * 5.2, 45, 3.6, .11], ...(s > 0 ? [[3.1, 56, 2.4, .12]] : [[-5.0, 56, 1.0, .12]]), [...CIS, .13]], 1.2);
+    const LG = LY['leg' + (s < 0 ? 'R' : 'L')] = chain(curve(legS, 1.6), up); tube(LG, 60); cluster('groin', [g0[0], g0[1] + 1, g0[2] - 1.5], 7, 4.5, 64, LG, 1.15, [0, -1, .2]); { const lg = curve(legS, 1.6); beside(lg, 1.3, 3); twigs(lg, 7, 6); }
     // the arm: up from the back of the hand, to the nodes in the armpit, then under the collarbone to the corner of the veins
-    const arm = side(off(fromEnd(WAY.toHand, q => q[1] < 104).filter(q => q[1] > C.handR[1] - 1).map(q => [q[0], q[1], q[2], .3]), 1.4, 1.4), s), a0 = [s * 31, 108, -3];
-    LY['arm' + (s < 0 ? 'R' : 'L')] = chain(curve(arm, 1.6), curve([[...arm[arm.length - 1]], [...a0, .34], [s * 26, 122, -.4, .36], [s * 20, 130.3, .9, .38], [s * 13.5, 132.6, .5, .4], [...VA(s), .4]], 1.2)); tube(LY['arm' + (s < 0 ? 'R' : 'L')], 60); cluster('arm', a0, 7, 7, 63);
+    const arm = side(off(fromEnd(WAY.toHand, q => q[1] < 104).filter(q => q[1] > C.handR[1] - 1).map(q => [q[0], q[1], q[2], .07]), 1.4, 1.4), s), a0 = [s * 31, 108, -3];
+    const AR = LY['arm' + (s < 0 ? 'R' : 'L')] = chain(curve(arm, 1.6), curve([[...arm[arm.length - 1]], [...a0, .08], [s * 26, 122, -.4, .09], [s * 20, 130.3, .9, .1], [s * 13.5, 132.6, .5, .1], [...VA(s), .1]], 1.2)); tube(AR, 60); cluster('arm', [a0[0] - s * .5, a0[1] - 1, a0[2]], 7, 4.5, 63, AR, 1.25, V3.nz([s * .5, -1, 0])); { const am = curve(arm, 1.6); beside(am, 1.0, 2); twigs(am, 6, 4.5); }
     // the head and neck: from the scalp and the face, down the side of the neck, past a chain of nodes
-    const nk = curve([[s * 11.6, 176, -6.5, .28], [s * 10.3, 166, -5.6, .3], [s * 9.9, 160, -3.6, .32], [s * 9.7, 154, -.8, .34], [s * 8.9, 148, 1.8, .36], [s * 7.9, 142, 3.6, .38], [s * 7.2, 138, 3.4, .4], [...VA(s), .4]], 1.2); LY['neck' + (s < 0 ? 'R' : 'L')] = nk; tube(nk, 60);
-    for (const y of [162, 156, 149, 142]) { const q = atY(nk, y); NODES.neck.push(q); bean(jit([q[0] + s * .9, q[1], q[2] + .6], .8), [1.0, 1.55, .95], 62, (rnd() - .5)); } cluster('neck', [s * 6.3, 156.5, 8.5], 2, 2.2, 62, .9);          // and two under the jaw
-    // the tonsils, at either side of the back of the mouth
-    bean([s * 4.4, 165.5, 7.2], [1.25, 2.4, 1.35], 67, s * .15);
+    const nk = curve([[s * 11.6, 176, -6.5, .06], [s * 10.3, 166, -5.6, .065], [s * 9.9, 160, -3.6, .07], [s * 9.7, 154, -.8, .075], [s * 8.9, 148, 1.8, .08], [s * 7.9, 142, 3.6, .09], [s * 7.2, 138, 3.4, .1], [...VA(s), .1]], 1.2); LY['neck' + (s < 0 ? 'R' : 'L')] = nk; tube(nk, 60); twigs(nk, 5, 3.5);
+    for (const y of [162, 156, 149, 142]) { const q = atY(nk, y), r = [q[0] + s * 1.1, q[1], q[2] + .9]; NODES.neck.push(r); node(jit(r, .5), .7 + .5 * rnd(), 62, nk, [0, 1, .3]); } cluster('neck', [s * 6.3, 156.5, 8.5], 3, 2, 62, nk, .8, [0, .3, 1]);          // and three under the jaw
+    // the tonsils, at either side of the back of the mouth: about 20-25 mm tall, 15 wide, 10-12 thick
+    bean([s * 4.4, 165.5, 7.2], [.72, 1.15, .58], 67, s * .15);
   }
-  bean([0, 172.5, .6], [2.1, .95, 1.3], 67, 0);
-  // the thoracic duct: from the sac at its foot, up in front of the spine, crossing to the left, and over into the left corner of the veins
-  LY.duct = curve([[...CIS, .55], [-.5, 72, -.2, .5], [-.8, 84, -3.5, .5], [-.7, 96, -7.0, .5], [-.1, 108, -9.0, .5], [1.4, 117.6, -9.2, .5], [2.4, 126, -6.3, .48], [3.0, 136, -4.4, .46], [4.4, 141.6, -2.4, .44], [6.6, 141.2, .6, .43], [7.2, 138.2, 2.0, .42], [...VA(1), .42]], 1.2); tube(LY.duct, 61, 8); bean(CIS, [1.1, 3.2, .8], 61, .1);
-  LY.rduct = curve([[-5.4, 131.5, .4, .4], [-6.1, 133.6, 1.4, .4], [...VA(-1), .4]], 1); tube(LY.rduct, 61);
+  bean([0, 172.5, .6], [1.1, .5, .75], 67, 0);          // the adenoid, high at the back of the nose (it shrinks in adults)
+  // the thoracic duct, 2-5 mm wide: from the sac at its foot, up in front of the spine, crossing to the left, and over into the left corner of the veins
+  LY.duct = curve([[...CIS, .2], [-.5, 72, -.2, .19], [-.8, 84, -3.5, .18], [-.7, 96, -7.0, .18], [-.1, 108, -9.0, .17], [1.4, 117.6, -9.2, .17], [2.4, 126, -6.3, .16], [3.0, 136, -4.4, .16], [4.4, 141.6, -2.4, .15], [6.6, 141.2, .6, .15], [7.2, 138.2, 2.0, .15], [...VA(1), .15]], 1.2); tube(LY.duct, 61, 8); bean(CIS, [.5, 2.6, .4], 61, .1);          // the sac: about 5 cm long
+  LY.rduct = curve([[-5.4, 131.5, .4, .12], [-6.1, 133.6, 1.4, .12], [...VA(-1), .12]], 1); tube(LY.rduct, 61);
   // the gut: fat taken in from a meal goes this way, through the nodes in the fold that holds the gut, to the sac
-  LY.gut = curve([[C.si[0], C.si[1], C.si[2], .34], [-1.5, 46, 10, .36], [-1.8, 54, 6.6, .38], [-.7, 59, 3.6, .4], [...CIS, .4]], 1.2); tube(LY.gut, 60); { for (let i = 0; i < 7; i++) { const q = [-1 + (rnd() - .5) * 9, 46 + (rnd() - .5) * 8, 10.5 + (rnd() - .5) * 5]; NODES.gut.push(q); bean(q, [1.05 * .9 * (.8 + .4 * rnd()), 1.6 * .9 * (.8 + .4 * rnd()), .95 * .9], 66, (rnd() - .5) * 1.4); } }          // in front of the aorta, in the fold that holds the gut
+  LY.gut = curve([[C.si[0], C.si[1], C.si[2], .1], [-1.5, 46, 10, .11], [-1.8, 54, 6.6, .12], [-.7, 59, 3.6, .12], [...CIS, .12]], 1.2); tube(LY.gut, 60); cluster('gut', [-1, 46, 10.5], 9, 7, 66, LY.gut, .9, [0, -.3, 1]);          // in front of the aorta, in the fold that holds the gut
+  for (let i = 0; i < 5; i++) { const a = -2.2 + i * .95, q = [C.si[0] + Math.cos(a) * 3, C.si[1] + Math.sin(a) * 3, C.si[2] + 1]; fine(bend(V3.add(q, [Math.cos(a) * 6, Math.sin(a) * 6, 1.5]), nearOn(LY.gut, q), 2), .03, .05); }          // fine vessels from the gut wall fanning into the fold
   // the chest: nodes round the foot of the windpipe, where it splits for the two lungs
-  cluster('chest', [0, 116.5, -3.5], 6, 5, 65, .9);          // round the split of the windpipe, at T4-T5
+  cluster('chest', [0, 116.5, -3.5], 7, 4, 65, LY.duct, .9, [0, -.4, 1]);          // round the split of the windpipe, at T4-T5
+  twigs(LY.duct, 9, 5, .6); LY.fine = FINE;
   // the red bone marrow, where blood cells and white cells are made. In an adult it is mostly in the flat bones: the hips, the breastbone, the ribs and the spine. Drawn here inside the wings of the hip bones and down the breastbone
   { const spots = (k, ok, n) => { const M = MESH[k], P = []; for (let i = 0; i < M.n; i++) if (ok(M.cs[i * 2], M.p[i * 3], M.p[i * 3 + 1], M.p[i * 3 + 2])) P.push([M.p[i * 3], M.p[i * 3 + 1], M.p[i * 3 + 2]]); if (!P.length) return []; const c = [0, 1, 2].map(j => P.reduce((a, q) => a + q[j], 0) / P.length), o = []; for (let i = 0; i < n; i++) { const q = P[Math.floor((i + .5) / n * P.length * .999)]; o.push([0, 1, 2].map(j => lerp(q[j], c[j], .55))); } return o; };
     const hip = spots('bos', (id, x, y) => id === 28 && y > 24, 9), st = spots('bom', (id, x) => id === 24 && Math.abs(x) < 2.2, 5); LY.mar = [...hip, ...hip.map(mirX), ...st];
@@ -884,6 +902,8 @@ const LY = {}; {
   // ways for things to travel, each from where the lymph gathers to where it pours back
   LY.footR = chain(LY.legR, LY.duct); LY.handR = LY.armR; LY.toNeck = LY.duct;
 }
+// the fine lymph vessels, pale and clear, drawn as threads under whatever the scene paints
+function lymPaint() { const v = LW.lym; if (v < .01 || !LY.fine) return; const g = GLOWT[60], c = [lerp(.60, GLOWC[240], g * .6), lerp(.66, GLOWC[241], g * .6), lerp(.55, GLOWC[242], g * .6)], al = v * (.32 + .4 * g); for (const f of LY.fine) thread([f[0], f[1], f[2]], [f[4], f[5], f[6]], f[3], f[7], c, al); }
 // ───────────────────────────────────────────── just watch: the whole lesson by itself, at a reading pace
 // The words stay up long enough to read, then a fingertip does the step, then it goes on. Each piece brings TOLD (the words as a story instead of instructions), act() and finger().
 let WATCH = null, SAID = null, lockW = null; const GH = { x: 0, y: 0, a: 0, d: 0 };
