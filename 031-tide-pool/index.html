@@ -1119,7 +1119,9 @@ function drawDry(L, t) {   // in the air: drawn straight onto the picture, after
 // ───────────────────────────────────────────── a tap: who is there (the nearest creature in reach, else a stone, else the bed under the finger)
 function hit(x, y) {   // x, y in world pixels
   let best = null, bd = 1e9;
-  { const S = stoneAt(x, y, S => S.r * 1.05); if (S) return S; }   // a stone first: whoever hides under it is out of reach
+  // the octopus first: it crawls over stones and is drawn on top of them, so a finger on its body takes it, not the stone below
+  if (OCT && shown(OCT) && Math.hypot(x - OCT.x - (OCT.dx || 0), y - OCT.y - (OCT.dy || 0)) < Math.max(20 * CS, OCT.s * .45)) return OCT;
+  { const S = stoneAt(x, y, S => S.r * 1.05); if (S) return S; }   // then a stone: whoever hides under it is out of reach
   for (const I of LIFE) { if (!shown(I)) continue; const r = Math.max(20 * CS, I.s * (I.role === 'octopus' ? .45 : I.role === 'fish' ? .55 : .7)), d = Math.hypot(x - I.x - (I.dx || 0), y - I.y - (I.dy || 0)); if (d < r && d / r < bd) { bd = d / r; best = I; } }
   if (best) return best;
   { const S = stoneAt(x, y, S => S.r * 1.3); if (S) return S; }
@@ -1617,22 +1619,28 @@ function octStep(I, dt) {
     const dx = I.tx - I.x, dy = I.ty - I.y, d = Math.hypot(dx, dy), ok = (x, y) => isPool(x, y) && calmAt(x, y) > .05;
     if (d > 1.5) { const m = Math.min(d, (I.st === 'held' ? 260 : 150) * CS * dt), ux = dx / d * m, uy = dy / d * m; let moved = 0;
       if (ok(I.x + ux, I.y + uy)) { I.x += ux; I.y += uy; moved = m; } else if (ok(I.x + ux, I.y)) { I.x += ux; moved = Math.abs(ux); } else if (ok(I.x, I.y + uy)) { I.y += uy; moved = Math.abs(uy); }
-      const want = Math.atan2(dy, dx); I.hd += Math.atan2(Math.sin(want - I.hd), Math.cos(want - I.hd)) * k1(dt, .25); OCTK.moved += moved; if (!moved && I.st === 'crawl') I.st = 'rest'; }
+      const want = Math.atan2(dy, dx); I.hd += Math.atan2(Math.sin(want - I.hd), Math.cos(want - I.hd)) * k1(dt, .25); OCTK.moved += moved;
+      // let go, it stops where it is blocked; sliding along an edge it creeps ever more slowly toward the spot, so creeping counts as stopped
+      if (I.st === 'crawl') { I.stall = moved < 20 * CS * dt ? (I.stall || 0) + dt : 0; if (!moved || I.stall > .3) { I.st = 'rest'; I.blocked = 1; } } }
     else if (I.st === 'crawl') { I.st = 'rest'; I.flush = Math.max(I.flush || 0, .9); }
     I.flush = Math.max(I.flush || 0, .6); }
   else { I.hd += Math.sin(T * .15 + I.ph) * dt * .05; }
   // matching: it takes about a second to settle on its new colour; while it does, waves of dark pass over it (the chromatophores flushing)
   const kk = k1(dt, I.st === 'held' ? .9 : .45), base = hex(I.A.col);
   // left alone it keeps much of its own red; moved, it matches what it crosses
-  if (I.st !== 'jet') { const tgt = mixc(s.c, base, OCTK.moved > 0 || I.st !== 'rest' ? .16 : .55); I.c = mixc(I.c, tgt, kk); I.mot += (s.mot - I.mot) * kk; I.pap += ((s.what === 'pale sand' ? .05 : s.what === 'green weed' ? .4 : .95) - I.pap) * k1(dt, .6); }
+  const mt = mixc(s.c, base, .16);   // the colour it settles on once moved: the floor's, keeping a sixth of its own
+  if (I.st !== 'jet') { const tgt = OCTK.moved > 0 || I.st !== 'rest' ? mt : mixc(s.c, base, .55); I.c = mixc(I.c, tgt, kk); I.mot += (s.mot - I.mot) * kk; I.pap += ((s.what === 'pale sand' ? .05 : s.what === 'green weed' ? .4 : .95) - I.pap) * k1(dt, .6); }
   I.flush = Math.max(0, (I.flush || 0) - dt * .8); if (I.flush > .02) { const w = .5 + .5 * Math.sin(T * 11 + I.ph); I.c = mixc(I.c, shade(base, -.45), I.flush * .35 * w * dt * 10); }
-  const err = Math.abs(I.c[0] - s.c[0]) + Math.abs(I.c[1] - s.c[1]) + Math.abs(I.c[2] - s.c[2]); I.match = I.st === 'rest' && err < 40 && (I.flush || 0) < .15;
+  // matched: close to the floor, or, once moved, settled on that colour. On a bright floor (Honolulu's pink crust by day) the sixth of
+  // its own it keeps is more than the 40 allowed, so it never counted as matched and Step 5 never completed (13 December 2026)
+  const err = Math.abs(I.c[0] - s.c[0]) + Math.abs(I.c[1] - s.c[1]) + Math.abs(I.c[2] - s.c[2]), errM = Math.abs(I.c[0] - mt[0]) + Math.abs(I.c[1] - mt[1]) + Math.abs(I.c[2] - mt[2]);
+  I.match = I.st === 'rest' && (I.flush || 0) < .15 && (err < 40 || (OCTK.moved > 0 && errM < 20));
   I.out = I.st !== 'rest' || I.cov; I.note = I.st === 'jet' ? 'Startled: a flash of dark, and a jet of water from its siphon carries it away.' : I.match ? `Matched to the ${s.what} under it: colour, pattern and the texture of its skin.` : I.st === 'held' ? 'On the move: its skin is already changing toward what it is crossing.' : 'Changing its colour to match what it sits on.';
   for (let i = INK.length - 1; i >= 0; i--) { const k = INK[i]; k.t += dt; k.r += dt * 18 * CS * Math.exp(-k.t); if (k.t > 6) INK.splice(i, 1); }
 }
-function octGrab(I, x, y) { if (I.st === 'jet') return false; I.st = 'held'; I.tx = x; I.ty = y; OCTK.from = OCTK.from || [I.x, I.y]; I.flush = 1; feel('soft'); return true; }
+function octGrab(I, x, y) { if (I.st === 'jet') return false; I.st = 'held'; I.blocked = 0; I.tx = x; I.ty = y; OCTK.from = OCTK.from || [I.x, I.y]; I.flush = 1; feel('soft'); return true; }
 function octDragTo(I, x, y) { if (I.st === 'held') { I.tx = x; I.ty = y; } }
-function octRelease(I) { if (I.st === 'held') { if (Math.hypot(I.tx - I.x, I.ty - I.y) > 3) I.st = 'crawl'; else { I.st = 'rest'; I.flush = .9; } } }
+function octRelease(I) { if (I.st === 'held') { I.stall = 0; if (Math.hypot(I.tx - I.x, I.ty - I.y) > 3) I.st = 'crawl'; else { I.st = 'rest'; I.flush = .9; } } }
 function octStartle(I) { if (I.st === 'jet') return; I.st = 'jet'; I.jt = 0; I.jet = 1; I.c = [30, 18, 14]; I.flush = 0; ripple(I.x, I.y, .7); for (let i = 0; i < 3; i++) INK.push({ x: I.x + Math.cos(I.hd) * I.s * .1 + (Math.random() - .5) * 8, y: I.y + Math.sin(I.hd) * I.s * .1 + (Math.random() - .5) * 8, r: (6 + i * 4) * CS, t: 0 }); feel('step'); SND.splash && SND.splash(I.x); }
 function drawInk(g) { for (const k of INK) { const a = .55 * Math.exp(-k.t * .6); const gr = g.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r); gr.addColorStop(0, `rgba(18,12,14,${a})`); gr.addColorStop(1, 'rgba(18,12,14,0)'); g.fillStyle = gr; g.beginPath(); g.arc(k.x, k.y, k.r, 0, TAU); g.fill(); } }
 // a spot of pink crust in the pool, away from the octopus: where Show me asks you to take it
@@ -1908,8 +1916,8 @@ canvas.addEventListener('pointerdown', e => {
   PTR.set(e.pointerId, { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: 0, mode: 'maybe', I, wx: x, wy: y });
 });
 canvas.addEventListener('pointermove', e => {
-  // a stone (or whatever a finger holds) is picked up and carried even while another finger rests on the screen, a thumb on the edge say
-  const p = PTR.get(e.pointerId), held = p && (p.mode === 'stone' || p.mode === 'oct' || p.mode === 'item' || (p.mode === 'maybe' && ((p.I && p.I.role === 'stone') || stoneAt(p.wx, p.wy, stoneGrabR))));
+  // a stone or the octopus (whatever a finger holds) is picked up and carried even while another finger rests on the screen, a thumb on the edge say
+  const p = PTR.get(e.pointerId), held = p && (p.mode === 'stone' || p.mode === 'oct' || p.mode === 'item' || (p.mode === 'maybe' && ((p.I && (p.I.role === 'stone' || p.I.role === 'octopus')) || stoneAt(p.wx, p.wy, stoneGrabR))));
   if (!p || (PTR.size > 1 && !held)) { if (e.pointerType === 'mouse' && !PTR.size) { const [x, y] = toWorld(e); document.body.classList.toggle('over', !!hit(x, y)); } return; }
   const [x, y] = toWorld(e); p.moved = Math.max(p.moved, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
   if (p.mode === 'maybe' && p.moved > 7) {
@@ -2374,7 +2382,11 @@ const STEPS = {
     line: () => { if (OCT) return GUIDE.oct && GUIDE.oct.tgt ? 'Drag the octopus onto the pink crust' : 'Drag the octopus somewhere new'; const s = GUIDE.st; return !s || !s.turned ? 'Drag the stone aside to look under it' : 'Drag the stone back where it was'; },
     glow: () => { if (OCT) { if (OCT.st === 'held') { const t = GUIDE.oct.tgt; return t ? { at: scr(t[0], t[1], 22 * CS), dash: 1 } : null; } const g = { at: scrI(OCT) }; const t = GUIDE.oct.tgt; if (t) { const p = scr(t[0], t[1]); g.to = p; } return g; }
       const s = GUIDE.st; if (!s) return null; const S = s.S; return !s.turned ? { at: scr(S.x, S.y, S.r * 1.2), side: 1 } : { at: scr(S.hx, S.hy, stoneSnap(S)), dash: 1 }; },
-    check: () => { if (OCT) { const g = GUIDE.oct; if (OCT.st !== 'rest' || !OCT.match) return false; if (g.tgt) return Math.hypot(OCT.x - g.tgt[0], OCT.y - g.tgt[1]) < 30 * CS; return Math.hypot(OCT.x - g.x0, OCT.y - g.y0) > 50 * CS; }
+    check: () => { if (OCT) { const g = GUIDE.oct; if (OCT.st !== 'rest') return false;
+        // stopped short by rock on the way, where the ring can't be reached in a straight crawl (or the tide has left the ring dry), the ring
+        // moves to pink crust it can reach, or, with none, any new place will do; and matched on pink crust anywhere new counts too
+        if (g.tgt) { const k = Math.round(OCT.x) + ',' + Math.round(OCT.y); if (g.k !== k) { g.k = k; const [tx, ty] = g.tgt; if (Math.hypot(OCT.x - tx, OCT.y - ty) >= 30 * CS && (!isPool(tx, ty) || calmAt(tx, ty) < .05 || (OCT.blocked && !lineOK(OCT.x, OCT.y, tx, ty)))) { g.tgt = crustSpot(OCT); if (!g.tgt) goalRefresh(); } } }
+        if (!OCT.match) return false; if (g.tgt && Math.hypot(OCT.x - g.tgt[0], OCT.y - g.tgt[1]) < 30 * CS) return true; if (g.tgt && OCT.what !== 'pink crust') return false; return Math.hypot(OCT.x - g.x0, OCT.y - g.y0) > 50 * CS; }
       const s = GUIDE.st; if (!s) return GUIDE.t > 2; if (!s.turned && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) > stoneSnap(s.S) + s.S.r * .3) { s.turned = 1; s.who = s.S.under[0]; goalRefresh(); } return s.turned && !s.S.drag && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) < 2; },
     done() { if (OCT) { RUNR.oc = 'moved'; sight('b:oct-match'); sight('c:' + OCT.d.id); return `<b>Matched to the ${esc(OCT.what)}</b> in about a second: its colour, its pattern and the bumps of its skin. Tap it to see it flash dark and jet.`; }
       RUNR.oc = 'stone'; pillSet(''); const w = GUIDE.st && GUIDE.st.who; if (w) sight('c:' + w.d.id); return `<b>Under it: ${w ? `${art(w.d.n)} ${esc(low1(w.d.n))}` : 'nobody today'}.</b> You put the stone back as you found it, so it keeps its shelter.`; } },
