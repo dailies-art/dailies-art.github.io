@@ -79,7 +79,7 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 #sheet p{margin:0;font-size:13px;line-height:1.42;color:var(--mute)}
 #sheet .x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;font-size:19px;color:var(--ink);opacity:.7}
 @media (max-width:560px){#sheet{left:12px;width:calc(100vw - 24px)}#sheet p{font-size:12.5px}}
-@media (min-width:821px) and (min-height:561px){body.sheeting #cL .pan{display:none}}
+
 #toast{position:fixed;z-index:6;left:50%;bottom:calc(var(--cLB,190px) + 8px);transform:translate(-50%,8px);padding:9px 16px;border-radius:16px;background:rgba(16,22,20,.9);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;max-width:min(470px,calc(100vw - 32px));text-align:center;line-height:1.4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4d4d;margin-right:6px;animation:pulse 1s infinite}
@@ -119,10 +119,9 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 .cor.open{z-index:7}body.clean .cor *{pointer-events:none}
 @keyframes cor{from{opacity:0;transform:translateY(8px)}}
 @media (hover:hover) and (pointer:fine) and (max-width:820px),(hover:hover) and (pointer:fine) and (max-height:560px){body.idle .cor.ui.auto{opacity:.42}}
-@media (max-width:820px),(max-height:560px){.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
+.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}
 @media (hover:hover) and (pointer:fine) and (min-width:821px) and (min-height:561px){body.idle .cor *{pointer-events:none}}
-@media (min-width:821px) and (min-height:561px){:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:36px;font-size:13px}#cL .pan kbd{display:block}
- #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(16,22,20,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
+@media (min-width:821px) and (min-height:561px){#cR .pan kbd{display:inline;margin-left:auto}#cR .pan button .t{display:flex;gap:14px;flex:1}}
 @media (max-width:560px){.cor{bottom:max(12px,env(safe-area-inset-bottom))}#cL{left:12px}#cR{right:12px}}
 @media (max-width:400px){.cor .row{gap:6px}.cor .row button{min-width:51px;padding:0 3px;font-size:10px}}
 @media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
@@ -132,7 +131,7 @@ body.started #title{opacity:0;transform:translateY(12px)}body.started #title .mo
 /* a wide, short screen (a phone on its side): keep the words clear of the Dailies mark */
 
 /* on a big screen the steps list is always open: it waits until the title card has gone, so the two never overlap */
-@media (min-width:821px) and (min-height:561px){body:not(.started) #cL .pan{visibility:hidden}}
+
 /* ── Silk: the six places ── */
 .cor .row button.glow,.cor .pan button.glow{box-shadow:0 0 0 1.5px var(--gold),0 0 16px rgba(243,198,107,.55);animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 1.5px rgba(243,198,107,.5),0 0 6px rgba(243,198,107,.25)}}
@@ -219,6 +218,65 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
 #loadT{position:fixed;inset:0;display:grid;place-items:center;z-index:9;pointer-events:none;opacity:0;transition:opacity .5s;font:400 15px/1.4 var(--serif);color:var(--ink);text-align:center}
 #loadT.on{opacity:1}
 #loadT div{padding:14px 20px;border-radius:16px;background:rgba(16,22,20,.7)}#loadT b{display:block;font-size:30px;font-weight:400}
+
+/* ── the house layout, Silk first (13 December 2026): one row at the bottom. The goal box (bottom left) and Menu (bottom right).
+   Above the goal box, only while a step needs them: one row of choices, or one short sentence. Nothing across the top but the mark. */
+#cL{right:calc(max(16px,env(safe-area-inset-right)) + 66px);align-items:stretch;max-width:520px}
+@media (max-width:560px){#cL{right:calc(12px + 64px)}}
+#say{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:56px;max-width:none;width:100%;padding:6px 6px 6px 12px;border-radius:18px}
+#say .w{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#say .k{font:400 10.5px/1 var(--fell);letter-spacing:.16em;color:var(--mute);white-space:nowrap}#say .k:empty{display:none}#say .k b{font:inherit;color:var(--gold)}
+#say b{font:400 17.5px/1.12 var(--serif);text-wrap:balance}
+#say .ct{display:none!important}
+#say .pips{display:none}
+#say .bs{gap:6px}
+#say button.why{width:34px;height:34px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;font:italic 400 18px/1 var(--serif);color:var(--gold);border-color:rgba(243,198,107,.45)}
+#say button.why.new{animation:glow 1.6s 3}
+#say #sayB,#say #bStep{min-height:40px;padding:9px 15px}
+#say #sayB.glow,#say #bStep.glow{animation:gbtn 1.6s infinite}
+@keyframes gbtn{0%,100%{box-shadow:0 0 0 0 rgba(243,198,107,.6)}50%{box-shadow:0 0 0 8px rgba(243,198,107,0)}}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent);padding-right:22px}.chips::-webkit-scrollbar{display:none}
+.chips[hidden]{display:none}
+.chips button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:40px;padding:9px 14px;border-radius:999px;background:rgba(16,22,20,.84);border:1px solid rgba(255,240,205,.24);font-size:13.5px;line-height:1.2;color:var(--ink);white-space:nowrap;touch-action:manipulation;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chips button small{display:block;font-size:11px;color:var(--mute)}
+.chips button.on{background:var(--gold);color:#2a1d06;border-color:var(--gold)}.chips button.on small{color:rgba(42,29,6,.75)}
+.chips button.glow{animation:gbtn 1.6s infinite;border-color:var(--gold)}
+.chips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pill{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:7px 12px;border-radius:14px;background:rgba(16,22,20,.84);border:1px solid rgba(243,198,107,.35);font-size:13px;line-height:1.38;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pill[hidden]{display:none}.pill b{font:400 15px/1 var(--serif);color:var(--gold)}
+#tbar[hidden]{display:none}#bTimeX{min-width:34px!important}
+body:not(.started) .pill{display:none}
+#title{bottom:calc(var(--cLB,90px) + 20px)!important}
+body.clean #gl{display:none}
+#ov .ring.hard{animation:ringh .9s ease-in-out infinite}
+@keyframes ringh{50%{opacity:.4;stroke-width:4}}
+/* the moments between plays: the doors, the goals list, naming your web */
+#gl{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:18px 18px 16px;border-radius:20px;background:rgba(14,19,17,.95);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;font-size:13.5px;line-height:1.45;color:var(--mute)}
+#gl.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#gl .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+#gl .kk{font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:var(--mute)}
+#gl h2{font:400 32px/1 var(--serif);color:var(--ink);margin:4px 40px 6px 0}
+#gl .cnt{font:400 16px/1.3 var(--serif);color:var(--ink)}#gl .cnt b{font-weight:400;color:var(--gold);font-size:21px}
+#gl .nxt{margin:10px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(243,198,107,.1);color:var(--ink)}
+#gl h3{margin:14px 0 6px;font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:var(--mute)}
+#gl ul{list-style:none;margin:0;padding:0}#gl li{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)}#gl li i{flex:none;width:14px;text-align:center;font-style:normal;color:rgba(255,255,255,.35)}#gl li.ok{color:var(--ink)}#gl li.ok i,#gl li.nx i{color:var(--gold)}#gl li.nx{color:var(--ink)}
+#gl button.b{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ink);font-size:13.5px;touch-action:manipulation}
+#gl button.b.go{background:var(--gold);border-color:var(--gold);color:#2a1d06;font-weight:500}
+#gl button.door{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);touch-action:manipulation}
+#gl button.door b{font:400 19px/1.1 var(--serif);color:var(--ink);font-weight:400}#gl button.door small{font-size:12.5px;color:var(--mute)}#gl button.door:first-of-type{border-color:var(--gold)}
+#gl .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#gl .web{display:flex;gap:12px;align-items:center;margin:8px 0 4px;padding:10px;border-radius:14px;background:rgba(255,255,255,.05)}
+#gl .web canvas{flex:none;width:84px;height:84px;border-radius:10px;background:#1a2320}
+#gl input{all:unset;box-sizing:border-box;width:100%;min-height:40px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--ink);font:400 19px/1.2 var(--serif);-webkit-user-select:text;user-select:text}
+#gl .lnk{font-size:11.5px;word-break:break-all;color:var(--mute);margin-top:6px}
+#gl button:focus-visible,#gl input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#sheet{z-index:8;background:rgba(14,19,17,.985)!important;left:max(12px,env(safe-area-inset-left))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;width:calc(100vw - 24px)!important;max-width:560px;max-height:34vh;max-height:34dvh;overflow-y:auto;overscroll-behavior:contain}
+#say .k{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#bMenu.newf::after{content:'';position:absolute;right:-3px;top:-4px;width:11px;height:11px;border-radius:50%;background:#d9583f}
+.chips button small{font-size:11px}
+.cor .pan .badge{position:static;margin-left:auto;min-width:20px;text-align:center;font:400 14px/1 var(--serif);border-radius:9px;padding:3px 6px 2px;background:#d9583f;color:#fff}.cor .pan .badge:empty{display:none}
+#bMenu .dotn{position:absolute;right:-4px;top:-5px;width:10px;height:10px;border-radius:50%;background:#d9583f}
+@media (max-width:400px){#say b{font-size:16.5px}#say{gap:6px;padding-left:10px}}
 </style>
 </head>
 <body>
@@ -231,43 +289,48 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
   <div class="dater thump" aria-label="No. 034, 7 January 2027"><small>No.</small><b>034</b><small>7 Jan 2027</small></div>
   <h1>Silk</h1>
   <p>Six spiders, six ways with silk. Build a garden spider's web with her, thread by thread, then feel it the way she does: she hears with her feet.</p>
-  <div class="hint"><i></i><span>Keep a finger on Hold, bottom left</span></div>
+  <div class="hint"><i></i><span>Choose your spider below to begin</span></div>
   <div class="more"><button id="tWatch">Or just watch</button><button id="tDot">Rather not see a spider? Show her as a dot</button></div>
 </section>
 
-<div id="sheet" class="ui" role="dialog" aria-label="Why" aria-hidden="true"><b></b><p></p><span class="x" aria-hidden="true">×</span></div>
+<div id="sheet" class="ui" role="dialog" aria-label="Why" aria-hidden="true" data-panel="sheet"><b></b><p></p><span class="x" aria-hidden="true">×</span></div>
 
-<div id="cL" class="cor ui auto">
-  <nav id="tools" class="pan" aria-label="Steps">
-    <div class="lbl" id="stepsLbl">Steps</div>
-    <div id="stepList" style="display:contents"></div>
-    <div class="sep"></div>
-    <button data-x id="bChangeM" aria-label="Change something"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="t" id="chT">Change</span><kbd>C</kbd></button>
-    <button data-x id="bWatchM" aria-label="Just watch: it plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="t">Just watch</span><kbd>W</kbd></button>
-  </nav>
-  <div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><b></b><span class="ct"></span><span class="p"></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayW" class="why" aria-label="Why? More about this step" aria-expanded="false">Why?</button><button id="bStep" aria-label="Next step: she finishes this one (full stop key)"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="sayB" hidden></button><button id="sayQ" class="q" hidden></button></div></div>
-  <div id="tbar" role="group" aria-label="Time: back, rewind, fast forward, next">
+<div id="cL" class="cor ui">
+  <div id="pill" class="pill" hidden role="status" aria-live="polite"></div>
+  <div id="chips" class="chips" hidden role="group" aria-label="Choices"></div>
+  <div id="tbar" role="group" aria-label="Time: back, rewind, fast forward, next" hidden>
     <button id="bBack" aria-label="Back a step (comma key)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button id="bRew" aria-pressed="false" aria-label="Rewind: hold, or tap for 4 times then 8 times ([ key)"><svg viewBox="0 0 24 24"><path d="M12 6l-7 6 7 6zM20 6l-7 6 7 6z" fill="currentColor" stroke="none"/></svg></button>
     <div id="tl" role="slider" aria-label="The build so far: drag back to rewind" aria-valuemin="0" aria-valuemax="100"><div class="lab"><span id="tlClock"></span><span id="trRate"></span></div><div class="bar"><i id="tlFill"></i></div></div>
     <button id="bFwd" aria-pressed="false" aria-label="Fast forward: hold, or tap for 4 times then 8 times (] key)"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM12 6l7 6-7 6z" fill="currentColor" stroke="none"/></svg></button>
     <button id="bMoon" aria-label="The Moon: jump to dusk, midnight or dawn"><canvas id="moonIco" width="48" height="48"></canvas></button>
+    <button id="bTimeX" aria-label="Hide the time controls"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="row">
-    <button id="bHold" aria-pressed="false" aria-label="Hold: press and keep a finger on it to feel the web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.6" stroke-dasharray="2.2 2.8"/></svg><span class="t">Hold</span></button>
-    <button id="bTools" aria-expanded="false" aria-label="Open the steps"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7"/></svg><span class="t">Steps</span></button>
-    <button id="bJr" aria-label="Places and finds"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg><span class="t">Finds</span><span class="badge" id="jrBadge"></span></button>
-    <button id="bLand" hidden aria-label="What lands, weather, tear a gap"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="2.6" ry="5"/><circle cx="12" cy="7.6" r="1.8"/><path d="M10 11.5c-3-3-6.5-3-7-1 0 2.4 4 3 7 2.6M14 11.5c3-3 6.5-3 7-1 0 2.4-4 3-7 2.6"/></svg><span class="t">What lands</span></button>
-    <button id="bChange" hidden aria-label="Change something"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="t" id="chT2">Change</span></button>
-    <button id="bWatch" hidden aria-pressed="false" aria-label="Pause Just watch"><svg viewBox="0 0 24 24"><path id="wIco" d="M8 5v14M16 5v14"/></svg><span class="t" id="wT">Pause</span></button>
-    <button id="bNext" hidden aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M6 6l7 6-7 6M15 6v12"/></svg><span class="t">Next</span></button>
+  <div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><span class="k"></span><b></b><span class="ct"></span><span class="p"></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayW" class="why" aria-label="Why? Read more about this step" aria-expanded="false">i</button><button id="sayB" hidden></button><button id="bStep" hidden aria-label="Next step"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="sayQ" class="q" hidden></button></div></div>
+  <div hidden id="spare">
+    <nav id="tools" aria-label="Steps"><div class="lbl" id="stepsLbl">Steps</div><div id="stepList" style="display:contents"></div><button data-x id="bChangeM2" aria-label="Change something"><span class="t" id="chT">Change</span></button></nav>
+    <button id="bHold" aria-pressed="false" aria-label="Hold"><span class="t">Hold</span></button>
+    <button id="bTools" aria-expanded="false"><span class="t">Steps</span></button>
+    <button id="bJr"><span class="t">Finds</span><span class="badge" id="jrBadge"></span></button>
+    <button id="bLand" hidden><span class="t">What lands</span></button>
+    <button id="bChange" hidden><span class="t" id="chT2">Change</span></button>
+    <button id="bWatch" hidden aria-pressed="false"><svg viewBox="0 0 24 24"><path id="wIco" d="M8 5v14M16 5v14"/></svg><span class="t" id="wT">Pause</span></button>
+    <button id="bNext" hidden><span class="t">Next</span></button>
   </div>
 </div>
-<div id="cR" class="cor ui auto">
+<div id="cR" class="cor ui">
   <nav id="dock" class="pan" aria-label="Menu">
+    <div class="lbl">Play</div>
+    <button data-x id="bGoals" aria-label="Goals and paths"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="t">Goals and paths<kbd>L</kbd></span></button>
+    <button data-x id="bWatchM" aria-label="Just watch: it plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
+    <button data-x id="bPlaces" aria-label="Spiders and finds"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg><span class="t">Spiders and finds<kbd>T</kbd></span><span class="badge" id="jrBadge2"></span></button>
     <button data-x id="bDesign" aria-label="Design a spider"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14.5" rx="3.2" ry="4.2"/><circle cx="12" cy="8" r="2.2"/><path d="M9.4 12.5L4 9M9.2 14.5H3.5M9.4 16.5L4.5 20M14.6 12.5L20 9M14.8 14.5h5.7M14.6 16.5l4.9 3.5M10.5 6.2L8 3M13.5 6.2L16 3"/></svg><span class="t">Design a spider<kbd>G</kbd></span></button>
     <button data-x id="bDCard" hidden aria-label="Her card: your spider"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="t">Her card</span></button>
-    <button data-x id="bPlaces" aria-label="Places"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="t">Places<kbd>T</kbd></span></button>
+    <button data-x id="bShare" aria-label="Name and send your web"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg><span class="t">Name and send your web</span></button>
+    <button data-x id="bLandM" aria-label="What lands, weather, tear a gap"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="2.6" ry="5"/><circle cx="12" cy="7.6" r="1.8"/><path d="M10 11.5c-3-3-6.5-3-7-1 0 2.4 4 3 7 2.6M14 11.5c3-3 6.5-3 7-1 0 2.4-4 3-7 2.6"/></svg><span class="t">What lands, weather<kbd>V</kbd></span></button>
+    <button data-x id="bChangeM" aria-label="Change something"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="t" id="chT3">Change something<kbd>C</kbd></span></button>
+    <button data-x id="bTime" aria-pressed="false" aria-label="Time controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span class="t">Time controls<kbd>[ ]</kbd></span></button>
+    <div class="sep"></div>
     <button id="bDot" aria-pressed="false" aria-label="Show her as a dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/></svg><span class="t">Show her as a dot<kbd>D</kbd></span></button>
     <button id="bUnits" aria-label="Temperatures in °C"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></svg><span class="t" id="uT">Show °C<kbd>U</kbd></span></button>
     <button data-x id="bResetM" aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span class="t">Reset view<kbd>0</kbd></span></button>
@@ -280,6 +343,7 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
   </nav>
   <div class="row"><button id="bReset" hidden aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span class="t">Reset</span></button><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
 </div>
+<aside id="gl" role="dialog" aria-label="Goals and paths" aria-hidden="true" inert data-panel="moment"></aside>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="loadT" aria-hidden="true"><div><b></b><span></span></div></div>
@@ -315,14 +379,15 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
   <p class="lede">Six spiders, six ways with silk. A garden spider's web is not only a trap: it is how she hears. She reads it through her feet.</p>
   <h3>How to play</h3>
   <ul>
-    <li><b>Do what the words at the top say.</b> One thing at a time; whatever to touch next glows. A row of marks under the words shows how far you are. Explanations wait for you to tap the gold button.</li>
-    <li><b>Build the web with her</b> (the garden, Queensland and Madagascar): keep a finger on <b>Hold</b> (bottom left) to let out a line, drag down to drop the Y, tap the anchor points to frame it, drag out from the middle to lay spokes, then move your finger round and round the middle for the two spirals.</li>
-    <li><b>Then feel it.</b> Keep a finger on <b>Hold</b>: it rests a finger on the middle for you, where she sits, so your hand never covers the web. Something lands: follow the thread that shakes most out to it. A finger resting on the web plays its hum too. Each step's goal is one line, bottom left; <b>Why?</b> beside it tells you more. With sound on, the shaking is heard on the side it comes from; on phones that can, it is felt too.</li>
+    <li><b>Do what the goal box says</b> (bottom left). One thing at a time, starting with a verb; whatever to touch glows on the web. Above it says which step you are on, such as Step 3 of 8. When a choice is yours, a row of choices sits just above the goal box. Tap <b>i</b> to read why; it never opens by itself.</li>
+    <li><b>Show me, eight steps</b> (the garden, Queensland and Madagascar): choose your spider; tap the far stem to catch her line; drag down to drop the Y; tap the glowing points to frame it; choose how many spokes and swipe out from the middle to lay a few; choose the gap between the sticky turns; circle round the middle to spin the sticky spiral; rest a finger below her and slide it along the thread that shakes most to the catch; then choose where she waits and run eight hours.</li>
+    <li><b>Your choices count.</b> Spokes take most of the blow when an insect flies into an orb web (Sensenig et al. 2012): with few of them a heavy insect breaks through. An insect smaller than the gap can slip between the sticky turns. Her silk is limited: ask for many spokes and close turns together and the spiral stops short of the middle. A moth sheds scales on the glue and slips free unless she reaches it quickly (Eisner et al. 1964), so waiting hidden in a leaf, at the end of a signal line, costs moths. What arrives is what lives there at that hour. How likely each outcome is, here, is an estimate; the summary says what your web caught and why.</li>
+    <li><b>Goals and paths</b> (Menu): the count, the next goal named, Show me from the start, Just watch, play freely, jump to a step, and your saved webs. Name your web after a run and send it as a link: whoever opens it builds the same web.</li>
     <li><b>Pluck a thread</b>: swipe across the spokes like harp strings.</li>
-    <li><b>Six places, four finds each.</b> Three come with the steps (the silk, the build, the catch). The fourth needs something changed: use the button bottom left. Finds and stars are kept on this device only; every visit starts at the beginning.</li>
-    <li><b>Next, Back, faster, rewind</b> (bottom left). <b>Next</b> lets her finish the step she is on, quickly, and moves on; <b>‹</b> goes back to the step before. Hold <b>▶▶</b> to run at 4× (8× after a second), or tap it to keep it running; hold <b>◀◀</b> to rewind: the build is recorded as it happens, so threads come up again in the order she laid them. Drag back along the little timeline to play the build back to any point.</li>
+    <li><b>Six places, four finds each.</b> Three come with the steps (the silk, the build, the catch). The fourth needs something changed: Menu, Change something. Finds and stars are kept on this device only; every visit starts at the beginning.</li>
+    <li><b>Next, Back, faster, rewind</b> (Menu, Time controls; they show by themselves in free play and while your web runs). <b>Next</b> lets her finish the step she is on, quickly, and moves on; <b>‹</b> goes back to the step before. Hold <b>▶▶</b> to run at 4× (8× after a second), or tap it to keep it running; hold <b>◀◀</b> to rewind: the build is recorded as it happens, so threads come up again in the order she laid them. Drag back along the little timeline to play the build back to any point.</li>
     <li><b>A real day and night.</b> Each place keeps its own time, from your date and time now: the Sun and Moon are where they really are there, and the Moon's phase is tonight's. Fast forward runs the clock too, half an hour a second (an hour at 8×). By moonlight the threads show as fine silver lines; under a new Moon there is only starlight. Dew gathers on the glue through the night and shines at sunrise. The Moon button takes you to dusk, midnight or dawn. The net-casting and bolas spiders hunt only at night, so their places keep to the real night there. Fast forward through a night in the garden and she takes her web down in the dark, eats it, and builds a new one before dawn.</li>
-    <li><b>What lands</b> (bottom left, once her web is finished): choose an insect, each true to the place, or swipe in from the edge of the screen to send one. Each shakes the threads its own way: a midge or a mosquito barely, a moth with slow beats, a grasshopper with hard kicks that tear threads. She answers each as orb weavers do: a quick bite for small flies, a long bite at once for a moth before it slips free on its scales, wrapping first, from a little way off, for a bee or a grasshopper. A ladybird bleeds bitter drops from its knees; she waits, then wraps it anyway. With a finger resting on the web you hear the insect's own wingbeat, softly, only while you touch. The same panel has the weather (a breeze she does not mistake for prey, light rain beading on the glue) and <b>Tear a gap</b>: then drag one or two fingers through the web, and she comes and mends it.</li>
+    <li><b>What lands</b> (Menu, in free play): choose an insect, each true to the place, or swipe in from the edge of the screen to send one. Each shakes the threads its own way: a midge or a mosquito barely, a moth with slow beats, a grasshopper with hard kicks that tear threads. She answers each as orb weavers do: a quick bite for small flies, a long bite at once for a moth before it slips free on its scales, wrapping first, from a little way off, for a bee or a grasshopper. A ladybird bleeds bitter drops from its knees; she waits, then wraps it anyway. With a finger resting on the web you hear the insect's own wingbeat, softly, only while you touch. The same panel has the weather (a breeze she does not mistake for prey, light rain beading on the glue) and <b>Tear a gap</b>: then drag one or two fingers through the web, and she comes and mends it.</li>
     <li><b>Design a spider</b> (Menu, or the Finds list once you have built the garden web): choose her size, body, colours, eyes, legs and silk. Each choice says what it means, and any mix builds: she goes where her silk belongs and builds and hunts at her own size. Her card (Menu, or tap her) gives her name, the real spider she comes closest to, what she is good at and finds hard, and what she has caught; if no known spider has her mix, it says so in a line and offers to make her like a real one. Then she goes where her silk belongs and builds and hunts there, at her own size, and her card names the real spider she is closest to. She is kept on this device, and the Silk app's widget shows her web.</li>
     <li><b>Field notes.</b> Free play earns extra cards (insects, weather, mending, the Moon), listed under the finds. They do not count towards the 24 finds or the stars.</li>
     <li><b>Two fingers</b> turn the scene (drag), bring it closer (pinch) and roll it (twist). A double tap puts it back. With a mouse, drag beside the web to turn it and use the wheel.</li>
@@ -330,7 +395,7 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
     <li><b>°F or °C.</b> Temperatures show in °F. Tap one, or press <kbd>U</kbd>, for °C.</li>
   </ul>
   <h3>Keys</h3>
-  <dl><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>do the step for me</dd><dt><kbd>W</kbd></dt><dd>just watch · <kbd>N</kbd> next</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>back a step · next step</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>rewind · fast forward (hold; press twice for 8×)</dd><dt><kbd>G</kbd></dt><dd>design a spider</dd><dt><kbd>Alt</kbd> + drag</dt><dd>tear a gap in the web (free play)</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>go to a place</dd><dt><kbd>C</kbd></dt><dd>change something (the fourth find)</dd><dt><kbd>J</kbd> <kbd>T</kbd></dt><dd>finds · places</dd><dt><kbd>D</kbd></dt><dd>show her as a dot</dd><dt><kbd>U</kbd></dt><dd>°F or °C</dd><dt><kbd>0</kbd></dt><dd>reset the view</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
+  <dl><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>do the step for me</dd><dt><kbd>W</kbd></dt><dd>just watch · <kbd>N</kbd> next</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>back a step · next step</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>rewind · fast forward (hold; press twice for 8×)</dd><dt><kbd>G</kbd></dt><dd>design a spider</dd><dt><kbd>Alt</kbd> + drag</dt><dd>tear a gap in the web (free play)</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>go to a place</dd><dt><kbd>C</kbd></dt><dd>change something (the fourth find)</dd><dt><kbd>J</kbd> <kbd>T</kbd></dt><dd>finds · places</dd><dt><kbd>L</kbd></dt><dd>goals and paths</dd><dt><kbd>D</kbd></dt><dd>show her as a dot</dd><dt><kbd>U</kbd></dt><dd>°F or °C</dd><dt><kbd>0</kbd></dt><dd>reset the view</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
   <h3>How it's made</h3>
   <ul>
     <li><b>A real network of springs.</b> Each orb web is about 1,100 knots joined by 2,200 threads, each with its own stiffness and pull. Frame and spokes are stiff; the sticky spiral is many times stretchier. Six hundred times a second every thread pulls on its two ends; threads can only pull, never push. A touch anywhere sends waves along the threads that reach the middle at different times and strengths.</li>
@@ -411,6 +476,7 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
     <li>Wikipedia, Insect flight: wingbeat rates. <a href="https://en.wikipedia.org/wiki/Insect_flight" target="_blank" rel="noopener">link</a></li>
     <li>Wikipedia, <i>Forcipomyia</i>: the biting midge's wingbeat (Sotavalta 1953). <a href="https://en.wikipedia.org/wiki/Forcipomyia" target="_blank" rel="noopener">link</a></li>
     <li>Eggs B., Sanders D. 2013. Herbivory in spiders: the importance of pollen for orb-weavers. PLoS ONE 8:e82637. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3843719/" target="_blank" rel="noopener">link</a></li>
+    <li>Sensenig A.T., Lorentz K.A., Kelly S.P., Blackledge T.A. 2012. Spider orb webs rely on radial threads to absorb prey kinetic energy. J. R. Soc. Interface 9:1880–1891. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3385755/" target="_blank" rel="noopener">link</a></li>
     <li>Eisner T., Alsop R., Ettershank G. 1964. Adhesiveness of spider silk. Science 146:1058–1061 (abstract, Europe PMC). <a href="https://doi.org/10.1126/science.146.3647.1058" target="_blank" rel="noopener">link</a></li>
     <li>Traw M.B. 1995. A revision of the neotropical orb-weaving spider genus <i>Scoloderus</i>. Psyche 102:49–72. <a href="https://groups.csail.mit.edu/mac/projects/psyche/102/102-049.html" target="_blank" rel="noopener">link</a></li>
     <li>Yu W. et al. 2020. Wingbeat frequency among migratory Lepidoptera. J. Econ. Entomol. 113:2134 (abstract, Europe PMC). <a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22Wingbeat%20Frequency%20Among%20Migratory%20Lepidoptera%22&resultType=core&format=json" target="_blank" rel="noopener">link</a></li>
@@ -521,6 +587,7 @@ const SRC = [
   { id: 'wiki-flight', t: 'Wikipedia, Insect flight: wingbeat rates.', u: 'https://en.wikipedia.org/wiki/Insect_flight' },
   { id: 'wiki-forci', t: 'Wikipedia, <i>Forcipomyia</i>: the biting midge\'s wingbeat (Sotavalta 1953).', u: 'https://en.wikipedia.org/wiki/Forcipomyia' },
   { id: 'eggs13', t: 'Eggs B., Sanders D. 2013. Herbivory in spiders: the importance of pollen for orb-weavers. PLoS ONE 8:e82637.', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3843719/' },
+  { id: 'sensenig12', t: 'Sensenig A.T., Lorentz K.A., Kelly S.P., Blackledge T.A. 2012. Spider orb webs rely on radial threads to absorb prey kinetic energy. J. R. Soc. Interface 9:1880–1891.', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3385755/' },
   { id: 'eisner64', t: 'Eisner T., Alsop R., Ettershank G. 1964. Adhesiveness of spider silk. Science 146:1058–1061 (abstract, Europe PMC).', u: 'https://doi.org/10.1126/science.146.3647.1058' },
   { id: 'traw95', t: 'Traw M.B. 1995. A revision of the neotropical orb-weaving spider genus <i>Scoloderus</i>. Psyche 102:49–72.', u: 'https://groups.csail.mit.edu/mac/projects/psyche/102/102-049.html' },
   { id: 'yu20', t: 'Yu W. et al. 2020. Wingbeat frequency among migratory Lepidoptera. J. Econ. Entomol. 113:2134 (abstract, Europe PMC).', u: 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE%3A%22Wingbeat%20Frequency%20Among%20Migratory%20Lepidoptera%22&resultType=core&format=json' },
@@ -562,7 +629,7 @@ const PL = [
       { k: 'silk', t: 'Seven kinds of silk', x: 'The line she let out on the breeze is dragline silk, like the frame and spokes. The sticky spiral is another silk, far stretchier, and coated in glue that pulls itself into beads. An orb weaver has seven kinds of silk gland.', nums: [['27', '%', 'dragline stretches before it breaks'], ['270', '%', 'sticky spiral stretches'], ['7', '', 'kinds of silk gland']], src: ['gosline', 'opell'], hint: 'Comes when she lets out her first line.' },
       { k: 'build', t: 'A wheel in about an hour', x: 'Bridge, then a Y, then frame and spokes. Then a wide dry spiral outwards as scaffolding, and the sticky spiral from the edge inwards, taking the scaffold down as she goes.', nums: [['25–30', '', 'spokes, usually'], ['12–15', '°', 'between spokes'], ['1', 'hour', 'to build, once under way']], src: ['adw-ad', 'zsch', 'wiki-web'], hint: 'Comes when the web is finished.' },
       { k: 'catch', t: 'Wrapped in silk', x: 'She found the fly by the shaking of its spoke and wrapped it in silk. Her feet felt the waves through slit-shaped sense organs in her legs.', nums: [['6.5–20', 'mm', 'her body'], ['5.5–13', 'mm', 'a male\'s body']], src: ['robinson', 'adw-ad', 'mort19'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'A new web every night', x: 'She eats the old web before she builds the next, so its silk is not wasted. A garden spider\'s web is usually replaced every night or every other night.', nums: [['1–2', 'nights', 'a web lasts'], [10.5, '°C', 'September dawn at Kew']], src: ['zsch', 'adw-ad', 'breed', 'london'], hint: 'Try “Let the night pass”, bottom left.' }
+      { k: 'four', t: 'A new web every night', x: 'She eats the old web before she builds the next, so its silk is not wasted. A garden spider\'s web is usually replaced every night or every other night.', nums: [['1–2', 'nights', 'a web lasts'], [10.5, '°C', 'September dawn at Kew']], src: ['zsch', 'adw-ad', 'breed', 'london'], hint: 'Try “Let the night pass” in the Menu.' }
     ] },
   { id: 'golden', n: 'A Queensland rainforest edge', short: 'Queensland', sp: 'Golden orb weaver', la: 'Nephila pilipes', kind: 'orb', cm: 2.6, when: 'Morning', temp: [24.0, 'January night in Cairns'],
     line: 'Morning at the edge of the rainforest in north Queensland.', look: 'golden', prey: 'fly',
@@ -571,7 +638,7 @@ const PL = [
       { k: 'silk', t: 'Gold silk', x: 'Her silk is yellow-gold. The colour comes mainly from carotenoids. Why it is gold is still argued: in sunlight it may draw bees in, in shade it blends with the leaves.', nums: [[24.0, '°C', 'January night, Cairns'], [31.8, '°C', 'January afternoon']], src: ['wiki-neph', 'cairns'], hint: 'Comes when she lets out her first line.' },
       { k: 'build', t: 'Kept and mended', x: 'She keeps the same web for a long time and mends it, replacing the sticky lines. The hub sits near the top, and a tangle of barrier threads stands beside the orb.', nums: [['0.5–1', 'm', 'across, a typical web'], ['10–60', 'min', 'to mend a damaged one']], src: ['wiki-np', 'am-golden'], hint: 'Comes when the web is finished.' },
       { k: 'catch', t: 'A big spider, gently', x: 'She is one of Australia\'s largest spiders by leg span: black legs with yellow bands at the joints, a long silvery body. She wraps her catch and hangs it at the hub.', nums: [['4–4.5', 'cm', 'her body'], ['15', 'cm', 'her leg span, at most']], src: ['cw-np', 'am-golden', 'robinson'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'Lodgers and thieves', x: 'Tiny males wait at the edge of her web. Silver dewdrop spiders move in too, and steal small catches from it.', nums: [['5–6', 'mm', 'a male\'s body'], ['2–3', 'mm', 'a dewdrop spider'], ['0–5', '', 'males per web (Singapore study)']], src: ['cw-np', 'wiki-argy', 'kuntner24'], hint: 'Try “Wait a few days”, bottom left.' }
+      { k: 'four', t: 'Lodgers and thieves', x: 'Tiny males wait at the edge of her web. Silver dewdrop spiders move in too, and steal small catches from it.', nums: [['5–6', 'mm', 'a male\'s body'], ['2–3', 'mm', 'a dewdrop spider'], ['0–5', '', 'males per web (Singapore study)']], src: ['cw-np', 'wiki-argy', 'kuntner24'], hint: 'Try “Wait a few days” in the Menu.' }
     ] },
   { id: 'bark', n: 'A river in Madagascar', short: 'Madagascar', sp: 'Darwin\'s bark spider', la: 'Caerostris darwini', kind: 'orb', cm: 5, when: 'Morning', temp: [18, 'February night at Périnet'],
     line: 'A river in the rainforest of eastern Madagascar. Her web hangs over the water.', look: 'bark', prey: 'mayfly',
@@ -580,7 +647,7 @@ const PL = [
       { k: 'silk', t: 'A line across a river', x: 'She lets a great deal of silk out into the breeze and the wind carries it over the water. Once it catches on the far bank it is the bridge her web hangs from.', nums: [['25', 'm', 'longest bridge line, across a lake'], ['10–14', 'm', 'across a river']], src: ['agn10', 'greg11'], hint: 'Comes when she lets out her first line.' },
       { k: 'build', t: 'The biggest orb webs', x: 'She hangs her orb below the bridge, over open water, and doubles the spokes in its upper half.', nums: [['2.8', 'm²', 'largest web measured'], ['0.19', 'm²', 'smallest']], src: ['agn10', 'greg11'], hint: 'Comes when the web is finished.' },
       { k: 'catch', t: 'Mayflies over the river', x: 'Insects flying along the river fly into it: bees, small dragonflies and, in swarms, mayflies.', nums: [['32', '', 'mayflies in one web'], ['18–22', 'mm', 'her body'], ['6', 'mm', 'a male\'s body']], src: ['agn10', 'wiki-cd'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'The toughest silk', x: 'A dragonfly hit the web and it held. Her silk is the toughest biological material measured: it takes more energy to break than any other.', nums: [['354', 'MJ/m³', 'toughness, on average'], ['10×', '', 'tougher than Kevlar'], ['1.65', 'GPa', 'strength']], src: ['agn10'], hint: 'Try “Send something bigger”, bottom left.' }
+      { k: 'four', t: 'The toughest silk', x: 'A dragonfly hit the web and it held. Her silk is the toughest biological material measured: it takes more energy to break than any other.', nums: [['354', 'MJ/m³', 'toughness, on average'], ['10×', '', 'tougher than Kevlar'], ['1.65', 'GPa', 'strength']], src: ['agn10'], hint: 'Try “Send something bigger” in the Menu.' }
     ] },
   { id: 'net', n: 'The Australian bush at night', short: 'Bush', sp: 'Rufous net-casting spider', la: 'Asianopis subrufa', kind: 'net', cm: 1, when: 'Night', temp: [20.0, 'January night in Sydney'],
     line: 'The bush near Sydney on a summer night. She hangs just above the leaf litter.', look: 'net', prey: 'beetle',
@@ -589,7 +656,7 @@ const PL = [
       { k: 'silk', t: 'Woolly silk, combed', x: 'Her net is cribellate silk: very many fine threads combed out by a row of bristles on her back legs. It looks bluish-white and woolly, and it is about the size of a postage stamp.', nums: [['4th', '', 'pair of legs combs it'], [20.0, '°C', 'January night, Sydney']], src: ['am-rufous', 'joel16', 'sydney'], hint: 'Comes when she combs the net.' },
       { k: 'build', t: 'Held in four legs', x: 'She builds the net at night and holds it in her front four legs, head down. A net that is not used may be kept for the next night, or eaten.', nums: [['4', '', 'legs hold the net'], ['25', 'mm', 'her body'], ['15–20', 'mm', 'a male\'s body']], src: ['am-net', 'am-rufous'], hint: 'Comes when she holds the net ready.' },
       { k: 'catch', t: 'Cast downwards', x: 'When something walks underneath, she lunges down and opens the net over it. For insects flying behind her she flips backwards instead, and an American relative was found to hear them.', nums: [['2–3×', '', 'the net stretches'], ['2', 'm', 'flying prey heard from (relative)']], src: ['am-rufous', 'unl20'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'Night eyes', x: 'Two of her eyes are huge. Each night she builds a light-catching layer in them, and breaks it down again at dawn. With them covered, an American relative caught walking prey far more slowly.', nums: [['1.4', 'mm', 'across each big eye'], ['f/0.58', '', 'its lens'], ['2,000×', '', 'light caught per cell, vs ours']], src: ['bion1', 'bion2', 'am-see', 'staf16'], hint: 'Try “Make it darker”, bottom left.' }
+      { k: 'four', t: 'Night eyes', x: 'Two of her eyes are huge. Each night she builds a light-catching layer in them, and breaks it down again at dawn. With them covered, an American relative caught walking prey far more slowly.', nums: [['1.4', 'mm', 'across each big eye'], ['f/0.58', '', 'its lens'], ['2,000×', '', 'light caught per cell, vs ours']], src: ['bion1', 'bion2', 'am-see', 'staf16'], hint: 'Try “Make it darker” in the Menu.' }
     ] },
   { id: 'bolas', n: 'A Kentucky field at night', short: 'Kentucky', sp: 'Bolas spider', la: 'Mastophora hutchinsoni', kind: 'bolas', cm: 1, when: 'Evening', temp: [14.5, 'September night in Lexington'],
     line: 'A September night at the edge of a field in Kentucky. She hangs under a leaf.', look: 'bolas', prey: 'moth',
@@ -598,7 +665,7 @@ const PL = [
       { k: 'silk', t: 'One line, one drop', x: 'She builds no web at all: a short line to hang from, and one thread with a sticky drop at its end.', nums: [['2.5', 'mm', 'the sticky drop'], [14.5, '°C', 'September night, Lexington']], src: ['wiki-bolas', 'haynes', 'lexington'], hint: 'Comes when she lets out her first line.' },
       { k: 'build', t: 'Made when the wings come', x: 'She makes the bola when she feels a moth\'s wingbeats nearby. If nothing comes, she eats it and makes another.', nums: [['30', 'min', 'longest she keeps one'], ['10–20', 'mm', 'her body'], ['2', 'mm', 'a male, at most']], src: ['wiki-bolas', 'wiki-mh'], hint: 'Comes when she hangs the sticky drop.' },
       { k: 'catch', t: 'Only male moths', x: 'In two years of nights, every moth these spiders caught was a male.', nums: [['492', '', 'catches counted'], ['2', '', 'moths a night, on average'], ['6–7', '', 'at most']], src: ['uky', 'wiki-bolas'], hint: 'Comes when she catches a moth.' },
-      { k: 'four', t: 'She smells like a female moth', x: 'Her scent copies the scent female moths use to call males. Early in the night it brings bristly cutworm moths; from about eleven, smoky tetanolita moths.', nums: [['93', '%', 'of her catch, these two moths'], ['11', 'pm', 'the late moth starts']], src: ['uky', 'haynes', 'wiki-mh'], hint: 'Try “Later in the night”, bottom left.' }
+      { k: 'four', t: 'She smells like a female moth', x: 'Her scent copies the scent female moths use to call males. Early in the night it brings bristly cutworm moths; from about eleven, smoky tetanolita moths.', nums: [['93', '%', 'of her catch, these two moths'], ['11', 'pm', 'the late moth starts']], src: ['uky', 'haynes', 'wiki-mh'], hint: 'Try “Later in the night” in the Menu.' }
     ] },
   { id: 'bell', n: 'A European pond', short: 'Pond', sp: 'Diving bell spider', la: 'Argyroneta aquatica', kind: 'bell', cm: .7, when: 'Summer', temp: [17.7, 'July in Kiel (air)'],
     line: 'Under the water of a still pond in northern Europe, among the weeds.', look: 'bell', prey: 'slater',
@@ -607,7 +674,7 @@ const PL = [
       { k: 'silk', t: 'A sheet under water', x: 'Among the water plants she spins a small sheet of silk. Under water her velvety body is silver with air.', nums: [['100', 'mg', 'her weight'], [17.7, '°C', 'July, Kiel (air)']], src: ['adw-aq', 'seymour', 'kiel'], hint: 'Comes when she spins the sheet.' },
       { k: 'build', t: 'Air carried down', x: 'She carries air down on the hairs of her body and lets it go under the sheet, trip after trip, until it is a bell.', nums: [['7', '', 'trips for one filling'], ['0.5–1', 'ml', 'of air in the bell']], src: ['seymour', 'adw-aq'], hint: 'Comes when the bell is full.' },
       { k: 'catch', t: 'Trip-wires', x: 'Threads run out from the bell. When a water slater or a water flea bumps one, she feels it and goes out to it. Males are bigger than females, which is rare in spiders.', nums: [['7.8–13.1', 'mm', 'her body'], ['7.8–18.7', 'mm', 'a male\'s body']], src: ['adw-aq'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'The bell breathes', x: 'Oxygen seeps into the bell from the water and carbon dioxide seeps out: the bell works as a gill. Slowly it shrinks, and she tops it up.', nums: [['1', 'day', 'and more without fresh air'], ['37', 'h', 'a model bell halves in size'], ['2.3', 'kPa', 'oxygen when she tops it up']], src: ['seymour'], hint: 'Try “Let the hours pass”, bottom left.' }
+      { k: 'four', t: 'The bell breathes', x: 'Oxygen seeps into the bell from the water and carbon dioxide seeps out: the bell works as a gill. Slowly it shrinks, and she tops it up.', nums: [['1', 'day', 'and more without fresh air'], ['37', 'h', 'a model bell halves in size'], ['2.3', 'kPa', 'oxygen when she tops it up']], src: ['seymour'], hint: 'Try “Let the hours pass” in the Menu.' }
     ] }
 ];
 
@@ -618,7 +685,7 @@ const HUBR = [.28, .5, .72, .95], FREEZ = [1.35, 1.8], SP_IN = 2.3;
 // each kind of thread: axial stiffness (force per unit strain) and the pull it is laid with
 const SILK = { frame: [30000, 900], anchor: [40000, 1400], radius: [16000, 320], hub: [1200, 60], spiral: [600, 28], temp: [9000, 90], trip: [9000, 260] };
 const KIND = { frame: 0, anchor: 1, radius: 2, hub: 3, spiral: 4, temp: 5, trip: 6 };
-const MAXN = 2200, MAXS = 4200;
+const MAXN = 2600, MAXS = 5000;
 const X = new Float32Array(MAXN), Y = new Float32Array(MAXN), Z = new Float32Array(MAXN);
 const VX = new Float32Array(MAXN), VY = new Float32Array(MAXN), VZ = new Float32Array(MAXN);
 const FX = new Float32Array(MAXN), FY = new Float32Array(MAXN), FZ = new Float32Array(MAXN);
@@ -659,8 +726,10 @@ const ORB = {
     tie: [[0, 'b', 3], [0, 'bo', -2], [0, 'bo', 2], [1, 'b', 4], [1, 'bo', 2], [6, 'b', 2], [6, 'bo', -2], [2, 'R', .3], [5, 'L', .45], [3, 'R', 1.45], [4, 'L', 1.5]] }
 };
 let OP = ORB.garden;
+// the visitor's own web (m-play.js): spokes and turns chosen (0: her usual), the share of the sticky spiral her silk runs to, and where she waits
+const CH = { nr: 0, nt: 0, cap: 1, wait: 'hub', from: null, place: '' };
 function buildOrb(key) {
-  const P = OP = DSG.active && DSG.orb ? Object.assign({}, ORB[key], DSG.orb) : ORB[key], NR = P.NR, NT = P.NT, rnd = mulberry32(SEED + key.length * 13);
+  const P = OP = Object.assign({}, ORB[key], DSG.active && DSG.orb || {}, CH.nr ? { NR: CH.nr } : {}, CH.nt ? { NT: CH.nt } : {}), NR = P.NR, NT = P.NT, rnd = mulberry32(SEED + key.length * 13);
   NN = 0; NS = 0; RADS.length = 0; SPIRAL.length = 0; TEMP.length = 0; for (const k in G) G[k] = [];
   STEMS.L = { x: P.stems[0] * R, top: P.tops[0] * R }; STEMS.R = { x: P.stems[1] * R, top: P.tops[1] * R }; STEMS.far = !!P.far;
   const stemX = (s, y) => s.x + Math.sin(y / R * 1.4 + (s === STEMS.L ? 0 : 2)) * .05 * R;
@@ -704,8 +773,9 @@ function buildOrb(key) {
     if (prev >= 0) TEMP.push(spring(prev, n, 'temp')); prev = n;
   }
   // the sticky spiral
-  prev = -1;
-  for (let j = 0; j < NT * NR; j++) {
+  // the visitor's choices (m-play.js): her silk runs out before the middle when the web asks for more than she has, so the spiral starts further out
+  prev = -1; const j0 = Math.floor(NT * NR * (1 - clamp(CH.cap || 1, .2, 1)));
+  for (let j = j0; j < NT * NR; j++) {
     const i = j % NR, k = Math.floor(j / NR), f = (k + i / NR) / NT, out = ends[i][4] * .93;
     const r = SP_IN + (out - SP_IN) * Math.pow(f, .92);
     const n = node(Math.cos(ang[i]) * r, Math.sin(ang[i]) * r, false, i); onRad[i].push([r, n]);
@@ -1484,7 +1554,9 @@ function layout() {
   VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; VIEW.cy = H * (portrait ? .5 : .52) - (f[2] + f[3]) / 2 * R * VIEW.sc;
   // on a phone held upright the top is clear (the brand only) and the goal line and controls are at the bottom, with room above
   // them for the why: the scene sits between, a little smaller on a short phone so the why never covers it
-  if (portrait && !CLEAN && !FRAME) { const top = 64, ui = 200, room = ui + 110; VIEW.sc = Math.min(VIEW.sc, Math.max(H * .38, H - top - room) / bh); const hh = bh * VIEW.sc / 2; const c = Math.max(top + hh, Math.min((top + H - ui) / 2, H - room - hh)); VIEW.cy = c - (f[2] + f[3]) / 2 * R * VIEW.sc; VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; }
+  if (portrait && !CLEAN && !FRAME) { const top = 64, ui = Math.max(170, Math.round(H * .34) + 6), room = ui; VIEW.sc = Math.min(VIEW.sc, Math.max(H * .38, H - top - room) / bh); const hh = bh * VIEW.sc / 2; const c = Math.max(top + hh, Math.min((top + H - ui) / 2, H - room - hh)); VIEW.cy = c - (f[2] + f[3]) / 2 * R * VIEW.sc; VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; }
+  // wide screens: the goal box and Menu take the bottom 150 px, so the scene sits above them
+  else if (!portrait && !CLEAN && !FRAME && W > 700) { const top = 40, room = 150; VIEW.sc = Math.min(VIEW.sc, (H - top - room) / bh); VIEW.cy = (top + H - room) / 2 - (f[2] + f[3]) / 2 * R * VIEW.sc; }
   const L = LOOK[PLACE.look]; SUNX = W * L.sun[0]; SUNY = H * L.sun[1]; [LX, LY, LZ] = L.light;
   const sayY = W <= 600 ? 62 : 18; document.documentElement.style.setProperty('--sayY', `calc(max(${sayY}px, env(safe-area-inset-top) + ${sayY - 4}px))`);
   camPrep(); spScale(); bakeBG(); threadCols();
@@ -1936,72 +2008,74 @@ function bellUpd(dt) {
 // ═════ g-steps.js
 // ───────────────────────────────────────────── the steps: the words on screen are the action, one action per step, the next thing glows
 const FLOW = {
-  garden: ['line', 'y', 'frame', 'spokes', 'out', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'rest2', 'leaf', 'why2', 'pluck', 'why3', 'free'],
-  golden: ['line', 'y', 'frame', 'spokes', 'out', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'free'],
-  bark: ['line', 'y', 'frame', 'spokes', 'out', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'free'],
-  net: ['nline', 'comb', 'ready', 'nwait', 'cast', 'nwrap', 'nwhy', 'free'],
-  bolas: ['tline', 'bwait', 'drop', 'swing', 'bwrap', 'bwhy', 'free'],
-  bell: ['sheet', 'air', 'threads', 'rest', 'wait', 'find', 'wrap', 'why1', 'free']
+  garden: ['pick', 'line', 'y', 'frame', 'spokes', 'out', 'mesh', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'day', 'dayend', 'free'],
+  golden: ['pick', 'line', 'y', 'frame', 'spokes', 'out', 'mesh', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'day', 'dayend', 'free'],
+  bark: ['pick', 'line', 'y', 'frame', 'spokes', 'out', 'mesh', 'in', 'built', 'rest', 'wait', 'find', 'wrap', 'why1', 'day', 'dayend', 'free'],
+  net: ['pick', 'nline', 'comb', 'ready', 'nwait', 'cast', 'nwrap', 'nwhy', 'free'],
+  bolas: ['pick', 'tline', 'bwait', 'drop', 'swing', 'bwrap', 'bwhy', 'free'],
+  bell: ['pick', 'sheet', 'air', 'threads', 'rest', 'wait', 'find', 'wrap', 'why1', 'free']
 };
-const ORBG = [['line', 'Let out a line'], ['y', 'Drop the Y'], ['frame', 'Frame it'], ['spokes', 'Lay the spokes'], ['out', 'The dry spiral out'], ['in', 'The sticky spiral in'], ['rest', 'Wait and feel']];
+// Show me: each step is one objective (the first state of each group starts it); the kicker reads "Step 3 of 8"
+const ORBG = [['pick', 'Your spider'], ['line', 'Her line'], ['frame', 'The frame'], ['spokes', 'Spokes'], ['mesh', 'The gap'], ['in', 'Sticky spiral'], ['rest', 'Feel a catch'], ['day', 'Eight hours']];
 const GROUPS = {
-  garden: [...ORBG, ['rest2', 'Feel a leaf land'], ['pluck', 'Pluck a thread'], ['free', 'Change something']],
-  golden: [...ORBG, ['free', 'Change something']], bark: [...ORBG, ['free', 'Change something']],
-  net: [['nline', 'Let out a line'], ['comb', 'Comb the net'], ['ready', 'Hold it ready'], ['nwait', 'Wait, then cast'], ['free', 'Change something']],
-  bolas: [['tline', 'Let out a line'], ['bwait', 'Feel the wings'], ['drop', 'Let down the drop'], ['swing', 'Swing it'], ['free', 'Change something']],
-  bell: [['sheet', 'Spin a sheet'], ['air', 'Fill the bell'], ['rest', 'Wait and feel'], ['free', 'Change something']]
+  garden: ORBG, golden: ORBG, bark: ORBG,
+  net: [['pick', 'Your spider'], ['nline', 'Her line'], ['comb', 'The net'], ['ready', 'Net ready'], ['nwait', 'Cast it']],
+  bolas: [['pick', 'Your spider'], ['tline', 'Her line'], ['bwait', 'A moth'], ['drop', 'The drop'], ['swing', 'Swing it']],
+  bell: [['pick', 'Your spider'], ['sheet', 'The sheet'], ['air', 'The bell'], ['rest', 'Feel a catch']]
 };
+// h: the goal line (a verb first, 12 words at most). p: the why, behind the (i). s: one sentence when a step is done (the tell steps)
 const STEPS = {
-  line: { h: 'Keep a finger on Hold to let out a line', p: 'Hold rests a finger on her, up in the breeze. She lets out a line and the breeze carries it across.' },
-  y: { h: 'Drag down from the middle of the line', p: 'She drops on a thread and pulls it into a Y. Where the arms meet will be the middle.' },
-  frame: { h: 'Tap the glowing points to frame it', p: 'Frame threads join them. {n} of {N}.' },
-  spokes: { h: 'Drag from the middle out to the edge', p: 'Lay a spoke. {n} of {N}.' },
-  spokes2: { h: 'Watch her lay the rest of the spokes', p: '{n} of {N}.' },
-  out: { h: 'Circle round the middle to spiral out', p: 'A wide dry spiral, from the middle outwards: scaffolding to walk on.' },
-  in: { h: 'Circle in from the edge', p: 'The sticky spiral, close-set and beaded with glue. She takes the scaffold down as she goes.' },
-  built: { h: 'Her web is finished', p: 'Frame and spokes are strong dry silk; the sticky spiral is a stretchier silk. She took the scaffold down as she went, and now she waits in the middle, head down.', b: 'Next' },
-  rest: { h: 'Keep a finger on Hold to feel the web', p: 'Hold rests a finger on the middle, where she sits, and you feel what she feels.' },
-  wait: { h: 'Keep holding and wait', p: 'Something is coming.' },
-  find: { h: 'Follow the shaking spoke to the fly', p: 'Slide a finger out along the thread that shakes most. It gets stronger as you get closer.' },
-  wrap: { h: 'Watch her wrap it in silk', p: '' },
-  why1: { h: 'How she knew', p: 'Every thread is a string. The fly shook the spoke it hung on, and that spoke carried it to the middle soonest and strongest. She feels it through slit-shaped sense organs in her legs, and turns to the side that shakes most.', b: 'Next' },
-  rest2: { h: 'Keep a finger on Hold again', p: 'Feel what lands next.' },
-  leaf: { h: 'Keep holding and feel it land', p: '' },
-  why2: { h: 'A leaf, not food', p: 'One dull thump, then stillness. A fly keeps struggling; a leaf lies still. So she stays where she is.', b: 'Next' },
-  pluck: { h: 'Pluck a thread three times', p: 'Swipe across a spoke, like a harp string.' },
-  why3: { h: 'How a male says hello', p: 'A male garden spider risks being taken for food. So he plucks a thread joined to her web, the way you just did, and she holds back.', b: 'Play freely' },
-  free: { h: 'Change something, or keep a finger on Hold', p: '“{c}” is bottom left. Or keep a finger on Hold and wait: something lands.' },
-  nline: { h: 'Keep a finger on Hold to let out a line', p: 'A dry line from twig to twig, to hang from.' },
+  pick: { h: 'Choose your spider, then tap Start', b: 'Start', p: 'Six real spiders, six ways with silk, each in her own place and at her own real time of day. Or design your own: any mix builds.' },
+  line: { h: 'Tap the far stem to catch her line', p: 'She lets a line out into the breeze. It drifts across the gap until it snags: that is the bridge her web will hang from.' },
+  y: { h: 'Drag down from the glow to drop a Y', p: 'She drops on a thread and pulls it into a Y. Where the arms meet will be the middle of the web.' },
+  frame: { h: 'Tap each glowing point to frame the web', p: 'Frame threads join them. {n} of {N}.' },
+  spokes: { h: 'Choose the spokes, then tap Lay them', b: 'Lay them', p: 'Spokes are strong dry silk. When an insect flies into an orb web, the spokes take up nearly all of the blow (Sensenig et al. 2012). More spokes, more silk.' },
+  spokes2: { h: 'Swipe out from the middle to lay a spoke', p: '{n} of {N}. Spokes are strong dry silk, laid from the middle out.' },
+  spokes3: { h: 'Watch her lay the rest of the spokes', p: '{n} of {N}. She lays them from the middle out, turning as she goes.' },
+  out: { h: 'Watch her lay a dry spiral to walk on', p: 'A few wide turns from the middle outwards: scaffolding. She will take it down as she lays the sticky spiral.' },
+  mesh: { h: 'Choose the gap between turns, then tap Spin', b: 'Spin', p: 'The sticky spiral is what holds an insect. Close turns leave small gaps but take much more silk. A real spider sets the gap by her own leg length.' },
+  in: { h: 'Circle round the middle to spin the sticky spiral', p: 'The sticky spiral goes in from the edge, close-set and beaded with glue. She takes the scaffold down as she goes.' },
+  built: { h: 'Tap Next to feel your web', s: 'Your web is finished.', p: 'Frame and spokes are strong dry silk; the sticky spiral is a stretchier silk coated in glue. She took the scaffold down as she went.', b: 'Next' },
+  rest: { h: 'Rest a finger on the glowing spot, then wait', p: 'Your finger rests on the threads beside her, so you feel what she feels.' },
+  wait: { h: 'Keep your finger there and wait', p: 'Something is coming.' },
+  find: { h: 'Slide your finger along the shaking thread to it', p: 'The thread that shakes most leads to it. The shaking gets stronger as you get closer.' },
+  wrap: { h: 'Watch her wrap it in silk', p: 'A small fly gets a quick bite, then silk. She carries it back to the middle.' },
+  why1: { h: 'Tap Next to see what your web catches', s: 'The fly shook its spoke most, and she felt it through her feet.', p: 'Every thread is a string. The fly shook the spoke it hung on, and that spoke carried it to the middle soonest and strongest. She feels it through slit-shaped sense organs in her legs, and turns to the side that shakes most.', b: 'Next' },
+  day: { h: 'Choose where she waits, then tap Run', p: 'Eight hours pass in half a minute, at the real time of day here. What flies in is what lives here at that hour. Your spokes, your gap and where she waits decide what stays.', b: 'Run' },
+  dayrun: { h: 'Watch what your web catches', p: 'Eight hours pass in half a minute, at the real time of day here. What flies in is what lives here at that hour.' },
+  dayend: { h: 'Tap Next to name your web', p: '', b: 'Next' },
+  free: { h: 'Play freely: everything is in the Menu', p: 'Send insects, change the weather, tear a gap, run the time, name and send your web: all in the Menu.' },
+  nline: { h: 'Tap her to let out a line', p: 'A dry line from twig to twig, to hang from.' },
   comb: { h: 'Swipe back and forth across the glow', p: 'She combs the net out of woolly silk. {pct}' },
   ready: { h: 'Tap her to pick up the net', p: 'She holds it in her front four legs, head down.' },
-  nwait: { h: 'Wait for something to walk underneath', p: 'She watches the ground below.' },
+  nwait: { h: 'Wait for something to walk underneath', p: 'She watches the ground below with her two great eyes.' },
   cast: { h: 'Swipe down from her to cast the net', p: 'Now, while it is underneath.' },
   nwrap: { h: 'Watch her wrap it', p: '' },
-  nwhy: { h: 'Cast downwards', p: 'She lunged down and opened the net over it: it stretches to two or three times its size. Then she wrapped her catch.', b: 'Next' },
-  tline: { h: 'Keep a finger on Hold to let out a line', p: 'Only a short line under the leaf, to hang from.' },
-  bwait: { h: 'Keep a finger on Hold and wait', p: 'She gives off a scent. Something is coming up it.' },
+  nwhy: { h: 'Tap Next to play freely', s: 'She lunged down and opened the net over it.', p: 'She lunged down and opened the net over it: it stretches to two or three times its size. Then she wrapped her catch.', b: 'Next' },
+  tline: { h: 'Tap her to let out a line', p: 'Only a short line under the leaf, to hang from.' },
+  bwait: { h: 'Rest a finger on the glowing spot and wait', p: 'She gives off a scent. Something is coming up it; with a finger there you feel its wings.' },
   drop: { h: 'Drag down from her to let down the drop', p: 'She felt its wings. One thread, with a sticky drop at its end.' },
   swing: { h: 'Swipe sideways to swing it at the moth', p: 'As it comes close.' },
   bwrap: { h: 'Watch her reel it in', p: '' },
-  bwhy: { h: 'A scent that calls males', p: 'Her scent copies the scent a female moth gives off. The moths that come are males, looking for her.', b: 'Next' },
+  bwhy: { h: 'Tap Next to play freely', s: 'Her scent copies a female moth’s: the moths that come are males.', p: 'Her scent copies the scent a female moth gives off. The moths that come are males, looking for her.', b: 'Next' },
   sheet: { h: 'Swipe between the stems to spin a sheet', p: 'A small sheet of silk, under water. {pct}' },
-  air: { h: 'Tap the surface to fetch air', p: '{n} of {N} trips. She carries it down on the hairs of her body.' },
-  threads: { h: 'Watch her run threads out to the stems', p: 'Trip-wires.' }
+  air: { h: 'Tap the silver surface to fetch air', p: '{n} of {N} trips. She carries it down on the hairs of her body.' },
+  threads: { h: 'Watch her run trip-lines out to the stems', p: 'Trip-wires: a bump on one runs to her in the bell.' }
 };
 const TXT = {
-  golden: { line: { p: 'The breeze carries it to the next sapling.' }, built: { p: 'She keeps this web for days and mends it. The hub sits high, and a loose tangle of barrier threads stands beside it.' }, why1: { p: 'The fly shook the threads it hung on, and the spokes carried it to her feet at the hub, soonest and strongest from its own side. She wraps it and hangs it at the hub.' } },
-  bark: { line: { p: 'She lets out a great deal of silk, and the wind carries it right across the river.' }, y: { p: 'Her web will hang below this bridge, out over the water.' }, built: { p: 'An orb out over open water, below the bridge, with twice as many spokes in its upper half.' }, find: { h: 'Follow the shaking spoke to the mayfly' }, why1: { p: 'A mayfly flying along the river hit the web. Its shaking ran down the spokes to her feet.' } },
-  bell: { rest: { h: 'Keep a finger on Hold to feel the bell', p: 'Hold rests a finger on the bell, where she waits.' }, wait: { p: 'Something is moving in the weed.' }, find: { h: 'Follow the shaking thread to it', p: 'Slide your finger out along the thread that shakes most.' }, wrap: { h: 'Watch her bring it in' }, why1: { h: 'Trip-wires', p: 'A water slater bumped a thread, and the thread carried the bump to her in the bell. She went out along it.' } }
+  golden: { day: { h: 'Tap Run to see what your web catches' }, line: { p: 'The breeze carries it to the next sapling.' }, built: { p: 'She keeps this web for days and mends it. The hub sits high, and a loose tangle of barrier threads stands beside it.' }, why1: { p: 'The fly shook the threads it hung on, and the spokes carried it to her feet at the hub, soonest and strongest from its own side. She wraps it and hangs it at the hub.' } },
+  bark: { day: { h: 'Tap Run to see what your web catches' }, line: { h: 'Tap the far bank to catch her line', p: 'She lets out a great deal of silk, and the wind carries it right across the river.' }, y: { p: 'Her web will hang below this bridge, out over the water.' }, built: { p: 'An orb out over open water, below the bridge, with twice as many spokes in its upper half.' }, find: { h: 'Slide your finger along the shaking thread to the mayfly' }, why1: { s: 'The mayfly shook its spoke most, and she felt it through her feet.', p: 'A mayfly flying along the river hit the web. Its shaking ran down the spokes to her feet.' } },
+  bell: { rest: { p: 'Your finger rests on the sheet beside the bell, where she waits.' }, wait: { p: 'Something is moving in the weed.' }, find: { h: 'Slide your finger along the shaking thread to it' }, wrap: { h: 'Watch her bring it in' }, why1: { h: 'Tap Next to play freely', s: 'It bumped a trip-line, and the line carried the bump to her.', p: 'A water slater bumped a thread, and the thread carried the bump to her in the bell. She went out along it.' } }
 };
-const HAND = { garden: 6, golden: 4, bark: 4 }, TURNS = { out: 2, in: 3 };
+const HAND = { garden: 3, golden: 3, bark: 3 }, TURNS = { out: 2, in: 3 };
 const STATE = { id: '', t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0, q: 0, auto: 0 };
 const sayEl = $('#say'), sayB = $('#sayB'), sayQ = $('#sayQ'), sayW = $('#sayW'), sheetEl = $('#sheet');
 const COUNTED = new Set(['frame', 'spokes', 'air', 'comb', 'sheet']);
 let started = false;
 function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); }
-function stepText(id) { const s = Object.assign({}, STEPS[id], (TXT[PLACE.id] || {})[id]); if (id === 'spokes' && STATE.auto) Object.assign(s, STEPS.spokes2); return s; }
+function stepText(id) { const s = Object.assign({}, STEPS[id], (TXT[PLACE.id] || {})[id]); if (id === 'spokes' && STATE.ch) Object.assign(s, STATE.auto ? STEPS.spokes3 : STEPS.spokes2, { b: '' }); if (id === 'day' && STATE.run) Object.assign(s, STEPS.dayrun, { b: '' }); if (id === 'free') Object.assign(s, freeText()); return s; }
 function fill(t) {
-  const N = PLACE.kind === 'orb' ? (STATE.id === 'frame' ? G.fN.length : RADS.length) : 7, n = STATE.id === 'frame' ? BLD.frame.size : STATE.id === 'spokes' ? BLD.spokes.size : BEL.trips;
+  const N = PLACE.kind === 'orb' ? (STATE.id === 'frame' ? G.fN.length : STATE.id === 'spokes' && STATE.ch && !STATE.auto ? HAND[PLACE.id] : RADS.length) : 7, n = STATE.id === 'frame' ? BLD.frame.size : STATE.id === 'spokes' ? BLD.spokes.size : BEL.trips;
   const pct = STATE.id === 'comb' ? Math.round(NETS.comb * 100) + '%' : STATE.id === 'sheet' ? Math.round(BEL.sheet * 100) + '%' : '';
   return (t || '').replace('{n}', n).replace('{N}', N).replace('{pct}', pct).replace('{c}', PLACE.change.b);
 }
@@ -2010,15 +2084,16 @@ function say(h, p, b, q) {
   sayEl.querySelector('b').textContent = h; sayEl.querySelector('.p').textContent = p || '';
   const m = COUNTED.has(STATE.id) && (p || '').match(/(\d+ of \d+|\d+%)/); sayEl.querySelector('.ct').textContent = m ? m[1] : '';
   sayW.hidden = !p || DESIGN.on; if (sheetOn()) sheetFill();
+  // one button in the goal box: Stop while it plays itself, else the step's own (Start, Lay them, Next), else the plain Next
+  if (WATCH.on && q) b = '';
   sayB.hidden = !b; if (b) { sayB.textContent = b; if (HP.sw) { delete sayB.dataset.felt; hpFeel(sayB); hpUI(); } } oneNext(); sayQ.hidden = !q; if (q) sayQ.textContent = q;
-  const pip = pipOf(STATE.id), pe = sayEl.querySelector('.pips'), n = GROUPS[PLACE.id].length;
-  if (pe.children.length !== n) pe.innerHTML = '<i></i>'.repeat(n);
-  [...pe.children].forEach((e, i) => { e.className = i < pip ? 'd' : i === pip ? 'c' : ''; });
-  document.querySelectorAll('#stepList [data-go]').forEach((e, i) => { e.classList.toggle('cur', i === pip); e.classList.toggle('done', i < pip); });
+  sayB.classList.toggle('glow', !!b && !WATCH.on);
+  kicker();
+  const pip = pipOf(STATE.id); document.querySelectorAll('#stepList [data-go]').forEach((e, i) => { e.classList.toggle('cur', i === pip); e.classList.toggle('done', i < pip); });
 }
-function quiet() { return WATCH.on ? 'Play it myself' : ''; }
+function quiet() { return WATCH.on ? 'Stop' : ''; }
 // a tip (a nudge, a count) takes the goal line's place for a moment; the step's why stays in the sheet
-function showStep(tip) { const s = stepText(STATE.id); say(tip || fill(s.h), fill(s.p), s.b, quiet()); }
+function showStep(tip) { const s = stepText(STATE.id); say(fill(s.h), fill(s.p), s.b, quiet()); if (tip) pillTip(tip); }
 // the why: opens on demand from Why?, and by itself when a step has finished (her web is done, how she knew); any tap closes it
 const sheetOn = () => sheetEl.classList.contains('on');
 function sheetFill() { sheetEl.querySelector('b').textContent = sayEl.querySelector('b').textContent; sheetEl.querySelector('p').textContent = sayEl.querySelector('.p').textContent; }
@@ -2028,11 +2103,12 @@ sayW.addEventListener('click', e => { e.stopPropagation(); start(); sheetOn() ? 
 addEventListener('pointerdown', e => { if (sheetOn() && !sayW.contains(e.target)) sheetClose(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOn()) { sheetClose(); e.stopImmediatePropagation(); } }, true);
 function go(id) {
-  Object.assign(STATE, { id, t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0, q: 0, auto: 0, lay: null, done1: 0, caught: 0 }); if (!FING.down) { STATE.sx = STATE.sy = undefined; } WATCH.t = 0; WATCH.did = 0; ACT.q.length = 0;
+  Object.assign(STATE, { id, t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0, q: 0, auto: 0, lay: null, done1: 0, caught: 0, ch: 0, run: 0 }); RUN.on = false; if (!FING.down) { STATE.sx = STATE.sy = undefined; } WATCH.t = 0; WATCH.did = 0; ACT.q.length = 0;
   if (id === 'rest' || id === 'rest2' || id === 'pluck' || id === 'free') clearScene(id);
   if (/^why|nwhy|bwhy|built/.test(id)) sound.chime();
-  showStep(); feel('tap'); chUI(); landUI();
-  if (dReady(id)) sheetClose(); else if (/^why|nwhy|bwhy|built/.test(id)) sheetOpen(); else sheetClose();
+  showStep(); feel('tap'); chUI(); landUI(); sheetClose(); dReady(id);
+  // a step that has just been done says so in one line above the goal; the why waits behind the (i), which glows
+  const st = stepText(id); pillSet(st.s || ''); sayW.classList.toggle('new', !!st.s); playGo(id);
 }
 function clearScene(id) {
   for (const f of flies) if (f.st === 'stuck' || f.st === 'wrapping') freeFly(f);
@@ -2045,7 +2121,10 @@ const FREE = { t: 6 };
 // ───────────────────────────────────────────── finds, stars, the record kept on this device
 const KEY = 'dailies-034', KEEP = !EMBED && !CLEAN;
 let J = { f: {}, web: null, seen: 0 };
-try { if (KEEP) { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.f) J = Object.assign(J, j); } } catch (e) {}
+try { if (KEEP) { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object' && j.f && typeof j.f === 'object') J = Object.assign(J, j); } } catch (e) {}
+// saved data from any earlier version: keep what still makes sense, drop the rest (never stop the page)
+try { if (!J.f || typeof J.f !== 'object') J.f = {}; for (const k in J.f) if (typeof J.f[k] !== 'number') delete J.f[k]; J.g = J.g && typeof J.g === 'object' ? J.g : {}; J.gd = J.gd && typeof J.gd === 'object' ? J.gd : {};
+  J.webs = Array.isArray(J.webs) ? J.webs.filter(w => w && typeof w === 'object' && typeof w.n === 'string' && ['garden', 'golden', 'bark'].includes(w.p) && w.nr > 0 && w.nt > 0).slice(0, 12) : []; if (J.design && typeof J.design !== 'object') delete J.design; if (J.n && typeof J.n !== 'object') J.n = {}; } catch (e) { J = { f: {}, web: null, seen: 0, g: {}, gd: {}, webs: [] }; }
 function saveJ() { if (!KEEP) return; try { localStorage.setItem(KEY, JSON.stringify(J)); } catch (e) {} }
 const FK = ['silk', 'build', 'catch', 'four'];
 let NEWF = 0;
@@ -2055,7 +2134,7 @@ function award(k) {
   const pid = PLACE.id, bit = 1 << FK.indexOf(k); if ((J.f[pid] || 0) & bit) return; J.f[pid] = (J.f[pid] || 0) | bit; J.last = pid + '.' + k;
   saveJ(); NEWF++; LASTNEW = pid + '.' + k; jrBadge(); sound.find(); feel('good');
   const c = PLACE.cards[FK.indexOf(k)], st = (J.f[pid] & 7) === 7 && (k !== 'four' || J.f[pid] === 15) ? (J.f[pid] === 15 ? ' Two stars here.' : ' A star.') : '';
-  toastMsg(`New find: <b>${c.t}</b>.${st} <u>Finds</u>, bottom left`);
+  toastMsg(`New find: <b>${c.t}</b>.${st} In the Menu, under Spiders and finds.`); goalCheck();
   if (window.__dailiesProgress) try { window.__dailiesProgress(J); } catch (e) {}
 }
 let LASTNEW = '';
@@ -2067,6 +2146,7 @@ function setPlace(id, step, des) {
   const p = PL.find(x => x.id === id) || PL[0]; if (!GATE(p.id)) return false;
   // a designed spider (l-design.js) takes the place of its own, at her size; any other visit puts the place's own spider back
   if (!des) DSG.active = false;
+  chReset(p.id);
   PLACE = p; PLC = p.cm * (DSG.active ? DSG.plcK : 1); SPS = DSG.active ? DSG.spec : SPEC[p.id]; $('#bDCard').hidden = !DSG.active;
   RATE = 1; HOLDR = 0; HIST.length = 0; HPOS = -1; NX.on = false; BACK.to = -1; TORN.length = 0; REP.st = ''; LAPSE.on = false; LAPSE.ph = ''; SCALES.length = 0; WX.drops.length = 0; SKY.k = -1e15; skyUpd(); dewStart(); NIGHT = p.kind === 'net' ? .6 : p.kind === 'bolas' ? .7 : 0; AIR = p.kind === 'bell' ? 1.6 : .7;
   flies.length = 0; leaves.length = 0; PREY = null; CHG.on = false; CHG.k = ''; CHG.ask = ''; MINIS.length = 0;
@@ -2074,7 +2154,7 @@ function setPlace(id, step, des) {
   Object.assign(BOL, { line: 0, drop: 0, L: 0, th: 0, om: 0, moth: null, clock: 21, clockTo: 21, reel: 0, catches: 0, late: false, felt: 0, wingT: 0 });
   Object.assign(BEL, { sheet: 0, vol: 0, trips: 0, swim: 0, carry: 0, hours: 0, hoursTo: 0, run: false, o2: [], topped: false });
   DRIFT.on = false; DEWA = 1;
-  if (p.kind === 'orb') buildOrb(p.id); else if (p.kind === 'bell') buildBell(); else buildNone();
+  if (p.kind === 'orb') { buildOrb(p.id); if (fixCap()) buildOrb(p.id); } else if (p.kind === 'bell') buildBell(); else buildNone();
   cam.yaw = cam.pitch = cam.roll = cam.px = cam.py = 0; cam.zoom = 1; camT.on = false;
   layout(); camPrep(); projectAll(); for (let i = 0; i < NN; i++) { SGX[i] = SGY[i] = SGZ[i] = 0; SPD[i] = 0; }
   stepsList(); chUI(); jrList();
@@ -2088,6 +2168,7 @@ function prepare(id) {
   SP.pose = null; SP.hide = 0; SP.mode = 'idle'; SP.prey = null; GROWS.length = 0; HOME.x = 0; HOME.y = .05; DRIFT.on = false;
   CHG.on = false; CHG.k = ''; CHG.held = 0; CHG.trip = 0; MINIS.length = 0; DEWA = 1; if (PLACE.kind === 'orb') NIGHT = SKY.n; TORN.length = 0; REP.st = ''; LAPSE.on = false;
   if (PLACE.kind === 'orb') {
+    if (id === 'day' || id === 'dayend' || id === 'free') setHome(CH.wait);
     if (past('in')) { webFull(); spiderHome(); return; }
     webEmpty(); const bL = G.bridgeN[0], bR = G.bridgeN[G.bridgeN.length - 1];
     const start = STEMS.far ? [-1.12 * R, lerp(Y0[bL], Y0[bR], .5 - 1.12 / 7.2)] : [X0[bL] + 1.2, Y0[bL] + .3];
@@ -2134,12 +2215,13 @@ function stepUpd(dt) {
   // a hold is the Hold button's (or Just watch's) virtual finger: a real finger resting on her would cover her, so it only listens
   const held = F.down && F.virt, onHer = F.down && dist(herPt(), F.x, F.y) < Math.max(44, 2.2 * BS * K0);
   const onHub = F.down && Math.hypot(F.x - SX[HUB], F.y - SY[HUB]) < Math.max(30, 1.4 * K0);
-  const useHold = () => { if (F.down && !F.virt && F.t > .8) nudge('Keep a finger on Hold, bottom left.', 0); };
-  const nudge = (txt, after = 5) => { if (STATE.t > after && STATE.tipT < STATE.t - 7) { STATE.tipT = STATE.t; showStep(txt); } };
+  const nudge = (txt, after = 5) => { if (STATE.t > after && STATE.tipT < STATE.t - 7) { STATE.tipT = STATE.t; pillTip(txt); } };
+  if (id === 'pick' || id === 'mesh' || id === 'day' || id === 'dayend') { playUpd(dt); return; }
+  if (id === 'free') playUpd(dt);
   // ── an orb, built thread by thread
-  if (id === 'line') {
-    if (!DRIFT.on) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { const bR = G.bridgeN[G.bridgeN.length - 1]; Object.assign(DRIFT, { on: true, t: 0, from: [SP.x, SP.y], to: [X0[bR], Y0[bR]], caught: false }); sound.tick(300, .03, -.5); } } else { STATE.hold = 0; useHold(); } }
-    else if (!DRIFT.caught) { DRIFT.t += dt / 2.4; if (DRIFT.t >= 1) { DRIFT.caught = true; DRIFT.t = 1; sound.tick(520, .04, .6); grow(setLine, .8, () => { DRIFT.on = false; award('silk'); go('y'); }); } }
+  if (id === 'line') {           // a tap on the far stem (lineTap, m-play.js) sends the line drifting across; it snags there
+    if (DRIFT.on && !DRIFT.caught) { DRIFT.t += dt / 2.4; if (DRIFT.t >= 1) { DRIFT.caught = true; DRIFT.t = 1; sound.tick(520, .04, .6); feel('good'); grow(setLine, .8, () => { DRIFT.on = false; award('silk'); go('y'); }); } }
+    else if (!DRIFT.on) nudge('Tap the far stem, on the right, where it glows.', 6);
     return;
   }
   if (id === 'y') {
@@ -2148,6 +2230,7 @@ function stepUpd(dt) {
   }
   if (id === 'frame') { if (BLD.frame.size >= G.fN.length && !STATE.busy) { STATE.busy = 1; walkTo(0, .05, 4); setTimeout(() => { if (STATE.id === 'frame') go('spokes'); }, 700); } return; }
   if (id === 'spokes') {
+    if (!STATE.ch) return;
     if (BLD.spokes.size + (STATE.lay ? STATE.lay.size : 0) >= HAND[PLACE.id] && !STATE.auto) { STATE.auto = 1; showStep(); }
     if (STATE.auto) { STATE.n += dt; if (STATE.n > .16) { STATE.n = 0; laySpoke(suggSpoke(), true); } if (BLD.spokes.size >= RADS.length && !GROWS.length) go('out'); }
     else if (F.down && STATE.sx !== undefined && Math.hypot(STATE.sx - SX[HUB], STATE.sy - SY[HUB]) < Math.max(70, 2.5 * K0)) { const d = Math.hypot(F.x - SX[HUB], F.y - SY[HUB]); if (d > R * K0 * .42 && !STATE.done1) { STATE.done1 = 1; const a = Math.atan2(F.y - SY[HUB], F.x - SX[HUB]); let best = -1, bd = 9; RADS.forEach((r, i) => { if (BLD.spokes.has(i)) return; const [ex, ey] = spokeEnd(i), sa = Math.atan2(scr(ex, ey)[1] - SY[HUB], scr(ex, ey)[0] - SX[HUB]), dd = Math.abs(angDiff(sa, a)); if (dd < bd) { bd = dd; best = i; } }); laySpoke(best); } }
@@ -2157,15 +2240,16 @@ function stepUpd(dt) {
   }
   if (id === 'out' || id === 'in') {
     const turns = TURNS[id] * (PLACE.id === 'garden' ? 1 : .75); STATE.acc += circle(F); const p = clamp(STATE.acc / (turns * TAU), 0, 1);
-    if (id === 'out') { if (p > BLD.temp) { setTemp(p); if (Math.floor(p * 40) !== Math.floor(STATE.q)) sound.tick(300 + 300 * p, .02); STATE.q = p * 40; } atFront(TEMP, BLD.temp); if (p >= 1) go('in'); }
+    if (id === 'out') { const q = clamp(STATE.t / 2.6, 0, 1); if (q > BLD.temp) { setTemp(q); if (Math.floor(q * 20) !== Math.floor(STATE.q)) sound.tick(300 + 300 * q, .02); STATE.q = q * 20; } atFront(TEMP, BLD.temp); if (q >= 1) go('mesh'); return; }
+    if (id === 'outhand') { if (p > BLD.temp) { setTemp(p); if (Math.floor(p * 40) !== Math.floor(STATE.q)) sound.tick(300 + 300 * p, .02); STATE.q = p * 40; } atFront(TEMP, BLD.temp); if (p >= 1) go('in'); }
     else { if (p > BLD.sticky) { setSticky(p); if (Math.floor(p * 60) !== Math.floor(STATE.q)) sound.tick(700 - 300 * p, .018); STATE.q = p * 60; } atFront(SPIRAL, BLD.sticky, true); if (p >= 1) { webFull(); saveWeb(); walkTo(0, .05, 3); setTimeout(() => { if (!SP.prey && !/walk|wrap|back|settle/.test(SP.mode)) { SP.mode = 'hub'; SP.ang = Math.PI / 2; } }, 900); award('build'); go('built'); } }
-    if (!F.down && STATE.t > 4) nudge('Put a finger near the middle and move it round and round.', 4);
+    if (!F.down && STATE.t > 4) nudge('Put a finger near the middle and circle round and round.', 4);
     return;
   }
   // ── feel the web (orb and bell)
   if (id === 'rest' || id === 'rest2') {
-    if (held && onHub) { STATE.hold += dt; if (STATE.hold > .5) go(id === 'rest' ? 'wait' : 'leaf'); }
-    else { STATE.hold = 0; useHold(); }
+    const rp = restPt(); if (F.down && Math.hypot(F.x - rp[0], F.y - rp[1]) < Math.max(40, 1.6 * K0)) { STATE.hold += dt; if (STATE.hold > .5) { feel('tap'); go(id === 'rest' ? 'wait' : 'leaf'); } }
+    else { STATE.hold = 0; if (F.down && F.t > 1) nudge('Rest it on the glowing spot below her.', 1); }
   } else if (id === 'wait') {
     if (STATE.t > 1.6 && !PREY) PREY = PLACE.kind === 'bell' ? sendSlater(1) : sendFly(landingSpot(params.has('flyat') ? +params.get('flyat') : 28, .66));
     if (PREY && PREY.st === 'stuck' && PREY.t > .15) go('find');
@@ -2173,8 +2257,8 @@ function stepUpd(dt) {
     const f = PREY; if (!f) return;
     const [fx, fy] = flyScreen(f), d = F.down ? Math.hypot(F.x - fx, F.y - fy) : 1e9;
     if (d < Math.max(26, 1.0 * K0)) { f.found = true; goTo(f); go('wrap'); sound.chime(); feel('good'); return; }
-    if (STATE.t > 30 && !f.found) { goTo(f); go('wrap'); showStep('She found it herself.'); return; }
-    if (!F.down && STATE.t > 5 && STATE.tipT < STATE.t - 6) { STATE.tipT = STATE.t; showStep('Slide a finger out along the thread that shakes most.'); }
+    if (STATE.t > 30 && !f.found) { goTo(f); go('wrap'); pillTip('She found it herself.'); return; }
+    if (!F.down && STATE.t > 5 && STATE.tipT < STATE.t - 6) { STATE.tipT = STATE.t; pillTip('Slide a finger along the thread that shakes most, to the glow.'); }
   } else if (id === 'wrap') {
     if (SP.mode === 'hub' && STATE.t > 1) { award('catch'); go('why1'); }
   } else if (id === 'leaf') {
@@ -2189,7 +2273,7 @@ function stepUpd(dt) {
   }
   // ── the net-casting spider
   else if (id === 'nline') {
-    if (!STATE.busy) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.4); grow(t => { NETS.line = t; }, 1.6, () => { sound.tick(520, .03, .4); grow(t => { NETS.scaf = t; SP.x = lerp(NET.A[0] + 1, NET.hang[0], t); SP.y = lerp(NET.A[1] + .8, NET.hang[1], t); }, 1.6, () => { SP.pose = netPose; go('comb'); }); }); } } else { STATE.hold = 0; useHold(); } }
+    if (!STATE.busy) { if (F.down && onHer) { { STATE.busy = 1; sound.tick(300, .03, -.4); grow(t => { NETS.line = t; }, 1.6, () => { sound.tick(520, .03, .4); grow(t => { NETS.scaf = t; SP.x = lerp(NET.A[0] + 1, NET.hang[0], t); SP.y = lerp(NET.A[1] + .8, NET.hang[1], t); }, 1.6, () => { SP.pose = netPose; go('comb'); }); }); } } else if (F.down && F.t > .6) nudge('Tap on her, where it glows.', 1); }
   } else if (id === 'comb') {
     if (NETS.comb >= 1) { award('silk'); go('ready'); }
     else if (!F.down && STATE.t > 5) nudge('Move your finger back and forth over the glowing patch under her.', 5);
@@ -2206,9 +2290,9 @@ function stepUpd(dt) {
   }
   // ── the bolas spider
   else if (id === 'tline') {
-    if (!STATE.busy) { if (held && onHer) { STATE.hold += dt; if (STATE.hold > .55) { STATE.busy = 1; sound.tick(300, .03, -.3); grow(t => { BOL.line = t; }, 1.4, () => { sound.tick(520, .03, .3); award('silk'); go('bwait'); }); } } else { STATE.hold = 0; useHold(); } }
+    if (!STATE.busy) { if (F.down && onHer) { STATE.busy = 1; sound.tick(300, .03, -.3); grow(t => { BOL.line = t; }, 1.4, () => { sound.tick(520, .03, .3); award('silk'); go('bwait'); }); } else if (F.down && F.t > .6) nudge('Tap on her, where it glows.', 1); }
   } else if (id === 'bwait') {
-    const resting = held && dist(herPt(), F.x, F.y) < Math.max(70, 4 * K0); useHold();
+    const bp = bwaitPt(), resting = F.down && dist(bp, F.x, F.y) < Math.max(44, 2 * K0);
     if (resting) STATE.hold += dt;
     if (!BOL.moth && (STATE.hold > .5 || STATE.t > 7)) sendMoth();
     if (BOL.moth) wings(dt, resting);
@@ -2229,7 +2313,7 @@ function stepUpd(dt) {
     if (!F.down && STATE.t > 5) nudge('Move your finger back and forth over the glow between the stems.', 5);
   } else if (id === 'air') {
     if (!STATE.busy && STATE.q > 0) { STATE.q--; airTrip(); }
-    if (BEL.trips >= 7 && !STATE.busy) { award('build'); go('threads'); }
+    if (BEL.trips >= 7 && !STATE.busy) { award('build'); goalCheck(); go('threads'); }
   } else if (id === 'threads') {
     if (!STATE.busy) { STATE.busy = 1; G.trip.forEach((sp, j) => grow(t => sp.forEach((s, k) => { ON[s] = clamp(t * sp.length - k, 0, 1); }), 1.6 + j * .15)); setTimeout(() => { if (STATE.id !== 'threads') return; for (let s = 0; s < NS; s++) ON[s] = 1; TETH = 0; go('rest'); }, 2600); }
   }
@@ -2270,12 +2354,13 @@ function freeEvent() {
   else { if (leaves.filter(l => l.st === 'stuck').length >= 4) { const o = leaves.find(l => l.st === 'stuck'); addMass(o.a, -.25 * (1 - o.u)); addMass(o.b, -.25 * o.u); o.st = 'off'; o.t = 0; } dropLeaf(landingSpot(a, r)); }
 }
 function explain() {     // the gold button
+  if (playBtn(STATE.id)) return;
   const id = STATE.id; start(); sound.unlock(); const fl = FLOW[PLACE.id], next = fl[fl.indexOf(id) + 1];
   if (id === 'built') go(next);
   else if (/^why|nwhy|bwhy/.test(id)) { go(next); if (next === 'free' && WATCH.on) WATCH.t = 0; }
 }
 sayB.addEventListener('click', explain);
-sayQ.addEventListener('click', () => { start(); sound.unlock(); if (WATCH.on) stopWatch(); else startWatch(); });
+sayQ.addEventListener('click', e => { e.stopPropagation(); start(); sound.unlock(); if (WATCH.on) stopWatch(); else startWatch(); });
 
 // ───────────────────────────────────────────── the fourth find: change something
 const CHG = { on: false, k: '', t: 0, topped: 0 };
@@ -2283,7 +2368,7 @@ const MINIS = [];
 function chAvail() { return STATE.id === 'free' || has(PLACE.id, 'catch'); }
 function chUI() {
   const ok = chAvail(), b = $('#bChange'), m = $('#bChangeM'), lbl = PLACE ? PLACE.change.b : 'Change';
-  b.hidden = !ok || WATCH.on; $('#chT2').textContent = PLACE ? ({ garden: 'Night', golden: 'Days', bark: 'Bigger', net: 'Darker', bolas: 'Later', bell: 'Hours' })[PLACE.id] : 'Change'; $('#chT').textContent = lbl; m.disabled = !ok; m.style.opacity = ok ? '' : .45;
+  b.hidden = !ok || WATCH.on; $('#chT2').textContent = PLACE ? ({ garden: 'Night', golden: 'Days', bark: 'Bigger', net: 'Darker', bolas: 'Later', bell: 'Hours' })[PLACE.id] : 'Change'; $('#chT').textContent = lbl; $('#chT3').firstChild.textContent = lbl; m.disabled = !ok; m.style.opacity = ok ? '' : .45;
   const glow = ok && !has(PLACE.id, 'four') && !CHG.on && STATE.id === 'free'; b.classList.toggle('glow', glow); m.classList.toggle('glow', glow); $('#bTools').classList.toggle('glow', glow && document.body.classList.contains('small') && b.hidden);
 }
 function doChange() {
@@ -2349,6 +2434,7 @@ function fingerDown(x, y, virt) {
   STATE.sx = x; STATE.sy = y; STATE.done1 = 0;
   if (webby()) { const w = unproject(x, y); if (w) listenAt(w[0], w[1], 'finger'); }
   if (!virt) { start(); sound.unlock(); }
+  if (STATE.id === 'line') lineTap(x, y);
   // the frame: a tap on a glowing anchor point lays it
   if (STATE.id === 'frame') { let best = -1, bd = Math.max(40, 1.6 * K0); G.fN.forEach((n, i) => { if (BLD.frame.has(i)) return; const d = Math.hypot(SX[n] - x, SY[n] - y); if (d < bd) { bd = d; best = i; } }); if (best >= 0) { setFrame(best); sound.tick(380 + BLD.frame.size * 30, .035, clamp(X0[G.fN[best]] / R, -1, 1)); feel('tap'); showStep(); } }
 }
@@ -2429,16 +2515,19 @@ function circleAct(turns, s, inward) {
 }
 function act(id) {      // what a hand would do for this step
   const s = WATCH.on ? 1 : .5;
-  if (/^(line|nline|tline)$/.test(id)) { moveTo(herPt, 1.1 * s, false); moveTo(herPt, .9, true); moveTo(herPt, .2, false); }
+  if (playAct(id, s)) return;
+  if (id === 'line') tap(stemPt, s);
+  else if (/^(nline|tline)$/.test(id)) { moveTo(herPt, 1.1 * s, false); moveTo(herPt, .3, true); moveTo(herPt, .2, false); }
   else if (id === 'y') drag(bridgeMid, () => { const p = bridgeMid(); return [p[0], p[1] + Math.max(130, .7 * R * K0)]; }, s);
   else if (id === 'frame') G.fN.forEach((n, i) => { if (!BLD.frame.has(i)) tap(() => [SX[n], SY[n]], s * .7); });
-  else if (id === 'spokes' && !STATE.auto) { const used = new Set(BLD.spokes); for (let k = BLD.spokes.size; k < HAND[PLACE.id]; k++) { let i = -1; const n = RADS.length; for (let j = 0; j < n; j++) { const c = Math.round(j * n / 2.618) % n; if (!used.has(c)) { i = c; break; } } if (i < 0) break; used.add(i); const r = RADS[i]; drag(hubPt, () => { const e = r.nodes[r.nodes.length - 1]; return [SX[e], SY[e]]; }, s * .8, .5); } }
+  else if (id === 'spokes' && !STATE.auto && STATE.ch) { const used = new Set(BLD.spokes); for (let k = BLD.spokes.size; k < HAND[PLACE.id]; k++) { let i = -1; const n = RADS.length; for (let j = 0; j < n; j++) { const c = Math.round(j * n / 2.618) % n; if (!used.has(c)) { i = c; break; } } if (i < 0) break; used.add(i); const r = RADS[i]; drag(hubPt, () => { const e = r.nodes[r.nodes.length - 1]; return [SX[e], SY[e]]; }, s * .8, .5); } }
   else if (id === 'out' || id === 'in') circleAct(TURNS[id] * (PLACE.id === 'garden' ? 1 : .75) + .3, s, id === 'in');
-  else if (id === 'rest' || id === 'rest2') { moveTo(hubPt, 1.1 * s, false); moveTo(hubPt, .9, true); }
+  else if (id === 'rest' || id === 'rest2') { moveTo(restPt, 1.1 * s, false); moveTo(restPt, .9, true); }
   else if (id === 'find' && PREY) {
     const f = PREY, a = Math.atan2(f.y, f.x), ra = RADS.reduce((b, r) => Math.abs(angDiff(r.a, a)) < Math.abs(angDiff(b.a, a)) ? r : b, RADS[0]).a, d = Math.hypot(f.x, f.y);
-    if (!FING.down) { moveTo(hubPt, .8 * s, false); moveTo(hubPt, .5, true); }
-    for (let k = 1; k <= 6; k++) { const r = 1.2 + (d - 1.5) * k / 6; moveTo(w2s(Math.cos(ra) * r, Math.sin(ra) * r), .55 * s, true); }
+    if (!FING.down) { moveTo(restPt, .8 * s, false); moveTo(restPt, .5, true); }
+    moveTo(w2s(Math.cos(ra) * 1.6, Math.sin(ra) * 1.6), .9 * s, true);
+    for (let k = 1; k <= 6; k++) { const r = 1.6 + (d - 1.9) * k / 6; moveTo(w2s(Math.cos(ra) * r, Math.sin(ra) * r), .55 * s, true); }
     moveTo(() => flyScreen(f), .6 * s, true);
   } else if (id === 'pluck') {
     const ra = RADS[Math.floor(RADS.length * .2)].a, r = R * .55, n = [-Math.sin(ra), Math.cos(ra)];
@@ -2449,7 +2538,7 @@ function act(id) {      // what a hand would do for this step
     moveTo(pt(.1, .3), .8 * s, false); moveTo(pt(.1, .3), .1, true); for (let k = 0; k < 12; k++) moveTo(pt(k % 2 ? .1 : .9, .25 + k * .045), .32 * s, true); moveTo(pt(.5, .8), .2, false);
   } else if (id === 'ready') tap(herPt, s);
   else if (id === 'cast') drag(herPt, () => { const p = herPt(); return [p[0], p[1] + Math.max(120, 8 * K0)]; }, s * .6, .25);
-  else if (id === 'bwait') { moveTo(herPt, 1.1 * s, false); moveTo(herPt, .9, true); }
+  else if (id === 'bwait') { moveTo(bwaitPt, 1.1 * s, false); moveTo(bwaitPt, .9, true); }
   else if (id === 'drop') drag(herPt, () => { const p = herPt(); return [p[0], p[1] + Math.max(110, 5 * K0)]; }, s, .5);
   else if (id === 'swing') { const m = BOL.moth, dir = m && m.x < bolaBall()[0] ? -1 : 1; const b = () => scr(...bolaBall()); drag(() => { const p = b(); return [p[0] - dir * 70, p[1] - 20]; }, () => { const p = b(); return [p[0] + dir * 90, p[1] - 20]; }, s * .6, .18); }
   else if (id === 'air') for (let k = BEL.trips + STATE.q; k < 7; k++) tap(() => { proj(-2 + k * .6, SURF, 0); return [PO[0], PO[1] + 4]; }, s * .6);
@@ -2467,12 +2556,13 @@ function actUpd(dt) {
   else if (VF.down) fingerMove(VF.x, VF.y);
   if (a.t >= a.dur) ACT.q.shift();
 }
-const WAITS = new Set(['wait', 'leaf', 'wrap', 'threads', 'nwait', 'nwrap', 'bwrap']);
+const WAITS = new Set(['wait', 'leaf', 'wrap', 'threads', 'nwait', 'nwrap', 'bwrap', 'out', 'y2']);
 function watchUpd(dt) {
   if (!WATCH.on || WATCH.paused) return; WATCH.t += dt; const id = STATE.id, s = stepText(id);
   if (id === 'free') return watchFree();
   if (WAITS.has(id) || ACT.q.length || GROWS.length && id !== 'spokes') return;
   if (id === 'spokes' && STATE.auto) return;
+  if (id === 'day' && STATE.run || id === 'line' && DRIFT.on) return;
   if (id === 'air' && (STATE.busy || STATE.q)) return;
   if (id === 'swing') { if (WATCH.t > 2.2 && BOL.moth && BOL.moth.st === 'fly') { WATCH.t = 0; act(id); } return; }
   if (id === 'cast') { if (!NETS.castT) act(id); return; }
@@ -2516,7 +2606,7 @@ function render(t, dt) {
   for (const f of flies) if (f.st !== 'fly') drawFly(f);
   for (const m of MINIS) drawMini(m.x, m.y, m.ang + Math.sin(T * .7 + m.ph) * .1, m.kind === 'dew' ? .35 : .6, m.kind);
   if (k === 'net') netDarkOverlay();
-  drawSpider();
+  drawSpider(); drawRetreat();
   if (k === 'bell' && BEL.carry) { proj(SP.x - Math.cos(SP.ang) * .45 * BS, SP.y - Math.sin(SP.ang) * .45 * BS, bodyZ()); const r = Math.max(4, .5 * BS * PO[3]), g = ctx.createRadialGradient(PO[0] - r * .3, PO[1] - r * .3, r * .1, PO[0], PO[1], r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.6, 'rgba(210,230,235,.5)'); g.addColorStop(1, 'rgba(230,245,250,.7)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PO[0], PO[1], r, 0, TAU); ctx.fill(); }
   if (k === 'bell') drawBell();
   for (const f of flies) if (f.st === 'fly') drawFly(f);
@@ -2542,7 +2632,13 @@ function overlay() {
     else if (id === 'frame') G.fN.forEach((n, i) => { if (!BLD.frame.has(i)) rings.push([SX[n], SY[n], 16]); });
     else if (id === 'spokes' && !STATE.auto) { const i = suggSpoke(); if (i >= 0) { const e = RADS[i].nodes[RADS[i].nodes.length - 1]; rings.push([SX[HUB], SY[HUB], 18]); sw = ln([SX[HUB], SY[HUB]], [SX[e], SY[e]]); } }
     else if (id === 'out' || id === 'in') { const r = Math.max(48, .42 * R * K0), c = [SX[HUB] + FXo, SY[HUB] + FYo]; const R1 = r.toFixed(1); sw = `M${(c[0] + r).toFixed(1)} ${c[1].toFixed(1)}A${R1} ${R1} 0 1 1 ${(c[0] - r).toFixed(1)} ${c[1].toFixed(1)}A${R1} ${R1} 0 1 1 ${(c[0] + r).toFixed(1)} ${c[1].toFixed(1)}`; }
-    else if (id === 'find' && !(FING.down && FING.hold)) rings.push([SX[HUB], SY[HUB], rr]);     // slide out from the middle
+    else if (id === 'line' && !DRIFT.on) rings.push([...stemPt(), 22]);
+    else if (id === 'rest' || id === 'rest2') rings.push([...restPt(), rr]);
+    else if ((id === 'nline' || id === 'tline') && !STATE.busy) rings.push([...herPt(), Math.max(24, 2.2 * BS * K0)]);
+    else if (id === 'bwait' && !BOL.moth) rings.push([...bwaitPt(), 20]);
+    else if (id === 'wait') rings.push([...restPt(), rr]);
+    else if (id === 'nwait') { const p = herPt(); rings.push([p[0], p[1] + Math.max(110, 7 * K0), 30]); }
+    else if (id === 'threads' || id === 'wrap' || id === 'out') rings.push([...herPt(), Math.max(22, 2 * BS * K0)]);
     else if (id === 'pluck') { const ra = RADS[Math.floor(RADS.length * .2)].a, r = R * .55, n = [-Math.sin(ra), Math.cos(ra)]; sw = ln(scr(Math.cos(ra) * r - n[0] * 1.6, Math.sin(ra) * r - n[1] * 1.6), scr(Math.cos(ra) * r + n[0] * 1.6, Math.sin(ra) * r + n[1] * 1.6)); }
     else if (id === 'comb') sw = rect(combRect());
     else if (id === 'sheet') sw = rect(sheetRect());
@@ -2550,6 +2646,8 @@ function overlay() {
     else if (id === 'swing' && BOL.drop > 0) { const p = scr(...bolaBall()); sw = ln([p[0] - 70, p[1] - 20], [p[0] + 70, p[1] - 20]); }
     else if (id === 'air' && !STATE.busy) { proj(-1, SURF, 0); rings.push([PO[0], PO[1], 20]); }
   }
+  // the catch to find: a glow on it, and the thread to slide along, from the spot the finger rests on
+  if (started && id === 'find' && PREY && !CHG.on && !(WATCH.on && ACT.q.length)) { const p = flyScreen(PREY); rings.push([p[0], p[1], Math.max(20, 1.1 * K0)]); if (!FING.down) sw = ln(restPt(), [p[0], p[1]]); }
   // the next glow comes within two seconds: a step whose glow would be hidden still lights the button that answers it
   RINGS.forEach((c, i) => { const r = rings[i]; if (r) { c.setAttribute('cx', (r[0] + FXo).toFixed(1)); c.setAttribute('cy', (r[1] + FYo).toFixed(1)); c.setAttribute('r', r[2].toFixed(1)); } else if (c.getAttribute('r') !== '0') c.setAttribute('r', 0); });
   ovHub.setAttribute('r', 0);
@@ -2641,7 +2739,7 @@ function stepsList() {
 const KL = { silk: 'The silk', build: 'The build', catch: 'The catch', four: 'Something changed' };
 const jrEl = $('#jr'), cardEl = $('#card');
 function tu(c) { return `<button class="tu" data-tu>${tempText(c)}</button>`; }
-function jrBadge() { $('#jrBadge').textContent = NEWF ? NEWF : ''; }
+function jrBadge() { $('#jrBadge').textContent = NEWF ? NEWF : ''; $('#jrBadge2').textContent = NEWF ? NEWF : ''; $('#bMenu').classList.toggle('newf', !!NEWF); }
 function stars(pid) { const f = J.f[pid] || 0; return ((f & 7) === 7 ? 1 : 0) + (f === 15 ? 1 : 0); }
 function jrList() {
   let tot = 0, st = 0; for (const p of PL) { const f = J.f[p.id] || 0; for (let b = 0; b < 4; b++) if (f & 1 << b) tot++; st += stars(p.id); }
@@ -2685,7 +2783,7 @@ function travel(id) {
 
 // ───────────────────────────────────────────── menus, about, toast, idle
 const toastEl = $('#toast'), infoEl = $('#info'); let toastT = 0, idleT = 0, infoFrom = null;
-function toastMsg(html, quick) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), quick ? 1400 : 2800); }
+function toastMsg(html, quick) { if (started && !DESIGN.on && !CLEAN) { pillTip(html, quick ? 2400 : 3800); return; } toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), quick ? 1400 : 2800); }
 const MOUSE = matchMedia('(hover:hover) and (pointer:fine)').matches && !COARSE;      // controls fade when idle only with a mouse
 function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); if (!MOUSE) return; idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !jrEl.classList.contains('open') && !document.querySelector('.cor:hover,.cor.open')) document.body.classList.add('idle'); }, 3200); }
 function openInfo() { closeMenus(); closeJr(); infoFrom = document.activeElement; infoEl.classList.add('open'); infoEl.removeAttribute('inert'); infoEl.setAttribute('aria-hidden', 'false'); infoEl.querySelector('.close').focus({ preventScroll: true }); wake(); }
@@ -2750,13 +2848,14 @@ $('#bFull').addEventListener('click', fullscreen);
 let spaceHeld = false;
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; wake();
-  if (k === 'Escape') { if (infoEl.classList.contains('open')) closeInfo(); else if (jrEl.classList.contains('open')) closeJr(); else if (CARD) closeCard(); else closeMenus(); return; }
+  if (k === 'Escape') { if (glEl.classList.contains('open')) glClose(); else if (infoEl.classList.contains('open')) closeInfo(); else if (jrEl.classList.contains('open')) closeJr(); else if (CARD) closeCard(); else closeMenus(); return; }
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('button,a')) return;
+  if (glEl.classList.contains('open')) return;
   start(); sound.unlock(); const lk = k.toLowerCase();
   if (k === ' ' || k === 'Enter') { e.preventDefault(); if (WATCH.on && k === ' ') { pauseWatch(); return; } if (spaceHeld) return; spaceHeld = true; if (STATE.id === 'free') doChange(); else act(STATE.id); return; }
   if (DESIGN.on && !/^[psihf]$/.test(lk)) return;
-  if (lk === 'w') WATCH.on ? stopWatch() : startWatch(); else if (lk === 'n') nextStep(); else if (lk === 'g') openDesign();
+  if (lk === 'w') WATCH.on ? stopWatch() : startWatch(); else if (lk === 'n') nextStep(); else if (lk === 'g') openDesign(); else if (lk === 'l') glOpen('goals');
   else if (k >= '1' && k <= '6') travel(PL[+k - 1].id);
   else if (lk === 'c') doChange(); else if (lk === 'j' || lk === 't') jrEl.classList.contains('open') ? closeJr() : openJr();
   else if (lk === 'u') units(); else if (lk === 'd') setDot(!DOT); else if (k === '0') resetView();
@@ -3001,7 +3100,7 @@ function trUI() {
   $('#trRate').textContent = RATE === 1 ? '' : (RATE < 0 ? '◀ ' : '') + Math.abs(RATE) + '×';
 }
 // one Next, on the goal line: the step's own button when it has one (Next, Play freely), else the plain Next; none in the designer
-function oneNext() { const b = $('#bStep'); if (!b) return; const hide = DESIGN.on || !sayB.hidden || STATE.id === 'free'; if (b.hidden !== hide) b.hidden = hide; }
+function oneNext() { const b = $('#bStep'); if (!b) return; const hide = DESIGN.on || !sayB.hidden || !sayQ.hidden || STATE.id === 'free' || STATE.id === 'pick' || STATE.id === 'day' && STATE.run; if (b.hidden !== hide) b.hidden = hide; }
 function trDraw() {
   if (!trEl || CLEAN) return; const fl = FLOW[PLACE.id], i = Math.max(0, fl.indexOf(STATE.id));
   let p = i / Math.max(1, fl.length - 1); if (PLACE.kind === 'orb' && fl.indexOf('built') > i) p = buildB() / 6 * fl.indexOf('built') / (fl.length - 1);
@@ -3117,7 +3216,7 @@ function lifeUpd(dt) {
   for (const f of flies) {
     if (f.st === 'off') { f.t += dt; continue; }
     if (f.st !== 'stuck') continue; const I = INS[f.kind]; if (!I) continue;
-    if (I.how === 'long') { f.slip = (f.slip || (2.4 + Math.random() * 3)) ; if (f.life > f.slip && SP.prey !== f) {
+    if (I.how === 'long') { f.slip = (f.slip || (2.4 + Math.random() * 3)) ; if (f.life > f.slip && !(SP.prey === f && /wrap|back|settle/.test(SP.mode))) { if (SP.prey === f) SP.prey = null;
       f.st = 'off'; f.t = 0; f.ox = f.x; f.oy = f.y; freeFly(f); SCALES.push({ x: f.x, y: f.y, t: 0 }); if (SCALES.length > 6) SCALES.shift(); noteAward('moth'); if (STATE.id === 'free') showStep('It slipped free, leaving scales on the glue. She is quick with moths: a long bite first.'); } }
     if (I.tear && f.burst && Math.random() < dt * 1.4) tearNear(f.x, f.y, 1.6, 3);
     if (I.how === 'long' && f.life > .6 && SP.mode === 'hub' && STATE.id === 'free') goTo(f);
@@ -3199,7 +3298,7 @@ const NOTE_FOR = k => (INS[k] && INS[k].note) || '';
 function noteSeen(k) { const n = NOTE_FOR(k); if (n) noteAward(n); }
 function noteAward(id) {
   J.n = J.n || {}; if (J.n[id]) return; J.n[id] = 1; saveJ(); NEWF++; jrBadge();
-  const c = NOTES.find(x => x.id === id); if (c) toastMsg(`Field note: <b>${c.t}</b>. <u>Finds</u>, bottom left`, true);
+  const c = NOTES.find(x => x.id === id); if (c) toastMsg(`Field note: <b>${c.t}</b>. In the Menu, under Spiders and finds.`, true);
 }
 function openNote(id) {
   const c = NOTES.find(x => x.id === id), got = J.n && J.n[id]; CARD = ['note', id];
@@ -3226,7 +3325,7 @@ if (landPop) {
   $('#bLand').addEventListener('click', e => { e.stopPropagation(); start(); sound.unlock(); landPop.classList.toggle('open'); landUI(); feel('tap'); });
   landPop.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
-    if (b.dataset.k) { const k = b.dataset.k; if (INS[k] && INS[k].night === 2 && NIGHT <= .5) { toastMsg(`${insName(k)}s fly at night. Try the Moon, bottom left.`, true); return; } LANDK = k; sendKind(k); landPop.classList.remove('open'); toastMsg(`${insName(k)}. Flick from the edge to send another`, true); }
+    if (b.dataset.k) { const k = b.dataset.k; if (INS[k] && INS[k].night === 2 && NIGHT <= .5) { toastMsg(`${insName(k)}s fly at night. Try the Moon, in Time controls.`, true); return; } LANDK = k; sendKind(k); landPop.classList.remove('open'); toastMsg(`${insName(k)}. Flick from the edge to send another`, true); }
     else if (b.dataset.w) setWeather(b.dataset.w);
     else if (b.id === 'lpTear') { TEARARM = true; landPop.classList.remove('open'); toastMsg('Drag through the web to tear a gap', true); }
     landUI();
@@ -3423,7 +3522,7 @@ function openDesign() {
   cam.yaw = cam.pitch = cam.roll = cam.px = cam.py = 0; cam.zoom = 1; camT.on = false; camPrep();
   document.body.classList.add('designing'); dsgEl.hidden = false; dsgEl.prepend(sayEl); dRows(); dSay(); feel('tap'); cornerH();
 }
-function closeDesign() { DESIGN.on = false; document.body.classList.remove('designing'); dsgEl.hidden = true; $('#cL').insertBefore(sayEl, $('#tbar')); showStep(); trUI(); oneNext(); cornerH(); }
+function closeDesign() { DESIGN.on = false; document.body.classList.remove('designing'); dsgEl.hidden = true; $('#cL').appendChild(sayEl); playGo(STATE.id); showStep(); trUI(); oneNext(); cornerH(); }
 // build: she goes where her silk belongs, and builds and hunts there with the same web, at her own size
 function designPlay() {
   const d = Object.assign({}, DESIGN.d); delete d.finds; J.design = Object.assign({}, d, { finds: {} }); saveJ();
@@ -3441,7 +3540,7 @@ function designPlay() {
 }
 // her card: her name, the real spider she comes closest to (and, kindly, if no known spider has her mix), good and hard, her finds
 const DPLUR = { beetle: 'beetles', fly: 'flies', midge: 'midges', aphid: 'aphids', mosquito: 'mosquitoes', moth: 'moths', lacewing: 'lacewings', bee: 'honeybees', ladybird: 'ladybirds', grasshopper: 'grasshoppers', mayfly: 'mayflies', dragonfly: 'dragonflies', slater: 'water slaters', flea: 'water fleas', larva: 'mosquito larvae' };
-function dFindsText(fd) { const e = Object.entries(fd || {}); if (!e.length) return 'nothing yet: keep a finger on Hold and wait'; return e.map(([k, n]) => n + ' ' + (n === 1 ? (INS[k] || { n: k }).n.toLowerCase() : DPLUR[k] || k)).join(', '); }
+function dFindsText(fd) { const e = Object.entries(fd || {}); if (!e.length) return 'nothing yet'; return e.map(([k, n]) => n + ' ' + (n === 1 ? (INS[k] || { n: k }).n.toLowerCase() : DPLUR[k] || k)).join(', '); }
 function openDesignCard() {
   const d = DESIGN.on ? DESIGN.d : DSG.d || J.design; if (!d) return; const c = dClosest(d), odd = dCheck(d), fd = DESIGN.on ? null : DSG.active ? DSG.finds : (J.design || {}).finds;
   sheetClose(); CARD = ['design']; DSG.cardK = (DSG.cardK || 0) + 1; const n = Object.values(fd || {}).reduce((a, b) => a + b, 0);
@@ -3494,6 +3593,355 @@ function dPick(list) {
   return null;
 }
 
+// ═════ m-play.js
+// ───────────────────────────────────────────── the play (13 December 2026): one goal at a time, real choices, goals and doors, naming and sending a web
+// The screen holds one goal box (bottom left) and Menu (bottom right). Above the goal box, only while a step needs them:
+// one row of choices (#chips), or one short sentence (#pill). The why waits behind the (i). Everything else lives in the Menu.
+const pillEl = $('#pill'), chipsEl = $('#chips'), glEl = $('#gl');
+const PILL = { base: '', tip: '', tm: 0 };
+function pillShow() { const t = PILL.tip || PILL.base; if (pillEl.innerHTML !== t) pillEl.innerHTML = t; pillEl.hidden = !t || CLEAN || DESIGN.on; }
+function pillSet(html) { PILL.base = html || ''; PILL.tip = ''; clearTimeout(PILL.tm); pillShow(); }
+function pillTip(html, ms = 4200) { PILL.tip = html; clearTimeout(PILL.tm); PILL.tm = setTimeout(() => { PILL.tip = ''; pillShow(); }, ms); pillShow(); }
+function kicker() {
+  const k = sayEl.querySelector('.k'); if (!k) return; let t;
+  if (STATE.id === 'free') { const g = goalCount(); t = `Free play · ${g[0]} of ${g[1]} goals`; }
+  else { const gr = GROUPS[PLACE.id], i = pipOf(STATE.id); t = `Step ${i + 1} of ${gr.length} · ${gr[i][1]}`; }
+  const ct = sayEl.querySelector('.ct').textContent; if (ct) t += ' · ' + ct;
+  if (WATCH.on) t = 'Just watch · ' + t; if (k.textContent !== t) k.textContent = t;
+}
+// one row of choices; the chosen one is gold
+function chipsSet(list, sel, onPick) {
+  if (CLEAN) return;
+  chipsEl.innerHTML = list.map(o => `<button data-v="${o.v}" class="${String(o.v) === String(sel) ? 'on' : ''}" aria-pressed="${String(o.v) === String(sel)}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('');
+  chipsEl.hidden = false; chipsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); start(); sound.unlock(); feel('tap'); onPick(b.dataset.v); };
+  const on = chipsEl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); cornerH();
+}
+function chipsOff() { if (chipsEl.hidden) return; chipsEl.hidden = true; chipsEl.innerHTML = ''; cornerH(); }
+function chipsMark(v) { [...chipsEl.children].forEach(b => { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+
+// ── your spider
+const PICK = {
+  garden: ['Garden', 'a new web most nights', 'Builds a fresh orb most nights between garden stems, and eats the old one first.'],
+  golden: ['Golden orb', 'a big web kept for days', 'Builds a big golden orb at the rainforest edge and keeps it for days, mending it.'],
+  bark: ['Bark spider', 'webs across rivers', 'Hangs her orb out over a river in Madagascar, from a line right across the water.'],
+  net: ['Net-caster', 'throws a net at night', 'Hangs head down at night and throws a net over what walks below.'],
+  bolas: ['Bolas', 'swings a sticky drop', 'Spins no web at all: one sticky drop on a line, swung at moths at night.'],
+  bell: ['Diving bell', 'lives under water', 'Lives under water, in a bell of air she fills herself.']
+};
+function pickChips() {
+  const list = PL.map(p => ({ v: p.id, t: PICK[p.id][0], s: PICK[p.id][1] })).concat([{ v: 'design', t: 'Design your own', s: 'any mix builds' }]);
+  chipsSet(list, DSG.active ? 'design' : PLACE.id, v => {
+    if (v === 'design') { openDesign(); return; }
+    if (v === PLACE.id && !DSG.active) return pickPill();
+    if (!GATE(v)) return; setPlace(v, 'pick');
+  });
+  pickPill();
+}
+function pickPill() {
+  const f = CH.from;
+  if (f && f.p === PLACE.id && !DSG.active) return pillSet(`Sent to you: <b>“${esc(f.n)}”</b>, ${f.nr} spokes, ${meshWord(f.nt)} gaps${f.w === 'leaf' ? ', waiting in a leaf' : ''}. Tap Start to build it.`);
+  if (DSG.active && DSG.sp) return pillSet(`<b>${esc(dName(DSG.d))}</b>, closest to the ${esc(DSG.sp.n.toLowerCase())}. Tap Start.`);
+  pillSet(`<b>${PLACE.sp}</b>. ${PICK[PLACE.id][2]}`);
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// ── her web: spokes and gaps, with the silk she has (an estimate: a little more than her usual web needs)
+const isOrb = () => PLACE.kind === 'orb';
+function baseOrb() { return Object.assign({}, ORB[PLACE.id], DSG.active && DSG.orb || {}); }
+function curNR() { return CH.nr || baseOrb().NR; }
+function curNT() { return CH.nt || baseOrb().NT; }
+function spokeOpts() { const b = baseOrb().NR; return [Math.round(b * .65), b, Math.round(b * 1.3)]; }
+function meshOpts() { const b = baseOrb().NT; return [Math.round(b * .6), b, Math.round(b * 1.45)]; }
+function geo() { const Lr = RADS.length ? RADS.reduce((a, r) => a + r.len, 0) / RADS.length : R; return { Lr, rm: (SP_IN + .93 * Lr) / 2 }; }
+function silkNeed(nr, nt) { const { Lr, rm } = geo(); return nr * Lr + nt * TAU * rm + TAU * Lr * 1.05; }
+function silkHas() { const b = baseOrb(); return 1.15 * silkNeed(b.NR, b.NT); }     // an estimate: a little more than her usual web needs
+function capFor(nr, nt) {
+  const { Lr, rm } = geo(); let c = (silkHas() - nr * Lr - TAU * Lr * 1.05) / (nt * TAU * rm);
+  c = Math.min(c, ((MAXN - 80) / nr - 12) / nt, ((MAXS - 140) / nr - 22) / (2 * nt));      // and what the web model can carry
+  return clamp(c, .25, 1);
+}
+const toM = u => Math.round(u * PLC / 100 * 10) / 10;
+function gapMM(nt) { const { Lr } = geo(); return (.93 * Lr - SP_IN) / nt * PLC * 10; }
+const mmText = mm => mm >= 10 ? Math.round(mm / 10 * 10) / 10 + ' cm' : (Math.round(mm * 10) / 10) + ' mm';
+function meshWord(nt) { const o = meshOpts(); return nt <= o[0] ? 'wide' : nt >= o[2] ? 'close' : 'her usual'; }
+// rebuild the orb for new choices, then set the scene as it was at this step
+function rebuild() {
+  if (!isOrb()) return; const id = STATE.id; CH.cap = capFor(curNR(), curNT());
+  buildOrb(PLACE.id); layout(); camPrep(); projectAll(); for (let i = 0; i < NN; i++) { SGX[i] = SGY[i] = SGZ[i] = 0; SPD[i] = 0; }
+  prepare(id);
+}
+// on a new place (setPlace), or a web sent by link: start from her usual unless a link says otherwise
+function chReset(pid) {
+  const key = pid + (DSG.active ? '*' : ''); if (CH.place === key) return; CH.place = key;
+  CH.nr = CH.nt = 0; CH.cap = 1; CH.wait = 'hub';
+  const f = CH.from; if (f && f.p === pid && !DSG.active) { CH.nr = f.nr; CH.nt = f.nt; CH.wait = f.w; }
+}
+function fixCap() { if (!isOrb() || !(CH.nr || CH.nt)) return false; const c = capFor(curNR(), curNT()); if (Math.abs(c - CH.cap) < .01) return false; CH.cap = c; return true; }
+function spokeChips() {
+  const o = spokeOpts(), cur = curNR();
+  chipsSet([{ v: o[0], t: o[0] + ' spokes', s: 'less silk' }, { v: o[1], t: o[1] + ' spokes', s: 'her usual' }, { v: o[2], t: o[2] + ' spokes', s: 'stops heavier' }], cur, v => { v = +v; CH.nr = v === baseOrb().NR ? 0 : v; rebuild(); chipsMark(v); spokePill(); });
+  spokePill();
+}
+function spokePill() {
+  const o = spokeOpts(), n = curNR(), need = silkNeed(n, curNT()), has = silkHas();
+  const what = n <= o[0] ? 'Light and quick, but a heavy insect can break through.' : n >= o[2] ? 'Spokes take the blow when an insect flies in, so more of them stop heavier ones.' : 'Her usual number.';
+  pillSet(`<b>${n} spokes.</b> ${what} Silk: ${toM(need)} of the ${toM(has)} m she has.`);
+}
+function meshChips() {
+  const o = meshOpts(), cur = curNT();
+  chipsSet([{ v: o[0], t: 'Wide', s: mmText(gapMM(o[0])) + ' gaps' }, { v: o[1], t: 'Her usual', s: mmText(gapMM(o[1])) + ' gaps' }, { v: o[2], t: 'Close', s: mmText(gapMM(o[2])) + ' gaps' }], cur, v => { v = +v; CH.nt = v === baseOrb().NT ? 0 : v; rebuild(); chipsMark(v); meshPill(); });
+  meshPill();
+}
+function meshPill() {
+  const o = meshOpts(), nt = curNT(), need = silkNeed(curNR(), nt), has = silkHas();
+  const what = nt <= o[0] ? 'Less silk, but small insects slip through.' : nt >= o[2] ? 'Holds small insects; far more silk.' : 'Her usual gap.';
+  const short = need > has ? ` <b>Short of silk:</b> the spiral will stop before the middle.` : '';
+  pillSet(`<b>${meshWord(nt)[0].toUpperCase() + meshWord(nt).slice(1)}, ${mmText(gapMM(nt))} gaps.</b> ${what} Silk ${toM(need)} of ${toM(has)} m.${short}`);
+}
+
+// ── where she waits (the garden spider: at the middle, or hidden in a leaf with a claw on a signal line)
+function leafAt() { const b = G.bridgeN[0]; return [STEMS.L.x + .11 * R, Y0[b] + .17 * R]; }
+function setHome(w) {
+  CH.wait = w; if (w === 'leaf' && PLACE.id === 'garden' && !DSG.active) { const [x, y] = leafAt(); HOME.x = x; HOME.y = y; } else { HOME.x = 0; HOME.y = .05; }
+}
+function waitChips() {
+  chipsSet([{ v: 'hub', t: 'At the middle', s: 'quick to reach a catch' }, { v: 'leaf', t: 'In a leaf', s: 'hidden, further to run' }], CH.wait, v => { setHome(v); chipsMark(v); waitPill(); if (SP.mode === 'hub' || SP.mode === 'idle' || SP.mode === 'settle') walkTo(HOME.x, HOME.y, 3 * Math.max(1, BS)); });
+  waitPill();
+}
+function waitPill() { pillSet(CH.wait === 'leaf' ? 'Garden spiders often hide in a leaf nearby, one claw on a signal line to the middle. Out of sight, but further from a catch.' : 'At the middle she feels every spoke at once and runs straight out.'); }
+function drawRetreat() {
+  if (PLACE.id !== 'garden' || CH.wait !== 'leaf' || DSG.active || !BLD.done || !/^(day|dayend|free)$/.test(STATE.id)) return;
+  const [lx, ly] = leafAt(); proj(0, 0, 0); const hx = PO[0], hy = PO[1]; proj(lx, ly, 0); const x = PO[0], y = PO[1], k = PO[3];
+  ctx.strokeStyle = THREAD_COL[6] || 'rgba(240,235,220,.6)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(x, y); ctx.stroke();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-.5); ctx.scale(k, k); const g = ctx.createLinearGradient(-1.6, 0, 1.6, 0); g.addColorStop(0, 'rgba(70,96,46,.92)'); g.addColorStop(.6, 'rgba(104,130,62,.9)'); g.addColorStop(1, 'rgba(60,82,40,.92)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-1.9, .2); ctx.quadraticCurveTo(-.4, -1.5, 1.9, -.1); ctx.quadraticCurveTo(.2, .7, -1.9, .2); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,56,28,.7)'; ctx.lineWidth = .06; ctx.beginPath(); ctx.moveTo(-1.8, .15); ctx.quadraticCurveTo(0, -.35, 1.8, -.1); ctx.stroke(); ctx.restore();
+}
+
+// ── eight hours on your web: what flies in is what lives here at that hour; your choices decide what stays
+const RUN = { on: false, t: 0, c0: 0, list: [], i: 0, res: null, rnd: Math.random, ri: 0, heavy: 0, sum: '' };
+const SMALL = ['midge', 'aphid', 'mosquito'], HEAVY = ['bee', 'moth', 'grasshopper', 'dragonfly'];
+function runStart() {
+  RUN.on = true; RUN.t = 0; RUN.c0 = CLK.ms; RUN.i = 0; RUN.heavy = 0; RUN.res = { caught: [], through: [], gap: [], tore: [], slip: [] }; RUN.rnd = mulberry32((Date.now() & 0xffff) + 7);
+  RUN.list = ['small', 'any', 'heavy', 'small', 'any', 'small', 'heavy']; RUN.ri = 1e9; for (const s of SPIRAL) { const a = SA[s]; RUN.ri = Math.min(RUN.ri, Math.hypot(X0[a], Y0[a])); }
+  for (const f of flies) if (f.st === 'stuck' || f.st === 'wrapping') freeFly(f); flies.length = 0; leaves.length = 0; PREY = null; TORN.length = 0; REP.st = '';
+  STATE.run = 1; chipsOff(); pillSet(''); RATE = 4; trUI(); showStep(); tbarUI(); feel('tap');
+}
+function runKind(cat) {
+  const h = habNow(), pick = a => a[Math.floor(RUN.rnd() * a.length)];
+  const c = cat === 'small' ? h.filter(k => SMALL.includes(k)) : cat === 'heavy' ? h.filter(k => HEAVY.includes(k) && k !== 'dragonfly') : h.filter(k => k !== 'grasshopper' && k !== 'ladybird');
+  return pick(c.length ? c : h);
+}
+function runSend() {
+  const kind = runKind(RUN.list[RUN.i]), I = INS[kind] || INS.fly, a = RUN.rnd() * 360, rf = .18 + RUN.rnd() * .67, spot = landingSpot(a, rf);
+  const f = sendFly(spot, kind); noteSeen(kind); f.run = 1;
+  const rr = rf * R, gapcm = gapMM(curNT()) / 10, S = curNR() / baseOrb().NR * (DSG.active ? PLC : PLACE.cm);
+  if (rr < RUN.ri * .95) f.pass = 'gap';
+  else if (RUN.rnd() < clamp((gapcm / (1.6 * I.cm) - .6) / .6, 0, 1)) f.pass = 'mesh';
+  else if (RUN.rnd() < clamp((I.m / S - .85) / .3, 0, 1)) f.tear = 1;
+  if (HEAVY.includes(kind)) RUN.heavy++;
+  RUN.i++;
+}
+// what the main loop calls when a run's insect reaches the web (i-main.js)
+function passFly(f) { f.st = 'off'; f.t = 0; sound.tick(820, .008, clamp(f.x / R, -1, 1)); }
+function tearFly(f) {
+  tearNear(f.x, f.y, 2.0, 9); const a = Math.atan2(f.y, f.x), d = Math.hypot(f.x, f.y);
+  RADS.map((r, i) => [Math.abs(angDiff(r.a, a)), i]).sort((p, q) => p[0] - q[0]).slice(0, 2).forEach(([, i]) => { const r = RADS[i]; let best = -1, bd = 1e9; for (const s of r.sp) { const m = Math.hypot(X0[SA[s]], Y0[SA[s]]); if (Math.abs(m - d) < bd && ON[s] >= 1) { bd = Math.abs(m - d); best = s; } } if (best >= 0) { ON[best] = 0; TORN.push(best); } });
+  freeFly(f); f.st = 'off'; f.t = 0; REP.wait = 2; feel('buzz');
+}
+function runTally() {
+  for (const f of flies) {
+    if (!f.run || f.tal) continue;
+    if (f.st === 'parcel') { f.tal = 1; RUN.res.caught.push(f.kind); }
+    else if (f.st === 'off') { f.tal = 1; (f.pass === 'gap' ? RUN.res.gap : f.pass ? RUN.res.through : f.tear ? RUN.res.tore : RUN.res.slip).push(f.kind); }
+  }
+}
+function runUpd(dt) {
+  RUN.t += dt; CLK.ms = RUN.c0 + clamp(RUN.t / 64, 0, 1) * 8 * 36e5; CLK.to = null;
+  if (RUN.i < RUN.list.length && RUN.t > 2 + RUN.i * 7.5) runSend();
+  for (const f of flies) if (f.st === 'stuck') f.life += dt;
+  if (SP.mode === 'idle' && !SP.prey && REP.st === '' && Math.hypot(SP.x - HOME.x, SP.y - HOME.y) < .3) { SP.mode = 'settle'; SP.t = 0; }
+  // she goes to what is caught, a moth first: she must reach it before it sheds its scales and slips free
+  if (SP.mode === 'hub' && REP.st === '') { const st = flies.filter(f => f.st === 'stuck' && !f.go); const f = st.find(f => (INS[f.kind] || {}).how === 'long') || st[0]; if (f) { f.go = 1; goTo(f); } }
+  runTally();
+  const busy = flies.some(f => f.st === 'fly' || f.st === 'stuck' || f.st === 'wrapping' || f.st === 'carried') || SP.prey || SP.mode !== 'hub' || REP.st !== '' || TORN.length;
+  if (RUN.i >= RUN.list.length && RUN.t > 2 + RUN.list.length * 7.5 && !busy || RUN.t > 170) runEnd();
+}
+function plural(k, n) { const nm = insName(k).toLowerCase(); return n === 1 ? (/^[aeiou]/.test(nm) ? 'an ' : 'a ') + nm : n + ' ' + (DPLUR[k] || nm + 's'); }
+function listText(a) { const c = {}; for (const k of a) c[k] = (c[k] || 0) + 1; const p = Object.entries(c).map(([k, n]) => plural(k, n)); return p.length < 2 ? p.join('') : p.slice(0, -1).join(', ') + ' and ' + p[p.length - 1]; }
+function runText(r) {
+  const out = []; const n = r.caught.length;
+  out.push(n ? `Your web caught ${n}: ${listText(r.caught)}` : 'Your web caught nothing this time');
+  if (r.through.length) out.push(`${listText(r.through)} slipped through your ${meshWord(curNT()) === 'her usual' ? '' : meshWord(curNT()) + ' '}gaps`);
+  if (r.gap.length) out.push(`${listText(r.gap)} flew through the middle, where her silk ran out`);
+  if (r.tore.length) out.push(`${listText(r.tore)} broke through ${curNR()} spokes`);
+  if (r.slip.length) out.push(`${listText(r.slip)} slipped free${CH.wait === 'leaf' ? ' before she got there from the leaf' : ' before she got there'}`);
+  const s = out.join('; ') + '.'; return s[0].toUpperCase() + s.slice(1);
+}
+function runEnd() {
+  RUN.on = false; STATE.run = 0; runTally(); RATE = 1; trUI(); const r = RUN.res;
+  RUN.sum = runText(r); J.g = J.g || {};
+  if (r.caught.length >= 5) J.g.five = 1; if (r.caught.includes('moth')) J.g.moth = 1; if (!r.tore.length && RUN.heavy) J.g.whole = 1;
+  J.last5 = { p: PLACE.id, nr: curNR(), nt: curNT(), w: CH.wait, c: r.caught.length, s: RUN.sum }; saveJ(); goalCheck();
+  STEPS.dayend.p = 'Spokes take most of the blow when an insect flies in (Sensenig et al. 2012), so a heavy one can break a light web. An insect smaller than the gap can pass between the turns. A moth sheds scales on the glue and slips free unless she is quick (Eisner et al. 1964). How likely each is, here, is an estimate.';
+  go('dayend');
+}
+
+// ── goals: a count, and the next one always named
+const GOALS = [
+  { id: 'web', h: 'Build your first web', hint: 'Show me builds one with you, step by step.', done: () => ['garden', 'golden', 'bark'].some(p => has(p, 'build')) },
+  { id: 'five', h: 'Catch five insects in one run', hint: 'Close gaps hold the small ones. Tap Run on the goal line.', done: () => !!(J.g || {}).five },
+  { id: 'moth', h: 'Catch a moth before it slips free', hint: 'Moths fly at night: Time controls in the Menu, the Moon, Dusk. Then Run, with her at the middle.', done: () => !!(J.g || {}).moth },
+  { id: 'whole', h: 'Run 8 hours without a tear', hint: 'Spokes take the blow of a big insect: build with more of them.', done: () => !!(J.g || {}).whole },
+  { id: 'night', h: 'Watch her eat her web and build again', hint: 'In the garden, after a web: Menu, Change something.', place: 'garden', done: () => has('garden', 'four') },
+  { id: 'net', h: 'Catch a beetle with the net-casting spider', hint: 'She hangs head down and throws a net over it.', place: 'net', done: () => has('net', 'catch') },
+  { id: 'bolas', h: 'Catch a moth with the bolas spider', hint: 'One sticky drop on a line, swung as the moth comes close.', place: 'bolas', done: () => has('bolas', 'catch') },
+  { id: 'bell', h: 'Fill a diving bell with air', hint: 'She carries air down from the surface on her body.', place: 'bell', done: () => has('bell', 'build') }
+];
+function goalCount() { return [GOALS.filter(g => g.done()).length, GOALS.length]; }
+const goalNext = () => GOALS.find(g => !g.done());
+function goalCheck() {
+  J.gd = J.gd && typeof J.gd === 'object' ? J.gd : {}; let fresh = null;
+  for (const g of GOALS) if (g.done() && !J.gd[g.id]) { J.gd[g.id] = 1; fresh = g; }
+  if (fresh) { saveJ(); const c = goalCount(); setTimeout(() => pillTip(`Goal done: <b>${fresh.h}</b>. ${c[0]} of ${c[1]}.`, 3600), 1200); sound.find(); }
+  kicker();
+}
+// the free step's goal line: the next goal, and on an orb a Run button
+function freeText() {
+  const g = goalNext(), orb = isOrb();
+  if (!g) return { h: 'Play freely: everything is in the Menu', b: orb ? 'Run' : '' };
+  const where = goalWhere(g);
+  return { h: g.h, p: g.hint + ' Insects, weather, a tear, time and naming your web are all in the Menu.', b: where !== PLACE.id ? 'Go' : orb && g.id !== 'night' ? 'Run' : '' };
+}
+// where a goal can be done: its own place, or (the web goals) any orb, the garden if this is not one
+function goalWhere(g) { return g.place || (isOrb() ? PLACE.id : 'garden');
+}
+
+// ── what each step shows, and its one button
+const TB = { force: false, off: false };
+function tbarUI() { const show = !!(!CLEAN && !DESIGN.on && started && (TB.force || !TB.off && (STATE.id === 'free' || STATE.id === 'day' && STATE.run))); if (trEl.hidden === show) { trEl.hidden = !show; cornerH(); } $('#bTime').setAttribute('aria-pressed', !trEl.hidden); }
+function playGo(id) {
+  if (!CLEAN && !DESIGN.on) sayEl.classList.add('on');
+  if (id === 'pick') pickChips();
+  else if (id === 'spokes' && isOrb() && !STATE.ch) spokeChips();
+  else if (id === 'mesh') meshChips();
+  else if (id === 'day') { RUN.on = false; if (PLACE.id === 'garden' && !DSG.active) { setHome(CH.wait); waitChips(); } else { chipsOff(); pillSet(`Your web: ${curNR()} spokes, ${mmText(gapMM(curNT()))} gaps.`); } }
+  else if (id === 'dayend') { chipsOff(); pillSet(RUN.sum); }
+  else chipsOff();
+  if (id === 'spokes' && STATE.ch) chipsOff();
+  tbarUI(); goalCheck(); updMenu();
+}
+function playUpd(dt) {
+  const id = STATE.id;
+  if (id === 'day' && STATE.run) runUpd(dt);
+  else if (id === 'day' && SP.mode === 'idle' && Math.hypot(SP.x - HOME.x, SP.y - HOME.y) < .2) { SP.mode = 'settle'; SP.t = 0; }
+}
+function playBtn(id) {
+  if (id === 'pick') { const nx = FLOW[PLACE.id][1]; start(); sound.unlock(); chipsOff(); prepare(nx); go(nx); return true; }
+  if (id === 'spokes' && !STATE.ch) { STATE.ch = 1; chipsOff(); pillSet(''); showStep(); feel('tap'); return true; }
+  if (id === 'mesh') { go('in'); return true; }
+  if (id === 'day') { if (!STATE.run) runStart(); return true; }
+  if (id === 'dayend') { if (WATCH.on) { go('free'); if (WATCH.on) WATCH.t = 0; } else glOpen('name'); return true; }
+  if (id === 'free') { const g = goalNext(); if (g && goalWhere(g) !== PLACE.id) { setPlace(goalWhere(g), 'pick'); return true; } if (isOrb()) { prepare('day'); go('day'); return true; } }
+  return false;
+}
+// what a hand (Just watch, Next) does on these steps: take the choice as it stands
+function playAct(id) {
+  if (id === 'pick' || id === 'mesh' || id === 'dayend') { playBtn(id); return true; }
+  if (id === 'day') { if (!STATE.run) playBtn(id); else RATE = 8; return true; }
+  if (id === 'spokes' && !STATE.ch) { playBtn(id); return false; }
+  return false;
+}
+// the points the glows sit on
+function stemPt() { const b = G.bridgeN[G.bridgeN.length - 1]; return [SX[b], SY[b]]; }
+function restPt() { if (isOrb()) return scr(0, .34 * R, 0); const d = Math.max(50, 1.8 * K0); return [SX[HUB] - d, SY[HUB] + d * .4]; }
+function bwaitPt() { const p = herPt(); return [p[0], p[1] - Math.max(48, 3 * BS * K0)]; }
+function lineTap(x, y) {
+  if (DRIFT.on || !G.bridgeN) return; const [sx, sy] = stemPt(), near = Math.hypot(x - sx, y - sy) < Math.max(70, 2.6 * K0) || Math.abs(x - sx) < 44 && y > sy - 160 && y < sy + 240;
+  if (!near) { pillTip(x < sx - 80 ? 'Tap the far stem, on the right, where it glows.' : 'Tap right on the glowing stem.'); return; }
+  const bR = G.bridgeN[G.bridgeN.length - 1]; Object.assign(DRIFT, { on: true, t: 0, from: [SP.x, SP.y], to: [X0[bR], Y0[bR]], caught: false }); sound.tick(300, .03, -.5); feel('tap');
+}
+
+// ── the moments between plays: goals and paths, naming your web, the doors after it
+const SHAREOK = !EMBED && !CLEAN && !params.has('class');
+let GLM = '';
+function glOpen(mode) {
+  start(); closeMenus(); closeCard(); sheetClose(); if (WATCH.on && mode !== 'goals') stopWatch(true); GLM = mode;
+  const c = goalCount(), nx = goalNext(); let h = '';
+  if (mode === 'name') {
+    const def = J.last5 && J.last5.n || `${PLACE.short} web, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+    h = `<div class="kk">Your web</div><h2>Name your web</h2><div class="web"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${curNR()} spokes · ${mmText(gapMM(curNT()))} gaps${CH.wait === 'leaf' && PLACE.id === 'garden' ? ' · waits in a leaf' : ''}${RUN.sum ? '<br>' + esc(RUN.sum) : ''}</div></div>
+      <input id="glName" maxlength="32" aria-label="Your web's name" value="${esc(def)}"><div class="row"><button class="b go" data-a="save">Save it</button>${SHAREOK ? '<button class="b" data-a="send">Send it</button>' : ''}</div><div class="lnk" id="glLnk"></div>`;
+  } else if (mode === 'doors') {
+    const w = (J.webs || [])[0];
+    h = `<div class="kk">What next</div><h2>${w ? 'Saved: “' + esc(w.n) + '”' : 'What next'}</h2><div class="cnt"><b>${c[0]}</b> of ${c[1]} goals</div>` + doorsHTML();
+  } else {
+    h = `<div class="kk">Goals and paths</div><h2>Goals</h2><div class="cnt"><b>${c[0]}</b> of ${c[1]} done</div>`
+      + (nx ? `<div class="nxt">Next: <b>${nx.h}</b>. ${nx.hint}</div>` : '<div class="nxt">Every goal is done. Play freely.</div>')
+      + '<ul>' + GOALS.map(g => `<li class="${g.done() ? 'ok' : g === nx ? 'nx' : ''}"><i>${g.done() ? '✓' : g === nx ? '›' : '·'}</i>${g.h}</li>`).join('') + '</ul>'
+      + `<h3>Paths</h3><div class="row"><button class="b go" data-a="showme">Show me from the start</button><button class="b" data-a="watch">Just watch</button>${GOALS[0].done() ? '<button class="b" data-a="free">Play freely</button>' : ''}</div>`
+      + `<h3>Jump to a step</h3><div class="row">${GROUPS[PLACE.id].map(([s, n], i) => `<button class="b" data-step="${s}">${i + 1}. ${n}</button>`).join('')}</div>`
+      + ((J.webs || []).length ? `<h3>Your webs</h3><div class="row">${J.webs.map((w, i) => `<button class="b" data-web="${i}">${esc(w.n)}</button>`).join('')}</div>` : '');
+  }
+  glEl.innerHTML = '<button class="x" aria-label="Close">×</button>' + h; glEl.classList.add('open'); glEl.removeAttribute('inert'); glEl.setAttribute('aria-hidden', 'false');
+  const cv = glEl.querySelector('canvas'); if (cv) webThumb(cv); feel('tap');
+}
+function glClose() { if (!glEl.classList.contains('open')) return; glEl.classList.remove('open'); glEl.setAttribute('aria-hidden', 'true'); glEl.setAttribute('inert', ''); const was = GLM; GLM = ''; if (was === 'doors' && STATE.id === 'dayend') go('free'); }
+function doorsHTML() {
+  const nx = goalNext(), other = GOALS.find(g => !g.done() && g.place && g.place !== PLACE.id) || GOALS.find(g => g.place && g.place !== PLACE.id && g.place !== 'garden');
+  const d = [];
+  if (isOrb()) d.push(['again', 'Try other spokes or gaps', 'Build it again and run another 8 hours.']);
+  if (other) d.push(['place:' + other.place, `Build with the ${PL.find(p => p.id === other.place).sp.toLowerCase()}`, PICK[other.place][2]]);
+  d.push(['free', 'Play freely', 'Send insects, change the weather, tear a gap: all in the Menu.']);
+  if (nx && nx.place && nx.place !== PLACE.id) d.sort((a, b) => (b[0] === 'place:' + nx.place) - (a[0] === 'place:' + nx.place));
+  return d.slice(0, 3).map(([k, b, s]) => `<button class="door" data-d="${k}"><b>${b}</b><small>${s}</small></button>`).join('');
+}
+function webThumb(cv) {
+  const c = cv.getContext('2d'), w = cv.width; c.clearRect(0, 0, w, w); let m = 0; for (let i = 0; i < NN; i++) m = Math.max(m, Math.abs(X0[i]), Math.abs(Y0[i]));
+  const k = w / 2 / (m || 1) * .95; c.lineWidth = 1; c.strokeStyle = 'rgba(244,239,228,.7)'; c.beginPath();
+  for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.temp) continue; c.moveTo(w / 2 + X0[SA[s]] * k, w / 2 + Y0[SA[s]] * k); c.lineTo(w / 2 + X0[SB[s]] * k, w / 2 + Y0[SB[s]] * k); } c.stroke();
+}
+function webNow(n) { return { n: String(n || '').slice(0, 32) || 'My web', p: PLACE.id, nr: curNR(), nt: curNT(), w: CH.wait, c: RUN.res ? RUN.res.caught.length : 0, d: new Date().toISOString().slice(0, 10) }; }
+function saveWebAs(n) { if (DSG.active) return webNow(n); const w = webNow(n); J.webs = [w].concat((J.webs || []).filter(x => x.n !== w.n)).slice(0, 12); saveJ(); return w; }
+function shareURL(w) { return location.origin + location.pathname + '#w=' + [w.p, w.nr, w.nt, w.w === 'leaf' ? 'l' : 'h', encodeURIComponent(w.n)].join('.'); }
+async function sendWeb(w) {
+  const url = shareURL(w), l = $('#glLnk'); if (l) l.textContent = url;
+  try { if (navigator.share) { await navigator.share({ title: 'Silk', text: `My web “${w.n}” in Silk: ${w.nr} spokes, ${meshWord(w.nt)} gaps. Build it yourself:`, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); pillTip('Link copied: paste it to send your web.'); } catch (e) {}
+}
+// a web sent by link (#w=garden.36.43.l.Name): its choices wait at Start; the page still starts at the beginning
+function readShare() {
+  if (!SHAREOK) return; const m = location.hash.match(/^#w=([^.]+)\.(\d+)\.(\d+)\.([hl])\.(.*)$/); if (!m) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  const p = PL.find(x => x.id === m[1] && x.kind === 'orb'); if (!p) return; const nr = +m[2], nt = +m[3]; if (!(nr >= 8 && nr <= 64 && nt >= 8 && nt <= 64)) return;
+  let n = ''; try { n = decodeURIComponent(m[5]).slice(0, 32); } catch (e) { n = 'A web'; }
+  CH.from = { p: p.id, nr, nt, w: m[4] === 'l' ? 'leaf' : 'hub', n }; CH.place = '';
+  return p.id;
+}
+glEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); sound.unlock();
+  if (b.matches('.x')) return glClose();
+  const a = b.dataset.a, d = b.dataset.d;
+  if (a === 'save' || a === 'send') { const w = saveWebAs($('#glName').value.trim()); if (a === 'send') sendWeb(w); else { feel('good'); glOpen('doors'); } return; }
+  if (a === 'showme') { glClose(); setPlace(PLACE.id, 'pick'); return; }
+  if (a === 'watch') { glClose(); startWatch(); return; }
+  if (a === 'free' || d === 'free') { glClose(); if (STATE.id !== 'free') { prepare('free'); go('free'); } return; }
+  if (d === 'again') { GLM = ''; glClose(); prepare('spokes'); go('spokes'); return; }
+  if (d && d.startsWith('place:')) { GLM = ''; glClose(); setPlace(d.slice(6), 'pick'); return; }
+  if (b.dataset.step) { glClose(); if (WATCH.on) stopWatch(true); prepare(b.dataset.step); go(b.dataset.step); return; }
+  if (b.dataset.web !== undefined) { const w = J.webs[+b.dataset.web]; if (!w) return; glClose(); CH.from = { p: w.p, nr: w.nr, nt: w.nt, w: w.w, n: w.n }; CH.place = ''; setPlace(w.p, 'pick'); }
+});
+glEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'glName') { e.preventDefault(); glEl.querySelector('[data-a=save]').click(); } });
+document.addEventListener('pointerdown', e => { if (glEl.classList.contains('open') && !e.target.closest('#gl') && GLM !== 'name') glClose(); }, true);
+
+// ── the Menu: what used to sit on screen
+function updMenu() { const built = isOrb() && BLD.done; $('#bShare').style.opacity = built || (J.webs || []).length ? '' : .45; }
+$('#bGoals').addEventListener('click', () => glOpen('goals'));
+$('#bShare').addEventListener('click', () => { if (!(isOrb() && BLD.done)) { pillTip('Build a web first, then name it here.'); return; } glOpen('name'); });
+$('#bLandM').addEventListener('click', e => { start(); if (STATE.id !== 'free') { pillTip('What lands opens once you play freely, after Show me.'); return; } e.stopPropagation(); setTimeout(() => { landPop.classList.add('open'); landUI(); }, 70); feel('tap'); });
+$('#bTime').addEventListener('click', () => { TB.force = trEl.hidden; TB.off = !TB.force; tbarUI(); });
+$('#bTimeX').addEventListener('click', e => { e.stopPropagation(); TB.force = false; TB.off = true; tbarUI(); });
+
 // ═════ i-main.js
 // ───────────────────────────────────────────── the loop
 const perf = { u: 0, r: 0, fps: 60, frames: [] };
@@ -3507,7 +3955,7 @@ function update(dt) {
   if (RATE < 0) { if (rewindUpd(dt)) { physics(dt, 24); spiderUpd(dt); if (RATE < 0) return; } }
   // fast forward: everything runs 4 or 8 times as fast; the web's physics keeps its small steps and only takes more of them
   const d = dt * Math.max(1, RATE);
-  for (const f of flies) { f.t += d; if (f.st === 'fly' && f.t >= f.dur) stickFly(f); if (f.st === 'walk' && f.t >= f.dur) { stickFly(f); } }
+  for (const f of flies) { f.t += d; if (f.st === 'fly' && f.t >= f.dur) { if (f.pass) passFly(f); else { stickFly(f); if (f.tear) tearFly(f); } } if (f.st === 'walk' && f.t >= f.dur) { stickFly(f); } }
   for (const l of leaves) { l.t += d; if (l.st === 'fall' && l.t >= 3.2) stickLeaf(l); }
   for (let i = leaves.length - 1; i >= 0; i--) if (leaves[i].st === 'off' && leaves[i].t > 2) leaves.splice(i, 1);
   if (webby()) {
@@ -3543,7 +3991,7 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 function boot() {
   if (CLEAN) document.body.classList.add('clean');
   hpInit(); uiSound(); $('#bDot').setAttribute('aria-pressed', DOT); jrBadge();
-  const pl = params.get('place'), st = params.get('step');
+  const pl = readShare() || params.get('place'), st = params.get('step');
   setPlace(PL.some(p => p.id === pl) ? pl : 'garden'); if (!PLACE) setPlace('garden');
   if (st && FLOW[PLACE.id].includes(st)) { start(); prepare(st); go(st); }
   else if (CLEAN) { prepare('free'); go('free'); FREE.t = 2.5; }
@@ -3559,6 +4007,10 @@ function boot() {
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__silk = { sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
     get PREY() { return PREY; }, get PLACE() { return PLACE.id; }, get T() { return T; },
+    subject() { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const add = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }; if (webby()) for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.anchor) continue; add(SX[SA[s]], SY[SA[s]]); add(SX[SB[s]], SY[SB[s]]); } const p = herPt(), r = Math.max(14, 1.6 * BS * K0); add(p[0] - r, p[1] - r); add(p[0] + r, p[1] + r); return [a + FXo, b + FYo, c + FXo, d + FYo]; },
+    rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
+    nodeXY: i => [SX[i] + FXo, SY[i] + FYo], preyXY: () => { if (!PREY) return null; const p = flyScreen(PREY); return [p[0] + FXo, p[1] + FYo]; }, spokeEnd: i => { const r = RADS[i], e = r.nodes[r.nodes.length - 1]; return [SX[e] + FXo, SY[e] + FYo]; },
+    CH, RUN, GOALS, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
     go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], herPt: () => { const p = herPt(); return [p[0] + FXo, p[1] + FYo]; }, dReal, dName, sheetOpen, sheetClose, scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
