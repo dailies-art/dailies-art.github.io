@@ -1271,7 +1271,7 @@ function shellSprite(kind, R, key, A, z) {
     // each whorl's roundness: a light band just inside the suture line, a dark one just outside it
     const spiral = (off, th0 = 0) => { q.beginPath(); for (let i = 0; i <= 160; i++) { const th = th0 + i / 160 * (turns * TAU - th0), [x, y] = sp(th), d = off * Math.exp(k * th); i ? q.lineTo(x + d, y + d * .6) : q.moveTo(x + d, y + d * .6); } q.stroke(); };
     q.lineCap = 'round'; q.strokeStyle = rgbS(c0, -.5, .75); q.lineWidth = Math.max(.6, R * .06); spiral(0, TAU);
-    q.strokeStyle = rgbS(mixc(c0, [200, 190, 200], .25), .4, .5); q.lineWidth = Math.max(.5, R * .07); spiral(-R * .07, TAU);
+    q.strokeStyle = rgbS(mixc(c0, [200, 186, 210], .3), .45, .7); q.lineWidth = Math.max(.5, R * .07); spiral(-R * .07, TAU);
     // fine spiral cords and growth lines
     q.strokeStyle = rgbS(c0, -.25, .3); q.lineWidth = Math.max(.3, R * .015); for (let c = 1; c < (z > 1.5 || R > 30 ? 7 : 4); c++) spiral(R * .035 * c - R * .02, TAU * .5);
     q.strokeStyle = rgbS(c0, .2, .16); q.lineWidth = Math.max(.3, R * .012); for (let i = 0; i < 40; i++) { const th = r() * turns * TAU * .9, [x, y] = sp(th), [x2, y2] = sp(th + TAU); q.beginPath(); q.moveTo(x, y); q.lineTo(lerp(x, x2, .8), lerp(y, y2, .8)); q.stroke(); }
@@ -1286,7 +1286,37 @@ function shellSprite(kind, R, key, A, z) {
     q.fillStyle = 'rgba(255,255,255,.45)'; ell(q, -R * .32, -R * .4, R * .24, R * .1, -.5); q.fill();
   });
 }
+// a shell from the side, as a field guide plates it: the spire of whorls rising to the apex, the sutures between them, and the opening at the
+// lower right. The black turban (a top shell): a low cone of rounded whorls, purple-black, worn to pearl at the apex
+const SPIRE = { turban: [.95, 4], top: 1.05, peri: [1.05, 4], nucella: [1.45, 5], drupe: [1.1, 4], whelk: [1.6, 6], ishidatami: [.85, 4], nerite: [.62, 3], flat: [.7, 3] };
+function shellSide(g, R, kind, A, open) {
+  const C = SHC[kind] || SHC.peri, sp = Array.isArray(SPIRE[kind]) ? SPIRE[kind] : [1, 4], c0 = hex(A && A.col && !A.shellk ? A.col : C[0]), c1 = hex(A && A.pat && !A.shellk ? A.pat : C[1]), lip = hex(C[2]), r = mulberry32(hashStr(kind + 'side'));
+  const H = R * 2 * sp[0], nW = sp[1], base = R * .62, wid = k => R * Math.pow(.62, k), ys = k => base - H * (1 - Math.pow(.62, k)) / (1 - Math.pow(.62, nW + 1)) * 1.02;
+  shadowAt(g, 0, base - R * .05, R * 1.25, R * .3, .5);
+  // the outline: each whorl a rounded shoulder, stacked up to the apex
+  const outline = () => { g.beginPath(); g.moveTo(-wid(0) * .95, base - R * .1); for (let k = 0; k <= nW; k++) { const y0 = ys(k), y1 = ys(k + 1), w = wid(k); g.quadraticCurveTo(-w * 1.04, (y0 + y1) / 2, -wid(k + 1) * .98, y1); } g.lineTo(0, ys(nW + 1) - R * .06); for (let k = nW; k >= 0; k--) { const y0 = ys(k), y1 = ys(k + 1), w = wid(k); g.lineTo(wid(k + 1) * .98, y1); g.quadraticCurveTo(w * 1.04, (y0 + y1) / 2, w * .95, y0 - (k ? 0 : R * .1)); } g.quadraticCurveTo(0, base + R * .28, -wid(0) * .95, base - R * .1); g.closePath(); };
+  outline(); const gr = g.createLinearGradient(-R, 0, R, 0); gr.addColorStop(0, rgbS(c0, .18)); gr.addColorStop(.35, rgbS(c0, .05)); gr.addColorStop(.75, rgbS(c0, -.3)); gr.addColorStop(1, rgbS(c0, -.55)); g.fillStyle = gr; g.fill();
+  g.save(); g.clip();
+  for (let k = 0; k <= nW; k++) { const y0 = ys(k), y1 = ys(k + 1), w = wid(k);   // each whorl lit at its shoulder, shaded down into the suture
+    const wg = g.createLinearGradient(0, y1, 0, y0); wg.addColorStop(0, rgbS(c0, -.35, .7)); wg.addColorStop(.25, rgbS(mixc(c0, [150, 110, 160], .22), .25, .45)); wg.addColorStop(1, rgbS(c0, -.1, 0)); g.fillStyle = wg; g.fillRect(-R * 1.3, y1, R * 2.6, y0 - y1);
+    g.strokeStyle = rgbS(c0, -.6, .85); g.lineWidth = Math.max(.6, R * .035); g.beginPath(); g.moveTo(-w * 1.1, y1 + R * .02); g.quadraticCurveTo(0, y1 + R * .1 * Math.pow(.62, k), w * 1.1, y1 + R * .02); g.stroke();
+    g.strokeStyle = rgbS(c1, .15, .3); g.lineWidth = Math.max(.4, R * .012); for (let q = 1; q < 4; q++) { const yy = lerp(y1, y0, q / 4); g.beginPath(); g.moveTo(-w * 1.1, yy); g.quadraticCurveTo(0, yy + R * .06, w * 1.1, yy); g.stroke(); } }
+  for (let i = 0; i < 26; i++) { const x = (r() - .5) * R * 1.8, y = lerp(ys(nW), base, r()); g.strokeStyle = rgbS(c0, .3, .15); g.lineWidth = Math.max(.4, R * .01); g.beginPath(); g.moveTo(x, y); g.lineTo(x + R * .05, y + R * .2); g.stroke(); }   // growth lines
+  if (A && A.check || kind === 'ishidatami') for (let i = 0; i < 40; i++) { const x = (r() - .5) * R * 1.7, y = lerp(ys(nW), base, r()); g.fillStyle = rgba(c1, .75); g.fillRect(x, y, R * .1, R * .07); }
+  // worn places show the pearly layer under the dark outer coat: most of all at the apex
+  const ay = ys(nW + 1), ag = g.createRadialGradient(-R * .03, ay + R * .08, 0, 0, ay + R * .12, R * .42); ag.addColorStop(0, 'rgba(242,226,214,.95)'); ag.addColorStop(.4, 'rgba(206,178,190,.7)'); ag.addColorStop(1, 'rgba(160,130,150,0)'); g.fillStyle = ag; g.fillRect(-R, ay - R * .1, R * 2, R * .7);
+  g.restore();
+  // the opening, lower right: a pearly lip round the dark inside (and the horny trapdoor shut in it, if shut)
+  const ox = R * .42, oy = base - R * .05, orx = R * .42, ory = R * .36;
+  const og = g.createRadialGradient(ox - orx * .3, oy - ory * .3, 0, ox, oy, orx * 1.1); og.addColorStop(0, '#f4ece6'); og.addColorStop(.6, rgba(lip, 1)); og.addColorStop(1, 'rgba(150,120,140,1)'); g.fillStyle = og; ell(g, ox, oy, orx, ory, -.35); g.fill();
+  g.fillStyle = rgbS(c0, -.7, 1); ell(g, ox + orx * .1, oy + ory * .05, orx * .66, ory * .64, -.35); g.fill();
+  if (!open) { g.fillStyle = '#5a3a26'; ell(g, ox + orx * .12, oy + ory * .07, orx * .55, ory * .52, -.35); g.fill(); g.strokeStyle = 'rgba(30,18,10,.6)'; g.lineWidth = Math.max(.4, R * .012); for (let i = 1; i < 5; i++) { ell(g, ox + orx * .12 + i * R * .01, oy + ory * .07, orx * .11 * i, ory * .1 * i, -.35); g.stroke(); } }
+  g.fillStyle = 'rgba(255,255,255,.4)'; ell(g, -R * .45, ys(1), R * .12, R * .35, .25); g.fill();
+  return { ox, oy, orx, ory };
+}
 function drawSnail(g, I, t, big) {
+  if (big) { const R = I.s * .42; g.save(); g.translate(0, R * .25); if (I.act > .3) { g.fillStyle = 'rgba(70,58,52,.95)'; ell(g, R * .7, R * .62, R * .9 * I.act, R * .2); g.fill(); g.strokeStyle = 'rgba(60,48,42,.95)'; g.lineWidth = R * .05; g.lineCap = 'round'; g.beginPath(); g.moveTo(R * 1.3, R * .5); g.quadraticCurveTo(R * 1.6, R * .2, R * 1.75, R * .05); g.stroke(); }
+    shellSide(g, R, I.A.kind || 'peri', I.A, I.act > .3); g.restore(); return; }
   const A = I.A, s = I.s * .5, z = big ? 1 : DPR;
   shadowAt(g, 0, 0, s * 1.2, s * 1.1, .4);
   if (I.act > .1) { g.fillStyle = 'rgba(70,60,52,.8)'; ell(g, s * .55, 0, s * .75 * I.act, s * .42, 0); g.fill(); g.strokeStyle = 'rgba(60,50,44,.85)'; g.lineWidth = Math.max(.6, s * .09); g.lineCap = 'round';
@@ -1294,6 +1324,20 @@ function drawSnail(g, I, t, big) {
   stampS(g, shellSprite(A.kind || 'peri', s, I.id + (I.seed | 0), A, z), 0, 0, 0); gloss(g, -s * .25, -s * .35, s * .4, s * .18, -.6, I.wet ? .45 : .28);
 }
 function drawHermit(g, I, t, big) {
+  if (big) {   // the plate: its borrowed shell from the side, and the crab out of the opening: eyes on stalks, the antennae, the big right claw, two pairs of walking legs
+    const A = I.A, R = I.s * .4, leg = hex(A.leg || '#7a4a3a'), band = hex(A.band || '#eee'), claw = hex(A.claw || '#8a5a40'); g.save(); g.translate(-R * .3, -R * .05);
+    const o = shellSide(g, R, A.shell || 'peri', { shellk: 1 }, true), cx = o.ox + o.orx * .2, cy = o.oy, w = Math.sin(t * 1.6) * .04; g.translate(o.ox, o.oy); g.scale(1.55, 1.55); g.translate(-o.ox, -o.oy);
+    for (let i = 1; i >= 0; i--) { const bx = cx + R * .05, by = cy + R * (.08 + i * .08), kx = bx + R * (.55 - i * .1), ky = by + R * (.12 + i * .05), tx = kx + R * (.35 - i * .05), ty = ky + R * .5;
+      limb(g, bx, by, kx, ky, R * .14, R * .12, leg); limb(g, kx, ky, tx, ty, R * .11, R * .03, leg, .08); g.strokeStyle = rgba(band, .95); g.lineWidth = R * .06; g.lineCap = 'butt'; g.beginPath(); g.moveTo(lerp(bx, kx, .5), lerp(by, ky, .5) - R * .06); g.lineTo(lerp(bx, kx, .5) + R * .01, lerp(by, ky, .5) + R * .06); g.moveTo(lerp(kx, tx, .35) - R * .05, lerp(ky, ty, .35)); g.lineTo(lerp(kx, tx, .35) + R * .05, lerp(ky, ty, .35)); g.stroke(); }
+    // the claws: the right one big, the left smaller, folded in front of the face
+    for (const [sz, dy] of [[.7, -.12], [1, .02]]) { const bx = cx + R * .1, by = cy + R * dy, kx = bx + R * .3 * sz, ky = by - R * .02, px = kx + R * .25 * sz, py = ky + R * .02;
+      limb(g, bx, by, kx, ky, R * .16 * sz, R * .15 * sz, claw); const pg = g.createRadialGradient(px - R * .06, py - R * .07, 0, px, py, R * .26 * sz); pg.addColorStop(0, rgbS(claw, .3)); pg.addColorStop(1, rgbS(claw, -.4)); g.fillStyle = pg; ell(g, px, py, R * .24 * sz, R * .14 * sz, .1 + w); g.fill();
+      for (const f of [-1, 1]) limb(g, px + R * .17 * sz, py + f * R * .04 * sz, px + R * .42 * sz, py + f * R * .02 * sz + R * .05 * sz, R * .08 * sz, R * .015, claw, -.05);
+      g.fillStyle = 'rgba(255,255,255,.5)'; for (let q = 0; q < 5; q++) { g.beginPath(); g.arc(px - R * .1 * sz + q * R * .05 * sz, py - R * .06 * sz, R * .012, 0, TAU); g.fill(); } }
+    // eyes on stalks and the long antennae
+    for (const q of [0, 1]) { const sx = cx + R * (.2 + q * .06), sy = cy - R * (.18 + q * .02), ex = sx + R * .12, ey = sy - R * .28; limb(g, sx, sy, ex, ey, R * .06, R * .05, leg, .2); g.fillStyle = '#121010'; g.beginPath(); g.arc(ex, ey, R * .06, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(ex - R * .02, ey - R * .02, R * .018, 0, TAU); g.fill(); }
+    g.strokeStyle = rgba(hex(A.ant || '#c55'), .95); g.lineWidth = Math.max(.6, R * .018); for (const q of [0, 1]) { g.beginPath(); g.moveTo(cx + R * .3, cy - R * .2); g.quadraticCurveTo(cx + R * (.8 + q * .2), cy - R * (.9 + q * .1) + Math.sin(t * 2 + q) * R * .05, cx + R * (1.3 + q * .1), cy - R * (.6 - q * .3)); g.stroke(); }
+    g.restore(); return; }
   const A = I.A, s = I.s * .5, k = I.k == null ? 1 : I.k, z = big ? 1 : DPR, leg = hex(A.leg || '#7a4a3a'), band = hex(A.band || '#eee'), claw = hex(A.claw || '#8a5a40');
   shadowAt(g, 0, 0, s * 1.4, s * 1.2, .4);
   if (k > .05) {   // legs, claws and eyes out of the shell's mouth, at the front (+x)
@@ -1425,43 +1469,56 @@ function drawWeed(g, F, t, big) {
 const OARM = { 'red-octopus': 3.8, 'day-octopus': 5, 'madako': 4 };
 function drawOct(g, I, t, big) {
   const A = I.A, c = I.c || hex(A.col), m = I.mot || 0, pp = I.pap || 0, jet = I.jet || 0, sk = (k, a = 1) => rgba(shade(c, k), a), r = mulberry32(I.seed || 21);
-  const ratio = OARM[I.id] || 4, ML = I.s * .2 * 3.8 / (2.2 + ratio * .42), aL = ML * ratio, cr = ML * .3, spot = hex(A.spot || '#f3e0d2');
-  const br = 1 + .05 * Math.sin(t * 2.1 + (I.ph || 0));   // it breathes: the mantle swells a little as water is drawn in
-  shadowAt(g, -ML * .3, 0, ML * 1.6 * (1 - jet * .3), ML * 1.35 * (1 - jet * .45), .38);
-  // the arms: R1–R4 and L1–L4, the first pair reaching forward, the fourth back along the mantle
-  const BA = [.3, .85, 1.4, 1.95], arms = [];
-  for (let i = 0; i < 8; i++) { const sd = i < 4 ? 1 : -1, j = i % 4, ph = (I.ph || 0) + i * 1.7, b0 = sd * (BA[j] + (r() - .5) * .18), base = lerp(b0, sd * (.06 + j * .05), jet);
-    const len = aL * (.9 + r() * .14) * (1 + jet * .1), n = big ? 30 : 18, wav = (1.6 + r() * 1.4) * (r() < .5 ? -1 : 1) * (1 - jet * .9), wph = r() * 6, tipc = sd * (3.4 + r() * 2.2) * (1 - jet * .85), drift = Math.sin(t * .4 + ph) * .5 * (1 - jet);
-    let x = Math.cos(base) * cr, y = Math.sin(base) * cr, a = base - sd * j * .2 * (1 - jet); const P = [];
-    // each arm lies in loose waves along most of its length, and curls up tight at its tip (the arm's full length is kept: it is only bent)
-    for (let k = 0; k <= n; k++) { P.push([x, y, a]); const u = k / n; a += (wav * Math.cos(u * 5.5 + wph + drift) * (1 - u) * .7 + tipc * smst(.55, 1, u) * 2.2 - sd * .25 * (1 - jet)) / n; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; }
-    arms.push({ P, sd: Math.sign(tipc || sd), n }); }
-  const aw = (k, n) => ML * .27 * Math.sqrt(ratio / 3.8) * Math.pow(1 - k / n, .85) + ML * .015;
-  const edge = (P, n, k, s) => { const [x, y, a] = P[k], w = aw(k, n) * s; return [x - Math.sin(a) * w, y + Math.cos(a) * w]; };
-  const armPath = (P, n, s, k0 = 0) => { g.beginPath(); for (let k = k0; k <= n; k++) { const [x, y] = edge(P, n, k, s); k > k0 ? g.lineTo(x, y) : g.moveTo(x, y); } const [tx, ty] = P[n]; g.lineTo(tx, ty); for (let k = n; k >= k0; k--) { const [x, y] = edge(P, n, k, -s); g.lineTo(x, y); } g.closePath(); };
-  for (const { P, n, sd } of arms) {
-    armPath(P, n, 1.15); g.fillStyle = sk(-.55, .85); g.fill();                       // its dark edge
-    armPath(P, n, 1); const [x0, y0] = P[0], [x1, y1] = P[n >> 1]; const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, sk(-.12)); gr.addColorStop(1, sk(.06)); g.fillStyle = gr; g.fill();
-    // the suckers: pale beads along the inside of the bend, and open discs where the tip curls over
-    for (let k = 2; k < n; k += 1) { const u = k / n, w = aw(k, n); if (u < .62) { if (k % 2) continue; const [ex, ey] = edge(P, n, k, -sd * .92); g.fillStyle = rgba(mixc(c, spot, .7), .85); g.beginPath(); g.arc(ex, ey, w * .26, 0, TAU); g.fill(); }
-      else { for (const off of [-.38, .38]) { const [ex, ey] = edge(P, n, k, off), rr = w * .3; g.fillStyle = rgba(mixc(c, spot, .82), .95); g.beginPath(); g.arc(ex, ey, rr, 0, TAU); g.fill(); g.fillStyle = sk(-.35, .8); g.beginPath(); g.arc(ex, ey, rr * .42, 0, TAU); g.fill(); } } }
-    // the light along its top
-    g.strokeStyle = sk(.38, .45); g.lineWidth = Math.max(.4, ML * .035); g.beginPath(); for (let k = 0; k <= n * .75; k++) { const [ex, ey] = edge(P, n, k, .35); k ? g.lineTo(ex, ey) : g.moveTo(ex, ey); } g.stroke();
+  const ratio = OARM[I.id] || 4, ML = I.s * .25 * 3.8 / (2.4 + ratio * .4), aL = ML * ratio, cr = ML * .32, spot = hex(A.spot || '#f3e0d2'), under = mixc(c, spot, .5);
+  const br = 1 + .05 * Math.sin(t * 2.1 + (I.ph || 0)), Lt = lv(I.hd || 0), er = ML * .15;
+  // each arm is about as thick as the eye at its base and tapers smoothly to a fine tip (an estimate, from photographs)
+  const w0 = ML * .42 * (1 - jet * .25), aw = u => w0 * Math.pow(1 - u, .62) + ML * .014;
+  // the arms: R1–R4 and L1–L4. Resting: spread round the head, lying in loose curves, tips curled outward. Fleeing: drawn together behind it
+  const BA = big ? [.38, 1.02, 1.72, 2.42] : [.32, .92, 1.55, 2.2], arms = [];
+  for (let i = 0; i < 8; i++) { const sd = i < 4 ? 1 : -1, j = i % 4, ph = (I.ph || 0) + i * 1.7, b0 = sd * (BA[j] + (r() - .5) * .16), base = lerp(b0, sd * (.05 + j * .045), jet);
+    const len = aL * (.88 + r() * .14) * (1 + jet * .1), n = big ? 40 : 24, wav = (big ? 1.5 + r() * .9 : 2.6 + r() * 1.3) * (r() < .5 ? -1 : 1) * (1 - jet * .9), wph = r() * 6, drift = Math.sin(t * .4 + ph) * .4 * (1 - jet);
+    const tipc = sd * (big ? 5.5 + r() * 2.5 : 5 + r() * 2.5) * (1 - jet * .85), bow = sd * (big ? .7 : .45) * (1 - jet);
+    let x = Math.cos(base) * cr, y = Math.sin(base) * cr, a = base; const P = [];
+    for (let k = 0; k <= n; k++) { P.push([x, y, a, k / n]); const u = k / n; a += (wav * Math.cos(u * (big ? 3.4 : 4.4) + wph + drift) * (1 - u) * .8 + tipc * smst(.42, 1, u) * 2.6 + bow) / n; x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; }
+    arms.push({ P, n, j, sd, turned: big && (i === 1 || i === 6) }); }
+  const edge = (P, k, s) => { const [x, y, a, u] = P[k], w = aw(u) * .5 * s; return [x - Math.sin(a) * w, y + Math.cos(a) * w]; };
+  const armPath = (P, n, s, dx = 0, dy = 0) => { g.beginPath(); for (let k = 0; k <= n; k++) { const [x, y] = edge(P, k, s); k ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy); } const [tx, ty, ta, tu] = P[n]; g.arc(tx + dx, ty + dy, aw(tu) * .5 * s, ta + Math.PI / 2, ta - Math.PI / 2, true); for (let k = n; k >= 0; k--) { const [x, y] = edge(P, k, -s); g.lineTo(x + dx, y + dy); } g.closePath(); };
+  // the contact shadow: under the whole animal, then under each arm
+  shadowAt(g, -ML * .35, 0, ML * 1.5 * (1 - jet * .3), ML * 1.25 * (1 - jet * .45), .4);
+  for (const { P, n } of arms) { armPath(P, n, 1, ML * .07, ML * .1); g.fillStyle = 'rgba(0,0,0,.24)'; g.fill(); }
+  const order = [...arms].sort((p, q) => q.j - p.j);
+  for (const { P, n, sd, turned } of order) {
+    armPath(P, n, 1.14); g.fillStyle = sk(-.58, .9); g.fill();
+    armPath(P, n, 1); const [x0, y0] = P[0], [x1, y1] = P[n]; const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, turned ? rgbS(under, -.05) : sk(-.1)); gr.addColorStop(1, turned ? rgbS(under, .12) : sk(.1)); g.fillStyle = gr; g.fill();
+    // roundness: the side away from the light in shade, a soft light down the side toward it
+    g.lineCap = 'round';
+    for (let k = 0; k < n; k++) { const [x, y, a, u] = P[k], [xb, yb] = P[k + 1], nx = -Math.sin(a), ny = Math.cos(a), lit = Math.sign(nx * Lt[0] + ny * Lt[1]) || 1, w = aw(u);
+      g.strokeStyle = sk(-.4, .4); g.lineWidth = w * .32; g.beginPath(); g.moveTo(x - nx * w * .3 * lit, y - ny * w * .3 * lit); g.lineTo(xb - nx * w * .3 * lit, yb - ny * w * .3 * lit); g.stroke();
+      g.strokeStyle = sk(.38, .4); g.lineWidth = w * .2; g.beginPath(); g.moveTo(x + nx * w * .22 * lit, y + ny * w * .22 * lit); g.lineTo(xb + nx * w * .22 * lit, yb + ny * w * .22 * lit); g.stroke(); }
+    // suckers: two rows along an arm turned to show its underside; elsewhere a pale bead inside each bend and open discs where the tip curls over
+    for (let k = 1; k < n; k++) { const [x, y, a, u] = P[k], w = aw(u);
+      if (turned) { if (u < .08) continue; for (const off of [-.24, .24]) { const ex = x - Math.sin(a) * w * off, ey = y + Math.cos(a) * w * off, rr = w * .2; g.fillStyle = rgbS(under, .35, .95); g.beginPath(); g.arc(ex, ey, rr, 0, TAU); g.fill(); g.fillStyle = rgbS(under, -.35, .8); g.beginPath(); g.arc(ex, ey, rr * .45, 0, TAU); g.fill(); } continue; }
+      if (u < .6) { if (k % 2) continue; const [ex, ey] = edge(P, k, -sd * .8); g.fillStyle = rgba(mixc(c, spot, .65), .75); g.beginPath(); g.arc(ex, ey, w * .13, 0, TAU); g.fill(); }
+      else { const [ex, ey] = edge(P, k, -sd * .45), rr = w * .2; g.fillStyle = rgba(mixc(c, spot, .8), .9); g.beginPath(); g.arc(ex, ey, rr, 0, TAU); g.fill(); g.fillStyle = sk(-.35, .7); g.beginPath(); g.arc(ex, ey, rr * .45, 0, TAU); g.fill(); } }
   }
-  // the web between the arms' bases
-  g.beginPath(); arms.map(({ P, n }) => P[Math.round(n * .14)]).sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0])).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = sk(-.12, .92); g.fill();
-  // the head, then the mantle behind it, with mottle and papillae
-  const hx = -ML * .12, hy = 0, hrx = ML * .34, hry = ML * .42, mx = -ML * (.78 + jet * .1), mrx = ML * .56 * (1 + jet * .12), mry = ML * .44 * br * (1 - jet * .15);
-  const hg = g.createRadialGradient(hx - hrx * .3, -hry * .35, hrx * .1, hx, 0, hry * 1.1); hg.addColorStop(0, sk(.22)); hg.addColorStop(1, sk(-.25)); g.fillStyle = hg; ell(g, hx, hy, hrx, hry); g.fill();
-  shadowAt(g, mx + ML * .1, 0, mrx * 1.05, mry * 1.05, .35);
-  const mg = g.createRadialGradient(mx - mrx * .35, -mry * .45, mrx * .08, mx, 0, mrx * 1.1); mg.addColorStop(0, sk(.32)); mg.addColorStop(.55, sk(.02)); mg.addColorStop(1, sk(-.42)); g.fillStyle = mg; ell(g, mx, 0, mrx, mry); g.fill();
-  g.save(); g.beginPath(); g.ellipse(mx, 0, mrx, mry, 0, 0, TAU); g.ellipse(hx, hy, hrx, hry, 0, 0, TAU); g.clip();
-  for (let k = 0; k < (big ? 90 : 34); k++) { const x = mx + (r() - .35) * mrx * 2.6, y = (r() - .5) * mry * 2.2, s2 = ML * (.03 + r() * .07); g.fillStyle = r() < .55 ? sk(-.5, .25 + .5 * m) : rgba(mixc(c, spot, .6), .2 + .55 * m); ell(g, x, y, s2, s2 * .7, r() * 3); g.fill(); }
-  for (let k = 0; k < (big ? 60 : 22); k++) { const x = mx + (r() - .35) * mrx * 2.5, y = (r() - .5) * mry * 2, s2 = ML * (.025 + r() * .035) * (.35 + pp); g.fillStyle = sk(-.4, .6); g.beginPath(); g.arc(x + s2 * .3, y + s2 * .35, s2, 0, TAU); g.fill(); g.fillStyle = sk(.3, .9); g.beginPath(); g.arc(x, y, s2, 0, TAU); g.fill(); }
+  // the web between the arms' bases, scalloped between each pair
+  const wp = arms.map(({ P, n }) => P[Math.round(n * (.26 - jet * .1))]).sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]));
+  g.beginPath(); wp.forEach(([x, y], k) => { const [px, py] = wp[(k + wp.length - 1) % wp.length]; if (!k) g.moveTo(x, y); else g.quadraticCurveTo((x + px) * .42, (y + py) * .42, x, y); }); { const [x, y] = wp[0], [px, py] = wp[wp.length - 1]; g.quadraticCurveTo((x + px) * .42, (y + py) * .42, x, y); }
+  const wg = g.createRadialGradient(0, 0, cr * .5, 0, 0, ML * .9); wg.addColorStop(0, sk(-.02)); wg.addColorStop(1, sk(-.25)); g.fillStyle = wg; g.fill();
+  // the head, then the mantle behind it: rounded and lit, its skin textured, mottled and (over rough ground) raised in papillae
+  const hx = -ML * .12, hrx = ML * .36, hry = ML * .44, mx = -ML * (.8 + jet * .1), mrx = ML * .58 * (1 + jet * .12), mry = ML * .46 * br * (1 - jet * .15);
+  const hg = g.createRadialGradient(hx + Lt[0] * hrx * .4, Lt[1] * hry * .4, hrx * .1, hx, 0, hry * 1.1); hg.addColorStop(0, sk(.24)); hg.addColorStop(1, sk(-.3)); g.fillStyle = hg; ell(g, hx, 0, hrx, hry); g.fill();
+  shadowAt(g, mx + ML * .12, 0, mrx * 1.05, mry * 1.05, .3);
+  const mg = g.createRadialGradient(mx + Lt[0] * mrx * .4, Lt[1] * mry * .45, mrx * .08, mx, 0, mrx * 1.1); mg.addColorStop(0, sk(.34)); mg.addColorStop(.55, sk(.02)); mg.addColorStop(1, sk(-.48)); g.fillStyle = mg; ell(g, mx, 0, mrx, mry); g.fill();
+  g.save(); g.beginPath(); g.ellipse(mx, 0, mrx, mry, 0, 0, TAU); g.ellipse(hx, 0, hrx, hry, 0, 0, TAU); g.clip();
+  for (let k = 0; k < (big ? 260 : 70); k++) { const x = mx + (r() - .3) * mrx * 2.6, y = (r() - .5) * mry * 2.2; g.fillStyle = r() < .5 ? sk(-.4, .3) : sk(.25, .25); g.beginPath(); g.arc(x, y, ML * (.012 + r() * .014), 0, TAU); g.fill(); }   // fine skin texture
+  for (let k = 0; k < (big ? 70 : 26); k++) { const x = mx + (r() - .35) * mrx * 2.6, y = (r() - .5) * mry * 2.2, s2 = ML * (.03 + r() * .07); g.fillStyle = r() < .55 ? sk(-.5, .2 + .5 * m) : rgba(mixc(c, spot, .6), .15 + .55 * m); ell(g, x, y, s2, s2 * .7, r() * 3); g.fill(); }
+  for (let k = 0; k < (big ? 46 : 18); k++) { const x = mx + (r() - .35) * mrx * 2.5, y = (r() - .5) * mry * 2, s2 = ML * (.022 + r() * .03) * (.4 + pp); g.fillStyle = sk(-.4, .55); g.beginPath(); g.arc(x + s2 * .3, y + s2 * .35, s2, 0, TAU); g.fill(); g.fillStyle = sk(.3, .9); g.beginPath(); g.arc(x, y, s2, 0, TAU); g.fill(); }
   g.restore();
-  gloss(g, mx - mrx * .3, -mry * .4, mrx * .55, mry * .28, -.3, .38);
-  // the eyes: raised bumps at the sides of the head, a gold iris and a dark bar of pupil across it
-  for (const sd of [-1, 1]) { const ex = hx - ML * .06, ey = sd * hry * .78, er = ML * .15; g.fillStyle = sk(-.3); g.beginPath(); g.arc(ex + er * .15, ey + er * .2, er * 1.15, 0, TAU); g.fill(); g.fillStyle = sk(.12); g.beginPath(); g.arc(ex, ey, er * 1.05, 0, TAU); g.fill();
+  g.strokeStyle = sk(-.6, .45); g.lineWidth = Math.max(.5, ML * .025); ell(g, mx, 0, mrx, mry); g.stroke();
+  gloss(g, mx + Lt[0] * mrx * .35, Lt[1] * mry * .4, mrx * .5, mry * .26, Math.atan2(Lt[1], Lt[0]), .4);
+  // the eyes: raised at the sides of the head, a gold iris and a dark bar of pupil
+  for (const sd of [-1, 1]) { const ex = hx - ML * .06, ey = sd * hry * .8; g.fillStyle = sk(-.32); g.beginPath(); g.arc(ex + er * .15, ey + er * .2, er * 1.2, 0, TAU); g.fill(); g.fillStyle = sk(.14); g.beginPath(); g.arc(ex, ey, er * 1.08, 0, TAU); g.fill();
     const ig = g.createRadialGradient(ex - er * .2, ey - er * .2, 0, ex, ey, er * .75); ig.addColorStop(0, '#f6e7b4'); ig.addColorStop(1, '#b89a52'); g.fillStyle = ig; ell(g, ex, ey, er * .72, er * .62); g.fill();
     g.fillStyle = '#141010'; ell(g, ex, ey, er * .55, er * .14 * (1 + jet), 0); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(ex - er * .25, ey - er * .25, er * .13, 0, TAU); g.fill(); }
 }
@@ -1798,6 +1855,7 @@ function drawPortrait() {
   const g = cv.getContext('2d'), I = PT.I, P = PT.P; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(plate(cv.width, cv.height), 0, 0); g.setTransform(pd, 0, 0, pd, 0, 0);
   // the live state carries over; the size is the plate's
   for (const k of ['open', 'act', 'k', 'mv', 'touch', 'sway', 'wet', 'jet', 'mot', 'pap', 'sand', 'fl', 'st']) if (I[k] !== undefined) P[k] = I[k]; if (I.c) P.c = I.c.slice();
+  if (I.role === 'octopus') { P.c = hex(I.A.col); P.jet = 0; P.mot = .35; P.pap = .3; P.st = 'rest'; }   // the plate shows it at rest, in its own colour
   const fit = Math.min(bw, bh), role = I.role; g.save(); g.translate(bw / 2, bh / 2 + 4);
   if (I.bed && role === 'barnacle') { const r = mulberry32(5), on = SPEC[I.d.id].out; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = Math.sqrt(i / 11) * fit * .34, x = Math.cos(a) * d * 1.4, y = Math.sin(a) * d, s = fit * (.07 + r() * .03);
       shadowAt(g, x, y, s * 1.2, s * 1.2, .4); const gr = g.createRadialGradient(x - s * .4, y - s * .45, s * .1, x, y, s); gr.addColorStop(0, '#f6f2ea'); gr.addColorStop(.7, '#d2cbbd'); gr.addColorStop(1, '#8a8274'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, TAU); g.fill();
@@ -1809,11 +1867,11 @@ function drawPortrait() {
   else if (role === 'weed') { const F = PT.F || (PT.F = { A: I.A || ART[I.d.id] || {}, w: fit * .07, fl: 1, x: 0, y: 0, fronds: (I.fronds || []).slice(0, 7).map((f, i) => ({ a: -Math.PI / 2 + (i - 3) * .32, len: fit * .5, w: f.w, tone: f.tone, ph: f.ph, p: [] })) });
     F.fl = I.fl ?? 1; for (const fr of F.fronds) { fr.p.length = 0; let x = 0, y = fit * .38, a = fr.a; for (let i = 0; i <= 8; i++) { fr.p.push([x, y]); a += Math.sin(T * .8 + fr.ph + i * .5) * .05 * F.fl; x += Math.cos(a) * fr.len / 8; y += Math.sin(a) * fr.len / 8; } } F.y = fit * .38; drawWeed(g, F, T, pd); }
   else if (role === 'stone') { drawStone(g, { r: fit * .3, v: I.v, lift: 0 }, T, pd); }
-  else { let base = role === 'fish' ? Math.min(bw * .7, bh * 1.6) : role === 'octopus' ? fit * .78 : role === 'crab' ? fit * .46 : role === 'hermit' ? fit * .4 : role === 'cucumber' ? fit * .8 : role === 'star' ? fit * .78 : role === 'anemone' ? fit * .72 : role === 'urchin' ? fit * .5 : fit * .55;
+  else { let base = role === 'fish' ? Math.min(bw * .7, bh * 1.6) : role === 'octopus' ? fit * 2.5 / (OARM[I.id] || 4) : role === 'crab' ? fit * .46 : role === 'hermit' ? fit * .5 : role === 'cucumber' ? fit * .8 : role === 'star' ? fit * .78 : role === 'anemone' ? fit * .72 : role === 'urchin' ? fit * .5 : fit * .55;
     if (role === 'anemone') base *= 1.9 - .9 * (I.open || 0);   // shut, it is a small dome: drawn bigger on the plate
     P.s = base; P.hd = role === 'fish' || role === 'cucumber' || role === 'abalone' || role === 'chiton' || role === 'seaslug' ? -.12 + Math.sin(T * .4) * .05 : role === 'crab' ? -Math.PI / 2 : role === 'octopus' ? Math.PI / 2 : -Math.PI / 2 + .25;
     if (role === 'crab') { P.lp = T * 1.2; } if (role === 'fish') { P.tp = T * 2.2; P.v = 6; } if (role === 'hermit') P.mv = .4;
-    if (TURN[role]) g.rotate(P.hd); if (role === 'octopus') g.translate(-P.s * .2, 0); DRAW[role](g, P, T, pd); }
+    if (role === 'hermit') { P.k = 1; P.mv = 0; } if (TURN[role] && role !== 'snail' && role !== 'hermit') g.rotate(P.hd); if (role === 'octopus') g.translate(-P.s * .06, P.s * .04); DRAW[role](g, P, T, pd); }
   g.restore();
 }
 
