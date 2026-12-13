@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>In Tune — Dailies No. 039</title>
+<meta name="description" content="A guitar tuner that shows you the string. Pluck, and the string on screen shakes with yours: it slides while it is off and holds still when it is right, and the phone ticks in your hand.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="In Tune — Dailies No. 039">
+<meta property="og:description" content="A tuner that shows you the string: watch the beat slow and stop.">
+<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/039-tuner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#16120e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%2316120e'/%3E%3Cg fill='none' stroke='%23f3c66b' stroke-width='3'%3E%3Cpath d='M10 30h80M10 50h80M10 70h80'/%3E%3C/g%3E%3Cpath d='M10 50 Q30 38 50 50 T90 50' fill='none' stroke='%23ffd52e' stroke-width='4'/%3E%3C/svg%3E">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{--ink:#f4efe4;--mute:rgba(244,239,228,.72);--glass:rgba(22,18,14,.6);--line:rgba(255,240,205,.18);--gold:#f3c66b;--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC','Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--dockH:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#16120e;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;touch-action:none}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#16120e}
+#scene{display:block;width:100%;height:100%;touch-action:none}
+.ui{transition:opacity .7s ease}
+@media (hover:hover) and (pointer:fine){body.idle .ui.auto{opacity:0;pointer-events:none}}
+body.clean .ui{opacity:0!important;pointer-events:none!important}
+#brand{position:fixed;top:max(16px,env(safe-area-inset-top));left:max(18px,env(safe-area-inset-left));display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);font-size:13px;letter-spacing:.02em;text-shadow:0 1px 12px rgba(0,0,0,.7);z-index:2}
+#brand b{font-family:var(--serif);font-weight:400;font-size:22px;letter-spacing:0;line-height:1;padding:5px 10px 4px;border:1.5px solid;border-radius:6px;outline:1px solid;outline-offset:-5px;background:rgba(22,18,14,.3)}
+#brand span{color:var(--mute)}#brand:hover span{color:var(--ink)}
+/* the tuning and the capo, beside each other under the mark: the piece's one control at the top */
+#tun{position:fixed;z-index:2;top:calc(max(16px,env(safe-area-inset-top)) + 46px);left:max(14px,env(safe-area-inset-left));display:flex;gap:6px}
+#tun button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:7px 12px;border-radius:999px;background:rgba(22,18,14,.7);border:1px solid var(--line);font-size:13px;color:var(--ink);white-space:nowrap;touch-action:manipulation}
+#tun button small{color:var(--mute);font-size:12px}#tun button i{font-style:normal;color:var(--gold);font-size:10px}
+#tun button[aria-expanded=true]{border-color:var(--gold)}
+#tun button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (hover:hover){#tun button:hover{background:rgba(22,18,14,.92);border-color:rgba(255,240,205,.36)}}
+#title{position:fixed;left:clamp(22px,5vw,80px);bottom:calc(var(--cLB,90px) + 20px);pointer-events:none;transition:opacity 1.8s ease,transform 1.8s ease;text-shadow:0 2px 30px rgba(0,0,0,.6);z-index:2}
+#title .dater{--c:rgba(244,239,228,.95);--tilt:-5deg;display:inline-grid;justify-items:center;gap:.22em;padding:.5em 1.05em .46em;margin:0 0 10px -4px;font-size:16px;color:var(--c);border:.15em solid;border-radius:.4em;outline:.055em solid;outline-offset:-.36em;font-family:var(--fell);line-height:1;letter-spacing:.18em;text-shadow:none;transform:rotate(var(--tilt));-webkit-mask:radial-gradient(circle at 30% 40%,#000 62%,rgba(0,0,0,.82) 63%,#000 70%);mask:radial-gradient(circle at 30% 40%,#000 62%,rgba(0,0,0,.82) 63%,#000 70%)}
+#title .dater b{font:400 2.7em/.82 var(--serif);letter-spacing:.02em}
+#title .dater small{font-size:.8em;letter-spacing:.24em;padding-left:.24em}
+#title .dater small:last-child{font:400 .86em/1 var(--serif);text-transform:uppercase;letter-spacing:.2em}
+#title .dater.thump{animation:thump .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes thump{0%{opacity:0;transform:rotate(var(--tilt)) scale(1.9)}55%{opacity:1}100%{transform:rotate(var(--tilt)) scale(1)}}
+#title h1{font-family:var(--serif);font-weight:400;font-size:clamp(76px,12vw,156px);line-height:.88;letter-spacing:-.01em;margin:.14em 0 .16em}
+#title p{font-size:15px;color:var(--mute);max-width:34ch;line-height:1.55}
+#title .hint{margin-top:16px;display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
+#title .hint i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+body.started #title{opacity:0;transform:translateY(12px);transition-duration:.35s}
+#title::before{content:'';position:absolute;z-index:-1;left:-16vw;right:-22vw;top:-14vh;bottom:-8vh;background:radial-gradient(closest-side,rgba(14,11,8,.8),rgba(14,11,8,.5) 58%,rgba(14,11,8,0));pointer-events:none}
+@media (max-width:600px){#title h1{font-size:64px}#title p{font-size:14px;color:rgba(244,239,228,.9)}#title .dater{font-size:13px}#title::before{left:-30vw;right:-30vw}}
+@media (max-height:560px) and (min-width:601px){#title .dater{font-size:11px;margin-bottom:4px}#title h1{font-size:clamp(48px,15vh,92px);margin:.08em 0 .1em}#title p{font-size:14px;max-width:52ch;line-height:1.45}#title .hint{margin-top:8px;padding:7px 13px}}
+@media (max-height:400px) and (min-width:601px){#title .dater{display:none}}
+
+/* ── the corner menus (corner-menu.md) */
+.cor{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;pointer-events:none}.cor>*{pointer-events:auto}
+#cL{left:max(16px,env(safe-area-inset-left));align-items:flex-start}#cR{right:max(16px,env(safe-area-inset-right));align-items:flex-end}.cor .row{display:flex;gap:8px;pointer-events:none}.cor .row>*{pointer-events:auto}
+.cor button{all:unset;box-sizing:border-box;position:relative;cursor:pointer;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.cor [hidden]{display:none!important}
+.cor button:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}.cor svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cor .row button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:56px;height:56px;padding:0 5px;border-radius:18px;background:rgba(22,18,14,.74);border:1px solid rgba(255,255,255,.2);font-size:10.5px;line-height:1;white-space:nowrap;transition:background .2s,transform .15s}
+.cor .row button:active{transform:scale(.94)}.cor .row button[aria-pressed=true]{border-color:#ffd88a}.cor .row button[aria-pressed=true] svg{color:#ffd88a}.cor .row button[aria-expanded=true]{background:var(--ink);color:rgb(22,18,14)}
+.cor .pan{display:flex;flex-direction:column;padding:4px;border-radius:18px;background:rgba(22,18,14,.9);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.cor .pan::-webkit-scrollbar{display:none}
+.cor .pan button{display:flex;align-items:center;gap:12px;flex:none;height:44px;padding:0 16px 0 12px;border-radius:14px;font-size:14px;white-space:nowrap}.cor .pan button[aria-pressed=true]{background:rgba(255,255,255,.1)}.cor .pan button[aria-pressed=true] svg{color:#ffd88a}
+.cor .pan .lbl{font:400 10.5px/1 var(--fell);letter-spacing:.16em;color:var(--mute);padding:10px 12px 4px}.cor .pan .sep{height:1px;background:rgba(255,255,255,.1);margin:4px 8px}
+.cor kbd{display:none;font:500 11px/1 var(--sans);opacity:.55;margin-left:auto;padding-left:14px}#bRec.on{color:#ff7a6a}
+@media (hover:hover){.cor .row button:hover{background:rgba(22,18,14,.95);border-color:rgba(255,255,255,.4)}.cor .row button[aria-expanded=true]:hover{background:var(--ink)}.cor .pan button:hover{background:rgba(255,255,255,.12)}}
+.cor.open{z-index:7}
+@keyframes cor{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:820px),(max-height:560px){.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
+@media (min-width:821px) and (min-height:561px){:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}
+ #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan .lbl{display:none}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(22,18,14,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
+@media (max-width:560px){.cor{bottom:max(12px,env(safe-area-inset-bottom))}#cL{left:12px}#cR{right:12px}}
+@media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
+@media (max-height:500px){.cor{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}.cor.open .pan{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}}
+@media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
+
+/* ── the goal box (bottom left): kicker, one verb-first line, (i), one button. Above it only while needed: choices, or one sentence. */
+#cL{right:calc(max(16px,env(safe-area-inset-right)) + 66px);align-items:stretch;max-width:520px}
+@media (max-width:560px){#cL{right:calc(12px + 64px)}}
+#say{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:56px;width:100%;padding:6px 6px 6px 12px;border-radius:18px;background:rgba(22,18,14,.86);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#say .g{flex:none;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:pulse 1.6s ease-in-out infinite}
+#say .g.ok{background:#7be08f;box-shadow:0 0 10px #7be08f;animation:none}
+#say .w{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#say .k{font:400 12.5px/1 var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}#say .k:empty{display:none}
+#say b{font:400 17.5px/1.12 var(--serif);text-wrap:balance}
+#say .bs{display:flex;gap:6px;flex:none;align-items:center;margin-left:auto}
+#say button{all:unset;flex:none;box-sizing:border-box;cursor:pointer;font-size:13px;min-height:40px;padding:9px 15px;border-radius:999px;background:var(--gold);color:#2a1d06;font-weight:500;touch-action:manipulation;white-space:nowrap;text-align:center}
+#say button.why{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;border:1px solid rgba(243,198,107,.45);font:italic 400 18px/1 var(--serif);color:var(--gold)}
+#say button.soft{background:rgba(255,255,255,.12);color:var(--ink);font-weight:400}
+#say button.glow{animation:gbtn 1.6s infinite}
+#say button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes gbtn{0%,100%{box-shadow:0 0 0 0 rgba(243,198,107,.6)}50%{box-shadow:0 0 0 8px rgba(243,198,107,0)}}
+@media (hover:hover){#say button:hover{filter:brightness(1.08)}}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 22px 4px 2px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}.chips::-webkit-scrollbar{display:none}
+.chips[hidden]{display:none}
+.chips button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:44px;padding:8px 14px;border-radius:999px;background:rgba(22,18,14,.88);border:1px solid rgba(255,240,205,.24);font-size:13.5px;line-height:1.2;color:var(--ink);white-space:nowrap;touch-action:manipulation;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chips button small{display:block;font-size:11px;color:var(--mute)}
+.chips button.on{background:var(--gold);color:#2a1d06;border-color:var(--gold)}.chips button.on small{color:rgba(42,29,6,.75)}
+.chips button.glow{animation:gbtn 1.6s infinite;border-color:var(--gold)}
+.chips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chips.fit{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:2px}.chips.fit button{flex:1 1 0;min-width:0;white-space:normal;text-align:left}
+.pill{align-self:flex-start;max-width:100%;padding:7px 12px;border-radius:14px;background:rgba(22,18,14,.88);border:1px solid rgba(243,198,107,.35);font-size:13px;line-height:1.38;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pill[hidden]{display:none}.pill b{font:400 15px/1 var(--serif);color:var(--gold)}
+/* the why: on demand, from the bottom, above the goal box; a tap anywhere closes it */
+#sheet{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left));bottom:calc(var(--cLB,90px) + 8px);width:min(420px,calc(100vw - 32px));max-height:34vh;overflow:auto;padding:12px 40px 12px 14px;border-radius:16px;background:rgba(22,18,14,.95);border:1px solid rgba(243,198,107,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
+#sheet:not(.on){opacity:0;transform:translateY(8px);pointer-events:none}
+#sheet b{display:block;font:400 19px/1.15 var(--serif);margin-bottom:4px}
+#sheet p{font-size:13px;line-height:1.42;color:var(--mute)}
+#sheet .x{position:absolute;top:6px;right:6px;width:30px;height:30px;display:grid;place-items:center;font-size:19px;color:var(--ink);opacity:.7}
+#toast{position:fixed;z-index:8;left:50%;top:calc(max(16px,env(safe-area-inset-top)) + 4px);transform:translate(-50%,-8px);padding:8px 14px;border-radius:999px;background:rgba(22,18,14,.92);border:1px solid var(--line);font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* About */
+#info{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:rgba(10,8,6,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+#info.on{opacity:1;pointer-events:auto}
+#info .in{position:relative;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:26px 24px 22px;border-radius:20px;background:#1d1813;border:1px solid var(--line);font-size:14px;line-height:1.55;color:var(--mute);-webkit-user-select:text;user-select:text}
+#info h2{font:400 34px/1 var(--serif);color:var(--ink);margin-bottom:12px}#info h3{font:400 11px/1 var(--fell);letter-spacing:.16em;color:var(--gold);margin:18px 0 8px}
+#info p,#info li{margin-bottom:8px}#info ul,#info ol{padding-left:18px}#info a{color:var(--gold)}#info b{color:var(--ink);font-weight:500}
+#info table{border-collapse:collapse;font-size:12.5px;margin:6px 0 10px;width:100%}#info td,#info th{border-bottom:1px solid rgba(255,255,255,.08);padding:4px 6px;text-align:left;font-weight:400}#info th{color:var(--ink)}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}#info dt{white-space:nowrap}#info kbd{font:500 11px/1 var(--sans);padding:2px 5px;border:1px solid rgba(255,255,255,.25);border-radius:4px;color:var(--ink)}
+#info .x{all:unset;cursor:pointer;position:absolute;top:10px;right:12px;width:38px;height:38px;display:grid;place-items:center;font-size:24px;color:var(--ink)}
+label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0}
+</style>
+</head>
+<body>
+<div id="frame"><canvas id="scene" role="img" aria-label="A guitar's six strings across the screen. Pluck a string on your guitar: the matching string here shakes with it, slides while it is out of tune and holds still when it is in tune. Above, the note to tune to, how far off it is, and the peg to turn on a small picture of the headstock."></canvas></div>
+
+<a id="brand" class="ui" href="../"><b>Dailies</b><span>No. 039 — In Tune</span></a>
+<div id="tun" class="ui" role="group" aria-label="Tuning and capo">
+  <button id="bTuning" aria-expanded="false" aria-label="Choose the tuning"><span id="tunName">Standard</span><i>▼</i></button>
+  <button id="bCapo" aria-expanded="false" aria-label="Capo"><span id="capoName">No capo</span><i>▼</i></button>
+</div>
+
+<section id="title" class="ui">
+  <div class="dater thump" aria-label="No. 039, 12 January 2027"><small>No.</small><b>039</b><small>12 Jan 2027</small></div>
+  <h1>In Tune</h1>
+  <p>A tuner that shows you the string. Out of tune, two notes beat against each other; as they come together the beat slows, and stops.</p>
+  <div class="hint"><i></i><span>Tap Start, then pluck a string</span></div>
+</section>
+
+<div id="sheet" class="ui" role="dialog" aria-label="Why" aria-hidden="true"><b></b><p></p><span class="x" aria-hidden="true">×</span></div>
+
+<div id="cL" class="cor ui">
+  <div id="pill" class="pill" hidden role="status" aria-live="polite"></div>
+  <div id="chips" class="chips" hidden role="group" aria-label="Choices"></div>
+  <div id="say" role="status" aria-live="polite"><i class="g"></i><div class="w"><span class="k"></span><b></b></div><div class="bs"><button id="sayW" class="why" aria-label="Why? Read more" aria-expanded="false">i</button><button id="sayB">Start</button></div></div>
+</div>
+<div id="cR" class="cor ui">
+  <nav id="dock" class="pan" aria-label="Menu">
+    <div class="lbl">Tuner</div>
+    <button data-x id="bListen" aria-pressed="false" aria-label="Start or stop listening"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="t" id="listenT">Start listening<kbd>Space</kbd></span></button>
+    <button data-x id="bTuningM" aria-label="Tuning"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/></svg><span class="t">Tuning<kbd>T</kbd></span></button>
+    <button data-x id="bCapoM" aria-label="Capo"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="2"/><path d="M7 15v4M17 15v4"/></svg><span class="t">Capo<kbd>C</kbd></span></button>
+    <button data-x id="bRef" aria-label="Reference pitch"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/></svg><span class="t" id="refT">A = 440 Hz<kbd>A</kbd></span></button>
+    <button id="bView" aria-pressed="false" aria-label="Needle view"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-6"/></svg><span class="t" id="viewT">Needle view<kbd>V</kbd></span></button>
+    <button id="bLeft" aria-pressed="false" aria-label="Left-handed headstock"><svg viewBox="0 0 24 24"><path d="M9 21V9l-3-6h6l3 6v12"/><circle cx="6" cy="10" r="1.4"/><circle cx="6" cy="14" r="1.4"/></svg><span class="t">Left-handed<kbd>L</kbd></span></button>
+    <button id="bChime" aria-pressed="false" aria-label="Chime when in tune"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="t">Chime when in tune<kbd>M</kbd></span></button>
+    <button id="bFeel" aria-pressed="true" hidden aria-label="Touch feedback"><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4.5 9v6M1.5 10.5v3M19.5 9v6M22.5 10.5v3"/></svg><span class="t">Touch feedback</span></button>
+    <div class="sep"></div>
+    <button data-x id="bPhoto" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Save a photo<kbd>P</kbd></span></button>
+    <button data-x id="bRec" aria-pressed="false" aria-label="Record a clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
+    <button data-x id="bInfo" aria-label="About and help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
+    <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
+  </nav>
+  <div class="row"><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<aside id="info" role="dialog" aria-label="About this piece" aria-hidden="true" inert>
+ <div class="in">
+  <button class="x" id="infoX" aria-label="Close">×</button>
+  <h2>In Tune</h2>
+  <p>A guitar tuner that shows you the string. Pluck a string: the string on screen shakes with yours. Beside it, faintly, is the note it should be. While the two are apart they slide past each other, the way two nearly matching notes <b>beat</b>; as you turn the peg the sliding slows, and when they meet it stops, the string brightens, and (in the app, or on a phone that can) a tick comes through your hand, so your eyes can stay on the peg.</p>
+  <h3>How to use it</h3>
+  <ol>
+   <li><b>Tap Start.</b> The first time, your browser asks for the microphone. <b>The sound is analysed on this device. Nothing is recorded or sent.</b> No accounts, no ads, no analytics.</li>
+   <li><b>Pluck a string</b> and let it ring. It picks the nearest string of the tuning by itself. To choose one, <b>tap its string</b> on the screen (tap it again to let it choose).</li>
+   <li><b>Tighten</b> raises the note, <b>Loosen</b> lowers it. The peg to turn lights on the small headstock (top right); Left-handed in the Menu turns the picture round.</li>
+   <li><b>In tune</b> is within 3 cents of the note. Tuned strings stay lit: the goal box counts them ("4 of 6").</li>
+   <li><b>Hear it</b> plays the note to tune to, from a plucked-string model, for tuning by ear. The tuner stops listening while it plays.</li>
+   <li><b>Capo:</b> set the fret and every target moves up by that many semitones. Both names are shown: "6th string (E) · capo 2 → F♯". If the strings all read the same number of frets high, it asks once whether there is a capo on.</li>
+  </ol>
+  <h3>What is measured, and how well</h3>
+  <p>The engine was measured, not guessed: generated tones (a pure tone, a plucked string, the same with noise, with no fundamental at all, in a loud room, starting sharp and settling, and a stiff string) at ±1, ±3, ±10 and ±50 cents, from a bass's low E to the guitar's 12th-fret E, fed through the same code this page runs.</p>
+  <p>Measured over 1024 guitar cases (D2 to E5, 8 offsets, 48000 and 44100 Hz), 2026-12-13:</p><table><tr><th>Sound</th><th>typical error</th><th>95% of readings within</th><th>readings an octave or more out</th><th>first reading within 1 cent</th></tr><tr><td>pure tone</td><td>under 0.05 cents</td><td>under 0.05 cents</td><td>none</td><td>72 ms</td></tr><tr><td>plucked string</td><td>under 0.05 cents</td><td>under 0.05 cents</td><td>none</td><td>72 ms</td></tr><tr><td>plucked, with hiss 15 dB under it</td><td>0.06 cents</td><td>0.47 cents</td><td>none</td><td>72 ms</td></tr><tr><td>plucked, no fundamental</td><td>under 0.05 cents</td><td>under 0.05 cents</td><td>none</td><td>72 ms</td></tr><tr><td>plucked, noisy room (rumble, hum, hiss 12 dB under)</td><td>0.18 cents</td><td>1.5 cents</td><td>0.17%</td><td>72 ms</td></tr><tr><td>plucked, very loud room (6 dB under)</td><td>0.39 cents</td><td>6.3 cents</td><td>2.4%</td><td>84 ms</td></tr><tr><td>plucked, starting 12 cents sharp</td><td>0.11 cents</td><td>0.70 cents</td><td>none</td><td>536 ms</td></tr><tr><td>stiff string (inharmonic)</td><td>1.1 cents</td><td>3.3 cents</td><td>none</td><td>1108 ms (never in 16 of 128)</td></tr></table><p>"95% of readings within" is the error that 95% of the readings beat, in 95% of the cases. "First reading within 1 cent" is the median time from the pluck; the window is 85 ms long, so that is about the soonest any reading can come. The stiff string reads slightly sharp of its first partial, as a real wound string can. In the noisy room the few slips came after the high E5 had died away and the hum was all that was left; in the very loud room they came mostly on G3 (196 Hz), which sits 35 cents from the 50 Hz hum's overtone at 200 Hz.</p>
+  <p>A real microphone, a real room and a real string are another matter: check it against a hardware tuner, and see <i>What it cannot do</i> below.</p>
+  <h3>Tunings</h3>
+  <table><tr><th>Tuning</th><th>Strings, 6th (lowest) to 1st</th><th>For</th></tr>
+   <tr><td>Standard</td><td>E2 A2 D3 G3 B3 E4</td><td>almost everything [1, 2]</td></tr>
+   <tr><td>Drop D</td><td>D2 A2 D3 G3 B3 E4: the 6th string a whole step down</td><td>a low D for heavy riffs; used widely in heavy metal, and in blues, country, folk and classical [3]</td></tr>
+   <tr><td>Chromatic</td><td>any note</td><td>names whatever it hears</td></tr></table>
+  <p>Frequencies are equal temperament from A4 = 440 Hz: f = 440 × 2<sup>(n − 69)/12</sup> for MIDI note n (E2 82.41 Hz, A2 110.00, D3 146.83, G3 196.00, B3 246.94, E4 329.63, D2 73.42) [4]. Strings are numbered from the highest (1st) to the lowest (6th) [1]. Each fret raises a string one semitone [5]; a capo "creates the same musical effect as retuning all strings up" by its fret [6], so Drop D with a capo on 2 is E B E A C♯ F♯. Raised notes are named as sharps, as most tuners show them.</p>
+  <h3>Words</h3>
+  <p><b>Cent:</b> a hundredth of a semitone; 1,200 to the octave [7]. Most people can hear a difference of about 5 to 6 cents [7]. <b>Beat:</b> two close notes swell and fade at a rate equal to the difference of their frequencies [8], which is what the sliding string shows (slowed, at most 4 a second, so the eye can follow it). <b>Reference pitch:</b> A = 440 Hz is the international standard (ISO 16); many baroque ensembles use A = 415 [9]. It can be set from 415 to 466 in the Menu.</p>
+  <h3>Capo</h3>
+  <p>Fit the capo just behind the fret, no tighter than it needs to be, then tune with it on: a capo applied badly can pull the guitar out of tune, and it is best applied after a fresh tuning [6]. Check again when it comes off.</p>
+  <h3>How it works</h3>
+  <ul>
+   <li><b>Pitch, on the device:</b> an AudioWorklet reads the microphone in windows of 4,096 samples (85 ms), band-limited to 30 Hz to 2.5 kHz. YIN [10] finds the period of the whole waveform (the difference function worked out with FFTs), so a low string the microphone hardly hears is still found from its overtones; then the period is measured again over as many whole periods as the window holds, with McLeod's normalised square difference [11], which takes a reading from a few cents to a fraction of one. About 47 readings a second.</li>
+   <li><b>A steady readout:</b> a noise gate that learns the room, a fresh start on each pluck, the median of five readings, light smoothing, and three readings that agree before it believes a jump of an octave or a fifth.</li>
+   <li><b>The note it plays:</b> a plucked-string model (each harmonic with the strength a pluck near the bridge gives it, the higher ones dying faster), made fresh on the device. No recordings.</li>
+   <li><b>The string:</b> drawn on a canvas at 60 frames a second; the heard string's ripple slides against the target's at the beat rate.</li>
+   <li><b>Keeps the screen awake</b> while it listens (Screen Wake Lock).</li>
+  </ul>
+  <h3>What it cannot do yet</h3>
+  <p>Two strings ringing at once confuse it: let one ring, damp the rest. A loud room or a quiet guitar may need the phone closer. The tick in the hand needs the app (or an Android phone): iPhone Safari cannot tick unless you tap.</p>
+  <h3>Keys</h3>
+  <dl><dt><kbd>Space</kbd></dt><dd>start or stop listening</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>choose a string (again to let it choose)</dd><dt><kbd>E</kbd></dt><dd>hear the note</dd><dt><kbd>T</kbd> <kbd>C</kbd> <kbd>A</kbd></dt><dd>tuning · capo · reference pitch</dd><dt><kbd>V</kbd> <kbd>L</kbd> <kbd>M</kbd></dt><dd>needle view · left-handed · chime</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>about · fullscreen</dd></dl>
+  <h3>Sources</h3>
+  <ol>
+   <li>Guitar tunings, Wikipedia: <a href="https://en.wikipedia.org/wiki/Guitar_tunings" target="_blank" rel="noopener">en.wikipedia.org/wiki/Guitar_tunings</a> (string numbering; open-string frequencies)</li>
+   <li>Standard tuning, Wikipedia: <a href="https://en.wikipedia.org/wiki/Standard_tuning" target="_blank" rel="noopener">en.wikipedia.org/wiki/Standard_tuning</a></li>
+   <li>Drop D tuning, Wikipedia: <a href="https://en.wikipedia.org/wiki/Drop_D_tuning" target="_blank" rel="noopener">en.wikipedia.org/wiki/Drop_D_tuning</a></li>
+   <li>Piano key frequencies, Wikipedia: <a href="https://en.wikipedia.org/wiki/Piano_key_frequencies" target="_blank" rel="noopener">en.wikipedia.org/wiki/Piano_key_frequencies</a></li>
+   <li>Fret, Wikipedia: <a href="https://en.wikipedia.org/wiki/Fret" target="_blank" rel="noopener">en.wikipedia.org/wiki/Fret</a></li>
+   <li>Capo (musical device), Wikipedia: <a href="https://en.wikipedia.org/wiki/Capo_(musical_device)" target="_blank" rel="noopener">en.wikipedia.org/wiki/Capo_(musical_device)</a></li>
+   <li>Cent (music), Wikipedia: <a href="https://en.wikipedia.org/wiki/Cent_(music)" target="_blank" rel="noopener">en.wikipedia.org/wiki/Cent_(music)</a></li>
+   <li>Beat (acoustics), Wikipedia: <a href="https://en.wikipedia.org/wiki/Beat_(acoustics)" target="_blank" rel="noopener">en.wikipedia.org/wiki/Beat_(acoustics)</a></li>
+   <li>Concert pitch, Wikipedia: <a href="https://en.wikipedia.org/wiki/Concert_pitch" target="_blank" rel="noopener">en.wikipedia.org/wiki/Concert_pitch</a></li>
+   <li>A. de Cheveigné and H. Kawahara, "YIN, a fundamental frequency estimator for speech and music", J. Acoust. Soc. Am. 111 (2002)</li>
+   <li>P. McLeod and G. Wyvill, "A smarter way to find pitch", Proc. International Computer Music Conference (2005)</li>
+  </ol>
+  <p>Note colours and shapes are Dailies' own (the seven of Prism, No. 005), shared with First Tunes: each note keeps its colour, shape and letter, so colour is never the only sign. Type: Instrument Serif, IM Fell English SC and Inter, served from this site.</p>
+ </div>
+</aside>
+<script>
+(() => {
+'use strict';
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// music-shared/notes.js: the Dailies note table, shared by First Tunes (plan 023) and the Tuner (plan 024).
+// Owner: First Tunes. The Tuner reads it and does not edit it; ask for a change instead.
+//
+// Seven letters, seven colours, seven shapes. The colours are the seven of Prism (No. 005), in rainbow order
+// from C. Higher octaves are the same colour, lighter; lower octaves a little deeper (octave 4 is the true colour).
+// Sharps and flats take the colour and shape of the white note below, with a light diagonal stripe (plan 023):
+// C♯/D♭ is a red circle with a stripe, F♯/G♭ a green square with a stripe. Named as a sharp unless asked for flats.
+//
+// Plain script, no imports or exports, so it can be pasted into a page, joined into a build, or loaded with
+// <script src>. It defines one name, MusicNotes, and also puts it on globalThis.
+//
+//   const N = MusicNotes;
+//   N.noteOf(61)            → { m: 61, pc: 1, li: 0, acc: '♯', sh: true, oct: 4, d: 28, letter: 'C', name: 'C♯', full: 'C♯4' }
+//   N.noteOf(61, true)      → … acc: '♭', letter: 'D', name: 'D♭', d: 29 (the staff step of the spelling) but li stays 0 (red, circle)
+//   N.colOf(61, .5)         → 'rgba(255,59,71,0.5)'          the note's colour (its own octave), any alpha
+//   N.midiOf(440)           → 69 (fractional: 69.03 is 3 cents sharp of A4); N.freqOf(69) → 440; both take an optional A4
+//   N.drawNote(g, 64, x, y, r, { letter: true })  draws E: a yellow triangle with E inside, centred on x, y; r ≈ half its height
+//   N.shapePath(g, 'star', x, y, r)               just the path, for clipping or a custom fill
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const MusicNotes = (() => {
+  const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+  const COLOURS = ['#ff3b47', '#ff8a2a', '#ffd52e', '#3ee07a', '#2fa8ff', '#6a5cff', '#c04dff'];
+  const COLOUR_NAMES = ['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'];
+  const SHAPES = ['circle', 'diamond', 'triangle', 'square', 'hexagon', 'star', 'cross'];
+  const PAPER = '#f3ecdd', INK = '#2b241c';
+  const PCS = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]];   // pitch class → white note below, accidental?
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
+  // m: MIDI note number (60 = middle C = C4). flats: spell black keys as flats (D♭ rather than C♯)
+  function noteOf(m, flats = false) {
+    m = Math.round(m); const pc = ((m % 12) + 12) % 12, oct = Math.floor(m / 12) - 1, [li, sh] = PCS[pc];
+    const sp = sh && flats ? (li + 1) % 7 : li, spOct = sh && flats && li === 6 ? oct + 1 : oct, acc = sh ? (flats ? '\u266D' : '\u266F') : '';   // ♭ ♯ (escaped, so a page without a charset still shows them)
+    return { m, pc, li, sh: !!sh, acc, oct, d: sp + 7 * spOct, letter: LETTERS[sp], name: LETTERS[sp] + acc, full: LETTERS[sp] + acc + spOct, colour: COLOUR_NAMES[li], shape: SHAPES[li] };
+  }
+  const midiOf = (f, a4 = 440) => 69 + 12 * Math.log2(f / a4);
+  const freqOf = (m, a4 = 440) => a4 * Math.pow(2, (m - 69) / 12);
+  // the note's colour in its own octave: lighter above octave 4, a little deeper below
+  function rgbOf(m) {
+    const n = noteOf(m); let [r, g, b] = hex(COLOURS[n.li]); const k = n.oct - 4;
+    if (k > 0) { const t = Math.min(.62, .34 * k); r = lerp(r, 255, t); g = lerp(g, 255, t); b = lerp(b, 255, t); }
+    else if (k < 0) { const t = Math.min(.5, .22 * -k); r *= 1 - t; g *= 1 - t; b *= 1 - t; }
+    return [r | 0, g | 0, b | 0];
+  }
+  const colOf = (m, a = 1) => { const [r, g, b] = rgbOf(m); return `rgba(${r},${g},${b},${a})`; };
+  // what to write on the note's own colour: dark on red to green, white on blue to violet (their lighter octaves go dark)
+  const inkOn = m => { const [r, g, b] = rgbOf(m); return noteOf(m).li < 4 || .2126 * r + .7152 * g + .0722 * b > 150 ? '#2a1d06' : '#fff'; };
+
+  function shapePath(g, kind, x, y, r) {
+    g.beginPath();
+    if (kind === 'circle') g.arc(x, y, r, 0, Math.PI * 2);
+    else if (kind === 'diamond') { g.moveTo(x, y - r * 1.2); g.lineTo(x + r * 1.08, y); g.lineTo(x, y + r * 1.2); g.lineTo(x - r * 1.08, y); g.closePath(); }
+    else if (kind === 'triangle') { g.moveTo(x, y - r * 1.25); g.lineTo(x + r * 1.18, y + r * .82); g.lineTo(x - r * 1.18, y + r * .82); g.closePath(); }
+    else if (kind === 'square') { const a = r * .9, q = r * .22; g.moveTo(x - a + q, y - a); g.arcTo(x + a, y - a, x + a, y + a, q); g.arcTo(x + a, y + a, x - a, y + a, q); g.arcTo(x - a, y + a, x - a, y - a, q); g.arcTo(x - a, y - a, x + a, y - a, q); g.closePath(); }
+    else if (kind === 'hexagon') { for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1); } g.closePath(); }
+    else if (kind === 'star') { for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .62 : r * 1.25; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
+    else { const a = r * .4, b = r * 1.08; g.moveTo(x - a, y - b); g.lineTo(x + a, y - b); g.lineTo(x + a, y - a); g.lineTo(x + b, y - a); g.lineTo(x + b, y + a); g.lineTo(x + a, y + a); g.lineTo(x + a, y + b); g.lineTo(x - a, y + b); g.lineTo(x - a, y + a); g.lineTo(x - b, y + a); g.lineTo(x - b, y - a); g.lineTo(x - a, y - a); g.closePath(); }
+  }
+  // how far a shape reaches to the right of its centre (for a stem), and where its letter sits best
+  const reach = kind => ({ diamond: 1.08, triangle: 1.05, hexagon: .96, star: 1.0, cross: 1.08, square: .9 })[kind] || 1;
+  const letterDy = kind => kind === 'triangle' ? .26 : 0;
+
+  // one note marker. opts:
+  //   letter (true)   write the name inside (skipped below r 4.5)
+  //   hollow (false)  an open note (a half note): paper inside, a thick coloured edge; fill (0..1) fills it from the bottom as it is held
+  //   fill (1)        see hollow
+  //   outline (true)  a thin ink edge
+  //   alpha (1)       the whole marker
+  //   flats (false)   spell black keys as flats
+  //   paper, ink      the page and ink colours (default: Dailies paper and ink)
+  //   font            the letter's font family (default Inter, system-ui, sans-serif)
+  function drawNote(g, m, x, y, r, opts = {}) {
+    const n = noteOf(m, opts.flats), kind = SHAPES[n.li], paper = opts.paper || PAPER, ink = opts.ink || INK, hollow = !!opts.hollow, fill = opts.fill == null ? 1 : opts.fill;
+    g.save(); if (opts.alpha != null) g.globalAlpha *= opts.alpha;
+    if (hollow) {
+      shapePath(g, kind, x, y, r); g.fillStyle = paper; g.fill();
+      if (fill > 0) { g.save(); shapePath(g, kind, x, y, r); g.clip(); g.fillStyle = colOf(m); g.fillRect(x - r * 1.4, y + r * 1.3 - fill * r * 2.6, r * 2.8, fill * r * 2.6); g.restore(); }
+      shapePath(g, kind, x, y, r); g.lineWidth = Math.max(1.5, r * .3); g.strokeStyle = colOf(m); g.stroke();
+    } else { shapePath(g, kind, x, y, r); g.fillStyle = colOf(m); g.fill(); }
+    if (n.sh) {   // the stripe of a sharp or flat: a light band corner to corner
+      g.save(); shapePath(g, kind, x, y, r); g.clip(); g.translate(x, y); g.rotate(-Math.PI / 4); g.fillStyle = 'rgba(255,255,255,.78)'; g.fillRect(-r * 2, -r * .2, r * 4, r * .4); g.restore();
+    }
+    if (opts.outline !== false) { shapePath(g, kind, x, y, r); g.lineWidth = Math.max(1, r * .1); g.strokeStyle = 'rgba(43,36,28,.85)'; g.stroke(); }
+    if (opts.letter !== false && r > 4.5) {
+      const t = n.name, k = (kind === 'triangle' ? 1.02 : 1.18) * (t.length > 1 ? .78 : 1);
+      g.font = `700 ${Math.round(r * k)}px ${opts.font || 'Inter, system-ui, sans-serif'}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const ty = y + r * letterDy(kind) + r * .06;
+      if (n.sh) { g.lineWidth = Math.max(2, r * .22); g.strokeStyle = hollow ? paper : colOf(m); g.lineJoin = 'round'; g.strokeText(t, x, ty); }
+      g.fillStyle = hollow ? ink : inkOn(m); g.fillText(t, x, ty);
+    }
+    g.restore();
+  }
+  const api = { LETTERS, COLOURS, COLOUR_NAMES, SHAPES, PAPER, INK, noteOf, midiOf, freqOf, rgbOf, colOf, inkOn, shapePath, drawNote, reach, letterDy };
+  try { globalThis.MusicNotes = api; } catch (e) {}
+  return api;
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// music-shared/pitch.js: the Dailies pitch engine, shared by the Tuner (plan 024) and First Tunes' Listen mode (plan 023).
+// Owner: the Tuner. First Tunes builds it in as it is; ask for a change instead of editing a copy.
+//
+// What it does: hears one note at a time from the microphone, on the device, and says its frequency.
+//   · YIN (de Cheveigné and Kawahara, 2002): the difference function, worked out with an FFT, then the cumulative mean
+//     normalised difference, the first dip under a threshold, and a parabola through it. It finds the period of the
+//     whole waveform, so a low string whose fundamental the microphone hardly hears (a bass E is 41 Hz) is still found
+//     from its overtones: they repeat at the same period.
+//   · Then the period is measured again over as many whole periods as the window holds (the McLeod normalised square
+//     difference, NSDF, at k × the period, divided by k). This is what takes a reading from a few cents to a fraction.
+//   · A tracker steadies the readout: a noise gate that learns the room, a fresh start on each pluck, a median of five
+//     and a light smoothing, and two frames that agree before it believes a big jump (twelve, about a quarter of a
+//     second, when the jump is an octave, a twelfth or another overtone's interval: no octave flicker).
+//   · stream() filters before it listens: a high-pass (30 Hz by default; the Tuner uses 65 Hz, 4th order, for a guitar,
+//     which takes out mains hum and room rumble) and a low-pass at 2.5 kHz (hiss).
+//
+// Nothing is recorded or kept: each window of sound is analysed and overwritten.
+//
+// Plain script, no imports or exports. It defines one name, DailiesPitch (also on globalThis).
+//   const P = DailiesPitch;
+//   const h = await P.attach(ctx, micSourceNode, frame => …, { fMin: 35, fMax: 1500 });   // AudioWorklet (ScriptProcessor if missing)
+//       frame = { f, c, rms, t }   f: Hz (0 = no pitch), c: clarity 0..1, rms: level, t: seconds of sound heard
+//   const tr = P.tracker();  const s = tr.push(frame)  → { active, onset, cents, f, steady, … }   cents: from A4 = 440 (×1200 log2)
+//   h.stop()
+//   P.core()  the detector itself (makeDetector, makeStream, makeTracker, fft): the worklet, the fallback and the tests use the same code.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const DailiesPitch = (() => {
+  // Everything inside core() is sent to the AudioWorklet as text (core.toString()), so it must use nothing from outside.
+  function core() {
+    // ── an in-place radix-2 FFT on Float64Arrays (size a power of two)
+    function makeFFT(n) {
+      const lev = Math.log2(n) | 0, rev = new Uint32Array(n), cs = new Float64Array(n / 2), sn = new Float64Array(n / 2);
+      for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < lev; b++) r |= ((i >> b) & 1) << (lev - 1 - b); rev[i] = r; }
+      for (let i = 0; i < n / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / n); sn[i] = -Math.sin(2 * Math.PI * i / n); }
+      function fft(re, im) {
+        for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+        for (let size = 2; size <= n; size <<= 1) {
+          const half = size >> 1, step = n / size;
+          for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+            const a = i + j, b = a + half, tr = re[b] * cs[k] - im[b] * sn[k], ti = re[b] * sn[k] + im[b] * cs[k];
+            re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+          }
+        }
+      }
+      return { n, fft };
+    }
+
+    // ── one window → one reading. N samples (4096 at 44.1/48 kHz: 85 ms), lags up to N/2.
+    function makeDetector(sr, o) {
+      o = o || {};
+      const N = o.n || (sr > 64000 ? 8192 : 4096), W = N >> 1, M = N * 2;
+      const fMax = o.fMax || 1500, fMin = o.fMin || 35, thr = o.thr || 0.12;
+      const tMin = Math.max(2, Math.floor(sr / fMax)), tMax = Math.min(W - 2, Math.ceil(sr / fMin));
+      const F = makeFFT(M);
+      const ar = new Float64Array(M), ai = new Float64Array(M), br = new Float64Array(M), bi = new Float64Array(M);
+      const d = new Float64Array(W + 1), dn = new Float64Array(W + 1), ns = new Float64Array(W + 1), sq = new Float64Array(N + 1);
+      // the peak of a parabola through three points: offset from the middle one (−0.5 … 0.5)
+      const parab = (a, b, c) => { const den = a - 2 * b + c; return den === 0 ? 0 : Math.max(-.5, Math.min(.5, .5 * (a - c) / den)); };
+      function detect(x) {
+        let mean = 0; for (let i = 0; i < N; i++) mean += x[i]; mean /= N;
+        sq[0] = 0; for (let i = 0; i < N; i++) { const v = x[i] - mean; sq[i + 1] = sq[i] + v * v; }
+        const rms = Math.sqrt(sq[N] / N);
+        if (!(rms > 1e-6)) return { f: 0, c: 0, rms: rms || 0 };
+        if (sq[W] < .15 * (sq[N] - sq[W])) return { f: 0, c: 0, rms, rising: true };   // a pluck has only just begun in this window: wait for the next
+        ar.fill(0); ai.fill(0); br.fill(0); bi.fill(0);
+        for (let i = 0; i < W; i++) ar[i] = x[i] - mean;
+        for (let i = 0; i < N; i++) br[i] = x[i] - mean;
+        F.fft(ar, ai); F.fft(br, bi);
+        // r(τ) = Σ a_j b_{j+τ}: the inverse FFT of conj(A)·B, done as a forward FFT of its conjugate
+        for (let k = 0; k < M; k++) { const cr = ar[k] * br[k] + ai[k] * bi[k], ci = ar[k] * bi[k] - ai[k] * br[k]; ar[k] = cr; ai[k] = -ci; }
+        F.fft(ar, ai);
+        const e0 = sq[W]; let run = 0; d[0] = 0; dn[0] = 1; ns[0] = 1;
+        for (let t = 1; t <= W; t++) {
+          const r = ar[t] / M, et = sq[t + W] - sq[t];
+          let v = e0 + et - 2 * r; if (v < 0) v = 0; d[t] = v; run += v;
+          dn[t] = run > 0 ? v * t / run : 1;                       // YIN's cumulative mean normalised difference
+          ns[t] = e0 + et > 0 ? 2 * r / (e0 + et) : 0;            // McLeod's normalised square difference (1 = a perfect repeat)
+        }
+        // the first dip under the threshold, then down to the bottom of it
+        let t0 = -1;
+        for (let t = tMin; t < tMax; t++) if (dn[t] < thr) { while (t + 1 < tMax && dn[t + 1] < dn[t]) t++; t0 = t; break; }
+        if (t0 < 0) {                                                // none under it (a noisy room): the first dip nearly as deep as the deepest,
+          let g = 1e9; for (let t = tMin; t < tMax; t++) if (dn[t] < g) g = dn[t];   // never simply the deepest, which is often two or four periods
+          const lim = g + Math.max(.03, g * .35);
+          for (let t = tMin; t < tMax; t++) if (dn[t] < lim) { while (t + 1 < tMax && dn[t + 1] < dn[t]) t++; t0 = t; break; }
+        }
+        if (t0 <= tMin || t0 >= tMax - 1) return { f: 0, c: Math.max(0, 1 - dn[Math.max(1, t0)]), rms };
+        const c = Math.max(0, Math.min(1, 1 - dn[t0]));
+        if (c < .5) return { f: 0, c, rms };
+        let T = t0 + parab(dn[t0 - 1], dn[t0], dn[t0 + 1]);
+        // measure it again over k whole periods: the peak of the NSDF near k·T, divided by k
+        for (let k = Math.floor((W - 3) / T); k >= 2; k--) {
+          const ctr = k * T, lo = Math.max(2, Math.floor(ctr - .35 * T)), hi = Math.min(W - 2, Math.ceil(ctr + .35 * T));
+          let p = -1, pv = -2; for (let t = lo; t <= hi; t++) if (ns[t] > pv) { pv = ns[t]; p = t; }
+          if (p <= lo || p >= hi || pv < .5) continue;               // no clean repeat that far out: try one period fewer
+          const Tk = (p + parab(-ns[p - 1], -ns[p], -ns[p + 1])) / k;
+          if (Math.abs(Tk - T) < .02 * T) { T = Tk; break; }
+        }
+        return { f: sr / T, c, rms };
+      }
+      return { N, W, sr, detect, tMin, tMax };
+    }
+
+    // ── a stream of sound in, a reading out every `hop` samples (1024 by default: about 47 a second at 48 kHz)
+    // a two-pole filter (RBJ's cookbook): the sound is band-limited to 30 Hz … 2.5 kHz before it is looked at, which
+    // keeps a guitar's useful overtones and drops most of a room's hiss and rumble (about 10 dB less noise in the window)
+    function biquad(sr, type, fc, q) {
+      const w = 2 * Math.PI * fc / sr, cw = Math.cos(w), al = Math.sin(w) / (2 * q);
+      let b0, b1, b2; if (type === 'lp') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; } else { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; }
+      const a0 = 1 + al, a1 = -2 * cw / a0, a2 = (1 - al) / a0; b0 /= a0; b1 /= a0; b2 /= a0;
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      return v => { const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; };
+    }
+    function makeStream(sr, o, onFrame) {
+      o = o || {};
+      const det = makeDetector(sr, o), N = det.N, hop = o.hop || (N >> 2), buf = new Float32Array(N);
+      // hpOrder 4 (two filters, 24 dB an octave) for an instrument whose lowest note is well above mains hum and room rumble
+      const hp1 = biquad(sr, 'hp', o.hp || 30, .707), hp2 = o.hpOrder === 4 ? biquad(sr, 'hp', o.hp || 30, .707) : v => v, hp = v => hp2(hp1(v)), lp = biquad(sr, 'lp', o.lp || 2500, .707);
+      let since = 0, total = 0, filled = 0;
+      return {
+        det, hop,
+        push(x) {
+          let i = 0;
+          while (i < x.length) {
+            const n = Math.min(x.length - i, hop - since);
+            buf.copyWithin(0, n); for (let j = 0; j < n; j++) buf[N - n + j] = lp(hp(x[i + j]));
+            i += n; since += n; total += n; filled = Math.min(N, filled + n);
+            if (since >= hop) { since = 0; const r = det.detect(buf); r.t = total / sr; onFrame(r); }
+          }
+        },
+        clear() { buf.fill(0); since = 0; filled = 0; }
+      };
+    }
+
+    // ── the readout: steady, but quick to a new pluck
+    function makeTracker(o) {
+      o = o || {};
+      const gateMin = o.gate || 0.0016, clMin = o.clarity || 0.8, hold = o.hold || 0.35;
+      let floor = 0.0006, lastRms = 0, hist = [], sm = null, cand = null, lastOk = -1, active = false, onsetAt = -1, n = 0, cn = 0;
+      const median = a => { const b = a.slice().sort((p, q) => p - q), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+      return {
+        reset() { hist = []; sm = null; cand = null; active = false; },
+        get floor() { return floor; },
+        push(r) {
+          const t = r.t || 0; n++;
+          const gate = Math.max(gateMin, floor * 3);
+          const ok = r.f > 0 && r.c >= clMin && r.rms >= gate;
+          if (!ok && !r.rising) { const v = Math.max(r.rms, 0.0002); floor = Math.min(0.03, v < floor ? floor * .8 + v * .2 : floor * .993 + v * .007); }   // the room, learnt while no note sounds: down quickly, up slowly (a pluck's first frames are loud and have no pitch yet)
+          let onset = false;
+          if (r.rms > gate && r.rms > lastRms * 1.9 && lastRms > 0) { onset = true; onsetAt = t; }
+          lastRms = r.rms;
+          if (ok) {
+            const c = 1200 * Math.log2(r.f / 440);
+            if (!active || onset) { hist = [c]; sm = c; cand = null; }
+            else if (sm !== null && Math.abs(c - sm) > 30) {
+              // a big jump with no new pluck: believe it only when readings agree. A jump to an overtone or an undertone (an octave,
+              // a twelfth, two octaves…) is the usual slip in a noisy room, so it must hold for about a quarter of a second.
+              const d = Math.abs(c - sm), slip = [1200, 1902, 2400, 2786, 3102, 3369, 3600].some(k => Math.abs(d - k) < 35), need = slip ? 12 : 2;
+              if (cand !== null && Math.abs(c - cand) < 25) { cn++; if (cn >= need) { hist = [c]; sm = c; cand = null; cn = 0; } } else { cand = c; cn = 1; }
+            } else {
+              cand = null; hist.push(c); if (hist.length > 5) hist.shift();
+              const m = median(hist); sm += (m - sm) * (hist.length < 3 ? .6 : .35);
+            }
+            lastOk = t; active = true;
+          } else if (active && t - lastOk > hold) { active = false; hist = []; cand = null; }
+          let spread = 0; if (hist.length > 2) { const a = Math.min(...hist), b = Math.max(...hist); spread = b - a; }
+          return { active, onset, cents: sm, f: sm === null ? 0 : 440 * Math.pow(2, sm / 1200), raw: r.f, c: r.c, rms: r.rms, t, steady: active && hist.length >= 3 && spread < 2.5, since: onsetAt >= 0 ? t - onsetAt : 0 };
+        }
+      };
+    }
+    return { makeFFT, makeDetector, makeStream, makeTracker };
+  }
+
+  function workletSource() {
+    return `const C = (${core.toString()})();
+class DailiesPitch extends AudioWorkletProcessor {
+  constructor(opt) { super(); const o = (opt && opt.processorOptions) || {}; this.live = true; this.on = true;
+    this.s = C.makeStream(sampleRate, o, r => this.port.postMessage(r));
+    this.port.onmessage = e => { if (e.data === 'stop') this.live = false; else if (e.data === 'pause') { this.on = false; this.s.clear(); } else if (e.data === 'resume') this.on = true; }; }
+  process(inputs) { const x = inputs[0] && inputs[0][0]; if (x && this.on) this.s.push(x); return this.live; }
+}
+registerProcessor('dailies-pitch', DailiesPitch);`;
+  }
+
+  // Listen to an audio node. Returns { kind, pause(), resume(), stop() }.
+  async function attach(ctx, src, onFrame, o) {
+    o = Object.assign({}, o || {});
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);    // keeps the analyser pulled; silent
+    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined' && !o.noWorklet) {
+      try {
+        if (!ctx.__dailiesPitch) { const url = URL.createObjectURL(new Blob([workletSource()], { type: 'application/javascript' })); ctx.__dailiesPitch = ctx.audioWorklet.addModule(url); }
+        await ctx.__dailiesPitch;
+        const node = new AudioWorkletNode(ctx, 'dailies-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: o });
+        node.port.onmessage = e => onFrame(e.data);
+        src.connect(node); node.connect(sink);
+        return { kind: 'worklet', node, sr: ctx.sampleRate, pause() { node.port.postMessage('pause'); }, resume() { node.port.postMessage('resume'); },
+          stop() { try { src.disconnect(node); } catch (e) {} node.port.postMessage('stop'); try { node.disconnect(); sink.disconnect(); } catch (e) {} } };
+      } catch (e) { /* fall through to the older way */ }
+    }
+    const C = core(), s = C.makeStream(ctx.sampleRate, o, onFrame); let on = true;
+    const sp = ctx.createScriptProcessor(1024, 1, 1);
+    sp.onaudioprocess = e => { if (on) s.push(e.inputBuffer.getChannelData(0)); };
+    src.connect(sp); sp.connect(sink);
+    return { kind: 'script', node: sp, sr: ctx.sampleRate, pause() { on = false; s.clear(); }, resume() { on = true; }, stop() { sp.onaudioprocess = null; try { src.disconnect(sp); sp.disconnect(); sink.disconnect(); } catch (e) {} } };
+  }
+
+  const C = core();
+  const api = { core, workletSource, attach, tracker: o => C.makeTracker(o), stream: (sr, o, cb) => C.makeStream(sr, o, cb), detector: (sr, o) => C.makeDetector(sr, o),
+    centsOf: (f, ref) => 1200 * Math.log2(f / ref) };
+  try { globalThis.DailiesPitch = api; } catch (e) {}
+  return api;
+})();
+
+// ═════ a-core.js
+// ───────────────────────────────────────────── In Tune (No. 039, a placeholder number): the first slice. Guitar, standard tuning and Drop D,
+// capo 0 to 7, the string view and a needle view, the peg on a small headstock, a tick in the hand when a string is in tune (plan 024).
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed'), FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED, HD = params.has('hd');
+const TEST = params.has('testtone') && !EMBED;                 // a synthetic guitar played into the engine: the page can be walked with no microphone
+const TESTARG = params.get('testtone') || '';                 // 'capo2': the synthetic guitar has a capo on fret 2 (to see the capo question)
+const APP = window.__tunerApp || null;                        // set by the app shell: { mic: 'granted' | 'denied' | 'undetermined' }
+const NATIVE = () => !!(window.webkit && webkit.messageHandlers && webkit.messageHandlers.dailies);
+const post = m => { try { webkit.messageHandlers.dailies.postMessage(m); } catch (e) {} };
+const COARSE = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const canvas = $('#scene'), g = canvas.getContext('2d');
+const N = MusicNotes, P = DailiesPitch;
+let W = 0, H = 0, DPR = 1, U = 1, portrait = true;
+
+// ── tunings, low (6th string) to high (1st), as MIDI notes. Checked against Wikipedia's Standard tuning, Drop D tuning and Guitar tunings
+// pages, 13 December 2026 (sources in About): standard E2 A2 D3 G3 B3 E4; Drop D the 6th string a whole step down, D2 A2 D3 G3 B3 E4.
+const TUNINGS = [
+  { id: 'std', name: 'Standard', notes: [40, 45, 50, 55, 59, 64], card: 'E A D G B E, the tuning almost every guitar book uses.' },
+  { id: 'dropd', name: 'Drop D', notes: [38, 45, 50, 55, 59, 64], card: 'The 6th string a whole step down, to a low D: a power chord under one finger. Heard widely in heavy metal.' },
+  { id: 'chrom', name: 'Chromatic', notes: null, card: 'No strings: it names whatever note it hears, on any instrument or voice.' }
+];
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
+const CAPO_MAX = 7;
+// the engine's settings for a guitar: Drop D's D2 (73 Hz) is the lowest note, so a steep high-pass at 65 Hz keeps out hum and room rumble, and nothing under 64 Hz counts as a note
+const GUITAR = { fMin: 64, fMax: 1500, hp: 65, hpOrder: 4 }, CHROMATIC = { fMin: 35, fMax: 1500, hp: 30 };
+const IN_ENTER = 3, IN_EXIT = 6;                              // in tune within 3 cents (most people hear about 5 or 6), out again past 6
+
+// ── settings kept on this device (never progress: every visit starts with no strings ticked)
+const KEY = 'dailies.tuner.v1';
+const PREF = { tuning: 'std', capo: 0, a4: 440, left: false, view: 'string', chime: false };   // the chime is off until asked for: a phone's own microphone hears it too
+function loadPref() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { o = null; }
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+  if (TUNINGS.some(t => t.id === o.tuning)) PREF.tuning = o.tuning;
+  if (Number.isInteger(o.capo) && o.capo >= 0 && o.capo <= CAPO_MAX) PREF.capo = o.capo;
+  if (typeof o.a4 === 'number' && isFinite(o.a4) && o.a4 >= 415 && o.a4 <= 466) PREF.a4 = Math.round(o.a4);
+  if (typeof o.left === 'boolean') PREF.left = o.left;
+  if (o.view === 'string' || o.view === 'needle') PREF.view = o.view;
+  if (typeof o.chime === 'boolean') PREF.chime = o.chime;
+}
+function savePref() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify({ v: 1, tuning: PREF.tuning, capo: PREF.capo, a4: PREF.a4, left: PREF.left, view: PREF.view, chime: PREF.chime })); } catch (e) {} }
+loadPref();
+if (params.get('tuning') && TUNINGS.some(t => t.id === params.get('tuning'))) PREF.tuning = params.get('tuning');
+if (params.has('capo')) PREF.capo = clamp(parseInt(params.get('capo'), 10) || 0, 0, CAPO_MAX);
+if (params.get('view') === 'needle') PREF.view = 'needle';
+
+const TUN = () => TUNINGS.find(t => t.id === PREF.tuning) || TUNINGS[0];
+const CHROM = () => !TUN().notes;
+const NSTR = () => CHROM() ? 0 : TUN().notes.length;
+const openM = i => TUN().notes[i];                            // the string's own note
+const tgtM = i => TUN().notes[i] + PREF.capo;                 // the note to tune it to, capo and all
+const hz = m => N.freqOf(m, PREF.a4);
+const midiOf = f => N.midiOf(f, PREF.a4);
+const nm = m => N.noteOf(m).name;
+const strNo = i => NSTR() - i;                                // index 0 is the lowest string, the 6th
+
+// ── what is happening now
+const S = {
+  started: false, listening: false,
+  mic: 'off',            // off | asking | on | denied | test
+  lock: -1,              // a string the visitor chose by tapping it, or -1 when the tuner picks the nearest
+  cur: -1,               // the string shown (picked or chosen)
+  tuned: [], tunedAt: [],
+  heard: false, hz: 0, midi: 0, cents: 0, target: 0, conf: 0, steady: false,
+  lastHeard: -9, level: 0,
+  inTune: false, inSince: -1, lastIn: -9, offSince: -1,
+  ref: null,             // the note being played: { i, m, until }
+  capoQ: { asked: false, votes: [], ask: 0, plucked: false, m: 0 },
+  t: 0
+};
+function resetTuned() { S.tuned = new Array(6).fill(false); S.tunedAt = new Array(6).fill(-9); S.inTune = false; S.inSince = -1; S.capoQ.votes = []; }
+resetTuned();
+const nTuned = () => S.tuned.slice(0, NSTR()).filter(Boolean).length;
+// the next string to pluck: the shown one if it is not yet in tune, else the lowest one still out
+function nextStr() { if (S.lock >= 0) return S.lock; for (let i = 0; i < NSTR(); i++) if (!S.tuned[i]) return i; return -1; }
+
+// ═════ b-sound.js
+// ───────────────────────────────────────────── sound: the microphone into the pitch engine, the note it plays, a soft chime and taps
+const A = { ctx: null, master: null, rec: null, mic: null, src: null, eng: null, tr: null, test: null, wake: null, on: true, virt: null };
+function actx() {
+  if (A.ctx) return A.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+  A.ctx = new AC({ latencyHint: 'interactive' });
+  A.master = A.ctx.createGain(); A.master.gain.value = .9; A.master.connect(A.ctx.destination);
+  return A.ctx;
+}
+function unlock() { const c = actx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }
+
+// ── a plucked string, made on the device: each harmonic as strong as a pluck a fifth of the way from the bridge makes it,
+// the higher ones dying faster, a 6 ms start (no click), nothing above 3.2 kHz (no hiss). Exactly in tune: it is a sum of sines.
+const PLUCKS = new Map();
+function pluckSamples(f, sr, secs = 3.2, seed = 1) {
+  const n = Math.round(secs * sr), x = new Float32Array(n), pos = .2, tau1 = f < 120 ? 3.2 : f < 250 ? 2.4 : 1.6;
+  let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const parts = [];
+  for (let h = 1; h <= 18; h++) { const fh = h * f; if (fh > Math.min(3200, sr * .45)) break; parts.push({ w: 2 * Math.PI * fh / sr, a: Math.abs(Math.sin(h * Math.PI * pos)) / Math.pow(h, 1.25), k: Math.exp(-(1 + .5 * (h - 1)) / (tau1 * sr)), p: rnd() * 6.283 }); }
+  const sum = parts.reduce((s, p) => s + p.a, 0);
+  for (const p of parts) { let e = p.a / sum; const c = Math.cos(p.w), s2 = Math.sin(p.w); let re = Math.cos(p.p), im = Math.sin(p.p);   // a rotating phasor: fast and exact
+    for (let i = 0; i < n; i++) { x[i] += e * im; const nr = re * c - im * s2; im = re * s2 + im * c; re = nr; e *= p.k; } }
+  const att = Math.round(.006 * sr), rel = Math.round(.3 * sr);
+  for (let i = 0; i < att; i++) x[i] *= i / att;
+  for (let i = 0; i < rel; i++) x[n - 1 - i] *= i / rel;
+  return x;
+}
+function pluckBuffer(f) {
+  const c = actx(), key = Math.round(f * 100); if (PLUCKS.has(key)) return PLUCKS.get(key);
+  const x = pluckSamples(f, c.sampleRate), b = c.createBuffer(1, x.length, c.sampleRate); b.copyToChannel(x, 0);
+  if (PLUCKS.size > 24) PLUCKS.delete(PLUCKS.keys().next().value); PLUCKS.set(key, b); return b;
+}
+// play the note to tune to. The tuner stops listening while it sounds, or it would hear itself.
+function playRef(i) {
+  const c = actx(); if (!c) return; unlock();
+  const m = CHROM() ? Math.round(S.midi || 57) : tgtM(i), f = hz(m), dur = 2.6;
+  const s = c.createBufferSource(); s.buffer = pluckBuffer(f); const gn = c.createGain(); gn.gain.value = .55;
+  s.connect(gn); gn.connect(A.master); s.start(); s.stop(c.currentTime + 3.2);
+  S.ref = { i, m, until: S.t + dur, from: S.t };
+  if (A.eng) A.eng.pause();
+  if (A.virt) A.virt.hush = S.t + dur;
+}
+function refDone() { S.ref = null; if (A.eng) A.eng.resume(); if (A.tr) A.tr.reset(); }
+// a soft chime when a string comes into tune: two octaves above it, three sine partials, quiet and short
+function chime(m) {
+  if (!PREF.chime || !A.on) return; const c = actx(); if (!c || c.state !== 'running') return;
+  const t = c.currentTime + .01, f = hz(m) * 4, out = c.createGain(); out.gain.value = .07; out.connect(A.master);
+  [[1, 1, .9], [2.01, .35, .5], [3.0, .14, .32]].forEach(([k, a, d]) => { const o = c.createOscillator(), e = c.createGain(); o.frequency.value = Math.min(f * k, 4200); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(a, t + .006); e.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(e); e.connect(out); o.start(t); o.stop(t + d + .05); });
+}
+// a small round tap for a button
+function tap(f = 540) {
+  if (!A.on) return; const c = A.ctx; if (!c || c.state !== 'running') return;
+  const t = c.currentTime + .005, o = c.createOscillator(), e = c.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.045, t + .004); e.gain.exponentialRampToValueAtTime(.0004, t + .09); o.connect(e); e.connect(A.master); o.start(t); o.stop(t + .12);
+}
+
+// ── listening
+const engOpts = () => CHROM() ? CHROMATIC : GUITAR;
+async function startListening() {
+  if (S.listening) return;
+  start(); const c = actx(); unlock();
+  if (TEST) return startTest();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { S.mic = 'denied'; S.micWhy = 'none'; ui(); return; }
+  S.mic = 'asking'; ui();
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { S.mic = 'denied'; S.micWhy = e && e.name || ''; ui(); return; }
+  A.mic = st; A.src = c.createMediaStreamSource(st);
+  await attachEngine(A.src);
+  S.mic = 'on'; S.listening = true; awake(true); ui();
+}
+async function attachEngine(src) {
+  A.tr = P.tracker();
+  A.eng = await P.attach(A.ctx, src, onFrame, engOpts());
+}
+function stopListening() {
+  if (A.eng) { A.eng.stop(); A.eng = null; }
+  if (A.mic) { A.mic.getTracks().forEach(t => t.stop()); A.mic = null; }
+  if (A.src) { try { A.src.disconnect(); } catch (e) {} A.src = null; }
+  if (A.test) { try { A.test.disconnect(); } catch (e) {} A.test = null; }
+  A.virt = null;
+  S.listening = false; S.heard = false; S.inTune = false; S.inSince = -1; if (S.mic === 'on' || S.mic === 'test') S.mic = 'off';
+  awake(false); ui();
+}
+// the engine's settings change with the tuning (chromatic hears lower): start it again
+async function reEngine() { if (!S.listening || !A.eng) return; const src = A.src || A.test; A.eng.stop(); A.eng = null; await attachEngine(src); }
+
+// keep the screen awake while listening (Screen Wake Lock; the app keeps it awake itself)
+async function awake(on) {
+  post({ t: 'listen', on });
+  if (!on) { if (A.wake) { A.wake.release().catch(() => {}); A.wake = null; } return; }
+  try { if ('wakeLock' in navigator && !A.wake && document.visibilityState === 'visible') { A.wake = await navigator.wakeLock.request('screen'); A.wake.addEventListener('release', () => { A.wake = null; }); } } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') { if (S.listening) awake(true); unlock(); }
+  else if (S.listening && !A.virt) stopListening();          // never listen from the background
+});
+
+// ── one reading from the engine → the readout
+function onFrame(fr) {
+  if (!A.tr) return;
+  const s = A.tr.push(fr);
+  if (S.ref) return;
+  if (s.active && s.cents !== null) {
+    S.heard = true; S.lastHeard = S.t; S.hz = s.f; S.midi = midiOf(s.f); S.steady = s.steady; S.conf = s.c;
+    S.level = Math.max(S.level * .9, clamp((Math.log10(s.rms + 1e-6) + 3.2) / 2.4, .15, 1));
+    if (s.onset) { S.capoQ.plucked = false; S.inTune = false; S.inSince = -1; }   // a fresh pluck earns its own tick
+    judge(s);
+  } else if (S.heard && S.t - S.lastHeard > .25) { S.heard = false; S.steady = false; }
+}
+// which string, how far off, and when it is in tune
+function judge(s) {
+  const h = S.midi;
+  if (CHROM()) { S.cur = -1; const tg = Math.round(h); if (tg !== S.target) { S.inTune = false; S.inSince = -1; } S.target = tg; }
+  else {
+    let i = S.lock;
+    if (i < 0) {
+      let best = 0, bd = 1e9; for (let k = 0; k < NSTR(); k++) { const d = Math.abs(h - tgtM(k)); if (d < bd) { bd = d; best = k; } }
+      i = S.cur >= 0 && S.cur < NSTR() && Math.abs(h - tgtM(S.cur)) < bd + .35 ? S.cur : best;   // stay with the string shown unless another is clearly nearer
+    }
+    if (i !== S.cur) { S.inTune = false; S.inSince = -1; S.offSince = -1; }   // another string: its own in-tune moment
+    S.cur = i; S.target = tgtM(i);
+  }
+  S.cents = (h - S.target) * 100;
+  const a = Math.abs(S.cents);
+  if (a <= IN_ENTER && s.steady) {
+    if (S.inSince < 0) S.inSince = S.t;
+    if (!S.inTune && S.t - S.inSince >= .22) {
+      S.inTune = true; S.lastIn = S.t;
+      const fresh = !CHROM() && !S.tuned[S.cur];
+      if (!CHROM()) { S.tuned[S.cur] = true; S.tunedAt[S.cur] = S.t; }
+      feel('good'); chime(S.target);
+      if (fresh && S.lock >= 0 && S.lock === S.cur) S.lock = -1;   // a chosen string, now in tune: let it choose again
+      ui();
+    }
+  } else if (a > IN_EXIT) {
+    if (S.inTune) { S.inTune = false; ui(); }
+    S.inSince = -1;
+    // a ticked string heard clearly out again (it slipped, or the peg was turned on): untick it
+    if (!CHROM() && S.tuned[S.cur] && s.steady && a > 8) { if (S.offSince < 0) S.offSince = S.t; else if (S.t - S.offSince > .6) { S.tuned[S.cur] = false; S.offSince = -1; ui(); } }
+    else S.offSince = -1;
+  }
+  capoWatch(h, s);
+}
+// a capo noticed by itself, only by asking once: two plucks of different notes that both sit the same number of frets above a string
+function capoWatch(h, s) {
+  const q = S.capoQ;
+  if (q.plucked && Math.abs(h - q.m) > .5) q.plucked = false;   // another note is a new pluck, whether or not the tracker heard an attack
+  if (q.asked || q.ask || PREF.capo || CHROM() || S.lock >= 0 || !s.steady || q.plucked) return;
+  let near = 1e9; for (let k = 0; k < NSTR(); k++) near = Math.min(near, Math.abs(h - tgtM(k)));
+  q.plucked = true; q.m = h;
+  if (near < .6) { q.votes.push({ pc: -1, ns: [] }); if (q.votes.length > 4) q.votes.shift(); return; }
+  const ns = []; for (let n = 1; n <= CAPO_MAX; n++) for (let k = 0; k < NSTR(); k++) if (Math.abs(h - (openM(k) + n)) < .35) { ns.push(n); break; }
+  q.votes.push({ pc: ((Math.round(h) % 12) + 12) % 12, ns }); if (q.votes.length > 4) q.votes.shift();
+  const vs = q.votes.slice(-3).filter(v => v.ns.length);
+  for (let n = 1; n <= CAPO_MAX; n++) { const hit = vs.filter(v => v.ns.includes(n)); if (hit.length >= 2 && new Set(hit.map(v => v.pc)).size >= 2) { q.ask = n; ui(); return; } }
+}
+
+// ── ?testtone: a synthetic guitar, out of tune, plucked into the same engine while a pretend player turns each peg
+// (each pluck, the peg is turned a little past the note, then back: flat, sharp, flat, in tune)
+const VP_DET = [-38, 24, -16, 11, -27, 17];
+function startTest(silent) {   // silent: the gallery's live frame, which plays the pretend guitar to itself (no sound, no microphone)
+  const c = silent ? { state: 'none' } : actx(); S.mic = 'test';
+  A.virt = { det: VP_DET.slice(), next: S.t + .6, on: !params.has('manual'), capo: /capo(\d)/.test(TESTARG) ? +TESTARG.match(/capo(\d)/)[1] : 0, hush: 0, stream: null, buf: null, pos: 0, t0: 0 };
+  const go = async () => {
+    if (c.state === 'running') {
+      A.test = c.createGain(); A.test.gain.value = 1;
+      const quiet = c.createGain(); quiet.gain.value = .18; A.test.connect(quiet); quiet.connect(A.master);   // heard softly, so a person testing knows it plays
+      await attachEngine(A.test);
+    } else {
+      // no running audio (a headless browser): the same engine code on the main thread, fed in real time
+      A.tr = P.tracker(); A.virt.stream = P.stream(48000, engOpts(), onFrame); A.eng = { stop() {}, pause() { A.virt.paused = true; }, resume() { A.virt.paused = false; } };
+    }
+    S.listening = true; if (!silent) awake(true); ui();
+  };
+  if (c.state === 'running' || silent) go(); else { c.resume().catch(() => {}); setTimeout(go, 350); }
+}
+// pluck string i (or, in chromatic, a note) at an offset in cents, into the engine
+function vPluck(i, cents) {
+  const v = A.virt; if (!v) return;
+  const m = CHROM() ? 52 : openM(i) + v.capo, f = hz(m) * Math.pow(2, cents / 1200);
+  if (v.stream) { v.buf = pluckSamples(f, 48000, 3.0, i + 3); v.pos = 0; v.t0 = performance.now(); return; }
+  const c = A.ctx, s = c.createBufferSource(); s.buffer = (() => { const x = pluckSamples(f, c.sampleRate, 3.0, i + 3), b = c.createBuffer(1, x.length, c.sampleRate); b.copyToChannel(x, 0); return b; })();
+  const gn = c.createGain(); gn.gain.value = .5; s.connect(gn); gn.connect(A.test); s.start(); s.stop(c.currentTime + 3);
+  // the pretend player damps the last string as they pluck the next, as players mostly do (two strings ringing at once confuse any tuner)
+  if (v.last) { const o = v.last, t = c.currentTime; o.g.gain.setTargetAtTime(0, t, .02); try { o.s.stop(t + .15); } catch (e) {} }
+  v.last = { s, g: gn };
+}
+function vUpdate(dt) {
+  const v = A.virt; if (!v || !S.listening) return;
+  if (v.stream) {   // feed the main-thread engine with what a microphone would have heard since the last frame
+    if (v.paused) return;
+    const n = Math.min(4096, Math.round(dt * 48000)), x = new Float32Array(n);
+    if (v.buf) for (let k = 0; k < n && v.pos < v.buf.length; k++) x[k] = v.buf[v.pos++] * .5;
+    for (let k = 0; k < n; k++) x[k] += (Math.random() - .5) * .0004;   // a quiet room
+    v.stream.push(x);
+  }
+  if (!v.on || S.ref || S.t < v.hush || S.t < v.next || NSTR() === 0 && !CHROM()) return;
+  const i = CHROM() ? 0 : S.lock >= 0 ? S.lock : nextStr(); if (i < 0) { v.next = S.t + 3; return; }
+  vPluck(i, v.det[i]);
+  v.det[i] = Math.abs(v.det[i]) < 4 ? 0 : -v.det[i] * .42 + (v.det[i] > 0 ? -.6 : .6);   // the pretend player turns the peg, a little past
+  v.next = S.t + 2.4;
+}
+
+// ═════ c-draw.js
+// ───────────────────────────────────────────── drawing: the readout, the headstock, the strings (or the needle)
+const SERIF = "'Instrument Serif', Georgia, serif", FELL = "'IM Fell English SC', 'Instrument Serif', Georgia, serif", SANS = "Inter, system-ui, sans-serif";
+const GOLD = '#f3c66b', OKC = '#7be08f', INK = '#f4efe4', MUTE = 'rgba(244,239,228,.66)';
+const L = { top: 100, bot: 90, R: null, HS: null, SG: null, sp: 60, ys: [], x0: 0, x1: 0 };
+const BG = document.createElement('canvas');
+const V = { phase: [0, 0, 0, 0, 0, 0, 0], glow: [0, 0, 0, 0, 0, 0, 0], amp: [0, 0, 0, 0, 0, 0, 0], needle: 0, nv: 0, bright: 0, shown: 0 };
+
+function layout() {
+  const iw = innerWidth, ih = innerHeight; let w = iw, h = ih;
+  if (FRAME === '4x5' || FRAME === '9x16') { const [a, b] = FRAME === '4x5' ? [4, 5] : [9, 16]; if (iw / ih > a / b) { h = ih; w = Math.round(ih * a / b); } else { w = iw; h = Math.round(iw * b / a); } }
+  W = w; H = h; const fr = $('#frame'); fr.style.width = W + 'px'; fr.style.height = H + 'px';
+  DPR = HD ? 2 : Math.min(devicePixelRatio || 1, EMBED ? 1.25 : 2);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  U = clamp(Math.sqrt(W * H) / 960, .58, 1.5); portrait = H > W * 1.1;
+  // what the HTML around the art takes: the mark and the tuning buttons at the top, the goal box and Menu at the bottom
+  const tb = $('#tun').getBoundingClientRect(), cl = $('#say').getBoundingClientRect(), fo = (ih - H) / 2;
+  L.top = CLEAN ? 24 : Math.max(60, tb.bottom - fo + 10);
+  // an open row of choices or a line above the goal box moves the strings up rather than sitting on them
+  const vis = e => !e.hidden && e.getBoundingClientRect().height > 0, ch = $('#chips'), pl = $('#pill');
+  const topB = Math.min(cl.top, vis(ch) ? ch.getBoundingClientRect().top : 1e9, vis(pl) ? pl.getBoundingClientRect().top : 1e9);
+  L.bot = CLEAN ? 24 : Math.max(70, H - (topB - fo) + 10);
+  const wide = !portrait && W >= 700;
+  if (wide) {   // the readout in the middle at the top, the headstock beside it on the right
+    const rh = clamp(H * .3, 150, 230), rw = Math.min(560, W * .5);
+    L.R = { x: (W - rw) / 2, y: Math.max(20, L.top - 70), w: rw, h: rh };
+    const hw = clamp(rh * .52, 80, 120); L.HS = { x: L.R.x + rw + 24, y: L.R.y + 4, w: hw, h: rh - 8 };
+    if (L.HS.x + hw > W - 20) L.HS.x = W - 20 - hw;
+    L.SG = { x: W * .09, y: L.R.y + rh + 16, w: W * .82, h: 0 }; L.SG.h = H - L.bot - L.SG.y - 8;
+  } else {
+    const rh = clamp(H * .25, 140, 230); L.R = { x: 18, y: L.top, w: W - 36, h: rh };
+    const hw = clamp(rh * .5, 70, 110); L.HS = { x: W - 16 - hw, y: L.top - 2, w: hw, h: rh };
+    L.R.w = W - 36 - hw - 6;
+    L.SG = { x: 12, y: L.R.y + rh + 20, w: W - 24, h: 0 }; L.SG.h = H - L.bot - L.SG.y - 6;   // below the peg's name under the headstock
+  }
+  const n = Math.max(1, NSTR());
+  L.sp = clamp(L.SG.h / (n + .2), 24, 110 * U);   // closer together (never under 24 px) while a row of choices is open on a small phone
+  const used = L.sp * (n - 1), cy = L.SG.y + L.SG.h / 2;
+  L.ys = []; for (let i = 0; i < n; i++) L.ys.push(cy + used / 2 - i * L.sp);   // the 6th (lowest) string at the bottom, as in guitar tab
+  L.x0 = L.SG.x + clamp(52 * U, 40, 64); L.x1 = L.SG.x + L.SG.w - clamp(34 * U, 28, 44);
+  bakeBG();
+}
+function bakeBG() {
+  BG.width = canvas.width; BG.height = canvas.height; const b = BG.getContext('2d'); b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const gr = b.createRadialGradient(W * .5, H * .55, 10, W * .5, H * .55, Math.max(W, H) * .8);
+  gr.addColorStop(0, '#2a2119'); gr.addColorStop(.6, '#1b1611'); gr.addColorStop(1, '#100c09'); b.fillStyle = gr; b.fillRect(0, 0, W, H);
+  // a faint grain, like the top of a guitar seen close: long thin streaks
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  b.globalAlpha = .05; b.strokeStyle = '#f3dcb0'; b.lineWidth = 1;
+  for (let k = 0; k < 90; k++) { const y = rnd() * H, a = (rnd() - .5) * .02; b.beginPath(); b.moveTo(0, y); for (let x = 0; x <= W; x += 40) b.lineTo(x, y + Math.sin(x * .004 + k) * 6 + x * a); b.stroke(); }
+  b.globalAlpha = 1;
+}
+
+// ── the readout
+function readout() {
+  const R = L.R, x = R.x, y = R.y, k = clamp(R.h / 200, .7, 1.15);
+  const listening = S.listening, heard = listening && S.heard && !S.ref;
+  let m, line1, cents = null;
+  if (S.ref) { m = S.ref.m; }
+  else if (CHROM()) { m = heard ? S.target : (S.target || 57); }
+  else { const i = heard ? S.cur : (S.cur >= 0 && S.listening && S.t - S.lastHeard < 4 ? S.cur : nextStr()); m = i >= 0 ? tgtM(i) : tgtM(0); }
+  if (heard || (listening && S.t - S.lastHeard < 1.2 && !S.ref)) cents = S.cents;
+  // kicker: which string, and with a capo the sum, so nobody has to do it
+  if (CHROM()) line1 = heard ? 'Hearing' : 'Chromatic: any note';
+  else {
+    const i = S.ref ? S.ref.i : heard ? S.cur : (S.listening && S.cur >= 0 && S.t - S.lastHeard < 4 ? S.cur : nextStr());
+    if (i < 0) line1 = 'All in tune'; else {
+      line1 = `${ORD[strNo(i) - 1]} string (${nm(openM(i))})` + (PREF.capo ? ` · capo ${PREF.capo} → ${nm(tgtM(i))}` : '');
+      if (S.lock === i) line1 = 'Chosen · ' + line1;
+    }
+  }
+  g.save(); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = `400 ${Math.round(15 * k)}px ${SERIF}`; g.fillStyle = MUTE; if ('letterSpacing' in g) g.letterSpacing = '1.5px'; fitText(line1.toUpperCase(), x, y + 14 * k, R.w, .1); if ('letterSpacing' in g) g.letterSpacing = '0px';
+  // the note: its shape and colour, and its name, big
+  const n = N.noteOf(m), r = 22 * k, cx = x + r + 2, cy = y + 64 * k;
+  N.drawNote(g, m, cx, cy, r, { letter: true, font: SANS });
+  g.font = `400 ${Math.round(92 * k)}px ${SERIF}`; g.fillStyle = INK; const nx = cx + r + 12 * k;
+  g.fillText(n.letter, nx, cy + 30 * k); let w = g.measureText(n.letter).width;
+  if (n.acc) { g.font = `400 ${Math.round(56 * k)}px ${SERIF}`; g.fillText(n.acc, nx + w + 2, cy + 2 * k); w += g.measureText(n.acc).width + 2; }
+  g.font = `400 ${Math.round(26 * k)}px ${SERIF}`; g.fillStyle = MUTE; g.fillText(String(n.oct), nx + w + 4, cy + 30 * k);
+  // how far off, and which way
+  const ty = y + 122 * k, inT = S.inTune && heard;
+  let word = '', sub = '', col = INK;
+  if (S.ref) { word = 'Listen'; sub = 'the note it should be'; col = GOLD; }
+  else if (cents === null) { word = listening ? (S.mic === 'test' ? 'Listening' : 'Listening') : 'Ready'; sub = listening ? 'pluck a string' : 'tap Start'; col = MUTE; }
+  else {
+    const c = Math.round(cents), a = Math.abs(cents);
+    if (inT || a <= IN_ENTER) { word = 'In tune'; col = OKC; sub = c === 0 ? 'right on it' : `${Math.abs(c)} cent${Math.abs(c) === 1 ? '' : 's'} ${c < 0 ? 'flat' : 'sharp'}`; }
+    else if (CHROM()) { word = c < 0 ? `${-c} cents flat` : `${c} cents sharp`; col = GOLD; sub = ''; }
+    else { word = cents < 0 ? 'Tighten' : 'Loosen'; col = GOLD; sub = `${Math.abs(c)} cents ${c < 0 ? 'flat' : 'sharp'}`; }
+    if (!heard) col = MUTE;
+  }
+  g.font = `400 ${Math.round(34 * k)}px ${SERIF}`; g.fillStyle = col; g.fillText(word, x, ty + 8 * k);
+  const ww = g.measureText(word).width;
+  g.font = `400 ${Math.round(14 * k)}px ${SANS}`; g.fillStyle = MUTE; fitText(sub, x + ww + 10, ty + 7 * k, R.w - ww - 14);
+  // a small scale: flat on the left, sharp on the right, the in-tune band in the middle
+  const sy = ty + 30 * k, sw = Math.min(R.w - 8, 300 * k);
+  meter(x, sy, sw, cents, heard);
+  if (heard && S.hz > 0) { g.font = `400 ${Math.round(11.5 * k)}px ${SANS}`; g.fillStyle = 'rgba(244,239,228,.5)'; const hn = N.noteOf(Math.round(S.midi)); g.fillText(`hearing ${hn.full} · ${S.hz.toFixed(1)} Hz · A = ${PREF.a4}`, x, sy + 26 * k); }
+  else if (!CHROM() && cents === null) { g.font = `400 ${Math.round(11.5 * k)}px ${SANS}`; g.fillStyle = 'rgba(244,239,228,.5)'; g.fillText(`${hz(m).toFixed(2)} Hz · A = ${PREF.a4}`, x, sy + 26 * k); }
+  g.restore();
+}
+function fitText(t, x, y, w, ls) { let s = t; while (s.length > 4 && g.measureText(s).width > w) s = s.slice(0, -2) + '…'; g.fillText(s, x, y); }
+function meter(x, y, w, cents, live) {
+  g.save(); g.lineCap = 'round';
+  g.strokeStyle = 'rgba(244,239,228,.16)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke();
+  const cx = x + w / 2, band = w / 100 * IN_ENTER * 2;
+  g.fillStyle = 'rgba(123,224,143,.28)'; g.fillRect(cx - band / 2, y - 6, band, 12);
+  for (let c = -50; c <= 50; c += 10) { const px = cx + c / 50 * w / 2, big = c % 50 === 0 || c === 0; g.strokeStyle = 'rgba(244,239,228,' + (big ? .45 : .2) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(px, y - (big ? 7 : 4)); g.lineTo(px, y + (big ? 7 : 4)); g.stroke(); }
+  g.font = `400 10px ${SANS}`; g.fillStyle = 'rgba(244,239,228,.45)'; g.textAlign = 'left'; g.fillText('flat', x, y - 10); g.textAlign = 'right'; g.fillText('sharp', x + w, y - 10);
+  if (cents !== null) {
+    V.shown = lerp(V.shown, clamp(cents, -52, 52), .35); const px = cx + V.shown / 50 * w / 2, ok = Math.abs(cents) <= IN_ENTER;
+    g.fillStyle = !live ? 'rgba(244,239,228,.4)' : ok ? OKC : GOLD; g.shadowColor = g.fillStyle; g.shadowBlur = live ? 10 : 0;
+    g.beginPath(); g.moveTo(px, y - 9); g.lineTo(px + 6, y + 1); g.lineTo(px, y + 9); g.lineTo(px - 6, y + 1); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+
+// ── the headstock, face on, with the peg to turn lit. Three a side: the bass strings' pegs on the left (on the right when left-handed);
+// each string runs from the nut to its own peg (the outer strings to the pegs nearest the nut). Below the nut, the first frets and the capo.
+function headstock() {
+  if (CHROM()) return;
+  const B = L.HS, cx = B.x + B.w / 2, top = B.y + 4, nutY = B.y + B.h * .62, bot = B.y + B.h, hw = B.w * .3, nw = B.w * .19;
+  g.save();
+  if (PREF.left) { g.translate(cx * 2, 0); g.scale(-1, 1); }
+  // neck and frets (1 to 7, closer together as they go up)
+  g.fillStyle = '#3a2a1c'; g.fillRect(cx - nw, nutY, nw * 2, bot - nutY);
+  const fy = f => nutY + (bot - nutY) * (1 - Math.pow(2, -f / 12)) / (1 - Math.pow(2, -7.6 / 12));
+  g.strokeStyle = 'rgba(220,210,190,.5)'; g.lineWidth = 1;
+  for (let f = 1; f <= 7; f++) { const yy = fy(f); if (yy > bot) break; g.beginPath(); g.moveTo(cx - nw, yy); g.lineTo(cx + nw, yy); g.stroke(); }
+  // the head
+  g.beginPath(); g.moveTo(cx - nw - 1, nutY); g.lineTo(cx - hw - 4, top + B.h * .1); g.quadraticCurveTo(cx - hw, top - 2, cx, top + 2); g.quadraticCurveTo(cx + hw, top - 2, cx + hw + 4, top + B.h * .1); g.lineTo(cx + nw + 1, nutY); g.closePath();
+  const hg = g.createLinearGradient(cx - hw, 0, cx + hw, 0); hg.addColorStop(0, '#3b2a1b'); hg.addColorStop(.5, '#5a3f27'); hg.addColorStop(1, '#3b2a1b'); g.fillStyle = hg; g.fill();
+  g.strokeStyle = 'rgba(243,198,107,.25)'; g.lineWidth = 1; g.stroke();
+  g.fillStyle = '#e9e1cf'; g.fillRect(cx - nw - 1, nutY - 2.5, nw * 2 + 2, 3.5);   // the nut
+  // pegs: index 0..2 on the bass side from the nut upwards (6th, 5th, 4th), 3..5 on the treble side from the top down (3rd, 2nd, 1st)
+  const pegY = j => nutY - (nutY - top) * (.2 + .3 * j);
+  const live = curOrNext(), lit = live >= 0 && (S.listening || S.lock >= 0);
+  for (let i = 0; i < 6; i++) {
+    const left = i < 3, j = left ? i : 5 - i, py = pegY(j), px = cx + (left ? -1 : 1) * hw * .62, bx = cx + (left ? -1 : 1) * (hw + 10);
+    const sx = cx - nw * .8 + (nw * 1.6) * i / 5;   // where the string crosses the nut
+    const on = i === live && lit, done = S.tuned[i];
+    g.strokeStyle = done ? N.colOf(tgtM(i), .9) : on ? 'rgba(243,198,107,.95)' : 'rgba(220,210,190,.45)'; g.lineWidth = on ? 1.6 : 1;
+    g.beginPath(); g.moveTo(sx, bot); g.lineTo(sx, nutY); g.lineTo(px, py); g.stroke();
+    // the tuner: post on the head, the button out beside it
+    g.fillStyle = '#c9c2b2'; g.beginPath(); g.arc(px, py, 2.6, 0, 7); g.fill();
+    g.fillStyle = on ? GOLD : done ? N.colOf(tgtM(i), .85) : '#8f8676';
+    if (on) { g.shadowColor = GOLD; g.shadowBlur = 12 + 6 * Math.sin(S.t * 5); }
+    g.beginPath(); g.ellipse(bx, py, 8, 6, 0, 0, 7); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(bx - (left ? 1 : -1) * 0 - 1, py - 4, 2, 8);
+  }
+  // the capo across the neck, just behind its fret
+  if (PREF.capo) { const yy = fy(PREF.capo) - 3; g.fillStyle = '#1b1b1d'; g.strokeStyle = GOLD; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(cx - nw - 5, yy - 4, nw * 2 + 10, 8, 3) : g.rect(cx - nw - 5, yy - 4, nw * 2 + 10, 8); g.fill(); g.stroke(); }
+  g.restore();
+  // the word under it, unmirrored
+  if (live >= 0 && (S.listening || S.lock >= 0)) {
+    g.save(); g.textAlign = 'center'; g.font = `400 ${Math.round(12.5 * clamp(B.w / 90, .85, 1.2))}px ${SERIF}`; g.fillStyle = MUTE;
+    const lbl = PREF.capo ? `${ORD[strNo(live) - 1]} peg · capo ${PREF.capo}` : `${ORD[strNo(live) - 1]} string's peg`;
+    g.fillText(lbl.toUpperCase(), cx, B.y + B.h + 12); g.restore();
+  }
+}
+function curOrNext() { if (S.ref) return S.ref.i; if (S.listening && S.cur >= 0 && S.t - S.lastHeard < 4) return S.cur; return nextStr(); }
+
+// ── the strings
+const GAUGE = [2.7, 2.25, 1.85, 1.45, 1.05, .8];
+function strings(dt) {
+  if (CHROM()) return chromString(dt);
+  const n = NSTR(), live = curOrNext(), heard = S.listening && S.heard && !S.ref;
+  for (let i = 0; i < n; i++) {
+    const y = L.ys[i], x0 = L.x0, x1 = L.x1, len = x1 - x0, m = tgtM(i), done = S.tuned[i];
+    const active = heard && i === S.cur, ref = S.ref && S.ref.i === i;
+    V.amp[i] = lerp(V.amp[i], active ? S.level : ref ? .55 * Math.max(0, 1 - (S.t - S.ref.from) / 2.6) : 0, active || ref ? .25 : .06);
+    V.glow[i] = lerp(V.glow[i], done ? 1 : 0, .08);
+    const amp = V.amp[i] * L.sp * .3;
+    // beat: the heard ripple slides against the target's at the difference of their frequencies (shown at most 4 a second)
+    if (active) { const beat = S.hz - hz(m); V.phase[i] += clamp(beat, -4, 4) * dt * Math.PI * 2; }
+    const still = active && Math.abs(S.cents) <= IN_ENTER;
+    if (still) V.phase[i] *= Math.pow(.02, dt);                 // in tune: the ripple settles onto the target and holds still
+    // the label: the target note in its colour and shape, the string's number under it
+    const lr = clamp(L.sp * .2, 9, 15);
+    const lx = L.SG.x + lr + 6;
+    if (S.lock === i) { g.strokeStyle = GOLD; g.lineWidth = 2; g.beginPath(); g.arc(lx, y, lr + 6, 0, 7); g.stroke(); }
+    N.drawNote(g, m, lx, y, lr, { letter: true, font: SANS, alpha: done || i === live ? 1 : .8 });
+    g.font = `400 ${Math.round(clamp(lr * .8, 9, 12))}px ${SERIF}`; g.fillStyle = MUTE; g.textAlign = 'left'; g.fillText(String(strNo(i)), lx + lr + 4, y + lr + 2);
+    // the string itself
+    const wound = i < 4 && !(i === 3 && false), th = GAUGE[i] * clamp(U, .85, 1.3);
+    const base = done ? N.colOf(m, .55 + .45 * V.glow[i]) : wound ? 'rgba(201,178,136,.8)' : 'rgba(222,218,208,.8)';
+    g.save();
+    if (i === live && !done && !active && (S.listening || S.lock >= 0)) { g.shadowColor = GOLD; g.shadowBlur = 8 + 7 * (.5 + .5 * Math.sin(S.t * 4)); }   // the next string glows
+    if (done) { g.shadowColor = N.colOf(m, .9); g.shadowBlur = 10 * V.glow[i]; }
+    if (amp < .4) { g.strokeStyle = i === live && !done && (S.listening || S.lock >= 0) ? 'rgba(243,198,107,.9)' : base; g.lineWidth = th; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+    else {
+      // the blur of a vibrating string (its envelope), then the target faintly, then the heard ripple
+      g.fillStyle = still ? N.colOf(m, .22) : 'rgba(243,198,107,.1)';
+      g.beginPath(); for (let k = 0; k <= 48; k++) { const t = k / 48; g.lineTo(x0 + len * t, y - amp * Math.sin(Math.PI * t)); } for (let k = 48; k >= 0; k--) { const t = k / 48; g.lineTo(x0 + len * t, y + amp * Math.sin(Math.PI * t)); } g.closePath(); g.fill();
+      const ripple = (ph, a) => { g.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96; g.lineTo(x0 + len * t, y + a * Math.sin(Math.PI * t) * Math.sin(Math.PI * 6 * t - ph)); } };
+      g.strokeStyle = N.colOf(m, .45); g.lineWidth = 1; g.setLineDash([3, 4]); ripple(0, amp * .7); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = still ? N.colOf(m, 1) : GOLD; g.lineWidth = th + (still ? 1 : 0); if (still) { g.shadowColor = N.colOf(m, 1); g.shadowBlur = 14; }
+      ripple(V.phase[i], amp * .7); g.stroke();
+    }
+    g.restore();
+    // a tick when it is in tune, an empty ring while it is not
+    const tx = x1 + clamp(18 * U, 14, 24), tr = clamp(L.sp * .16, 8, 13);
+    g.lineWidth = 1.6; g.strokeStyle = done ? OKC : 'rgba(244,239,228,.25)'; g.beginPath(); g.arc(tx, y, tr, 0, 7); g.stroke();
+    if (done) { g.strokeStyle = OKC; g.lineWidth = 2.2; g.beginPath(); g.moveTo(tx - tr * .45, y + .5); g.lineTo(tx - tr * .1, y + tr * .4); g.lineTo(tx + tr * .5, y - tr * .4); g.stroke(); }
+  }
+  // the capo, drawn across the strings near their left end
+  if (PREF.capo && n) { const cx = L.x0 + 14, yA = L.ys[n - 1] - L.sp * .35, yB = L.ys[0] + L.sp * .35; g.save(); g.fillStyle = 'rgba(20,20,22,.85)'; g.strokeStyle = 'rgba(243,198,107,.6)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(cx - 5, yA, 10, yB - yA, 5) : g.rect(cx - 5, yA, 10, yB - yA); g.fill(); g.stroke();
+    g.font = `400 12px ${SERIF}`; g.fillStyle = MUTE; g.textAlign = 'center'; g.fillText(`CAPO ${PREF.capo}`, cx, yA - 6); g.restore(); }
+}
+function chromString(dt) {
+  const y = L.SG.y + L.SG.h * .45, x0 = L.SG.x + 20, x1 = L.SG.x + L.SG.w - 20, len = x1 - x0, heard = S.listening && S.heard && !S.ref;
+  V.amp[6] = lerp(V.amp[6], heard ? S.level : 0, heard ? .25 : .06);
+  const amp = V.amp[6] * Math.min(60, L.SG.h * .2), m = S.target || 57;
+  if (heard) V.phase[6] += clamp(S.hz - hz(m), -4, 4) * dt * Math.PI * 2;
+  const still = heard && Math.abs(S.cents) <= IN_ENTER; if (still) V.phase[6] *= Math.pow(.02, dt);
+  g.save(); g.lineWidth = 2;
+  if (amp < .4) { g.strokeStyle = 'rgba(222,218,208,.7)'; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); }
+  else { g.strokeStyle = N.colOf(m, .45); g.setLineDash([3, 4]); g.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96; g.lineTo(x0 + len * t, y + amp * .7 * Math.sin(Math.PI * t) * Math.sin(Math.PI * 6 * t)); } g.stroke(); g.setLineDash([]);
+    g.strokeStyle = still ? N.colOf(m, 1) : GOLD; g.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96; g.lineTo(x0 + len * t, y + amp * .7 * Math.sin(Math.PI * t) * Math.sin(Math.PI * 6 * t - V.phase[6])); } g.stroke(); }
+  g.restore();
+}
+
+// ── the needle: a familiar dial, −50 to +50 cents, and the strings as a row of notes to tap
+function needle(dt) {
+  const SG = L.SG, rows = CHROM() ? 0 : 1, rowH = rows ? clamp(SG.h * .2, 44, 70) : 0;
+  const cx = SG.x + SG.w / 2, rr = Math.min(SG.w * .42, (SG.h - rowH) * .8), cy = SG.y + 14 + rr * .98;
+  const heard = S.listening && S.heard && !S.ref, target = heard ? clamp(S.cents, -55, 55) : 0;
+  V.nv += ((target - V.needle) * 60 - V.nv * 11) * dt; V.needle += V.nv * dt;   // a damped needle, as a meter's
+  g.save(); g.lineCap = 'round';
+  const ang = c => -Math.PI / 2 + c / 50 * (Math.PI / 3);
+  g.strokeStyle = 'rgba(244,239,228,.14)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr, ang(-50), ang(50)); g.stroke();
+  g.strokeStyle = 'rgba(123,224,143,.55)'; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, rr, ang(-IN_ENTER), ang(IN_ENTER)); g.stroke();
+  for (let c = -50; c <= 50; c += 5) { const a = ang(c), big = c % 25 === 0, r1 = rr - (big ? 16 : 8); g.strokeStyle = `rgba(244,239,228,${big ? .5 : .22})`; g.lineWidth = big ? 1.6 : 1; g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); g.stroke();
+    if (big) { g.font = `400 ${Math.round(clamp(rr * .09, 11, 18))}px ${SERIF}`; g.fillStyle = MUTE; g.textAlign = 'center'; g.fillText(c > 0 ? '+' + c : String(c), cx + Math.cos(a) * (r1 - 14), cy + Math.sin(a) * (r1 - 14) + 5); } }
+  g.font = `400 ${Math.round(clamp(rr * .07, 10, 13))}px ${FELL}`; g.fillStyle = MUTE; g.textAlign = 'center';
+  g.fillText('FLAT · TIGHTEN', cx + Math.cos(ang(-42)) * (rr + 18), cy + Math.sin(ang(-42)) * (rr + 18)); g.fillText('SHARP · LOOSEN', cx + Math.cos(ang(42)) * (rr + 18), cy + Math.sin(ang(42)) * (rr + 18));
+  const ok = heard && Math.abs(S.cents) <= IN_ENTER, a = ang(clamp(V.needle, -54, 54));
+  g.strokeStyle = !heard ? 'rgba(244,239,228,.35)' : ok ? OKC : GOLD; g.lineWidth = 3; if (heard) { g.shadowColor = g.strokeStyle; g.shadowBlur = 10; }
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (rr - 4), cy + Math.sin(a) * (rr - 4)); g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = '#2a2119'; g.strokeStyle = 'rgba(244,239,228,.4)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.stroke();
+  g.restore();
+  // the strings as notes in a row: tap one to choose it
+  if (rows) {
+    const n = NSTR(), y = SG.y + SG.h - rowH / 2, gap = Math.min(70, SG.w / (n + .5)), x0 = cx - gap * (n - 1) / 2, live = curOrNext();
+    L.chipY = y; L.chipX = []; L.chipR = clamp(rowH * .3, 13, 20);
+    for (let i = 0; i < n; i++) {
+      const x = x0 + gap * i; L.chipX.push(x);
+      if (S.lock === i) { g.strokeStyle = GOLD; g.lineWidth = 2; g.beginPath(); g.arc(x, y, L.chipR + 7, 0, 7); g.stroke(); }
+      else if (i === live && (S.listening) && !S.tuned[i]) { g.save(); g.shadowColor = GOLD; g.shadowBlur = 10 + 6 * Math.sin(S.t * 4); g.strokeStyle = 'rgba(243,198,107,.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, L.chipR + 6, 0, 7); g.stroke(); g.restore(); }
+      N.drawNote(g, tgtM(i), x, y, L.chipR, { letter: true, font: SANS, alpha: S.tuned[i] ? 1 : .55 });
+      if (S.tuned[i]) { g.strokeStyle = OKC; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 5, y + L.chipR + 9); g.lineTo(x - 1, y + L.chipR + 13); g.lineTo(x + 6, y + L.chipR + 5); g.stroke(); }
+      g.font = `400 11px ${SERIF}`; g.fillStyle = MUTE; g.textAlign = 'center'; g.fillText(String(strNo(i)), x, y - L.chipR - 7);
+    }
+  }
+}
+
+function render(dt) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(BG, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (PREF.view === 'needle') needle(dt); else strings(dt);
+  readout(); headstock();
+}
+// which string a tap is on (or -1)
+function hitString(x, y) {
+  if (CHROM()) return -1;
+  if (PREF.view === 'needle') { if (!L.chipX) return -1; for (let i = 0; i < L.chipX.length; i++) if (Math.hypot(x - L.chipX[i], y - L.chipY) < L.chipR + 14) return i; return -1; }
+  if (x < L.SG.x - 4 || x > L.SG.x + L.SG.w + 4) return -1;
+  let best = -1, bd = L.sp * .5; for (let i = 0; i < NSTR(); i++) { const d = Math.abs(y - L.ys[i]); if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+
+// ═════ d-ui.js
+// ───────────────────────────────────────────── the goal box, the choices above it, the why, the Menu, keys, touch you can feel
+const sayK = $('#say .k'), sayT = $('#say b'), sayB = $('#sayB'), sayW = $('#sayW'), sayG = $('#say .g'), pillEl = $('#pill'), chipsEl = $('#chips'), sheet = $('#sheet');
+const CH = { kind: '' };          // which row of choices is open: tuning | capo | ref | capoq
+
+function start() { if (S.started) return; S.started = true; document.body.classList.add('started'); }
+let idleT = 0; function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!document.querySelector('.cor:hover,.cor.open') && !$('#info').classList.contains('on')) document.body.classList.add('idle'); }, 3200); }
+
+// ── touch you can feel: Android's vibrate, the app's Taptic Engine (through the same call), and on an iPhone in Safari the switch control's
+// own tick when a label tied to it is tapped (a scripted tick only works there before iOS 26.5; real taps on the buttons always tick)
+const HP = { on: true, can: '', t: 0, lb: null };
+function hpInit() {
+  if (EMBED) return; try { HP.on = localStorage.getItem('dailies-feel') !== 'off'; } catch (e) {}
+  const i = document.createElement('input'); i.type = 'checkbox';
+  HP.can = NATIVE() ? 'native' : navigator.vibrate && COARSE ? 'buzz' : 'switch' in i && COARSE ? 'switch' : '';
+  $('#bFeel').hidden = !HP.can; if (!HP.can) return;
+  if (HP.can === 'switch') {
+    i.setAttribute('switch', ''); i.id = 'hpSw'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); i.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(i);
+    HP.lb = document.createElement('label'); HP.lb.htmlFor = 'hpSw'; HP.lb.style.cssText = i.style.cssText; document.body.appendChild(HP.lb);
+    for (const b of document.querySelectorAll('#say button,#bMenu,#tun button')) { const l = document.createElement('label'); l.htmlFor = 'hpSw'; l.className = 'feel'; l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:absolute;inset:0;border-radius:inherit;cursor:inherit'; if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.appendChild(l); }
+  }
+  hpUI();
+}
+function hpUI() { $('#bFeel').setAttribute('aria-pressed', HP.on); document.querySelectorAll('label.feel').forEach(l => { if (HP.on) l.htmlFor = 'hpSw'; else l.removeAttribute('for'); }); }
+function feel(k = 'tap') {
+  if (!HP.can || !HP.on || document.hidden) return; const now = performance.now(); if (now - HP.t < 75) return; HP.t = now;
+  if (HP.can === 'native' || HP.can === 'buzz') { try { navigator.vibrate(k === 'good' ? 24 : 9); } catch (e) {} }
+  else if (HP.lb && k === 'good') HP.lb.click();
+}
+
+// ── the goal box: kicker, one line starting with a verb, (i), one button
+const GB = { act: null, why: null, last: '' };
+function goal() {
+  // the tuning and capo sit in the buttons top left, so once it listens the kicker is only the count
+  const T = TUN(), n = NSTR(), kick = CHROM() ? 'Chromatic' : S.listening || nTuned() ? `${nTuned()} of ${n} in tune` : `Guitar · ${T.name}${PREF.capo ? ' · capo ' + PREF.capo : ''}`;
+  const nameStr = i => `${ORD[strNo(i) - 1]} string, ${nm(tgtM(i))}`;
+  const q = S.capoQ;
+  if (q.ask && !q.asked) return { k: 'A capo?', t: `Capo on fret ${q.ask}?`, b: `Yes, capo ${q.ask}`, act: () => capoAnswer(true), glow: true, chips: 'capoq',
+    pill: `The strings read ${q.ask} fret${q.ask > 1 ? 's' : ''} high. If there is no capo, tap No.`, why: ['Capo', 'A capo raises every string by one semitone for each fret, the same as retuning them all up. Tune with it on: fitting it can pull the strings out a little.'] };
+  if (!S.listening) {
+    if (S.mic === 'asking') return { k: 'Microphone', t: 'Allow the microphone so it can hear your guitar', b: '', pill: 'The sound is analysed on this device. Nothing is recorded or sent.', why: ['The microphone', 'The tuner listens to your guitar through the microphone. Each moment of sound is analysed on this device and then thrown away: nothing is recorded, kept or sent anywhere.'] };
+    if (S.mic === 'denied') return { k: 'Microphone off', t: S.micWhy === 'none' ? 'This browser cannot reach the microphone here' : 'Allow the microphone, then tap Try again', b: 'Try again', act: () => startListening(), glow: true,
+      pill: S.micWhy === 'none' ? 'Open the page in Safari or Chrome. Hear it still plays each note.' : 'On an iPhone: Settings, then Safari, then Microphone. Hear it still plays each note.', why: ['The microphone', 'Without it the tuner cannot hear your guitar. You can still tune by ear: tap a string, then Hear it plays its note.'] };
+    if (!CHROM() && nTuned() === n && n) return { k: kick, t: `All ${n === 6 ? 'six' : n} in tune. Play something`, b: 'Start again', act: () => { resetTuned(); startListening(); }, why: ['In tune', 'Every string is within 3 cents of its note. Strings drift as they warm up and settle, new ones most: check again after a few minutes of playing.'] };
+    return { k: kick, t: CHROM() ? 'Tap Start, then play any note' : 'Tap Start, then pluck any string', b: 'Start', act: () => startListening(), glow: true,
+      why: ['How it works', 'Tap Start and pluck a string. It hears the note, picks the nearest string of the tuning and says Tighten or Loosen; the peg to turn lights on the headstock. To choose a string yourself, tap it. The sound is analysed on this device; nothing is recorded or sent.'] };
+  }
+  const nx = nextStr(), heard = S.heard && !S.ref, recent = S.t - S.lastHeard < 1.2;
+  const hearB = () => { const i = CHROM() ? -1 : curOrNext(); return { b: i >= 0 || CHROM() ? `Hear ${CHROM() ? (S.target ? nm(S.target) : 'A') : nm(tgtM(i))}` : '', act: () => hear(), soft: true }; };
+  if (S.ref) return Object.assign({ k: kick, t: 'Listen: this is the note to tune to', why: whyBeat() }, hearB());
+  if (!CHROM() && nTuned() === n) return { k: kick, t: `All ${n === 6 ? 'six' : n} in tune. Play something`, b: 'Start again', act: () => resetTuned(), ok: true, why: ['In tune', 'Every string is within 3 cents of its note. Strings drift as they warm up and settle, new ones most: check again after a few minutes of playing.'] };
+  if ((heard || recent) && S.cents !== null && (CHROM() || S.cur >= 0 && S.cur < n)) {
+    const c = Math.round(S.cents), a = Math.abs(S.cents), i = S.cur;
+    if (CHROM()) return Object.assign({ k: 'Chromatic', t: a <= IN_ENTER ? `In tune: ${nm(S.target)}` : `${nm(S.target)}, ${Math.abs(c)} cents ${c < 0 ? 'flat' : 'sharp'}`, ok: a <= IN_ENTER, why: whyBeat() }, hearB());
+    if (S.inTune || a <= IN_ENTER) {
+      const nn = nextStr();
+      return Object.assign({ k: kick, t: nn >= 0 && nn !== i ? `In tune. Now pluck the ${nameStr(nn)}` : 'In tune', ok: true, why: ['In tune', `Within ${IN_ENTER} cents of ${nm(tgtM(i))}. A cent is a hundredth of a semitone; most people can hear a difference of about 5 or 6.`] }, hearB());
+    }
+    if (a > 60 && S.lock < 0) return Object.assign({ k: kick, t: `Hearing ${nm(Math.round(S.midi))}: tap the string you are tuning`, why: ['Far off', 'That note is more than half a semitone from every string of the tuning, so it cannot tell which one you mean. Tap the string you are tuning; then it says which way to turn.'] }, hearB());
+    const tight = c < 0, big = a > 12;
+    return Object.assign({ k: kick, t: tight ? (big ? `Tighten the ${ORD[strNo(i) - 1]} string, slowly` : 'Tighten a touch, then pluck again') : (big ? `Loosen the ${ORD[strNo(i) - 1]} string, slowly` : 'Loosen a touch, then pluck again'), why: whyBeat() }, hearB());
+  }
+  if (CHROM()) return Object.assign({ k: kick, t: 'Play any note and let it ring', why: ['Chromatic', 'It names the nearest note to whatever it hears, and how far off it is in cents: for any instrument, or a voice.'] }, hearB());
+  return Object.assign({ k: kick, t: nx >= 0 ? `Pluck the ${nameStr(nx)}` : 'Pluck a string', glowStr: true, why: ['Next', 'Let the string ring after you pluck it. If the tuner picks the wrong string (when one is far out), tap the right one on the screen.'] }, hearB());
+}
+function whyBeat() {
+  const i = S.cur, d = S.heard && i >= 0 && !CHROM() ? Math.abs(S.hz - hz(tgtM(i))) : CHROM() && S.heard ? Math.abs(S.hz - hz(S.target)) : 0;
+  return ['Why the string slides', `Two notes that nearly match beat: they swell and fade as many times a second as their frequencies differ.${d ? ` Now about ${d < 1 ? d.toFixed(1) : Math.round(d)} a second.` : ''} The string here slides at that rate (never faster than 4 a second). Turn the peg until it stops.`];
+}
+function hear() { tap(); feel(); const i = CHROM() ? -1 : curOrNext(); playRef(i); ui(); }
+function ui() {
+  const G = goal(); GB.act = G.act || null; GB.why = G.why || null;
+  if (sayK.textContent !== G.k) sayK.textContent = G.k;
+  if (sayT.textContent !== G.t) sayT.textContent = G.t;
+  sayB.hidden = !G.b; if (G.b && sayB.textContent !== G.b) sayB.textContent = G.b;
+  sayB.classList.toggle('glow', !!G.glow); sayB.classList.toggle('soft', !!G.soft);
+  sayG.classList.toggle('ok', !!G.ok);
+  if (G.pill) { if (pillEl.textContent !== G.pill) pillEl.textContent = G.pill; pillEl.hidden = CLEAN; } else if (CH.kind !== 'tuning' && CH.kind !== 'capo' && CH.kind !== 'ref') pillEl.hidden = true;
+  if (G.chips === 'capoq' && CH.kind !== 'capoq') chipsOpen('capoq'); else if (!G.chips && CH.kind === 'capoq') chipsOff();
+  if (sheet.classList.contains('on') && GB.why) sheetFill(GB.why);
+  // the Menu
+  $('#bListen').setAttribute('aria-pressed', S.listening); $('#listenT').firstChild.textContent = S.listening ? 'Stop listening' : 'Start listening';
+  $('#bView').setAttribute('aria-pressed', PREF.view === 'needle'); $('#viewT').firstChild.textContent = PREF.view === 'needle' ? 'String view' : 'Needle view';
+  $('#bLeft').setAttribute('aria-pressed', PREF.left); $('#bChime').setAttribute('aria-pressed', PREF.chime);
+  $('#refT').firstChild.textContent = `A = ${PREF.a4} Hz`;
+  $('#tunName').textContent = TUN().name; $('#capoName').textContent = PREF.capo ? `Capo ${PREF.capo}` : 'No capo'; $('#bCapo').hidden = CHROM();
+  cornerH();
+}
+function cornerH() {
+  const r = $('#say').getBoundingClientRect(), top = Math.min(r.top, chipsEl.hidden ? 1e9 : chipsEl.getBoundingClientRect().top, pillEl.hidden ? 1e9 : pillEl.getBoundingClientRect().top);
+  document.documentElement.style.setProperty('--cLB', Math.max(60, innerHeight - top) + 'px');
+  if (Math.abs(top - (cornerH.top || 0)) > 2) { cornerH.top = top; if (typeof L !== 'undefined' && L.SG) layout(); }   // the strings make room
+}
+
+// ── one row of choices above the goal box
+function chipsSet(list, sel, onPick, fit) {
+  if (CLEAN) return;
+  chipsEl.innerHTML = list.map(o => `<button data-v="${o.v}" class="${String(o.v) === String(sel) ? 'on' : ''}" aria-pressed="${String(o.v) === String(sel)}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('');
+  chipsEl.classList.toggle('fit', !!fit); chipsEl.hidden = false;
+  chipsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); start(); unlock(); tap(600); feel(); onPick(b.dataset.v); };
+  const on = chipsEl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  cornerH();
+}
+function chipsOff() { CH.kind = ''; chipsEl.hidden = true; chipsEl.innerHTML = ''; pillEl.hidden = true; $('#bTuning').setAttribute('aria-expanded', 'false'); $('#bCapo').setAttribute('aria-expanded', 'false'); ui(); }
+function chipsOpen(kind) {
+  if (CH.kind === kind && kind !== 'capoq') { chipsOff(); return; }
+  CH.kind = kind; $('#bTuning').setAttribute('aria-expanded', kind === 'tuning'); $('#bCapo').setAttribute('aria-expanded', kind === 'capo');
+  if (kind === 'tuning') {
+    chipsSet(TUNINGS.map(t => ({ v: t.id, t: t.name, s: t.notes ? t.notes.map(m => nm(m)).join(' ') : 'any note' })), PREF.tuning, v => { setTuning(v); pillSay(TUN().card); });
+    pillSay(TUN().card);
+  } else if (kind === 'capo') {
+    const list = [{ v: 0, t: 'No capo' }]; for (let f = 1; f <= CAPO_MAX; f++) list.push({ v: f, t: `Fret ${f}`, s: TUN().notes.map(m => nm(m + f)).join(' ') });
+    chipsSet(list, PREF.capo, v => { setCapo(+v); capoPill(); });
+    capoPill();
+  } else if (kind === 'ref') {
+    chipsSet([{ v: '-', t: '−1 Hz' }, { v: 'x', t: `A = ${PREF.a4}`, s: 'reference pitch' }, { v: '+', t: '+1 Hz' }, { v: 415, t: '415', s: 'baroque' }, { v: 440, t: '440', s: 'standard' }], PREF.a4, v => {
+      if (v === '-') setRef(PREF.a4 - 1); else if (v === '+') setRef(PREF.a4 + 1); else if (v !== 'x') setRef(+v); CH.kind = ''; chipsOpen('ref');
+    });
+    const x = chipsEl.querySelector('[data-v="x"]'); if (x) x.classList.add('on');
+    pillSay(`A = ${PREF.a4} Hz. 440 is the international standard; many baroque groups use 415. Match a piano that has drifted by setting its A here (415 to 466).`);
+  } else if (kind === 'capoq') {
+    chipsSet([{ v: 'no', t: 'No capo', s: 'tune to the open notes' }], '', () => capoAnswer(false), true);
+  }
+  ui();
+}
+function pillSay(t) { pillEl.textContent = t; pillEl.hidden = CLEAN; cornerH(); }
+function capoPill() { pillSay(PREF.capo ? `Capo on fret ${PREF.capo}: every string sounds ${PREF.capo} semitone${PREF.capo > 1 ? 's' : ''} higher. Fit it just behind the fret, tune with it on, check again when it comes off.` : 'No capo: the open notes.'); }
+function capoAnswer(yes) { const q = S.capoQ; q.asked = true; if (yes) setCapo(q.ask); q.ask = 0; if (CH.kind === 'capoq') chipsOff(); else ui(); }
+
+function forget() { S.lock = -1; S.cur = -1; S.heard = false; S.lastHeard = -9; S.capoQ.ask = 0; resetTuned(); if (A.tr) A.tr.reset(); }
+function setTuning(id) { if (PREF.tuning === id) return; PREF.tuning = id; forget(); savePref(); layout(); reEngine(); ui(); }
+function setCapo(n) { n = clamp(n | 0, 0, CAPO_MAX); if (PREF.capo === n) return; PREF.capo = n; forget(); savePref(); ui(); }
+function setRef(a) { a = clamp(Math.round(a), 415, 466); if (PREF.a4 === a) return; PREF.a4 = a; forget(); savePref(); ui(); }
+function lockStr(i) {
+  if (i < 0 || i >= NSTR()) return; start(); unlock(); tap(500); feel();
+  S.lock = S.lock === i ? -1 : i; if (S.lock >= 0) { S.cur = i; S.inTune = false; S.inSince = -1; }
+  ui(); if (S.lock >= 0 && !S.listening) toast(`${ORD[strNo(i) - 1]} string chosen: ${nm(tgtM(i))}. Tap Start, or Hear it.`);
+}
+
+// ── the why: a sheet from the bottom, never by itself
+function sheetFill(w) { sheet.querySelector('b').textContent = w[0]; sheet.querySelector('p').textContent = w[1]; }
+function sheetOn(on) { if (on && GB.why) sheetFill(GB.why); sheet.classList.toggle('on', on); sheet.setAttribute('aria-hidden', !on); sayW.setAttribute('aria-expanded', on); }
+sayW.addEventListener('click', e => { e.stopPropagation(); start(); tap(620); sheetOn(!sheet.classList.contains('on')); });
+addEventListener('pointerdown', e => { if (sheet.classList.contains('on') && !e.target.closest('#sheet,#sayW')) sheetOn(false); }, true);
+sayB.addEventListener('click', e => { e.stopPropagation(); start(); unlock(); tap(); feel(); if (GB.act) GB.act(); });
+$('#bTuning').addEventListener('click', e => { e.stopPropagation(); start(); tap(600); chipsOpen('tuning'); });
+$('#bCapo').addEventListener('click', e => { e.stopPropagation(); start(); tap(600); chipsOpen('capo'); });
+addEventListener('pointerdown', e => { if (CH.kind && CH.kind !== 'capoq' && !e.target.closest('#chips,#pill,#tun,#cR')) chipsOff(); }, true);
+
+// ── About
+function info(on) { const el = $('#info'); el.classList.toggle('on', on); el.setAttribute('aria-hidden', !on); if (on) { el.removeAttribute('inert'); el.querySelector('.in').scrollTop = 0; } else el.setAttribute('inert', ''); }
+$('#infoX').addEventListener('click', () => info(false));
+$('#info').addEventListener('click', e => { if (e.target.id === 'info') info(false); });
+
+// ── the Menu
+$('#bListen').addEventListener('click', () => { start(); unlock(); S.listening ? stopListening() : startListening(); });
+$('#bTuningM').addEventListener('click', () => { start(); chipsOpen('tuning'); });
+$('#bCapoM').addEventListener('click', () => { start(); if (!CHROM()) chipsOpen('capo'); });
+$('#bRef').addEventListener('click', () => { start(); chipsOpen('ref'); });
+$('#bView').addEventListener('click', () => { PREF.view = PREF.view === 'needle' ? 'string' : 'needle'; savePref(); tap(); ui(); });
+$('#bLeft').addEventListener('click', () => { PREF.left = !PREF.left; savePref(); tap(); ui(); });
+$('#bChime').addEventListener('click', () => { PREF.chime = !PREF.chime; savePref(); unlock(); tap(); if (PREF.chime) setTimeout(() => chime(tgtM(Math.max(0, curOrNext())) || 57), 60); ui(); });
+$('#bFeel').addEventListener('click', () => { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} hpUI(); feel(); });
+$('#bPhoto').addEventListener('click', photo);
+$('#bRec').addEventListener('click', () => rec.on ? recStop() : recStart());
+$('#bInfo').addEventListener('click', () => info(true));
+$('#bFull').addEventListener('click', full);
+function full() { const d = document; if (d.fullscreenElement) d.exitFullscreen && d.exitFullscreen(); else { const e = d.documentElement; (e.requestFullscreen || e.webkitRequestFullscreen || (() => {})).call(e); } }
+{ // the corner menus: one open at a time, shut by touching anything else
+  const cs = [...document.querySelectorAll('.cor')], opener = c => c.querySelector('[aria-expanded]'), pop = (c, on) => { c.classList.toggle('open', on); const b = opener(c); if (b) b.setAttribute('aria-expanded', on); }, shut = () => cs.forEach(c => pop(c, false));
+  for (const c of cs) { const b = opener(c); if (b && b.id === 'bMenu') b.addEventListener('click', () => { const on = !c.classList.contains('open'); shut(); pop(c, on); start(); wake(); tap(560); }); for (const x of c.querySelectorAll('[data-x]')) x.addEventListener('click', shut); }
+  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#cR')) pop($('#cR'), false); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+}
+
+// ── taps on the art: a string chooses it
+let pd = null;
+canvas.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: performance.now() }; start(); unlock(); wake(); });
+canvas.addEventListener('pointerup', e => {
+  if (!pd) return; const moved = Math.hypot(e.clientX - pd.x, e.clientY - pd.y); pd = null; if (moved > 14) return;
+  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const i = hitString(x, y); if (i >= 0) lockStr(i);
+});
+
+// ── keys
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); let did = true;
+  if (k === ' ') { e.preventDefault(); unlock(); S.listening ? stopListening() : startListening(); }
+  else if (/^[1-6]$/.test(k) && !CHROM()) { const n = +k; if (n <= NSTR()) lockStr(NSTR() - n); }
+  else if (k === 'e') hear();
+  else if (k === 't') chipsOpen('tuning'); else if (k === 'c' && !CHROM()) chipsOpen('capo'); else if (k === 'a') chipsOpen('ref');
+  else if (k === 'v') $('#bView').click(); else if (k === 'l') $('#bLeft').click(); else if (k === 'm') $('#bChime').click();
+  else if (k === 'h') document.body.classList.toggle('clean');
+  else if (k === 'p') photo(); else if (k === 'r') (rec.on ? recStop() : recStart());
+  else if (k === 'i') info(!$('#info').classList.contains('on')); else if (k === 'f') full();
+  else if (k === 'escape') { info(false); sheetOn(false); if (CH.kind && CH.kind !== 'capoq') chipsOff(); }
+  else did = false;
+  if (did) { start(); wake(); }
+});
+addEventListener('pointermove', () => wake(), { passive: true });
+
+// ── photo and clip
+function toast(t, ms = 2600) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), ms); }
+const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+function download(b, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+function photo() {
+  const clean = document.body.classList.contains('clean');
+  if (clean) { canvas.toBlob(b => b && download(b, `dailies-039-in-tune-${stamp()}.png`), 'image/png'); return; }
+  const c = document.createElement('canvas'), band = Math.round(64 * DPR); c.width = canvas.width; c.height = canvas.height + band; const x = c.getContext('2d');
+  x.drawImage(canvas, 0, 0); x.fillStyle = '#100c09'; x.fillRect(0, canvas.height, c.width, band); x.scale(DPR, DPR);
+  const y = H + 40; x.fillStyle = INK; x.font = `400 22px ${SERIF}`; x.fillText('Dailies', 18, y); x.font = `400 13px ${SANS}`; x.fillStyle = MUTE;
+  x.fillText(`No. 039 — In Tune · ${TUN().name}${PREF.capo ? ' · capo ' + PREF.capo : ''} · ${nTuned()} of ${NSTR()} in tune`, 100, y - 1);
+  c.toBlob(b => b && download(b, `dailies-039-in-tune-${stamp()}.png`), 'image/png'); toast('Photo saved');
+}
+const rec = { on: false, mr: null, chunks: [], t: 0 };
+function recStart() {
+  if (!canvas.captureStream || typeof MediaRecorder === 'undefined') { toast('This browser cannot record clips'); return; }
+  const st = canvas.captureStream(30), c = actx();
+  if (c) { if (!A.rec) { A.rec = c.createMediaStreamDestination(); A.master.connect(A.rec); } A.rec.stream.getAudioTracks().forEach(t => st.addTrack(t)); }
+  const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  try { rec.mr = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 12e6 }); } catch (e) { toast('Recording failed'); return; }
+  rec.chunks = []; rec.mr.ondataavailable = e => e.data.size && rec.chunks.push(e.data);
+  rec.mr.onstop = () => { const b = new Blob(rec.chunks, { type: mime }); download(b, `dailies-039-in-tune-${stamp()}.${/mp4/.test(mime) ? 'mp4' : 'webm'}`); toast('Clip saved'); };
+  rec.mr.start(); rec.on = true; rec.t = performance.now(); document.body.classList.add('clean'); $('#bRec').classList.add('on'); toast('Recording 15 seconds');
+  rec.timer = setTimeout(recStop, 15000);
+}
+function recStop() { if (!rec.on) return; rec.on = false; clearTimeout(rec.timer); try { rec.mr.stop(); } catch (e) {} document.body.classList.remove('clean'); $('#bRec').classList.remove('on'); }
+
+// ═════ e-main.js
+// ───────────────────────────────────────────── start, the loop, and a hook for tests
+const perf = { ms: 0, fps: 60, n: 0 };
+let last = performance.now(), lastUI = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - last) / 1000; last = now; if (dt > .25) dt = .016; dt = Math.min(dt, .05);
+  const t0 = performance.now();
+  S.t += dt;
+  if (S.ref && S.t > S.ref.until) { refDone(); ui(); }
+  vUpdate(dt);
+  if (!S.heard) S.level *= Math.pow(.25, dt);
+  render(dt);
+  if (now - lastUI > 120) { lastUI = now; ui(); }
+  perf.ms = lerp(perf.ms, performance.now() - t0, .05); perf.fps = lerp(perf.fps, 1 / Math.max(dt, 1e-3), .05); perf.n++;
+}
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+function boot() {
+  if (CLEAN) document.body.classList.add('clean', 'started');
+  if (CLEAN) S.started = true;
+  if (APP) { document.body.classList.add('started'); S.started = true; }      // the app opens straight into the last tuning
+  hpInit(); layout(); ui(); layout();
+  if (!CLEAN && !APP) setTimeout(start, 7000);
+  addEventListener('resize', () => { layout(); ui(); });
+  document.fonts && document.fonts.ready.then(() => { layout(); });
+  requestAnimationFrame(frame);
+  // in the app, once the microphone has been allowed, it starts listening by itself: a tuner is opened for thirty seconds
+  if (APP && APP.mic === 'granted' && !EMBED) setTimeout(() => startListening(), 250);
+  if (EMBED) setTimeout(() => startTest(true), 400);       // hung in the gallery: the pretend player tunes, silently
+  if (TEST && params.has('autostart')) setTimeout(() => { start(); startListening(); }, 300);
+}
+boot();
+
+window.__tuner = {
+  S, PREF, A, L, V, perf, TUNINGS,
+  ui, layout, start: startListening, stop: stopListening, hear, lockStr, setTuning, setCapo, setRef, chipsOpen, chipsOff, info, sheetOn,
+  pluck: (i, cents) => vPluck(i, cents),                 // ?testtone: pluck string i at an offset in cents into the engine
+  auto: on => { if (A.virt) A.virt.on = !!on; },          // ?testtone: the pretend player on or off
+  det: (i, c) => { if (A.virt) A.virt.det[i] = c; },
+  engine: () => A.eng && A.eng.kind || (A.virt && A.virt.stream ? 'main-thread' : ''),
+  ctx: () => A.ctx && A.ctx.state,
+  pref: () => JSON.parse(JSON.stringify(PREF))
+};
+
+})();
+</script>
+</body>
+</html>
