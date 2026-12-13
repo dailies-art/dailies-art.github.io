@@ -717,8 +717,10 @@ document.addEventListener('visibilitychange', () => {
 
 // ── one reading from the engine → the readout
 function onFrame(fr) {
+  const D = A.dbg = A.dbg || { n: 0, rms: 0, f: 0, c: 0, act: 0 }; D.n++; if (fr && fr.rms > D.rms) { D.rms = fr.rms; D.f = fr.f; D.c = fr.c; }
   if (!A.tr) return;
   const s = A.tr.push(fr);
+  if (s.active) D.act++;
   if (S.ref) return;
   if (s.active && s.cents !== null) {
     S.heard = true; S.lastHeard = S.t; S.hz = s.f; S.midi = midiOf(s.f); S.steady = s.steady; S.conf = s.c;
@@ -825,6 +827,10 @@ function vUpdate(dt) {
   v.det[i] = Math.abs(v.det[i]) < 4 ? 0 : -v.det[i] * .42 + (v.det[i] > 0 ? -.6 : .6);   // the pretend player turns the peg, a little past
   v.next = S.t + 2.4;
 }
+
+// diagnostics for the app's log: once a second while listening, what reaches the engine
+setInterval(() => { if (!S.listening || !NATIVE()) return; const D = A.dbg || { n: 0, rms: 0 }, tk = A.mic && A.mic.getAudioTracks()[0], c = A.ctx;
+  post({ t: 'log', s: `diag ctx=${c && c.state} sr=${c && c.sampleRate} track=${tk ? tk.readyState + (tk.muted ? ' muted' : '') + (tk.enabled ? '' : ' disabled') : 'none'} frames=${D.n} rmsMax=${(D.rms || 0).toFixed(5)} f=${(D.f || 0).toFixed(1)} c=${(D.c || 0).toFixed(2)} active=${D.act || 0} eng=${A.eng ? (A.eng.kind || 'on') : 'none'}` }); A.dbg = { n: 0, rms: 0, f: 0, c: 0, act: 0 }; }, 1000);
 
 // ═════ c-draw.js
 // ───────────────────────────────────────────── drawing: the readout, the headstock, the strings (or the needle)
