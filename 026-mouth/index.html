@@ -417,6 +417,7 @@ const lipY = x => 3.4 + .12 * Math.max(0, x), lipH = x => .3 + 3 * clamp((x - 12
 const SKF = new Float32Array(70); { const M = MESH.skin, p = M.p, B = new Float32Array(70).fill(-1e9); for (let i = 0; i < M.n; i++) { const x = p[i * 3], k = Math.round((p[i * 3 + 1] + 172) / 2); if (Math.abs(x) < 3 && k >= 0 && k < 70) B[k] = Math.max(B[k], p[i * 3 + 2]); }
   for (let r = 0; r < 3; r++) for (let k = 0; k < 70; k++) if (B[k] < -1e8) B[k] = Math.max(B[Math.max(0, k - 1)], B[Math.min(69, k + 1)]); for (let k = 0; k < 70; k++) { let a = 0, n = 0; for (let j = -2; j <= 2; j++) { const q = B[clamp(k + j, 0, 69)]; if (q > -1e8) { a += q; n++; } } SKF[k] = n ? a / n : -1e3; } }
 const PUT = (nm, p, t, lb) => { MESH[nm] = { nm, n: p.length / 3, p: p instanceof Float32Array ? p : new Float32Array(p), t: new Uint32Array(t), lb: new Uint8Array(lb), ao: new Uint8Array(lb.length).fill(31) }; };
+const TEETHMD = {};
 const P3 = (M, i) => [M.p[i * 3], M.p[i * 3 + 1], M.p[i * 3 + 2]], cen3 = L => V3.mul(L.reduce((a, p) => V3.add(a, p), [0, 0, 0]), 1 / Math.max(1, L.length));
 const partPts = (k, id) => { const M = MESH[k], o = []; for (let i = 0; i < M.n; i++) if (M.lb[i] === id) o.push(P3(M, i)); return o; };
 // ── what the model does not have. The soft end of the palate: a flap that swings up and shuts the way to the nose (drawn by hand, as in Gut)
@@ -455,11 +456,35 @@ const JAW = [0, 51.5, -33], JT = a => { const g = smooth(clamp((a - .2) / .25, 0
 // ── close up: one tooth, cut in two. It stands upright, eight times larger than life
 const TM = DATA.tooth, TK = 8;
 { const M = MESH.molar; for (let i = 0; i < M.n * 3; i++) M.p[i] *= TK; M.top = TM.top * TK; M.cej = TM.cej * TK; M.bot = TM.bot * TK; }
-// ── close up: the voice box seen from above. Drawn by hand, from the shapes in the textbooks; it is made anew in every picture, as the folds open, close and shake
-const FOLD = { A: 34, B: 14, n: 0, p: null, nn: null, t: null, lb: null };
-{ const A = FOLD.A, B = FOLD.B, t = [], lb = [], parts = []; let n = 0; const grid = (a, b, id) => { const o = n; for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) lb.push(id); for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const q = o + i * (b + 1) + j; t.push(q, q + 1, q + b + 1, q + 1, q + b + 2, q + b + 1); } n += (a + 1) * (b + 1); parts.push([o, a, b, id]); };
-  grid(A, B, 50); grid(A, B, 50); grid(A, 10, 53); grid(A, 10, 53); grid(56, 16, 55); grid(18, 12, 23); grid(14, 14, 52); grid(14, 14, 52);
-  FOLD.n = n; FOLD.parts = parts; FOLD.p = new Float32Array(n * 3); FOLD.t = new Uint32Array(t); FOLD.lb = new Uint8Array(lb); PUT('flds', FOLD.p, FOLD.t, FOLD.lb); MESH.flds.p = FOLD.p; MESH.flds.dyn = true; }
+// ── close up: the voice box seen from above, as through a laryngoscope (the lid at the top). One wet surface, made anew in every picture as the folds open,
+// close, shake and lengthen. It is laid out round the gap between the vocal folds (the rima glottidis): every point has t, its place along the gap's edge
+// (0 at the front, where the folds meet, 1 at the back, between the small cartilages), and r, how far out from the edge it lies, or, inside the airway, how deep.
+// Going out from the edge: the pearly fold, the slit of the ventricle, the pink false fold, the funnel wall up to the rim (the lid in front, the
+// aryepiglottic folds with their two small bumps at the back), then down into the side channels and up the throat wall. Going in: down the airway into the windpipe.
+// Sizes: Gray 1918 (the gap 23 mm long in a man, its front three fifths between the folds, about 8 mm across at the back in quiet breathing, the entrance
+// wide in front and narrow behind); windpipe about 16 by 14 mm inside, rings every 4 to 5 mm (anatomy.md)
+const FOLD = (() => { const NT = 72, NB = 5, K = 1 + 2 * NT + NB;
+  // the rings, from the bottom of the windpipe up to the edge, then out (r in mm)
+  const IN = [[-54, 2], [-45, 2], [-37, 2], [-30, 2], [-24, 2], [-19, 2], [-15, 1.25], [-12, 1], [-10.2, .85], [-8.2, .68], [-6, .5], [-4.2, .35], [-2.6, .22], [-1.4, .12], [-.6, .05]];
+  const OUT = [0, .15, .35, .6, .9, 1.25, 1.65, 2.1, 2.55, 2.95, 3.3, 3.6, 3.9, 4.25, 4.65, 5.1, 5.6, 6.1, 6.7, 7.3, 7.9, 8.5, 9.1, 9.7, 10.3, 10.9, 11.5, 12.1, 12.8, 13.5, 14.3, 15.2, 16.3, 17.6, 19.1, 20.8, 22.8, 25, 27.5, 30];
+  const NR = IN.length + OUT.length, n = K * NR;
+  // where each point of the loop is along the edge, and which side
+  const lt = new Float32Array(K), ls = new Float32Array(K), lb0 = new Float32Array(K); let k = 0;
+  lt[k] = 0; ls[k++] = 0; for (let i = 1; i <= NT; i++) { lt[k] = i / NT; ls[k++] = 1; } for (let i = 1; i <= NB; i++) { lt[k] = 1; ls[k] = 1 - 2 * i / (NB + 1); lb0[k++] = 1; } for (let i = NT; i >= 1; i--) { lt[k] = i / NT; ls[k++] = -1; }
+  const cr = (T, x) => { let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const [x0, a] = T[i], [x1, b] = T[i + 1], u = clamp((x - x0) / (x1 - x0), 0, 1), A = T[Math.max(0, i - 1)][1], B = T[Math.min(T.length - 1, i + 2)][1], m0 = (b - A) / 2, m1 = (B - a) / 2, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * b + (u3 - u2) * m1; };
+  // the rim round the entrance, by t: its height (mm above the folds) and how far out from the edge it stands. The lid's free edge at the front, its side
+  // margins, the aryepiglottic folds, the cuneiform bump (.77) and the corniculate bump on top of each small cartilage (.9), and the notch between them at the back
+  const HC = [[0, 25], [.05, 24.5], [.1, 21], [.14, 14.5], [.2, 12.5], [.4, 12], [.6, 12], [.75, 12.4], [.9, 11.4], [.96, 9.2], [1, 7.5]];
+  const RC = [[0, 11.5], [.08, 11.2], [.15, 10.2], [.4, 9.6], [.6, 8.6], [.75, 7], [.9, 5.2], [1, 4.2]];
+  const FL = [[0, 8], [.1, 7], [.17, -3], [.3, -6], [.75, -6], [.9, -3.5], [1, -2.5]];
+  const at = new Float32Array(n * 4), lb = new Uint8Array(n), t = [];
+  for (let j = 0; j < NR; j++) for (let k = 0; k < K; k++) { const v = j * K + k, tt = lt[k], r = j < IN.length ? IN[j][0] : OUT[j - IN.length], rc = cr(RC, tt), m = smooth(clamp((tt - .1) / .07, 0, 1)) * (1 - smooth(clamp((tt - .55) / .09, 0, 1)));
+    at.set([r, tt, j < IN.length ? -100 : r - rc, 0], v * 4);
+    const W = .4 + 2.8 * smooth(clamp((tt - .05) / .15, 0, 1)) * (1 - smooth(clamp((tt - .36) / .26, 0, 1))), vf0 = tt > .06 && tt < .64, vf = vf0 && r < W + .3;   // inside the airway only the fold's own edge glows with it   // the vocal fold: spindle-shaped, as drawn in r.js
+    lb[v] = j < IN.length ? (r > -1 && vf0 ? 50 : 51) : vf ? 50 : m > .5 && r < 7.2 ? 53 : tt < .14 && r > 4 ? 23 : tt > .64 && r < rc + 1.2 ? 52 : r > rc + 2 ? 54 : 55; at[v * 4 + 3] = lb[v]; }
+  for (let j = 0; j < NR - 1; j++) for (let k = 0; k < K; k++) { const a = j * K + k, b = j * K + (k + 1) % K; t.push(a, b, a + K, b, b + K, a + K); }
+  const F = { n, K, NT, NB, NR, IN, OUT, lt, ls, lb0, HC: t => cr(HC, t), RC: t => cr(RC, t), FL: t => cr(FL, t), p: new Float32Array(n * 3), t, lb, at, za: 11.5, zb: -11.5, zv: -2.3, eb: 4.25 };
+  PUT('flds', F.p, F.t, F.lb); MESH.flds.p = F.p; MESH.flds.dyn = true; MESH.flds.at = at; return F; })();
 // a ball, finely divided, that every soft thing is made from
 const BALL = (n => { let p = [], t = []; const g = (1 + Math.sqrt(5)) / 2; for (const [a, b] of [[1, g], [-1, g], [1, -g], [-1, -g]]) p.push([0, a, b], [a, b, 0], [b, 0, a]); p = p.map(V3.nz); for (let a = 0; a < 12; a++) for (let b = a + 1; b < 12; b++) for (let c = b + 1; c < 12; c++) if ([[a, b], [b, c], [a, c]].every(([i, j]) => V3.len(V3.sub(p[i], p[j])) < 1.1)) t.push(V3.dot(V3.cross(V3.sub(p[b], p[a]), V3.sub(p[c], p[a])), p[a]) > 0 ? [a, b, c] : [a, c, b]); const out = []; for (let k = 0; k <= n; k++) { out.push({ n: p.length, p: new Float32Array(p.flat()), t: new Uint16Array(t.flat()) }); if (k === n) break; const M = new Map(), mid = (a, b) => { const q = a < b ? a * 65536 + b : b * 65536 + a; if (!M.has(q)) { M.set(q, p.length); p.push(V3.nz(V3.add(p[a], p[b]))); } return M.get(q); }, s = []; for (const [a, b, c] of t) { const x = mid(a, b), y = mid(b, c), z = mid(c, a); s.push([a, x, z], [x, b, y], [z, y, c], [x, y, z]); } t = s; } return out; })(4);
 
@@ -482,6 +507,32 @@ const TISN = ['', 'skin', 'fat', 'muscle', 'lining', 'bone', 'bone (spongy)', 'c
 // the turbinates: a round head in front, a thin tail behind, sloping down to the back (Gray's lateral nasal wall)
 { const p = [], t = [], lb = [], roll = (z0, z1, y0, hh, x0, depth, id) => { const A = 30, B = 16, o = p.length / 3; for (let i = 0; i <= A; i++) { const u = i / A, zz = lerp(z1, z0, u), e = Math.sqrt(Math.sin(Math.PI / 2 * clamp(u / .14, 0, 1))) * (1 - .6 * smooth(clamp((u - .3) / .7, 0, 1))) * Math.sqrt(1 - smooth(clamp((u - .86) / .14, 0, 1))), sag = -1.2 * Math.sin(Math.PI * u) - 4 * u; for (let j = 0; j <= B; j++) { const v = j / B * Math.PI, cy = y0 + sag + Math.cos(v) * hh * .5 * (.35 + .65 * e), cx = x0 + 9 - Math.sin(v) * (depth * e + .8); p.push(cx, cy - (1 - Math.cos(v)) * .9 * e, zz); lb.push(id); } } for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = o + i * (B + 1) + j, b = a + 1, c = a + B + 1, d = c + 1; t.push(a, c, b, b, c, d); } };
   roll(1, 45, 37, 12, 1.8, 7.2, 34); roll(5, 38, 50, 9.5, 2.4, 5.6, 34); roll(3, 20, 60.5, 6, 3.4, 3.6, 34); PUT('turb', p, t, lb); }
+// the teeth of the scan are a little too wide for this head: each crown is brought to its measured width from front to back (mesiodistal, Wheeler's
+// Dental Anatomy: upper 8.5, 6.5, 7.5, 7, 6.5, 10, 9 mm; lower 5, 5.5, 7, 7, 7, 11, 10.5 mm), along the line from the contact in front to the contact
+// behind, and the teeth behind slide forward along the arch to close up again, keeping the small gaps between them
+{ const M = MESH.teeth, p = M.p, MDW = [0, 8.5, 6.5, 7.5, 7, 6.5, 10, 9, 5, 5.5, 7, 7, 7, 11, 10.5], H = [0, 10.5, 9, 10, 8.5, 7.5, 7.5, 7, 9, 9.5, 11, 8.5, 8, 7.5, 7], V = [], tip = [];
+  for (let i = 0; i < M.n; i++) { const l = M.lb[i]; if (!l || l > 14) continue; (V[l] = V[l] || []).push(i); const y = p[i * 3 + 1]; tip[l] = tip[l] === undefined ? y : l < 8 ? Math.min(tip[l], y) : Math.max(tip[l], y); }
+  const crown = l => V[l].filter(i => l < 8 ? p[i * 3 + 1] < tip[l] + H[l] + .5 : p[i * 3 + 1] > tip[l] - H[l] - .5), P = i => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]];
+  const touch = (A, B) => { let b = 1e9, pa, pb; for (const i of A) for (const j of B) { const d = (p[i * 3] - p[j * 3]) ** 2 + (p[i * 3 + 1] - p[j * 3 + 1]) ** 2 + (p[i * 3 + 2] - p[j * 3 + 2]) ** 2; if (d < b) { b = d; pa = i; pb = j; } } return [P(pa), P(pb)]; };
+  const hz = w => [w[0], 0, w[2]], len = w => Math.hypot(w[0], w[2]);   // widths are taken level, along the biting plane, as in Wheeler
+  const meas = (a, b) => { const C = [], m = [], d = []; for (let l = a; l <= b; l++) C[l] = crown(l);
+    for (let l = a; l < b; l++) { const box = (A, B) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const j of B) { x0 = Math.min(x0, p[j * 3]); x1 = Math.max(x1, p[j * 3]); z0 = Math.min(z0, p[j * 3 + 2]); z1 = Math.max(z1, p[j * 3 + 2]); } return A.filter(i => p[i * 3] > x0 - 3 && p[i * 3] < x1 + 3 && p[i * 3 + 2] > z0 - 3 && p[i * 3 + 2] < z1 + 3); };
+      const [u, v] = touch(box(C[l], C[l + 1]), box(C[l + 1], C[l])); d[l] = u; m[l + 1] = v; }
+    m[a] = P(C[a].reduce((q, i) => p[i * 3] < p[q * 3] ? i : q)); d[b] = P(C[b].reduce((q, i) => p[i * 3 + 2] < p[q * 3 + 2] ? i : q)); return { m, d }; };
+  TEETHMD.before = []; TEETHMD.after = []; TEETHMD.gap = []; TEETHMD.move = [];
+  for (const [a, b] of [[1, 7], [8, 14]]) { const G = []; let R = meas(a, b);
+    for (let l = a; l <= b; l++) { TEETHMD.before[l] = len(V3.sub(R.d[l], R.m[l])); TEETHMD.move[l] = [0, 0, 0]; if (l > a) { const w = hz(V3.sub(R.d[l], R.m[l])); G[l] = V3.dot(hz(V3.sub(R.m[l], R.d[l - 1])), V3.mul(w, 1 / len(w))); } }
+    // below, the contacts between the small front teeth and the premolars shift as soon as a tooth moves, so that a width read there is good to only
+    // about half a millimetre. The lower teeth already measure 54.5 mm against 53 (the first premolar's extra 0.75 mm is the second's shortfall), and
+    // only the second molar, the last, is clearly too wide (11.6 mm against 10.5): it alone is changed
+    for (let it = 0; it < (a === 1 ? 4 : 1); it++) { let shift = [0, 0, 0];
+      for (let l = a; l <= b; l++) { const w = hz(V3.sub(R.d[l], R.m[l])), L = len(w), e = V3.mul(w, 1 / L), k = a === 1 || l === 14 ? MDW[l] / L : 1;
+        // slide along the arch, level: keep the gap in front of this tooth as it was
+        let o = [0, 0, 0]; if (l > a) { const gw = hz(V3.sub(R.m[l], R.d[l - 1])); o = V3.mul(e, G[l] - V3.dot(gw, e) + V3.dot(shift, e)); }
+        for (const i of V[l]) { const q = V3.sub(P(i), R.m[l]), s = V3.dot(q, e) * (k - 1); p[i * 3] += e[0] * s + o[0]; p[i * 3 + 2] += e[2] * s + o[2]; }
+        TEETHMD.move[l] = V3.add(TEETHMD.move[l], o); shift = V3.add(o, V3.mul(e, (k - 1) * L)); }
+      R = meas(a, b); }
+    for (let l = a; l <= b; l++) { TEETHMD.after[l] = len(V3.sub(R.d[l], R.m[l])); if (l > a) TEETHMD.gap[l] = len(V3.sub(R.m[l], R.d[l - 1])); } } }
 // where each tooth's crown ends and its root begins (the neck, where the gum sits): crown heights from Wheeler's Dental Anatomy, measured from each tooth's own tip
 const CEJ = (() => { const H = [0, 10.5, 9, 10, 8.5, 7.5, 7.5, 7, 9, 9.5, 11, 8.5, 8, 7.5, 7], o = new Float32Array(15), M = MESH.teeth; for (let l = 1; l <= 14; l++) { let t = l < 8 ? 1e9 : -1e9; for (let i = 0; i < M.n; i++) if (M.lb[i] === l) t = l < 8 ? Math.min(t, M.p[i * 3 + 1]) : Math.max(t, M.p[i * 3 + 1]); o[l] = l < 8 ? t + H[l] : t - H[l]; } return o; })();
 // ───────────────────────────────────────────── drawing: one WebGL2 canvas
@@ -518,8 +569,8 @@ float pal(float s){ float x=clamp(s,0.,1.)*11.; int i=int(min(x,10.)); return mi
 void main(){ vec3 p=aP, n=aN; float L=aT.w, ja=uMo.x, xs=0.; int K=uKind;
   if(K==14){ n=vec3(-1.,0.,0.); xs=aN.x; float off=uRib==1?(xs*.5+.5)*uLW:xs*.5*uLW; p+=vec3(0.,aN.y,aN.z)*off; float wj=aT.x, wl=aT.y; int sp=int(aT.w+.5); vec3 a0=p;
     if(sp==5){ float s=clamp((a0.z+22.)/62.,0.,1.), dw=smoothstep(-4.,10.,a0.y), r0=p.y, pw=uMo.y, pa=smoothstep(0.,.07,pw)*(1.-smoothstep(.93,1.,pw)), d=(s-(1.-pw))/.14;
-      float up=uMo2.z*7.*exp(-pow((s-.93)/.09,2.))+uMo2.w*8.*exp(-pow((s-.2)/.15,2.))+uMo3.x*6.*exp(-pow((s-.62)/.2,2.))+pa*8.*exp(-d*d)-uMo3.y*4.;
-      p.y+=up*dw; p.z+=uMo3.x*2.5*dw-pa*smoothstep(.55,1.,pw)*4.*(1.-s); if(up>0.) p.y=min(p.y,max(r0,pal(s)+.8)); }   // on the cut the tongue meets the palate, with no gap
+      float up=uMo2.z*7.*exp(-pow((s-.93)/.09,2.))+uMo2.w*11.*exp(-pow((s-.24)/.17,2.))+uMo3.x*6.*exp(-pow((s-.62)/.2,2.))+pa*8.*exp(-d*d)-uMo3.y*(2.+4.*smoothstep(.15,.6,s));
+      p.y+=up*dw; p.z+=uMo3.x*2.5*dw-uMo3.y*2.5*dw*(1.-s)-pa*smoothstep(.55,1.,pw)*4.*(1.-s); if(up>0.) p.y=min(p.y,max(r0,pal(s)+.8)); }   // on the cut the tongue meets the palate, with no gap
     if(sp==1){ rx(p,n,vec3(0.,27.,-1.5),uMo2.x*(.62+.25*smoothstep(.3,1.,aS.y))); p.z=max(p.z,velWall(p.y)); }
     // the lips close of themselves while the jaw is nearly shut (at rest they meet, with the teeth a little apart)
     if(aS.z>.5){ float lo=aS.x, sh=max(uMo3.z,1.-smoothstep(.03,.1,ja)); p.y+=sh*(lo*2.2*smoothstep(-14.,-3.,a0.y)-(1.-lo)*1.4*smoothstep(2.,8.,a0.y)*smoothstep(26.,14.,a0.y))*smoothstep(40.,52.,a0.z); p.z+=uMo3.w*3.*smoothstep(44.,56.,a0.z); }
@@ -533,8 +584,8 @@ void main(){ vec3 p=aP, n=aN; float L=aT.w, ja=uMo.x, xs=0.; int K=uKind;
   if(K==6){ float ly=3.4+.12*max(aP.x,0.), lh=.3+3.*clamp((aP.x-12.)/8.,0.,1.), lo=1.-smoothstep(ly-lh,ly+lh,aP.y), up=1.-lo; rx(p,n,uJaw,ja*lo*.9); p.y+=uMo3.z*(lo*2.2-up*1.4)*smoothstep(40.,52.,aP.z); p.z+=uMo3.w*3.*smoothstep(44.,56.,aP.z); }
   if(K==5){ float s=clamp((aP.z+22.)/62.,0.,1.), dw=smoothstep(-4.,10.,aP.y), r0=p.y;
     float pw=uMo.y, pa=smoothstep(0.,.07,pw)*(1.-smoothstep(.93,1.,pw)), d=(s-(1.-pw))/.14;
-    float up=uMo2.z*7.*exp(-pow((s-.93)/.09,2.))+uMo2.w*8.*exp(-pow((s-.2)/.15,2.))+uMo3.x*6.*exp(-pow((s-.62)/.2,2.))+pa*8.*exp(-d*d)-uMo3.y*4.;
-    p.y+=up*dw; p.z+=uMo3.x*2.5*dw-pa*smoothstep(.55,1.,pw)*4.*(1.-s); if(up>0.) p.y=min(p.y,max(r0,pal(s)-1.2));
+    float up=uMo2.z*7.*exp(-pow((s-.93)/.09,2.))+uMo2.w*11.*exp(-pow((s-.24)/.17,2.))+uMo3.x*6.*exp(-pow((s-.62)/.2,2.))+pa*8.*exp(-d*d)-uMo3.y*(2.+4.*smoothstep(.15,.6,s));
+    p.y+=up*dw; p.z+=uMo3.x*2.5*dw-uMo3.y*2.5*dw*(1.-s)-pa*smoothstep(.55,1.,pw)*4.*(1.-s); if(up>0.) p.y=min(p.y,max(r0,pal(s)-1.2));
     rx(p,n,uJaw,ja*(.22+.6*s)); }
   if(K==7) p+=n*uMo2.y*.9;
   if(K==11){ float w=L/60.; rx(p,n,vec3(0.,27.,-1.5),uMo2.x*(.62+.25*smoothstep(.3,1.,w))); p.z=max(p.z,velWall(p.y)); }
@@ -546,13 +597,13 @@ void main(){ vec3 p=aP, n=aN; float L=aT.w, ja=uMo.x, xs=0.; int K=uKind;
     p+=lift; if(l==23){ float h=clamp((aP.y-uLidB.y)/30.,0.,1.); rx(p,n,uLidB+lift,-uMo.z*1.95*smoothstep(0.,.45,h)); } }
   if(K==10){ float w=smoothstep(-112.,-62.,aP.y); p+=vec3(0.,14.,5.)*uMo.w*w; vec3 ax=uOb-uOa; float t=clamp(dot(aP-uOa,ax)/dot(ax,ax),0.,1.); vec3 r=aP-(uOa+ax*t); r.y=0.; float d=(aP.y-uMo4.z)/11.; p+=normalize(r+vec3(1e-4))*uMo4.w*6.*exp(-d*d); }
   if(K==12) p=aP;
-  vec4 c=uV*vec4(p,1.); vC=c.xyz; vN=mat3(uV)*n; vO=n; vP=aP; vX=vec2(aO,xs); vL=L; gl_Position=uPr*c; }`;
+  vec4 c=uV*vec4(p,1.); vC=c.xyz; vN=mat3(uV)*n; vO=n; vP=aP; vX=vec2(aO,xs); vL=L; if(K==13){ vX=aT.xy; vO=vec3(aT.z,1.,0.); } gl_Position=uPr*c; }`;
 const BUMP = `vec3 bump(vec3 n, vec3 C, float h){ vec3 dx=dFdx(C), dy=dFdy(C), r1=cross(dy,n), r2=cross(n,dx); float det=dot(dx,r1); vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2); return normalize(abs(det)*n-g); }`;
 // what everything is made of. Where the cut goes through a part, its inside is shown flat, like a slice: bone pale and spongy, muscle a soft pink, gristle pearly
 // what everything is made of, seen beyond the cut: calm, plain colours with no grain. The far half's bones are seen from inside the mouth and the nose, where a lining
 // covers them, so a bone face that looks towards the middle is drawn as that lining: rose in the nose, pink gum by the teeth, paler on the palate
 const FS_M = `${PRE}
-in vec3 vN, vC, vP, vO; in vec2 vX; flat in float vL; out vec4 o; uniform mat4 uV; uniform highp int uKind, uId; uniform vec4 uGl[72]; uniform float uVis, uCut, uCej[15]; uniform vec3 uCutN; uniform vec4 uMo4, uMo5; uniform vec4 uPl; uniform mat4 uPr;
+in vec3 vN, vC, vP, vO; in vec2 vX; flat in float vL; out vec4 o; uniform mat4 uV; uniform highp int uKind, uId; uniform vec4 uGl[72]; uniform float uVis, uCut, uCej[15]; uniform vec3 uCutN; uniform vec4 uMo4, uMo5; uniform vec4 uPl, uTgw; uniform mat4 uPr;
 ${GLSL_BG}${NOISE}${LIT}${BUMP}
 void main(){ vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN), P=vP, e=vec3(0.); float ro=.42, sss=.30, ao=mix(.45,1.,vX.x), f=1.; vec3 a; int K=uKind, l=int(vL+.5), id=uId;
   if(uVis<.995&&ign(gl_FragCoord.xy)>uVis) discard; if(uCut>.5&&K<12&&P.x<0.) discard; if(K==12&&P.z>0.) discard; if(K==16&&P.x<.3) discard;
@@ -562,7 +613,7 @@ void main(){ vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN), P=vP, e=
   vec3 bone=vec3(.80,.75,.62), nose=vec3(.80,.52,.50), gum=vec3(.88,.58,.57), pal=vec3(.86,.62,.60);
   if(K==1){ id=l; bool up=vL<7.5; float cej=uCej[l], r=up?smoothstep(cej-.4,cej+1.4,P.y):smoothstep(cej+.4,cej-1.4,P.y), tip=up?smoothstep(cej-2.,cej-9.,P.y):smoothstep(cej+2.,cej+9.,P.y); a=mix(mix(vec3(.88,.85,.76),vec3(.95,.93,.88),tip),gum,r); ro=.22; sss=.4; ao=mix(.6,1.,vX.x); }
   else if(K==2||K==3||K==4){ id=K==2?15:K==4?33:l; vec3 m=K==2?mix(gum,pal,smoothstep(-6.,-16.,P.y)):P.y>24.?nose:mix(gum,pal,smoothstep(14.,22.,P.y)*smoothstep(26.,14.,P.x)); if(K==4) m=vec3(.74,.46,.43); a=mix(bone,m,inn); ro=.5; sss=.22; }
-  else if(K==5){ a=vec3(.76,.43,.41); ro=.34; sss=.5; id=19; }
+  else if(K==5){ if(uTgw.w>.5&&length((vP.yz-uTgw.xy)/vec2(.62,1.))<uTgw.z*.96) discard; a=vec3(.76,.43,.41); ro=.34; sss=.5; id=19; }
   else if(K==6){ a=vec3(.76,.44,.42); ro=.3; sss=.55; id=31; }
   else if(K==7){ a=vec3(.86,.72,.52); ro=.4; id=l; }
   else if(K==8){ a=vec3(.74,.45,.42); ro=.34; sss=.45; id=22; }
@@ -570,23 +621,39 @@ void main(){ vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN), P=vP, e=
   else if(K==10){ a=vec3(.76,.46,.42); ro=.32; sss=.5; id=30; }
   else if(K==11){ a=vec3(.80,.50,.48); ro=.3; sss=.55; id=18; }
   else if(K==12){ a=mix(vec3(.70,.62,.46),vec3(.92,.89,.80),smoothstep(-20.,10.,P.y)); ro=.18; sss=.5; id=40; }
-  else if(K==13){ float wt=.5+.5*n3(P*1.4); float tg=uMo4.y, L0=8.5+2.2*tg, L1=-8.5-1.6*tg, uu=clamp((L0-P.z)/(L0-L1),0.,1.), ed=abs(abs(P.x)-uu*(.35+5.8*uMo5.z)); a=l==50?mix(vec3(.80,.44,.42),mix(vec3(.90,.84,.80),vec3(.97,.93,.90),wt),1.-smoothstep(1.6,3.2,ed)):l==53?vec3(.80,.46,.44):l==23?vec3(.86,.60,.54):l==52?vec3(.78,.44,.42):mix(vec3(.66,.30,.29),vec3(.76,.40,.38),wt); n=bump(n,vC,n3(P*2.2)*.15); if(l==55) a*=mix(.3,1.,smoothstep(3.,19.,P.y)); ro=l==50?.16:.26; sss=.55; ao=1.; id=l; }
+  // the voice box from above (FOLD in m.js): vX = (r, t), vO.x = r beyond the rim (-100 inside the airway). Wet lining, calm colours, no grain:
+  // pearly folds, the dark slit of the ventricle, pink false folds and funnel, paler cartilage under the lid and the two small bumps, the airway darkening into the windpipe
+  else if(K==13){ float r=vX.x, t=vX.y, rr=vO.x, m=smoothstep(.08,.2,t)*(1.-smoothstep(.5,.7,t)), inA=step(rr,-50.), y=P.y;
+    a=vec3(.84,.53,.50);
+    a=mix(a,vec3(.89,.69,.62),(1.-smoothstep(.09,.15,t))*smoothstep(-7.,-2.,rr)*smoothstep(1.,4.,r)*(1.-inA));          // the lid: pale, over its cartilage
+    a=mix(a,vec3(.74,.41,.40),smoothstep(1.,4.5,rr)*(1.-inA));                                                     // the throat beyond the rim
+    a=mix(a,vec3(.80,.46,.45),m*smoothstep(3.6,4.4,r)*(1.-smoothstep(6.4,7.4,r))*(1.-inA));                       // false folds
+    float tb=exp(-pow((t-.77)/.06,2.))+exp(-pow((t-.9)/.055,2.)); a=mix(a,vec3(.93,.77,.68),.7*tb*exp(-rr*rr/6.)*(1.-inA));   // cuneiform and corniculate bumps
+    float W=(.4+2.8*smoothstep(.05,.2,t)*(1.-smoothstep(.36,.62,t)))*(1.-.22*uMo4.y), wm=smoothstep(.04,.11,t)*(1.-smoothstep(.6,.68,t)), wf=wm*mix(1.-smoothstep(W-1.,W+.5,r),smoothstep(-4.5,-1.2,y),inA);   // spindle-shaped, to a point at the back (the vocal process)
+     a=mix(a,mix(vec3(.91,.80,.76),vec3(.97,.95,.92),smoothstep(2.8,.6,abs(r-.7)*(1.-inA))),wf);   // the vocal folds, pearly
+    a*=mix(1.,.45,m*exp(-pow((r-3.7)/.5,2.))*(1.-inA));                                                        // the ventricle, a dark slit
+    a*=mix(1.,mix(.34,1.,smoothstep(-7.,0.,y)),(1.-inA)*smoothstep(0.,2.,rr));                                     // the side channels, deep
+    if(inA>.5){ a*=mix(.07,1.,exp(y/8.5)); a*=1.+.16*smoothstep(-14.,-20.,y)*(.5+.5*cos(y*6.2832/4.4)); }          // down the airway: dark, the rings of the windpipe faint
+    f*=(1.-smoothstep(9.,17.,rr))*smoothstep(-56.,-34.,y); ro=mix(.33,.24,wf); sss=.5; ao=1.; id=l; }
   else if(K==16){ a=vec3(.62,.37,.35)*mix(.8,1.,smoothstep(12.,4.,P.x)); ro=.36; sss=.45; id=34; }
   else { a=vec3(.74,.44,.41); }
   if(sec){ a=(K==9&&l==29)||K==10?vec3(.66,.40,.38):vec3(.48,.29,.28); ro=.7; sss=.05; }
   if(!sec&&K<12) a*=mix(.5,1.,exp(-max(P.x,0.)/30.));
-  a=a*a*.55+a*.46; e+=uGl[id].rgb*uGl[id].a; if(uGl[id].a>.01) a=mix(a,uGl[id].rgb*.6,min(.55,uGl[id].a*.55)); vec3 c=lit(n,v,a,ro,sss,ao)+e; f*=deep(vC)*(K>=12?1.:ends(P));  ${END} gl_FragDepth=gl_FragCoord.z; }`;
+  a=a*a*.55+a*.46; e+=uGl[id].rgb*uGl[id].a*(K==13?.35:1.); if(uGl[id].a>.01) a=mix(a,uGl[id].rgb*.6,min(.55,uGl[id].a*.55)); vec3 c=lit(n,v,a,ro,sss,ao)+e; f*=deep(vC)*(K>=12?1.:ends(P));  ${END} gl_FragDepth=gl_FragCoord.z; }`;
 // the cut face, as on an atlas plate (PL in m.js): flat tissue colours, a soft shade inside each edge, a thin line on it. Drawn straight in display colours
 const FS_S = `${PRE}
-in vec3 vN, vC, vP, vO; in vec2 vX; flat in float vL; out vec4 o; uniform highp int uId, uRib; uniform vec4 uGl[72]; uniform vec3 uCol; uniform float uVis; ${GLSL_BG}${LIT}
+in vec3 vN, vC, vP, vO; in vec2 vX; flat in float vL; out vec4 o; uniform highp int uId, uRib; uniform vec4 uGl[72]; uniform vec3 uCol; uniform float uVis; uniform vec4 uTgw; ${GLSL_BG}${LIT}
 void main(){ float f=deep(vC)*ends(vP); vec3 B=tone(bg(gl_FragCoord.xy)); vec4 g=uGl[uId];
-  if(uRib==0){ vec3 c=mix(uCol,g.rgb,min(.45,g.a*.5))+g.rgb*g.a*.1; c*=1.+.035*clamp(vP.y/90.,-1.,1.); o=vec4(mix(B,c,f),uVis); return; }
-  if(uRib==1){ float t=clamp(vX.y*.5+.5,0.,1.), k=(1.-t)*(1.-t); o=vec4(vec3(1.-.15*k*f*uVis),1.); return; }
+  // the window over the lower back teeth (WIN in h.js): the tongue's cut fades out inside it, with a soft shaded rim
+  float wd=length((vP.yz-uTgw.xy)/vec2(.62,1.)), wo=uId==19?uTgw.w*(1.-smoothstep(uTgw.z*.7,uTgw.z,wd)):0., wr=uId==19?uTgw.w*exp(-pow((wd-uTgw.z*.9)/(uTgw.z*.12),2.)):0.;   // an oval along the row of teeth
+  if(uRib==0){ vec3 c=mix(uCol,g.rgb,min(.45,g.a*.5))+g.rgb*g.a*.1; c*=1.+.035*clamp(vP.y/90.,-1.,1.); c*=1.-.22*wr; o=vec4(mix(B,c,f),uVis*(1.-wo)); return; }
+  if(uRib==1){ float t=clamp(vX.y*.5+.5,0.,1.), k=(1.-t)*(1.-t); o=vec4(vec3(1.-.15*k*f*uVis*(1.-wo)),1.); return; }
   // the far wall. In the nose it is the side wall, with a soft shadow under each of the three turbinates (the meatus, where the sinuses drain)
   if(uRib==3){ vec3 c=uCol*(.85+.25*clamp((vP.y+20.)/90.,0.,1.)); float m=0.; vec4 T[3]=vec4[3](vec4(1.,45.,37.,12.),vec4(5.,38.,50.,9.5),vec4(3.,20.,60.5,6.));
     for(int i=0;i<3;i++){ float u=clamp((T[i].y-vP.z)/(T[i].y-T[i].x),0.,1.), lo=T[i].z-T[i].w*.5-1.2-4.*u; m=max(m,exp(-pow((vP.y-lo+1.8)/2.6,2.))*smoothstep(T[i].x-3.,T[i].x+4.,vP.z)*smoothstep(T[i].y+3.,T[i].y-3.,vP.z)); }
-    c*=1.-.32*m; o=vec4(mix(B,c,f),1.); return; }
-  float a=abs(vX.y), cov=1.-smoothstep(.3,1.,a); vec3 L=mix(B,vec3(.30,.18,.17),f); o=vec4(mix(vec3(1.),L,cov*uVis*.8),1.); }`;
+    // in the mouth the far wall is the cheek, which ends at the corner of the mouth (about level with the eye tooth): in front of that, through open lips, there is only the dark
+    c*=1.-.32*m; f*=1.-smoothstep(30.,38.,vP.z)*(1.-smoothstep(14.,22.,vP.y)); o=vec4(mix(B,c,f),1.); return; }
+  float a=abs(vX.y), cov=1.-smoothstep(.3,1.,a); vec3 L=mix(B,vec3(.30,.18,.17),f); o=vec4(mix(vec3(1.),L,cov*uVis*.8*(1.-wo)),1.); }`;
 // the cut face of the flesh with no model of its own (SECT in m.js): muscle with fat between, the skin and the fat under it, discs, the brain, the cord
 // in its fluid, the bone of the vault. It moves as the jaw, the lips and the voice box do, and is lit as one flat cut, like the cut faces of the parts
 const VS_C = `${PRE}
@@ -671,7 +738,7 @@ function initGL() {
   gl = canvas.getContext('webgl2', { antialias: (devicePixelRatio || 1) < 1.5 || innerWidth * innerHeight * 4 <= 1.7e6, alpha: false, stencil: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); if (!gl) return false;
   for (const [k, v, f] of [['m', VS_M, FS_M], ['g', VS_M, FS_G], ['d', VS_M, FS_D], ['bg', VS_Q, FS_BG], ['x', VS_X, FS_X], ['p', VS_P, FS_P], ['f', VS_F, FS_F], ['b', VS_B, FS_B], ['c', VS_C, FS_C], ['s', VS_M, FS_S]]) GP[k] = prog(v, f);
   const buf = (d, t = gl.ARRAY_BUFFER, u = gl.STATIC_DRAW) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, u); return b; }, vao = k => { GB[k] = gl.createVertexArray(); gl.bindVertexArray(GB[k]); }, att = (l, n, st = 0, o = 0, div = 0) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, st, o); if (div) gl.vertexAttribDivisor(l, div); }, inst = (L, l0 = 2) => { L.g = buf(L.b, gl.ARRAY_BUFFER, gl.DYNAMIC_DRAW); for (let i = 0; i < L.w / 4; i++) att(l0 + i, 4, L.w * 4, i * 16, 1); };
-  vao('q'); for (const k in MESH) { const m = MESH[k], dy = m.dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW; m.nn = m.nn || normals(m); vao(k); m.gp = buf(m.p, gl.ARRAY_BUFFER, dy); att(0, 3); m.gn = buf(m.nn, gl.ARRAY_BUFFER, dy); att(1, 3); buf(Float32Array.from({ length: m.n * 4 }, (_, i) => i % 4 === 3 ? m.lb[i >> 2] : 0)); att(3, 4); buf(Float32Array.from(m.ao, v => v / 31)); att(5, 1); buf(m.t, gl.ELEMENT_ARRAY_BUFFER); }
+  vao('q'); for (const k in MESH) { const m = MESH[k], dy = m.dyn ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW; m.nn = m.nn || normals(m); vao(k); m.gp = buf(m.p, gl.ARRAY_BUFFER, dy); att(0, 3); m.gn = buf(m.nn, gl.ARRAY_BUFFER, dy); att(1, 3); buf(m.at || Float32Array.from({ length: m.n * 4 }, (_, i) => i % 4 === 3 ? m.lb[i >> 2] : 0)); att(3, 4); buf(Float32Array.from(m.ao, v => v / 31)); att(5, 1); buf(m.t, gl.ELEMENT_ARRAY_BUFFER); }
   plateGL(buf, vao, att);
   vao('cut'); buf(CUT.p); att(0, 3); buf(CUT.uv); att(1, 2); buf(CUT.w); att(2, 4); buf(CUT.t, gl.ELEMENT_ARRAY_BUFFER);
   GB.sx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, GB.sx); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, SECT.w, SECT.ht, 0, gl.RGBA, gl.UNSIGNED_BYTE, SECT.px); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR); for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);
@@ -727,8 +794,11 @@ function camera(t) {
 const view = p => [0, 1, 2].map(i => V3.dot(VR[i], p) + MV[12 + i]);
 function scr(p) { const v = view(p), k = CAM.s * zoomNow() * DIST / -v[2]; return [CAM.tx * W + v[0] * k, CAM.ty * H - v[1] * k, v[2], k]; }
 // ── what is shown. The half head, and two close-up worlds where nothing else is drawn: one tooth cut in two, and the voice box from above
-const NONE = { skin: 0, bone: 0, teeth: 0, soft: 0, voice: 0, neck: 0, tooth: 0, folds: 0, tg: 1 }, ALL = { ...NONE, skin: 1, bone: 1, teeth: 1, soft: 1, voice: 1, neck: 1 };
-const LAYERS = { all: ALL, bite: ALL, tongue: ALL, throat: ALL, voice: { ...ALL, skin: .7 }, speak: ALL, tooth: { ...NONE, tooth: 1 }, folds: { ...NONE, folds: 1 } }, MICRO = new Set(['tooth', 'folds']);
+const NONE = { skin: 0, bone: 0, teeth: 0, soft: 0, voice: 0, neck: 0, tooth: 0, folds: 0, tg: 1, win: 0 }, ALL = { ...NONE, skin: 1, bone: 1, teeth: 1, soft: 1, voice: 1, neck: 1 };
+const LAYERS = { all: ALL, bite: { ...ALL, win: 1 }, tongue: ALL, throat: ALL, voice: { ...ALL, skin: .7 }, speak: ALL, tooth: { ...NONE, tooth: 1 }, folds: { ...NONE, folds: 1 } }, MICRO = new Set(['tooth', 'folds']);
+// the lower back teeth stand beside the tongue, so that the cut through its middle hides them. For teeth, a round window is cut in the tongue over them,
+// with a soft edge: TGW = its middle (page y, z, at rest), its radius, and how open it is
+const TGW = new Float32Array(4); { const M = MESH.teeth; let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < M.n; i++) { const l = M.lb[i]; if (l >= 11 && l <= 14 && M.p[i * 3 + 1] > CEJ[l] - 1) { const y = M.p[i * 3 + 1], z = M.p[i * 3 + 2]; y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } } TGW.set([(y0 + y1) / 2 - 1, (z0 + z1) / 2, (z1 - z0) * .66, 0]); }
 const LAYER = { ...LAYERS.all, quiet: 0 }, LW = { ...LAYER }, KEY = V3.nz([-.48, .62, .62]); let warm = 0;
 const GLN = 72, GLOWC = new Float32Array(GLN * 4), GLOWT = new Float32Array(GLN), GLOWK = new Float32Array(GLN).fill(2.2), glow = (id, col, v, k = 2.2) => { for (const i of [].concat(id)) { if (col) GLOWC.set(col, i * 4); GLOWT[i] = v; GLOWK[i] = k; } };
 // the colour of the dark, for each world
@@ -737,7 +807,7 @@ const worldOf = k => MICRO.has(k) ? k : 'bod';
 // a soft light on the one place that matters. Everything further off falls into shadow
 const FOC = { p: [0, 0, 0], r: 60, a: 0, to: 0, tr: 60 }; function focStep(dt) { const k = 1 - Math.exp(-dt * 3); FOC.a = lerp(FOC.a, FOC.to, k); FOC.r = lerp(FOC.r, FOC.tr, k); if (FOC.q) FOC.p = FOC.p.map((v, i) => lerp(v, FOC.q[i], 1 - Math.exp(-dt * 7))); } function focus(p, r, a = .93) { if (!p) { FOC.to = 0; return; } if (FOC.a < .05) { FOC.p = p.slice(0, 3); FOC.r = r * 1.6; } FOC.q = p; FOC.tr = r; FOC.to = a; }
 // ── draw
-const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); if (u.uSkF) gl.uniform1fv(u.uSkF, SKF); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uCut', 1); f('uThin', .4 / (zoomNow() * CAM.s)); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } if (u.uCutN) { const n = [-VR[0][0], -VR[1][0], -VR[2][0]]; gl.uniform3fv(u.uCutN, n); } if (u.uPl) gl.uniform4f(u.uPl, VR[0][0], VR[1][0], VR[2][0], -(VR[0][0] * MV[12] + VR[1][0] * MV[13] + VR[2][0] * MV[14])); };
+const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); if (u.uSkF) gl.uniform1fv(u.uSkF, SKF); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uCut', 1); f('uThin', .4 / (zoomNow() * CAM.s)); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uTgw) { TGW[3] = LW.win; gl.uniform4fv(u.uTgw, TGW); } if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } if (u.uCutN) { const n = [-VR[0][0], -VR[1][0], -VR[2][0]]; gl.uniform3fv(u.uCutN, n); } if (u.uPl) gl.uniform4f(u.uPl, VR[0][0], VR[1][0], VR[2][0], -(VR[0][0] * MV[12] + VR[1][0] * MV[13] + VR[2][0] * MV[14])); };
 const over = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }, pxK = () => CAM.s * zoomNow() * DIST * canvas.width / W;
 const mesh = (g, k, kind, v = 1, id = 0) => { if (v < .01) return; const G = GP[g], u = G.u; uni(G); gl.uniform1i(u.uKind, kind); if (u.uId) gl.uniform1i(u.uId, id); if (u.uVis) gl.uniform1f(u.uVis, v); if (u.uCej) gl.uniform1fv(u.uCej, CEJ); if (u.uMo) { gl.uniform4f(u.uMo, NOW.jaw, NOW.push, NOW.lid, NOW.lift); gl.uniform4f(u.uMo2, NOW.velum, NOW.spit, NOW.tip, NOW.back); gl.uniform4f(u.uMo3, NOW.high, NOW.low, NOW.shut, NOW.round); gl.uniform4f(u.uMo4, NOW.buzz, NOW.tight, NOW.oy, NOW.ob); gl.uniform4f(u.uMo5, NOW.py, NOW.pa, FD.open, 0); gl.uniform1fv(u.uPal, PAL); gl.uniform3fv(u.uJaw, JAW); gl.uniform3fv(u.uLidB, LIDB); gl.uniform3fv(u.uCtj, CTJ); gl.uniform3fv(u.uOa, OESA); gl.uniform3fv(u.uOb, OESB); } gl.bindVertexArray(GB[k]); gl.drawElements(gl.TRIANGLES, MESH[k].t.length, gl.UNSIGNED_INT, 0); };
 const masked = f => { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(.5, 2); gl.colorMask(false, false, false, false); f(); gl.colorMask(true, true, true, true); gl.disable(gl.POLYGON_OFFSET_FILL); };
@@ -786,8 +856,8 @@ function plate(v, tg) {
   gl.bindVertexArray(GB.plf); gl.uniform1i(u.uRib, 0); gl.uniform1f(u.uLW, 0);
   for (const F of PLD.fill) { const vis = regVis(F.r, tg) * v; if (vis < .01 || !F.n || !F.r.c) continue;
     gl.colorMask(false, false, false, false); gl.depthMask(false); gl.stencilFunc(gl.ALWAYS, 0, 255); nzW(); gl.drawElements(gl.TRIANGLES, F.n, gl.UNSIGNED_INT, F.i0 * 4);
-    gl.colorMask(true, true, true, true); gl.depthMask(vis > .99); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO);
-    if (vis < .99) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } gl.uniform3fv(u.uCol, TIS[F.r.c]); gl.uniform1i(u.uId, F.r.p); gl.uniform1f(u.uVis, vis);
+    gl.colorMask(true, true, true, true); gl.depthMask(vis > .99 && !(F.r.p === 19 && LW.win > .01)); gl.stencilFunc(gl.NOTEQUAL, 0, 255); gl.stencilOp(gl.ZERO, gl.ZERO, gl.ZERO);
+    if (vis < .99 || F.r.p === 19 && LW.win > .01) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } gl.uniform3fv(u.uCol, TIS[F.r.c]); gl.uniform1i(u.uId, F.r.p); gl.uniform1f(u.uVis, vis);
     gl.drawElements(gl.TRIANGLES, F.n, gl.UNSIGNED_INT, F.i0 * 4); gl.disable(gl.BLEND); }
   gl.disable(gl.STENCIL_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.bindVertexArray(GB.plr);
   for (const [mode, w] of [[1, Math.min(1.4, 3.4 / kpx * dpr)], [2, Math.max(1.2, .9 * dpr) / kpx]]) {
@@ -1006,15 +1076,48 @@ function nowAt(k, p, l) {
 const midOf = (k, id) => { const M = MESH[k], o = [0, 0, 0]; let n = 0; for (let i = 0; i < M.n; i += 2) if (M.lb[i] === id) { const p = nowAt(k, P3(M, i), id); if (p[0] < 0) continue; o[0] += p[0]; o[1] += p[1]; o[2] += p[2]; n++; } return n ? V3.mul(o, 1 / n) : [0, 0, 0]; };
 // the midpoint of a part, as it stands now, but on the side we look at (near the cut)
 const near0 = (k, id, x = 6) => { const M = MESH[k], o = [0, 0, 0]; let n = 0; for (let i = 0; i < M.n; i += 2) if (M.lb[i] === id && M.p[i * 3] < x && M.p[i * 3] >= 0) { const p = nowAt(k, P3(M, i), id); o[0] += p[0]; o[1] += p[1]; o[2] += p[2]; n++; } return n ? V3.mul(o, 1 / n) : midOf(k, id); };
-// ── the voice box from above, made anew for each picture. Millimetres, about life size; front (the lid) at +z
+// ── the voice box from above, made anew for each picture (FOLD in m.js). Millimetres, life size; front (the lid) at +z, up at +y, the folds at y = 0
 function foldsMake() {
-  const F = FOLD, p = F.p, tg = NOW.tight, op = FD.open, A = 1.5 * FD.buzz, ph = FD.ph, L0 = 8.5 + 2.2 * tg, L1 = -8.5 - 1.6 * tg, w = 6.2 - 1.8 * tg; let o = 0;
-  const put = (x, y, z) => { p[o++] = x; p[o++] = y; p[o++] = z; };
-  for (const s of [1, -1]) { const bx = s * (.35 + 5.8 * op); for (let i = 0; i <= F.A; i++) { const u = i / F.A, su = Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.08)), .75), ex = lerp(0, bx, u) + s * A * Math.max(0, Math.sin(ph)) * su, ez = lerp(L0, L1, u); for (let j = 0; j <= F.B; j++) { const v = j / F.B, r = A * .45 * Math.sin(ph - v * 3.2) * Math.exp(-v * 3) * su; put(ex + s * v * w * (.4 + .6 * Math.min(1, u * 4 + .3)), 1.3 * Math.sqrt(v) - .6 * v * v - (1 - smooth(clamp(v / .28, 0, 1))) * 1.1 + r, ez + (u < .05 ? 0 : 0)); } } }
-  for (const s of [1, -1]) { const bx = s * (.35 + 5.8 * op); for (let i = 0; i <= F.A; i++) { const u = i / F.A, ex = lerp(0, bx, u) + s * w * (.4 + .6 * Math.min(1, u * 4 + .3)), ez = lerp(L0 + 1.5, L1 - .5, u); for (let j = 0; j <= 10; j++) { const v = j / 10; put(ex + s * (v * 5.5 - 1.6 * Math.sin(Math.PI * v) * 0), 1.2 + 2.6 * Math.sin(Math.PI * Math.min(1, v * 1.4)) + 1.5 * v, ez); } } }
-  for (let i = 0; i <= 56; i++) { const a = i / 56 * TAU; for (let j = 0; j <= 16; j++) { const h = j / 16, rx = 10.5 + w * .5 + 4 * h + 1.5 * op, rz = 14 + 4 * h; put(Math.sin(a) * rx * (1 - .1 * Math.cos(a)), 4 + 17 * h - 3 * Math.cos(a) * h, Math.cos(a) * rz - 2); } }
-  for (let i = 0; i <= 18; i++) { const a = i / 18 * 2 - 1; for (let j = 0; j <= 12; j++) { const b = j / 12; put(a * 11 * (.6 + .4 * Math.sin(Math.PI * b * .85)), 9 + 13 * b - 5 * a * a * b * b, 15 + 4 * b - 3.5 * (1 - a * a) + 2 * b * b); } }
-  for (const s of [1, -1]) for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI; for (let j = 0; j <= 14; j++) { const b = j / 14 * TAU, r = 3.6; put(s * (3.4 + 5 * op * .9) + Math.sin(a) * Math.cos(b) * r * .8, 3.4 + Math.cos(a) * r * 1.2, L1 - 3.2 + Math.sin(a) * Math.sin(b) * r); } }
+  const F = FOLD, p = F.p, tg = NOW.tight, op = FD.open, A = 1.5 * FD.buzz, ph = FD.ph, K = F.K, NI = F.IN.length;
+  // the gap: 23 mm in a man (Gray), longer as the folds are stretched for a high note; its front three fifths lie between the folds, the back two between the
+  // small cartilages, which stand about 8 mm apart in quiet breathing (the back of the gap is then a rectangle) and come together to speak
+  const za = 11.5 + 1.3 * tg, zb = -11.5 - 1.1 * tg, zv = za - .6 * (za - zb), e0 = .22, eb = e0 + 4 * op; F.za = za; F.zb = zb; F.zv = zv; F.eb = eb;
+  const eOf = z => { const u = Math.max(0, (za - z) / (za - zv)), c = .15, f = u <= 1 - c ? u : u >= 1 + c ? 1 : u - (u - 1 + c) ** 2 / (4 * c); return e0 + (eb - e0) * f; };   // a V, then parallel (the kink at the vocal process rounded)
+  const ra = .3, rb = Math.min(1.3, eb * .7), tA = .1, tB = .9, Lz = za - zb;
+  // the edge, and its outward direction, for each place t along it on each side
+  const G = new Float32Array(K * 4); let gs = 0;
+  for (let k = 0; k < K; k++) { const t = F.lt[k], s = F.ls[k]; let x, z, nx, nz;
+    if (F.lb0[k]) { x = (eb - rb) * s; z = zb; nx = 0; nz = -1; }
+    else if (t <= tA) { const z1 = za - .02 * Lz, d = (eOf(z1) - eOf(za)) / (.02 * Lz), a1 = Math.atan2(1, d), a = t / tA * a1; x = Math.sin(a) * ra * s; z = za - ra + Math.cos(a) * ra; nx = Math.sin(a) * s; nz = Math.cos(a); }
+    else if (t < tB) { z = za - (t - tA) / (tB - tA) * Lz; const h = .2, d = (eOf(z - h) - eOf(z + h)) / (2 * h), l = Math.hypot(1, d); x = eOf(z) * s; nx = s / l; nz = d / l; }
+    else { const zz = zb + rb, a = Math.PI / 2 + (t - tB) / (1 - tB) * Math.PI / 2; x = (eb - rb + Math.sin(a) * rb) * s; z = zz + Math.cos(a) * rb; nx = Math.sin(a) * s; nz = Math.cos(a); }
+    G[gs++] = x; G[gs++] = z; G[gs++] = nx; G[gs++] = nz; }
+  // the windpipe below: inside about 16 by 14 mm (anatomy.md: 23 by 18 outside), its middle a little behind the middle of the gap
+  const RX = 8, RZ = 7, ZC = (za + zb) / 2 - 1.5;
+  let o = 0; const put = (x, y, z) => { p[o++] = x; p[o++] = y; p[o++] = z; };
+  for (let j = 0; j < F.NR; j++) for (let k = 0; k < K; k++) {
+    const t = F.lt[k], s = F.ls[k], gx = G[k * 4], gz = G[k * 4 + 1], nx = G[k * 4 + 2], nz = G[k * 4 + 3];
+    const m = smooth(clamp((t - .08) / .12, 0, 1)) * (1 - smooth(clamp((t - .5) / .2, 0, 1)));
+    // the shake: open phase of each cycle, strongest in the middle of the folds, a wave running out over their top
+    const su = Math.pow(Math.sin(Math.PI * clamp((za - gz) / (za - zv), 0, 1)), .75) * m, op1 = A * Math.max(0, Math.sin(ph)) * su;
+    if (j < NI) { // down the airway: the fold's underside (conus elasticus) flares out to the ring of the cricoid, then the windpipe goes straight down
+      const [y, q] = F.IN[j], w = 1 - Math.pow(1 - Math.min(1, q), 2.2), a = F.lb0[k] ? Math.PI - .25 * s : s * F.lt[k] * (Math.PI - .25), tx = Math.sin(a) * RX, tz = ZC + Math.cos(a) * RZ;
+      const bx = gx + nx * op1 * (1 - w), bz = gz;
+      put(lerp(bx, tx, w), y, lerp(bz, tz, w)); continue; }
+    const r = F.OUT[j - NI], rc = F.RC(t), hc = F.HC(t), fl = F.FL(t), wF = 3.2;
+    // across: the fold's top (rounded free edge), the ventricle, the false fold, the funnel wall up to the rim, over it and down to the floor, then up the throat wall
+    const wT = (.4 + 2.8 * smooth(clamp((t - .05) / .15, 0, 1)) * (1 - smooth(clamp((t - .36) / .26, 0, 1)))) * (1 - .22 * tg);   // spindle-shaped: widest in the middle, to a point at the vocal process; thinner when stretched
+    const fold = .25 + 1.05 * Math.pow(Math.sin(Math.PI * clamp((r + .35) / (wT + 1.1), 0, 1)), .8) * (r < wT * .5 ? 1 : 1) - .25 * smooth(clamp((r - wF) / .8, 0, 1)), vent = -1.6 * Math.exp(-(((r - wF - .5) / .55) ** 2)), ff = 3.2 * Math.exp(-(((r - wF - 2.8) / 1.8) ** 2));
+    const rw = lerp(.8, wF + 3.1, m), wall = hc * smooth(clamp((r - rw) / Math.max(1, rc - rw), 0, 1)), down = (hc - fl) * smooth(clamp((r - rc - .35) / 4.2, 0, 1)), up = 22 * smooth(clamp((r - rc - 6) / 12, 0, 1));
+    let y = m * (fold + vent + ff) + wall - down + up;
+    // the two small bumps on each fold at the back of the rim: the cuneiform (over a rod of cartilage in the fold) and the corniculate (on the tip of the small cartilage)
+    y += (2.2 * Math.exp(-(((t - .77) / .065) ** 2)) + 2 * Math.exp(-(((t - .9) / .06) ** 2))) * Math.exp(-(((r - rc) / 2.2) ** 2));
+    // the mucosal wave: the top of each fold ripples outward with each cycle
+    y += A * .45 * Math.sin(ph - r * 1.2) * Math.exp(-r / 1.8) * su;
+    // the lid's free edge rolls forward, rounded
+    const lid = 1 - smooth(clamp((t - .07) / .07, 0, 1)), curl = 2.4 * lid * smooth(clamp((r - rc + 3.5) / 3.5, 0, 1)) * (1 - smooth(clamp((r - rc - .5) / 3.5, 0, 1)));
+    const rr = r + curl, sh = op1 * Math.exp(-r / 1.6);
+    put(gx + nx * (rr + sh), y, gz + nz * rr); }
 }
 foldsMake();
 // a soft thing in the mouth: f = { k, p, r, c, a, ax }
@@ -1151,11 +1254,12 @@ const NAMES = {
   51: ['The gap', 'rima glottidis', 'The space between the vocal folds. Wide open when you breathe, a thin slit when you speak, and shut when you swallow or hold your breath.', 'the [vocal folds|50].', 'always: every breath goes through it.'],
   52: ['Small cartilages at the back', 'cartilagines arytenoideae', 'Two small pyramids. They swing the back ends of the folds apart to breathe, and together to speak.', 'the [vocal folds|50].', 'you start to speak, or take a deep breath.'],
   53: ['False folds', 'plicae vestibulares', 'A second, softer pair just above the vocal folds. They play almost no part in your normal voice, but help keep food and drink out of the airway.', 'the [vocal folds|50] below them.', 'you swallow, or strain.'],
-  55: ['Inside of the voice box', 'vestibulum laryngis', 'The funnel above the folds, lined with moist pink skin.', 'the [lid|23] at its front.', 'you breathe: all the air passes here.'],
+  54: ['Side channels', 'recessus piriformes', 'Two pockets of the throat, one each side of the way into the voice box. When you swallow, food and drink run down them, round the voice box, into the gullet.', 'the [lid|23], which turns food aside into them, and the folds at the rim of the [voice box|55].', 'you swallow.'],
+  55: ['Inside of the voice box', 'vestibulum laryngis', 'The funnel above the folds, lined with moist pink skin. Its rim runs from the sides of the lid back to two small bumps over the small cartilages.', 'the [lid|23] at its front, and the [small cartilages|52] at the back.', 'you breathe: all the air passes here.'],
 };
 for (let i = 1; i <= 14; i++) { const k = (i - 1) % 7 + 1, up = i < 8, kd = KINDS[k]; NAMES[i] = [`${TOOTHN[k - 1][0]}, ${up ? 'upper' : 'lower'}`, TOOTHN[k - 1][1], TOOTHW[kd], `the ${up ? 'tooth below it' : 'tooth above it'}, and the [${up ? 'upper jaw|16' : 'lower jaw|15'}], which holds it in a socket.`, kd === 'cutting' ? 'you bite into an apple.' : kd === 'tearing' ? 'you tear off a bite of something tough.' : 'you chew.']; NUM[i] = NUMK[kd]; }
 const WHEN = [['chew', 'You chew', 'bite', 'The jaw swings, the back teeth grind, and spit flows. The tongue keeps pushing the food back between the teeth.', 'the [molars|6], the [tongue|19] and the [spit glands|20].', 'you eat a slice of apple.'], ['swallow', 'You swallow', 'gulp', 'The tongue pushes the ball back, and then it all runs by itself: the soft palate lifts, the voice box rises, the lid folds down, and breathing waits.', 'the [soft palate|18], the [lid|23] and the [gullet|30].', 'you have chewed enough. Most people swallow without noticing.'], ['hum', 'You hum', 'mmm', 'Air from the lungs goes up between the closed vocal folds and sets them shaking. With the lips shut, the sound goes out through your nose.', 'the [vocal folds|27] and the [soft palate|18], which hangs down.', 'you hum a tune.'], ['talk', 'You talk', 'ma', 'The voice makes the sound; the lips, the tongue and the soft palate shape it into words.', 'the [lips|31], the [tongue|19] and the [soft palate|18].', 'you say anything at all.']];
-const NM = { id: 0 }, nameOf = id => NAMES[id], HOMEV = { all: [32, 33, 34, 35, 22], bite: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], tongue: [19, 20, 21, 17, 31], throat: [18, 23, 28, 30], voice: [24, 25, 26, 27, 29], tooth: [40, 41, 42, 43, 44], folds: [50, 51, 52, 53, 55] }, VIEWOF = id => Object.keys(HOMEV).find(k => HOMEV[k].includes(id)) || (id < 36 ? 'all' : null);
+const NM = { id: 0 }, nameOf = id => NAMES[id], HOMEV = { all: [32, 33, 34, 35, 22], bite: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], tongue: [19, 20, 21, 17, 31], throat: [18, 23, 28, 30], voice: [24, 25, 26, 27, 29], tooth: [40, 41, 42, 43, 44], folds: [50, 51, 52, 53, 54, 55] }, VIEWOF = id => Object.keys(HOMEV).find(k => HOMEV[k].includes(id)) || (id < 36 ? 'all' : null);
 const inView = id => { const w = worldOf(LAY); if (w === 'tooth') return id >= 40 && id <= 44; if (w === 'folds') return id >= 50 && id <= 55 || id === 23; return id >= 1 && id <= 35; }, canGo = q => !!NAMES[q] && (!SC[ST.i] || inView(+q));
 function name(id, x, y) { if (!id || trans || starT && starT < 4.2) return false; const N = nameOf(id); if (!N) return false; const same = CARD && CARD.id === id; if (!same || x === undefined) card(id, N, x, y); NM.id = id; roomT = -1; if (!same) { sfx.close('tap', x === undefined ? 0 : px1(x), .2, -.4, .1, 420); sfx.close('bloom', x === undefined ? 0 : px1(x), 0, -.5, .2, 78 + id % 18 * 4); } return true; }
 // a link to another part: choose the view that shows it, then light it up
@@ -1168,7 +1272,7 @@ const TL = { 40: [0, .86], 41: [-.18, .45], 42: [0, .5], 43: [.42, .33], 44: [-.
 function places(id) {
   const o = [], put = (p, s) => o.push([p[0], p[1], p[2], s]), w = worldOf(LAY);
   if (w === 'tooth') { const T = DATA.tooth, q = TL[id]; if (q) put([q[0] * (T.x1 - T.x0) / 2 * TK, lerp(T.bot, T.top, q[1]) * TK, 2], 30); return o; }
-  if (w === 'folds') { const F = FOLD, M = MESH.flds; if (id === 51) put([0, 0, 0], 14); else for (let i = 0; i < M.n; i += 23) if (M.lb[i] === id) put(P3(M, i), 8); return o; }
+  if (w === 'folds') { const F = FOLD, M = MESH.flds; if (id === 51) { put([0, -1, 0], 14); return o; } const L = []; for (let i = F.IN.length * F.K; i < M.n; i++) if (M.lb[i] === id) L.push(i); const n = Math.min(10, L.length); for (let k = 0; k < n; k++) put(P3(M, L[Math.floor((k + .5) / n * L.length)]), 6); return o; }   // ten soft lights spread over the part: the fine mesh has hundreds of its points
   const k = MOF(id); if (!k) return o; const M = MESH[k], st = Math.max(1, Math.round(M.n / 900)); let n = 0; for (let i = 0; i < M.n; i += st) if ((k === 'velum' || M.lb[i] === id) && M.p[i * 3] >= 0 && n++ % 6 === 0) put(nowAt(k, P3(M, i), id), id <= 14 ? 6 : 12); return o;
 }
 // ───────────────────────────────────────────── the play
@@ -1312,7 +1416,7 @@ const TXAT = (x, y) => { const T = DATA.tooth, u = (x / TK - T.x0) / (T.x1 - T.x
 function toothId(x, y) { const T = DATA.tooth, s = TXAT(x, y); if (!s) return 0; if (s[0] > 128) return s[2] > 128 ? 42 : s[1] > 128 ? 40 : 41; if (s[3] > 128) return 43; const ly = y / TK, lx = x / TK; return ly < T.cej - 1.9 && ly > T.bot - 3 && Math.abs(lx) < (T.x1 - T.x0) / 2 - 1.2 ? 44 : 0; }
 function pickSmall(x, y) {
   if (LAY === 'tooth') { const T = DATA.tooth; let m = null; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 50; j++) { const px = lerp(T.x0, T.x1, i / 40) * TK, py = lerp(T.y0, T.y1, j / 50) * TK, q = scr([px, py, 0]), d = Math.hypot(x - q[0], y - q[1]); if (d < 26 && (!m || d < m.d)) { const id = toothId(px, py); if (id) m = { d, id, p: [px, py, 0] }; } } return m; }
-  const M = MESH.flds; let m = null; for (let i = 0; i < M.n; i += 2) { const p = P3(M, i), q = scr(p), d = Math.hypot(x - q[0], y - q[1]) - q[2] * .02; if (d < 30 && (!m || d < m.d)) m = { d, id: M.lb[i], p }; } const g = scr([0, -1, 0]), a = scr([0, -1, 9]), b = scr([0, -1, -9]); const t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1), 0, 1), dg = Math.hypot(x - lerp(a[0], b[0], t), y - lerp(a[1], b[1], t)); if (dg < 10 + 40 * FD.open * t && (!m || m.d > 6)) return { id: 51, p: [0, -1, lerp(9, -9, t)] }; return m;
+  const M = MESH.flds; let m = null; for (let i = 0; i < M.n; i += 2) { const p = P3(M, i), q = scr(p), d = Math.hypot(x - q[0], y - q[1]) - q[2] * .02; if (d < 30 && (!m || d < m.d)) m = { d, id: M.lb[i], p }; } const g = scr([0, -1, 0]), a = scr([0, -1, FOLD.za - 1]), b = scr([0, -1, FOLD.zb + 1]); const t = clamp(((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2 || 1), 0, 1), dg = Math.hypot(x - lerp(a[0], b[0], t), y - lerp(a[1], b[1], t)); if (dg < 10 + 40 * FD.open * t && (!m || m.d > 6)) return { id: 51, p: [0, -1, lerp(FOLD.za - 1, FOLD.zb + 1, t)] }; return m;
 }
 const PICKM = [['teeth', 6], ['jaw', 0], ['skull', -4], ['neck', -4], ['tongue', 2], ['velum', 4], ['lips', 2], ['glands', 2], ['phx', 0], ['lar', 4], ['oes', 2]];
 function pickBod(put) { const K = CAM.s * zoomNow(); for (const [k, o] of PICKM) { const M = MESH[k], st = M.n > 6000 ? 3 : M.n > 2500 ? 2 : 1; for (let i = 0; i < M.n; i += st) { if (M.p[i * 3] < -.3) continue; const l = M.lb[i], p = nowAt(k, P3(M, i), l); const id = k === 'velum' ? 18 : l; put(p[0], p[1], p[2], (id <= 14 ? 4 : 6) + 2.5 * K, o + (id === 27 || id === 26 || id === 23 ? 8 : 0), id); } } }
@@ -1344,10 +1448,11 @@ function freeStep(dt) {
 function freePaint() { airPaint(LAY === 'folds' ? 0 : 1, HUM.k > .05 && NOW.shut < .5); spitPaint(NOW.spit); foodPaint(); if (LAY === 'folds') foldsPaint(); if (LAY === 'tooth') toothPaint(); }
 function freeView(k, now) { const jmp = worldOf(k) !== worldOf(LAY), f = () => { setLayer(k, now); letBe(); look(FV[k]); prep(k); if (jmp || now) jump(); }; if (jmp && !now) fade(f); else f(); }
 // the shapes of a few sounds: where each is made
-const SHAPES = { m: { shut: 1, jaw: .03, velum: 0 }, n: { tip: 1, jaw: .1, velum: 0 }, ng: { back: 1, jaw: .12, velum: 0 }, ee: { high: 1, jaw: .07, velum: .8 }, ah: { low: 1, jaw: .42, velum: .8 }, oo: { round: 1, back: .5, jaw: .1, velum: .8 } };
+// the jaw turns about its hinge, some 90 mm behind the front teeth: 0.2 opens them about 18 mm, as for 'ah' in plain speech (most open of the vowels)
+const SHAPES = { m: { shut: 1, jaw: .03, velum: 0 }, n: { tip: 1, jaw: .1, velum: 0 }, ng: { back: 1, jaw: .12, velum: 0 }, ee: { high: 1, jaw: .07, velum: .8 }, ah: { low: 1, jaw: .2, velum: .8 }, oo: { round: 1, back: .5, jaw: .1, velum: .8 } };
 function sayShape(k) { for (const q of ['shut', 'tip', 'back', 'high', 'low', 'round']) MO[q] = 0; Object.assign(MO, SHAPES[k] || {}); HUM.v = k; }
 // close up: air through the gap between the folds, and the nerve and vessels into the pulp of the tooth
-function foldsPaint() { const k = FD.buzz, o = FD.open; for (let i = 0; i < 30; i++) { const u = (i / 30 + time * (k > .05 ? .9 : .3 * Math.sign(BRM.flow || 1))) % 1, z = RN[i][2] * 7, x = RN[i][0] * (.4 + 4 * o * (.5 - z / 18)); dotAt([x, -14 + u * 34, z], .7, k > .05 ? [1, .8, .5] : [.62, .82, 1], .22 * Math.sin(Math.PI * u) * (k > .05 ? 1 : Math.abs(BRM.flow) + .3)); } }
+function foldsPaint() { const k = FD.buzz, F = FOLD; for (let i = 0; i < 30; i++) { const u = (i / 30 + time * (k > .05 ? .9 : .3 * Math.sign(BRM.flow || 1))) % 1, w = .5 + .5 * RN[i][2], z = lerp(F.za - 1.5, F.zb + .5, w), e = .22 + (F.eb - .22) * Math.min(1, w / .6), x = RN[i][0] * (.15 + .8 * e); dotAt([x, -16 + u * 34, z], .7, k > .05 ? [1, .8, .5] : [.62, .82, 1], .22 * Math.sin(Math.PI * u) * (k > .05 ? 1 : Math.abs(BRM.flow) + .3)); } }
 function toothPaint() { if (TOOTH.nerve < .05) return; const T = DATA.tooth, b = T.bot * TK; for (const [x0, c] of [[-1.6, [.80, .16, .14]], [0, [1, .86, .55]], [1.6, [.35, .20, .62]]]) for (const r of [-3.2, 3.2]) { const a = [r * TK + x0, b - 14, -1], m = [r * TK * .95 + x0 * .6, b + 6, -1], e = [x0 * .5, T.cej * TK - 8, -1]; thread(a, m, .9, .8, c, .9 * TOOTH.nerve); thread(m, e, .8, .7, c, .9 * TOOTH.nerve); } }
 function bodPaint() { if (!SC[ST.i]) return; if (LAY === 'tooth') toothPaint(); }
 // ───────────────────────────────────────────── the course: twenty-two lessons in order, which scenes you finished (kept on this device only), and a quiz to find the parts
