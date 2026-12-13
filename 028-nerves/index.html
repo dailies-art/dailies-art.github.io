@@ -489,17 +489,17 @@ void main(){ vec3 p=aP, n=aN; if(uMir<0.){ p.x=-p.x; n.x=-n.x; } vP=p; int s=p.x
   vT=aT; vL=aL; vO=aO; vS=abs(aL-uSel)<.5||any(lessThan(abs(vec4(aL)-uSel4),vec4(.5)))?1.:0.; vec4 c=uV*vec4(p,1.); vC=c.xyz; vN=mat3(uV)*n; gl_Position=uPr*c; }`;
 // kinds: 1 muscle, 3 spinal cord, 4 nerves (the kind of nerve in vT.z: 0 for the body, 1 a root, 2 fight or flight, 3 rest and digest)
 const FS_M = `${PRE}
-in vec3 vN, vC, vP; in vec4 vT; in float vL, vS, vO; out vec4 o; uniform highp int uKind; uniform vec4 uGl[96]; uniform float uVis, uAct, uSom, uAut, uDimN; uniform sampler2D uNG;
+in vec3 vN, vC, vP; in vec4 vT; in float vL, vS, vO; out vec4 o; uniform highp int uKind; uniform vec4 uGl[96]; uniform float uVis, uAct, uSom, uAut, uDimN, uAl; uniform sampler2D uNG;
 ${GLSL_BG}${NOISE}${LIT}
 void main(){ vec3 v=normalize(-vC), n=normalize(dot(vN,v)>0.?vN:-vN), e=vec3(0.), a; float ro=.34, sss=.5, ao=1., f=1., nv=max(dot(n,v),0.); int K=uKind;
   if(uVis<.01) discard; f=uVis;
-  if(K==1){ float s=n3(vP*vec3(1.6,.35,1.6)), t=n3(vP*4.+3.); a=mix(vec3(.36,.07,.06),vec3(.66,.2,.16),s*.6+t*.4); ro=.32; sss=.5; e+=vec3(.55,.16,.04)*uAct*(.35+.9*s); vec4 g=uGl[80]; e+=g.rgb*g.a*.6; }
+  if(K==1){ vec3 q=vP*vec3(.55,.045,.55); float fw=length(fwidth(q.xz)), s=n3(q), t=n3(vP*vec3(.18,.02,.18)+3.), st=mix(.5,s,smoothstep(.24,.10,fw)); a=mix(vec3(.50,.18,.15),vec3(.64,.28,.23),t*.6+st*.4)*(.88+.2*st); ro=.40; sss=.6; e+=vec3(.50,.17,.06)*uAct*(.30+.5*st); vec4 g=uGl[80]; e+=g.rgb*g.a*.45*(.4+.6*pow(1.-nv,1.4)); }
   else if(K==6){ float s=n3(vP*.35), t=n3(vP*1.2+5.); a=vL<1.5?vec3(.20,.17,.17):vec3(.11,.11,.13); a*=.92+.1*s+.04*t; ro=vL<1.5?.42:.55; sss=.15; ao=mix(.55,1.,smoothstep(-104.,-80.,vP.y)); }
   else if(K==3){ float s=n3(vP*vec3(3.,.4,3.)); a=mix(vec3(.82,.74,.58),vec3(.98,.94,.84),s); ro=.3; sss=.7; int id=int(vL+.5); vec4 g=uGl[id]; e+=a*.07+g.rgb*g.a*(.5+.6*pow(1.-nv,2.)); a=mix(a,g.rgb,min(.5,g.a*.5)); }
   else { int kd=int(vT.z+.5); vec4 g=texelFetch(uNG,ivec2(int(vT.x+.5),0),0); float vis=kd>1?uAut:uSom; float gw=clamp(g.a*1.7,0.,1.); vis=max(vis,gw); if(vis<.01) discard; f*=vis*mix(1.,.26,uDimN*(1.-gw));
     vec3 c0=kd==2?vec3(1.,.58,.30):kd==3?vec3(.52,.92,.78):kd==1?vec3(1.,.93,.76):vec3(1.,.84,.52); float s=n3(vec3(vT.y*.9,vT.y*.25,vT.x)); a=c0*(.62+.3*s); ro=.30; sss=.8;
     float rim=pow(1.-nv,1.6); e+=c0*(.16+.22*rim)*(1.-gw*.6)+g.rgb*gw*(.9+1.5*rim); a=mix(a,g.rgb,gw*.75); }
-  a=a*a*.55+a*.46; vec3 c=lit(n,v,a,ro,sss,ao)+e; f*=deep(vC); ${END} }`;
+  a=a*a*.55+a*.46; vec3 c=lit(n,v,a,ro,sss,ao)+e; f*=deep(vC); if(uAl<.995){ float al=uAl*f*(.78+.22*pow(1.-nv,1.5)); o=vec4(tone(c)*al,al); return; } ${END} }`;
 // clear things: 20 the skin, with the band one nerve feels; 22 bones; 25 organs, each with its own tint
 const FS_G = `${PRE}
 in vec3 vN, vC, vP; in vec4 vT; in float vL, vS, vO; out vec4 o; uniform highp int uKind; uniform vec4 uGl[96]; uniform float uVis, uSelA, uBand, uTopS, uLowS; ${GLSL_BG}${NOISE}${LIT}
@@ -596,7 +596,7 @@ const worldOf = k => k === 'fib' ? k : 'bod';
 const FOC = { p: [0, 0, 0], r: 60, a: 0, to: 0, tr: 60 }; function focStep(dt) { const k = 1 - Math.exp(-dt * 3); FOC.a = lerp(FOC.a, FOC.to, k); FOC.r = lerp(FOC.r, FOC.tr, k); if (FOC.q) FOC.p = FOC.p.map((v, i) => lerp(v, FOC.q[i], 1 - Math.exp(-dt * 7))); } function focus(p, r, a = .9) { if (!p) { FOC.to = 0; return; } if (FOC.a < .05) { FOC.p = p.slice(0, 3); FOC.r = r * 1.6; } FOC.q = p; FOC.tr = r; FOC.to = a; }
 // ── draw
 const SKIN = { sel: -9, a: 0, top: 999, low: -999, s4: [-9, -9, -9, -9] }, QACT = { v: 0 }, M9 = new Float32Array(18), M9b = new Float32Array(18);
-const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uMir', 1); f('uSel', SKIN.sel); if (u.uSel4) gl.uniform4fv(u.uSel4, SKIN.s4); f('uDimN', NDIM.v); f('uSelA', SKIN.a); f('uBand', LW.band); f('uTopS', SKIN.top); f('uLowS', SKIN.low); f('uAct', QACT.v); f('uSom', LW.som); f('uAut', LW.aut);
+const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uAl', 1); f('uQuiet', LW.quiet); f('uMir', 1); f('uSel', SKIN.sel); if (u.uSel4) gl.uniform4fv(u.uSel4, SKIN.s4); f('uDimN', NDIM.v); f('uSelA', SKIN.a); f('uBand', LW.band); f('uTopS', SKIN.top); f('uLowS', SKIN.low); f('uAct', QACT.v); f('uSom', LW.som); f('uAut', LW.aut);
   if (u.uH) { gl.uniform3fv(u.uH, HIPJ); gl.uniform3fv(u.uK, KNJ); M9.set(RIG.R[0], 0); M9.set(RIG.R[1], 9); M9b.set(RIG.Q[0], 0); M9b.set(RIG.Q[1], 9); gl.uniformMatrix3fv(u.uRh, false, M9); gl.uniformMatrix3fv(u.uRk, false, M9b); }
   if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } f('uThin', .46 * 1.3 / (zoomNow() * CAM.s)); if (u.uNG) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, NGT); gl.uniform1i(u.uNG, 0); } };
 const over = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }, pxK = () => CAM.s * zoomNow() * DIST * canvas.width / W;
@@ -611,7 +611,7 @@ function render() {
   if (!glOK || gl.isContextLost()) return; camera(time); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); uni(GP.bg); gl.bindVertexArray(GB.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   gl.bindTexture(gl.TEXTURE_2D, NGT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NGN, 1, gl.RGBA, gl.UNSIGNED_BYTE, NGB);
   const L = LW, small = () => { threads(); softs('s', SL); softs('s0', SM); }, Q = { uMir: -1 };
-  if (worldOf(LAY) === 'bod') { mesh('m', 'seat', 6, L.seat); mesh('m', 'cord', 3, L.cord); if (L.som > .01 || L.aut > .01) mesh('m', 'nrv', 4, 1); mesh('m', 'qua', 1, L.mus); mesh('m', 'qua', 1, L.mus, Q); small(); clearGlass(); glass('org', 25, L.org); glass('bom', 22, L.spine * .8 + L.bone * .2); glass('bos', 22, L.bone); glass('bos', 22, L.bone, Q); glass('ski', 20, L.skin); }
+  if (worldOf(LAY) === 'bod') { mesh('m', 'seat', 6, L.seat); mesh('m', 'cord', 3, L.cord); if (L.som > .01 || L.aut > .01) mesh('m', 'nrv', 4, 1); if (L.mus > .01) { const A = { uAl: .72 }; masked(() => { mesh('d', 'qua', 1, 1); mesh('d', 'qua', 1, 1, Q); }); over(); mesh('m', 'qua', 1, L.mus, A); mesh('m', 'qua', 1, L.mus, { ...Q, ...A }); gl.disable(gl.BLEND); } /* the thigh muscle sits in the glass body: see-through, its near side only */ small(); clearGlass(); glass('org', 25, L.org); glass('bom', 22, L.spine * .8 + L.bone * .2); glass('bos', 22, L.bone); glass('bos', 22, L.bone, Q); glass('ski', 20, L.skin); }
   else { small(); clearGlass(); }
   if (PL.n) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); uni(GP.p); gl.uniform1f(GP.p.u.uK, pxK()); gl.bindVertexArray(GB.p); feed(PL); gl.drawArrays(gl.POINTS, 0, PL.n); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); }
 }
