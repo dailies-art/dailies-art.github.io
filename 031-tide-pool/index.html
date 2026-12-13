@@ -2387,8 +2387,11 @@ function startHigh() {   // the start: the sea over the pool, at the high water 
   // the soonest such low in daylight, if there is one in the next three days (the colours show best by day); otherwise the soonest
   const now = realNow(), E = TIDE.hilo(SH.tide, now - 13 * 36e5, now + 4 * 864e5), ok = [];
   for (let i = 1; i < E.length; i++) { const lo = E[i], hi = E[i - 1]; if (!lo.hi && hi.hi && lo.t > now - 5 * 36e5 && lo.t < now + 3 * 864e5 && rimOK(lo.v) && mToZ(hi.v) > WORLD.poolZ + .03) ok.push([hi, lo]); }
-  const pick = ok.find(([, lo]) => sunAlt(lo.t, SH.st.lat, SH.st.lon) > 3 && sunAlt(lo.t - 2 * 36e5, SH.st.lat, SH.st.lon) > 0) || ok[0];
-  if (pick) { MOON.ms = pick[0].t + 12 * 6e4; setMode('pull'); jumpTo(MOON.ms); return; }
+  // the first screen should be lit too: the first moment after sunrise while the sea still covers the pool, if there is one before the low
+  const lit = t => sunAlt(t, SH.st.lat, SH.st.lon) > 3, litLow = lo => lit(lo.t) && sunAlt(lo.t - 2 * 36e5, SH.st.lat, SH.st.lon) > 0;
+  const start = ([hi, lo]) => { const t0 = hi.t + 12 * 6e4; if (lit(t0)) return t0; for (let t = t0; t < lo.t; t += 10 * 6e4) { if (mToZ(tideAt(t)) <= WORLD.poolZ + .03) return null; if (lit(t)) return t; } return null; };
+  const pick = ok.find(p => start(p) && litLow(p[1])) || ok.find(p => start(p)) || ok.find(p => litLow(p[1])) || ok[0];
+  if (pick) { MOON.ms = start(pick) || pick[0].t + 12 * 6e4; setMode('pull'); jumpTo(MOON.ms); return; }
   MOON.ms = shoreMs; setMode('pull'); jumpTo(shoreMs);
 }
 function jumpTo(t) { shoreMs = t; levM = tideAt(t); trend = (tideAt(t + 6e4) - tideAt(t - 6e4)) / 120; MOON.prev = t; sea(); WETZ = Math.max(SEA, mToZ(Math.max(...[1, 2, 3].map(h => tideAt(t - h * 36e5))))); settle(); }
