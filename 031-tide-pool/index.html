@@ -1049,6 +1049,26 @@ function weedStep(F, dt) {
   for (const fr of F.fronds) { const n = 8, a0 = fr.a + Math.atan2(Math.sin(down - fr.a), Math.cos(down - fr.a)) * (1 - F.fl) * .6, L = fr.len * (.82 + .18 * F.fl); fr.p.length = 0; let x = F.x, y = F.y, a = a0;
     for (let i = 0; i <= n; i++) { fr.p.push([x, y]); a += (Math.sin(T * .8 + fr.ph + i * .5) * .07 + sw * .05) * F.fl + (1 - F.fl) * .02 * Math.sin(fr.ph + i); x += Math.cos(a) * L / n; y += Math.sin(a) * L / n; } }
 }
+// a stone in the hand (13 December 2026: stones could get stuck). Where a finger picks one up, where it may go, where it settles home.
+let STZ = 0;   // the stone picked up last is drawn on top and found first
+const stoneGrabR = S => Math.max(S.r * 1.3, 24);            // a finger this near a stone's middle picks it up: a stone is smaller than a fingertip
+const stoneSnap = S => Math.max(S.r * 1.2, 22);             // let go with its middle inside this ring (the one drawn at its home) and it settles home
+const stonesZ = () => STONES.length < 2 ? STONES : STONES.slice().sort((a, b) => (a.z || 0) - (b.z || 0));
+function stoneAt(x, y, rad) {   // the stone under a point: the nearest within reach, the top one if two lie together
+  let best = null, bd = 1e9; for (const S of stonesZ()) { const d = Math.hypot(x - S.x, y - S.y) / rad(S); if (d < 1 && d < bd + .05) { best = S; bd = Math.min(bd, d); } } return best;
+}
+// where the stone goes for a finger at x, y: there, if that is in the pool; else the nearest spot in the pool, so it slides along the edge
+function stoneTo(S, x, y) {
+  if (isPool(x, y)) { S.x = x; S.y = y; return; }
+  const far = Math.hypot(x - S.x, y - S.y); let bx = S.x, by = S.y, bd = far;
+  for (let r = 2; r < far + 2; r += 2) { const n = Math.min(96, Math.max(12, Math.ceil(r * TAU / 4))); let hit = false;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; if (isPool(px, py)) { const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; bx = px; by = py; hit = true; } } }
+    if (hit) break; }
+  // along the edge to the spot nearest the finger (rings far out are sampled sparsely), then right up to the edge
+  for (let s = 6, k = 0; s > .5 && k < 60; k++) { let got = false; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, px = bx + Math.cos(a) * s, py = by + Math.sin(a) * s, d = Math.hypot(px - x, py - y); if (d < bd && isPool(px, py)) { bd = d; bx = px; by = py; got = true; } } if (!got) s /= 2; }
+  let ax = bx, ay = by, ox = x, oy = y; for (let i = 0; i < 8; i++) { const mx = (ax + ox) / 2, my = (ay + oy) / 2; if (isPool(mx, my)) { ax = mx; ay = my; } else { ox = mx; oy = my; } }
+  S.x = ax; S.y = ay;
+}
 function stoneStep(S, dt) { if (!S.drag) { S.lift = Math.max(0, S.lift - dt * 3); if (S.back) { const dx = S.hx - S.x, dy = S.hy - S.y, d = Math.hypot(dx, dy); if (d < .6) { S.x = S.hx; S.y = S.hy; S.back = 0; } else { S.x += dx * k1(dt, .12); S.y += dy * k1(dt, .12); } } } else S.lift = Math.min(1, S.lift + dt * 5); }
 // how each kind is doing: out or not, and in words
 function spec() {
@@ -1083,14 +1103,14 @@ function drawLife(t) {
   const veil = (x, y, r, d) => { const pk = isPool(x, y), dm = d * mz * (pk ? poolK : 1), a = clamp((1 - Math.exp(-dm * Lk.scat * (pk ? .4 : 1))) + (1 - Math.exp(-2 * dm * Lk.abs[0] * (pk ? .6 : 1))) * .25, 0, .85); if (a < .02) return; ug.save(); ug.globalCompositeOperation = 'source-atop'; ug.fillStyle = rgba(deep, a); ug.beginPath(); ug.arc(x, y, r, 0, TAU); ug.fill(); ug.restore(); };
   const off = (I, d) => { if (!d) { I.dx = I.dy = 0; return; } const [gx, gy] = waveG(I.x, I.y, T), k = -clamp(d, 0, .5) * 30 * CS; I.dx = gx * k; I.dy = gy * k; };
   for (const F of WEEDS) { if (F.y < y0 || F.y > y1) continue; const d = under(F.x, F.y); if (d) { drawWeed(ug, F, t, false); veil(F.x, F.y, 70 * CS, d); } }
-  for (const S of STONES) { const d = under(S.x, S.y); if (d && S.y > y0 && S.y < y1) { ug.save(); ug.translate(S.x, S.y); drawStone(ug, S, t, false); ug.restore(); veil(S.x, S.y, S.r * 1.6, d); } }
+  for (const S of stonesZ()) { const d = under(S.x, S.y); if (d && S.y > y0 && S.y < y1) { ug.save(); ug.translate(S.x, S.y); drawStone(ug, S, t, false); ug.restore(); veil(S.x, S.y, S.r * 1.6, d); } }
   for (const I of L) { if (I.y < y0 || I.y > y1) continue; const d = under(I.x, I.y); I.uw = !!d; if (!d) continue; off(I, d); I.wetLook = 1; ug.save(); ug.translate(I.x, I.y); drawCreature(ug, I, t, false); ug.restore(); if (I.st !== 'held') veil(I.x + I.dx, I.y + I.dy, I.s * (I.role === 'octopus' ? .9 : I.role === 'fish' ? .7 : 1.1), d); }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(UL, 0, 0); ctx.restore();
   return L;
 }
 function drawDry(L, t) {   // in the air: drawn straight onto the picture, after the water
   for (const F of WEEDS) { if (F.y < CAMY - 60 || F.y > CAMY + H + 60) continue; if (!(depthAt(F.x, F.y) > .004)) drawWeed(ctx, F, t, false); }
-  for (const S of STONES) if (!(depthAt(S.x, S.y) > .004)) { ctx.save(); ctx.translate(S.x, S.y); drawStone(ctx, S, t, false); ctx.restore(); }
+  for (const S of stonesZ()) if (!(depthAt(S.x, S.y) > .004)) { ctx.save(); ctx.translate(S.x, S.y); drawStone(ctx, S, t, false); ctx.restore(); }
   for (const I of L) { if (I.uw || I.y < CAMY - 60 || I.y > CAMY + H + 60) continue; I.dx = I.dy = 0; ctx.save(); ctx.translate(I.x, I.y); drawCreature(ctx, I, t, false); ctx.restore(); }
   // the barnacles and mussels feeding under water: barnacle legs sweeping, mussel shells gaping
   for (const P of FEED) { if (P.f < .05 || P.y < CAMY - 10 || P.y > CAMY + H + 10) continue; if (P.b) drawCirri(ctx, P.x, P.y, P.s, T, P.f); else drawGape(ctx, P.x, P.y, P.a, P.L, P.f); }
@@ -1099,10 +1119,10 @@ function drawDry(L, t) {   // in the air: drawn straight onto the picture, after
 // ───────────────────────────────────────────── a tap: who is there (the nearest creature in reach, else a stone, else the bed under the finger)
 function hit(x, y) {   // x, y in world pixels
   let best = null, bd = 1e9;
-  for (const S of STONES) if (Math.hypot(x - S.x, y - S.y) < S.r * 1.05) return S;   // a stone first: whoever hides under it is out of reach
+  { const S = stoneAt(x, y, S => S.r * 1.05); if (S) return S; }   // a stone first: whoever hides under it is out of reach
   for (const I of LIFE) { if (!shown(I)) continue; const r = Math.max(20 * CS, I.s * (I.role === 'octopus' ? .45 : I.role === 'fish' ? .55 : .7)), d = Math.hypot(x - I.x - (I.dx || 0), y - I.y - (I.dy || 0)); if (d < r && d / r < bd) { bd = d / r; best = I; } }
   if (best) return best;
-  for (const S of STONES) if (Math.hypot(x - S.x, y - S.y) < S.r * 1.3) return S;
+  { const S = stoneAt(x, y, S => S.r * 1.3); if (S) return S; }
   for (const F of WEEDS) for (const fr of F.fronds) for (const [px, py] of fr.p) if (Math.hypot(x - px, y - py) < 12 * CS) return F;
   for (const role of ['mussel', 'barnacle']) { const d = SH.life.find(e => e.role === role); if (d && MASK[BEDS[role]](x, y)) return { d, id: d.id, role, bed: 1, x, y, s: 26 * CS }; }
   const wd = SH.life.find(e => e.role === 'weed'); if (wd && MASK.weed(x, y)) return { d: wd, id: wd.id, role: 'weed', bed: 1, x, y, s: 30 * CS };
@@ -1820,7 +1840,8 @@ const cardEl = $('#card');
 const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 let SEL = null, PT = null;
 function cardH() { return Math.round(Math.min(H * (H > W ? .58 : .62), H > W ? 500 : 470)); }
-function camFollow() { const I = SEL; if (!I) return; const ch = cardH(), r = (I.s || 40) * .7, top = H - ch - 14; const sy = I.y - camTo; if (sy + r > top || sy - r < 60) camTo = clamp(I.y - (top - 60) * .55 - 30, 0, WH - H); }
+// the view follows the open card's subject, but not while its stone is in the hand: the view would slide under the finger
+function camFollow() { const I = SEL; if (!I || I.drag) return; const ch = cardH(), r = (I.s || 40) * .7, top = H - ch - 14; const sy = I.y - camTo; if (sy + r > top || sy - r < 60) camTo = clamp(I.y - (top - 60) * .55 - 30, 0, WH - H); }
 function openCard(I) {
   if (!I) return; if (playTap(I)) return;   // the step was waiting for this one
   const d = I.d; SEL = I; sheetToggle(false); glClose();
@@ -1881,29 +1902,34 @@ function tip(s, ms = 2600) { if (EMBED || GUIDE.on) return; pillTip(esc(s), Math
 const toWorld = e => { const r = frameEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top + CAMY]; };
 canvas.addEventListener('pointerdown', e => {
   if (e.button > 0) return; if (WATCH) { watchHold(); return; } interact(); try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+  // a pointer whose lift never came (lost on the way) would hold a stone, or stop every drag after it: the first finger down ends them
+  if (PTR.has(e.pointerId)) endPt({ pointerId: e.pointerId, type: 'lost' }); if (e.isPrimary) for (const id of [...PTR.keys()]) endPt({ pointerId: id, type: 'lost' });
   const [x, y] = toWorld(e), I = hit(x, y);
   PTR.set(e.pointerId, { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: 0, mode: 'maybe', I, wx: x, wy: y });
 });
 canvas.addEventListener('pointermove', e => {
-  const p = PTR.get(e.pointerId); if (!p || PTR.size > 1) { if (e.pointerType === 'mouse' && !PTR.size) { const [x, y] = toWorld(e); document.body.classList.toggle('over', !!hit(x, y)); } return; }
+  // a stone (or whatever a finger holds) is picked up and carried even while another finger rests on the screen, a thumb on the edge say
+  const p = PTR.get(e.pointerId), held = p && (p.mode === 'stone' || p.mode === 'oct' || p.mode === 'item' || (p.mode === 'maybe' && ((p.I && p.I.role === 'stone') || stoneAt(p.wx, p.wy, stoneGrabR))));
+  if (!p || (PTR.size > 1 && !held)) { if (e.pointerType === 'mouse' && !PTR.size) { const [x, y] = toWorld(e); document.body.classList.toggle('over', !!hit(x, y)); } return; }
   const [x, y] = toWorld(e); p.moved = Math.max(p.moved, Math.hypot(e.clientX - p.x0, e.clientY - p.y0));
   if (p.mode === 'maybe' && p.moved > 7) {
     const I = p.I;
     if (I && I.role === 'octopus' && octGrab(I, x, y)) p.mode = 'oct';
-    else if (I && I.role === 'stone') { p.mode = 'stone'; I.drag = 1; I.back = 0; p.ox = I.x - p.wx; p.oy = I.y - p.wy; feel('soft'); }
+    else if (I && I.role === 'stone') stoneGrab(p, I);
     else if (I && I.design && typeof designGrab === 'function' && designGrab(I)) { p.mode = 'item'; p.ox = I.x - p.wx; p.oy = I.y - p.wy; }
+    else if (stoneAt(p.wx, p.wy, stoneGrabR)) stoneGrab(p, stoneAt(p.wx, p.wy, stoneGrabR));   // a drag that starts on a stone's edge, over someone small, still lifts the stone
     else { const ax = Math.abs(e.clientX - p.x0), ay = Math.abs(e.clientY - p.y0); if (ay > ax * .9) { p.mode = 'water'; waterStart(); } else { p.mode = 'moon'; p.lx = e.clientX; } MOON.drag = 1; }
   }
   if (p.mode === 'water') waterTo(e.clientY - p.y0);
   else if (p.mode === 'moon') { moonDragTo(e.clientX - p.lx); p.lx = e.clientX; }
   else if (p.mode === 'oct') octDragTo(p.I, x, y);
-  else if (p.mode === 'stone' || p.mode === 'item') { const S = p.I, nx = clamp(x + p.ox, 10, W - 10), ny = clamp(y + p.oy, 70, CAMY + HS - 10); if (p.mode === 'item' || isPool(nx, ny)) { S.x = nx; S.y = ny; } }
+  else if (p.mode === 'stone' || p.mode === 'item') { const S = p.I, nx = clamp(x + p.ox, 10, W - 10), ny = clamp(y + p.oy, 70, CAMY + HS - 10); if (p.mode === 'item') { S.x = nx; S.y = ny; } else stoneTo(S, nx, ny); }
 });
 const endPt = e => {
   const p = PTR.get(e.pointerId); PTR.delete(e.pointerId); if (!p) return;
   if (p.mode === 'moon' || p.mode === 'water') { MOON.drag = 0; waterEnd(); }
   if (p.mode === 'oct') octRelease(p.I);
-  if (p.mode === 'stone') { const S = p.I; S.drag = 0; if (Math.hypot(S.x - S.hx, S.y - S.hy) < S.r * .9) S.back = 1; feel('tap'); stoneDrop(S); }
+  if (p.mode === 'stone') { const S = p.I; S.drag = 0; if (Math.hypot(S.x - S.hx, S.y - S.hy) < stoneSnap(S)) S.back = 1; feel('tap'); stoneDrop(S); }
   if (p.mode === 'item' && typeof designDrop === 'function') designDrop(p.I);
   if (p.mode === 'maybe' && performance.now() - p.t0 < 500 && e.type === 'pointerup') {
     const I = p.I, sx = p.wx, sy = p.wy;
@@ -1912,7 +1938,11 @@ const endPt = e => {
     else if (!playTapEmpty(sx, sy) && depthAt(sx, sy) > .01) { ripple(sx, sy, .8); SND.drop(sx); touchWater = 0; for (const F of LIFE) if (F.role === 'fish' && Math.hypot(F.x - sx, F.y - sy) < 60 * CS) F.startle = 1; }
   }
 };
-canvas.addEventListener('pointerup', endPt); canvas.addEventListener('pointercancel', endPt);
+canvas.addEventListener('pointerup', endPt); canvas.addEventListener('pointercancel', endPt); canvas.addEventListener('lostpointercapture', e => endPt({ pointerId: e.pointerId, type: 'lost' }));
+// the page hidden or left mid-drag (a call, the app switcher): whatever a finger held is let go
+const endAllPt = () => { for (const id of [...PTR.keys()]) endPt({ pointerId: id, type: 'lost' }); };
+addEventListener('blur', endAllPt); document.addEventListener('visibilitychange', () => { if (document.hidden) endAllPt(); });
+function stoneGrab(p, S) { p.mode = 'stone'; p.I = S; S.drag = 1; S.back = 0; S.z = ++STZ; p.ox = S.x - p.wx; p.oy = S.y - p.wy; feel('soft'); }
 canvas.addEventListener('touchstart', e => { if (hpKeep(e)) e.preventDefault(); }, { passive: false }); canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 canvas.addEventListener('wheel', e => { e.preventDefault(); interact(); MOON.drag = 1; pullT((e.deltaX || e.deltaY) / 3000 * LDAY); clearTimeout(MOON.wt); MOON.wt = setTimeout(() => { MOON.drag = 0; }, 300); }, { passive: false });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -2004,7 +2034,7 @@ addEventListener('pointermove', wake, { passive: true });
 { // the corner menus: one open at a time, shut by touching anything else, faint while a finger is on the art
   const cs = [...document.querySelectorAll('.cor')], down = new Set(), opener = c => c.querySelector('[aria-expanded]'), pop = (c, on) => { c.classList.toggle('open', on); const b = opener(c); if (b) b.setAttribute('aria-expanded', on); }, shut = () => cs.forEach(c => pop(c, false));
   for (const c of cs) { const b = opener(c); if (b) b.addEventListener('click', () => { const on = !c.classList.contains('open'); shut(); pop(c, on); start(); wake(); }); for (const x of c.querySelectorAll('[data-x]')) x.addEventListener('click', shut); }
-  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.cor')) shut(); if (e.target.tagName === 'CANVAS' && e.pointerType !== 'mouse') { down.add(e.pointerId); document.body.classList.add('touch'); } }, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.cor')) shut(); if (e.target.tagName === 'CANVAS' && e.pointerType !== 'mouse') { if (e.isPrimary) down.clear(); down.add(e.pointerId); document.body.classList.add('touch'); } }, true);
   const up = e => { down.delete(e.pointerId); if (!down.size) document.body.classList.remove('touch'); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); document.addEventListener('visibilitychange', () => { down.clear(); document.body.classList.remove('touch'); });
   addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 }
@@ -2271,7 +2301,7 @@ function addAt(k, x, y, quiet) {   // a new thing in the pool, and who answers i
   const d = addD(k), rnd = Math.random; let I = null, who = '';
   if (k === 'stone') { I = { role: 'stone', id: 'stone', design: 1, x, y, hx: x, hy: y, r: (12 + rnd() * 4) * CS, s: 30 * CS, v: rnd(), lift: 0, under: [], d }; STONES.push(I);
     const c = LIFE.filter(J => J.role === 'crab').sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || LIFE.find(J => J.role === 'fish');
-    if (c && c.role === 'crab') { c.st = 'stone'; c.stone = I; I.under.push(c); who = `the ${low1(c.d.n)} went under it`; } else if (c) { c.shelter = I; who = `the ${low1(c.d.n)} rests beside it`; } }
+    if (c && c.role === 'crab') { if (c.stone) c.stone.under = c.stone.under.filter(J => J !== c); c.st = 'stone'; c.stone = I; I.under.push(c); who = `the ${low1(c.d.n)} went under it`; } else if (c) { c.shelter = I; who = `the ${low1(c.d.n)} rests beside it`; } }
   else if (k === 'weed') { const F = { d, id: d.id, role: 'weed', design: 1, A: ART[d.id] || {}, x, y, w: 4 * CS * ((ART[d.id] || {}).w || .8), fl: 1, fronds: [] }; for (let i = 0; i < 7; i++) F.fronds.push({ a: rnd() * TAU, len: szOf(d) * .7 * (.6 + rnd() * .5), w: .8 + rnd() * .4, tone: (rnd() - .5) * .25, ph: rnd() * 6, p: [] }); WEEDS.push(F); SPEC[d.id].inst.push(F); weedStep(F, 1); I = F;
     const f = LIFE.find(J => J.role === 'fish' && !J.shelter); if (f) { f.shelter = F; who = `a ${low1(f.d.n)} rests in its shade`; } }
   else if (k === 'shell') { I = { role: 'shell', id: 'shell', design: 1, x, y, s: 22 * CS, kind: 'whelk', d: null }; SHELLS.push(I);
@@ -2313,7 +2343,7 @@ const WHY = {
 };
 // the no-octopus line, cut to fit (the full one, with its sources, is in About and on the stone's card)
 const NOOCT = { eastport: 'the Bay of Fundy’s only one lives 200 to 600 m down.', bergen: 'the curled octopus lives off Norway, below the tide line.' };
-function stoneDrop(S) { }
+function stoneDrop(S) { if (S.design && DES.on && !S.back) { S.hx = S.x; S.hy = S.y; } }   // designing, a stone stays where you put it, and whoever sheltered under it goes back under
 const STEPS = {
   low: { name: 'Low water',
     line: () => 'Drag up to take the tide out', glow: () => ({ water: -1 }),
@@ -2343,9 +2373,9 @@ const STEPS = {
       if (!OCT) pillSet(`<b>No octopus here:</b> ${esc(NOOCT[SH.id] || '')}`); },
     line: () => { if (OCT) return GUIDE.oct && GUIDE.oct.tgt ? 'Drag the octopus onto the pink crust' : 'Drag the octopus somewhere new'; const s = GUIDE.st; return !s || !s.turned ? 'Drag the stone aside to look under it' : 'Drag the stone back where it was'; },
     glow: () => { if (OCT) { if (OCT.st === 'held') { const t = GUIDE.oct.tgt; return t ? { at: scr(t[0], t[1], 22 * CS), dash: 1 } : null; } const g = { at: scrI(OCT) }; const t = GUIDE.oct.tgt; if (t) { const p = scr(t[0], t[1]); g.to = p; } return g; }
-      const s = GUIDE.st; if (!s) return null; const S = s.S; return !s.turned ? { at: scr(S.x, S.y, S.r * 1.2), side: 1 } : { at: scr(S.hx, S.hy, S.r * 1.1), dash: 1 }; },
+      const s = GUIDE.st; if (!s) return null; const S = s.S; return !s.turned ? { at: scr(S.x, S.y, S.r * 1.2), side: 1 } : { at: scr(S.hx, S.hy, stoneSnap(S)), dash: 1 }; },
     check: () => { if (OCT) { const g = GUIDE.oct; if (OCT.st !== 'rest' || !OCT.match) return false; if (g.tgt) return Math.hypot(OCT.x - g.tgt[0], OCT.y - g.tgt[1]) < 30 * CS; return Math.hypot(OCT.x - g.x0, OCT.y - g.y0) > 50 * CS; }
-      const s = GUIDE.st; if (!s) return GUIDE.t > 2; if (!s.turned && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) > s.S.r * 1.2) { s.turned = 1; s.who = s.S.under[0]; goalRefresh(); } return s.turned && !s.S.drag && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) < 2; },
+      const s = GUIDE.st; if (!s) return GUIDE.t > 2; if (!s.turned && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) > stoneSnap(s.S) + s.S.r * .3) { s.turned = 1; s.who = s.S.under[0]; goalRefresh(); } return s.turned && !s.S.drag && Math.hypot(s.S.x - s.S.hx, s.S.y - s.S.hy) < 2; },
     done() { if (OCT) { RUNR.oc = 'moved'; sight('b:oct-match'); sight('c:' + OCT.d.id); return `<b>Matched to the ${esc(OCT.what)}</b> in about a second: its colour, its pattern and the bumps of its skin. Tap it to see it flash dark and jet.`; }
       RUNR.oc = 'stone'; pillSet(''); const w = GUIDE.st && GUIDE.st.who; if (w) sight('c:' + w.d.id); return `<b>Under it: ${w ? `${art(w.d.n)} ${esc(low1(w.d.n))}` : 'nobody today'}.</b> You put the stone back as you found it, so it keeps its shelter.`; } },
   pool: { name: 'Your pool',
@@ -2486,7 +2516,7 @@ function ovFrame(dt) {
 // ───────────────────────────────────────────── Just watch: a low tide plays itself, with a ghost finger doing each step
 let WATCH = null;
 function watchOn() { if (EMBED) return; closeMenus(); closeInfo(); glClose(); guideStart('show'); WATCH = { t: 0, k: '', hold: false, at: 0 }; GH.a = 0; start(); $('#bWatch').setAttribute('aria-pressed', 'true'); pillTip('<b>Just watch.</b> Tap anywhere to pause; Menu, Just watch, to stop.', 4200); }
-function watchOff() { if (!WATCH) return; WATCH = null; WD.on = false; MOON.drag = 0; GH.down = false; $('#bWatch').setAttribute('aria-pressed', 'false'); if (OCT && OCT.st === 'held') octRelease(OCT); }
+function watchOff() { if (!WATCH) return; WATCH = null; WD.on = false; MOON.drag = 0; GH.down = false; $('#bWatch').setAttribute('aria-pressed', 'false'); if (OCT && OCT.st === 'held') octRelease(OCT); for (const S of STONES) if (S.drag) { S.drag = 0; S.back = 1; } }
 function watchHold() { if (!WATCH) return; WATCH.hold = !WATCH.hold; pillTip(WATCH.hold ? 'Paused. Tap again to go on.' : 'Going on.', 2400); }
 function watchNext() { if (WATCH && GUIDE.ok) guideNext(); }
 function closeMenus() { document.querySelectorAll('.cor.open').forEach(c => { c.classList.remove('open'); const b = c.querySelector('[aria-expanded]'); if (b) b.setAttribute('aria-expanded', 'false'); }); }
@@ -2522,7 +2552,7 @@ function watchTick(dt) {
     if (!GUIDE.add) { if (!WATCH.k) { const c = chipXY(0); if (c && ghostTo(c.x, c.y, dt) && t > 1.4) { WATCH.k = 'chip'; GH.down = true; c.b.click(); WATCH.tt = t; } } return; }
     if (!GUIDE.placed) { GH.down = false; const sp = poolSpot(); const p = scr(sp[0], sp[1]); if (t - WATCH.tt > 1) tapAt(p, () => playTapEmpty(sp[0], sp[1]), 0); } }
 }
-function poolSpot() { for (let i = 0; i < 80; i++) { const a = i * 2.4, r = .25 + (i % 5) * .1, x = PF.cx + Math.cos(a) * PF.ra * r, y = PF.cy + Math.sin(a) * PF.rb * r; if (isPool(x, y) && calmAt(x, y) > .15 && !LIFE.some(I => Math.hypot(I.x - x, I.y - y) < 26 * CS) && !PLACED.some(p => Math.hypot(p.I.x - x, p.I.y - y) < 30 * CS)) return [x, y]; } return [PF.cx, PF.cy]; }
+function poolSpot() { for (let i = 0; i < 80; i++) { const a = i * 2.4, r = .25 + (i % 5) * .1, x = PF.cx + Math.cos(a) * PF.ra * r, y = PF.cy + Math.sin(a) * PF.rb * r; if (isPool(x, y) && calmAt(x, y) > .15 && !LIFE.some(I => Math.hypot(I.x - x, I.y - y) < 26 * CS) && !PLACED.some(p => Math.hypot(p.I.x - x, p.I.y - y) < 30 * CS) && !STONES.some(S => Math.hypot(S.x - x, S.y - y) < S.r * 1.6 + 10 * CS)) return [x, y]; } return [PF.cx, PF.cy]; }
 
 // ───────────────────────────────────────────── Design your pool: up to eight things, three to choose from each time; run the tide to watch who settles; name it, keep it, share it
 const DES = { on: false, pick: '', n: 0, runs: 0, name: '' };
