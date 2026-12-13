@@ -247,6 +247,12 @@ body.designing #say{max-width:none}body.designing #say .w>span.p{display:block;f
 #tbar[hidden]{display:none}#bTimeX{min-width:34px!important}
 body:not(.started) .pill{display:none}
 #title{bottom:calc(var(--cLB,90px) + 20px)!important}
+.chips.fit{overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:2px}
+.chips.fit button{flex:1 1 0;min-width:0;white-space:normal;padding:8px 10px;text-align:left}
+.chips.fit button small{overflow-wrap:anywhere}
+#say .k{letter-spacing:.1em}
+body.started #title{transition-duration:.35s}body.started #title .hint,body.started #title .more{visibility:hidden}
+
 body.clean #gl{display:none}
 #ov .ring.hard{animation:ringh .9s ease-in-out infinite}
 @keyframes ringh{50%{opacity:.4;stroke-width:4}}
@@ -2016,7 +2022,7 @@ const FLOW = {
   bell: ['pick', 'sheet', 'air', 'threads', 'rest', 'wait', 'find', 'wrap', 'why1', 'free']
 };
 // Show me: each step is one objective (the first state of each group starts it); the kicker reads "Step 3 of 8"
-const ORBG = [['pick', 'Your spider'], ['line', 'Her line'], ['frame', 'The frame'], ['spokes', 'Spokes'], ['mesh', 'The gap'], ['in', 'Sticky spiral'], ['rest', 'Feel a catch'], ['day', 'Eight hours']];
+const ORBG = [['pick', 'Your spider'], ['line', 'Her line'], ['frame', 'The frame'], ['spokes', 'Spokes'], ['mesh', 'The gap'], ['in', 'The spiral'], ['rest', 'Feel a catch'], ['day', '8 hours']];
 const GROUPS = {
   garden: ORBG, golden: ORBG, bark: ORBG,
   net: [['pick', 'Your spider'], ['nline', 'Her line'], ['comb', 'The net'], ['ready', 'Net ready'], ['nwait', 'Cast it']],
@@ -2072,7 +2078,7 @@ const STATE = { id: '', t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0,
 const sayEl = $('#say'), sayB = $('#sayB'), sayQ = $('#sayQ'), sayW = $('#sayW'), sheetEl = $('#sheet');
 const COUNTED = new Set(['frame', 'spokes', 'air', 'comb', 'sheet']);
 let started = false;
-function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); }
+function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); requestAnimationFrame(kicker); }
 function stepText(id) { const s = Object.assign({}, STEPS[id], (TXT[PLACE.id] || {})[id]); if (id === 'spokes' && STATE.ch) Object.assign(s, STATE.auto ? STEPS.spokes3 : STEPS.spokes2, { b: '' }); if (id === 'day' && STATE.run) Object.assign(s, STEPS.dayrun, { b: '' }); if (id === 'free') Object.assign(s, freeText()); return s; }
 function fill(t) {
   const N = PLACE.kind === 'orb' ? (STATE.id === 'frame' ? G.fN.length : STATE.id === 'spokes' && STATE.ch && !STATE.auto ? HAND[PLACE.id] : RADS.length) : 7, n = STATE.id === 'frame' ? BLD.frame.size : STATE.id === 'spokes' ? BLD.spokes.size : BEL.trips;
@@ -2503,6 +2509,8 @@ let NOPLUCK = false;
 const WATCH = { on: false, paused: false, t: 0, did: 0, end: 0 };
 const ACT = { q: [] };
 const VF = { x: 0, y: 0, vis: 0, down: false };
+// Just watch reads what is on screen (the goal line and the line above it), never the Why behind ⓘ: 3 to 6 s
+function watchReadT(s) { const pe = $('#pill'), w = (s.h + ' ' + (pe && !pe.hidden ? pe.textContent : '')).split(/\s+/).length; return clamp(w / 3.6 + 1.2, 3, 6); }
 function readT(s) { const w = (s.h + ' ' + (s.p || '')).split(/\s+/).length; return clamp(w / 3.1 + 1.4, 3.4, 15); }
 function moveTo(fn, dur, down) { ACT.q.push({ fn, dur, down, t: 0 }); }
 const at = p => () => p, w2s = (x, y, z = 0) => () => scr(x, y, z);
@@ -2567,7 +2575,7 @@ function watchUpd(dt) {
   if (id === 'swing') { if (WATCH.t > 2.2 && BOL.moth && BOL.moth.st === 'fly') { WATCH.t = 0; act(id); } return; }
   if (id === 'cast') { if (!NETS.castT) act(id); return; }
   if (WATCH.did && id !== 'frame' && id !== 'air') return;
-  const wait = id === 'built' || /^why|nwhy|bwhy/.test(id) ? readT(s) : id === 'find' ? 2.6 : id === 'pluck' ? 2.4 + STATE.n * .1 : 2.0;
+  const wait = id === 'built' || id === 'dayend' || /^why|nwhy|bwhy/.test(id) ? watchReadT(s) : id === 'find' ? 2.6 : id === 'pluck' ? 2.4 + STATE.n * .1 : 2.0;
   if (WATCH.t > wait) { WATCH.did = 1; WATCH.t = 0; act(id); if (id === 'pluck') setTimeout(() => { if (WATCH.on && STATE.id === 'pluck') { WATCH.did = 0; WATCH.t = 1.2; } }, 1600); }
 }
 // at the end of the steps, Just watch changes the one thing, plays it through, then hands over
@@ -3606,14 +3614,17 @@ function kicker() {
   const k = sayEl.querySelector('.k'); if (!k) return; let t;
   if (STATE.id === 'free') { const g = goalCount(); t = `Free play · ${g[0]} of ${g[1]} goals`; }
   else { const gr = GROUPS[PLACE.id], i = pipOf(STATE.id); t = `Step ${i + 1} of ${gr.length} · ${gr[i][1]}`; }
-  const ct = sayEl.querySelector('.ct').textContent; if (ct) t += ' · ' + ct;
-  if (WATCH.on) t = 'Just watch · ' + t; if (k.textContent !== t) k.textContent = t;
+  // the longest version that fits on one line: with Just watch and the count, then without each, then the step alone
+  const ct = sayEl.querySelector('.ct').textContent, base = t, step = base.split(' · ')[0];
+  const tries = [WATCH.on && ct ? 'Just watch · ' + base + ' · ' + ct : '', WATCH.on ? 'Just watch · ' + base : '', ct ? base + ' · ' + ct : '', base, step].filter(Boolean);
+  for (const x of tries) { if (k.textContent !== x) k.textContent = x; if (!k.clientWidth || k.scrollWidth <= k.clientWidth) break; }
 }
 // one row of choices; the chosen one is gold
+addEventListener('resize', () => requestAnimationFrame(kicker));
 function chipsSet(list, sel, onPick) {
   if (CLEAN) return;
   chipsEl.innerHTML = list.map(o => `<button data-v="${o.v}" class="${String(o.v) === String(sel) ? 'on' : ''}" aria-pressed="${String(o.v) === String(sel)}">${o.t}${o.s ? `<small>${o.s}</small>` : ''}</button>`).join('');
-  chipsEl.hidden = false; chipsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); start(); sound.unlock(); feel('tap'); onPick(b.dataset.v); };
+  chipsEl.classList.toggle('fit', list.length <= 3); chipsEl.hidden = false; chipsEl.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); start(); sound.unlock(); feel('tap'); onPick(b.dataset.v); };
   const on = chipsEl.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); cornerH();
 }
 function chipsOff() { if (chipsEl.hidden) return; chipsEl.hidden = true; chipsEl.innerHTML = ''; cornerH(); }
@@ -3679,7 +3690,7 @@ function chReset(pid) {
 function fixCap() { if (!isOrb() || !(CH.nr || CH.nt)) return false; const c = capFor(curNR(), curNT()); if (Math.abs(c - CH.cap) < .01) return false; CH.cap = c; return true; }
 function spokeChips() {
   const o = spokeOpts(), cur = curNR();
-  chipsSet([{ v: o[0], t: o[0] + ' spokes', s: 'less silk' }, { v: o[1], t: o[1] + ' spokes', s: 'her usual' }, { v: o[2], t: o[2] + ' spokes', s: 'stops heavier' }], cur, v => { v = +v; CH.nr = v === baseOrb().NR ? 0 : v; rebuild(); chipsMark(v); spokePill(); });
+  chipsSet([{ v: o[0], t: o[0] + ' spokes', s: 'less silk' }, { v: o[1], t: o[1] + ' spokes', s: 'her usual' }, { v: o[2], t: o[2] + ' spokes', s: 'stronger' }], cur, v => { v = +v; CH.nr = v === baseOrb().NR ? 0 : v; rebuild(); chipsMark(v); spokePill(); });
   spokePill();
 }
 function spokePill() {
@@ -3705,7 +3716,7 @@ function setHome(w) {
   CH.wait = w; if (w === 'leaf' && PLACE.id === 'garden' && !DSG.active) { const [x, y] = leafAt(); HOME.x = x; HOME.y = y; } else { HOME.x = 0; HOME.y = .05; }
 }
 function waitChips() {
-  chipsSet([{ v: 'hub', t: 'At the middle', s: 'quick to reach a catch' }, { v: 'leaf', t: 'In a leaf', s: 'hidden, further to run' }], CH.wait, v => { setHome(v); chipsMark(v); waitPill(); if (SP.mode === 'hub' || SP.mode === 'idle' || SP.mode === 'settle') walkTo(HOME.x, HOME.y, 3 * Math.max(1, BS)); });
+  chipsSet([{ v: 'hub', t: 'At the middle', s: 'quick to a catch' }, { v: 'leaf', t: 'In a leaf', s: 'hidden, further' }], CH.wait, v => { setHome(v); chipsMark(v); waitPill(); if (SP.mode === 'hub' || SP.mode === 'idle' || SP.mode === 'settle') walkTo(HOME.x, HOME.y, 3 * Math.max(1, BS)); });
   waitPill();
 }
 function waitPill() { pillSet(CH.wait === 'leaf' ? 'Garden spiders often hide in a leaf nearby, one claw on a signal line to the middle. Out of sight, but further from a catch.' : 'At the middle she feels every spoke at once and runs straight out.'); }
