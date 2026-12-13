@@ -125,7 +125,7 @@ body.idle .cor.ui.auto{opacity:.42}.cor .pan{display:none}.cor.open .pan{display
 .cor button.glow{animation:glowb 1.4s infinite;border-color:#ffd88a!important;color:#ffd88a}
 /* ───────── the play (13 December 2026), after Silk and Hive: one goal box bottom left, Menu bottom right. Above the goal box, only
    while a step needs them: one row of choices (#chips), or one short sentence (#pill). Nothing across the top but the mark.
-   The picture ends above the controls band (#frame is the screen less --bandH), so nothing is ever drawn under the controls. */
+   The picture runs to the bottom edge; the scene is laid out above the controls band (HS in a-core.js), and under the band it carries on, darkened, with nothing to tap. */
 :root{--bandH:224px;--gold:#ffd88a}
 body{background:linear-gradient(#0a1113,#070c0d)}
 #frame{top:0;transform:translateX(-50%)}
@@ -180,7 +180,7 @@ body:not(.started) .pill,body:not(.started) .chips{display:none}
 #sheet b{display:block;font:400 19px/1.15 var(--serif);margin-bottom:4px;font-weight:400}#sheet p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
 #sheet .x{all:unset;cursor:pointer;position:absolute;top:6px;right:6px;width:34px;height:34px;display:grid;place-items:center;font-size:20px;color:var(--ink)}
 /* the moments between plays: goals and paths, the lists, the tides, the shores, naming your low tide, the doors */
-#gl{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:18px 18px 16px;border-radius:20px;background:rgba(6,12,14,.97);border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-size:13.5px;line-height:1.45;color:var(--mute);-webkit-user-select:text;user-select:text}
+#gl{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:18px 18px calc(22px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(22px + env(safe-area-inset-bottom));border-radius:20px;background:rgba(6,12,14,.97);border:1px solid var(--line);box-shadow:0 16px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-size:13.5px;line-height:1.45;color:var(--mute);-webkit-user-select:text;user-select:text}
 #gl.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}body.clean #gl{display:none}
 #gl .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #gl .kk{font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:var(--mute)}
@@ -459,7 +459,7 @@ function sunAlt(ms, lat, lon) {
 
 // ───────────────────────────────────────────── canvas and layout
 const canvas = $('#scene'), ctx = canvas.getContext('2d'), frameEl = $('#frame');
-let W = 0, H = 0, DPR = 1, U = 1, CS = 1, PORT = false;
+let W = 0, H = 0, HS = 0, DPR = 1, U = 1, CS = 1, PORT = false;
 const G = {};                                   // geometry of the shore in screen pixels
 const ZTOP = 1.62, ZBOT = -.5, PZB = -.3;                 // the picture spans this much tide, in units of the mean range (0 = lower low water, 1 = higher high water)
 const zToY = z => G.yTop + (ZTOP - z) * G.ppz, yToZ = y => ZTOP - (y - G.yTop) / G.ppz;
@@ -487,16 +487,19 @@ const ROCK = {
 // the controls band along the bottom: the goal box, one row of choices or one sentence, and Menu. At most 34% of the screen;
 // the picture is the screen less the band, so the pool is never drawn under the controls (13 December 2026)
 function bandH() { if (CLEAN || FRAME) return 0; const iw = innerWidth, ih = innerHeight; return Math.round(iw < ih * 1.05 || iw < 700 ? Math.min(ih * .34, 224) : Math.min(ih * .3, 190)); }
+// under the controls band the scene carries on (the rock deepens, the sea goes down), darkened towards the bottom edge so the goal box reads
+function bandShade() { if (H - HS < 2) return; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const y0 = HS - 46 * U, g = ctx.createLinearGradient(0, y0, 0, H);
+  g.addColorStop(0, 'rgba(5,8,10,0)'); g.addColorStop(.35, 'rgba(5,8,10,.22)'); g.addColorStop(.7, 'rgba(5,8,10,.5)'); g.addColorStop(1, 'rgba(5,8,10,.68)'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0); }
 function layout() {
-  const iw = innerWidth, ih = innerHeight, band = bandH(); let w = iw, h = ih - band;
+  const iw = innerWidth, ih = innerHeight, band = bandH(); let w = iw, h = ih;   // the picture runs to the bottom edge; the scene is laid out in the part above the controls band (HS)
   document.documentElement.style.setProperty('--bandH', Math.round(Math.min(ih * .34, 224)) + 'px'); document.body.classList.toggle('fr', !!FRAME);
   if (FRAME) { const a = +FRAME[1] / +FRAME[2]; if (iw / ih > a) w = ih * a; else h = iw / a; }
-  W = Math.round(w); H = Math.round(h); frameEl.style.width = W + 'px'; frameEl.style.height = H + 'px';
+  W = Math.round(w); H = Math.round(h); HS = H - (FRAME ? 0 : band); frameEl.style.width = W + 'px'; frameEl.style.height = H + 'px';
   DPR = HDQ ? 2 : Math.min(devicePixelRatio || 1, EMBED ? 1.25 : 2);
   if (W * H * DPR * DPR > 4.2e6) DPR = Math.max(1, Math.sqrt(4.2e6 / (W * H)));
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-  U = clamp(Math.sqrt(W * H) / 960, .58, 1.5); PORT = H > W * 1.1; CS = U * (PORT ? 1.5 : 1.55) * (W < 700 && !PORT ? 1.1 : 1);
-  G.yTop = H * (PORT ? .27 : .25); G.yBot = H * (PORT ? .87 : 1.03); G.ppz = (G.yBot - G.yTop) / (ZTOP - (PORT ? PZB : ZBOT)); G.yHor = G.yTop - H * (PORT ? .035 : .045);
+  U = clamp(Math.sqrt(W * HS) / 960, .58, 1.5); PORT = HS > W * 1.1; CS = U * (PORT ? 1.5 : 1.55) * (W < 700 && !PORT ? 1.1 : 1);
+  G.yTop = HS * (PORT ? .27 : .25); G.yBot = HS * (PORT ? .87 : 1.03); G.ppz = (G.yBot - G.yTop) / (ZTOP - (PORT ? PZB : ZBOT)); G.yHor = G.yTop - HS * (PORT ? .035 : .045);
 }
 // the top of the rock for each pixel column, built per shore
 function buildProfile() {
@@ -773,7 +776,7 @@ const KCM = 3.4, TAPCM = 16;                                         // screen p
 const cmOf = d => CM[d.id] || 5;
 const kcmOf = s => s._kcm || (s._kcm = Math.max(KCM, TAPCM / Math.min(...s.life.filter(d => d.role !== 'barnacle' && d.role !== 'weed').map(d => cmOf(d) * (d.role === 'anemone' ? .6 : 1)))));   // barnacles stay tiny, as texture; anemones count by their clump
 const pxcm = () => kcmOf(SH) * CS;
-const FITK = .3, fitOf = ext => { const c0 = .09 * Math.min(W, H); return ext <= c0 ? 1 : (c0 + (ext - c0) * FITK) / ext; };   // above an eighth of the screen, size grows a third as fast: the big ones stay the biggest, in order, but fit on a phone
+const FITK = .3, fitOf = ext => { const c0 = .09 * Math.min(W, HS); return ext <= c0 ? 1 : (c0 + (ext - c0) * FITK) / ext; };   // above an eighth of the screen, size grows a third as fast: the big ones stay the biggest, in order, but fit on a phone
 const lifeX = () => pxcm() / (G.ppz / (SH.hi - SH.lo) / 100);      // how many times larger than the rock's own scale the life is drawn
 const ROLE_N = { barnacle: 26, limpet: 3, snail: 5, mussel: 13, anemone: 4, crab: 1, fish: 2, star: 2, urchin: 3, weed: 5 };
 const ZONE = { high: [.84, 1.2], mid: [.46, .8], low: [.04, .34] };
@@ -949,7 +952,7 @@ const WCM = { rockweed: .8, 'bladder-wrack': 1.4, silvetia: .5, 'knotted-wrack':
 function makeWeed(I, x, y, rnd, pool, thin) {
   const A = I.A, nF = (A.kind === 'fork' || A.kind === 'bladder' ? 2 : 3) + (rnd() * 2 | 0), keep = thin ? Math.max(1, Math.round(nF * 2 / 3)) : nF;
   for (let f = 0; f < nF; f++) {
-    const len = Math.min(cmOf(I.d) * pxcm() * fitOf(cmOf(I.d) * pxcm()), Math.min(W, H) * .36) * (.8 + rnd() * .35) * (pool ? .7 : 1), n = 11, seg = len / n, nodes = [], a0 = -Math.PI / 2 + (rnd() - .5) * 1.2;
+    const len = Math.min(cmOf(I.d) * pxcm() * fitOf(cmOf(I.d) * pxcm()), Math.min(W, HS) * .36) * (.8 + rnd() * .35) * (pool ? .7 : 1), n = 11, seg = len / n, nodes = [], a0 = -Math.PI / 2 + (rnd() - .5) * 1.2;
     for (let i = 0; i <= n; i++) { const px = x + Math.cos(a0) * seg * i * .2, py = y + Math.sin(a0) * seg * i * .2; nodes.push({ x: px, y: py, ox: px, oy: py }); }
     const bl = []; for (let i = 3; i <= n; i += A.kind === 'knot' ? 2 : 3) if (A.kind === 'knot' || A.kind === 'bladder' || A.kind === 'hijiki') bl.push(i - (rnd() < .5 ? .5 : 0));
     if (f >= keep) { for (let k = 0; k < 5; k++) rnd(); continue; }   // the random draws still happen, so nothing else on the shore moves
@@ -1501,7 +1504,7 @@ function renderSide() {
   // night and dusk over everything below the sky
   const nk = L.night * .6, dk = L.dusk * .35;
   if (nk > .01 || dk > .01) { const c = mixc(mixc([255, 255, 255], [255, 190, 160], dk), [118, 132, 170], nk); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = rgba(c, 1); ctx.fillRect(0, G.yHor, W, H - G.yHor); ctx.globalCompositeOperation = 'source-over'; }
-  drawPlay();
+  bandShade(); drawPlay();
 }
 function drawMark(A = 1) {   // the gold mark on the scale: where the sea is; a pale one for the real tide when you are moving it
   const x = G.ruler.x, y = levY;
@@ -1799,7 +1802,9 @@ function logSide(id) {   // a tap in the side view: the one nearest the finger, 
 // ───────────────────────────────────────────── who feeds first when the sea comes back, timed from the moment the water reaches each one
 const PRED = {};
 const FEEDERS = () => ['barnacle', 'anemone', 'limpet'].map(dOf).filter(d => d && LIFE.some(I => I.role === d.role && !I.pool && !I.weed));
-const fmtS = s => s < 90 ? `${Math.max(1, Math.round(s))} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+// the model's times, in plain words: whole minutes, or 'as soon as' under a minute (they are this page's estimate, said so in About)
+const fmtS = s => s < 5400 ? `about ${Math.round(s / 60)} min` : `about ${(s / 3600).toFixed(1)} h`;
+const whenFed = s => s < 60 ? 'as soon as the sea covered them' : `${fmtS(s)} after the sea covered them`;
 function feedStart() { PRED[SH.id] = { feed: { got: {}, d: FEEDERS(), cov: {}, t1: 0 } }; for (const I of LIFE) I._on = false; }
 function watchPred(dt) {
   const P = PRED[SH.id], F = P && P.feed; if (!F || F.done) return;
@@ -1811,8 +1816,8 @@ function watchPred(dt) {
 const PL = { barnacle: 'barnacles', anemone: 'anemones', limpet: 'limpets' };
 function feedText(F) {
   const order = F.d.filter(d => F.got[d.role] != null).sort((a, b) => F.got[a.role] - F.got[b.role]), first = order[0]; if (!first) return '';
-  const rest = F.d.filter(d => d !== first).map(d => `${PL[d.role]} ${F.got[d.role] != null ? fmtS(F.got[d.role]) : 'not yet'}`).join(', ');
-  return `<b>The ${PL[first.role]} fed first,</b> about ${fmtS(F.got[first.role])} after the sea reached them${rest ? `; ${rest}` : ''}.`;
+  const cap = w => w[0].toUpperCase() + w.slice(1), rest = [...order.slice(1), ...F.d.filter(d => F.got[d.role] == null)].map(d => `${cap(PL[d.role])}: ${F.got[d.role] == null ? 'not yet' : F.got[d.role] < 60 ? 'as soon as covered' : fmtS(F.got[d.role])}.`);
+  return `<b>The ${PL[first.role]} fed first,</b> ${whenFed(F.got[first.role])}. ${rest.join(' ')}`.trim();
 }
 
 // ───────────────────────────────────────────── today: one small goal at today's real lowest low tide here (the app's widget shows the same)
@@ -2114,7 +2119,7 @@ const defName = (s, R) => `${s.n} ${R.k === 'lowest' ? 'big' : ''} ${partOfDay(R
 function verdict(p) {
   const s = SHORES.find(x => x.id === p.s), tz = s.tz, sp = spOf(s), kind = { lowest: 'the lowest low of the week', soonest: 'the next low', day: 'a low by daylight', dark: 'a low in the dark', neap: 'a neap low, the least rock bare', next: 'a low later in the week', today: 'today’s lowest low', shared: 'a shared low' }[p.k];
   const stone = { leave: 'left the stone as it was', back: 'turned a stone and put it back', left: 'left a stone turned, so what lived under it lost its shelter' }[p.st];
-  return `${s.n}, ${dayLabel(p.t, tz)} ${hhmm(p.t, tz)}, ${fm(p.m)} m: ${kind}. ${p.n} of ${p.of} kinds on the open rock were out of the water. You met ${p.met}, ${p.sp ? `found the ${low1(sp.n)}` : `missed the ${low1(sp.n)}`}, and ${stone}.${p.f ? ` The ${PL[p.f] || low1(p.f)} fed first, about ${fmtS(p.fs)} after the sea reached them.` : ' The sea did not reach the barnacles.'}`;
+  return `${s.n}, ${dayLabel(p.t, tz)} ${hhmm(p.t, tz)}, ${fm(p.m)} m: ${kind}. ${p.n} of ${p.of} kinds on the open rock were out of the water. You met ${p.met}, ${p.sp ? `found the ${low1(sp.n)}` : `missed the ${low1(sp.n)}`}, and ${stone}.${p.f ? ` The ${PL[p.f] || low1(p.f)} fed first, ${whenFed(p.fs)}.` : ' The sea did not reach the barnacles.'}`;
 }
 // the goal box between runs: the next goal named, and the way to it
 function freeBox() {
@@ -2497,7 +2502,7 @@ const tsz = (cm, k = 1) => { const p = cm * pxcm(); return p * fitOf(p * k); };
 // ───────────────────────────────────────────── the pool's shape, its ledges, and who is where
 function buildTop() {
   const rnd = mulberry32(hashStr(SH.id) + 777), top = SH.top, T0 = CLEAN ? (PORT ? 40 : 30) : PORT ? 66 : 62, B0 = 14;   // only the mark above; the controls band is below the picture
-  const cx = W * .5, cy = (T0 + H - B0) / 2, b = (H - B0 - T0) / 2, a = Math.min(W * (PORT ? .45 : .37), b * 1.62), N = 192, off = rnd() * 40;
+  const cx = W * .5, cy = (T0 + HS - B0) / 2, b = (HS - B0 - T0) / 2, a = Math.min(W * (PORT ? .45 : .37), b * 1.62), N = 192, off = rnd() * 40;
   const er = new Float32Array(N), lip = new Float32Array(N);
   for (let i = 0; i < N; i++) { const t = i / N * Math.PI * 2; er[i] = .9 + .2 * (fbm(Math.cos(t) * 1.4 + off, Math.sin(t) * 1.4 + off, 3) - .5) + .03 * Math.sin(t * 3 + off); }
   const octD = SH.top.extra.find(d => d.role === 'octopus'), thD = Math.PI * (.2 + .6 * rnd());   // the den ledge in the lower half, clear of a card opened at the top
@@ -2606,7 +2611,7 @@ function bakeTop() {
 // barnacles, mussels, limpets, a few periwinkles and the limp weed on the rock round the pool (each remembered, so a tap finds its card)
 function rimLife(g, rnd) {
   const P = TP, ids = SH.top.ids.map(id => SH.life.find(d => d.id === id)), dOf = r => ids.find(d => d.role === r);
-  const ring = (o0, o1) => { for (let k = 0; k < 60; k++) { const t = rnd() * 6.283, r = P.at(P.lip, t) * (1 + o0 + rnd() * (o1 - o0)), [x, y] = P.pt(t, r); if (x > 8 && x < W - 8 && y > 8 && y < H - 8) return [x, y, t]; } return P.pt(0, 1.2); };
+  const ring = (o0, o1) => { for (let k = 0; k < 60; k++) { const t = rnd() * 6.283, r = P.at(P.lip, t) * (1 + o0 + rnd() * (o1 - o0)), [x, y] = P.pt(t, r); if (x > 8 && x < W - 8 && y > 8 && y < HS - 8) return [x, y, t]; } return P.pt(0, 1.2); };
   const wd = SH.life.find(d => d.role === 'weed');
   // the weed: holdfasts on the rim, fronds lying limp over the rock; a few floating out over the water
   if (wd) { const A = ART[wd.id] || {}, c = hex(A.col || '#5d5124'), len = Math.min(tsz(cmOf(wd)) * .9, Math.min(W, H) * .22), bw = clamp((WCM[wd.id] || .6) * pxcm() * 1.5, 4 * CS, 14 * CS);
@@ -2903,6 +2908,7 @@ function renderTop() {
   if (TSEL && P.I.includes(TSEL)) { const r = Math.max(16 * U / TV.s, (TSEL.role === 'octopus' ? .5 : TSEL.role === 'hermit' ? 1.8 : .85) * TSEL.s), k = .5 + .5 * Math.sin(T * 4); ctx.strokeStyle = `rgba(255,216,138,${.5 + .3 * k})`; ctx.lineWidth = 1.6 / TV.s; ctx.beginPath(); ctx.arc(TSEL.x, TSEL.y, r * (1.1 + .06 * k), 0, 7); ctx.stroke(); }
   // night and dusk
   tset(ctx, 1, 0, 0); const nk = Lt.night * .62, dk = Lt.dusk * .35; if (nk > .01 || dk > .01) { const c = mixc(mixc([255, 255, 255], [255, 190, 160], dk), [118, 132, 170], nk); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = rgba(c, 1); ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
+  bandShade();
 }
 function drawT(I) { const r = I.role; if (r === 'anemone') drawTAnem(I); else if (r === 'star') drawTStar(I); else if (r === 'urchin') drawTUrchin(I); else if (r === 'snail') drawTSnail(I); else if (r === 'hermit') drawTHermit(I); else if (r === 'crab') drawTCrab(I); else if (r === 'fish') drawTFish(I); else if (r === 'octopus') drawTOct(I); else if (isSpecial(I)) drawTSpecial(I); }
 
@@ -3063,7 +3069,7 @@ const isSpecial = I => I && I.d && I.d.special;
 function playTop(P, rnd, spot) {   // called at the end of buildTop, before the draw order is sorted
   const d = SH.top.extra.find(x => x.special); if (!d) return; const R = tsz(d.cm) * .5;
   const add = o => { const I = Object.assign({ d, id: d.id, role: d.role, A: {}, ph: rnd() * 100, rot: rnd() * 6.283, t: 0, hd: rnd() * 6.283, s: R }, o); P.I.push(I); TSPEC[d.id].inst.push(I); return I; };
-  const rimAt = () => { for (let k = 0; k < 80; k++) { const t = Math.PI * (.15 + rnd() * .7), r = P.at(P.lip, t) * (1.05 + rnd() * .12), [x, y] = P.pt(t, r); if (x > 30 && x < W - 30 && y > 60 && y < H - 60) return [x, y, t]; } const [x, y] = P.pt(Math.PI / 2, P.at(P.lip, Math.PI / 2) * 1.08); return [x, y, Math.PI / 2]; };
+  const rimAt = () => { for (let k = 0; k < 80; k++) { const t = Math.PI * (.15 + rnd() * .7), r = P.at(P.lip, t) * (1.05 + rnd() * .12), [x, y] = P.pt(t, r); if (x > 30 && x < W - 30 && y > 60 && y < HS - 60) return [x, y, t]; } const [x, y] = P.pt(Math.PI / 2, P.at(P.lip, Math.PI / 2) * 1.08); return [x, y, Math.PI / 2]; };
   // out on the rock (low-water behaviour) ...
   if (d.role === 'seaslug') { const S = P.stones[P.stones.length - 1]; const I = add({ st: 'hid', stone: S, x: S.x, y: S.y, beh: 'lo' }); S.under.push(I); }
   else if (d.role !== 'cucumber') { const [x, y, t] = rimAt(); add({ st: 'rock', onRock: true, x, y, hd: t + Math.PI / 2, beh: 'lo' }); }
