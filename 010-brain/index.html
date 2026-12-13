@@ -372,7 +372,7 @@ const V3 = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add: (a, b)
 
 // the frame we look from: X to the person's left, U up, P out of the face
 const X = [1, 0, 0], U = [0, 0, 1], P = [0, -1, 0], MIDX = -.9;
-const MESH = {}, PID = { cerebellum: 40, pons: 42, medulla: 43, midbrain: 44, thalamus: 45, hypothalamus: 46, amygdala: 47, caudate: 48, putamen: 49, pallidum: 50, hippocampus: 51, fornix: 52, opticnerve: 53, chiasm: 53, optictract: 53, geniculate: 54, callosum: 55, septum: 56, pineal: 57, pituitary: 58, artery: 59, artery0: 59, ventricle: 60, head: 61, ear: 61, eye: 62 };
+const MESH = {}, PID = { cerebellum: 40, pons: 42, medulla: 43, midbrain: 44, thalamus: 45, hypothalamus: 46, amygdala: 47, caudate: 48, putamen: 49, pallidum: 50, hippocampus: 51, fornix: 52, opticnerve: 53, chiasm: 53, optictract: 53, geniculate: 54, callosum: 55, septum: 56, pineal: 57, pituitary: 58, artery: 59, artery0: 59, ventricle: 60, head: 61, ear: 61, lid: 61, eye: 62 };
 (() => {                                                            // each point is stored as how far it lies from where its neighbours say it should be
   const bin = atob(DATA.z), b = new Uint8Array(bin.length); for (let i = 0; i < b.length; i++) b[i] = bin.charCodeAt(i);
   const L = DATA.len, raw = inflate(b, L.reduce((a, c) => a + c, 0)); DATA.z = ''; let o = 0; const [c0, c1, p0, p1, slb, sao] = L.map(l => { const s = raw.subarray(o, o + l); o += l; return s; }), unz = v => v & 1 ? -(v + 1) / 2 : v / 2; let ac = 0, ap = 0, aa = 0;
@@ -389,8 +389,29 @@ const MESH = {}, PID = { cerebellum: 40, pons: 42, medulla: 43, midbrain: 44, th
     ac += nc; ap += n * 3; if (fl) aa += n; const p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) p[i] = q[i] * .05 + O[i % 3]; MESH[nm] = { nm, mir, n, p, t, lb, ao };
   }
 })();
-{ // eyes are simple: two round balls, looking ahead
-  const n = 28, k = 20, p = [], t = [], c = [29.2, -150.6, 1518], R = 12; for (let i = 0; i <= k; i++) for (let j = 0; j < n; j++) { const a = i / k * Math.PI, b = j / n * TAU, e = 1 + .07 * Math.exp(-a * a * 9); p.push(c[0] + R * Math.sin(a) * Math.cos(b), c[1] - R * e * Math.cos(a), c[2] + R * Math.sin(a) * Math.sin(b)); if (i < k) { const x = i * n + j, y = i * n + (j + 1) % n; t.push(x, y, x + n, y, y + n, x + n); } } MESH.eye = { nm: 'eye', mir: 1, n: p.length / 3, p: new Float32Array(p), t: new Uint32Array(t), lb: new Uint8Array(p.length / 3), ao: new Uint8Array(p.length / 3).fill(31) }; }
+// the eyes: two balls 24 mm across, each set in its orbit with the front of the cornea about 12 mm in front of the outer rim of the orbit (BodyParts3D's own
+// skull puts it 13 to 14 mm: 2 mm further back here). The old head is a mask with holes for eyes, so each gets closed lids: a curved shell 2.5 mm in front of the
+// cornea, its edge tucked 1.5 mm under the skin round the hole (the same shell Body lays over its eyes)
+const EYEC = [29.2, -148.6, 1518], EYER = 12;
+{ const n = 28, k = 20, p = [], t = [], c = EYEC, R = EYER; for (let i = 0; i <= k; i++) for (let j = 0; j < n; j++) { const a = i / k * Math.PI, b = j / n * TAU, e = 1 + .07 * Math.exp(-a * a * 9); p.push(c[0] + R * Math.sin(a) * Math.cos(b), c[1] - R * e * Math.cos(a), c[2] + R * Math.sin(a) * Math.sin(b)); if (i < k) { const x = i * n + j, y = i * n + (j + 1) % n; t.push(x, y, x + n, y, y + n, x + n); } } MESH.eye = { nm: 'eye', mir: 1, n: p.length / 3, p: new Float32Array(p), t: new Uint32Array(t), lb: new Uint8Array(p.length / 3), ao: new Uint8Array(p.length / 3).fill(31) }; }
+{ const H = MESH.head, RN = 12, SG = 36, ax = 1.30, up = 1.0, dn = .86, Rf = EYER * 1.07 + 2.5, LP = [], LT = [], drop = new Set();
+  // the height of a surface (its front-most point, y is backwards) at x, z, from the triangles in a list
+  const surf = (Q, T, L, x, z) => { let best = Infinity; for (const f of L) { const a = T[f] * 3, b = T[f + 1] * 3, c = T[f + 2] * 3, d = (Q[b + 2] - Q[c + 2]) * (Q[a] - Q[c]) + (Q[c] - Q[b]) * (Q[a + 2] - Q[c + 2]); if (Math.abs(d) < 1e-9) continue;
+    const l1 = ((Q[b + 2] - Q[c + 2]) * (x - Q[c]) + (Q[c] - Q[b]) * (z - Q[c + 2])) / d, l2 = ((Q[c + 2] - Q[a + 2]) * (x - Q[c]) + (Q[a] - Q[c]) * (z - Q[c + 2])) / d, l3 = 1 - l1 - l2; if (l1 < -1e-5 || l2 < -1e-5 || l3 < -1e-5) continue; const y = l1 * Q[a + 1] + l2 * Q[b + 1] + l3 * Q[c + 1]; if (y < best) best = y; } return best; };
+  for (const E of [EYEC, [2 * MIDX - EYEC[0], EYEC[1], EYEC[2]]]) {
+    const near = []; for (let f = 0; f < H.t.length; f += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += H.p[H.t[f + k] * 3]; y += H.p[H.t[f + k] * 3 + 1]; z += H.p[H.t[f + k] * 3 + 2]; } if (Math.abs(x / 3 - E[0]) < 30 && Math.abs(z / 3 - E[2]) < 26 && y / 3 < E[1] + 8) near.push(f); }
+    // where there is skin the shell lies 2 mm under it; across the slit it is the smooth fill between, bowed 1.5 mm forwards over the cornea
+    const P = [], Y = [], fix = [], sd = Math.sign(E[0] - MIDX);
+    for (let r = 0; r <= RN; r++) for (let g = 0; g < (r ? SG : 1); g++) { const e = r / RN, a = g / SG * TAU, x = Math.cos(a) * e * ax * Rf * sd, z = Math.sin(a) * e * Rf * (Math.sin(a) > 0 ? up : dn);
+      const X0 = E[0] + x, Z0 = E[2] + z, ys = E[1] - Rf * Math.sqrt(Math.max(0, 1 - .62 * e * e)) + 2.2 * e * e, sy = surf(H.p, H.t, near, X0, Z0), f = sy < ys + 4 || r === RN; P.push([X0, Z0]); Y.push(f ? Math.max(ys, Math.min(sy, ys + 4) + 2) : ys); fix.push(f); }
+    const id = (r, g) => r ? 1 + (r - 1) * SG + ((g % SG + SG) % SG) : 0, nb = i => { if (!i) return Array.from({ length: SG }, (_, g) => id(1, g)); const r = 1 + ((i - 1) / SG | 0), g = (i - 1) % SG; return [id(r - 1, g), id(r, g - 1), id(r, g + 1), ...(r < RN ? [id(r + 1, g)] : [])]; };
+    const NB = Y.map((_, i) => nb(i)), Y0 = Y.slice(); for (let it = 0; it < 200; it++) for (let i = 0; i < Y.length; i++) if (!fix[i]) Y[i] = NB[i].reduce((s, j) => s + Y[j], 0) / NB[i].length;
+    const o = LP.length / 3, cq = [], ct = []; for (let i = 0; i < Y.length; i++) { let y = Y[i]; if (!fix[i]) { const e = i ? 1 + ((i - 1) / SG | 0) : 0; y -= 1.5 * Math.max(0, 1 - e / RN / .55); y = Math.min(y, Y0[i] + .3); } LP.push(P[i][0], y, P[i][1]); cq.push(P[i][0], y, P[i][1]); }
+    for (let r = 0; r < RN; r++) for (let g = 0; g < SG; g++) { const q = r === 0 ? [id(0, 0), id(1, g + 1), id(1, g)] : [id(r, g), id(r + 1, g + 1), id(r + 1, g), id(r, g), id(r, g + 1), id(r + 1, g + 1)]; if (sd < 0) for (let k = 0; k < q.length; k += 3) [q[k + 1], q[k + 2]] = [q[k + 2], q[k + 1]]; for (const v of q) { LT.push(v + o); ct.push(v); } }
+    // the old head's tunnel into the eye and its inner shell are dropped wherever they lie behind the new lids
+    const CL = Array.from({ length: ct.length / 3 }, (_, k) => k * 3); for (const f of near) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += H.p[H.t[f + k] * 3]; y += H.p[H.t[f + k] * 3 + 1]; z += H.p[H.t[f + k] * 3 + 2]; } const cy = surf(cq, ct, CL, x / 3, z / 3); if (cy < Infinity && y / 3 > cy + .3) drop.add(f); } }
+  H.t = H.t.filter((_, i) => !drop.has(i - i % 3));
+  MESH.lid = { nm: 'lid', n: LP.length / 3, p: new Float32Array(LP), t: new Uint32Array(LT), lb: new Uint8Array(LP.length / 3), ao: new Uint8Array(LP.length / 3).fill(31) }; }
 function normals(m) {
   const n = new Float32Array(m.n * 3), p = m.p, t = m.t;
   for (let i = 0; i < t.length; i += 3) { const a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const k of [a, b, c]) { n[k] += x; n[k + 1] += y; n[k + 2] += z; } }
@@ -436,7 +457,16 @@ const vec3 RIM=vec3(.72,.25,-.64);
 vec3 inner(float crown){ float b=.72+.28*n3(vP*.16+vec3(0.,uT*.5,0.)); vec3 e=vG.rgb*b*(.45+.55*crown); vec3 d=vC-uSp.xyz; e+=uSpC.rgb*uSpC.a*exp(-dot(d,d)/(uSp.w*uSp.w));
   if(uLive>.01){ float a=n3(vP*.42+vec3(uT*.23,-uT*.31,uT*.19)), c=n3(vP*.09+vec3(-uT*.12,uT*.1,uT*.15)); e+=vec3(1.,.62,.34)*pow(a,7.)*smoothstep(.45,.8,c)*uLive*(.4+.6*crown); }
   for(int i=0;i<4;i++){ if(uWa[i]>.01&&uKind==0){ float w=(vP.y-uWv[i]+ (n3(vP*.035)-.5)*44.); w=w>0.?exp(-w*w/260.):exp(-w*w/900.); e+=vec3(.16,.34,1.)*w*uWa[i]*(.25+.75*crown); } } return e; }`;
-const FS_IN = FS_COMMON + `
+// a seated eye, the same in Brain, Sleep and Ear: w is the ball's normal in its own frame (x out towards the temple, y up, z forwards), d the same turned by the gaze.
+// The lids cover the front but for an almond opening (lid 0 open, 1 shut), with a lash line and a crease; past the lids the orbit (fat and bone) hides the ball, so eA, how much of it shows, falls to 0 at its sides and back
+const SEAT = `float eA=1., eO=0.;
+vec3 seatEye(vec3 w, vec3 d, float lid, vec3 sk, vec3 iris){ float lat=length(d.xy), an=atan(d.y,d.x);
+  vec3 ir=iris*mix(.40,1.,smoothstep(.20,.45,lat))*(.8+.4*n3(vec3(an*7.,lat*9.,1.))); float isr=(1.-smoothstep(.45,.50,lat))*step(0.,d.z);
+  vec3 a=mix(vec3(.80,.77,.73)*(1.-.10*smoothstep(.5,.9,lat)),mix(ir,vec3(.015),1.-smoothstep(.17,.21,lat)),isr);
+  float cy=-.05+.05*w.x, hh=mix(.34,0.,lid)*(1.-min(1.,w.x*w.x/.85)), dy=abs(w.y-cy)-hh; eO=smoothstep(.03,-.01,dy)*step(0.,w.z)*smoothstep(0.,.04,hh);
+  float fr=smoothstep(-.45,.75,w.z+.18*w.x); vec3 l=sk*(1.-.30*(1.-smoothstep(0.,.07,abs(dy)))*fr)*(1.-.12*smoothstep(.10,.30,w.y-cy-hh)*fr)*.9;
+  eA=mix(fr*fr*.72,1.,eO); return mix(l,a,eO); }`;
+const FS_IN = FS_COMMON + SEAT + `
 uniform float uVis, uClear, uFade, uMute, uQuiet;
 void main(){
   vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN); float ao=clamp(vAo,0.,1.), px=length(fwidth(vP)); if(uVis<.01) discard;
@@ -452,7 +482,8 @@ void main(){
     vec3 t=normalize(cross(vec3(1.,0.,0.),vec3(0.,c))); alb=mix(vec3(.62,.320,.258),vec3(.36,.125,.10),g*.6*k); n=normalize(n+mat3(uV)*t*cos(s*2.)*.28*k); ao*=1.-.35*g*k; alb=mix(alb,vJ.rgb*(1.15-.5*g*k),uJob*vJ.a*1.3); crown=1.-g; ro=.40; }
   else if(uKind==2){ alb=mix(vec3(.60,.42,.335),vec3(.68,.52,.43),n3(vP*vec3(.5,.5,.08))); alb=mix(alb,vJ.rgb,uJob*vJ.a*.85); ro=.40; }
   else if(uKind==4){ alb=vec3(.42,.026,.022); ro=.22; ao=1.; }
-  else if(uKind==5){ float r=length(vP.xz-vec2(vS>.5?-31.:29.2,1518.)), f=step(vP.y,-155.), an=atan(vP.z-1518.,vP.x-(vS>.5?-31.:29.2)); vec3 ir=mix(vec3(.10,.20,.26),vec3(.36,.30,.16),smoothstep(4.6,2.2,r))*(.7+.5*n3(vec3(an*9.,r*.6,2.))); alb=mix(mix(vec3(.50,.475,.455),vec3(.55,.43,.40),smoothstep(-152.,-140.,vP.y)),mix(ir,vec3(.004),1.-smoothstep(2.0,2.3,r)),(1.-smoothstep(5.2,5.8,r))*f); ro=.16; }
+  else if(uKind==5){ vec3 ce=vec3(vS>.5?-31.:29.2,-148.6,1518.), q=normalize(vP-ce), w=vec3(q.x*(vS>.5?-1.:1.),q.z,-q.y); if(dot(mat3(uV)*q,-(uV*vec4(vP,1.)).xyz)<0.) discard; alb=seatEye(w,w,smoothstep(.35,.85,uNight),vec3(.62,.55,.60),vec3(.36,.30,.18)); ro=mix(.42,.16,eO); eA=mix(eA*.35,1.,eO); }   // the lid shell in the head glass is the skin here: the ball behind it only shows faintly
+
   else { alb=mix(vec3(.60,.44,.40),vJ.rgb,max(.35+.65*uJob,.8*uQuiet)); alb*=.86+.28*n3(vP*.5); alb=mix(alb,vec3(dot(alb,vec3(.3,.5,.2)))*vec3(.92,.86,.95),uMute); ro=.38; }
   if(uKind!=4&&uKind!=5&&vG.a>.004){ vec3 gc=vG.rgb/vG.a; alb=mix(alb,gc*(.50+.45*crown),clamp(vG.a*1.7,0.,uKind==0?.86:.6)); }
   if(uKind!=5) alb*=mix(1.,uKind==1?.34:uKind==2?.26:.30,uQuiet); sp=1.-.55*uQuiet;
@@ -461,7 +492,7 @@ void main(){
   c+=alb*vec3(.9,.32,.22)*pow(1.-nv,2.)*.16*ao;                             // a little light goes round the edges
   c+=(ggx(n,v,uKey,ro*ro)*vec3(2.5,2.4,2.3)+ggx(n,v,normalize(RIM),ro*ro*1.6)*vec3(.9,1.1,1.8)*.8+ggx(n,v,normalize(vec3(.1,.9,.4)),.02)*.0)*so*sp;
   c*=mix(vec3(1.),vec3(.17,.23,.42),uNight)*1.; c+=inner(crown)*(uKind==4?.3:1.); vec3 B=bg(gl_FragCoord.xy); c=mix(B,c,low);
-  float al=uVis<.999?uVis:1.; o=vec4(tone(c)+(ign(gl_FragCoord.xy)-.5)/255.,1.)*al;   // a part on its way in or out is blended by alpha (premultiplied), never a screen door
+  float al=uVis<.999?uVis:1.; if(uKind==5){ al*=eA; if(al<.01) discard; } o=vec4(tone(c)+(ign(gl_FragCoord.xy)-.5)/255.,1.)*al;   // a part on its way in or out is blended by alpha (premultiplied), never a screen door
 }`;
 // the folds as glass: nearly clear face on, bright where they turn away, every groove a fine line
 const FS_GL = FS_COMMON + `
@@ -554,13 +585,15 @@ function render() {
   const side = k => { if (h > .5 && MESH[k].mir) drawM(k + 'R'); else pair(k); }, sideL = k => !MESH[k].mir ? [k] : h > .5 ? [k + 'R'] : [k, k + 'R'];
   kind(1); gl.uniform1f(u.uVis, 1); side('cerebellum'); kind(2); side('pons'); side('medulla');
   if (c > .01 || h > .01) { kind(2); side('midbrain'); if (LW.mute < .5) { fade(1 - LW.mute, ['callosum'], () => kind(2, 1 - LW.mute)); kind(3); DEEPN.forEach(k => { if (h < .5 || k !== 'opticnerve') side(k); }); drawM('pineal'); } kind(3); drawM('pituitary'); if (h > .5) { kind(2); drawM('septum'); } }
-  if (LW.head > .02) { fade(LW.head, sideL('eye'), () => kind(5, LW.head)); if (c < .01) fade(LW.head, DEEPN.slice(8, 10).flatMap(sideL), () => kind(3, LW.head)); kind(3); }
+  if (LW.head > .02) { if (c < .01) fade(LW.head, DEEPN.slice(8, 10).flatMap(sideL), () => kind(3, LW.head)); kind(3); }
   if (LW.art > .02) { kind(4, LW.art); if (LW.art < .999) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); } if (h > .5) drawM('arteryR'); else { drawM('artery'); drawM('arteryR'); } drawM('artery0'); gl.disable(gl.BLEND); gl.depthMask(true); }
   const L = h > .995 ? ['cortexR'] : ['cortexL', 'cortexR'], offL = k => k === 'cortexL' && h > 0 ? [h * h * 150, 0, 0] : off0;
   if (c < .99 && LW.fold > .01) for (const k of L) { const v = (1 - c) * (k === 'cortexL' ? 1 - h : 1); fade(v, [k], () => { gl.uniform3fv(u.uOff, offL(k)); kind(0, v); }, offL(k)); } gl.uniform3fv(u.uOff, off0);
   if (c > .01) { uni(GP.d); gl.colorMask(false, false, false, false); for (const k of L) drawM(k); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 0); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 0); for (const k of L) { gl.uniform1f(GP.gl.u.uVis, c * (k === 'cortexL' ? 1 - h : 1)); drawM(k); } gl.disable(gl.BLEND); }
+  // the eyes last of the solid things, blended: past the lids the orbit hides each ball, so its sides fade over whatever lies behind. The far eye first
+  if (LW.head > .02) { uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet); kind(5, LW.head); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); sideL('eye').map(k => [k, view([k === 'eye' ? EYEC[0] : 2 * MIDX - EYEC[0], EYEC[1], EYEC[2]])[2]]).sort((a, b) => a[1] - b[1]).forEach(e => drawM(e[0])); gl.disable(gl.BLEND); }
   drawSoft();
-  if (LW.head > .01) { gl.enable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); uni(GP.d); gl.colorMask(false, false, false, false); for (const k of ['head', 'ear', 'earR']) drawM(k); gl.colorMask(true, true, true, true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 1); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 7); gl.uniform1f(GP.gl.u.uVis, LW.head); for (const k of ['head', 'ear', 'earR']) drawM(k); gl.disable(gl.BLEND); }
+  if (LW.head > .01) { gl.enable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); uni(GP.d); gl.colorMask(false, false, false, false); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.colorMask(true, true, true, true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 1); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 7); gl.uniform1f(GP.gl.u.uVis, LW.head); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.disable(gl.BLEND); }
 }
 // ───────────────────────────────────────────── the gap between two cells: where electricity turns into chemistry and back
 const CHEM = { glu: { n: 'glutamate', c: [1, .36, .05], cell: [.60, .20, .060], rec: [.035, .30, .22], ves: [1, .66, .42], ion: [1, .72, .16], up: 1 }, gaba: { n: 'GABA', c: [.10, .42, 1], cell: [.070, .17, .62], rec: [.17, .09, .50], ves: [.5, .72, 1], ion: [.16, .85, .42], up: -1 } };
@@ -1042,7 +1075,7 @@ const SC = [
       if (ST.st === 0) { if (KSP) night = Math.min(1, night + dt * (WATCH ? .26 : .4)); todo(null, night); LAYER.live = .3 - .12 * night; if (night >= .985) { night = 1; ST.st = 1; ST.t = 0; KSP = false; sfx.close('exhale', 0, 0, -.5, .2); PT.forEach(p => { p.mode = 'none'; }); say('It is dark', 'Your eyes told the brain’s clock, and the <b>pineal gland</b> is letting out melatonin. It is the sign for night, and it prepares you for sleep.', { btn: 'Go on', go: () => this.sw() }); todo(chips(['Dark', 'Switch', 'Waves'], 1)); } return; }
       if (ST.st === 2) { const on = KSP || [...PT.values()].some(p => p.mode === 'sw'); hush = clamp(hush + (on ? dt / 4.2 : -dt * .1), 0, 1); riseV = on ? .4 : 0; riseF = 260; todo(null, hush); LAYER.live = .18 * (1 - hush); if (hush >= 1) { ST.st = 3; ST.t = 0; KSP = false; sfx.close('exhale', 0, -.1, -.4, .2); PT.forEach(p => { p.mode = 'none'; }); todo(chips(['Dark', 'Switch', 'Waves'], 2)); say('The wake centres are quiet', 'While you are awake, these small groups of cells keep the whole brain alert. The switch sent them <b>GABA</b>, and they let go.', { btn: 'Into deep sleep', go: () => this.waves() }); } return; }
       if (ST.st === 4) { if (KSP && ST.t > (WATCH ? 2.3 : 1.3) && waveN < 5) { ST.t = 0; WAVES.push({ y: -175, y0: -175, a: 0, v: 74, n: 1 }); waveN++; } todo([1, 2, 3, 4, 5].map(i => [String(i), waveN >= i ? 2 : waveN === i - 1 ? 1 : 0])); if (waveN >= 5) { ST.w = (ST.w || 0) + dt; if (ST.w > 2.4) { ST.w = 0; ST.st = 5; KSP = false; win(); } } else ST.w = 0; } },
-    sw() { ST.st = 2; ST.t = 0; look({ yaw: -1.35, pitch: .04, zoom: 1.3, cy: -14 }); say('Hold the sleep switch', 'It is a tiny patch in the <b>hypothalamus</b>. Press it and keep holding, until the three bright wake centres go quiet.', { g: 'hold' }); },
+    sw() { ST.st = 2; ST.t = 0; look({ yaw: -1.35, pitch: .04, zoom: 1.15, cy: -14, cz: 20 });   /* close enough for the switch, wide enough to keep both eyes in the frame */ say('Hold the sleep switch', 'It is a tiny patch in the <b>hypothalamus</b>. Press it and keep holding, until the three bright wake centres go quiet.', { g: 'hold' }); },
     waves() { ST.st = 4; ST.t = 0; waveN = 0; setLayer('whole', 1); LAYER.quiet = 0; LAYER.art = 0; LAYER.head = 0; LAYER.live = 0; look({ yaw: -1.5, pitch: .12 }); say('Swipe from front to back', 'Slowly, from the forehead to the back of the head. Send five waves, one after another.', { g: 'pull' }); },
     paint() { const B = [.22, .5, 1];
       if (ST.st < 2) { const m = clamp(night * 1.4 - .4, 0, 1); glow(57, [.3, 1, .7], pulse(.4, .2) * Math.max(.25, m)); dotAt(PINE, 16, [.3, 1, .7], .3 + .5 * m); for (let i = 0; i < 46; i++) { const u = (time * .11 + i / 46) % 1, a = i * 2.4, r = 6 + u * 66; dotAt(V3.add(PINE, [Math.cos(a) * r * .9, Math.sin(a) * r, Math.sin(i * 1.7) * r * .7 + u * 8]), 5, [.34, 1, .74], .75 * m * Math.sin(u * Math.PI)); } }
