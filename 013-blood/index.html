@@ -230,9 +230,21 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 #bSee,#bAlt,#bGo{order:5;margin-top:0!important}#bGo{order:4}
 body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.named #say p,body.named #say #todo,body.named #say #tip,body.named #bSee,body.named #bAlt{display:none!important}
 #probe{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px + var(--lineH,48px));max-height:34vh!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
-#probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back{display:none!important}
+#probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back:not(.dzb){display:none!important}
 @media (min-width:821px) and (min-height:561px){#say{bottom:28px;left:max(24px,env(safe-area-inset-left))!important}#probe{bottom:calc(28px + var(--lineH,48px))}}
-#bWhy::before{content:'i'}</style>
+#bWhy::before{content:'i'}/* the card sheet (regression round after audit 2): within its cap the title stays, the words scroll in their own box with a fade when there is more,
+   and the number tiles and the close-up link sit whole at its foot in one compact row each (a landscape phone keeps its two-column card) */
+@media not all and (max-height:500px) and (min-width:700px){
+#probe:has(>.ct){display:flex;flex-direction:column;overflow:hidden}#probe:has(>.ct)>:not(.ct){flex:none}
+#probe>.ct{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding-bottom:2px}
+#probe>.ct.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+#probe>.ct>p:first-child{margin-top:6px}
+#probe .nums{margin-top:8px!important;gap:5px}#probe .nums span{flex:1 1 auto;min-width:auto;padding:5px 8px 6px}#probe .nums b{font-size:19px!important}#probe .nums small{font-size:10.5px}#probe .nums i{font-size:11px;line-height:1.2;margin-top:2px}
+#probe .les{margin-top:7px;padding:7px 11px;font-size:13px;line-height:1.25}#probe .les small{font-size:14px}
+#probe .dzb{margin-top:7px;min-height:32px;padding:5px 11px;font-size:13px;line-height:1.2}#probe .dzb svg{width:15px;height:15px}
+}
+@media (max-height:700px) and (max-width:600px){#probe:has(>.ct)>b{font-size:22px!important}#probe:has(>.ct)>i{font-size:14px!important;margin-top:0}#probe>.ct{font-size:13.5px;line-height:1.38}#probe .nums i{font-size:10.5px}#probe .les{padding:5px 10px}#probe .dzb{min-height:36px!important;padding:3px 12px;margin-top:6px}}
+</style>
 </head>
 <body>
 <div id="frame"><canvas id="scene" data-feel role="img" aria-label="A glass body with all its real larger blood vessels inside, arteries red and veins violet. Tap the heart to make it beat, then do what the words say. Hold Space to do the next step with the keyboard, and use the arrow keys to turn it."></canvas></div>
@@ -858,8 +870,8 @@ let CARD = null, lent = null; const CARDV = { k: 1 };
 const rich = t => t.replace(/\[([^|\]]+)\|([^\]]+)\]/g, (_, a, b) => canGo(b) ? `<a class="to" role="button" tabindex="0" data-p="${b}">${a}</a>` : a);
 function card(id, N, x, y) {
   const was = CARD, s = SC[ST.i], paused = was ? was.paused : !!WATCH && !WATCH.hold; CARD = { id, x, y, paused, fix: x !== undefined, t: 0 }; if (paused && !was) watchHold(true);
-  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.querySelector('span').textContent : 'Go back'}</span></button>` : ''}`;
-  probe.scrollTop = 0; probe.classList.add('on'); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
+  probe.classList.toggle('hasnum', typeof NUM !== 'undefined' && !!NUM[id]); probe.innerHTML = `<button class="x" aria-label="Close">×</button><b>${N[0]}</b>${N[1] ? `<i>${N[1]}</i>` : ''}<div class="ct"><p>${rich(N[2])}</p>${N[3] ? `<p><em>Works with</em> ${rich(N[3])}</p>` : ''}${N[4] ? `<p><em>In use when</em> ${rich(N[4])}</p>` : ''}</div>${typeof NUM !== 'undefined' && NUM[id] ? `<div class="nums" aria-label="In numbers">${NUM[id].map(q => `<span><b>${q[0]}</b>${q[1] ? `<small>${q[1]}</small>` : ''}<i>${q[2]}</i></span>`).join('')}</div>` : ''}${s ? `<button class="back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>${WATCH ? 'Go on watching' : goB.hidden ? sayH.querySelector('span').textContent : 'Go back'}</span></button>` : ''}`;
+  probe.scrollTop = 0; { const ct = probe.querySelector('.ct'), more = () => ct.classList.toggle('more', ct.scrollTop + ct.clientHeight < ct.scrollHeight - 2); ct.scrollTop = 0; ct.onscroll = more; requestAnimationFrame(more); } probe.classList.add('on'); document.body.classList.add('named'); hideHint(); const m = $('#mark'); m.classList.remove('on'); if (x !== undefined) { m.style.setProperty('--x', x + 'px'); m.style.setProperty('--y', y + 'px'); void m.offsetWidth; m.classList.add('on'); }
 }
 function unname() { const c = CARD; CARD = null; probe.classList.remove('on'); document.body.classList.remove('named'); $('#mark').classList.remove('on'); if (lent && HOLD.t.o.join() === lent[1]) { HOLD.t.o = lent[0]; HOLD.k = 4; } lent = null; if (c && c.paused && WATCH && WATCH.hold) watchHold(false); }
 function shutCard() { if (!CARD) return; ST.idle = 0; unname(); cardShut(); sfx.close('tap', -.3, 0, -.4, .05, 420); }
@@ -1453,8 +1465,8 @@ function lkPaint(dt) {
     for (const e of [ring, dot]) { e.setAttribute('cx', bx.toFixed(1)); e.setAttribute('cy', by.toFixed(1)); e.style.opacity = s >= 1 ? 1 : 0; } ring.setAttribute('r', (7 + 1.5 * Math.sin(time * 3 + k.ph * 5)).toFixed(1));
     tags.push([tag, bx, by, s]); }
   // tags beside their ring, on the outer side, and nudged apart so none sits on another
-  tags.sort((p, q) => p[2] - q[2]); const put = [];
-  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right ? bx + 12 : bx - 12 - w, y = by - 11; for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26; x = Math.max(6, Math.min(innerWidth - w - 6, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
+  tags.sort((p, q) => p[2] - q[2]); const put = [], vr = typeof vitEl !== 'undefined' && document.body.classList.contains('vit') ? vitEl.getBoundingClientRect() : null, xr = vr && vr.height && !vitEl.classList.contains('dim') ? vr.left - 10 : innerWidth - 10, yb = (typeof CARD !== 'undefined' && CARD ? probe.getBoundingClientRect().top : innerHeight) - 30;          // never under the card, the numbers or in the top band, and 10 px inside the screen
+  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right && bx + 12 + w <= xr ? bx + 12 : bx - 12 - w, y = Math.max(innerHeight * .12 + 4, Math.min(yb, by - 11)); for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26 > yb ? o[1] - 26 : o[1] + 26; x = Math.max(10, Math.min(xr - w, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
 }
 { const p0 = paint; let t0 = 0; paint = function () { p0.apply(this, arguments); const t = performance.now() / 1000, dt = t0 ? Math.min(.05, t - t0) : .016; t0 = t; lkPaint(dt); }; }
 // ── one scene to the next
