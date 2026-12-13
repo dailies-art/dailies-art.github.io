@@ -217,7 +217,8 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 
 /* ── the house layout (plan 021): one goal line bottom left, just above the corner controls. Explanations open behind the ⓘ, or by themselves as a small
    sheet just above the line when a step is done and waits for its button. Part cards are a bottom sheet too. Nothing lies across the top but the mark and the stars */
-#say{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);left:max(14px,env(safe-area-inset-left))!important;right:14px;max-width:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+/* --corH (set in the frame loop) is how high the bottom left corner stands, with Back out: the line and the card stand above it (ported from Mouth) */
+#say{top:auto!important;bottom:max(calc(max(12px,env(safe-area-inset-bottom)) + 66px),var(--corH,0px));left:max(14px,env(safe-area-inset-left))!important;right:14px;max-width:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
 #say::before{inset:-40px -110px -40px -60px!important;background:radial-gradient(closest-side,rgba(10,4,8,.74),rgba(10,4,8,.5) 55%,rgba(10,4,8,0))!important}
 #say h2{order:3;font:400 22px/1.12 var(--serif)!important;max-width:min(560px,calc(100vw - 28px))!important;gap:9px!important}
 #say h2>span{flex:0 1 auto}#say h2 i{width:26px!important;height:26px!important}#say h2 i svg{inset:3px!important;width:20px!important;height:20px!important}
@@ -229,10 +230,13 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 #tip{order:4;margin-top:0!important;font-size:13.5px}
 #bSee,#bAlt,#bGo{order:5;margin-top:0!important}#bGo{order:4}
 body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.named #say p,body.named #say #todo,body.named #say #tip,body.named #bSee,body.named #bAlt{display:none!important}
-#probe{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px + var(--lineH,48px));max-height:34vh!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
-#probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back{display:none!important}
-@media (min-width:821px) and (min-height:561px){#say{bottom:28px;left:max(24px,env(safe-area-inset-left))!important}#probe{bottom:calc(28px + var(--lineH,48px))}}
-#bWhy::before{content:'i'}</style>
+#probe{top:auto!important;bottom:calc(max(calc(max(12px,env(safe-area-inset-bottom)) + 66px),var(--corH,0px)) + var(--lineH,48px));max-height:34vh!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
+#probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back:not(.dzb){display:none!important}
+@media (min-width:821px) and (min-height:561px){#say{bottom:max(28px,var(--corH,0px));left:max(24px,env(safe-area-inset-left))!important;right:auto}#probe{bottom:calc(max(28px,var(--corH,0px)) + var(--lineH,48px))}}
+#bWhy::before{content:'i'}
+/* the number tiles stay whole in the bottom sheet (audit 2: the 34% cap cut them in half): one compact row standing at the foot of the card, the words scroll above it */
+@media (min-height:501px),(max-width:699px){#probe .nums{position:sticky;bottom:-12px;z-index:1;margin:8px -14px -12px;padding:7px 14px 12px;background:linear-gradient(rgba(12,19,27,0),rgb(12,19,27) 7px)}#probe .nums span{padding:5px 8px 6px}#probe .nums b{font-size:21px}#probe .nums small{font-size:10.5px}#probe .nums i{font-size:11px;line-height:1.2;margin-top:2px}#probe .foot{position:sticky;bottom:-12px;z-index:1;margin:8px -14px -12px;padding:7px 14px 12px;background:linear-gradient(rgba(12,19,27,0),rgb(12,19,27) 7px)}#probe .foot .nums{position:static;margin:0;padding:0;background:none}#probe .foot .back{margin-top:7px;min-height:42px}}
+/* only the old "Go back" goes: the level-down button (.dzb) stays, and stands with the number tiles in one foot at the bottom of the card (the quiz's .qn stays hidden: the line below the card carries the same Next button) */</style>
 </head>
 <body>
 <div id="frame"><canvas id="scene" data-feel role="img" aria-label="A human ear, from the folds outside to the snail and the three rings deep in the bone. Tap the bowl, then do what the words say. Hold Space to do the next step with the keyboard, and use the arrow keys to turn it."></canvas></div>
@@ -1075,7 +1079,10 @@ function paceUI() { $('#pace').innerHTML = WHEN.map(c => `<button data-c="${c[0]
 const PF = { bird: 3500, voice: 420, drum: 85 };
 function mood(k) { if (PF[k]) { TN.s = TN.to = placeOf(PF[k]); TN.ta = 1; pace.t = 4.5; } if (k === 'plane') { ET.bulge = 6.4; GAS.on = 1; GAS.p = 1; pace.t = 5; } }
 function setPace(k) { const c = WHEN.find(q => q[0] === k); if (!c) return; const to = k === 'plane' ? 'mid' : 'sna'; if (worldOf(LAY) !== worldOf(to)) { if (trans) return; fade(() => { freeView(to, 1); trans = 0; document.body.style.setProperty('--dim', 0); setPace(k); }); return; } if (LAY !== to) freeView(to); unname(); pace.on = k; mood(k); card('pace', [c[1], '', ...c.slice(3, 5)]); NM.id = 0; paceUI(); feel('tap'); sfx.close('bloom', 0, 0, -.4, .3, 96); }
-const FV = { out: { yaw: 1.16, pitch: .04, zoom: .92, cx: -150, cy: -4, cz: 10, wide: { zoom: 1.02, cz: 46, cy: 8 } }, all: { yaw: .52, pitch: .08, zoom: .92, cx: -52, cy: 8, cz: 0, wide: { zoom: 1.12 } }, can: { yaw: .50, pitch: .08, zoom: 1.06, cx: -62, cy: 8, cz: -2, wide: { zoom: 1.35 } }, mid: { yaw: .30, pitch: .08, zoom: 3.2, cx: 21, cy: 14, cz: 0, wide: { zoom: 5.2, cx: 14 } }, eus: { yaw: .42, pitch: .06, zoom: 2.35, cx: 24, cy: 0, cz: 26, wide: { zoom: 3.4, cy: -2 } }, inn: { yaw: -.10, pitch: .10, zoom: 3.0, cx: 52, cy: 18, cz: -14, wide: { zoom: 4.6 } }, sna: { yaw: 0, pitch: -.30, zoom: 2.0, wide: { zoom: 2.5 } }, rib: { yaw: 0, pitch: -.26, zoom: .92, wide: { zoom: 1.12 } }, hair: { yaw: .30, pitch: .16, zoom: 1.12, cy: -14, wide: { zoom: 1.30 } }, vol: { yaw: .16, pitch: .14, zoom: .92, cx: 16, cy: -10, wide: { zoom: 1.2, cx: 24 } }, bal: { yaw: .80, pitch: .10, pad: .12, fit: [[-120, -10, 0], [120, -10, 0], [0, 168, 0], [0, -200, 0], [0, -10, 186], [0, -10, -158]] } };
+const FV = { out: { yaw: 1.16, pitch: .04, zoom: .92, cx: -150, cy: -4, cz: 10, wide: { zoom: 1.02, cz: 46, cy: 8 } }, all: { yaw: .52, pitch: .08, zoom: .92, cx: -52, cy: 8, cz: 0, wide: { zoom: 1.12 } }, can: { yaw: .50, pitch: .08, zoom: 1.06, cx: -62, cy: 8, cz: -2, wide: { zoom: 1.35 } }, mid: { yaw: .30, pitch: .08, zoom: 3.2, cx: 21, cy: 14, cz: 0, wide: { zoom: 5.2, cx: 14 } }, eus: { yaw: .42, pitch: .06, zoom: 2.35, cx: 24, cy: 0, cz: 26, wide: { zoom: 3.4, cy: -2 } }, inn: { yaw: -.10, pitch: .10, zoom: 3.0, cx: 52, cy: 18, cz: -14, wide: { zoom: 4.6 } }, sna: { yaw: 0, pitch: -.30, zoom: 2.0, wide: { zoom: 2.5 } }, rib: { yaw: 0, pitch: -.26, zoom: .92, wide: { zoom: 1.12 } }, hair: { yaw: .30, pitch: .16, zoom: 1.12, cy: -14, wide: { zoom: 1.30 } }, vol: { yaw: .16, pitch: .14, zoom: .92, cx: 16, cy: -10, wide: { zoom: 1.2, cx: 24 } }, bal: { yaw: .80, pitch: .10, pad: .10, fit: () => BALFIT } };
+// Balance fits the head itself, not a box of six points on its axes: seen at a slant, the back of the head and the nose reach further than those points (audit 2: the
+// head ran off both sides of a phone). Every 6th point of the head mesh, plus a little room below the chin for the neck
+const BALFIT = (() => { const M = MESH.head, P = []; for (let i = 0; i < M.n; i += 6) P.push([M.p[i * 3], M.p[i * 3 + 1], M.p[i * 3 + 2]]); P.push([0, -200, 0]); return P; })();
 const BUT = ['all', 'out', 'can', 'mid', 'inn', 'sna', 'hair', 'bal'];
 function prep(k) { calm(); if (k === 'out') BWL.on = BWL.a = 1; if (k === 'sna') { EA.un = ET.un = 1; look(FV.rib); if (pace.on) mood(pace.on); } if (k === 'bal') Object.assign(HB, { y: 0, p: 0, r: 0, a: 0, w: 0 }); if (k === 'mid') GAS.on = 0; VOL.on = 0; }
 function freeStep(dt) { if (pace.t > 0) { pace.t -= dt; if (pace.on === 'plane') { if (pace.t < 2.4) ET.open = 1; if (pace.t < 1.7 && ET.bulge) { ET.bulge = 0; EA.vib = .8; sfx.close('gulp', 0, -.3, -.4, .1, 2); sfx.close('earpop', .1, 0, -.35, .2); } if (pace.t <= 0) { ET.open = 0; GAS.p = .35; } } else if (pace.t <= 0 && !PT.size) TN.ta = 0; }
@@ -1206,7 +1213,7 @@ const card0 = card;
 card = function (id, N, x, y) {
   const r = card0(id, N, x, y); if (!DZ.ok || QUIZ || !CARD || !dzFree()) return r; const w = dzWhere(id); if (!w || w.url && probe.querySelector('.les')) return r;
   const b = document.createElement('button'); b.className = 'back dzb'; b.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20M11 8.5v5M8.5 11h5"/></svg><span>${w.label}</span>`;
-  b.onclick = e => { e.stopPropagation(); interact(); DZ.id = id; dzGo(w); }; probe.appendChild(b); return r;
+  b.onclick = e => { e.stopPropagation(); interact(); DZ.id = id; dzGo(w); }; const nm = probe.querySelector('.nums'); if (nm) { const f = document.createElement('div'); f.className = 'foot'; nm.before(f); f.append(nm, b); } else probe.appendChild(b); return r;
 };
 // bottom left: the way back out, with where you are
 function dzShow() {
@@ -1434,7 +1441,7 @@ function lkPaint(dt) {
     tags.push([tag, bx, by, s]); }
   // tags beside their ring, on the outer side, and nudged apart so none sits on another
   tags.sort((p, q) => p[2] - q[2]); const put = [];
-  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right ? bx + 12 : bx - 12 - w, y = by - 11; for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26; x = Math.max(6, Math.min(innerWidth - w - 6, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
+  for (const [tag, bx, by, s] of tags) { const w = tag.offsetWidth || 60, right = bx >= cx; let x = right ? bx + 12 : bx - 12 - w, y = by - 11; for (const o of put) if (Math.abs(o[0] - x) < w + 6 && Math.abs(o[1] - y) < 26) y = o[1] + 26; x = Math.max(10, Math.min(innerWidth - w - 10, x)); put.push([x, y]); tag.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; tag.style.opacity = s >= 1 ? 1 : 0; }
 }
 { const p0 = paint; let t0 = 0; paint = function () { p0.apply(this, arguments); const t = performance.now() / 1000, dt = t0 ? Math.min(.05, t - t0) : .016; t0 = t; lkPaint(dt); }; }
 // ── one scene to the next
@@ -1531,6 +1538,7 @@ function update(dt) {
     const u = 1 - Math.exp(-dt * HOLD.k), s = HOLD.q[0] * T.q[0] + HOLD.q[1] * T.q[1] + HOLD.q[2] * T.q[2] + HOLD.q[3] * T.q[3] < 0 ? -1 : 1, q = HOLD.q.map((v, i) => lerp(v, T.q[i] * s, u)), l = Math.hypot(...q); HOLD.q = q.map(v => v / l); HOLD.o = HOLD.o.map((v, i) => lerp(v, T.o[i], u)); HOLD.z = Math.exp(lerp(Math.log(HOLD.z), Math.log(T.z), u)); }
   for (const k in LW) LW[k] = Math.abs(LAYER[k] - LW[k]) < .004 ? LAYER[k] : ez(LW[k], LAYER[k], 3.6);
   titleY = ez(titleY, !live && portrait && !CLEAN ? 1 : 0, 1.8); if (time - roomT > .25) { roomT = time; const on = (CARD || !sayEl.classList.contains('off')) && !document.body.classList.contains('clean') && live, bare = document.body.classList.contains('clean') || CLEAN;
+    { let top = innerHeight; if (!bare) for (const c of document.querySelectorAll('#cL,#cP')) { const q = getComputedStyle(c), cr = c.getBoundingClientRect(); if (q.display !== 'none' && q.visibility !== 'hidden' && cr.height > 2) top = Math.min(top, cr.top); } document.documentElement.style.setProperty('--corH', top < innerHeight ? Math.round(innerHeight - top + 10) + 'px' : '0px'); }   // the corner's height (Back out, or the Views and When lists open on a desktop): the line and the card stand above it
     document.documentElement.style.setProperty('--lineH', Math.round(sayEl.getBoundingClientRect().bottom - sayH.getBoundingClientRect().top + 10) + 'px');
     // the room the model has: below the mark, above the line (or the card or the open sheet), in a portrait window
     const r = on ? (CARD ? probe : sayEl).getBoundingClientRect() : null, b = portrait ? bare ? 0 : 66 : 0, low = portrait ? r ? Math.min(H - 62, r.top - 8) : bare ? H : H - 62 : H, need = NEED[LAY] * CAM.s * CT.zoom; tyW = portrait ? clamp(((b + low) / 2) / H, .3, .74) : TY; if (!live) titleB = $('#title .hint').getBoundingClientRect().bottom; CAM.tyW = portrait ? tyW : TY; fitW = fitView(portrait ? b : 64, portrait ? low : H - 24) ? 1 : portrait ? live ? clamp((low - b) / need, .5, 1) : .86 : 1; if (s && sayEl.dataset.g === 'pull' && s.hint && !ST.win) { const q = s.hint(); if (q) sayEl.style.setProperty('--dir', (Math.round((Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4).toFixed(2) + 'rad'); } }
