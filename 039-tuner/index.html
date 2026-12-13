@@ -608,7 +608,7 @@ const S = {
   lastHeard: -9, level: 0,
   inTune: false, inSince: -1, lastIn: -9, offSince: -1,
   ref: null,             // the note being played: { i, m, until }
-  capoQ: { asked: false, votes: [], ask: 0, plucked: false, m: 0 },
+  capoQ: { asked: false, votes: [], ask: 0, plucked: false, m: 0, st: 0 },
   t: 0
 };
 function resetTuned() { S.tuned = new Array(6).fill(false); S.tunedAt = new Array(6).fill(-9); S.inTune = false; S.inSince = -1; S.capoQ.votes = []; }
@@ -761,18 +761,22 @@ function judge(s) {
   }
   capoWatch(h, s);
 }
-// a capo noticed by itself, only by asking once: two plucks of different notes that both sit the same number of frets above a string
+// a capo noticed by itself, only by asking once: three plucks, of at least two different notes, that each ring steadily for
+// half a second within a quarter of a semitone of the same number of frets above a string (a room's hum or a phone's tone
+// held near a fretted note once is not enough)
 function capoWatch(h, s) {
   const q = S.capoQ;
   if (q.plucked && Math.abs(h - q.m) > .5) q.plucked = false;   // another note is a new pluck, whether or not the tracker heard an attack
-  if (q.asked || q.ask || PREF.capo || CHROM() || S.lock >= 0 || !s.steady || q.plucked) return;
+  if (q.asked || q.ask || PREF.capo || CHROM() || S.lock >= 0 || q.plucked) return;
+  if (!s.steady || Math.abs(h - q.m) > .5) { q.m = h; q.st = S.t; return; }
+  if (S.t - q.st < .5) return;
   let near = 1e9; for (let k = 0; k < NSTR(); k++) near = Math.min(near, Math.abs(h - tgtM(k)));
-  q.plucked = true; q.m = h;
-  if (near < .6) { q.votes.push({ pc: -1, ns: [] }); if (q.votes.length > 4) q.votes.shift(); return; }
-  const ns = []; for (let n = 1; n <= CAPO_MAX; n++) for (let k = 0; k < NSTR(); k++) if (Math.abs(h - (openM(k) + n)) < .35) { ns.push(n); break; }
-  q.votes.push({ pc: ((Math.round(h) % 12) + 12) % 12, ns }); if (q.votes.length > 4) q.votes.shift();
-  const vs = q.votes.slice(-3).filter(v => v.ns.length);
-  for (let n = 1; n <= CAPO_MAX; n++) { const hit = vs.filter(v => v.ns.includes(n)); if (hit.length >= 2 && new Set(hit.map(v => v.pc)).size >= 2) { q.ask = n; ui(); return; } }
+  q.plucked = true;
+  if (near < .6) { q.votes.push({ pc: -1, ns: [] }); if (q.votes.length > 5) q.votes.shift(); return; }
+  const ns = []; for (let n = 1; n <= CAPO_MAX; n++) for (let k = 0; k < NSTR(); k++) if (Math.abs(h - (openM(k) + n)) < .25) { ns.push(n); break; }
+  q.votes.push({ pc: ((Math.round(h) % 12) + 12) % 12, ns }); if (q.votes.length > 5) q.votes.shift();
+  const vs = q.votes.slice(-4).filter(v => v.ns.length);
+  for (let n = 1; n <= CAPO_MAX; n++) { const hit = vs.filter(v => v.ns.includes(n)); if (hit.length >= 3 && new Set(hit.map(v => v.pc)).size >= 2) { q.ask = n; ui(); return; } }
 }
 
 // ── ?testtone: a synthetic guitar, out of tune, plucked into the same engine while a pretend player turns each peg
@@ -815,7 +819,8 @@ function vUpdate(dt) {
     v.stream.push(x);
   }
   if (!v.on || S.ref || S.t < v.hush || S.t < v.next || NSTR() === 0 && !CHROM()) return;
-  const i = CHROM() ? 0 : S.lock >= 0 ? S.lock : nextStr(); if (i < 0) { v.next = S.t + 3; return; }
+  // a capo the tuner has not been told about: the player tries one string after another, as people do when it reads wrong
+  const i = CHROM() ? 0 : S.lock >= 0 ? S.lock : v.capo !== PREF.capo ? (v.cyc = ((v.cyc || 0) + 1)) % NSTR() : nextStr(); if (i < 0) { v.next = S.t + 3; return; }
   vPluck(i, v.det[i]);
   v.det[i] = Math.abs(v.det[i]) < 4 ? 0 : -v.det[i] * .42 + (v.det[i] > 0 ? -.6 : .6);   // the pretend player turns the peg, a little past
   v.next = S.t + 2.4;
@@ -910,6 +915,7 @@ function readout() {
     const c = Math.round(cents), a = Math.abs(cents);
     if (inT || a <= IN_ENTER) { word = 'In tune'; col = OKC; sub = c === 0 ? 'right on it' : `${Math.abs(c)} cent${Math.abs(c) === 1 ? '' : 's'} ${c < 0 ? 'flat' : 'sharp'}`; }
     else if (CHROM()) { word = c < 0 ? `${-c} cents flat` : `${c} cents sharp`; col = GOLD; sub = ''; }
+    else if (a > 60 && S.lock < 0) { word = 'Far off'; col = MUTE; sub = 'tap the string you are tuning'; }   // more than half a semitone from every string: no Tighten or Loosen
     else { word = cents < 0 ? 'Tighten' : 'Loosen'; col = GOLD; sub = `${Math.abs(c)} cents ${c < 0 ? 'flat' : 'sharp'}`; }
     if (!heard) col = MUTE;
   }
