@@ -234,6 +234,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
 #card.wide{max-height:calc(100dvh - 90px)!important}
 #sheet{position:fixed;z-index:8;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box;width:min(460px,calc(100vw - 24px));max-height:var(--bandH);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 44px 12px 14px;border-radius:16px;background:rgba(22,14,8,.97);border:1px solid rgba(242,181,68,.35);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .25s,transform .25s}
 #sheet:not(.on){opacity:0;transform:translateY(8px);pointer-events:none}
+#sheet.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.15));mask-image:linear-gradient(#000 calc(100% - 34px),rgba(0,0,0,.15))}
 #sheet b{display:block;font:400 19px/1.15 var(--serif);margin-bottom:4px}#sheet p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
 #sheet .x{all:unset;cursor:pointer;position:absolute;top:6px;right:6px;width:34px;height:34px;display:grid;place-items:center;font-size:20px;color:var(--ink)}
 /* the moments between plays: goals and paths, the spotter's list, the year, naming your colony, the doors */
@@ -358,6 +359,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <li><b>The colony.</b> Up to about 60,000 workers in summer, with a few hundred drones (MAAREC); 40,000–60,000 at the June peak (Cornell). A summer worker lives about six weeks, a winter bee up to six months (MAAREC); winter bees tracked by radio tags lived 143 days on average (Apidologie 2024). Workers take 21 days from egg to adult, queens 16, drones 24 (Goodman 2014). A queen lays up to 1,500–2,000 eggs a day.</li>
     <li><b>Food.</b> Nectar is 70–80% water and ripe honey about 18% (Natural History Museum). A colony gathers 15–55 kg of pollen a year (UF/IFAS). A British colony needs about 16–20 kg of honey for the winter (National Bee Unit); in the north-eastern US at least 36 kg, 80 lb (Cornell). About 8 kg of honey makes 1 kg of wax.</li>
     <li><b>Your colony’s year</b> is a small model, and its numbers are our estimates built on these sources. A forager carries about 30 µL of nectar (Nicolson et al. 2013), about 10 mg of sugar at a typical 30% (Mitchell 2019); she flies at about 7 m/s (Wenner 1963) and burns about 0.3 mg of sugar a kilometre going out and 0.6 mg coming home loaded (Seeley 1985–86, via Baveco et al. 2016). Each trip is the flight plus about 30 minutes on the flowers, over a 9-hour day, by about 15,000 foragers, and 1 kg of honey holds about 0.8 kg of sugar. Half of all trips go no further than 1.7 km (Visscher &amp; Seeley 1982). Room: in a two-year study 10 of 12 colonies in small hives swarmed, against 2 of 12 in big ones (Loftus, Smith &amp; Seeley 2016); a crowded brood nest is what starts queen rearing (Mississippi State P2941); a swarm takes the old queen and about two-thirds of the workers (Seeley 2010). The chance that a split colony swarms (1 in 12), each region’s honey outside the main flow, the days of the flow and what the cluster eats by spring (12 kg in the UK, 15 in central Europe, 22 in the eastern US, 9 in the western US, 11 in south-east Australia) are our estimates. What a colony needs for winter is sourced per region: the UK about 16–20 kg (National Bee Unit), central Europe about 20 kg or more (LWG), the eastern US at least 36 kg (Cornell), south-east Australia at least 18 kg (Goodman 2014). A typical crop: about 11 kg (25 lb) of surplus in the UK (BBKA), 22 kg (48 lb) a colony in the US in 2025 (USDA NASS 2026).</li>
+    <li><b>The steps’ numbers.</b> Her weeks run at about a day every half second while you hold. Ripe honey is sealed at about 18% water (Natural History Museum). In the dance, each second of waggling is about 700 m for the first kilometre (Kohl &amp; Rutschmann 2021), and the angle from straight up is the angle from the sun (von Frisch 1967). On a cold night the cluster forms below about 14 °C and its outer bees stay above about 9 °C (Stabentheiner et al. 2003); heater bees shiver their flight muscles, wings still (Stabentheiner, Kovac &amp; Brodschneider 2010).</li>
     <li><b>Jobs by age.</b> A worker cleans cells in her first few days, nurses from about day 4 to 12, builds, stores and guards from about 12 to 21, and forages from about day 21 to the end of her life; the ages bend to what the colony needs (Seeley 1982; Johnson 2010). The age a card gives is our estimate from her job.</li>
     <li><b>Queen and drone.</b> A queen mates in flight, about a week old, with about 12 drones (6 to more than 20), and stores their sperm for life (Simone-Finstrom &amp; Tarpy 2018; Huang, MSU). Her mandibular pheromone holds the colony together (Slessor et al. 1988). Drones come from unfertilised eggs; they cannot sting, since a sting is a changed egg-laying tube; they die in mating, and are turned out in autumn (MAAREC).</li>
     <li><b>Piping.</b> Before a swarm lifts off, workers pipe for about an hour, pulses rising to about 200–250 Hz, the signal to warm up for lift-off (Seeley &amp; Tautz 2001, as summarised by Bell, Kietzman &amp; Nieh 2024; Rangel &amp; Seeley 2008). A new queen toots, a long note then short ones at about 350–500 Hz, and queens still in their cells answer by quacking, lower and under 0.2 s (Michelsen et al. 1986, via a 2021 review in Apidologie). These pitches vary from bee to bee and with temperature.</li>
@@ -2272,7 +2274,7 @@ function layout() {
     }
     MAP.R = D / 2; MAP.x = W / 2; MAP.y = top + MAP.R;
     LAY.whenY = MAP.y + MAP.R + 4; LAY.sayY = LAY.whenY;
-    AREA = { x0: 0, x1: W, y0: MAP.y + MAP.R + (ui ? 8 : 46), y1: H - band };
+    AREA = { x0: 0, x1: W, y0: MAP.y + MAP.R + (ui ? 6 + 10 : 46), y1: H - band };   // the dial is drawn to R + 6: a 10 px gap, then the comb's window
     LAY.sayX = W / 2;
   } else {
     const t0 = 74;
@@ -2283,10 +2285,10 @@ function layout() {
   MAP.rim = clamp(MAP.R * .13, 12, 26); MAP.RL = MAP.R - MAP.rim;
   if (portrait) Object.assign(CLIP, { x0: 0, y0: Math.round(AREA.y0 - 4), x1: W, y1: H }); else Object.assign(CLIP, { x0: 0, y0: 0, x1: Math.round(MAP.x - MAP.R - 10), y1: H });
   const aw = AREA.x1 - AREA.x0, ah = AREA.y1 - AREA.y0;
-  home.s = Math.min(aw / (CW + 30), ah / (CH + 26)); home.x = CW / 2 - 6; home.y = CH / 2;
+  home.s = Math.min(aw / (CW + 30), ah / (CH + (portrait && ui ? 52 : 26)));   // in portrait the frame's top edge stays below the dial too home.x = CW / 2 - 6; home.y = CH / 2;
   VC.x = (AREA.x0 + AREA.x1) / 2; VC.y = (AREA.y0 + AREA.y1) / 2;
   if (!camMovedByUser) { cam.x = home.x; cam.y = home.y; cam.s = home.s; }
-  CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
+  CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (portrait && ui) CLIP.y0 = Math.max(CLIP.y0, Math.round(MAP.y + MAP.R + 6 + 10)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
   root.setProperty('--whenX', FX + MAP.x + 'px'); root.setProperty('--whenY', FY + LAY.whenY + 'px');
   placeGauge(); landCache.clear(); landField = null; mapDirty = true; combDirty = true; comb2 = null;
 }
@@ -2399,7 +2401,9 @@ function say(title, line, btn, tag, q) {
 sayBtn.addEventListener('click', e => { e.stopPropagation(); const f = SAY.fn; feel('tap'); sound.unlock(); if (f) f(); });
 // the (i): the why of this step, in a sheet no taller than the band
 const sheetEl = $('#sheet'), sheetOpen = () => sheetEl.classList.contains('on');
-function sheetShow() { sheetEl.querySelector('b').textContent = SAY.whyT; sheetEl.querySelector('p').innerHTML = SAY.why; }
+function sheetShow() { sheetEl.querySelector('b').textContent = SAY.whyT; sheetEl.querySelector('p').innerHTML = SAY.why; sheetEl.scrollTop = 0; requestAnimationFrame(sheetMore); }
+function sheetMore() { sheetEl.classList.toggle('more', sheetEl.scrollTop + sheetEl.clientHeight < sheetEl.scrollHeight - 2); }   // a soft fade at the bottom edge, only while there is more to scroll
+sheetEl.addEventListener('scroll', sheetMore, { passive: true }); addEventListener('resize', () => { if (sheetOpen()) sheetMore(); });
 function sheetToggle(v) { const on = v === undefined ? !sheetOpen() : v; if (on && !SAY.why) return; if (on) { closeCard(); sheetShow(); } sheetEl.classList.toggle('on', on); sheetEl.setAttribute('aria-hidden', !on); sayW.classList.toggle('on', on); }
 sayW.addEventListener('click', e => { e.stopPropagation(); feel('tap'); sheetToggle(); });
 sheetEl.querySelector('.x').addEventListener('click', e => { e.stopPropagation(); sheetToggle(false); });
@@ -2481,7 +2485,8 @@ function drawOv() {
   const F = (x, y) => [(x + FX).toFixed(1), (y + FY).toFixed(1)];
   const showDance = DANCE && (READ.on || SEL.bee === DANCE.b) && !document.body.classList.contains('clean');
   if (showDance) {
-    const d = DANCE, a = HiveMath.danceAngle(d.p.bearing, SUN.az), [sx, sy] = W2S(d.x0, d.y0), L = clamp(cam.s * 30, 64, 120);
+    const d = DANCE, a = HiveMath.danceAngle(d.p.bearing, SUN.az), [sx, sy] = W2S(d.x0, d.y0), L = Math.max(36, Math.min(clamp(cam.s * 30, 64, 120), (sy - CLIP.y0 - 24) / 1.15));   // "up = the sun" stays inside the comb's window, clear of the dial
+    s += `<defs><clipPath id="ovc"><rect x="${(CLIP.x0 + FX).toFixed(1)}" y="${(CLIP.y0 + FY).toFixed(1)}" width="${(Math.min(W, CLIP.x1) - CLIP.x0).toFixed(1)}" height="${(Math.min(H, CLIP.y1) - CLIP.y0).toFixed(1)}"/></clipPath></defs><g clip-path="url(#ovc)">`;
     const [x0, y0] = F(sx, sy), ux = Math.sin(a * RAD), uy = -Math.cos(a * RAD);
     s += `<path class="under" d="M${x0},${y0} L${x0},${(sy - L * 1.15 + FY).toFixed(1)}"/><path class="up" d="M${x0},${y0} L${x0},${(sy - L * 1.15 + FY).toFixed(1)}"/>`;
     s += `<text x="${x0}" y="${(sy - L * 1.15 + FY - 8).toFixed(1)}" text-anchor="middle">up = the sun</text>`;
@@ -2492,6 +2497,7 @@ function drawOv() {
       const anc = a >= 0 ? 'start' : 'end', ty = ey + (uy > .3 ? 16 : uy < -.3 ? -12 : -6) + (Math.abs(ux) < .3 ? 14 : 0), ex2 = Math.abs(ux) < .3 ? ex + (a >= 0 ? 12 : -12) : ex;
       s += `<text class="big" x="${ex2.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anc}">${lab}</text><text x="${ex2.toFixed(1)}" y="${(ty + 16).toFixed(1)}" text-anchor="${anc}">waggling ${tsec.toFixed(1)} s</text>`;
     }
+    s += '</g>';
   }
   if (GUIDE.on) s += guideGlow(); else s += freeGlow();
   if (SEL.bee && SEL.bee.kind === 0 && !SEL.bee.hide && SEL.bee.role !== 'cluster' && cardOpen) { const b = SEL.bee, d = beeDay(b), [bx, by] = W2S(b.x, b.y); s += `<text x="${(bx + FX).toFixed(1)}" y="${(by + FY - 9 * cam.s - 8).toFixed(1)}" text-anchor="middle">Day ${Math.round(d)} · ${jobOf(d)}</text>`; }
@@ -2711,16 +2717,17 @@ function wildTarget() { const v = WILDON.filter(v => v.vis).sort((a, b) => MET.h
 function tapAt(x, y) { if (now - (GUIDE.tapT || -9) < 1.5) return; GUIDE.tapT = now; lastTap = { t: 0, x: -99, y: -99 }; if (hitMap(x, y)) tapMap(x, y); else tapComb(x, y); }
 // The guided year (Show me): eight steps, one action each, on the comb or the map. Three of them are choices, and what you
 // choose carries through the year: where the foragers fly, how much room the colony has, how much honey you take.
-const WHY = {
-  bee: ['One bee', 'A worker’s job changes as she ages. She cleans cells for her first days, nurses the brood to about day 12, builds comb, stores and guards to about day 21, then flies out to forage for the rest of her life, about six weeks in summer. The ages bend to what the colony needs (Seeley 1982; Johnson 2010). Two fingers move and zoom the comb.'],
-  weeks: ['Her weeks', 'Hold a finger on the comb and her days run on, about a day every half second. Watch her job change: cleaner, nurse, builder, guard, forager. Her ages here are our estimate from her job.'],
-  dance: ['Her dance', 'Straight up the comb stands for the sun. The angle of her waggle run from straight up is the angle of the flowers from the sun (von Frisch 1967). The longer she waggles, the further away they are: up to a kilometre, each second of waggling is about 700 m (Kohl &amp; Rutschmann 2021). The rings on the map give kilometres and seconds.'],
-  send: ['Their flowers', 'How it is worked out (our estimate): a forager carries about 30 µL of nectar (Nicolson et al. 2013), about 10 mg of sugar at a typical 30% (Mitchell 2019). She flies at about 7 m/s (Wenner 1963) and burns about 0.3 mg of sugar a kilometre going out and 0.6 mg coming home loaded (from Seeley 1985–86, via Baveco et al. 2016). Each trip is the flight plus about 30 minutes at the flowers, over a 9-hour day, by about 15,000 foragers; 1 kg of honey holds about 0.8 kg of sugar. Half of all trips go no further than 1.7 km (Visscher &amp; Seeley 1982).'],
-  room: ['Make room', 'A crowded brood nest is what starts a colony raising new queens to swarm (Mississippi State Extension P2941). In a two-year study, 10 of 12 colonies in small hives swarmed, against 2 of 12 in big ones (Loftus, Smith &amp; Seeley 2016). A swarm takes the old queen and about two-thirds of the workers (Seeley 2010). Splitting a colony yourself rarely leads to a swarm that year: that chance, and the honey each choice costs, are our estimates.'],
-  honey: ['Ripe honey', 'Nectar comes in as 70–80% water. The bees fan it with their wings until it is about 18% water, then seal each cell with wax (Natural History Museum). At that strength it keeps without going off. Your colony’s honey this year is our estimate, from your choices and the region’s honey flow.'],
-  take: ['Your share', 'What a colony needs to see the winter through, by region: the UK about 16–20 kg (National Bee Unit); central Europe about 20 kg or more (LWG Bayern); the eastern US at least 36 kg, 80 lb (Cornell); south-east Australia at least 18 kg (Goodman 2014); the mild western US less. How much yours eats this winter is our estimate. A typical crop to take: about 11 kg in the UK (BBKA), 22 kg in the US (USDA NASS 2026).'],
-  winter: ['Cold night', 'Brood must stay at 34–35 °C. Heater bees make the heat by shivering their flight muscles, wings still, and every bit of heat costs honey (Stabentheiner, Kovac &amp; Brodschneider 2010). The cluster forms below about 14 °C and its outer bees stay above about 9 °C (Stabentheiner et al. 2003).'],
+const WHY = {   // the why behind each (i): a few short sentences that fit the sheet; the numbers and their sources are in About, under Your colony's year
+  bee: ['One bee', 'A worker changes jobs as she ages: cleaner, nurse, builder, guard, then forager for the rest of her life, about six weeks in summer. Following one bee shows how the whole colony shares its work. Sources in About.'],
+  weeks: ['Her weeks', 'Holding runs her days on, about one every half second. Her jobs follow her age, but bend to what the colony needs. Her age here is our estimate. Sources in About.'],
+  dance: ['Her dance', 'Straight up the comb stands for the sun. The angle of her waggle run is the angle of the flowers from the sun, and each second of waggling is about 700 m. That is how the colony finds where to feed. Sources in About.'],
+  send: ['Their flowers', 'Nearer flowers mean more trips a day and less sugar burned flying, so more honey. Pollen feeds the brood but makes none. The kilograms are our estimate. Sources in About.'],
+  room: ['Make room', 'A crowded colony raises new queens and swarms: the old queen leaves with about two-thirds of the workers, and most of the year’s honey goes with them. Room makes a swarm far less likely. Sources in About.'],
+  honey: ['Ripe honey', 'Nectar comes in as 70–80% water. The bees fan it to about 18% and seal each cell, and then it keeps all winter. Your colony’s honey is our estimate, from your choices. Sources in About.'],
+  take: () => { const r = WINTER[LOC.region]; return ['Your share', `What you leave is all they eat until spring. A colony here needs ${r.need} for winter (${r.src}). Take more and the crop is bigger, and so is the risk. Sources in About.`]; },
+  winter: ['Cold night', 'Brood must stay at 34–35 °C. Heater bees make the heat by shivering their flight muscles, and every bit of it costs honey. Run out of honey and the cluster starves. Sources in About.'],
 };
+const whyOf = id => typeof WHY[id] === 'function' ? WHY[id]() : WHY[id];
 const JOBLINE = { cleaner: 'She cleans and polishes empty cells, ready for the queen to lay in.', nurse: 'She feeds the larvae, from glands in her head.', builder: 'She makes wax from glands under her abdomen and builds comb.', guard: 'She guards the door, checking each bee by her smell.', forager: 'She flies out for nectar, pollen, water and resin.' };
 const STEPH = {};
 const workerOK = b => b && b.kind === 0 && b.role !== 'cluster';
@@ -2830,9 +2837,9 @@ function guideTick(dt) {
   if (!dragging && !YT.on && GUIDE.m !== null && !GUIDE.ok && Math.abs(angDiff(TM.m * 30, GUIDE.m * 30)) > 12) { setMonth(GUIDE.m); if (GUIDE.h !== null && GUIDE.h !== undefined) setHour(GUIDE.h); pillTip('The year moves on when this step is done.'); }
   if (!GUIDE.ok && !YT.on && s.check()) {
     GUIDE.ok = true; const [t, l] = s.done(); feel('good'); sound.chime(); chipsOff(); pillSet(l);
-    goalSet('✓ ' + kick(GUIDE.i), t, s.last ? ['Your colony', () => finishYear()] : ['Next', guideNext], WHY[s.id], true); goalCheck(); return;
+    goalSet('✓ ' + kick(GUIDE.i), t, s.last ? ['Your colony', () => finishYear()] : ['Next', guideNext], whyOf(s.id), true); goalCheck(); return;
   }
-  if (!GUIDE.ok) { const w = s.words(); goalSet(kick(GUIDE.i), w[0], w[1] || null, WHY[s.id], false); }
+  if (!GUIDE.ok) { const w = s.words(); goalSet(kick(GUIDE.i), w[0], w[1] || null, whyOf(s.id), false); }
 }
 function guideGlow() { const s = stepNow(); if (!s || GUIDE.ok || !started && s.id !== 'bee' || cardOpen || YT.on) return ''; return s.glow ? s.glow() : ''; }   // the first bee glows under the title card too
 
@@ -3447,9 +3454,9 @@ const FREE = { btn: null, btnT: 0, line: '', goal: null, pick: null, pend: '' };
 function goalRefresh() {
   if (GUIDE.on || EMBED) return; document.body.classList.add('free');
   const c = goalCount(), k = `Free play · ${c[0]} of ${c[1]} goals`;
-  if (READ.on && READ.step !== 'done') { FREE.goal = null; goalSet(k, 'Tap the map where her dance points', ['Show me', () => reveal(), true], WHY.dance); return; }
-  if (WARM.on) { FREE.goal = null; goalSet(k, 'Hold the cluster to keep the brood warm', null, WHY.winter); return; }
-  if (swarm.on) { FREE.goal = null; goalSet(k, 'Watch the swarm leave', null, WHY.room); return; }
+  if (READ.on && READ.step !== 'done') { FREE.goal = null; goalSet(k, 'Tap the map where her dance points', ['Show me', () => reveal(), true], whyOf('dance')); return; }
+  if (WARM.on) { FREE.goal = null; goalSet(k, 'Hold the cluster to keep the brood warm', null, whyOf('winter')); return; }
+  if (swarm.on) { FREE.goal = null; goalSet(k, 'Watch the swarm leave', null, whyOf('room')); return; }
   if (FREE.btn && now < FREE.btnT) { goalSet(k, FREE.line, [FREE.btn[0], () => { const f = FREE.btn[1]; FREE.btn = null; f(); goalRefresh(); }], null); return; }
   FREE.btn = null; const g = FREE.pick && !FREE.pick.done() ? FREE.pick : goalNext(); FREE.goal = g;
   if (!g) { goalSet(k, 'Play freely: the year is yours', [winterMode() ? 'Cold night' : 'Dance', () => winterMode() ? startWarm() : startRead()], ['Free play', 'Turn the year on the rim of the map, swipe the sun for the hour, tap a flower patch to send foragers, and hold the cluster on a winter night. The Menu has the rest.']); return; }
@@ -3599,7 +3606,7 @@ function boot() {
   if (params.has('swarm')) { start(); setTimeout(() => { startSwarm(); }, 300); }
   if (params.has('watch')) watchOn();
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; } };
+  window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
   window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 boot();
