@@ -3425,13 +3425,13 @@ function finishYear() {
 const nDance = () => ['dance:1', 'dance:2', 'dance:3'].filter(isFound).length;
 const GOALS = [
   { id: 'year', h: 'Bring a colony through the year', hint: 'Show me takes you through it in eight steps, with three choices that carry to winter.', btn: 'Show me', go: () => guideStart(), done: () => !!J.g.year },
-  { id: 'dance3', h: () => `Read three waggle dances (${nDance()} of 3)`, hint: 'Tap Dance: a scout dances on the comb. Tap the map where she points.', btn: 'Dance', go: () => { if (winterMode() || !bloomingNow().length) goSeason('summer'); else if (isNight()) setHour(10.5); startRead(); }, done: () => nDance() >= 3 },
-  { id: 'jobs', h: 'Follow one bee through all five jobs', hint: 'Tap a young worker near the brood, then hold a finger on the comb: her weeks run on, and her job changes.', btn: 'Go', go: () => { if (winterMode()) goSeason('summer'); const b = introBee(); if (b) tapBeeNow(b); closeCard(); }, done: () => JOBS.every(([k]) => isFound('job:' + k)), glow: () => { const b = workerOK(FB.b) ? FB.b : introBee(); return b && ringW(b.x, b.y, 11); } },
+  { id: 'dance3', h: () => `Read three waggle dances (${nDance()} of 3)`, hint: 'Tap Dance: a scout dances on the comb. Tap the map where she points.', btn: 'Dance', go: () => { if (winterMode() || !bloomingNow().length) goSeason('summer'); else if (isNight()) setHour(10.5); FREE.pend = 'dance'; }, done: () => nDance() >= 3 },
+  { id: 'jobs', h: 'Follow one bee through all five jobs', hint: 'Tap a young worker near the brood, then hold a finger on the comb: her weeks run on, and her job changes.', btn: 'Go', go: () => { if (winterMode()) goSeason('summer'); FREE.pend = 'jobs'; }, done: () => JOBS.every(([k]) => isFound('job:' + k)), glow: () => { const b = workerOK(FB.b) ? FB.b : introBee(); return b && ringW(b.x, b.y, 11); } },
   { id: 'crop', h: 'Take a crop, and still see winter through', hint: 'In a guided year, take 5 kg or more and leave the colony enough to eat by spring.', btn: 'Show me', go: () => guideStart(), done: () => !!J.g.crop },
   { id: 'noswarm', h: 'Keep your colony from swarming', hint: 'In a guided year, give them room in swarm season. Even then a few colonies swarm.', btn: 'Show me', go: () => guideStart(), done: () => !!J.g.noswarm },
   { id: 'swarmw', h: 'Watch a swarm leave', hint: 'Leave a colony crowded in a guided year, or tap Go: queen cells, then the swarm.', btn: 'Go', go: () => { setPhase('swarm'); FREE.pend = 'swarm'; }, done: () => !!J.g.swarmw },
   { id: 'laying', h: 'Spot the queen laying an egg', hint: 'She is the longest bee, with a ring of workers round her. Tap her as she backs into a cell.', btn: 'Go', go: () => { if (!PR.brood || winterMode()) goSeason('spring'); FREE.pend = 'queen'; }, done: () => isFound('spot:laying'), glow: () => queen && !queen.hide && ringW(queen.x, queen.y, 12) },
-  { id: 'wasp', h: 'See a guard turn away a wasp', hint: 'Late summer and autumn: wasps come to the door. Tap the wasp as a guard meets it.', btn: 'Go', go: () => { if (!inM(7, 10.5) || winterMode()) goSeason('late'); if (isNight()) setHour(11); waspGo(); camTo(40, ENY - 14, Math.max(cam.s, home.s * 2.6)); camMovedByUser = true; }, done: () => isFound('spot:wasp'), glow: () => WASP.on ? ringW(WASP.x, WASP.y, 10) : ringW(10, ENY, 16) },
+  { id: 'wasp', h: 'See a guard turn away a wasp', hint: 'Late summer and autumn: wasps come to the door. Tap the wasp as a guard meets it.', btn: 'Go', go: () => { if (!inM(7, 10.5) || winterMode()) goSeason('late'); if (isNight()) setHour(11); FREE.pend = 'wasp'; }, done: () => isFound('spot:wasp'), glow: () => WASP.on ? ringW(WASP.x, WASP.y, 10) : ringW(10, ENY, 16) },
   { id: 'wild', h: 'Meet a wild bee on the flowers', hint: 'Other bees, most living alone, use the same flowers. Tap one on the map.', btn: 'Go', go: () => { if (!wildTarget()) goSeason('summer'); if (isNight()) setHour(11); }, done: () => isFound('wild:bee'), glow: () => { const v = wildTarget(); if (!v) return null; const [x, y] = wildXY(v); return { x: x + FX, y: y + FY, r: 16 }; } },
 ];
 const gH = g => typeof g.h === 'function' ? g.h() : g.h;
@@ -3443,7 +3443,7 @@ function goalCheck() {
   if (!GUIDE.on) goalRefresh();
 }
 // the goal box in free play: what is happening now, else the next goal
-const FREE = { btn: null, btnT: 0, line: '', goal: null, pend: '' };
+const FREE = { btn: null, btnT: 0, line: '', goal: null, pick: null, pend: '' };   // pick: the goal you chose (a door), until it is done
 function goalRefresh() {
   if (GUIDE.on || EMBED) return; document.body.classList.add('free');
   const c = goalCount(), k = `Free play · ${c[0]} of ${c[1]} goals`;
@@ -3451,9 +3451,9 @@ function goalRefresh() {
   if (WARM.on) { FREE.goal = null; goalSet(k, 'Hold the cluster to keep the brood warm', null, WHY.winter); return; }
   if (swarm.on) { FREE.goal = null; goalSet(k, 'Watch the swarm leave', null, WHY.room); return; }
   if (FREE.btn && now < FREE.btnT) { goalSet(k, FREE.line, [FREE.btn[0], () => { const f = FREE.btn[1]; FREE.btn = null; f(); goalRefresh(); }], null); return; }
-  FREE.btn = null; const g = goalNext(); FREE.goal = g;
+  FREE.btn = null; const g = FREE.pick && !FREE.pick.done() ? FREE.pick : goalNext(); FREE.goal = g;
   if (!g) { goalSet(k, 'Play freely: the year is yours', [winterMode() ? 'Cold night' : 'Dance', () => winterMode() ? startWarm() : startRead()], ['Free play', 'Turn the year on the rim of the map, swipe the sun for the hour, tap a flower patch to send foragers, and hold the cluster on a winter night. The Menu has the rest.']); return; }
-  goalSet(k, gH(g), [g.btn, () => { start(); sound.unlock(); g.go(); goalRefresh(); }], [gH(g).replace(/ \(.*\)$/, ''), g.hint + ' Goals and paths, in the Menu, lists them all.']);
+  goalSet(k, gH(g), [g.btn, () => { start(); sound.unlock(); FREE.pick = g; g.go(); goalRefresh(); }], [gH(g).replace(/ \(.*\)$/, ''), g.hint + ' Goals and paths, in the Menu, lists them all.']);
 }
 function freeGlow() {
   if (!started || cardOpen || READ.on || CLEAN) return ''; const g = FREE.goal; if (!g || !g.glow) return '';
@@ -3531,7 +3531,7 @@ glEl.addEventListener('click', e => {
   if (b.dataset.ph) { glClose(); if (GUIDE.on) guideEnd(true); setPhase(b.dataset.ph); return; }
   if (b.dataset.r) { glClose(); if (GUIDE.on) guideEnd(true); setRegion(b.dataset.r, b.dataset.r === GUESS.region); pillTip(`The hive is in ${REGIONS[b.dataset.r].name}.`, 2400); return; }
   if (b.dataset.step) { glClose(); if (WATCH) watchOff(); const i = +b.dataset.step; if (!GUIDE.on) guideStart(i); else guideGo(i); return; }
-  if (d && d.startsWith('goal:')) { glClose(); const g = GOALS.find(x => x.id === d.slice(5)); if (g) g.go(); goalRefresh(); }
+  if (d && d.startsWith('goal:')) { glClose(); const g = GOALS.find(x => x.id === d.slice(5)); if (g) { FREE.pick = g; g.go(); } goalRefresh(); }
 });
 glEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'glName') { e.preventDefault(); glEl.querySelector('[data-a=save]').click(); } });
 document.addEventListener('pointerdown', e => { if (glEl.classList.contains('open') && !e.target.closest('#gl,.cor') && GLM !== 'name') glClose(); }, true);
@@ -3541,7 +3541,7 @@ function nextRegion() { const i = REGION_ORDER.indexOf(LOC.region), r = REGION_O
 let freeT = 0;
 function playTick(dt) {
   updWasp(dt); updDF(dt);
-  if (FREE.pend && !needPop && !YT.on) { const p = FREE.pend; FREE.pend = ''; if (p === 'swarm' && swarm.cells.length) { swarm.done = 0; startSwarm(); } if (p === 'queen' && queen) tapBeeNow(queen); }
+  if (FREE.pend && !needPop && !YT.on) { const p = FREE.pend; FREE.pend = ''; if (p === 'swarm' && swarm.cells.length) { swarm.done = 0; startSwarm(); } if (p === 'queen' && queen) tapBeeNow(queen); if (p === 'dance') startRead(); if (p === 'jobs') { const b = introBee(); if (b) { tapBeeNow(b); closeCard(); } } if (p === 'wasp') { waspGo(); camTo(40, ENY - 14, Math.max(cam.s, home.s * 2.6)); camMovedByUser = true; } }   // after the season's bees are in place
   if (!GUIDE.on && (now - freeT > .5)) { freeT = now; goalRefresh(); }
   const b = FB.b;
   if (b) {
