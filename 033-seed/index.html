@@ -177,7 +177,7 @@ body.carding #cL,body.carding #cR{opacity:0;pointer-events:none}body.carding #cL
 body.clean #sheet{display:none}
 /* the moments between plays: goals and paths, your garden, naming your seedling, the doors */
 #gl{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:18px 18px 16px;border-radius:20px;background:rgba(18,12,6,.96);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;font-size:13.5px;line-height:1.45;color:var(--mute);-webkit-user-select:text;user-select:text}
-body.glopen #cL{visibility:hidden}#gl.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}body.clean #gl{display:none}
+body.glopen #cL,body.glfade #cL{visibility:hidden}#gl.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}body.clean #gl{display:none}
 #gl .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #gl .kk{font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:var(--mute)}
 #gl h2{font:400 32px/1 var(--serif);color:var(--ink);margin:4px 40px 6px 0}
@@ -632,16 +632,21 @@ const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Mat
 // days were measured at several temperatures for some plants: follow that table, joined by straight lines to nothing at the least and the most.
 // Others: day-degrees above a base (wheat, barley), or a straight line from the least to the best and on to the most.
 const RATEC = new Map();
+// The trials sometimes come up at or past the least or most the same source lists (pea: most 29.4 °C, yet up in 6 days at 30 °C).
+// The trials win: the least and the most are widened to the coolest and warmest temperatures that came up, and the seed stops just past them.
+function lims(P) { const [a, , c] = P.T; if (!P.days) return [a, c]; return [Math.min(a, P.days[0][0]), Math.max(c, P.days[P.days.length - 1][0])]; }
 function rate(P, T) {
-  const [a, b, c] = P.T; if (T <= a || T >= c) return 0;
+  const b = P.T[1], [a, c] = lims(P);
   if (P.days) {
+    const a0 = P.days[0][0] <= a ? a - .5 : a, c0 = P.days[P.days.length - 1][0] >= c ? c + .5 : c; if (T <= a0 || T >= c0) return 0;
     let pts = RATEC.get(P.id);
-    if (!pts) { const D = P.days.filter(d => d[0] > a && d[0] < c).map(([t, d]) => [t, 1 / d]); const L = D[D.length - 1];
+    if (!pts) { const D = P.days.map(([t, d]) => [t, 1 / d]); const L = D[D.length - 1];
       if (D.length > 1 && L[0] < b - 1) { const K = D[D.length - 2], sl = (L[1] - K[1]) / (L[0] - K[0]); D.push([b, Math.min(L[1] * 3, L[1] + sl * (b - L[0]))]); }
-      pts = [[a, 0], ...D, [c, 0]]; RATEC.set(P.id, pts); }
+      pts = [[a0, 0], ...D, [c0, 0]]; RATEC.set(P.id, pts); }
     for (let i = 0; i < pts.length - 1; i++) if (T >= pts[i][0] && T <= pts[i + 1][0]) return lerp(pts[i][1], pts[i + 1][1], (T - pts[i][0]) / (pts[i + 1][0] - pts[i][0]));
     return 0;
   }
+  if (T <= a || T >= c) return 0;
   if (P.tt) { const rb = (b - P.base) / P.tt; return T <= b ? (T - P.base) / P.tt : rb * (c - T) / (c - b); }
   const r0 = 1 / P.d; return T <= b ? r0 * (T - a) / (b - a) : r0 * (c - T) / (c - b);
 }
@@ -852,11 +857,12 @@ function bakeSky(P) {
   const Gb = mk(G.width, G.height); Gb.getContext('2d').drawImage(G, 0, 0); softBlur(Gb, 4);
   g.drawImage(Gb, 0, hz); g.save(); const m = g.createLinearGradient(0, hz, 0, h); g.beginPath(); g.rect(0, hz + surf * .45, w, surf); g.clip(); g.drawImage(G, 0, hz); g.restore();
   g.fillStyle = 'rgba(255,240,210,.18)'; g.fillRect(0, h - 1.2, w, 1.2);
-  // the same place before dawn
-  SKYD = mk(w * d, h * d); const k = SKYD.getContext('2d'); k.drawImage(SKY, 0, 0); k.globalCompositeOperation = 'multiply'; k.fillStyle = '#5c6688'; k.fillRect(0, 0, SKYD.width, SKYD.height); k.globalCompositeOperation = 'source-over';
-  const dg = k.createLinearGradient(0, 0, 0, hz * d); dg.addColorStop(0, 'rgba(8,10,26,.55)'); dg.addColorStop(.75, 'rgba(30,30,60,.1)'); dg.addColorStop(1, 'rgba(190,130,120,.3)'); k.fillStyle = dg; k.fillRect(0, 0, SKYD.width, hz * d);
-  { const R2 = mulberry32(hash(P.cl + ':stars')); for (let i = 0; i < w * hz / 2600; i++) { const x = R2() * w * d, y = R2() ** 1.6 * hz * .75 * d, r = (.4 + R2() * .9) * d; k.fillStyle = `rgba(255,250,235,${(.25 + R2() * .6) * (1 - y / (hz * d))})`; k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); } }
-  k.globalAlpha = .5; k.drawImage(SKY, 0, hz * d, SKY.width, (h - hz) * d, 0, hz * d, SKY.width, (h - hz) * d); k.globalAlpha = 1; k.globalCompositeOperation = 'multiply'; k.fillStyle = '#8a90a8'; k.fillRect(0, hz * d, SKYD.width, (h - hz) * d); k.globalCompositeOperation = 'source-over';
+  // the same place in early morning: the sun just on the horizon, the sky warm low down and soft blue above, light lying low across the ground
+  SKYD = mk(w * d, h * d); const k = SKYD.getContext('2d'); k.drawImage(SKY, 0, 0); k.globalCompositeOperation = 'multiply'; k.fillStyle = '#dccbc4'; k.fillRect(0, 0, SKYD.width, SKYD.height); k.globalCompositeOperation = 'source-over';
+  const dg = k.createLinearGradient(0, 0, 0, hz * d); dg.addColorStop(0, 'rgba(126,138,190,.30)'); dg.addColorStop(.45, 'rgba(236,190,190,.10)'); dg.addColorStop(.8, 'rgba(255,196,140,.26)'); dg.addColorStop(1, 'rgba(255,186,120,.42)'); k.fillStyle = dg; k.fillRect(0, 0, SKYD.width, hz * d);
+  const sx = Math.round(w * (w > 700 ? .76 : .78)) * d, sgl = k.createRadialGradient(sx, hz * d, 0, sx, hz * d, Math.max(w, hz) * .7 * d); sgl.addColorStop(0, 'rgba(255,214,150,.42)'); sgl.addColorStop(.35, 'rgba(255,200,140,.16)'); sgl.addColorStop(1, 'rgba(255,200,140,0)'); k.fillStyle = sgl; k.fillRect(0, 0, SKYD.width, hz * d);
+  k.globalCompositeOperation = 'multiply'; k.fillStyle = '#e2d2c2'; k.fillRect(0, hz * d, SKYD.width, (h - hz) * d); k.globalCompositeOperation = 'source-over';
+  const lg2 = k.createLinearGradient(0, hz * d, 0, h * d); lg2.addColorStop(0, 'rgba(255,206,150,.10)'); lg2.addColorStop(1, 'rgba(255,200,140,.26)'); k.fillStyle = lg2; k.fillRect(0, hz * d, SKYD.width, (h - hz) * d);
   SKY.hz = hz;
 }
 
@@ -923,7 +929,7 @@ function daysFor(P, T, dep) { const d = daysAt(P, T); if (d === Infinity) return
 function growState(dt) {
   const P = PLT; if (!S.clock) return; const days = dt * S.spd, Ms = drinkMoist(), r = rate(P, S.T), fl = flooded(); S.day += days;
   // drinking: about a tenth of the time to come up (estimate). A hard coat lets no water in until it is nicked
-  if (Ms > .22 && !(P.scar && !S.scar) && S.imb < 1) { const E = Math.max(1, daysAt(P, clamp(S.T, P.T[0] + 1, P.T[2] - 1))), f = clamp((Ms - .2) * 3, 0, 1); S.imb = Math.min(1, S.imb + days / (E * .1) * f); S.dry += days * (1 - f); }   // damp soil: it drinks slowly, and that counts as dry
+  if (Ms > .22 && !(P.scar && !S.scar) && S.imb < 1) { const E = Math.max(1, daysAt(P, clamp(S.T, lims(P)[0] + 1, lims(P)[1] - 1))), f = clamp((Ms - .2) * 3, 0, 1); S.imb = Math.min(1, S.imb + days / (E * .1) * f); S.dry += days * (1 - f); }   // damp soil: it drinks slowly, and that counts as dry
   S.flood = fl ? Math.min(1, S.flood + dt * 1.5) : Math.max(0, S.flood - dt * 2);
   if (P.flood && fl && S.p < .16) S.floodWake = 1;
   const needL = P.light && S.Lv < .5, dryNow = S.imb > 0 && Ms < .18 && !S.done, wetNow = S.flood > .5 && !P.flood && S.imb > 0 && !S.done;
@@ -934,7 +940,7 @@ function growState(dt) {
   if (ok && S.p < cap) { const p0 = S.p; S.p = Math.min(cap, S.p + days * k); if (p0 < .12 && S.p >= .12) EV.push('crack'); if (p0 < pRoot() && S.p >= pRoot()) EV.push('root'); if (p0 < pShoot() && S.p >= pShoot()) EV.push('shoot'); if (S.p >= 1) { S.up = true; S.upDay = S.day; EV.push('up'); } }
   // what cannot come right: too cold or hot for days on end, a light-seed buried, a small seed sown too deep, a seed waterlogged too long
   if (!S.fail) { const E = daysFor(P, S.T, S.dep), lim = E === Infinity ? 0 : E;
-    if (r <= 0 && S.day > 6) S.fail = S.T <= P.T[0] ? 'cold' : 'hot';
+    if (r <= 0 && S.day > 6) S.fail = S.T <= lims(P)[0] ? 'cold' : 'hot';
     else if (buried(P) && S.imb >= 1 && S.day > lim * 1.6 + 3) S.fail = 'buried';
     else if (tooDeep(P) && S.p >= cap - 1e-6 && S.day > lim * 1.4) S.fail = 'deep';
     else if (S.drowned > 3 && !S.up) S.fail = 'rot';
@@ -1278,7 +1284,7 @@ let FAH = true;                                                   // °F first, 
 const fmtT = (c, u = true) => FAH ? `${Math.round(c * 9 / 5 + 32)}${u ? ' °F' : '°'}` : `${Math.round(c * 2) / 2}${u ? ' °C' : '°'}`;
 const fmtD = d => d === Infinity ? '—' : d < 1.5 ? 'a day' : `${Math.round(d)} days`;
 const fmtMM = mm => mm <= 0 ? 'on top' : mm >= 10 ? `${Math.round(mm) / 10} cm` : `${Math.round(mm * 10) / 10} mm`;
-const daysBest = P => P.days ? Math.min(...P.days.filter(d => d[0] > P.T[0] && d[0] < P.T[2]).map(d => d[1])) : P.tt ? Math.round(P.tt / (P.T[1] - P.base)) : P.d;
+const daysBest = P => P.days ? Math.min(...P.days.map(d => d[1])) : P.tt ? Math.round(P.tt / (P.T[1] - P.base)) : P.d;
 const nm = P => /^Scots/.test(P.n) ? P.n : P.n[0].toLowerCase() + P.n.slice(1);
 const wds = s => s.trim().split(/\s+/).length, nbsp = s => String(s).replace(/ /g, '\u00a0');
 
@@ -1407,12 +1413,12 @@ let paused = false, WATCH = false, rec = null, time = 0, last = 0;
 const SUN = { h: 0, to: 0, x: 0, y: 0, r: 20, drag: false };
 function setPlant(id) {
   PLT = PID[id] || PID.pea; newState(PLT); metrics(); K = scaleFor(PLT); bakeSoil(PLT); bakeSky(PLT); rain.length = 0; splash.length = 0; closeCard();
-  SUN.h = SUN.to = 0; S.light = false; LIT = 0; document.querySelectorAll('#plants .sp').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === PLT.id));
+  SUN.h = SUN.to = 0; S.light = false; LIT = 0; SUNUP = 0; document.querySelectorAll('#plants .sp').forEach(b => b.toggleAttribute('aria-current', b.dataset.id === PLT.id));
 }
 function clockOn() { const P = PLT, E = daysFor(P, S.T, S.dep); S.spd = clamp((E === Infinity ? daysBest(P) : E) / 16, .04, 4); S.clock = true; }
 function jump(o) {                                                  // for screenshots and the gallery: go straight to a stage
   M.fill(o.m ?? .6); S.dep = PLT.dep; S.depK = 'advised'; S.imb = 1; S.scar = 1; S.T = o.T ?? best(PLT).T; clockOn();
-  const on = !!o.light; S.light = on; S.Lv = on ? 1 : 0; SUN.h = SUN.to = on ? 1 : 0; LIT = S.Lv; S.green = o.light && o.q ? 1 : 0;
+  const on = !!o.light; S.light = on; S.Lv = on ? 1 : 0; SUN.h = SUN.to = on ? 1 : 0; LIT = S.Lv; SUNUP = on ? 1 : 0; S.green = o.light && o.q ? 1 : 0;
   const tp = Math.min(1, o.p ?? 0); while (S.p < tp - 1e-6) { S.p = Math.min(tp, S.p + .01); rootsUpdate(); } if (S.p >= 1) { S.up = true; S.upDay = Math.round(daysFor(PLT, S.T, S.dep)); }
   if (o.q) { S.q = o.q; rootsUpdate(); if (S.q >= 2) { S.done = true; S.doneDay = S.upDay + 4; } if (PLT.capOn && S.q > .55) S.cap = 0; } if (o.e) S.e = o.e;
   S.day = S.upDay ? S.upDay + (S.q || 0) * 2 : S.p * daysFor(PLT, S.T, S.dep); EV = []; S.bellN = null;
@@ -1494,7 +1500,7 @@ function depthNote(o) {
 const WN = { sprinkle: 'Sprinkle', soak: 'Soak', flood: 'Flood' };
 function waterNote(o) { if (o.k === 'sprinkle') return `wets ${fmtMM(o.to)}: dries in a day or two`; if (o.k === 'soak') return `wets ${fmtMM(o.to)}, past the seed`; return PLT.flood ? 'how rice paddies are grown' : 'fills every pore: no air'; }
 const PLACES = [{ k: 'out', n: 'Outdoors', T: 10 }, { k: 'sill', n: 'Windowsill', T: 20 }, { k: 'mat', n: 'Heat mat', T: 30 }], PLACE = Object.fromEntries(PLACES.map(p => [p.k, p]));
-function placeNote(p) { const P = PLT, d = daysFor(P, p.T, Math.max(0, S.dep)); if (d === Infinity) return p.T <= P.T[0] ? 'too cold to wake' : 'too hot to wake'; if (buried(P)) return 'it can’t wake in the dark'; return `up in about ${fmtD(d)}${tooDeep(P) ? ', if at all' : ''}`; }
+function placeNote(p) { const P = PLT, d = daysFor(P, p.T, Math.max(0, S.dep)); if (d === Infinity) return p.T <= lims(P)[0] ? 'too cold to wake' : 'too hot to wake'; if (buried(P)) return 'it can’t wake in the dark'; return `up in about ${fmtD(d)}${tooDeep(P) ? ', if at all' : ''}`; }
 function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } }
 function inSeason() { const rid = savedRegion() || regionFor(null, null, tz()).id; return sowNow(rid, new Date()).map(x => x.id); }
 let SHARED = null;
@@ -1519,7 +1525,7 @@ const drained = () => S.flood > .5 && !PLT.flood;
 // ───────────────────────────────────────────── what went wrong, said plainly
 function failLine() { return { cold: 'Sow it again somewhere warmer', hot: 'Sow it again somewhere cooler', buried: 'Sow it again on the surface', deep: 'Sow it again less deep', rot: 'Sow it again with less water' }[S.fail] || 'Sow it again'; }
 function failSay() { const P = PLT;
-  return { cold: `At ${fmtT(S.T)} it stays asleep: ${nm(P)} wakes above ${fmtT(P.T[0])}.`, hot: `At ${fmtT(S.T)} it stays asleep: ${nm(P)} stops above ${fmtT(P.T[2])}.`,
+  return { cold: `At ${fmtT(S.T)} it stays asleep: ${nm(P)} wakes above ${fmtT(lims(P)[0])}.`, hot: `At ${fmtT(S.T)} it stays asleep: ${nm(P)} stops above ${fmtT(lims(P)[1])}.`,
     buried: `In the dark under ${fmtMM(S.dep)} of soil, this tiny seed never wakes.`, deep: `Its store ran out ${fmtMM(Math.max(1, LASTG ? LASTG.minY : 1))} below the light.`, rot: `${fmtD(S.drowned)} without air in waterlogged soil: the seed has rotted.` }[S.fail] || ''; }
 function failWhy() { return { cold: ['Too cold', 'Each plant has a least warmth below which it does not start at all, from seed trials.'], hot: ['Too hot', 'Above its most warmth a seed stops: its enzymes and membranes fail, from seed trials.'],
   buried: ['It needs light', 'Tiny seeds like this have almost no food store. They only wake in light, on the surface, so that they never start where they could not reach it.'],
@@ -1568,7 +1574,7 @@ const STEP = {
     enter() { S.T = PLACE[RUN.place].T; chipsSet('place', PLACES.map(p => ({ k: p.k, t: `${p.n} · ${nbsp(fmtT(p.T))}`, s: placeNote(p) })), RUN.place, k => { RUN.place = k; S.T = PLACE[k].T; }); },
     line: () => 'Choose a place, then tap Grow', btn: () => ['Grow it here', () => { RUN.grow = true; }, true], glow: gSoil, check: () => RUN.grow,
     done: () => [`Growing at ${fmtT(S.T)}`, (() => { const d = daysFor(PLT, S.T, Math.max(0, S.dep)); return d === Infinity ? 'Will it wake at this warmth?' : `Growers' figure, at this depth: up in about ${fmtD(d)}.`; })()],
-    why: () => ['Warmth sets the pace', `${PLT.n} starts above ${fmtT(PLT.T[0])}, grows fastest near ${fmtT(best(PLT).T)} and stops above ${fmtT(PLT.T[2])}. The days are from seed trials at the growers' depth; the three places are typical soil warmths.`],
+    why: () => ['Warmth sets the pace', `${PLT.n} starts above ${fmtT(lims(PLT)[0])}, grows fastest near ${fmtT(best(PLT).T)} and stops above ${fmtT(lims(PLT)[1])}. The days are from seed trials at the growers' depth; the three places are typical soil warmths.`],
     act() { RUN.grow = true; },
     auto(t) { if (t > .8 && !RUN.pickT) { RUN.pickT = 1; const b = PLACES.map(p => [p.k, daysFor(PLT, p.T, Math.max(0, S.dep))]).sort((a, c) => a[1] - c[1])[0][0]; chipPick(b); } if (t > 2) this.act(); } },
   root: { name: 'Root',
@@ -1593,7 +1599,7 @@ const STEP = {
     pill: dayPill, act() { if (needWater()) pourNow(CX); else if (S.Lv < .5) { SUN.to = 1; sunMoved(); } }, auto: autoGrow },
   keep: { name: 'Keep it',
     line: () => 'Name your seedling to keep it', btn: () => ['Name it', () => glOpen('name'), true], glow: gTip, check: () => RUN.saved,
-    done: () => WATCH && !J.garden.length ? ['Watched to the end', 'Touch anything to sow your own.'] : ['In your garden', `${J.garden.length} kept on this device. Send one as a link from Your garden.`],
+    done: () => WATCH && !J.garden.length ? ['Watched to the end', 'Touch anything to sow your own.'] : ['In your garden', `${RUN.kept === 'sent' ? 'Sent, and kept' : RUN.kept === 'copied' ? 'Link copied, and kept' : 'Kept'} as “${esc((J.garden[J.garden.length - 1] || {}).name || nm(PLT))}”: ${J.garden.length} on this device.`],
     why: () => ['Your garden', 'Each seedling you name is kept on this device, with how you sowed it and the day it came up. Send one as a link, and a friend can try to beat it.'],
     act() { glOpen('name'); }, auto(t) { if (t > 1.6) RUN.saved = true; } },
 };
@@ -1654,7 +1660,7 @@ function freeWords() {
 }
 function warmChips() {
   if (RUN) { toastMsg(RUN.i <= 3 ? 'The warmth is chosen at Step 4' : 'Warmth can change in free play'); return; }
-  const L = [5, 10, 20, 30, 40].map(T => ({ k: String(T), t: fmtT(T), s: rate(PLT, T) > 0 ? `${Math.round(rate(PLT, T) / best(PLT).r * 100)}% speed` : 'too ' + (T <= PLT.T[0] ? 'cold' : 'hot') }));
+  const L = [5, 10, 20, 30, 40].map(T => ({ k: String(T), t: fmtT(T), s: rate(PLT, T) > 0 ? `${Math.round(rate(PLT, T) / best(PLT).r * 100)}% speed` : 'too ' + (T <= lims(PLT)[0] ? 'cold' : 'hot') }));
   if (CHIPS && CHIPS.key === 'warm') return chipsOff(); chipsSet('warm', L, String(S.T), k => { S.T = +k; setTimeout(chipsOff, 600); });
 }
 
@@ -1673,16 +1679,18 @@ function glOpen(mode) {
   else if (mode === 'doors') { const up = Math.max(1, Math.round(S.upDay));
     h += `<div class="kk">What next?</div><h2>${esc(PLT.n)}, day ${up}</h2><button class="door" data-a="another"><b>Sow another seed</b><small>Three to choose from, from three climates</small></button><button class="door" data-a="again"><b>Sow this one another way</b><small>Another depth, water or warmth: can you beat day ${up}?</small></button><button class="door" data-a="free"><b>Free play</b><small>Rain, sun and warmth are yours, with goals to reach</small></button>`; }
   glEl.innerHTML = h; glEl.classList.add('open'); document.body.classList.add('glopen'); glEl.inert = false; glEl.setAttribute('aria-hidden', 'false'); glEl.setAttribute('aria-label', { name: 'Keep it', garden: 'Your garden', goals: 'Goals and paths', doors: 'What next' }[mode]);
-  glEl.querySelector('.x').onclick = glClose;
+  GLKEPT = null; glEl.querySelector('.x').onclick = glClose;
   for (const b of glEl.querySelectorAll('[data-a]')) b.onclick = () => { interact(); feel('tap'); glAct(b.dataset.a, b); };
   sfx.close('slide', .3, 0, -.6, .1);
 }
-function glClose() { if (!GLMODE) return; GLMODE = ''; document.body.classList.remove('glopen'); glEl.classList.remove('open'); glEl.inert = true; glEl.setAttribute('aria-hidden', 'true'); if (document.activeElement && glEl.contains(document.activeElement)) document.activeElement.blur(); }
+// the band waits under the panel until the panel has faded out, so the two are never seen on top of each other
+let GLFADE = 0, GLKEPT = null;
+function glClose() { if (!GLMODE) return; if (GLMODE === 'name' && GLKEPT) { const k = GLKEPT; GLKEPT = null; GLMODE = ''; keptDone(k); return; } GLMODE = ''; GLKEPT = null; document.body.classList.add('glfade'); clearTimeout(GLFADE); GLFADE = setTimeout(() => document.body.classList.remove('glfade'), 320); document.body.classList.remove('glopen'); glEl.classList.remove('open'); glEl.inert = true; glEl.setAttribute('aria-hidden', 'true'); if (document.activeElement && glEl.contains(document.activeElement)) document.activeElement.blur(); }
 function glAct(a, b) {
   if (a === 'keep' || a === 'send') { const L = LASTRUN || { id: PLT.id, up: Math.round(S.upDay), lv: Math.round(S.doneDay), T: S.T, dep: Math.max(0, S.dep), w: 'soak' }, name = ($('#glName').value || '').trim().slice(0, 40) || 'My ' + nm(PID[L.id]), g = Object.assign({}, L, { name, t: Date.now() });
     if (!J.garden.some(x => x.t && Math.abs(x.t - g.t) < 2000 && x.id === g.id)) { J.garden.push(g); J.garden = J.garden.slice(-60); saveJ(); } badge();
-    if (RUN) RUN.saved = true; if (a === 'send') shareSeed(g); else { glClose(); toastMsg('Kept in your garden'); } return; }
-  if (a === 'share') { const g = J.garden[+b.dataset.i]; if (g) shareSeed(g); return; }
+    GLKEPT = 'kept'; if (a === 'send') shareSeed(g, how => { GLKEPT = how; glClose(); }); else glClose(); return; }
+  if (a === 'share') { const g = J.garden[+b.dataset.i]; if (g) shareSeed(g, how => { b.textContent = how === 'sent' ? 'Sent' : 'Link copied'; }); return; }
   if (a === 'show') { stopWatch(); sowStart(null); return; }
   if (a === 'watch') { glClose(); startWatch(); return; }
   if (a === 'free') { glClose(); if (RUN) { RUN = null; chipsOff(); } freeWords(); return; }
@@ -1692,11 +1700,14 @@ function glAct(a, b) {
 function badge() { $('#gBadge').textContent = J.garden.length || ''; }
 // a seedling as a link: what was sown and how, and the day it came up. Opening it still starts at Step 1, with that seed offered first
 function shareLink(g) { return `${location.origin}${location.pathname}#g=${[g.id, Math.round(g.dep * 10) / 10, Math.round(g.T * 2) / 2, WATERS.indexOf(g.w), g.up, encodeURIComponent(g.name.slice(0, 40))].join('~')}`; }
-function shareSeed(g) {
+function shareSeed(g, ok) {
   const url = shareLink(g), text = `${g.name}: my ${nm(PID[g.id])} came up on day ${g.up}. Can you beat it?`;
-  if (navigator.share) navigator.share({ title: 'Seed · Dailies', text, url }).then(() => { glClose(); toastMsg('Sent'); }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toastMsg('Link copied'), () => showLink(url)); else showLink(url);
+  if (navigator.share) navigator.share({ title: 'Seed · Dailies', text, url }).then(() => ok('sent')).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => ok('copied'), () => showLink(url)); else showLink(url);
 }
+// after Keep it: the panel closes first, then the step is done and the result shows in the line above the goal box, nowhere else
+function keptDone(how) { document.body.classList.add('glfade'); document.body.classList.remove('glopen'); glEl.classList.remove('open'); glEl.inert = true; glEl.setAttribute('aria-hidden', 'true'); if (document.activeElement && glEl.contains(document.activeElement)) document.activeElement.blur();
+  clearTimeout(GLFADE); GLFADE = setTimeout(() => { document.body.classList.remove('glfade'); if (RUN) { RUN.kept = how; RUN.saved = true; } else pillSet(how === 'sent' ? 'Sent, and kept in your garden' : how === 'copied' ? 'Link copied, and kept in your garden' : 'Kept in your garden'); }, 340); }
 function showLink(url) { const d = document.createElement('div'); d.className = 'lnk'; d.textContent = url; glEl.appendChild(d); }
 function readShare() {
   const m = /^#g=([^~]+)~([\d.]+)~([\d.]+)~(\d)~(\d+)~(.*)$/.exec(location.hash || ''); if (!m || !PID[m[1]]) return;
@@ -1740,9 +1751,9 @@ function openCard(part) {
   const chip = (v, n, pg) => `<div class="chip${pg ? ' pg' : ''}"><b>${v}</b><span>${n}${pg ? ' · estimate' : ''}</span></div>`;
   const kind = P.kind === 'grass' ? 'A grass: one seed leaf, which stays in the grain' : P.kind === 'hypo' ? 'Its seed leaves stay underground' : 'Its seed leaves come up into the light';
   cardEl.innerHTML = `<button class="x" aria-label="Close">×</button>${pp ? `<div class="part"><b>${pp[0]}</b>${pp[1]}${PARTN[part] ? `<div class="chips pn">${PARTN[part].map(n => chip(n[0], n[1])).join('')}</div>` : ''}</div>` : ''}<div class="kick">${cl.n} · ${cl.place}</div><h2>${P.n}</h2><div class="sci">${P.sci}</div><div class="kind">${kind}${P.food ? ' · a food plant' : ' · a wild plant'}</div>
-  <div class="chips">${chip(fmtT(P.T[0]), 'least', m.least)}${chip(fmtT(P.T[1]), 'best', m.best)}${chip(fmtT(P.T[2]), 'most', m.most)}${chip(fmtD(db).replace('days', '<small>days</small>'), 'to come up, at its best', m.d)}${chip(fmtMM(P.dep), P.light ? 'on the surface' : 'sown this deep', !P.q.dep)}${P.mass ? chip(P.mass.split(' ')[0], P.mass.split(' ').slice(1).join(' ')) : chip(fmtMM(P.L), 'seed length', 1)}</div>
+  <div class="chips">${chip(fmtT(lims(P)[0]), 'least', m.least)}${chip(fmtT(P.T[1]), 'best', m.best)}${chip(fmtT(lims(P)[1]), 'most', m.most)}${chip(fmtD(db).replace('days', '<small>days</small>'), 'to come up, at its best', m.d)}${chip(fmtMM(P.dep), P.light ? 'on the surface' : 'sown this deep', !P.q.dep)}${P.mass ? chip(P.mass.split(' ')[0], P.mass.split(' ').slice(1).join(' ')) : chip(fmtMM(P.L), 'seed length', 1)}</div>
   <div class="rate"><canvas id="cRate" aria-hidden="true"></canvas></div>
-  <p class="fact">${P.line}</p>${P.tnote ? `<p>${P.tnote}</p>` : ''}${P.est ? `<p class="est"><b>Estimates.</b> ${P.est}</p>` : ''}<p>${CL[P.cl].soil}.</p>
+  <p class="fact">${P.line}</p>${P.tnote ? `<p>${P.tnote}</p>` : ''}${limNote(P)}${P.est ? `<p class="est"><b>Estimates.</b> ${P.est}</p>` : ''}<p>${CL[P.cl].soil}.</p>
   <div class="src">Sources: ${[...new Set([...(PARTN[part] || []).map(n => n[2]), ...srcList(P)])].map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join('; ')}. Seed and seedling sizes are drawn from photographs and descriptions; the soil is drawn, not measured.${!P.q.dep && !P.light ? ' Its sowing depth was not found in these sources: it is an estimate, about one to two seed lengths as for most seeds, deeper for a field crop.' : ''}</div>`;
   cardEl.querySelector('.x').onclick = closeCard; cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); document.body.classList.add('carding');
   requestAnimationFrame(() => { const cv = $('#cRate'), r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = r.width * d; cv.height = 54 * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); const w = r.width, X = T => 4 + (w - 8) * T / WMAX;
@@ -1750,6 +1761,8 @@ function openCard(part) {
     g.fillStyle = '#fff'; g.beginPath(); g.arc(X(S.T), 44 - 36 * rate(P, S.T) / b.r, 3.5, 0, TAU); g.fill(); });
   sfx.close('slide', .3, 0, -.6, .1);
 }
+function limNote(P) { const [a, c] = lims(P), o = []; if (a < P.T[0]) o.push(`lists ${fmtT(P.T[0])} as its least, yet seeds came up in ${fmtD(P.days[0][1])} at ${fmtT(a)}`); if (c > P.T[2]) o.push(`lists ${fmtT(P.T[2])} as its most, yet seeds came up in ${fmtD(P.days[P.days.length - 1][1])} at ${fmtT(c)}`);
+  return o.length ? `<p>The same source ${o.join(', and ')}. The piece follows the trials: the seed stops just past them.</p>` : ''; }
 function closeCard() { cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); }
 
 // ───────────────────────────────────────────── sheets: all the plants, what to sow
@@ -1787,7 +1800,7 @@ function useLocation() {
 function sunPlace() { SUN.r = clamp(Math.min(W, GY) * .045, 13, 28); SUN.x = Math.round(W * (W > 700 ? .76 : .78)); SUN.lo = GY - SUN.r * .35; SUN.hi = topUI + (GY - topUI) * .22 + SUN.r; SUN.y = lerp(SUN.lo, SUN.hi, SUN.h); }
 function render() {
   const g = ctx; g.setTransform(DPR, 0, 0, DPR, 0, 0); sunPlace();
-  // the sky: before dawn, and the day as the sun comes up
+  // the sky: early morning, and the full day as the sun comes up
   g.globalAlpha = 1; g.drawImage(SKYD, 0, 0, W, GY); if (LIT > .002) { g.globalAlpha = LIT; g.drawImage(SKY, 0, 0, W, GY); g.globalAlpha = 1; }
   { const sx = SUN.x, sy = SUN.y, a = .25 + .75 * SUN.h, sg = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, GY) * (.25 + .55 * SUN.h)); sg.addColorStop(0, `rgba(255,${200 + 44 * SUN.h | 0},${150 + 60 * SUN.h | 0},${.5 * a})`); sg.addColorStop(.3, `rgba(255,220,160,${.14 * a})`); sg.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, GY);
     const dg = g.createRadialGradient(sx - SUN.r * .3, sy - SUN.r * .3, 0, sx, sy, SUN.r); dg.addColorStop(0, '#fffbe8'); dg.addColorStop(.7, SUN.h > .5 ? '#fff0c0' : '#ffd08a'); dg.addColorStop(1, SUN.h > .5 ? '#ffe39a' : '#f0a060'); g.fillStyle = dg; g.beginPath(); g.arc(sx, sy, SUN.r, 0, TAU); g.fill(); }
@@ -1804,12 +1817,13 @@ function render() {
   const marks = SEEDDRAG || (RUN && RUN.steps[RUN.i].id === 'depth' && !RUN.ok);
   if (marks) { const P = PLT, f = Math.round(clamp(W * .034, 12, 15)); g.font = `400 ${f}px "Instrument Serif", Georgia, serif`; g.textBaseline = 'middle';
     for (const o of depthOpts(P)) { const y = SY(o.mm + P.w * .5), on = S.depK === o.k, adv = o.k === 'advised' || o.k === 'top', hw = Math.min(W * .2, 84);
-      g.setLineDash([5, 5]); g.strokeStyle = adv ? 'rgba(255,216,138,.85)' : 'rgba(255,248,232,.6)'; g.lineWidth = on ? 2.2 : 1.3; g.beginPath(); g.moveTo(CX - hw, y); g.lineTo(CX + hw, y); g.stroke(); g.setLineDash([]);
+      g.setLineDash([5, 5]); g.strokeStyle = 'rgba(30,18,6,.32)'; g.lineWidth = on ? 4.2 : 3.3; g.beginPath(); g.moveTo(CX - hw, y); g.lineTo(CX + hw, y); g.stroke(); g.strokeStyle = adv ? 'rgba(255,216,138,.95)' : 'rgba(255,248,232,.6)'; g.lineWidth = on ? 2.2 : 1.3; g.beginPath(); g.moveTo(CX - hw, y); g.lineTo(CX + hw, y); g.stroke(); g.setLineDash([]);
       g.fillStyle = 'rgba(14,9,5,.6)'; const s = fmtMM(o.mm), tw2 = g.measureText(s).width; g.fillRect(CX + hw + 4, y - f * .6, tw2 + 10, f * 1.2); g.fillStyle = adv ? '#ffd88a' : 'rgba(255,248,232,.92)'; g.fillText(s, CX + hw + 9, y + 1); }
     g.textBaseline = 'alphabetic'; }
   // the plant
   drawPlant(g);
-  if (LIT < .99) { g.fillStyle = `rgba(10,14,32,${.32 * (1 - LIT)})`; g.fillRect(0, 0, W, GY); }
+  if (LIT < .99) { g.fillStyle = SUNUP ? `rgba(10,14,32,${.42 * (1 - LIT)})` : `rgba(60,48,70,${.08 * (1 - LIT)})`; g.fillRect(0, 0, W, GY); if (!SUNUP) {
+    const lg = g.createLinearGradient(0, GY, 0, GY + 22); lg.addColorStop(0, `rgba(255,204,150,${.2 * (1 - LIT)})`); lg.addColorStop(1, 'rgba(255,204,150,0)'); g.fillStyle = lg; g.fillRect(0, GY, W, 22); } }   // low morning light on the soil's top
   // water standing on top
   if (pond > .05) { const ph = clamp(pond * K * .6, 1.5, Math.min(24, GY * .06)), pg = g.createLinearGradient(0, GY - ph, 0, GY + 2); pg.addColorStop(0, 'rgba(170,196,214,.55)'); pg.addColorStop(1, 'rgba(70,96,120,.45)'); g.fillStyle = pg; g.fillRect(0, GY - ph, W, ph + 2); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(0, GY - ph, W, 1); }
   // the cut edge of the ground
@@ -1819,14 +1833,15 @@ function render() {
   // the glow: where to look now
   const G = glowNow(); if (G) { const [x, y, r, kind] = G, p = .5 + .5 * Math.sin(time * 4.2), rr = r * (1 + .1 * p);
     const hg = g.createRadialGradient(x, y, rr * .5, x, y, rr * 1.5); hg.addColorStop(0, `rgba(255,216,138,${.16 + .1 * p})`); hg.addColorStop(1, 'rgba(255,216,138,0)'); g.fillStyle = hg; g.beginPath(); g.arc(x, y, rr * 1.5, 0, TAU); g.fill();
-    g.strokeStyle = `rgba(255,216,138,${.55 + .35 * p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.stroke();
-    if (kind === 'rain') { g.strokeStyle = `rgba(214,232,250,${.6 + .3 * p})`; g.lineWidth = 2; g.lineCap = 'round'; for (const dx of [-10, 0, 10]) { const y0 = y - 12 + ((time * 26 + dx * 2) % 18); g.beginPath(); g.moveTo(x + dx, y0); g.lineTo(x + dx - 1, y0 + 8); g.stroke(); } } }
+    g.strokeStyle = 'rgba(46,28,8,.38)'; g.lineWidth = 4.5; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.stroke(); g.strokeStyle = `rgba(255,216,138,${.55 + .35 * p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rr, 0, TAU); g.stroke();
+    if (kind === 'rain') { g.lineCap = 'round'; for (const [c, lw] of [['rgba(30,44,64,.4)', 4], [`rgba(214,232,250,${.6 + .3 * p})`, 2]]) { g.strokeStyle = c; g.lineWidth = lw; for (const dx of [-10, 0, 10]) { const y0 = y - 12 + ((time * 26 + dx * 2) % 18); g.beginPath(); g.moveTo(x + dx, y0); g.lineTo(x + dx - 1, y0 + 8); g.stroke(); } } } }
   // a scale bar, so the size is honest
   if (!CLEAN) { const nice = [.5, 1, 2, 5, 10, 20, 50, 100], mm = nice.find(v => v * K >= 34) || 100, px = mm * K, x0 = W - 14 - px - 40, y0 = H - botUI - 12; g.strokeStyle = 'rgba(255,248,232,.6)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y0 - 3); g.lineTo(x0, y0); g.lineTo(x0 + px, y0); g.lineTo(x0 + px, y0 - 3); g.stroke(); g.fillStyle = 'rgba(255,248,232,.7)'; g.font = '400 12px "Instrument Serif", Georgia, serif'; g.fillText(fmtMM(mm), x0 + px + 6, y0 + 1); }
 }
-function glowNow() { if (CLEAN || EMBED || !document.body.classList.contains('started') || GLMODE) return null; if (!RUN) return null; if (RUN.ok || S.fail) return null; const st = RUN.steps[RUN.i]; return st.glow ? st.glow() : null; }
+function glowNow() { if (CLEAN || EMBED || !document.body.classList.contains('started') || GLMODE || document.body.classList.contains('glfade')) return null; if (!RUN) return null; if (RUN.ok || S.fail) return null; const st = RUN.steps[RUN.i]; return st.glow ? st.glow() : null; }
 // ───────────────────────────────────────────── each frame
-function sunStep(dt) { if (!SUN.drag) SUN.h = lerp(SUN.h, SUN.to, 1 - Math.exp(-dt * 3.2)); S.light = SUN.h > .5; S.Lv = S.light ? 1 : 0; LIT = lerp(LIT, ss(.15, .85, SUN.h), 1 - Math.exp(-dt * 4)); }
+let SUNUP = 0;   // once the sun has been up, taking it down again brings dusk; before that it is early morning
+function sunStep(dt) { if (SUN.h > .6) SUNUP = 1; if (!SUN.drag) SUN.h = lerp(SUN.h, SUN.to, 1 - Math.exp(-dt * 3.2)); S.light = SUN.h > .5; S.Lv = S.light ? 1 : 0; LIT = lerp(LIT, ss(.15, .85, SUN.h), 1 - Math.exp(-dt * 4)); }
 function update(dt) {
   time += dt; if (EMBED) embedTick(dt); sunStep(dt);
   if (S.depT != null && !SEEDDRAG) { S.dep = lerp(S.dep, S.depT, 1 - Math.exp(-dt * 12)); if (Math.abs(S.dep - S.depT) < .03) S.dep = S.depT; }
