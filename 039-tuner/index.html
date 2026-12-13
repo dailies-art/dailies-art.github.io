@@ -831,6 +831,8 @@ function vUpdate(dt) {
 // diagnostics for the app's log: once a second while listening, what reaches the engine
 setInterval(() => { if (!S.listening || !NATIVE()) return; const D = A.dbg || { n: 0, rms: 0 }, tk = A.mic && A.mic.getAudioTracks()[0], c = A.ctx;
   post({ t: 'log', s: `diag ctx=${c && c.state} sr=${c && c.sampleRate} track=${tk ? tk.readyState + (tk.muted ? ' muted' : '') + (tk.enabled ? '' : ' disabled') : 'none'} frames=${D.n} rmsMax=${(D.rms || 0).toFixed(5)} f=${(D.f || 0).toFixed(1)} c=${(D.c || 0).toFixed(2)} active=${D.act || 0} eng=${A.eng ? (A.eng.kind || 'on') : 'none'}` }); A.dbg = { n: 0, rms: 0, f: 0, c: 0, act: 0 }; }, 1000);
+// an interruption (a call, Siri, another app's sound) leaves the audio 'interrupted' or 'suspended': while listening, keep asking it to run again
+setInterval(() => { const c = A.ctx; if (S.listening && c && c.state !== 'running' && c.state !== 'closed' && document.visibilityState === 'visible') c.resume().catch(() => {}); }, 1000);
 
 // ═════ c-draw.js
 // ───────────────────────────────────────────── drawing: the readout, the headstock, the strings (or the needle)
