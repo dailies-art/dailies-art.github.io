@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dailies">
 <meta property="og:description" content="A new web artwork every day.">
-<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/003-aries.jpg?v=8">
+<meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/003-aries.jpg?v=9">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ece4d5">
 <link rel="icon" href="assets/brand/logo/favicon.svg"><link rel="apple-touch-icon" href="assets/brand/logo/apple-touch-icon.png">
@@ -65,6 +65,9 @@ a{color:inherit;text-decoration:none}
 .art img,.art iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;object-fit:cover}
 .art iframe{pointer-events:none;opacity:0;transition:opacity 1.4s ease}
 .art iframe.on{opacity:1}
+/* a short muted preview over the still: it fades in only once it is really playing, and back out when paused */
+.art video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .6s ease}
+.art video.on{opacity:1}
 .art::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 35%)}  /* glazing */
 a.hang:hover .frame,a.hang:focus-visible .frame{transform:translateY(-4px);box-shadow:inset 0 0 0 1px rgba(255,235,210,.07),inset 1px 1px 0 rgba(255,235,210,.12),0 2px 3px rgba(40,25,10,.25),0 36px 60px -22px rgba(50,30,12,.65),0 80px 110px -60px rgba(50,30,12,.5)}
 a.hang:focus-visible{outline:none}
@@ -198,242 +201,244 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
 
 <script>
 // ── Add each new piece to the top of this list. medium: what it's made of, for the wall label; how: one line on playing it.
-//    v: bump when a live thumbnail is replaced, so browsers fetch the new one.
+//    v: bump when a live thumbnail or preview is replaced, so browsers fetch the new one.
+//    Each piece has a still (assets/thumbs/NNN-slug.jpg) and a 3–4 s muted loop (assets/previews/NNN-slug.mp4) that plays
+//    over it as you scroll past; both are made by plans/gallery-capture/cap.sh (private).
 const INSTAGRAM = ''; // e.g. 'https://instagram.com/dailies.web'
 const PIECES = [
   {
-    no: '034', slug: '034-silk', title: 'Silk', date: '2027-01-07', v: 2,
+    no: '034', slug: '034-silk', title: 'Silk', date: '2027-01-07', v: 3,
     medium: 'Canvas 2D: a spring network of about 2,200 threads with their own stiffness and pull, solved 600 times a second; waves listened for under the finger and turned into touch feedback, left–right sound and a visible shiver; six spiders drawn to their measured proportions, Web Audio',
     how: 'Build a garden spider\u2019s web with her, thread by thread: hold her in the breeze, drag down the Y, tap the frame, drag out the spokes, circle for the two spirals. Then rest a finger on the middle and follow the shaking spoke to what landed. Five more spiders in Finds, and Just watch plays it all.',
     blurb: 'A spider\u2019s web is how she hears. Build one with a garden spider at dawn, in her order, then feel it the way she does: a fly sends quick pulses down its spoke, a leaf one soft sag. Then five more ways with silk: a golden orb weaver\u2019s web kept for days, Darwin\u2019s bark spider over a river, a net held in the legs and cast down, one line with a sticky drop swung at a moth, and a bell of air under water. Every number is sourced; she can be shown as a small gold light.',
     tags: ['Canvas 2D', 'Spring network', 'Haptics', 'Spiders', 'Learning', 'ASMR sound'],
   },
   {
-    no: '033', slug: '033-seed', title: 'Seed', date: '2027-01-06', v: 1,
+    no: '033', slug: '033-seed', title: 'Seed', date: '2027-01-06', v: 2,
     medium: 'Canvas 2D: soil baked from crumbs, pores and stones in real millimetres, a one-dimensional model of water soaking and draining, roots that turn to gravity, shoots shaded as translucent tubes, twenty-four plants with measured germination temperatures, touch feedback, Web Audio',
     how: 'Hold Water until the wet reaches the seed, set the warmth into its bright band, and turn on the light once the shoot is up. Tap the seed to roll it over before its root comes out, tap any part for its card, or press Just watch.',
     blurb: 'One seed, cut open in the soil with the sky above it. Water first: it drinks and swells, splits its coat, and sends its root down, turning to gravity whichever way it lies. Then warmth, which sets the pace from each plant’s measured temperatures. Light matters only once the shoot is up: in the dark it stretches pale; in light it opens green. Twenty-four plants from six climates.',
     tags: ['Canvas 2D', 'Germination', 'Gravitropism', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '032', slug: '032-hive', title: 'Hive', date: '2027-01-05', v: 1,
+    no: '032', slug: '032-hive', title: 'Hive', date: '2027-01-05', v: 2,
     medium: 'One sculpted bee drawn a thousand times over as lit instances, a comb shaded cell by cell, a real bloom calendar and the real sun, WebGL, touch feedback, Web Audio',
     how: 'Bring one colony through the year in eight steps, one thing to do in each (or Just watch). Follow a bee through her jobs, give the colony room or let it swarm, read her dance, choose where the foragers fly, fan nectar into honey, take your share, and hold the cluster through a winter night. What you choose carries it to winter. Then Goals and free play.',
     blurb: 'One comb of a honey bee colony, behind glass, through a whole year. Foragers fly to what is really flowering where you are, and come home with pollen in its true colour. A scout dances the way to new flowers by the sun, and you read her. In winter the colony packs into a ball and shivers to keep its brood at 34 to 35 °C, burning honey as it goes.',
     tags: ['Nature', 'WebGL', 'Learning', 'Real sun', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '031', slug: '031-tide-pool', title: 'Tide Pool', date: '2027-01-04', v: 1,
+    no: '031', slug: '031-tide-pool', title: 'Tide Pool', date: '2027-01-04', v: 2,
     medium: 'Tides worked out live from the harmonic constants of six real tide gauges (NOAA, JMA, Kartverket), rock and sky baked in a 2D canvas, water as a WebGL shader with caustics, creatures drawn from curves and gradients, weed on Verlet chains, soft sound made live with Web Audio',
     how: 'Eight short steps show you how (or just watch them), then it is yours. Swipe up to bring the tide in and down to take it out, and watch each creature answer at its own pace: barnacles kick, anemones open, limpets go grazing and come home, crabs come out or hide. Press Now for the real tide on that shore, or play the whole of today in a minute. Tap anyone for what it is doing and why.',
     blurb: 'A rock pool cut open, on six real shores. Bring the tide in and the anemones open, the limpets go grazing and the crabs come out. Take it away and everyone hides. The tide is the real one, worked out live for each shore.',
     tags: ['Nature', 'Real tides', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '030', slug: '030-growth', title: 'Growth', date: '2027-01-03', v: 1,
+    no: '030', slug: '030-growth', title: 'Growth', date: '2027-01-03', v: 2,
     medium: 'Real bones from BodyParts3D (CC BY 4.0) and one body grown to any age by an affine growth warp in the graphics chip, checked against height and head tables, a thigh bone stretched at its plates, WebGL, touch feedback, Web Audio',
     how: 'Pull the knee end of a thigh bone down through its growing years, line up five ages at their true heights, hold a heart through 25 years, swipe out the milk teeth, and see what keeps a body working. Or press Or just watch.',
     blurb: 'From birth to old age: bones that grow at their ends, a body that changes shape as it grows, and what keeps it working. A newborn\'s head is about a quarter of its height; a grown-up\'s, about an eighth.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '029', slug: '029-sleep', title: 'Sleep', date: '2027-01-02', v: 1,
+    no: '029', slug: '029-sleep', title: 'Sleep', date: '2027-01-02', v: 2,
     medium: 'A real see-through body from BodyParts3D (CC BY 4.0) laid down to sleep, the parts of the brain that run sleep drawn whole, signals on measured curves, brain waves drawn live in SVG, WebGL, touch feedback, Web Audio',
     how: 'Tap the glowing eye and send the evening light to the body clock, then follow melatonin, sink through light, deep and dream sleep, see what sleep mends, and wake into the morning. Or press Or just watch.',
     blurb: 'A clock behind your eyes, set by light. Follow one evening, one night of sleep in cycles of about 90 minutes, and the morning after.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '028', slug: '028-nerves', title: 'Nerves', date: '2027-01-01', v: 1,
+    no: '028', slug: '028-nerves', title: 'Nerves', date: '2027-01-01', v: 2,
     medium: 'About 120 nerves a side built as tapering tubes on real bones from BodyParts3D (CC BY 4.0), each with its own glow in a texture, a skin map in one shader comparison, a two-bone knee jerk, WebGL, touch feedback, Web Audio',
     how: 'Swipe down the spinal cord, trace a nerve to a fingertip, tap the skin to find which nerve feels it, tap below the kneecap and race the knee jerk, then hold to give the body a fright and calm the heart again. Or press Or just watch.',
     blurb: 'A cable down your back, 31 pairs of branches, and the nerves that work without being asked. A knee jerk comes back in about 20 thousandths of a second, without waiting for the brain.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '027', slug: '027-smell', title: 'Smell', date: '2026-12-31', v: 1,
+    no: '027', slug: '027-smell', title: 'Smell', date: '2026-12-31', v: 2,
     medium: 'Half a real human head from BodyParts3D (CC BY 4.0), cut at the midline in the shader, with air, smells and signals as lights on measured paths and the smell patch built from soft instanced shapes, WebGL, touch feedback, Web Audio',
     how: 'Hold to breathe in and follow a smell up to the patch in the roof of the nose and on to the brain. Taste five foods on the tongue, then catch a cold and find out why food tastes flat. Or press Or just watch.',
     blurb: 'How your nose catches a smell, how your tongue tastes, and why flavour is mostly smell. A smell is caught by one of about 400 kinds of catcher, high in the roof of the nose.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '026', slug: '026-mouth', title: 'Mouth', date: '2026-12-30', v: 1,
+    no: '026', slug: '026-mouth', title: 'Mouth', date: '2026-12-30', v: 2,
     medium: 'A real skull, teeth, tongue and throat from BodyParts3D (CC BY 4.0), cut down the middle with light baked in, a jaw, tongue, palate and voice box moved in the graphics chip, WebGL, touch feedback, Web Audio',
     how: 'Tap the three kinds of teeth, look inside one, then chew, swallow and watch the airway close, hum to set the vocal folds shaking, and find where sounds are made. Or press Or just watch.',
     blurb: 'Where food and air cross. Teeth, tongue, throat and voice on a real skull: bite, chew, swallow while the airway shuts for a moment, then hum and speak, and see how a sound is made.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '025', slug: '025-cell', title: 'Cell', date: '2026-12-29', v: 1,
+    no: '025', slug: '025-cell', title: 'Cell', date: '2026-12-29', v: 2,
     medium: 'One WebGL 2 canvas and no model files: a cell, its nucleus, folded sheets, Golgi stack and mitochondria grown from formulas and opened by a cutting plane, DNA laid pair by pair, touch feedback, Web Audio',
     how: 'Pinch in on the lining of the gut until you reach one cell. Then do what the words say: unwind its DNA, read a gene, build a protein, breathe to make its power, and meet other kinds of cell at their true sizes. Or press Or just watch.',
     blurb: 'The smallest living part of you, from the lining of the small intestine down to one cell: its plans in the nucleus, its machines, and its power. You are made of some 30 to 37 trillion of them.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '024', slug: '024-joints', title: 'Joints', date: '2026-12-28', v: 1,
+    no: '024', slug: '024-joints', title: 'Joints', date: '2026-12-28', v: 2,
     medium: 'Real bones of the hip, leg and shoulder from BodyParts3D (CC BY 4.0), with cartilage, menisci, ligaments and socket rims built on their surfaces as the page opens, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all four scenes play by themselves. Or do it yourself: pull a shin up until the knee is straight and tap the two crossed bands inside it, hold to stand on the knee and let go, draw a circle with the knee to turn the hip, and pull the arm up, then tap the four small muscles of the cuff. Tap any part for what it does.',
     blurb: 'Where two bones meet, something has to let them move and still hold them together. A knee rolls and slides as it straightens, kept on track by two bands in an X. Its ends are glassy cartilage with no blood of its own, fed by a single millilitre of fluid pressed in and out as you move. A hip is a ball deep in a cup; a shoulder a ball on a tee, held by four small muscles.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '023', slug: '023-defence', title: 'Defence', date: '2026-12-27', v: 1,
+    no: '023', slug: '023-defence', title: 'Defence', date: '2026-12-27', v: 2,
     medium: 'A real human body from BodyParts3D (CC BY 4.0), with lymph vessels, nodes and tonsils drawn beside its veins, germs and white cells as soft shapes, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: tap a thorn cut and its germs, then swipe over them so white cells eat them. Hold the arm to push the lymph up to the armpit, find the cell whose lock fits the germ and hold the node while it copies itself, shiver up to a fever and swipe the sweat away, and swipe through the days of a first and a second meeting with a germ. Tap any part for what it does.',
     blurb: 'Germs get in every day, and most never make you ill. About 20 litres of fluid seep out of the blood each day; 3 come home as lymph, with no pump but your moving muscles, through hundreds of nodes. In a node waits a crowd of cells, each with its own lock, and only a very few fit a new germ. The first meeting takes about ten days; the second only a few, which is why vaccines work.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '022', slug: '022-new-life', title: 'New Life', date: '2026-12-26', v: 2,
+    no: '022', slug: '022-new-life', title: 'New Life', date: '2026-12-26', v: 3,
     medium: 'A womb, tubes and ovaries grown from formulas and cut away in the graphics chip, an egg and sperm drawn as soft cells, and a baby modelled at five ages and blended as you swipe, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: tap the egg and a sperm and deal the chromosomes, hold to let a month pass and tap the ripe follicle, carry the egg along the tube until one sperm gets in, tap one cell into sixteen and settle the hollow ball into the lining, then swipe through forty weeks, holding to hear the heart and to feel a kick. Tap any part for what it does. Many phones tick for each day, each division and each heartbeat.',
     blurb: 'Every person began as one cell, about a tenth of a millimetre across. Of the hundreds of millions of sperm released, only a few thousand reach the tubes, and one gets in. Each egg or sperm is one of about 8.4 million mixes of its parent\'s chromosomes. Nine days later the embryo is buried in the lining; forty weeks after the last period, a baby of about 3.5 kg is ready to be born. A calm biology lesson for adults.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '021', slug: '021-hormones', title: 'Hormones', date: '2026-12-25', v: 1,
+    no: '021', slug: '021-hormones', title: 'Hormones', date: '2026-12-25', v: 2,
     medium: 'Glands of a real human body from BodyParts3D (CC BY 4.0), with a thyroid and parathyroid glands grown from formulas around its windpipe, the vessels of Blood tinted by each hormone, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: follow a fright from the eyes to the adrenal glands, and hold the racing heart. Be the pancreas for a day, sending insulin when the sugar climbs and glucagon when it falls. Save water on a hot day, close the loop from brain to thyroid, and swipe through a day and a night. Tap any part for what it does. Many phones can also give a small tick or buzz, and in Fright one with every heartbeat.',
     blurb: 'Nerves are wires; hormones are letters in the blood. A gland the size of a pea sets the others to work. Adrenaline is gone from the blood in minutes, thyroid hormone lasts about a week. A change of only about 1% in how salty the blood is changes how much water-saving hormone the pituitary lets out. And every morning, cortisol rises in the half hour after you wake.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '020', slug: '020-body', title: 'Body', date: '2026-12-24', v: 1,
+    no: '020', slug: '020-body', title: 'Body', date: '2026-12-24', v: 2,
     medium: 'One real human body from BodyParts3D (CC BY 4.0), a man or a woman (Visible Human scans through the Human Reference Atlas, CC BY 4.0): skin, muscles, bones, organs, the vessels of Blood and drawn nerves, each layer whole, clear or cut away, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: swipe down over the body four times to take off skin, muscles, bones and organs, and vessels. Follow a catch from the eye to the hand, then test how quick you are. Tap legs, lungs, heart and skin to start a run. Send one bite from the mouth to the blood, and hold the body through a night of sleep. Tap any part for what it does, and go on to the lesson that shows it up close. Menu switches between a man’s body and a woman’s. Many phones can also give a small tick or buzz, and in Sleep one with every heartbeat.',
     blurb: 'Every lesson so far looked at one part. Here they are all at once, in one real body. When you run, the heart moves four or five times as much blood, and most of it goes to the muscles, while the brain gets just as much as before. A catch takes about a fifth of a second, and only a small part of that is the long nerve to your hand. And in deep sleep, the brain is rinsed clean.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '019', slug: '019-skin', title: 'Skin', date: '2026-12-23', v: 1,
+    no: '019', slug: '019-skin', title: 'Skin', date: '2026-12-23', v: 2,
     medium: 'Two blocks of skin, from a forearm and a fingertip, and two close-ups of their cells, all grown from formulas after textbook measures, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in six minutes. Or do it yourself: swipe, press, tap and pull on a piece of fingertip, and see which feelers answer. Make one cell into two, and push a golden one up through the skin for a month. Pull dark grains of pigment up to the cells that need shade, then slide through all the tones of skin there are. Pull a bead up to make it hot, and down to make it cold. Last, plug a small scratch, spin a net across it, and pull its edges together. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'Your own finger is the touch. Four kinds of feelers sit in a fingertip, for sliding, pressing, shaking and stretching, and each answers in its own way. What you see when you look at skin are 15 to 30 layers of dead cells, replaced about every four weeks. Everybody has about the same number of pigment cells, and all the tones of skin are more or less of the same shade. A tiny muscle pulls on every hair when you are cold. And under a crust, cells from both sides creep towards each other until they meet.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '018', slug: '018-step', title: 'Step', date: '2026-12-22', v: 1,
+    no: '018', slug: '018-step', title: 'Step', date: '2026-12-22', v: 2,
     medium: 'The spine, ribs, leg bones and muscles of a real anatomical model (BodyParts3D, CC BY 4.0), set on 36 moving joints, with nerves and the band under the foot drawn by hand, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in six minutes. Or do it yourself: pull the head forward and bow, bone by bone, then press the discs through a whole day. Pull the thigh muscle until the leg is straight, and slide the threads inside it together. Knock on a knee with a small hammer, then lead the message up to the spine and back. Press on the arch of a foot, and pull the heel up on tiptoe. Last, swipe to walk ten steps, and tap on the inside of a bone until it grows stronger. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'You do it thousands of times a day and never think about it. Twenty-four bones share every bow between them, and the cushions in between are a little flatter each evening. A muscle pulls because threads slide past each other, and not one of them gets shorter. A knock on the knee is answered in about eighteen thousandths of a second, before your brain has heard of it. The foot is a spring, with the thickest tendon you have behind it. And where you put weight on a bone again and again, small cells build it up.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '017', slug: '017-ear', title: 'Ear', date: '2026-12-21', v: 1,
+    no: '017', slug: '017-ear', title: 'Ear', date: '2026-12-21', v: 2,
     medium: 'The outer ear, head and temporal bone of a real anatomical model (BodyParts3D, CC BY 4.0), with the eardrum, the three small bones, the snail and the rings modelled by hand from measurements, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little over six minutes. Or do it yourself, with the sound on: tap a singing bowl, and pull the sound along the canal to the eardrum. Swing the three smallest bones, then swallow in a climbing plane until your ears pop. Pull the snail open, and slide along the ribbon inside to play its tones. Push the soft roof over the hair cells, and turn the volume down before it is too late. Last, shake, nod and tilt a glass head, spin it on a chair, and stop. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'A sound is only air that trembles. The folds outside gather it, a thin skin trembles along, and three tiny bones hand it on, about twenty times stronger, to a liquid in a snail. Inside that snail runs a ribbon of about 30 millimetres, and every tone has its own place on it, high ones by the entrance, low ones at the tip. There, hairs far finer than any on your head bend, and the bending becomes a message. They do not grow back. Right beside the snail sits a second sense: three rings full of liquid that know how you turn. The liquid needs a moment to stop, and that is why you get dizzy.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '016', slug: '016-eye', title: 'Eye', date: '2026-12-20', v: 1,
+    no: '016', slug: '016-eye', title: 'Eye', date: '2026-12-20', v: 2,
     medium: 'The eye muscles, tear glands, nerves and brain of a real anatomical model (BodyParts3D, CC BY 4.0), round an eyeball drawn so that it can look, blink, open and focus, with modelled rods and cones, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little under seven minutes. Or do it yourself: lead a firefly round the eye and see which muscle pulls, then tap to blink. Pull a lamp closer and the pupil shrinks, pull it away and it opens. Choose your own eye colour. Pull a small tree closer, and hold the eye to make it sharp again. Swipe red, green and blue light over the cones, then hold still in the dark until the rods wake up. Last, pull two signals to the back of the brain, and find the blind spot in your own eye. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'An eye is about 24 millimetres across, and busy all day. Six muscles turn it, one of them round a pulley by your nose. A lid wipes it about 17 times a minute. The black dot in the middle is a hole, and it changes with the light before you can think. The picture that falls on the back is upside down, and cells that catch light turn it into signals. In the dark the colours go first, because the cells that see at night cannot tell them apart. Then half of the fibres cross over, and what lies on your left ends up on the right, at the back of your head. And in each eye there is a place that sees nothing at all. You can find yours here.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '015', slug: '015-filter', title: 'Filter', date: '2026-12-19', v: 1,
+    no: '015', slug: '015-filter', title: 'Filter', date: '2026-12-19', v: 2,
     medium: 'The liver, kidneys and vessels of a real anatomical model (BodyParts3D, CC BY 4.0), with a kidney that opens like a book, modelled liver cells, one filter and its tube, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about six and a half minutes. Or do it yourself: hold the liver to fill its store, then tap to let some out at night. Swipe the purple into the cells, and lead a star-shaped cell to the worn-out red ones. Swipe a kidney open, tap one filter in a million, and hold to press with the beat of the heart. Pull along the tube to take back what you need, and tap the little doors for water. Last, pull the drops down, and hold to let go. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'Your blood gets dirty all day, and nobody changes it. The liver takes the first look: it puts sugar away for the night, turns a poison into something far less harmful, and eats red cells that are four months old. What is left of them is yellow. Then the kidneys do something odd. They press nearly everything out, 150 to 180 litres a day, and take 99 per cent of it back: all the sugar, most of the salt, and just as much water as you can spare. If you have drunk too little, small doors open in the last tube, and what leaves you is dark. If you have drunk plenty, they stay shut. One to two litres a day is all that goes.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '014', slug: '014-gut', title: 'Gut', date: '2026-12-18', v: 1,
+    no: '014', slug: '014-gut', title: 'Gut', date: '2026-12-18', v: 2,
     medium: 'The digestive organs of a real anatomical model (BodyParts3D, CC BY 4.0), joined into one long tube that squeezes, with modelled food, villi and bacteria, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little over nine minutes. Or do it yourself: tap to chew one bite of avocado toast with egg, swipe it back and pull it down. Hold to let the juice in, swipe along the stomach to knead, and tap the little door. Hold the green pouch, split the fat, and swipe across the chains to cut them. Swipe down to unroll the small intestine, then swipe through its tiny fingers. Last, pull what is left round the colon, feed the bacteria there, and pop the bubbles. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'You are built round one long tube. A bite of avocado toast goes in at the top, and a squeeze takes it down, even when you lie on your back. A bag of muscle kneads it to soup in strong acid, and does not digest itself, because it wears a coat of slime. Green juice breaks the fat into drops a thousandth of a millimetre wide. Then come three to four metres of loops, lined with fingers so small and so many that they would cover half a badminton court. What is left goes to the neighbours: about as many bacteria as you have cells of your own. They eat what you cannot, and pay for it with food for the wall they live on. And with a little gas.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '013', slug: '013-blood', title: 'Blood', date: '2026-12-17', v: 1,
+    no: '013', slug: '013-blood', title: 'Blood', date: '2026-12-17', v: 2,
     medium: 'The larger arteries and veins of a real anatomical model (BodyParts3D, CC BY 4.0), thinned to one network of 11,000 points, with modelled blood cells, germs and antibodies, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about eight and a half minutes. Or do it yourself: tap the heart, and watch each beat run out to the fingers and toes. Choose head, hand or foot, and hold to ride there and back with one red cell. Swipe through the blood, then pull a cell through a vessel narrower than itself. Press on a cut, swipe the platelets in, and draw threads across. Hold a white cell until it stops rolling, pull it through the wall, and lead it to the germs. Last, find the feeler that fits. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'About five litres, and it never stands still. One trip round takes about a minute, out by the arteries and home by the veins, and then once round the lungs. Look closely and the red liquid is a crowd. More than eight in ten of all your cells are red ones, and they fold up like umbrellas to get through the thinnest vessels. Pale crumbs drift by all day with nothing to do, until a wall tears. Then they grow arms. A white cell slips out between two cells of the wall, where there is no door, and follows the trail of a germ. And somewhere among billions of shapes there is one that fits a germ you have never met. Your body keeps that one, sometimes for decades.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '012', slug: '012-lungs', title: 'Lungs', date: '2026-12-16', v: 1,
+    no: '012', slug: '012-lungs', title: 'Lungs', date: '2026-12-16', v: 2,
     medium: 'Real anatomical models of the chest and the airways (BodyParts3D, CC BY 4.0), with the finest branches grown by calculation, breathing in WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about six and a half minutes. Or do it yourself: pull the red dome down to breathe in, and let go to breathe out. Then hold and lift your finger with your own breath, and the lungs take your time. Swipe the ribs away, open the little lid, and lead one breath down, left or right, until it has split 23 times. Hold to breathe in and watch oxygen cross into the blood. Swipe dust up with the tiny hairs, and cough out a crumb, with your finger or, if you allow the microphone, with a real puff. Last, slow down, and your heart comes along. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it.',
     blurb: 'You take about 20,000 breaths a day, and the lungs do none of the pulling. There is no muscle in them that could. A red dome below them goes down, the ribs lift, and the air comes in by itself. Follow it: past a lid that shuts when you swallow, down a pipe held open by rings you can feel in your neck, and then left or right, again and again, to sacs a fifth of a millimetre wide. Spread out flat, they would cover the floor of a small flat. The wall between air and blood is half a thousandth of a millimetre thin, and nobody pushes the oxygen through it. Dust rides back up on tiny hairs that beat more than ten times a second. And any time you like you can take over, breathe slowly, and hear your heart slow down with you.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '011', slug: '011-heart', title: 'Heart', date: '2026-12-15', v: 1,
+    no: '011', slug: '011-heart', title: 'Heart', date: '2026-12-15', v: 2,
     medium: 'A real anatomical model of a heart (BodyParts3D, CC BY 4.0) beating in WebGL, glass walls, streams of blood cells, a live ECG line, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about seven minutes. Or do it yourself: press the heart to squeeze it, and let go to fill it. Feel your own pulse and tap along, and the heart takes your time. Swipe it open and send the blood round. Tap the big doors, then the small ones, to play lub and dub. Carry the spark to the tip. Run by tapping two feet, then hold to breathe in and let go to breathe out until it is calm. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Rest a finger on the heart to listen closer. Many phones can also give a small tick or buzz.',
     blurb: 'It beats about 100,000 times a day without being asked. Here, for a minute, it needs you. Your finger is the beat, and then your own pulse is. Open it up and there are four rooms, two pumps side by side, and blood that goes to the lungs and back before it goes anywhere else. The sound of a heart turns out to be doors closing, first the big pair and then the small one. A patch the heart carries in its own wall makes a spark about once a second, and the spark waits a tenth of a second at a gate so that the top rooms can finish. Last, you make it race, and find the brake: a long slow breath out.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'Haptics', 'ASMR sound'],
   },
   {
-    no: '010', slug: '010-brain', title: 'Brain', date: '2026-12-14', v: 1,
+    no: '010', slug: '010-brain', title: 'Brain', date: '2026-12-14', v: 2,
     medium: 'A real anatomical model of a brain (BodyParts3D, CC BY 4.0) with its finest folds grown by a reaction and diffusion pattern, glass and wet tissue in WebGL, a synapse of wandering drops, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about eight minutes. Or do it yourself: swipe across the brain and it turns to glass. Carry the spark along the dots from the eye to the hand. Wake a cell, clear the gap, and calm it again. Touch the part that hears, speaks or sounds the alarm. Hold the spot where a chemical is made, and watch where it goes. Draw the light down and send the slow waves of sleep. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Reset view puts the brain back if it has been turned or moved away.',
     blurb: 'Someone throws you a ball. One spark runs from your eye to a relay in the middle of your head, to the very back, up to take aim, down for the timing, up again to move, and out to your hand. You carry it. Then go closer, to the gap between two nerve cells, where the spark cannot jump and has to become a chemical. Glutamate says go, GABA says hush, and the cell adds them up. There is a map of which part does what, and a strip where your toes, hand, face and tongue each have a place. Five chemicals start in spots you could cover with a fingertip and reach far across the brain: dopamine, serotonin, noradrenaline, acetylcholine and oxytocin. Last, the light goes down, a small switch quiets the centres that keep you awake, and slow waves roll from front to back.',
     tags: ['Anatomy', 'Neuroscience', 'WebGL', 'Learning', 'ASMR sound'],
   },
   {
-    no: '009', slug: '009-hand', title: 'Hand', date: '2026-12-13', v: 2,
+    no: '009', slug: '009-hand', title: 'Hand', date: '2026-12-13', v: 3,
     medium: 'A real anatomical model of a hand and forearm (BodyParts3D, CC BY 4.0) set moving in WebGL, light through skin, creases and fingerprints painted by code, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in under six minutes. Or do it yourself: swipe across the skin and it turns clear. Put a finger on a cord and draw it towards the elbow, and its finger bends. Open a fist from the back, hold an apple, a pencil and a bag, mend the fingertip that will not bend, then find the pulse. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Hold the hand with two fingers to turn it any way, pinch to come closer, and press Reset view to put it back.',
     blurb: 'Hold your forearm and wiggle your fingers. What you feel moving is the muscle that moves them, joined to each finger by a long cord. Here you can see it happen. Swipe the skin clear, pull a cord and watch its finger bend, then find out what opens the hand again, since a muscle can only pull. The same cords make the grip for an apple, a pencil and a heavy bag. Two things need mending: a cord that has slipped off its bone, and one that has come out of its tunnel. Last comes the blood. Feel the pulse at the wrist, tap along with your own, and follow each beat down two arteries, across the palm and up both sides of every finger.',
     tags: ['Anatomy', 'WebGL', 'Learning', 'ASMR sound'],
   },
   {
-    no: '008', slug: '008-after-rain', title: 'After Rain', date: '2026-12-12', v: 1,
+    no: '008', slug: '008-after-rain', title: 'After Rain', date: '2026-12-12', v: 2,
     medium: 'Thousands of growing threads that branch, look for food and join, twenty-four mushrooms turned on a lathe in WebGL and grown row by row, a soil shader, six places painted for four seasons, Web Audio',
     how: 'Drag through the soil to bring two spores together, then lead the threads to the rings. The year turns and stops when the season is right. Hold the cloud until the ground is wet, and the mushrooms come up. Tap one for its pH, warmth, water and season. All three up earns a star, and a fourth kind asks for something different: colder soil, another season, far wetter wood or another thing to live on. All four up brings Next scene, bottom left. Tap the soil to test it, and any temperature for °C.',
     blurb: 'The ground, cut open. A mushroom is only the fruit: the fungus is the threads below, which can live there for years and send up a mushroom only when the season, the soil and the water are right. Lead the threads to what they live on (a birch root, old thatch, a fallen beech, burnt ground, a termite’s garden), wait for the month, bring the rain, and watch knots become pins, pins become buttons, and buttons open. There are six real places with four kinds in each, the fourth coaxed out by changing the season or what it lives on: chanterelles, ceps and fly agarics in the Cairngorms; fairy rings and waxcaps on a Welsh hill; shiitake, enoki in the snow and a mushroom that glows at night in Japan; morels after a wildfire in Oregon; black truffles in Périgord; and in Zambia a mushroom with a cap up to a metre wide, and the Christmas mushroom sold by the road. Each has a card with its pH, warmth, water and season, and links to where the numbers come from. Where nobody has measured it, the card says so.',
     tags: ['Mycelium', 'WebGL', 'Growth simulation', 'Seasons', 'Soil pH', 'Mycology', 'ASMR sound', 'Web Audio', 'localStorage'],
   },
   {
-    no: '007', slug: '007-heartwood', title: 'Heartwood', date: '2026-12-11', v: 1,
+    no: '007', slug: '007-heartwood', title: 'Heartwood', date: '2026-12-11', v: 2,
     medium: 'One tree worked out from one number, a WebGL shader for bark, moss, rot and the cut wood inside, boughs painted needle by needle, forty guests mostly sculpted in code, a tree-ring dial, Web Audio',
     how: 'Tap an animal, plant or fungus to meet it, then let the years pass. Turn the rings to move time either way, or tap a dot to go to that age. Drag to climb the tree. Look inside with the lens for the ones under the bark and in the soil. Meet every guest of an age for a star. Weather sends a storm, a drought or a fire, and Places takes you to another tree.',
     blurb: 'The whole life of one Douglas fir in the Hoh Rainforest, Washington. A winged seed lands on burnt ground. A deer bites the tips, a bear strips the bark, an eagle builds in the crown, a seabird lays its one egg on a mossy limb. Then the tree dies, and the second half begins: beetles open the bark, fungus softens the wood, ants carve rooms in it, a woodpecker comes for the ants, and a small owl moves into the hole. It falls. Mushrooms, termites, slugs and salamanders take it apart, and a row of young hemlocks grows up on what is left. Time is the cut end of the trunk: turn the rings and 950 years go by, forward or back. Each of the forty guests has a page on what it gets from the tree and what it gives. There are three more places to visit, with twenty-four guests each: a baobab near Morondava, Madagascar, whose flowers open at dusk; a saguaro in the Sonoran Desert of Arizona, where the lens finds a scorpion that glows; and a red mangrove in the Ten Thousand Islands of Florida, half of it under water, which ends as a log full of fish.',
     tags: ['WebGL', 'Time dial', 'Life cycle', 'Procedural tree', 'X-ray lens', 'Sculpted animals', 'Ecology', 'ASMR sound', 'Web Audio', 'localStorage'],
   },
   {
-    no: '006', slug: '006-night-walk', title: 'Night Walk', date: '2026-12-10', v: 2,
+    no: '006', slug: '006-night-walk', title: 'Night Walk', date: '2026-12-10', v: 3,
     medium: 'A rainforest grown from a seed in four parallax layers, one WebGL shader for torchlight, daylight, shadows, eyeshine and water, fifty-two animals sculpted in code and furred hair by hair, at their real rarity, Web Audio',
     how: 'Drag to look around: up into the canopy, down to the water, side to side. Move the torch (on a phone, tap to point it, or hold and slide). Anything that stays in the light goes in your field journal; tap it for its notes. Find everyone in one place and you earn a star and walk on to somewhere new. Press the sun for daytime.',
     blurb: 'The Amazon after dark, lit only by your torch. Sweep the light through the trees and eyes shine back: a kinkajou on a fig branch, a tapir on the trail to the water, a caiman watching from the river, a boa coiled on a liana. Every animal you catch in the light opens a field card (where it lives, what it eats, how it lives) and is kept in your journal. Each turns up about as often as it would on a real night walk: bats and tree frogs most nights, an ocelot one night in twenty, a jaguar almost never. Press the sun and day breaks over the same forest: shafts of light, and a different cast, with macaws, toucans, squirrel monkeys, giant otters, hummingbirds and blue morphos. Find every animal in one place and a star rises and lights the whole forest, then you walk on to another. Every one is different: on a forest stream, a riverbank, flooded forest or dry ground, in clear air, mist or rain, under the real moon, with different trees, plants and animals. Switch to ultraviolet and scorpions glow blue-green.',
     tags: ['WebGL', 'Parallax layers', 'Dynamic lighting', 'Sculpted animals', 'Day and night', 'Procedural forest', 'Seeded random', 'Real rarity', 'Web Audio', 'localStorage'],
   },
   {
-    no: '005', slug: '005-prism', title: 'Prism', date: '2026-12-09', v: 2,
+    no: '005', slug: '005-prism', title: 'Prism', date: '2026-12-09', v: 3,
     medium: 'A pinball engine written for the page (about seven hundred physics steps a second, capsule flippers), a rainbow road of seven offset curves, a spline tunnel, a table that rearranges itself every thirty seconds, tilt-driven light, a camera that follows the ball, canvas 2D neon, Web Audio',
     how: 'The round buttons either side work the flippers; hold the right one to launch. Ride the rainbow to light the next colour, shoot the tunnel to raise the multiplier, and light all seven for Prism. Every thirty seconds the table shifts and speeds up; tilt your phone to turn the light.',
     blurb: 'A pinball table adrift in space, with a road of light in seven colours arching over the top. Every time the ball rides the rainbow round, another colour lights and the whole table glows with it, red through to violet. Seven rays from a glass prism light the floor, one for each colour. Knock down the red, green and blue targets and they mix to white light, which lights a colour too. A rainbow tunnel under the glass carries the ball over the top to your flipper, a spinner scores for every turn, and three stars at the top light Starlight. Every thirty seconds the table shifts: a black hole, a drifting bumper or a centre post arrives, something else leaves, and the game runs 1% faster. Tilt the phone and the light turns round the spectrum. Light all seven and the table breaks into the whole spectrum: a second ball, double score and a jackpot for every lap. Until you press a button, the table plays itself.',
     tags: ['Pinball physics', 'Substepping', 'Capsule collisions', 'Catmull-Rom spline', 'Follow camera', 'Device orientation', 'Canvas 2D', 'Web Audio'],
   },
   {
-    no: '004', slug: '004-koi', title: 'Koi', date: '2026-12-08', v: 1,
+    no: '004', slug: '004-koi', title: 'Koi', date: '2026-12-08', v: 2,
     medium: 'A wave-equation water surface, caustics and refraction in a WebGL2 shader, koi as bending meshes with painted patterns, live weather from Open-Meteo, the real sun, moon and season, Web Audio',
     how: 'It opens in the weather outside right now. Hold a finger still in the water and the koi come to nibble it; feed them, change the weather, paint your own koi (27 real varieties, skins, fin marks, even a breeder’s certificate) and let it go, then design the pond itself: plants, tree, water, light and lanterns. Ponds takes you to five more, from a rice-paddy pond in Niigata to a firefly evening, each with the creatures that share it: frogs, turtles, pond skaters, orfe, tench and medaka.',
     blurb: 'A garden pond seen from above at the start of winter: koi drifting over a bed of stones, under lily pads and the last maple leaves. Every touch, raindrop and pellet sends rings across the surface, and the light on the bottom bends and ripples with it. Hold a finger still in the water and the curious ones come up to look and nibble. The pond takes the weather where you are: sun and drifting cloud shadows, rain, thunder, snow settling on the lily pads, fog, wind, a lantern at night, and below freezing, ice creeping in from the edges while the koi go deep and slow. Then paint your own koi with the colours breeders use, find out which real variety a judge would call it, Kohaku, Showa, Tancho or Kawarimono, and let it go: it stays in your pond. The sky is real too: the sun stands where it is for you now, so the shadows swing round and stretch and the light turns gold at dusk; the night has tonight’s moon; the season follows the date, with cherry petals, lilies and dragonflies, maple leaves or bare branches; and now and then a heron’s shadow crosses the water and the koi dive.',
     tags: ['WebGL2', 'Wave equation', 'Caustics', 'Refraction', 'Skinned meshes', 'Boids', 'Live weather', 'Solar position', 'Web Audio'],
   },
   {
-    no: '003', slug: '003-aries', title: 'Aries', date: '2026-12-07', v: 8,
+    no: '003', slug: '003-aries', title: 'Aries', date: '2026-12-07', v: 9,
     medium: 'Twelve shadow puppets on a turning zodiac wheel, soft shadows in a WebGL2 shader, real star and Moon positions, lettering set round arcs, Web Audio',
     how: 'Turn the wheel through the year, watch every constellation glow, tap the Sun for daylight and your sign’s shadow, then give your birthday and find your own stars. The planets stand where they really are: turn the wheel to watch them loop backwards, tap one for its card, or step to another year, back to the sky you were born under.',
     blurb: 'Your star sign is where the Sun stood on the day you were born. The Sun is a light at the top of a gilt zodiac wheel, and the wheel turns through the year beneath it: the creature of the Sun’s sign stands in its light, its gifts arch over the Sun in red, and its faults run round the night in blue. Its shadow falls across the wheel like the night, full of the real stars that are up all night and, in summer, the Milky Way. An inner band shows the thirteen constellations as they lie now, so you can see where the Sun really was on your birthday. The Moon races round as you turn, full in the night, and the four eclipses of 2026 are marked on the rim: on 12 August the whole wheel goes dark.',
     tags: ['WebGL2', 'Soft shadows', 'Shadow puppets', 'Ecliptic coordinates', 'Lunar motion', 'Web Audio'],
   },
   {
-    no: '002', slug: '002-shards', title: 'Shards', date: '2026-12-06', v: 2,
+    no: '002', slug: '002-shards', title: 'Shards', date: '2026-12-06', v: 3,
     medium: 'Coloured light, polygon fracture, a WebGL2 shader, mirrors, Web Audio',
     how: 'Tap to crack the glass, drag to turn the kaleidoscope, tilt your phone to move the sun.',
     blurb: 'A stained-glass window lit from behind that goes on forever. Tap to crack it into new shards, slide the glass past the sun, tilt your phone to move the light, and turn the light from dawn to moonlight. Build a rose window, or fold it all into a kaleidoscope.',
     tags: ['WebGL2', 'Polygon fracture', 'Kaleidoscope', 'Refraction', 'God rays', 'Web Audio'],
   },
   {
-    no: '001', slug: '001-reef', title: 'Reef',  date: '2026-12-05',
+    no: '001', slug: '001-reef', title: 'Reef',  date: '2026-12-05', v: 1,
     medium: 'Procedural fish, boids, WebGL caustics, Canvas 2D, geolocation, Web Audio',
     how: 'Tap anything to meet it, feed the fish, take a night dive by torchlight.',
     blurb: 'A living reef stocked with fish, corals and water from the reef nearest you. Tap anything to meet it and log it, take a night dive by torchlight, make the corals glow under blue light, and see what a heatwave does to a reef.',
@@ -447,6 +452,7 @@ const longDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 
 const shortDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const thumb = p => `assets/thumbs/${p.slug}.jpg${p.v ? `?v=${p.v}` : ''}`;
+const preview = p => `assets/previews/${p.slug}.mp4${p.v ? `?v=${p.v}` : ''}`;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const today = PIECES[0];
 
@@ -479,7 +485,7 @@ const next = new Date(D(today.date).getTime() + 864e5);
 const nextNo = String(+today.no + 1).padStart(3, '0');
 $('#works').innerHTML = PIECES.map(p => `
   <a class="hang work rv" href="${p.slug}/">
-    <div class="frame"><div class="mount"><div class="art"><img src="${thumb(p)}" alt="${p.title}" loading="lazy"><span class="enter">ENTER ↗</span></div></div></div>
+    <div class="frame"><div class="mount"><div class="art" data-pv="${preview(p)}"><img src="${thumb(p)}" alt="${p.title}" loading="lazy"><span class="enter">ENTER ↗</span></div></div></div>
     <div class="cap"><span class="n">${p.no}</span><h3>${p.title}</h3><span class="d">${longDate(p.date)}</span><span class="m">${p.medium.toUpperCase()}</span></div>
   </a>`).join('') + `
   <div class="work empty rv" aria-label="No. ${nextNo}, hanging tomorrow">
@@ -522,6 +528,65 @@ $('#ccount').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'work' : 'w
       }, 250);
     } else if (!e.isIntersecting && fr) { t = setTimeout(() => { fr.remove(); fr = null; }, 1500); }
   }, { threshold: .15 }).observe(art);
+})();
+
+// previews: a framed work plays a short muted loop of itself while it is mostly in view, at most two at once.
+// The still stays underneath as the poster. A video gets its src only when its frame comes near the screen (preload none,
+// so nothing loads until it plays), plays at 60% in view or under a mouse, pauses when it leaves, and is dropped when it is
+// far away. It fades in only once a frame is really on screen, so there is never a black flash. With reduced motion or
+// Save-Data there are no videos at all; if autoplay is refused (iPhone Low Power Mode), the stills simply stay.
+(function previews() {
+  const arts = [...document.querySelectorAll('#works .art[data-pv]')];
+  if (!arts.length || REDUCED || (navigator.connection && navigator.connection.saveData) || !('IntersectionObserver' in window)) return;
+  const MAX = 2, st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
+  let blocked = false, queued = 0, turnT = 0;
+  const drop = s => { const v = s.v; if (!v) return; s.v = null; v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) {} v.remove(); };
+  const make = (a, s) => {
+    const v = document.createElement('video');
+    v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.preload = 'none';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+    v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+    const reveal = () => { if (s.v === v && !v.paused) v.classList.add('on'); };
+    v.addEventListener('playing', () => 'requestVideoFrameCallback' in v ? v.requestVideoFrameCallback(reveal) : requestAnimationFrame(() => requestAnimationFrame(reveal)));
+    v.addEventListener('pause', () => v.classList.remove('on'));
+    v.addEventListener('error', () => { s.failed = true; drop(s); });
+    v.src = a.dataset.pv;
+    a.insertBefore(v, a.querySelector('.enter'));
+    s.v = v;
+  };
+  // which play: hovered first, then the frames nearest the middle of the screen (a row counts as one distance), the
+  // ones that have had fewest turns first. When more than two are in view (a row of three), they take turns, a loop each.
+  const pick = () => {
+    queued = 0; clearTimeout(turnT);
+    const mid = innerHeight / 2, want = [];
+    for (const [a, s] of st) if (!s.failed && (s.hover || s.ratio >= .6)) {
+      const r = a.getBoundingClientRect(); want.push([a, s.hover ? -1 : Math.round(Math.abs(r.top + r.height / 2 - mid) / 160), s.turns]);
+    }
+    const on = new Set(want.sort((x, y) => x[1] - y[1] || x[2] - y[2]).slice(0, MAX).map(x => x[0]));
+    if (want.length > MAX) turnT = setTimeout(schedule, 3600);
+    for (const [a, s] of st) {
+      if (on.has(a) && !blocked) {
+        if (!s.v) make(a, s);
+        if (s.v.paused) {
+          s.turns++;
+          const p = s.v.play();
+          if (p && p.catch) p.catch(e => { if (e && e.name === 'NotAllowedError') { blocked = true; for (const t of st.values()) if (t.v) t.v.pause(); } });
+        }
+      } else if (s.v && !s.v.paused) s.v.pause();
+    }
+  };
+  const schedule = () => { if (!queued) queued = requestAnimationFrame(pick); };
+  const near = new IntersectionObserver(es => es.forEach(e => {
+    const s = st.get(e.target); s.near = e.isIntersecting;
+    if (s.near) { if (!s.v && !s.failed) make(e.target, s); } else drop(s);
+  }), { rootMargin: '60% 0px' });
+  const seen = new IntersectionObserver(es => { es.forEach(e => { st.get(e.target).ratio = e.isIntersecting ? e.intersectionRatio : 0; }); schedule(); }, { threshold: [0, .3, .6, .8, 1] });
+  arts.forEach(a => {
+    near.observe(a); seen.observe(a);
+    const card = a.closest('.hang'), s = st.get(a);
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { s.hover = true; schedule(); } });
+    card.addEventListener('pointerleave', e => { if (s.hover) { s.hover = false; schedule(); } });
+  });
 })();
 
 // reveal as you walk down the wall
