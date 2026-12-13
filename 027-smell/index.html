@@ -473,11 +473,12 @@ const NOISE = `
 #define H(c) fract(sin(dot(i+c,vec3(127.1,311.7,74.7)))*43758.5453)
 float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec2 e=vec2(0,1); return mix(mix(mix(H(e.xxx),H(e.yxx),f.x),mix(H(e.xyx),H(e.yyx),f.x),f.y),mix(mix(H(e.xxy),H(e.yxy),f.x),mix(H(e.xyy),H(e.yyy),f.x),f.y),f.z); }`;
 // light: soft from the upper left, a cool edge from behind, and a warm glow where things are thin. Deep things sink into the dark
-const LIT = `uniform vec3 uKey; uniform float uQuiet; uniform vec4 uFoc, uFog; uniform float uFocA;
+const LIT = `uniform vec3 uKey; uniform float uQuiet; uniform vec4 uFoc, uFog, uEdge; uniform float uFocA;
 float ggx(vec3 n, vec3 v, vec3 l, float a){ vec3 h=normalize(v+l); float nh=max(dot(n,h),0.), d=nh*nh*(a*a-1.)+1.; float nl=max(dot(n,l),0.), nv=max(dot(n,v),.05); float k=a*.5+.06; return a*a/(3.14159*d*d)*nl/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k))*(.04+.96*pow(1.-max(dot(v,h),0.),5.)); }
 vec3 amb(vec3 n){ return mix(uFog.w>.5?vec3(.15,.085,.075):vec3(.085,.062,.075),vec3(.35,.32,.34),n.y*.5+.5)+vec3(.05,.07,.10)*max(-n.x,0.); }
 vec3 lit(vec3 n, vec3 v, vec3 a, float ro, float sss, float ao){ float nl=dot(n,uKey), nv=max(dot(n,v),0.); vec3 wr=vec3(.46,.27,.24), dif=max(nl+wr,0.)/(1.+wr); dif*=dif; vec3 c=a*(dif*vec3(1.50,1.39,1.30)*ao+amb(n)*ao); c+=a*vec3(1.,.45,.38)*pow(1.-nv,2.)*sss; c+=min(ggx(n,v,uKey,ro*ro)*1.7,.5)*ao*(1.-.6*uQuiet)+min(ggx(n,v,normalize(vec3(.72,.25,-.64)),ro*ro*1.6),.6)*vec3(.5,.65,.95)*.55*ao; return c*mix(1.,.40,uQuiet); }
-float deep(vec3 C){ vec3 d=(C-uFoc.xyz)*vec3(1.,1.,.7); float z=-(C.z+1000.); return (1.-uFocA*(1.-exp(-dot(d,d)/(uFoc.w*uFoc.w))))*(1.-uFog.z*(1.-exp(-max(0.,z-uFog.x)/uFog.y))); }`;
+// on a portrait phone the back of the head runs past the right edge in the close views: it fades into the dark there (uEdge: from x to y device pixels in from the edge), never a hard crop
+float deep(vec3 C){ vec3 d=(C-uFoc.xyz)*vec3(1.,1.,.7); float z=-(C.z+1000.); return (1.-uFocA*(1.-exp(-dot(d,d)/(uFoc.w*uFoc.w))))*(1.-uFog.z*(1.-exp(-max(0.,z-uFog.x)/uFog.y)))*(uEdge.y>0.?smoothstep(uEdge.x,uEdge.y,uRes.x-gl_FragCoord.x):1.); }`;
 const PRE = `#version 300 es
 precision highp float;`;
 const END = `o=vec4(tone(mix(bg(gl_FragCoord.xy),c,f))+(ign(gl_FragCoord.xy)-.5)/255.,1.);`;
@@ -620,13 +621,16 @@ void main(){ vec3 p=aP; float xs=aN.x, off=uRib==1?(xs*.5+.5)*uLW:xs*.5*uLW; p+=
   if(sp==2){ vec3 b=vec3(0.,-41.,-16.); float hh=clamp((a0.y-b.y)/30.,0.,1.); rx(p,b+lift,-uLid*1.95*smoothstep(0.,.45,hh)); }
   p.x+=uDx; vP=p; vec4 c=uV*(uM*vec4(p,1.)); vC=c.xyz; vX=vec2(0.,xs); gl_Position=uPr*c; }`;
 const HPL_FS = `${PRE}
-in vec3 vC, vP; in vec2 vX; out vec4 o; uniform highp int uRib; uniform vec3 uCol; uniform vec4 uRG, uFade, uMe[3]; uniform float uVis; ${GLSL_BG}${LIT}
+in vec3 vC, vP; in vec2 vX; out vec4 o; uniform highp int uRib; uniform vec3 uCol; uniform vec4 uRG, uFade, uMe[3], uScr; uniform float uVis; ${GLSL_BG}${LIT}
 // the fade at the top (uFade x, y, amount) and at the neck (below and behind). uFade.w=1 (o.fa): the neck fades to see-through, darkening as it goes, so the
 // body drawn behind the plate (the gullet, the skin) carries on below the cut instead of meeting a flat slab of background colour
-float hpt(vec3 P){ return 1.-uFade.z*smoothstep(uFade.x,uFade.y,P.y); }
+float hpt(vec3 P){ return uFade.w>.5?1.:1.-uFade.z*smoothstep(uFade.x,uFade.y,P.y); }
+// see-through mode keeps the whole cranium (a fade by height there darkened the top of the skull into a fog over the glass head): only what runs up
+// under the mark and the stars fades, by its place on the screen (uScr: from x to y device pixels below the top of the canvas)
+float hps(){ return uScr.y>0.?smoothstep(uScr.x,uScr.y,uRes.y-gl_FragCoord.y):1.; }
 // (see-through mode also softens the back of the neck, where the plate was trimmed flat, from the skull base down)
 float hpb(vec3 P, float am){ return smoothstep(-160.,-122.,P.y)*(am>.5?mix(1.,smoothstep(-151.,-124.,P.z),smoothstep(22.,2.,P.y)):smoothstep(-172.,-148.,P.z)); }
-void main(){ float am=step(.5,uFade.w), hb=hpb(vP,am), fb=mix(1.,hb,am), f=deep(vC)*hpt(vP)*mix(hb,1.,am); vec3 B=tone(bg(gl_FragCoord.xy));
+void main(){ float am=step(.5,uFade.w), hb=hpb(vP,am), fb=mix(1.,hb*hps(),am), f=deep(vC)*hpt(vP)*mix(hb,1.,am); vec3 B=tone(bg(gl_FragCoord.xy));
   if(uRib==0){ vec3 c=mix(uCol,uRG.rgb,min(.45,uRG.a*.5))+uRG.rgb*uRG.a*.1; c*=1.+.035*clamp(vP.y/90.,-1.,1.); o=am>.5?vec4(mix(B,c,f)*mix(.35,1.,fb),uVis*fb*fb*(3.-2.*fb)):vec4(mix(B,c,f),uVis); return; }
   if(uRib==1){ float t=clamp(vX.y*.5+.5,0.,1.), k=(1.-t)*(1.-t); o=vec4(vec3(1.-.15*k*f*fb*uVis),1.); return; }
   // the far wall; in the nose it is the side wall, with a soft shadow under each turbinate (o.me: front, back, height and size of each, plate frame)
@@ -653,7 +657,7 @@ function hplInit() {
   gl.bindVertexArray(null); GP.hpl = prog(HPL_VS, HPL_FS); }
 // o: { M (plate to page, 16 numbers, column order), fa (the neck fades to see-through, not to the background colour), jaw (radians), vel, lift, lid (swallowing, 0 to 1), jc (hinge, plate frame), jg (forward glide at full opening), seal, fade [y0, y1, amount], vis(r), col(r), glow(r), kpx (device pixels per mm) }
 function hplSet(o) { hplInit(); const G = GP.hpl, u = G.u; uni(G); gl.uniformMatrix4fv(u.uM, false, o.M); gl.uniform1f(u.uHJ, o.jaw || 0); gl.uniform3fv(u.uHC, o.jc || [0, 51.5, -33]); gl.uniform3fv(u.uHG, o.jg || [0, -5, 10]);
-  gl.uniform1f(u.uSeal, o.seal || 0); gl.uniform1f(u.uVel, o.vel || 0); gl.uniform1f(u.uLift, o.lift || 0); gl.uniform1f(u.uLid, o.lid || 0); gl.uniform4f(u.uFade, ...(o.fade || [78, 150, .9]), o.fa ? 1 : 0); gl.uniform1f(u.uDx, 0); gl.uniform4f(u.uRG, 0, 0, 0, 0); gl.uniform1f(u.uVis, 1); return u; }
+  gl.uniform1f(u.uSeal, o.seal || 0); gl.uniform1f(u.uVel, o.vel || 0); gl.uniform1f(u.uLift, o.lift || 0); gl.uniform1f(u.uLid, o.lid || 0); gl.uniform4f(u.uFade, ...(o.fade || [78, 150, .9]), o.fa ? 1 : 0); { const h = canvas.height, s = o.scr || (o.fa ? [.035, .095] : [0, 0]); gl.uniform4f(u.uScr, s[0] * h, s[1] * h, 0, 0); } gl.uniform1f(u.uDx, 0); gl.uniform4f(u.uRG, 0, 0, 0, 0); gl.uniform1f(u.uVis, 1); return u; }
 const hplNz = () => { gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.INCR_WRAP, gl.INCR_WRAP); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.DECR_WRAP, gl.DECR_WRAP); };   // nonzero winding: a loop that folds as it moves still fills
 function hplDraw(o) { const v = o.v ?? 1; if (v < .01) return; const u = hplSet(o), P = HPL, dpr = canvas.width / W, kpx = o.kpx || 4;
   gl.depthFunc(gl.ALWAYS); gl.enable(gl.STENCIL_TEST); gl.stencilMask(255); gl.clearStencil(0); gl.clear(gl.STENCIL_BUFFER_BIT); gl.bindVertexArray(P.vf); gl.uniform1i(u.uRib, 0); gl.uniform1f(u.uLW, 0);
@@ -714,7 +718,7 @@ const FOC = { p: [0, 0, 0], r: 60, a: 0, to: 0, tr: 60 }; function focStep(dt) {
 // ── the head: how far the jaw is open, how swollen the lining is, how plain the smell patch shows
 const HX = { jaw: 0, cold: 0, patch: 0 };
 // ── draw
-const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uSkin', LW.face); f('uJaw', HX.jaw); f('uCold', HX.cold); f('uPatch', HX.patch); f('uCut', worldOf(LAY) === 'head' ? 1 : 0); if (u.uTr) gl.uniform4f(u.uTr, 0, 0, 0, 1); f('uBase', clamp(CAM.s * zoomNow() * .5, .25, 1)); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } f('uThin', .46 * 1.3 / (zoomNow() * CAM.s)); };
+const uni = g => { const u = g.u; gl.useProgram(g.p); gl.uniformMatrix4fv(u.uV, false, MV); gl.uniformMatrix4fv(u.uPr, false, MP); const f = (k, v) => { if (u[k]) gl.uniform1f(u[k], v); }; if (u.uRes) gl.uniform2f(u.uRes, canvas.width, canvas.height); f('uT', time); f('uWarm', warm); f('uVis', 1); f('uQuiet', LW.quiet); f('uSkin', LW.face); f('uJaw', HX.jaw); f('uCold', HX.cold); f('uPatch', HX.patch); f('uCut', worldOf(LAY) === 'head' ? 1 : 0); if (u.uTr) gl.uniform4f(u.uTr, 0, 0, 0, 1); f('uBase', clamp(CAM.s * zoomNow() * .5, .25, 1)); if (u.uB0) { gl.uniform3fv(u.uB0, BGC[0]); gl.uniform3fv(u.uB1, BGC[1]); } if (u.uKey) gl.uniform3fv(u.uKey, KEY); if (u.uGl) gl.uniform4fv(u.uGl, GLOWC); if (u.uFog) gl.uniform4fv(u.uFog, FOG); if (u.uEdge) { const e = portrait && worldOf(LAY) === 'head' ? canvas.width : 0; gl.uniform4f(u.uEdge, e * .01, e * .2, 0, 0); } if (u.uFoc) { const v = view(FOC.p); gl.uniform4f(u.uFoc, v[0], v[1], v[2], FOC.r); f('uFocA', FOC.a); } f('uThin', .46 * 1.3 / (zoomNow() * CAM.s)); };
 const over = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }, pxK = () => CAM.s * zoomNow() * DIST * canvas.width / W;
 const mesh = (g, k, kind, v = 1, id = 0, o = {}) => { if (v < .01) return; const G = GP[g], u = G.u; uni(G); gl.uniform1i(u.uKind, kind); if (u.uId) gl.uniform1i(u.uId, id); if (u.uVis) gl.uniform1f(u.uVis, v); for (const q in o) if (u[q]) typeof o[q] === 'number' ? gl.uniform1f(u[q], o[q]) : o[q].length === 4 ? gl.uniform4fv(u[q], o[q]) : gl.uniform3fv(u[q], o[q]); gl.bindVertexArray(GB[k]); gl.drawElements(gl.TRIANGLES, MESH[k].t.length, gl.UNSIGNED_INT, 0); };
 const masked = f => { gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(.5, 2); gl.colorMask(false, false, false, false); f(); gl.colorMask(true, true, true, true); gl.disable(gl.POLYGON_OFFSET_FILL); };
