@@ -147,6 +147,8 @@ body.clean #gl{display:none}
 #lat input{all:unset;box-sizing:border-box;width:100%;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--ink);font-size:13px;-webkit-user-select:text;user-select:text}
 #lat .line{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:rgba(255,255,255,.05);padding:7px 9px;border-radius:9px;word-break:break-word;margin-top:8px}
 #lat .warn{color:#ffb38a}
+#lat button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}#lat button:active{filter:brightness(1.35)}
+#lat .st{min-height:2.9em;margin-top:4px}#lat .one{min-height:1.4em}#lat .acts{margin:8px 0 2px}#lat .note{letter-spacing:.04em;color:var(--mute);font:11px/1 var(--sans)}
 body.lat #title{display:none}
 </style>
 </head>
@@ -450,7 +452,7 @@ class Piano extends AudioWorkletProcessor {
 }
 registerProcessor('piano', Piano);`;
 
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // before any context: the ring/silent switch does not mute it, and the speaker is used
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // before any context: the ring/silent switch does not mute it, and the speaker is used (the delay test's microphone needs 'play-and-record' while it listens: WebKit refuses capture in 'playback')
 
 const sound = {
   ctx: null, master: null, dest: null, on: !EMBED, path: 'worklet', want: 'worklet', hint: 'interactive', alive: true, node: null, wl: false, nid: 0, voices: new Map(),
@@ -466,14 +468,17 @@ const sound = {
     const n = Math.round(c.sampleRate * .012), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let l1 = 0, l2 = 0, k = 1 - Math.exp(-2 * Math.PI * 900 / c.sampleRate);
     for (let i = 0; i < n; i++) { l1 += k * (Math.random() * 2 - 1 - l1); l2 += k * (l1 - l2); d[i] = l2 * 4 * Math.min(1, i / 20) * (1 - i / n); } this.knockBuf = b;
     if (this.alive) this.keepAlive(true);
-    this.path = 'nodes';
-    if (this.want === 'worklet' && c.audioWorklet && window.AudioWorkletNode) {
-      const u = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
-      c.audioWorklet.addModule(u).then(() => { if (this.ctx !== c) return; this.node = new AudioWorkletNode(c, 'piano', { numberOfInputs: 0, outputChannelCount: [2] }); this.node.connect(this.master);
-        this.node.port.onmessage = e => { const m = e.data; if (m.t === 'st') this.started.set(m.id, { ct: m.ct, perf: performance.now() }); }; this.wl = true; if (this.want === 'worklet') this.path = 'worklet'; }).catch(() => { this.wl = false; });
-    }
+    this.path = this.want === 'native' ? 'native' : 'nodes';          // 'native': the test app's own synth makes the sound, the page none
+    if (this.want === 'worklet') this.loadWorklet();
     if (this.want === 'warm') { this.makeWarm(); this.path = 'warm'; }
     this.ready = true;
+  },
+  // the worklet loads in the background; until it has, notes go to plain nodes (the delay test says which was used, tap by tap)
+  loadWorklet() {
+    const c = this.ctx; if (!c || this.wl || this.wlLoading === c || !c.audioWorklet || !window.AudioWorkletNode) return; this.wlLoading = c;
+    const u = URL.createObjectURL(new Blob([WORKLET_SRC], { type: 'application/javascript' }));
+    c.audioWorklet.addModule(u).then(() => { if (this.ctx !== c) return; this.node = new AudioWorkletNode(c, 'piano', { numberOfInputs: 0, outputChannelCount: [2] }); this.node.connect(this.master);
+      this.node.port.onmessage = e => { const m = e.data; if (m.t === 'st') this.started.set(m.id, { ct: m.ct, perf: performance.now() }); }; this.wl = true; if (this.want === 'worklet') this.path = 'worklet'; if (this.onChange) this.onChange(); }).catch(() => { this.wl = false; });
   },
   unlock() { this.init(); const c = this.ctx; if (c && c.state !== 'running') { try { c.resume(); } catch (e) {} } },
   // a near-silent source keeps the output running between notes, so the first note after a pause does not wait for it to wake
@@ -485,9 +490,9 @@ const sound = {
   },
   setOn(on) { this.on = on; if (this.master) this.master.gain.setTargetAtTime(on ? .9 : 0, this.ctx.currentTime, .03); },
   // which way a note is made: the worklet, plain nodes made on the touch, or nodes made ahead for the hand's keys ("ready")
-  setPath(p) { this.want = p; if (!this.ctx) return; if (p === 'warm') { this.makeWarm(); this.path = 'warm'; } else if (p === 'worklet') this.path = this.wl ? 'worklet' : 'nodes'; else this.path = p; },
+  setPath(p) { this.want = p; if (!this.ctx) { if (p === 'native') this.path = p; return; } if (p === 'warm') { this.makeWarm(); this.path = 'warm'; } else if (p === 'worklet') { this.loadWorklet(); this.path = this.wl ? 'worklet' : 'nodes'; } else this.path = p; },
   // a new context with another latency hint (the delay test only)
-  remake(hint) { if (this.ctx) { try { this.ctx.close(); } catch (e) {} } this.ctx = null; this.node = null; this.wl = false; this.warm = null; this.keep = null; this.voices.clear(); this.hint = hint; this.init(); this.unlock(); },
+  remake(hint) { if (this.ctx) { try { this.ctx.close(); } catch (e) {} } this.ctx = null; this.node = null; this.wl = false; this.wlLoading = null; this.warm = null; this.keep = null; this.voices.clear(); this.hint = hint; this.init(); this.unlock(); },
   now() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000; },
   running() { return !!(this.ctx && this.ctx.state === 'running'); },
   // the audio clock as heard: the context time now coming out of the speaker
@@ -1179,8 +1184,11 @@ function titleCard() {
 //     → out of the speaker (baseLatency, outputLatency, getOutputTimestamp where WebKit has it).
 // (b) End to end, by ear: with the microphone (asked for only here), tap a key firmly 20 times. Each tap's own click on the glass and the
 //     note's start are found in the recording; the gap between them is the whole delay. Both reach the same microphone, so its own delay cancels.
-//     The sound is analysed on the device and thrown away.
-const LT = { on: LAT, rows: [], acoustic: [], rec: null, chunks: [], need: 20, running: false, results: [], native: [], nativeOn: false, model: '' };
+//     The sound is analysed on the device and thrown away. In the test app the app records and times the taps itself (AVAudioEngine, the
+//     same detector in Swift), because WebKit's microphone never reached the page on a real iPhone.
+const LT = { on: LAT, rows: [], acoustic: [], rec: null, chunks: [], need: 20, running: false, starting: false, results: [], native: [], nativeOn: false, model: '',
+  run: 0, used: [], taps: 0, misses: 0, tries: 0, err: '', last: null, micWait: null, watch: 0, resumes: 0 };
+const APPMIC = () => !!(NATIVE() && APPINFO && APPINFO.mic === 'app');    // the test app records the taps itself
 const REC_SRC = `class Rec extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(1024); this.n = 0; this.t = 0; }
   process(i) { const x = i[0] && i[0][0]; if (!x) return true; if (this.n === 0) this.t = currentTime;
     this.b.set(x, this.n); this.n += x.length; if (this.n >= 1024) { this.port.postMessage({ t: this.t, d: this.b.slice(0) }); this.n = 0; } return true; } }
@@ -1203,7 +1211,7 @@ const pct = (a, p) => { if (!a.length) return NaN; const b = [...a].sort((x, y) 
 const f1 = v => isFinite(v) ? (Math.round(v * 10) / 10).toFixed(1) : '–', f0 = v => isFinite(v) ? Math.round(v) : '–';
 // one tap, the browser's side: from the touch's time stamp to the moment its first sample leaves the speaker, as far as the browser can say
 function latTap(r) {
-  if (!LT.on) return; const c = sound.ctx; const row = { path: r.path, mode: r.mode, hint: String(sound.hint), alive: sound.alive, handler: r.h0 - r.evT, sched: r.h1 - r.h0, out: NaN, base: c ? (c.baseLatency || 0) * 1000 : NaN, outL: c ? (c.outputLatency || 0) * 1000 : NaN, ts: NaN, ct: r.ct, evT: r.evT, m: r.m };
+  if (!LT.on) return; const c = sound.ctx; const row = { path: r.path, mode: r.mode, hint: String(sound.hint), alive: sound.alive, handler: r.h0 - r.evT, sched: r.h1 - r.h0, out: NaN, base: c ? (c.baseLatency || 0) * 1000 : NaN, outL: c ? (c.outputLatency || 0) * 1000 : NaN, ts: NaN, ct: r.ct, evT: r.evT, m: r.m, run: LT.running ? LT.run : 0 };
   LT.rows.push(row); if (LT.rows.length > 400) LT.rows.shift();
   // the browser's own estimate, by adding the parts: the touch's time stamp to the handler, the wait for the audio block the note starts in,
   // and the base and output latency. And, beside it, what getOutputTimestamp says on its own (WebKit's stamp seems not to count the output delay).
@@ -1214,16 +1222,31 @@ function latTap(r) {
   if (r.path === 'native') { latUI(); }
   else if (r.path === 'worklet') { const t0 = performance.now(), wait = () => { const s = sound.started.get(r.sid); if (s) { row.wl = (s.ct - r.ct) * 1000; finish(s.ct); } else if (performance.now() - t0 < 500) setTimeout(wait, 8); else latUI(); }; wait(); }
   else if (c) finish(r.ct); else latUI();
-  if (LT.running && r.path !== 'native') latAcoustic(r);          // with the native synth, the app reports the tap itself (below)
+  if (LT.running && r.mode !== 'virtual') latAcoustic(r);        // every way of making the sound, the native synth too: the page sees each touch
 }
-// the app's own synth, played from the touches the app sees itself (no web page in the way)
-window.__tunesNativeTap = o => { LT.native.push(o); if (LT.native.length > 200) LT.native.shift(); PRESS.set(o.m, { down: false, t: performance.now() / 1000 }); latUI(); if (LT.running) latAcoustic({ m: o.m, path: 'native', mode: 'native touch', h0: performance.now(), evT: performance.now() }); };
-window.__tunesNativeInfo = o => { Object.assign(APPINFO || {}, o); latUI(); };
-// (b) the microphone: no echo cancelling, no noise suppression, no automatic gain, so the click and the note arrive as they are
+// the app's own synth, played from the touches the app sees itself (no web page in the way): its numbers, for the table and the result line
+window.__tunesNativeTap = o => { o.run = LT.running ? LT.run : 0; LT.native.push(o); if (LT.native.length > 200) LT.native.shift(); PRESS.set(o.m, { down: false, t: performance.now() / 1000 }); latUI(); };
+// what the app says about its audio, read live (io buffer, output latency, the session), with every answer
+function appInfo(o) { if (!APPINFO || !o) return; for (const k of ['io', 'out', 'rate', 'route', 'category', 'micRate', 'restarts', 'want']) if (o[k] != null) APPINFO[k] = o[k]; }
+window.__tunesNativeInfo = o => { appInfo(o); latUI(); };
+window.__tunesMic = o => { if (LT.micWait) LT.micWait(o); };
+window.__tunesMicTap = o => { appInfo(o); micResult({ ok: !!o.ok, ms: o.ms, why: o.why || '' }, LT.run); };
+const post = o => { try { webkit.messageHandlers.tunes.postMessage(o); return true; } catch (e) { return false; } };
+// (b) the microphone. In the test app: the app's own (it answers __tunesMic). In a browser: no echo cancelling, no noise suppression,
+// no automatic gain, so the click and the note arrive as they are.
 async function micStart() {
-  sound.unlock(); const c = sound.ctx; if (!c) return 'no audio';
+  sound.unlock(); const c = sound.ctx; if (!c) return 'The page could not start its sound.';
+  if (APPMIC()) return new Promise(res => {
+    const t = setTimeout(() => { LT.micWait = null; res('The app’s microphone did not answer in 8 seconds. Try again.'); }, 8000);
+    LT.micWait = o => { clearTimeout(t); LT.micWait = null; appInfo(o); res(o.ok ? '' : (o.err || 'The app’s microphone did not start.')); };
+    if (!post({ t: 'mic', on: true })) { clearTimeout(t); LT.micWait = null; res('The app did not answer.'); }
+  });
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'This browser cannot use the microphone here.';
-  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { return 'The microphone was not allowed. The numbers above still count; the test by ear needs it.'; }
+  // the page plays as 'playback' (c-sound.js), and WebKit refuses the microphone in that session type ("AudioSession category is not
+  // compatible with audio capture", seen 13 Dec 2026), so the test listens as play-and-record and goes back to playback afterwards
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { sessionBack(); return e && e.name === 'NotAllowedError' ? 'The microphone was not allowed. The numbers above still count; the test by ear needs it.' : `The microphone did not start (${e && e.name}: ${e && e.message}). The numbers above still count.`; }
   const src = c.createMediaStreamSource(st); LT.chunks = []; LT.sr = c.sampleRate;
   const push = (t, d) => { LT.chunks.push({ t, d }); const keep = c.sampleRate * 4 / 1024; while (LT.chunks.length > keep) LT.chunks.shift(); };
   if (c.audioWorklet && window.AudioWorkletNode) {
@@ -1232,19 +1255,32 @@ async function micStart() {
   const sp = c.createScriptProcessor(1024, 1, 1), z = c.createGain(); z.gain.value = 0; sp.onaudioprocess = e => push(e.playbackTime || c.currentTime, e.inputBuffer.getChannelData(0).slice(0)); src.connect(sp); sp.connect(z).connect(c.destination); LT.rec = { st, src, n: sp };
   return '';
 }
-function micStop() { const r = LT.rec; if (!r) return; try { r.st.getTracks().forEach(t => t.stop()); r.src.disconnect(); r.n.disconnect(); } catch (e) {} LT.rec = null; LT.chunks = []; }
-// cut the recording around one tap and find the click, then the note
+function sessionBack() { try { if (navigator.audioSession && navigator.audioSession.type === 'play-and-record') navigator.audioSession.type = 'playback'; } catch (e) {} }
+function micStop() {
+  if (APPMIC()) post({ t: 'mic', on: false });
+  const r = LT.rec; if (r) { try { r.st.getTracks().forEach(t => t.stop()); r.src.disconnect(); r.n.disconnect(); } catch (e) {} LT.rec = null; LT.chunks = []; sessionBack(); }
+}
+// what made the sound for one test tap, and what the line calls it
+function tapCfg(r) { return { path: r.path, mode: r.mode, hint: String(sound.hint), alive: sound.alive }; }
+const PATHN = { native: 'native synth (app, AVAudioEngine)', warm: 'ready nodes', worklet: 'AudioWorklet', nodes: 'plain nodes' };
+function cfgOf(u) { return u.path === 'native' ? `${PATHN.native}, the app's own touch` : `${PATHN[u.path] || u.path}, latencyHint ${u.hint}, keep-alive ${u.alive ? 'on' : 'off'}, ${u.mode === 'touch' ? 'touchstart' : 'pointerdown'}`; }
+function cfgNow() { return { path: sound.path, mode: INPUT.mode, hint: String(sound.hint), alive: sound.alive }; }
+// cut the recording around one tap and find the click, then the note (in the app: the app does it, and answers __tunesMicTap)
 function latAcoustic(r) {
-  const c = sound.ctx; if (!c || !LT.rec) return; const tc = c.currentTime, m = r.m, n0 = LT.acoustic.length;
-  LT.taps = (LT.taps || 0) + 1; latUI();
+  const run = LT.run; LT.taps++; LT.used.push(tapCfg(r)); latUI();
+  if (APPMIC()) { post({ t: 'tap', m: r.m, fs: pianoParts(r.m, .7).slice(0, 3).map(p => p[0]) }); return; }
+  const c = sound.ctx; if (!c || !LT.rec) return; const tc = c.currentTime, m = r.m;
   setTimeout(() => {
-    const sr = LT.sr, a = tc - .32, b = tc + .55, parts = LT.chunks.filter(k => k.t + k.d.length / sr > a && k.t < b); if (!parts.length) { LT.misses = (LT.misses || 0) + 1; latUI(); return; }
+    const sr = LT.sr, a = tc - .32, b = tc + .55, parts = LT.chunks.filter(k => k.t + k.d.length / sr > a && k.t < b); if (!parts.length) { micResult({ ok: false, why: 'no sound from the microphone' }, run); return; }
     const x = new Float32Array(parts.reduce((s, k) => s + k.d.length, 0)); let o = 0; for (const k of parts) { x.set(k.d, o); o += k.d.length; }
-    const res = analyse(x, sr, pianoParts(m, .7).slice(0, 3).map(p => p[0]));
-    if (res.ok) LT.acoustic.push(res.ms); else LT.misses = (LT.misses || 0) + 1;
-    LT.last = res; latUI();
-    if (LT.acoustic.length >= LT.need || LT.taps >= LT.need + 8) latDone();
+    micResult(analyse(x, sr, pianoParts(m, .7).slice(0, 3).map(p => p[0])), run);
   }, 900);
+}
+function micResult(res, run) {
+  if (run !== LT.run || !LT.running) return;                         // an answer for a test that has ended
+  if (res.ok) LT.acoustic.push(res.ms); else LT.misses++;
+  LT.last = res; latUI();
+  if (LT.acoustic.length >= LT.need || LT.taps >= LT.need + 8) latDone();
 }
 // the click: the first sharp rise in the sound above 2.5 kHz; the note: its own partials rising (a narrow listen at each) and staying up
 function analyse(x, sr, fs) {
@@ -1270,64 +1306,100 @@ function analyse(x, sr, fs) {
   const ms = (ib - ic) / sr * 1000; if (ms < 2 || ms > 400) return { ok: false, why: 'out of range', ms };
   return { ok: true, ms, click: ic / sr, note: ib / sr };
 }
-function latDone() { LT.running = false; micStop(); const a = LT.acoustic; if (a.length) LT.results.push(resultLine()); sound.bell(); latUI(); }
-function cfgName() { return `${sound.path === 'native' ? 'native synth (app)' : sound.path === 'warm' ? 'ready nodes' : sound.path === 'worklet' ? 'AudioWorklet' : 'plain nodes'}, latencyHint ${sound.hint}, keep-alive ${sound.alive ? 'on' : 'off'}, ${INPUT.mode === 'touch' ? 'touchstart' : 'pointerdown'}`; }
+function latDone() { LT.running = false; clearInterval(LT.watch); micStop(); const a = LT.acoustic; if (a.length) LT.results.push(resultLine()); sound.bell(); latUI(); }
 function swStats() {
   const rows = LT.rows.filter(r => r.path === sound.path && r.mode === (INPUT.mode) && String(r.hint) === String(sound.hint));
   return { n: rows.length, handler: med(rows.map(r => r.handler)), sched: med(rows.map(r => r.sched)), out: med(rows.map(r => r.out).filter(isFinite)), ts: med(rows.map(r => r.ts).filter(isFinite)), wl: med(rows.map(r => r.wl).filter(v => v != null && isFinite(v))) };
 }
+// the line to send: what was measured, and the settings actually in use for those taps (tap by tap, so a setting changed mid-test shows)
 function resultLine() {
-  const d = deviceInfo(), a = LT.acoustic, c = sound.ctx, sw = swStats(), nat = LT.native.slice(-30);
+  const d = deviceInfo(), a = LT.acoustic, c = sound.ctx, run = LT.used.length ? LT.run : -1, used = LT.used.length ? LT.used : [cfgNow()];
+  const by = new Map(); for (const u of used) { const k = cfgOf(u); by.set(k, (by.get(k) || 0) + 1); }
+  const nat = used.filter(u => u.path === 'native').length, web = used.length - nat;
+  const snd = by.size === 1 ? [...by.keys()][0] : 'mixed: ' + [...by].map(([k, n]) => `${k} (${n} taps)`).join('; ');
   const ac = a.length ? `touch to sound ${f0(med(a))} ms median (middle half ${f0(pct(a, .25))}–${f0(pct(a, .75))}, ${a.length} taps)` : 'touch to sound: not measured';
-  const own = sound.path === 'native' ? (nat.length ? `app's own estimate ${f0(med(nat.map(o => o.total)))} ms` : '') : isFinite(sw.out) ? `browser's own estimate ${f0(sw.out)} ms` : '';
-  return `First Tunes delay · ${LT.model ? LT.model + ' · ' : ''}${d.line} · ${cfgName()}${c ? ` (base ${f1((c.baseLatency || 0) * 1000)} ms, output ${f1((c.outputLatency || 0) * 1000)} ms, ${c.sampleRate} Hz)` : ''}${APPINFO ? ` · app io buffer ${f1(APPINFO.io * 1000)} ms, out ${f1(APPINFO.out * 1000)} ms` : ''} · ${ac}${own ? ' · ' + own : ''}`;
+  const rows = LT.rows.filter(r => run < 0 ? r.path === sound.path && r.mode === INPUT.mode && String(r.hint) === String(sound.hint) : r.run === run && r.path !== 'native'), nt = LT.native.filter(o => run < 0 || o.run === run).slice(-30);
+  const own = [nat && nt.length ? `app's own estimate ${f0(med(nt.map(o => o.total)))} ms` : '', web && rows.some(r => isFinite(r.out)) ? `browser's own estimate ${f0(med(rows.map(r => r.out).filter(isFinite)))} ms` : ''].filter(Boolean).join(', ');
+  const ctx = web && c ? ` (page audio: base ${f1((c.baseLatency || 0) * 1000)} ms, output ${f1((c.outputLatency || 0) * 1000)} ms, ${c.sampleRate} Hz)` : '';
+  const app = APPINFO ? ` · app audio now: io buffer ${f1(APPINFO.io * 1000)} ms, out ${f1(APPINFO.out * 1000)} ms, ${APPINFO.rate} Hz${APPINFO.category ? ', ' + APPINFO.category : ''}` : '';
+  const mic = a.length ? ` · heard by ${APPMIC() ? `the app (AVAudioEngine${APPINFO.fakemic ? ', MADE-UP SOUND' : ''})` : 'the browser (getUserMedia)'}` : '';
+  return `First Tunes delay · ${LT.model ? LT.model + ' · ' : ''}${d.line} · ${nat ? (web ? 'native synth on for ' + nat + ' of ' + used.length + ' taps' : 'native synth on') : 'native synth off'} · sound: ${snd}${ctx}${app}${mic} · ${ac}${own ? ' · ' + own : ''}`;
 }
-// ── the test bench
+// ── the test bench: built once, then only its words and switches change, so a button never moves or is replaced under a finger
+// (a panel rebuilt on every tap lost taps, and rows coming and going moved the buttons; Matt, 13 Dec 2026: "buttons not responding")
+function latBuild() {
+  const el = $('#lat'), opt = (k, v, t, id) => `<button type="button" data-k="${k}" data-v="${v}"${id ? ` id="${id}"` : ''} aria-pressed="false">${t}</button>`;
+  el.innerHTML = `<div class="dev" id="ltDev"></div><div class="warn" id="ltWarn"></div>
+    <div class="acts"><button type="button" class="go" id="ltGo">Start the 20-tap test</button><button type="button" id="ltCopy">Copy the result</button><button type="button" id="ltPiece">Play the lesson</button></div>
+    <div class="lbl">Touch to sound, measured by ear</div><div class="big" id="ltBig"></div><div class="one" id="ltMid"></div><div class="st" id="ltStatus"></div>
+    <div class="lbl" id="ltTabL"></div><table id="ltTab"></table>
+    <div class="lbl">Sound</div><div class="opts">${opt('path', 'worklet', 'AudioWorklet')}${opt('path', 'nodes', 'Plain nodes')}${opt('path', 'warm', 'Ready nodes')}${NATIVE() ? opt('path', 'native', 'Native synth (app)') : ''}</div>
+    <div class="lbl">Audio context <span class="note" id="ltCtxN"></span></div><div class="opts">${['interactive', '0.005', '0.01', 'playback'].map(h => opt('hint', h, h === 'interactive' || h === 'playback' ? h : h + ' s')).join('')}${opt('alive', '', 'Keep running: on', 'ltAlive')}</div>
+    <div class="lbl">Touch event <span class="note" id="ltTouchN"></span></div><div class="opts">${opt('mode', 'pointer', 'pointerdown')}${opt('mode', 'touch', 'touchstart')}</div>
+    <div class="lbl">Your phone's model (optional, goes in the line)</div><input id="ltModel" placeholder="e.g. iPhone 13 mini" autocomplete="off">
+    <div id="ltRes"></div>
+    <div class="lbl">How</div><p>Quiet room, volume up, no headphones, phone flat on a table. Start the test${NATIVE() ? '' : ', allow the microphone'}, then tap the glowing key firmly with a fingertip, about once a second, 20 times. Change one setting and run it again to compare. The sound is analysed on this device and thrown away; nothing is sent.</p>`;
+}
 function latUI() {
-  const el = $('#lat'); if (!LT.on) return; const d = deviceInfo(), sw = swStats(), a = LT.acoustic, c = sound.ctx, nat = LT.native.slice(-30);
-  const opt = (k, v, t, on) => `<button data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`;
-  const big = a.length ? `${f0(med(a))}<small> ms</small>` : '–<small> ms</small>';
-  const rows = sound.path === 'native' ? [
-    ['Touch to the app (system time stamp)', med(nat.map(o => o.touch))], ['Note started in the next audio buffer', med(nat.map(o => o.buf))], ['Out of the speaker (session output latency)', APPINFO ? APPINFO.out * 1000 : NaN], ['Total the app knows', med(nat.map(o => o.total))]] : [
-    ['Touch time stamp → handler runs', sw.handler], ['Handler → note scheduled', sw.sched], ...(sound.path === 'worklet' ? [['Message → worklet renders it', sw.wl]] : []),
+  if (!LT.on || !$('#ltGo')) return; const d = deviceInfo(), sw = swStats(), a = LT.acoustic, c = sound.ctx, nat = LT.native.slice(-30), N = sound.path === 'native';
+  const put = (id, html) => { const e = document.getElementById(id); if (e && e.dataset.h !== html) { e.dataset.h = html; e.innerHTML = html; } };
+  const txt = (e, t) => { if (e.textContent !== t) e.textContent = t; }, prs = (e, on) => { const v = String(!!on); if (e.getAttribute('aria-pressed') !== v) e.setAttribute('aria-pressed', v); };
+  put('ltDev', esc(d.line));
+  put('ltWarn', [d.sim ? 'A simulator: these numbers do not count.' : '', APPINFO && APPINFO.fakemic ? 'Made-up microphone (a test hook): the taps are timed on invented sound.' : '', APPINFO && APPINFO.restarts ? `iOS stopped this page ${APPINFO.restarts === 1 ? 'once' : APPINFO.restarts + ' times'} and the app loaded it again; earlier results are gone.` : ''].filter(Boolean).join('<br>'));
+  const go = $('#ltGo'); txt(go, LT.starting ? 'Starting the microphone…' : LT.running ? 'Stop' : 'Start the 20-tap test'); go.classList.toggle('go', !LT.running);
+  put('ltBig', a.length ? `${f0(med(a))}<small> ms</small>` : '–<small> ms</small>');
+  put('ltMid', a.length ? `middle half ${f0(pct(a, .25))}–${f0(pct(a, .75))} ms · ${a.length} taps` : '&nbsp;');
+  put('ltStatus', LT.starting ? 'Starting the microphone…' : LT.running ? `<b style="color:var(--gold)">Tap the glowing key firmly: ${a.length} of ${LT.need}</b>${LT.last && !LT.last.ok ? ` <span class="warn">· ${esc(LT.last.why)}</span>` : ''}`
+    : LT.err ? `<span class="warn">${esc(LT.err)}${LT.tries > 1 ? ` (try ${LT.tries})` : ''}</span>` : a.length ? `Done: ${a.length} taps heard${LT.misses ? `, ${LT.misses} not` : ''}.` : 'Tap any key to see the numbers. For the whole delay, start the test by ear.');
+  const rows = N ? [['Touch to the app (system time stamp)', med(nat.map(o => o.touch))], ['Note started in the next audio buffer', med(nat.map(o => o.buf))], ['Out of the speaker (session output latency)', APPINFO ? APPINFO.out * 1000 : NaN], ['Total the app knows', med(nat.map(o => o.total))]] : [
+    ['Touch time stamp → handler runs', sw.handler], ['Handler → note scheduled', sw.sched], ['Message → worklet renders it', sound.path === 'worklet' ? sw.wl : NaN],
     ['baseLatency', c ? (c.baseLatency || 0) * 1000 : NaN], ['outputLatency', c ? (c.outputLatency || 0) * 1000 : NaN], ['Total the browser knows (the parts added)', sw.out], ['getOutputTimestamp alone says', sw.ts]];
-  const status = LT.running ? `<b style="color:var(--gold)">Tap the glowing key firmly: ${a.length} of ${LT.need}</b>${LT.last && !LT.last.ok ? ` <span class="warn">· ${LT.last.why}</span>` : ''}` : LT.err ? `<span class="warn">${LT.err}</span>` : a.length ? `Done: ${a.length} taps heard${LT.misses ? `, ${LT.misses} not` : ''}.` : 'Tap any key to see the browser’s numbers. For the whole delay, start the test by ear.';
-  const html = `<div class="dev">${esc(d.line)}</div>${d.sim ? '<div class="warn">A simulator: these numbers do not count.</div>' : ''}
-    <div class="lbl">Touch to sound, measured by ear</div><div class="big">${big}</div><div>${a.length ? `middle half ${f0(pct(a, .25))}–${f0(pct(a, .75))} ms · ${a.length} taps` : ''}</div><div style="margin-top:4px">${status}</div>
-    <div class="acts">${LT.running ? '<button id="ltStop">Stop</button>' : '<button class="go" id="ltGo">Start the 20-tap test</button>'}<button id="ltCopy">Copy the result</button><button id="ltPiece">Play the lesson</button></div>
-    <div class="lbl">What the ${sound.path === 'native' ? 'app' : 'browser'} knows (median of ${sound.path === 'native' ? nat.length : sw.n} taps, ms)</div><table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${f1(v)}</td></tr>`).join('')}</table>
-    <div class="lbl">Sound</div><div class="opts">${opt('path', 'worklet', 'AudioWorklet', sound.want === 'worklet' && sound.path !== 'native')}${opt('path', 'nodes', 'Plain nodes', sound.want === 'nodes' && sound.path !== 'native')}${opt('path', 'warm', 'Ready nodes', sound.want === 'warm' && sound.path !== 'native')}${NATIVE() ? opt('path', 'native', 'Native synth (app)', sound.path === 'native') : ''}</div>
-    <div class="lbl">Audio context</div><div class="opts">${['interactive', '0.005', '0.01', 'playback'].map(h => opt('hint', h, h === 'interactive' || h === 'playback' ? h : h + ' s', String(sound.hint) === h)).join('')}${opt('alive', sound.alive ? 0 : 1, 'Keep running: ' + (sound.alive ? 'on' : 'off'), sound.alive)}</div>
-    <div class="lbl">Touch event</div><div class="opts">${opt('mode', 'pointer', 'pointerdown', INPUT.mode === 'pointer')}${opt('mode', 'touch', 'touchstart', INPUT.mode === 'touch')}</div>
-    <div class="lbl">Your phone's model (optional, goes in the line)</div><input id="ltModel" value="${esc(LT.model)}" placeholder="e.g. iPhone 13 mini" autocomplete="off">
-    ${LT.results.length ? `<div class="lbl">Results so far</div>${LT.results.map(l => `<div class="line">${esc(l)}</div>`).join('')}` : ''}
-    <div class="lbl">How</div><p>Quiet room, volume up, no headphones, phone flat on a table. Start the test, allow the microphone, then tap the glowing key firmly with a fingertip, about once a second, 20 times. Change one setting and run it again to compare. The sound is analysed on this device and thrown away; nothing is sent.</p>`;
-  if (el.dataset.h !== html) { const f = document.activeElement && document.activeElement.id === 'ltModel'; el.dataset.h = html; el.innerHTML = html; if (f) { const i = $('#ltModel'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  while (rows.length < 7) rows.push(['', null]);                     // the same height whichever way the sound is made
+  put('ltTabL', `What the ${N ? 'app' : 'browser'} knows (median of ${N ? nat.length : sw.n} taps, ms)`);
+  put('ltTab', rows.map(([k, v]) => `<tr><td>${k || '&nbsp;'}</td><td>${v === null ? '' : f1(v)}</td></tr>`).join(''));
+  for (const b of $('#lat').querySelectorAll('.opts button')) {
+    const k = b.dataset.k, v = b.dataset.v;
+    prs(b, k === 'path' ? (v === 'native' ? N : !N && sound.want === v) : k === 'hint' ? String(sound.hint) === v : k === 'alive' ? sound.alive : INPUT.mode === v);
+    if (k === 'alive') txt(b, 'Keep running: ' + (sound.alive ? 'on' : 'off'));
+  }
+  put('ltCtxN', N ? '(not used by the native synth)' : ''); put('ltTouchN', N ? '(the app sees the touch itself)' : '');
+  put('ltRes', LT.results.length ? `<div class="lbl">Results so far</div>${LT.results.map(l => `<div class="line">${esc(l)}</div>`).join('')}` : '');
+  const m = $('#ltModel'); if (document.activeElement !== m && m.value !== LT.model) m.value = LT.model;
   VIS.glowKey = LT.running ? 64 : -1;
 }
 async function latClick(e) {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); sound.unlock();
-  if (b.id === 'ltGo') { LT.err = ''; LT.acoustic = []; LT.taps = 0; LT.misses = 0; LT.last = null; const err = await micStart(); if (err) { LT.err = err; latUI(); return; } LT.running = true; latUI(); return; }
-  if (b.id === 'ltStop') { latDone(); return; }
+  if (b.id === 'ltGo') {
+    if (LT.starting) return;
+    if (LT.running) { latDone(); return; }
+    LT.starting = true; LT.err = ''; LT.acoustic = []; LT.taps = 0; LT.misses = 0; LT.last = null; LT.used = []; LT.run++; latUI();
+    const err = await micStart(); LT.starting = false;
+    if (err) { LT.tries++; LT.err = err; latUI(); return; }
+    LT.tries = 0; LT.running = true; latUI();
+    // calls, Siri and other apps can stop the page's audio while it listens: start it again once a second
+    clearInterval(LT.watch); LT.watch = setInterval(() => { const c = sound.ctx; if (LT.running && c && c.state !== 'running') { LT.resumes++; try { c.resume(); } catch (err2) {} } }, 1000);
+    return;
+  }
   if (b.id === 'ltPiece') { location.href = location.pathname; return; }
   if (b.id === 'ltCopy') { copyText(LT.results.length ? LT.results.join('\n') : resultLine()); return; }
   const k = b.dataset.k, v = b.dataset.v;
-  if (k === 'path') { if (v === 'native') { sound.path = 'native'; LT.nativeOn = true; } else { LT.nativeOn = false; sound.setPath(v); } if (NATIVE()) { try { webkit.messageHandlers.tunes.postMessage({ t: 'native', on: LT.nativeOn }); } catch (err) {} } postKeys(); }
-  if (k === 'hint') { sound.remake(v === 'interactive' || v === 'playback' ? v : +v); if (LT.nativeOn) sound.path = 'native'; }
-  if (k === 'alive') sound.keepAlive(v === '1');
+  if (k === 'path') { LT.nativeOn = v === 'native'; sound.setPath(v); if (NATIVE()) post({ t: 'native', on: LT.nativeOn }); postKeys(); }
+  if (k === 'hint') sound.remake(v === 'interactive' || v === 'playback' ? v : +v);     // a native choice stays: sound.want is 'native'
+  if (k === 'alive') sound.keepAlive(!sound.alive);
   if (k === 'mode') INPUT.mode = v;
   latUI();
 }
 function copyText(s) {
   const ok = () => toast('Copied. Paste it into a message to Matt.');
-  if (NATIVE()) { try { webkit.messageHandlers.tunes.postMessage({ t: 'copy', s }); ok(); return; } catch (e) {} }
+  if (NATIVE() && post({ t: 'copy', s })) { ok(); return; }
   const fall = () => { const t = document.createElement('textarea'); t.value = s; t.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.appendChild(t); t.select(); let r = false; try { r = document.execCommand('copy'); } catch (e) {} t.remove(); r ? ok() : toast('Select the line and copy it'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(ok, fall); else fall();
 }
 // the app needs to know where the keys are, to play them itself from the touches it sees
-function postKeys() { if (!NATIVE()) return; const r = canvas.getBoundingClientRect(); try { webkit.messageHandlers.tunes.postMessage({ t: 'keys', on: LT.nativeOn, keys: LY.blacks.concat(LY.whites).map(k => ({ m: k.m, x: k.x + r.left, y: k.y + r.top, w: k.w, h: k.h, b: noteOf(k.m).sh })) }); } catch (e) {} }
+function postKeys() { if (!NATIVE()) return; const r = canvas.getBoundingClientRect(); post({ t: 'keys', on: LT.nativeOn, keys: LY.blacks.concat(LY.whites).map(k => ({ m: k.m, x: k.x + r.left, y: k.y + r.top, w: k.w, h: k.h, b: noteOf(k.m).sh })) }); }
 function latInit() {
   if (!LT.on) return; document.body.classList.add('lat'); $('#lat').hidden = false; $('#cL').style.display = 'none';
+  latBuild(); sound.onChange = latUI;
   $('#lat').addEventListener('click', latClick); $('#lat').addEventListener('input', e => { if (e.target.id === 'ltModel') LT.model = e.target.value.slice(0, 40); });
   started = true; document.body.classList.add('started'); latUI();
 }
