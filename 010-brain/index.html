@@ -517,7 +517,7 @@ void main(){
   else if(uKind==4){ alb=vec3(.42,.026,.022); ro=.22; ao=1.; }
   else if(uKind==5){ float sx=vS>.5?-1.:1.; vec3 ce=vec3(vS>.5?${(2 * MIDX - EYEC[0]).toFixed(2)}:${EYEC[0].toFixed(2)},${EYEC[1].toFixed(2)},${EYEC[2].toFixed(2)}), P=vP-ce, q=normalize(P), w=vec3(q.x*sx,q.z,-q.y), pe=vec3(P.x*sx,P.z,-P.y); if(dot(mat3(uV)*q,-(uV*vec4(vP,1.)).xyz)<0.) discard;
     vec3 vw=normalize(transpose(mat3(uV))*v), ve=vec3(vw.x*sx,vw.z,-vw.y), d=w; float cor=smoothstep(10.3,10.7,pe.z), hl=0.;   // through the cornea, bent as light is (1 to 1.34), onto the iris
-    if(cor>0.){ vec3 nc=normalize(pe-vec3(0.,0.,${CORD.toFixed(2)})), rd=refract(-ve,nc,.75); if(dot(rd,rd)<.01) rd=-ve; vec3 h=pe+rd*((pe.z-10.)/max(-rd.z,.05)); hl=-rd.z<.05?9.:length(h.xy)/${EYER.toFixed(1)}; d=vec3(h.xy/${EYER.toFixed(1)}*cor+w.xy*(1.-cor),1.); }
+    if(cor>0.){ vec3 nc=normalize(pe-vec3(0.,0.,${CORD.toFixed(2)})), rd=refract(-ve,nc,mix(1.,.75,smoothstep(.22,.62,ve.z))); if(dot(rd,rd)<.01) rd=-ve; vec3 h=pe+rd*((pe.z-10.)/max(-rd.z,.05)); hl=-rd.z<.05?9.:length(h.xy)/${EYER.toFixed(1)}; d=vec3(h.xy/${EYER.toFixed(1)}*cor+w.xy*(1.-cor),1.); }
     eNV=clamp(ve.z,0.,1.); alb=seatEye(w,d,smoothstep(.35,.85,uNight),vec3(.44,.29,.27),vec3(.36,.30,.18)); eA*=1.-.82*cor*smoothstep(.47,.60,hl)*eO; eA*=mix(1.,.25+.75*smoothstep(0.,.55,max(dot(n,v),0.)),1.-eO); alb*=mix(1.,.18+.82*smoothstep(.12,.62,max(dot(n,v),0.)),eO*(1.-cor));   /* the ball fades towards its outline, where it turns away under the lids and into the orbit */   /* seen from the side, the ray through the cornea misses the iris: the cornea is a clear dome there */ ro=mix(.58,mix(.16,.05,cor),eO); }   // the cornea is wet and smooth: a small bright catchlight
 
   else { alb=mix(vec3(.60,.44,.40),vJ.rgb,max(.35+.65*uJob,.8*uQuiet)); alb*=.86+.28*n3(vP*.5); alb=mix(alb,vec3(dot(alb,vec3(.3,.5,.2)))*vec3(.92,.86,.95),uMute); ro=.38; }
@@ -532,10 +532,10 @@ void main(){
 }`;
 // the folds as glass: nearly clear face on, bright where they turn away, every groove a fine line
 const FS_GL = FS_COMMON + `
-uniform float uVis, uDim, uHead;
-void main(){ vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN); float nv=max(dot(n,v),0.), rim=pow(1.-nv,uHead>.5?2.6:2.1), g=uHead>.5?0.:smoothstep(-.1,-1.5,vGr), crown=smoothstep(-1.2,1.,vGr); vec3 e=uHead>.5?vec3(0.):inner(crown)*.95;
+uniform float uVis, uDim, uHead, uLidS;
+void main(){ vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN); float nv=max(dot(n,v),0.), rim=mix(pow(1.-nv,uHead>.5?2.6:2.1),.16,uLidS), g=uHead>.5?0.:smoothstep(-.1,-1.5,vGr), crown=smoothstep(-1.2,1.,vGr); vec3 e=uHead>.5?vec3(0.):inner(crown)*.95;
   vec3 c=mix(vec3(.30,.36,.62),vec3(.95,.74,.68),n.y*.5+.5)*(rim*(uHead>.5?.30:.36)+g*.085+(uHead>.5?.004:.018))+ggx(n,v,uKey,.06)*vec3(.5)*(uHead>.5?.35:.8); c=mix(c,vJ.rgb*(rim*.5+g*.1+.10),uJob*vJ.a*(uHead>.5?0.:1.)*.8);
-  if(uHead>.5){ float l=smoothstep(1408.,1470.,vP.z); c*=l*uHead*.9; rim*=l; } c*=uDim*mix(vec3(1.),vec3(.42,.52,.80),uNight); float a=clamp(rim*.42+g*.10+.03+dot(e,vec3(.3)),0.,.9); if(uHead>.5) a*=.25;
+  if(uHead>.5){ float l=smoothstep(1408.,1470.,vP.z); c*=l*uHead*.9; rim*=l; } c*=uDim*mix(vec3(1.),vec3(.42,.52,.80),uNight); float a=clamp(rim*.42+g*.10+.03+dot(e,vec3(.3)),0.,.9); if(uHead>.5) a*=.25; if(uLidS>.5){ vec3 P=vP-vec3(vP.x<${MIDX.toFixed(2)}?${(2*MIDX-EYEC[0]).toFixed(2)}:${EYEC[0].toFixed(2)},${EYEC[1].toFixed(2)},${EYEC[2].toFixed(2)}); float e=length(vec2(P.x/14.,(P.z+.6)/5.5)); a*=1.-smoothstep(1.,1.6,e); c*=1.-smoothstep(1.,1.6,e); }   /* the lid shell shows only over the eye's opening */
   o=vec4(tone(c+e),a)*uVis; }`;
 const FS_D = `#version 300 es
 precision highp float; out vec4 o; void main(){ o=vec4(1.); }`;
@@ -629,7 +629,7 @@ function render() {
   // the eyes last of the solid things, blended: past the lids the orbit hides each ball, so its sides fade over whatever lies behind. The far eye first
   if (LW.head > .02) { uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet); kind(5, LW.head); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); sideL('eye').map(k => [k, view([k === 'eye' ? EYEC[0] : 2 * MIDX - EYEC[0], EYEC[1], EYEC[2]])[2]]).sort((a, b) => a[1] - b[1]).forEach(e => drawM(e[0])); gl.disable(gl.BLEND); }
   drawSoft();
-  if (LW.head > .01) { gl.enable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); uni(GP.d); gl.colorMask(false, false, false, false); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.colorMask(true, true, true, true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 1); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 7); gl.uniform1f(GP.gl.u.uVis, LW.head); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.disable(gl.BLEND); }
+  if (LW.head > .01) { gl.enable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); uni(GP.d); gl.colorMask(false, false, false, false); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.colorMask(true, true, true, true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 1); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 7); gl.uniform1f(GP.gl.u.uVis, LW.head); for (const k of ['head', 'ear', 'earR']) drawM(k); gl.uniform1f(GP.gl.u.uLidS, 1); drawM('lid'); gl.uniform1f(GP.gl.u.uLidS, 0); gl.disable(gl.BLEND); }   // the lid shell (it closes the mask's eye slits) takes an even wash, with no rim of its own
 }
 // ───────────────────────────────────────────── the gap between two cells: where electricity turns into chemistry and back
 const CHEM = { glu: { n: 'glutamate', c: [1, .36, .05], cell: [.60, .20, .060], rec: [.035, .30, .22], ves: [1, .66, .42], ion: [1, .72, .16], up: 1 }, gaba: { n: 'GABA', c: [.10, .42, 1], cell: [.070, .17, .62], rec: [.17, .09, .50], ves: [.5, .72, 1], ion: [.16, .85, .42], up: -1 } };
