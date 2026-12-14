@@ -426,7 +426,7 @@ EOF
 - [ ] Every variant screenshotted at 1280×800 and at 390×844@2, with no errors printed.
 - [ ] Portrait composition looks deliberate, and nothing overlaps the corner menu or the brand mark.
 - [ ] `perf` stays comfortably inside the 16 ms frame budget.
-- [ ] `?clean`, `?embed`, `?frame=4x5`, `?frame=9x16` and `?hd` work. The `PIECES` entry has `medium` and `how`. `H`, `P` and `R` work.
+- [ ] `?clean`, `?embed`, `?frame=4x5`, `?frame=9x16` and `?hd` work. The `PIECES` entry has `room`, `line`, `medium` and `how`. `H`, `P` and `R` work.
 - [ ] The About panel names the techniques.
 - [ ] The WebGL-off path still draws.
 - [ ] Title card fades on first interaction, and the controls step back when idle.
@@ -445,7 +445,7 @@ EOF
 
 ## 8. Publish (GitHub Pages)
 
-1. Add the piece to the **top** of `PIECES` in the gallery `index.html` (no, slug, title, date, blurb, tags). Add a row to `README.md`.
+1. Add the piece to the **top** of `PIECES` in the gallery `index.html` (no, slug, title, date, room, line, blurb, tags), and a dated line to `LATELY`. Add a row to `README.md`.
 2. Commit and push to `main`. Pages serves from the branch root. A `.nojekyll` file stops Jekyll from processing the site.
 3. Wait for the build, then check the live site:
 

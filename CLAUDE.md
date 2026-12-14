@@ -3,7 +3,21 @@
 Static site on GitHub Pages at https://dailies-art.github.io/ (repo `dailies-art/dailies-art.github.io`, a separate personal account). `werth-code` is the default gh login and pushes as a collaborator; for repo settings use `GH_TOKEN=$(gh auth token --user dailies-art) gh api ...`. One self-contained piece per day, shown as an art piece, plus Instagram posts.
 
 ## Layout
-- `index.html` — gallery, laid out as an exhibition on a plaster wall: today's piece hangs live in a frame (an iframe of `NNN-slug/?embed`) with a museum wall label, then the framed collection, a stamped calendar ("The run") and a colophon. New pieces go at the **top** of the `PIECES` array with `medium` (wall-label line) and `how` (one line on playing it); bump `v` if a live thumbnail is replaced. Set `INSTAGRAM` once the account exists.
+- `index.html` — gallery, laid out as an exhibition on a plaster wall. It has:
+  - a title saying what Dailies is, four facts and three doors (The Body, Wild places, Sky, music & play);
+  - "Your course" for a visitor with saved progress;
+  - **Today's pick**, a different work each day, hung live in a frame (an iframe of `NNN-slug/?embed`) with a wall label;
+  - the three rooms of framed works, each with one plain line (the body lessons in course order, ticked from `dailies.course.v1`);
+  - "Lately in the studio", a stamped log of real changes;
+  - a colophon.
+
+  New pieces go at the **top** of the `PIECES` array with these fields:
+  - `room`: `body`, `wild` or `sky`. A body lesson also goes in `COURSE`, in course order.
+  - `line`: one plain sentence on what it is.
+  - `medium`: what it's made of, under the label's How it's made.
+  - `how`: one line on playing it.
+
+  Add a dated `LATELY` line, with `new: true`, when a work first hangs or changes in a way a visitor would notice. Bump `v` if a live thumbnail is replaced. Set `INSTAGRAM` once the account exists.
 - `NNN-slug/index.html` — one folder per piece, fully self-contained (inline CSS/JS, no build step, no images unless essential).
 - `assets/thumbs/NNN-slug.jpg` — 1200×750 gallery/OG thumbnail.
 - `instagram/NNN-slug/` — 1080×1350 stills, branded cover/end/story cards, clips and `caption.md` for that day's post.

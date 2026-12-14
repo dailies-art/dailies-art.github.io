@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dailies — a new web artwork every day</title>
-<meta name="description" content="Dailies: one small, living artwork for the browser, every day. Each piece is built around a technique and made to be played with.">
+<title>Dailies — play with how things work</title>
+<meta name="description" content="Dailies: interactive pieces you touch to learn something true. A 22-lesson course on the human body from real scans, wild places on real tides, weather and seasons, the sky on your birthday and your first tunes. Free, no sign-up, on a phone or a computer.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dailies">
-<meta property="og:description" content="A new web artwork every day.">
+<meta property="og:description" content="Play with how things work: a course on the human body, wild places on real tides and seasons, your stars and your first tunes.">
 <meta property="og:image" content="https://dailies-art.github.io/assets/thumbs/003-aries.jpg?v=9">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ece4d5">
@@ -15,8 +15,9 @@
 <link href="assets/fonts/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="assets/brand/brand.css">
 <style>
-/* The gallery is an exhibition: a warm plaster wall, today's work hung live under a picture light with a
-   museum label beside it, the collection framed and mounted, a stamped calendar of days, a colophon. */
+/* The gallery is an exhibition: a warm plaster wall, a title that says what Dailies is, three doors to the rooms,
+   today's pick hung live under a picture light with a museum label, the three rooms of framed works, a stamped log of
+   what changed lately, a colophon. */
 :root{
   --wall:#ece4d5; --wall2:#e4dac8; --ink:var(--b-ink); --mute:#6e6457; --faint:#a89c8a; --red:var(--b-red);
   --rule:rgba(31,26,21,.2); --serif:var(--b-serif); --fell:var(--b-fell); --sans:var(--b-sans);
@@ -112,25 +113,75 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
 .nail{position:absolute;left:50%;top:-28px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9d2c4,#6c645a);box-shadow:0 2px 3px rgba(0,0,0,.3)}
 .nail::after{content:'';position:absolute;left:4px;top:8px;width:1px;height:22px;background:linear-gradient(rgba(60,50,40,.5),rgba(60,50,40,0))}
 
-/* ── the run: a calendar of days, stamped when a work is made */
-.run{padding:0 var(--pad);margin-bottom:clamp(80px,13vh,150px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(30px,5vw,80px);align-items:start}
-.run .lead h3{font:400 clamp(44px,6vw,86px)/.9 var(--serif);letter-spacing:-.02em}
-.run .lead h3 i{color:var(--red)}
-.run .lead p{margin-top:18px;max-width:34ch;color:var(--mute);font-size:14.5px;line-height:1.6}
-.cal{border-top:1.5px solid var(--ink)}
-.cal .mon{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 12px;border-bottom:1px solid var(--rule)}
-.cal .mon b{font:400 32px/1 var(--serif)}
-.cal .mon span{font:400 11px/1 var(--fell);letter-spacing:.24em;color:var(--mute)}
-.cal .grid{display:grid;grid-template-columns:repeat(7,1fr)}
-.cal .wd{font:400 10.5px/1 var(--fell);letter-spacing:.22em;color:var(--faint);padding:12px 0 8px;text-align:center}
-.cal .day{position:relative;aspect-ratio:1/.86;border-top:1px solid var(--rule);display:grid;place-items:center;font:400 clamp(16px,1.8vw,22px)/1 var(--serif);color:var(--faint)}
-.cal .day.past{color:var(--mute)}
-.cal .day.made{color:var(--ink)}
-.cal .day .s{position:absolute;inset:12%;display:grid;place-items:center;border:2px solid var(--red);border-radius:50%;color:var(--red);transform:rotate(var(--r,-8deg));-webkit-mask:var(--b-wear);mask:var(--b-wear);font:400 clamp(9px,.85vw,11px)/1.05 var(--fell);letter-spacing:.12em;text-align:center}
-.cal .day .s b{display:block;font:400 clamp(15px,1.6vw,21px)/1 var(--serif);letter-spacing:.02em}
-.cal .day a{position:absolute;inset:0}
-.cal .day.next::after{content:'';position:absolute;inset:18%;border:1.5px dashed rgba(168,56,42,.5);border-radius:50%}
-.cal .day.made a:hover~.s,.cal .day.made a:focus-visible~.s{background:rgba(168,56,42,.08)}
+/* ── at a glance: four plain facts under the title */
+.facts{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 var(--pad) clamp(30px,5vh,52px);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.facts li{padding:16px 14px 15px 0;display:grid;gap:6px}
+.facts li+li{padding-left:16px;border-left:1px solid var(--rule)}
+.facts b{font:400 clamp(30px,3.4vw,44px)/.9 var(--serif);color:var(--ink)}
+.facts span{font:400 11px/1.35 var(--fell);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+
+/* ── doors: one per room, a picture and a line */
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:0 var(--pad) clamp(36px,6vh,64px)}
+.door{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px;background:#faf7f0;box-shadow:0 1px 2px rgba(40,25,10,.15),0 10px 24px -16px rgba(40,25,10,.4);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.door:hover,.door:focus-visible{transform:translateY(-3px);box-shadow:0 1px 2px rgba(40,25,10,.15),0 18px 30px -16px rgba(40,25,10,.45);outline:none}
+.door:focus-visible{box-shadow:0 0 0 2px var(--red)}
+.door .dimg{width:clamp(78px,9vw,120px);aspect-ratio:1;overflow:hidden;background:#141110;box-shadow:inset 0 0 0 3px #fffdf7}
+.door .dimg img{width:100%;height:100%;object-fit:cover;display:block}
+.door .dtx{display:grid;gap:4px}
+.door em{font:400 11px/1 var(--fell);letter-spacing:.24em;color:var(--red);font-style:normal}
+.door b{font:400 clamp(24px,2.4vw,32px)/1 var(--serif);font-weight:400}
+.door small{font-size:12.5px;line-height:1.4;color:var(--mute)}
+
+/* ── a returning visitor's course */
+.resume{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 22px;margin:-14px var(--pad) clamp(40px,6vh,64px);padding:16px 20px;background:rgba(168,56,42,.06);border-left:3px solid var(--red)}
+.resume[hidden]{display:none}
+.resume .rs{font:400 11px/1 var(--fell);letter-spacing:.26em;color:var(--red);text-transform:uppercase}
+.resume .rt{font:400 20px/1.2 var(--serif)}
+.resume .rt b{font-weight:400;font-size:26px}
+.resume .go{margin-left:auto}
+.go{display:inline-flex;gap:10px;align-items:center;font:400 12px/1 var(--fell);letter-spacing:.24em;color:var(--ink);border-bottom:1px solid var(--red);padding-bottom:6px}
+.go:hover,.go:focus-visible{color:var(--red)}
+
+/* ── wall label extras */
+.label .no{line-height:1.5}
+.label .line{font:italic 400 21px/1.25 var(--serif);color:var(--ink);margin:4px 0 12px}
+.label details{margin:14px 0 2px;border-top:1px solid var(--rule);padding-top:10px}
+.label summary{cursor:pointer;font:400 11px/1 var(--fell);letter-spacing:.22em;color:var(--mute);list-style:none}
+.label summary::-webkit-details-marker{display:none}
+.label summary::before{content:'+ '}
+.label details[open] summary::before{content:'− '}
+.label details .medium{margin:10px 0 0;padding:0;border:0;font:400 12.5px/1.6 var(--sans);letter-spacing:0;color:var(--mute)}
+
+/* ── rooms */
+.room-k .rn{font:400 13px/1 var(--serif);letter-spacing:.06em;color:var(--red);min-width:20px}
+.room{padding:6px var(--pad) 0;margin-bottom:clamp(70px,11vh,140px)}
+.room-lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px clamp(30px,5vw,80px);align-items:end;margin-bottom:clamp(30px,5vh,54px)}
+.room-lead h3{font:400 clamp(40px,5.4vw,76px)/.9 var(--serif);letter-spacing:-.02em}
+.room-lead h3 i{color:var(--red)}
+.room-lead p{max-width:58ch;color:var(--mute);font-size:15px;line-height:1.6}
+.room-lead p b{color:var(--ink);font-weight:500}
+.room-lead .go{grid-column:2;justify-self:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:clamp(34px,4.6vw,64px) clamp(22px,2.8vw,40px)}
+.grid .frame{--mat:clamp(9px,1.1vw,16px);padding:clamp(7px,.8vw,11px)}
+.grid .cap{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;align-items:baseline}
+.grid .cap .n{grid-row:span 2;font:400 30px/.8 var(--serif);color:var(--red);letter-spacing:-.01em;min-width:1.1em}
+.grid .cap h3{font:400 24px/1 var(--serif);display:flex;align-items:center;gap:8px}
+.grid .cap p{font-size:13.5px;line-height:1.5;color:var(--mute)}
+.tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font:600 11px/1 var(--sans)}
+.tick.some{background:none;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red);font:400 12px/1 var(--serif)}
+.new{position:absolute;left:10px;top:10px;z-index:2;font:400 10px/1 var(--fell);letter-spacing:.2em;color:#fff;background:var(--red);padding:6px 8px 5px;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+
+/* ── lately in the studio: a stamp per day, the changes beside it */
+.lately{padding:0 var(--pad);margin-bottom:clamp(48px,8vh,90px)}
+.log{list-style:none;border-top:1.5px solid var(--ink)}
+.log>li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:clamp(18px,3vw,40px);padding:24px 0;border-bottom:1px solid var(--rule);align-items:start}
+.log .dater{font-size:12px;justify-self:start}
+.log ul{list-style:none;display:grid;gap:14px}
+.log ul a{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:center}
+.log ul img{width:88px;aspect-ratio:16/10;object-fit:cover;display:block;box-shadow:0 0 0 3px #fffdf7,0 4px 10px -4px rgba(40,25,10,.5)}
+.log ul span{font-size:14.5px;line-height:1.5;color:#3d352c}
+.log ul b{display:block;font:400 22px/1.1 var(--serif);color:var(--ink);margin-bottom:2px}
+.log ul a:hover b,.log ul a:focus-visible b{color:var(--red)}
 
 /* ── colophon */
 .colophon{margin:0 var(--pad);padding:34px 0 60px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:auto 1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start}
@@ -149,7 +200,10 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
   .onview{grid-template-columns:1fr}
   .onview .art{aspect-ratio:4/5}
   .label{max-width:440px}
-  .run{grid-template-columns:1fr}
+  .room-lead{grid-template-columns:1fr}
+  .room-lead .go{grid-column:1}
+  .doors{grid-template-columns:1fr}
+  .door .dimg{width:76px}
 }
 @media (max-width:640px){
   .mast{grid-template-columns:1fr auto;padding-top:16px}
@@ -160,6 +214,24 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
   .kicker .aside{display:none}
   .label .dater{right:-6px}
   .colophon{grid-template-columns:1fr}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts li:nth-child(3){padding-left:0;border-left:0}
+  .facts li:nth-child(n+3){border-top:1px solid var(--rule)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}
+  .grid .frame{padding:5px;--mat:7px}
+  .grid .art{box-shadow:0 0 0 2px #fffdf7}
+  .grid .cap{grid-template-columns:1fr;margin-top:11px}
+  .grid .cap .n{grid-row:auto;font-size:15px;letter-spacing:.04em}
+  .grid .cap h3{font-size:21px}
+  .grid .cap p{font-size:12.5px;line-height:1.45}
+  .grid .enter{display:none}
+  .new{left:6px;top:6px;font-size:9px;padding:5px 6px 4px}
+  .resume{margin-top:-8px}
+  .resume .go{margin-left:0}
+  .log>li{grid-template-columns:1fr;gap:14px}
+  .log ul a{grid-template-columns:72px minmax(0,1fr);gap:12px}
+  .log ul img{width:72px}
+  .log ul span{font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.intro .stamp{animation:none;opacity:1}.kicker .dot{animation:none}*{scroll-behavior:auto}}
 </style>
@@ -167,39 +239,59 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
 <body>
 <header class="mast">
   <a class="logo" href="./" aria-label="Dailies, home">Dailies</a>
-  <nav aria-label="Sections"><a href="#onview">On view</a><a href="#collection">Collection</a><a href="#run">The run</a><a id="ig" href="#" hidden>Instagram</a></nav>
+  <nav aria-label="Rooms"><a href="#body">The Body</a><a href="#wild">Wild places</a><a href="#sky">Sky, music &amp; play</a><a href="#lately">Lately</a><a id="ig" href="#" hidden>Instagram</a></nav>
   <div class="issue" id="issue"></div>
 </header>
 <hr class="rule2">
 
 <section class="intro">
-  <h1>One page,<br><i>every day.</i></h1>
+  <h1>Play with<br><i>how things work.</i></h1>
   <div class="side">
-    <img class="stamp" src="assets/brand/logo/dailies-stamp-red-worn.svg" alt="Dailies — one page every day, issued daily since 2026">
-    <p>Small living artworks for the browser. Each piece is built around <b>one technique</b>, made in a day, and meant to be played with, not just looked at.</p>
+    <img class="stamp" src="assets/brand/logo/dailies-stamp-red-worn.svg" alt="Dailies stamp">
+    <p>Pieces you touch to learn something true. There's <b>a course on the human body</b> built from real scans, and wild places that run on <b>real tides, weather and seasons</b>. There's also the night sky on your birthday and your first tunes on the piano or guitar.</p>
   </div>
 </section>
+<ul class="facts" id="facts" aria-label="At a glance"></ul>
 
-<div class="kicker" id="onview"><span class="dot"></span><h2>ON VIEW TODAY</h2><span class="aside">Hung live — it's running, not a picture</span></div>
+<nav class="doors" id="doors" aria-label="Choose a room"></nav>
+<div class="resume" id="resume" hidden></div>
+
+<div class="kicker" id="onview"><span class="dot"></span><h2>TODAY&rsquo;S PICK</h2><span class="aside">Running live in its frame. A different one each day</span></div>
 <section class="onview" id="hero"></section>
 
-<div class="kicker" id="collection"><h2>THE COLLECTION</h2><span class="aside" id="ccount"></span></div>
-<section class="collection" id="works"></section>
+<div class="kicker room-k" id="body"><span class="rn">I</span><h2>THE BODY</h2><span class="aside" id="bodyCount"></span></div>
+<section class="room">
+  <div class="room-lead rv"><h3>A course in<br><i>twenty-two lessons.</i></h3><p>From one cell to the whole body, on real anatomy from body scans. Each lesson goes one step at a time, with a hands-free <b>Just watch</b>. Tap any part for what it does and its real numbers. The lessons you finish are ticked, and that is kept on this device only.</p><a class="go" id="bodyGo" href="020-body/">START WITH THE WHOLE BODY <span aria-hidden="true">→</span></a></div>
+  <div class="grid" id="g-body"></div>
+</section>
 
-<div class="kicker" id="run"><h2>THE RUN</h2><span class="aside">A stamp for every day a work is made</span></div>
-<section class="run">
-  <div class="lead rv"><h3>Every day,<br><i>a new one.</i></h3><p id="runText"></p></div>
-  <div class="cal rv" id="cal"></div>
+<div class="kicker room-k" id="wild"><span class="rn">II</span><h2>WILD PLACES</h2><span class="aside" id="wildCount"></span></div>
+<section class="room">
+  <div class="room-lead rv"><h3>Real places,<br><i>worked out live.</i></h3><p>A rock pool on the tide of six real shores, worked out live. A koi pond under your own weather and tonight&rsquo;s moon. Bees that fly to what is flowering where you are, and a night walk where each animal turns up as often as it really would.</p></div>
+  <div class="grid" id="g-wild"></div>
+</section>
+
+<div class="kicker room-k" id="sky"><span class="rn">III</span><h2>SKY, MUSIC &amp; PLAY</h2><span class="aside" id="skyCount"></span></div>
+<section class="room">
+  <div class="room-lead rv"><h3>Stars, tunes<br><i>and light.</i></h3><p>Where the Sun stood on the day you were born, and the real stars. Your first five tunes, read from the page as you play them. And two games made of light.</p></div>
+  <div class="grid" id="g-sky"></div>
+</section>
+
+<div class="kicker" id="lately"><h2>LATELY IN THE STUDIO</h2><span class="aside">Every work keeps getting better</span></div>
+<section class="lately">
+  <ol class="log" id="log"></ol>
 </section>
 
 <footer class="colophon">
   <img src="assets/brand/logo/dailies-mark-red-worn.svg" alt="">
-  <div><h4>COLOPHON</h4><p>Dailies is a daily practice: one small, living artwork for the browser, every day. Each is a single page of code, with no images, no libraries and no build step, drawn fresh sixty times a second on your screen.</p></div>
-  <div><h4>VISITING</h4><p>Every work runs on phones and computers. Most have sound, so turn it up; most make a still or a short clip of what you've made.</p><p>Set in Instrument Serif and IM Fell English. Dailies · <span id="yr"></span><span id="igf"></span></p></div>
+  <div><h4>ABOUT DAILIES</h4><p>Every work is a single page that runs on a phone or a computer. It is drawn fresh on your screen, sixty times a second, and made to be touched, not just looked at. Every number on a card comes with its source, in the work&rsquo;s About panel.</p></div>
+  <div><h4>VISITING</h4><p>Nothing to sign up for. There are no accounts, no ads and no tracking. What you make and the lessons you finish stay on your device. Most works have soft sound, so turn it up. Most can also save a still or a short clip.</p><p>Set in Instrument Serif and IM Fell English. Dailies · <span id="yr"></span><span id="igf"></span></p></div>
 </footer>
 
 <script>
-// ── Add each new piece to the top of this list. medium: what it's made of, for the wall label; how: one line on playing it.
+// ── Add each new piece to the top of this list. room: 'body', 'wild' or 'sky' (a body lesson also goes in COURSE below, in
+//    course order); line: one plain sentence on what it is, for its card; medium: what it's made of, for the wall label's
+//    How it's made; how: one line on playing it.
 //    v: bump when a live thumbnail or preview is replaced, so browsers fetch the new one.
 //    Each piece has a still (assets/thumbs/NNN-slug.jpg) and a 3–4 s muted loop (assets/previews/NNN-slug.mp4) that plays
 //    over it as you scroll past; both are made by plans/gallery-capture/cap.sh (private).
@@ -207,6 +299,7 @@ const INSTAGRAM = ''; // e.g. 'https://instagram.com/dailies.web'
 const PIECES = [
   {
     no: '038', slug: '038-first-tunes', title: 'First Tunes', date: '2027-01-11', v: 1,
+    room: 'sky', line: 'Your first five tunes on the piano or the guitar, learning to read the music as you play.',
     medium: 'Canvas 2D: a staff above a piano keyboard or a guitar neck in standard tuning, drawn live, with notes that glow from the page to their key or fret, and tab under the staff for guitar; colour, shape and letter taken off by stages until the music is plain black print; a soft piano voice and a Karplus-Strong plucked string made with Web Audio; optional listening to a real guitar with a pitch detector and a tuner; every bar of five public-domain tunes checked against a written source',
     how: 'Choose piano or guitar. Each tune is learned a phrase at a time: hear it, find each glowing key, keep time, read it from the page, then play it by heart. With a guitar, the page can listen and move on when it hears the right note. Or play any of the five straight through: the music waits for each right note, with as much help as you like.',
     blurb: 'Your first tunes on the piano or the guitar, and how to read them as you play. Five tunes, each bringing one new thing: Ode to Joy (the half note), the French song Twinkle comes from (your hand\u2019s first move), Grieg\u2019s Morning Mood (three beats in a bar), the whole of Dvo\u0159\u00e1k\u2019s Largo from the New World Symphony (the whole note) and the Minuet in G (the eighth note). The colours come off a stage at a time until you are reading plain black print.',
@@ -214,6 +307,7 @@ const PIECES = [
   },
   {
     no: '034', slug: '034-silk', title: 'Silk', date: '2027-01-07', v: 3,
+    room: 'wild', line: 'Build a web with a garden spider at dawn, then feel through it what has landed.',
     medium: 'Canvas 2D: a spring network of about 2,200 threads with their own stiffness and pull, solved 600 times a second; waves listened for under the finger and turned into touch feedback, left–right sound and a visible shiver; six spiders drawn to their measured proportions, Web Audio',
     how: 'Build a garden spider\u2019s web with her, thread by thread: hold her in the breeze, drag down the Y, tap the frame, drag out the spokes, circle for the two spirals. Then rest a finger on the middle and follow the shaking spoke to what landed. Five more spiders in Finds, and Just watch plays it all.',
     blurb: 'A spider\u2019s web is how she hears. Build one with a garden spider at dawn, in her order, then feel it the way she does: a fly sends quick pulses down its spoke, a leaf one soft sag. Then five more ways with silk: a golden orb weaver\u2019s web kept for days, Darwin\u2019s bark spider over a river, a net held in the legs and cast down, one line with a sticky drop swung at a moth, and a bell of air under water. Every number is sourced; she can be shown as a small gold light.',
@@ -221,6 +315,7 @@ const PIECES = [
   },
   {
     no: '033', slug: '033-seed', title: 'Seed', date: '2027-01-06', v: 3,
+    room: 'wild', line: 'One seed cut open in the soil: water, warmth, then light, for 24 real plants from six climates.',
     medium: 'Canvas 2D: soil baked from crumbs, pores and stones in real millimetres, a one-dimensional model of water soaking and draining, roots that turn to gravity, shoots shaded as translucent tubes, twenty-four plants with measured germination temperatures, touch feedback, Web Audio',
     how: 'Hold Water until the wet reaches the seed, set the warmth into its bright band, and turn on the light once the shoot is up. Tap the seed to roll it over before its root comes out, tap any part for its card, or press Just watch.',
     blurb: 'One seed, cut open in the soil with the sky above it. Water first: it drinks and swells, splits its coat, and sends its root down, turning to gravity whichever way it lies. Then warmth, which sets the pace from each plant’s measured temperatures. Light matters only once the shoot is up: in the dark it stretches pale; in light it opens green. Twenty-four plants from six climates.',
@@ -228,6 +323,7 @@ const PIECES = [
   },
   {
     no: '032', slug: '032-hive', title: 'Hive', date: '2027-01-05', v: 2,
+    room: 'wild', line: 'One comb of a honey bee colony through a whole year, flying to what is in flower where you are.',
     medium: 'One sculpted bee drawn a thousand times over as lit instances, a comb shaded cell by cell, a real bloom calendar and the real sun, WebGL, touch feedback, Web Audio',
     how: 'Bring one colony through the year in eight steps, one thing to do in each (or Just watch). Follow a bee through her jobs, give the colony room or let it swarm, read her dance, choose where the foragers fly, fan nectar into honey, take your share, and hold the cluster through a winter night. What you choose carries it to winter. Then Goals and free play.',
     blurb: 'One comb of a honey bee colony, behind glass, through a whole year. Foragers fly to what is really flowering where you are, and come home with pollen in its true colour. A scout dances the way to new flowers by the sun, and you read her. In winter the colony packs into a ball and shivers to keep its brood at 34 to 35 °C, burning honey as it goes.',
@@ -235,6 +331,7 @@ const PIECES = [
   },
   {
     no: '031', slug: '031-tide-pool', title: 'Tide Pool', date: '2027-01-04', v: 4,
+    room: 'wild', line: 'A rock pool on six real shores. Bring the real tide in and watch everyone come out.',
     medium: 'Tides worked out live from the harmonic constants of six real tide gauges (NOAA, JMA, Kartverket), rock and sky baked in a 2D canvas, water as a WebGL shader with caustics, creatures drawn from curves and gradients, weed on Verlet chains, soft sound made live with Web Audio',
     how: 'Eight short steps show you how (or just watch them), then it is yours. Swipe up to bring the tide in and down to take it out, and watch each creature answer at its own pace: barnacles kick, anemones open, limpets go grazing and come home, crabs come out or hide. Press Now for the real tide on that shore, or play the whole of today in a minute. Tap anyone for what it is doing and why.',
     blurb: 'A rock pool cut open, on six real shores. Bring the tide in and the anemones open, the limpets go grazing and the crabs come out. Take it away and everyone hides. The tide is the real one, worked out live for each shore.',
@@ -242,6 +339,7 @@ const PIECES = [
   },
   {
     no: '030', slug: '030-growth', title: 'Growth', date: '2027-01-03', v: 3,
+    room: 'body', line: 'From birth to old age: bones that grow at their ends, and a body that changes shape as it grows.',
     medium: 'Real bones from BodyParts3D (CC BY 4.0) and one body grown to any age by an affine growth warp in the graphics chip, checked against height and head tables, a thigh bone stretched at its plates, WebGL, touch feedback, Web Audio',
     how: 'Pull the knee end of a thigh bone down through its growing years, line up five ages at their true heights, hold a heart through 25 years, swipe out the milk teeth, and see what keeps a body working. Or press Or just watch.',
     blurb: 'From birth to old age: bones that grow at their ends, a body that changes shape as it grows, and what keeps it working. A newborn\'s head is about a quarter of its height; a grown-up\'s, about an eighth.',
@@ -249,6 +347,7 @@ const PIECES = [
   },
   {
     no: '029', slug: '029-sleep', title: 'Sleep', date: '2027-01-02', v: 2,
+    room: 'body', line: 'A clock behind your eyes set by light, and one night of sleep in cycles of about 90 minutes.',
     medium: 'A real see-through body from BodyParts3D (CC BY 4.0) laid down to sleep, the parts of the brain that run sleep drawn whole, signals on measured curves, brain waves drawn live in SVG, WebGL, touch feedback, Web Audio',
     how: 'Tap the glowing eye and send the evening light to the body clock, then follow melatonin, sink through light, deep and dream sleep, see what sleep mends, and wake into the morning. Or press Or just watch.',
     blurb: 'A clock behind your eyes, set by light. Follow one evening, one night of sleep in cycles of about 90 minutes, and the morning after.',
@@ -256,6 +355,7 @@ const PIECES = [
   },
   {
     no: '028', slug: '028-nerves', title: 'Nerves', date: '2027-01-01', v: 2,
+    room: 'body', line: 'The cable down your back, its 31 pairs of branches, and a knee jerk that never waits for the brain.',
     medium: 'About 120 nerves a side built as tapering tubes on real bones from BodyParts3D (CC BY 4.0), each with its own glow in a texture, a skin map in one shader comparison, a two-bone knee jerk, WebGL, touch feedback, Web Audio',
     how: 'Swipe down the spinal cord, trace a nerve to a fingertip, tap the skin to find which nerve feels it, tap below the kneecap and race the knee jerk, then hold to give the body a fright and calm the heart again. Or press Or just watch.',
     blurb: 'A cable down your back, 31 pairs of branches, and the nerves that work without being asked. A knee jerk comes back in about 20 thousandths of a second, without waiting for the brain.',
@@ -263,6 +363,7 @@ const PIECES = [
   },
   {
     no: '027', slug: '027-smell', title: 'Smell', date: '2026-12-31', v: 2,
+    room: 'body', line: 'How your nose catches a smell, how your tongue tastes, and why flavour is mostly smell.',
     medium: 'Half a real human head from BodyParts3D (CC BY 4.0), cut at the midline in the shader, with air, smells and signals as lights on measured paths and the smell patch built from soft instanced shapes, WebGL, touch feedback, Web Audio',
     how: 'Hold to breathe in and follow a smell up to the patch in the roof of the nose and on to the brain. Taste five foods on the tongue, then catch a cold and find out why food tastes flat. Or press Or just watch.',
     blurb: 'How your nose catches a smell, how your tongue tastes, and why flavour is mostly smell. A smell is caught by one of about 400 kinds of catcher, high in the roof of the nose.',
@@ -270,6 +371,7 @@ const PIECES = [
   },
   {
     no: '026', slug: '026-mouth', title: 'Mouth', date: '2026-12-30', v: 2,
+    room: 'body', line: 'Bite, chew, swallow and speak on a real skull, where food and air cross.',
     medium: 'A real skull, teeth, tongue and throat from BodyParts3D (CC BY 4.0), cut down the middle with light baked in, a jaw, tongue, palate and voice box moved in the graphics chip, WebGL, touch feedback, Web Audio',
     how: 'Tap the three kinds of teeth, look inside one, then chew, swallow and watch the airway close, hum to set the vocal folds shaking, and find where sounds are made. Or press Or just watch.',
     blurb: 'Where food and air cross. Teeth, tongue, throat and voice on a real skull: bite, chew, swallow while the airway shuts for a moment, then hum and speak, and see how a sound is made.',
@@ -277,6 +379,7 @@ const PIECES = [
   },
   {
     no: '025', slug: '025-cell', title: 'Cell', date: '2026-12-29', v: 2,
+    room: 'body', line: 'From the lining of your gut down to one cell: its plans, its machines and its power.',
     medium: 'One WebGL 2 canvas and no model files: a cell, its nucleus, folded sheets, Golgi stack and mitochondria grown from formulas and opened by a cutting plane, DNA laid pair by pair, touch feedback, Web Audio',
     how: 'Pinch in on the lining of the gut until you reach one cell. Then do what the words say: unwind its DNA, read a gene, build a protein, breathe to make its power, and meet other kinds of cell at their true sizes. Or press Or just watch.',
     blurb: 'The smallest living part of you, from the lining of the small intestine down to one cell: its plans in the nucleus, its machines, and its power. You are made of some 30 to 37 trillion of them.',
@@ -284,6 +387,7 @@ const PIECES = [
   },
   {
     no: '024', slug: '024-joints', title: 'Joints', date: '2026-12-28', v: 2,
+    room: 'body', line: 'Knee, hip and shoulder: how a joint lets bones move and still holds them together.',
     medium: 'Real bones of the hip, leg and shoulder from BodyParts3D (CC BY 4.0), with cartilage, menisci, ligaments and socket rims built on their surfaces as the page opens, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all four scenes play by themselves. Or do it yourself: pull a shin up until the knee is straight and tap the two crossed bands inside it, hold to stand on the knee and let go, draw a circle with the knee to turn the hip, and pull the arm up, then tap the four small muscles of the cuff. Tap any part for what it does.',
     blurb: 'Where two bones meet, something has to let them move and still hold them together. A knee rolls and slides as it straightens, kept on track by two bands in an X. Its ends are glassy cartilage with no blood of its own, fed by a single millilitre of fluid pressed in and out as you move. A hip is a ball deep in a cup; a shoulder a ball on a tee, held by four small muscles.',
@@ -291,6 +395,7 @@ const PIECES = [
   },
   {
     no: '023', slug: '023-defence', title: 'Defence', date: '2026-12-27', v: 2,
+    room: 'body', line: 'Lymph, nodes, and the one cell in billions that fits a new germ. Why vaccines work.',
     medium: 'A real human body from BodyParts3D (CC BY 4.0), with lymph vessels, nodes and tonsils drawn beside its veins, germs and white cells as soft shapes, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: tap a thorn cut and its germs, then swipe over them so white cells eat them. Hold the arm to push the lymph up to the armpit, find the cell whose lock fits the germ and hold the node while it copies itself, shiver up to a fever and swipe the sweat away, and swipe through the days of a first and a second meeting with a germ. Tap any part for what it does.',
     blurb: 'Germs get in every day, and most never make you ill. About 20 litres of fluid seep out of the blood each day; 3 come home as lymph, with no pump but your moving muscles, through hundreds of nodes. In a node waits a crowd of cells, each with its own lock, and only a very few fit a new germ. The first meeting takes about ten days; the second only a few, which is why vaccines work.',
@@ -298,6 +403,7 @@ const PIECES = [
   },
   {
     no: '022', slug: '022-new-life', title: 'New Life', date: '2026-12-26', v: 3,
+    room: 'body', line: 'How every person begins as one cell. A calm biology lesson for adults.',
     medium: 'A womb, tubes and ovaries grown from formulas and cut away in the graphics chip, an egg and sperm drawn as soft cells, and a baby modelled at five ages and blended as you swipe, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: tap the egg and a sperm and deal the chromosomes, hold to let a month pass and tap the ripe follicle, carry the egg along the tube until one sperm gets in, tap one cell into sixteen and settle the hollow ball into the lining, then swipe through forty weeks, holding to hear the heart and to feel a kick. Tap any part for what it does. Many phones tick for each day, each division and each heartbeat.',
     blurb: 'Every person began as one cell, about a tenth of a millimetre across. Of the hundreds of millions of sperm released, only a few thousand reach the tubes, and one gets in. Each egg or sperm is one of about 8.4 million mixes of its parent\'s chromosomes. Nine days later the embryo is buried in the lining; forty weeks after the last period, a baby of about 3.5 kg is ready to be born. A calm biology lesson for adults.',
@@ -305,6 +411,7 @@ const PIECES = [
   },
   {
     no: '021', slug: '021-hormones', title: 'Hormones', date: '2026-12-25', v: 2,
+    room: 'body', line: 'Letters in the blood: a gland the size of a pea sets the others to work.',
     medium: 'Glands of a real human body from BodyParts3D (CC BY 4.0), with a thyroid and parathyroid glands grown from formulas around its windpipe, the vessels of Blood tinted by each hormone, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: follow a fright from the eyes to the adrenal glands, and hold the racing heart. Be the pancreas for a day, sending insulin when the sugar climbs and glucagon when it falls. Save water on a hot day, close the loop from brain to thyroid, and swipe through a day and a night. Tap any part for what it does. Many phones can also give a small tick or buzz, and in Fright one with every heartbeat.',
     blurb: 'Nerves are wires; hormones are letters in the blood. A gland the size of a pea sets the others to work. Adrenaline is gone from the blood in minutes, thyroid hormone lasts about a week. A change of only about 1% in how salty the blood is changes how much water-saving hormone the pituitary lets out. And every morning, cortisol rises in the half hour after you wake.',
@@ -312,6 +419,7 @@ const PIECES = [
   },
   {
     no: '020', slug: '020-body', title: 'Body', date: '2026-12-24', v: 2,
+    room: 'body', line: 'One real see-through body with every system at once. Make it run, eat, or get a fright, and watch it all answer.',
     medium: 'One real human body from BodyParts3D (CC BY 4.0), a man or a woman (Visible Human scans through the Human Reference Atlas, CC BY 4.0): skin, muscles, bones, organs, the vessels of Blood and drawn nerves, each layer whole, clear or cut away, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and all five scenes play by themselves. Or do it yourself: swipe down over the body four times to take off skin, muscles, bones and organs, and vessels. Follow a catch from the eye to the hand, then test how quick you are. Tap legs, lungs, heart and skin to start a run. Send one bite from the mouth to the blood, and hold the body through a night of sleep. Tap any part for what it does, and go on to the lesson that shows it up close. Menu switches between a man’s body and a woman’s. Many phones can also give a small tick or buzz, and in Sleep one with every heartbeat.',
     blurb: 'Every lesson so far looked at one part. Here they are all at once, in one real body. When you run, the heart moves four or five times as much blood, and most of it goes to the muscles, while the brain gets just as much as before. A catch takes about a fifth of a second, and only a small part of that is the long nerve to your hand. And in deep sleep, the brain is rinsed clean.',
@@ -319,6 +427,7 @@ const PIECES = [
   },
   {
     no: '019', slug: '019-skin', title: 'Skin', date: '2026-12-23', v: 2,
+    room: 'body', line: 'Your own finger is the touch: four kinds of feelers, the layers, the colour, and a cut that heals.',
     medium: 'Two blocks of skin, from a forearm and a fingertip, and two close-ups of their cells, all grown from formulas after textbook measures, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in six minutes. Or do it yourself: swipe, press, tap and pull on a piece of fingertip, and see which feelers answer. Make one cell into two, and push a golden one up through the skin for a month. Pull dark grains of pigment up to the cells that need shade, then slide through all the tones of skin there are. Pull a bead up to make it hot, and down to make it cold. Last, plug a small scratch, spin a net across it, and pull its edges together. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'Your own finger is the touch. Four kinds of feelers sit in a fingertip, for sliding, pressing, shaking and stretching, and each answers in its own way. What you see when you look at skin are 15 to 30 layers of dead cells, replaced about every four weeks. Everybody has about the same number of pigment cells, and all the tones of skin are more or less of the same shade. A tiny muscle pulls on every hair when you are cold. And under a crust, cells from both sides creep towards each other until they meet.',
@@ -326,6 +435,7 @@ const PIECES = [
   },
   {
     no: '018', slug: '018-step', title: 'Step', date: '2026-12-22', v: 3,
+    room: 'body', line: 'Spine, legs and feet: how a step works, from sliding muscle threads to the spring in your foot.',
     medium: 'The spine, ribs, leg bones and muscles of a real anatomical model (BodyParts3D, CC BY 4.0), set on 36 moving joints, with nerves and the band under the foot drawn by hand, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in six minutes. Or do it yourself: pull the head forward and bow, bone by bone, then press the discs through a whole day. Pull the thigh muscle until the leg is straight, and slide the threads inside it together. Knock on a knee with a small hammer, then lead the message up to the spine and back. Press on the arch of a foot, and pull the heel up on tiptoe. Last, swipe to walk ten steps, and tap on the inside of a bone until it grows stronger. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'You do it thousands of times a day and never think about it. Twenty-four bones share every bow between them, and the cushions in between are a little flatter each evening. A muscle pulls because threads slide past each other, and not one of them gets shorter. A knock on the knee is answered in about eighteen thousandths of a second, before your brain has heard of it. The foot is a spring, with the thickest tendon you have behind it. And where you put weight on a bone again and again, small cells build it up.',
@@ -333,6 +443,7 @@ const PIECES = [
   },
   {
     no: '017', slug: '017-ear', title: 'Ear', date: '2026-12-21', v: 2,
+    room: 'body', line: 'Air that trembles, three tiny bones, a snail that sorts the tones, and why turning makes you dizzy.',
     medium: 'The outer ear, head and temporal bone of a real anatomical model (BodyParts3D, CC BY 4.0), with the eardrum, the three small bones, the snail and the rings modelled by hand from measurements, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little over six minutes. Or do it yourself, with the sound on: tap a singing bowl, and pull the sound along the canal to the eardrum. Swing the three smallest bones, then swallow in a climbing plane until your ears pop. Pull the snail open, and slide along the ribbon inside to play its tones. Push the soft roof over the hair cells, and turn the volume down before it is too late. Last, shake, nod and tilt a glass head, spin it on a chair, and stop. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'A sound is only air that trembles. The folds outside gather it, a thin skin trembles along, and three tiny bones hand it on, about twenty times stronger, to a liquid in a snail. Inside that snail runs a ribbon of about 30 millimetres, and every tone has its own place on it, high ones by the entrance, low ones at the tip. There, hairs far finer than any on your head bend, and the bending becomes a message. They do not grow back. Right beside the snail sits a second sense: three rings full of liquid that know how you turn. The liquid needs a moment to stop, and that is why you get dizzy.',
@@ -340,6 +451,7 @@ const PIECES = [
   },
   {
     no: '016', slug: '016-eye', title: 'Eye', date: '2026-12-20', v: 2,
+    room: 'body', line: 'Six muscles, a pupil that changes before you can think, and the blind spot you can find in your own eye.',
     medium: 'The eye muscles, tear glands, nerves and brain of a real anatomical model (BodyParts3D, CC BY 4.0), round an eyeball drawn so that it can look, blink, open and focus, with modelled rods and cones, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little under seven minutes. Or do it yourself: lead a firefly round the eye and see which muscle pulls, then tap to blink. Pull a lamp closer and the pupil shrinks, pull it away and it opens. Choose your own eye colour. Pull a small tree closer, and hold the eye to make it sharp again. Swipe red, green and blue light over the cones, then hold still in the dark until the rods wake up. Last, pull two signals to the back of the brain, and find the blind spot in your own eye. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'An eye is about 24 millimetres across, and busy all day. Six muscles turn it, one of them round a pulley by your nose. A lid wipes it about 17 times a minute. The black dot in the middle is a hole, and it changes with the light before you can think. The picture that falls on the back is upside down, and cells that catch light turn it into signals. In the dark the colours go first, because the cells that see at night cannot tell them apart. Then half of the fibres cross over, and what lies on your left ends up on the right, at the back of your head. And in each eye there is a place that sees nothing at all. You can find yours here.',
@@ -347,6 +459,7 @@ const PIECES = [
   },
   {
     no: '015', slug: '015-filter', title: 'Filter', date: '2026-12-19', v: 2,
+    room: 'body', line: 'How the liver and kidneys clean your blood all day, and take back nearly everything they press out.',
     medium: 'The liver, kidneys and vessels of a real anatomical model (BodyParts3D, CC BY 4.0), with a kidney that opens like a book, modelled liver cells, one filter and its tube, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about six and a half minutes. Or do it yourself: hold the liver to fill its store, then tap to let some out at night. Swipe the purple into the cells, and lead a star-shaped cell to the worn-out red ones. Swipe a kidney open, tap one filter in a million, and hold to press with the beat of the heart. Pull along the tube to take back what you need, and tap the little doors for water. Last, pull the drops down, and hold to let go. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'Your blood gets dirty all day, and nobody changes it. The liver takes the first look: it puts sugar away for the night, turns a poison into something far less harmful, and eats red cells that are four months old. What is left of them is yellow. Then the kidneys do something odd. They press nearly everything out, 150 to 180 litres a day, and take 99 per cent of it back: all the sugar, most of the salt, and just as much water as you can spare. If you have drunk too little, small doors open in the last tube, and what leaves you is dark. If you have drunk plenty, they stay shut. One to two litres a day is all that goes.',
@@ -354,6 +467,7 @@ const PIECES = [
   },
   {
     no: '014', slug: '014-gut', title: 'Gut', date: '2026-12-18', v: 2,
+    room: 'body', line: 'Follow a bite of avocado toast down one long tube, to the bacteria at the end.',
     medium: 'The digestive organs of a real anatomical model (BodyParts3D, CC BY 4.0), joined into one long tube that squeezes, with modelled food, villi and bacteria, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in a little over nine minutes. Or do it yourself: tap to chew one bite of avocado toast with egg, swipe it back and pull it down. Hold to let the juice in, swipe along the stomach to knead, and tap the little door. Hold the green pouch, split the fat, and swipe across the chains to cut them. Swipe down to unroll the small intestine, then swipe through its tiny fingers. Last, pull what is left round the colon, feed the bacteria there, and pop the bubbles. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'You are built round one long tube. A bite of avocado toast goes in at the top, and a squeeze takes it down, even when you lie on your back. A bag of muscle kneads it to soup in strong acid, and does not digest itself, because it wears a coat of slime. Green juice breaks the fat into drops a thousandth of a millimetre wide. Then come three to four metres of loops, lined with fingers so small and so many that they would cover half a badminton court. What is left goes to the neighbours: about as many bacteria as you have cells of your own. They eat what you cannot, and pay for it with food for the wall they live on. And with a little gas.',
@@ -361,6 +475,7 @@ const PIECES = [
   },
   {
     no: '013', slug: '013-blood', title: 'Blood', date: '2026-12-17', v: 2,
+    room: 'body', line: 'Five litres that never stand still: a trip round the body, the crowd in it, and a wound that seals.',
     medium: 'The larger arteries and veins of a real anatomical model (BodyParts3D, CC BY 4.0), thinned to one network of 11,000 points, with modelled blood cells, germs and antibodies, WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about eight and a half minutes. Or do it yourself: tap the heart, and watch each beat run out to the fingers and toes. Choose head, hand or foot, and hold to ride there and back with one red cell. Swipe through the blood, then pull a cell through a vessel narrower than itself. Press on a cut, swipe the platelets in, and draw threads across. Hold a white cell until it stops rolling, pull it through the wall, and lead it to the germs. Last, find the feeler that fits. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Many phones can also give a small tick or buzz.',
     blurb: 'About five litres, and it never stands still. One trip round takes about a minute, out by the arteries and home by the veins, and then once round the lungs. Look closely and the red liquid is a crowd. More than eight in ten of all your cells are red ones, and they fold up like umbrellas to get through the thinnest vessels. Pale crumbs drift by all day with nothing to do, until a wall tears. Then they grow arms. A white cell slips out between two cells of the wall, where there is no door, and follows the trail of a germ. And somewhere among billions of shapes there is one that fits a germ you have never met. Your body keeps that one, sometimes for decades.',
@@ -368,6 +483,7 @@ const PIECES = [
   },
   {
     no: '012', slug: '012-lungs', title: 'Lungs', date: '2026-12-16', v: 2,
+    room: 'body', line: 'The dome that pulls the air in, the way down to the smallest sacs, and a slow breath that slows your heart.',
     medium: 'Real anatomical models of the chest and the airways (BodyParts3D, CC BY 4.0), with the finest branches grown by calculation, breathing in WebGL, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about six and a half minutes. Or do it yourself: pull the red dome down to breathe in, and let go to breathe out. Then hold and lift your finger with your own breath, and the lungs take your time. Swipe the ribs away, open the little lid, and lead one breath down, left or right, until it has split 23 times. Hold to breathe in and watch oxygen cross into the blood. Swipe dust up with the tiny hairs, and cough out a crumb, with your finger or, if you allow the microphone, with a real puff. Last, slow down, and your heart comes along. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it.',
     blurb: 'You take about 20,000 breaths a day, and the lungs do none of the pulling. There is no muscle in them that could. A red dome below them goes down, the ribs lift, and the air comes in by itself. Follow it: past a lid that shuts when you swallow, down a pipe held open by rings you can feel in your neck, and then left or right, again and again, to sacs a fifth of a millimetre wide. Spread out flat, they would cover the floor of a small flat. The wall between air and blood is half a thousandth of a millimetre thin, and nobody pushes the oxygen through it. Dust rides back up on tiny hairs that beat more than ten times a second. And any time you like you can take over, breathe slowly, and hear your heart slow down with you.',
@@ -375,6 +491,7 @@ const PIECES = [
   },
   {
     no: '011', slug: '011-heart', title: 'Heart', date: '2026-12-15', v: 2,
+    room: 'body', line: 'Be its beat, open its four rooms, hear its doors close, then find its brake.',
     medium: 'A real anatomical model of a heart (BodyParts3D, CC BY 4.0) beating in WebGL, glass walls, streams of blood cells, a live ECG line, touch feedback, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about seven minutes. Or do it yourself: press the heart to squeeze it, and let go to fill it. Feel your own pulse and tap along, and the heart takes your time. Swipe it open and send the blood round. Tap the big doors, then the small ones, to play lub and dub. Carry the spark to the tip. Run by tapping two feet, then hold to breathe in and let go to breathe out until it is calm. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Rest a finger on the heart to listen closer. Many phones can also give a small tick or buzz.',
     blurb: 'It beats about 100,000 times a day without being asked. Here, for a minute, it needs you. Your finger is the beat, and then your own pulse is. Open it up and there are four rooms, two pumps side by side, and blood that goes to the lungs and back before it goes anywhere else. The sound of a heart turns out to be doors closing, first the big pair and then the small one. A patch the heart carries in its own wall makes a spark about once a second, and the spark waits a tenth of a second at a gate so that the top rooms can finish. Last, you make it race, and find the brake: a long slow breath out.',
@@ -382,6 +499,7 @@ const PIECES = [
   },
   {
     no: '010', slug: '010-brain', title: 'Brain', date: '2026-12-14', v: 2,
+    room: 'body', line: 'Catch a ball and follow the spark from eye to hand, then the gap between two cells, the map and five chemicals.',
     medium: 'A real anatomical model of a brain (BodyParts3D, CC BY 4.0) with its finest folds grown by a reaction and diffusion pattern, glass and wet tissue in WebGL, a synapse of wandering drops, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in about eight minutes. Or do it yourself: swipe across the brain and it turns to glass. Carry the spark along the dots from the eye to the hand. Wake a cell, clear the gap, and calm it again. Touch the part that hears, speaks or sounds the alarm. Hold the spot where a chemical is made, and watch where it goes. Draw the light down and send the slow waves of sleep. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Reset view puts the brain back if it has been turned or moved away.',
     blurb: 'Someone throws you a ball. One spark runs from your eye to a relay in the middle of your head, to the very back, up to take aim, down for the timing, up again to move, and out to your hand. You carry it. Then go closer, to the gap between two nerve cells, where the spark cannot jump and has to become a chemical. Glutamate says go, GABA says hush, and the cell adds them up. There is a map of which part does what, and a strip where your toes, hand, face and tongue each have a place. Five chemicals start in spots you could cover with a fingertip and reach far across the brain: dopamine, serotonin, noradrenaline, acetylcholine and oxytocin. Last, the light goes down, a small switch quiets the centres that keep you awake, and slow waves roll from front to back.',
@@ -389,6 +507,7 @@ const PIECES = [
   },
   {
     no: '009', slug: '009-hand', title: 'Hand', date: '2026-12-13', v: 4,
+    room: 'body', line: 'Pull the cords that bend each finger, mend two injuries, and follow the pulse to the fingertips.',
     medium: 'A real anatomical model of a hand and forearm (BodyParts3D, CC BY 4.0) set moving in WebGL, light through skin, creases and fingerprints painted by code, Web Audio',
     how: 'Press Or just watch and the whole lesson plays by itself, in under six minutes. Or do it yourself: swipe across the skin and it turns clear. Put a finger on a cord and draw it towards the elbow, and its finger bends. Open a fist from the back, hold an apple, a pencil and a bag, mend the fingertip that will not bend, then find the pulse. Each scene earns a star, and the part to touch next glows. Tap any part, at any time, for what it does, what it works with and when you use it. Hold the hand with two fingers to turn it any way, pinch to come closer, and press Reset view to put it back.',
     blurb: 'Hold your forearm and wiggle your fingers. What you feel moving is the muscle that moves them, joined to each finger by a long cord. Here you can see it happen. Swipe the skin clear, pull a cord and watch its finger bend, then find out what opens the hand again, since a muscle can only pull. The same cords make the grip for an apple, a pencil and a heavy bag. Two things need mending: a cord that has slipped off its bone, and one that has come out of its tunnel. Last comes the blood. Feel the pulse at the wrist, tap along with your own, and follow each beat down two arteries, across the palm and up both sides of every finger.',
@@ -396,6 +515,7 @@ const PIECES = [
   },
   {
     no: '008', slug: '008-after-rain', title: 'After Rain', date: '2026-12-12', v: 2,
+    room: 'wild', line: 'The ground cut open: grow 24 real mushrooms in six places, from the threads up.',
     medium: 'Thousands of growing threads that branch, look for food and join, twenty-four mushrooms turned on a lathe in WebGL and grown row by row, a soil shader, six places painted for four seasons, Web Audio',
     how: 'Drag through the soil to bring two spores together, then lead the threads to the rings. The year turns and stops when the season is right. Hold the cloud until the ground is wet, and the mushrooms come up. Tap one for its pH, warmth, water and season. All three up earns a star, and a fourth kind asks for something different: colder soil, another season, far wetter wood or another thing to live on. All four up brings Next scene, bottom left. Tap the soil to test it, and any temperature for °C.',
     blurb: 'The ground, cut open. A mushroom is only the fruit: the fungus is the threads below, which can live there for years and send up a mushroom only when the season, the soil and the water are right. Lead the threads to what they live on (a birch root, old thatch, a fallen beech, burnt ground, a termite’s garden), wait for the month, bring the rain, and watch knots become pins, pins become buttons, and buttons open. There are six real places with four kinds in each, the fourth coaxed out by changing the season or what it lives on: chanterelles, ceps and fly agarics in the Cairngorms; fairy rings and waxcaps on a Welsh hill; shiitake, enoki in the snow and a mushroom that glows at night in Japan; morels after a wildfire in Oregon; black truffles in Périgord; and in Zambia a mushroom with a cap up to a metre wide, and the Christmas mushroom sold by the road. Each has a card with its pH, warmth, water and season, and links to where the numbers come from. Where nobody has measured it, the card says so.',
@@ -403,6 +523,7 @@ const PIECES = [
   },
   {
     no: '007', slug: '007-heartwood', title: 'Heartwood', date: '2026-12-11', v: 2,
+    room: 'wild', line: '950 years of one Douglas fir and its 40 guests, by turning its rings. Then three more trees.',
     medium: 'One tree worked out from one number, a WebGL shader for bark, moss, rot and the cut wood inside, boughs painted needle by needle, forty guests mostly sculpted in code, a tree-ring dial, Web Audio',
     how: 'Tap an animal, plant or fungus to meet it, then let the years pass. Turn the rings to move time either way, or tap a dot to go to that age. Drag to climb the tree. Look inside with the lens for the ones under the bark and in the soil. Meet every guest of an age for a star. Weather sends a storm, a drought or a fire, and Places takes you to another tree.',
     blurb: 'The whole life of one Douglas fir in the Hoh Rainforest, Washington. A winged seed lands on burnt ground. A deer bites the tips, a bear strips the bark, an eagle builds in the crown, a seabird lays its one egg on a mossy limb. Then the tree dies, and the second half begins: beetles open the bark, fungus softens the wood, ants carve rooms in it, a woodpecker comes for the ants, and a small owl moves into the hole. It falls. Mushrooms, termites, slugs and salamanders take it apart, and a row of young hemlocks grows up on what is left. Time is the cut end of the trunk: turn the rings and 950 years go by, forward or back. Each of the forty guests has a page on what it gets from the tree and what it gives. There are three more places to visit, with twenty-four guests each: a baobab near Morondava, Madagascar, whose flowers open at dusk; a saguaro in the Sonoran Desert of Arizona, where the lens finds a scorpion that glows; and a red mangrove in the Ten Thousand Islands of Florida, half of it under water, which ends as a log full of fish.',
@@ -410,6 +531,7 @@ const PIECES = [
   },
   {
     no: '006', slug: '006-night-walk', title: 'Night Walk', date: '2026-12-10', v: 3,
+    room: 'wild', line: 'The Amazon after dark by torchlight, with each animal about as rare as on a real night walk.',
     medium: 'A rainforest grown from a seed in four parallax layers, one WebGL shader for torchlight, daylight, shadows, eyeshine and water, fifty-two animals sculpted in code and furred hair by hair, at their real rarity, Web Audio',
     how: 'Drag to look around: up into the canopy, down to the water, side to side. Move the torch (on a phone, tap to point it, or hold and slide). Anything that stays in the light goes in your field journal; tap it for its notes. Find everyone in one place and you earn a star and walk on to somewhere new. Press the sun for daytime.',
     blurb: 'The Amazon after dark, lit only by your torch. Sweep the light through the trees and eyes shine back: a kinkajou on a fig branch, a tapir on the trail to the water, a caiman watching from the river, a boa coiled on a liana. Every animal you catch in the light opens a field card (where it lives, what it eats, how it lives) and is kept in your journal. Each turns up about as often as it would on a real night walk: bats and tree frogs most nights, an ocelot one night in twenty, a jaguar almost never. Press the sun and day breaks over the same forest: shafts of light, and a different cast, with macaws, toucans, squirrel monkeys, giant otters, hummingbirds and blue morphos. Find every animal in one place and a star rises and lights the whole forest, then you walk on to another. Every one is different: on a forest stream, a riverbank, flooded forest or dry ground, in clear air, mist or rain, under the real moon, with different trees, plants and animals. Switch to ultraviolet and scorpions glow blue-green.',
@@ -417,6 +539,7 @@ const PIECES = [
   },
   {
     no: '005', slug: '005-prism', title: 'Prism', date: '2026-12-09', v: 3,
+    room: 'sky', line: 'Pinball adrift in space: ride the rainbow round to light all seven colours.',
     medium: 'A pinball engine written for the page (about seven hundred physics steps a second, capsule flippers), a rainbow road of seven offset curves, a spline tunnel, a table that rearranges itself every thirty seconds, tilt-driven light, a camera that follows the ball, canvas 2D neon, Web Audio',
     how: 'The round buttons either side work the flippers; hold the right one to launch. Ride the rainbow to light the next colour, shoot the tunnel to raise the multiplier, and light all seven for Prism. Every thirty seconds the table shifts and speeds up; tilt your phone to turn the light.',
     blurb: 'A pinball table adrift in space, with a road of light in seven colours arching over the top. Every time the ball rides the rainbow round, another colour lights and the whole table glows with it, red through to violet. Seven rays from a glass prism light the floor, one for each colour. Knock down the red, green and blue targets and they mix to white light, which lights a colour too. A rainbow tunnel under the glass carries the ball over the top to your flipper, a spinner scores for every turn, and three stars at the top light Starlight. Every thirty seconds the table shifts: a black hole, a drifting bumper or a centre post arrives, something else leaves, and the game runs 1% faster. Tilt the phone and the light turns round the spectrum. Light all seven and the table breaks into the whole spectrum: a second ball, double score and a jackpot for every lap. Until you press a button, the table plays itself.',
@@ -424,6 +547,7 @@ const PIECES = [
   },
   {
     no: '004', slug: '004-koi', title: 'Koi', date: '2026-12-08', v: 2,
+    room: 'wild', line: 'A garden pond under your own weather, your sun and tonight’s moon. Paint your own koi.',
     medium: 'A wave-equation water surface, caustics and refraction in a WebGL2 shader, koi as bending meshes with painted patterns, live weather from Open-Meteo, the real sun, moon and season, Web Audio',
     how: 'It opens in the weather outside right now. Hold a finger still in the water and the koi come to nibble it; feed them, change the weather, paint your own koi (27 real varieties, skins, fin marks, even a breeder’s certificate) and let it go, then design the pond itself: plants, tree, water, light and lanterns. Ponds takes you to five more, from a rice-paddy pond in Niigata to a firefly evening, each with the creatures that share it: frogs, turtles, pond skaters, orfe, tench and medaka.',
     blurb: 'A garden pond seen from above at the start of winter: koi drifting over a bed of stones, under lily pads and the last maple leaves. Every touch, raindrop and pellet sends rings across the surface, and the light on the bottom bends and ripples with it. Hold a finger still in the water and the curious ones come up to look and nibble. The pond takes the weather where you are: sun and drifting cloud shadows, rain, thunder, snow settling on the lily pads, fog, wind, a lantern at night, and below freezing, ice creeping in from the edges while the koi go deep and slow. Then paint your own koi with the colours breeders use, find out which real variety a judge would call it, Kohaku, Showa, Tancho or Kawarimono, and let it go: it stays in your pond. The sky is real too: the sun stands where it is for you now, so the shadows swing round and stretch and the light turns gold at dusk; the night has tonight’s moon; the season follows the date, with cherry petals, lilies and dragonflies, maple leaves or bare branches; and now and then a heron’s shadow crosses the water and the koi dive.',
@@ -431,6 +555,7 @@ const PIECES = [
   },
   {
     no: '003', slug: '003-aries', title: 'Aries', date: '2026-12-07', v: 9,
+    room: 'sky', line: 'Where the Sun stood on your birthday, the real stars behind it, and this year’s eclipses.',
     medium: 'Twelve shadow puppets on a turning zodiac wheel, soft shadows in a WebGL2 shader, real star and Moon positions, lettering set round arcs, Web Audio',
     how: 'Turn the wheel through the year, watch every constellation glow, tap the Sun for daylight and your sign’s shadow, then give your birthday and find your own stars. The planets stand where they really are: turn the wheel to watch them loop backwards, tap one for its card, or step to another year, back to the sky you were born under.',
     blurb: 'Your star sign is where the Sun stood on the day you were born. The Sun is a light at the top of a gilt zodiac wheel, and the wheel turns through the year beneath it: the creature of the Sun’s sign stands in its light, its gifts arch over the Sun in red, and its faults run round the night in blue. Its shadow falls across the wheel like the night, full of the real stars that are up all night and, in summer, the Milky Way. An inner band shows the thirteen constellations as they lie now, so you can see where the Sun really was on your birthday. The Moon races round as you turn, full in the night, and the four eclipses of 2026 are marked on the rim: on 12 August the whole wheel goes dark.',
@@ -438,6 +563,7 @@ const PIECES = [
   },
   {
     no: '002', slug: '002-shards', title: 'Shards', date: '2026-12-06', v: 3,
+    room: 'sky', line: 'An endless stained-glass window to crack, slide past the sun and fold into a kaleidoscope.',
     medium: 'Coloured light, polygon fracture, a WebGL2 shader, mirrors, Web Audio',
     how: 'Tap to crack the glass, drag to turn the kaleidoscope, tilt your phone to move the sun.',
     blurb: 'A stained-glass window lit from behind that goes on forever. Tap to crack it into new shards, slide the glass past the sun, tilt your phone to move the light, and turn the light from dawn to moonlight. Build a rose window, or fold it all into a kaleidoscope.',
@@ -445,81 +571,137 @@ const PIECES = [
   },
   {
     no: '001', slug: '001-reef', title: 'Reef',  date: '2026-12-05', v: 1,
+    room: 'wild', line: 'A living reef stocked from the reef nearest you. Dive at night, and see what a heatwave does.',
     medium: 'Procedural fish, boids, WebGL caustics, Canvas 2D, geolocation, Web Audio',
     how: 'Tap anything to meet it, feed the fish, take a night dive by torchlight.',
     blurb: 'A living reef stocked with fish, corals and water from the reef nearest you. Tap anything to meet it and log it, take a night dive by torchlight, make the corals glow under blue light, and see what a heatwave does to a reef.',
     tags: ['Canvas 2D', 'WebGL shader', 'Boids', 'Real-time lighting', 'Geolocation', 'Web Audio'],
   },
 ];
+// The body course in the lessons' own order (the CRS list in every lesson). A lesson counts as finished at 5 scenes,
+// as in the lessons' course map; progress is read from dailies.course.v1, kept on this device only.
+const COURSE = ['020-body', '025-cell', '019-skin', '018-step', '024-joints', '009-hand', '011-heart', '013-blood', '023-defence', '012-lungs', '026-mouth',
+  '014-gut', '015-filter', '028-nerves', '010-brain', '016-eye', '017-ear', '027-smell', '021-hormones', '029-sleep', '022-new-life', '030-growth'];
+// Lately in the studio: real dates, newest first. Add a line when a work changes in a way a visitor would notice.
+// new: true for a work's first hanging (its card says NEW, others UPDATED); title: a heading other than the work's own;
+// badge: false keeps the card unmarked (for a change across many works).
+const LATELY = [
+  { date: '2026-12-14', slug: '038-first-tunes', new: true, text: 'Hangs for the first time: five tunes on the piano or the guitar, learned a phrase at a time or played straight through.' },
+  { date: '2026-12-14', slug: '010-brain', text: 'Real eyes in the see-through head, and a fright started in Body carries into it.' },
+  { date: '2026-12-13', slug: '031-tide-pool', text: 'Seen from above: the sea rising and falling on the real tide, an octopus that changes colour, and a pool you design.' },
+  { date: '2026-12-13', slug: '030-growth', text: 'The skeleton at every age, at true heights, from birth to old age.' },
+  { date: '2026-12-13', slug: '017-ear', text: 'A real outer ear in the hearing scene, shaped from measurements.' },
+  { date: '2026-12-13', slug: '033-seed', title: 'Seed, Hive and Silk', text: 'One goal at a time, and real choices with real consequences.' },
+  { date: '2026-12-13', slug: '026-mouth', title: 'Every body lesson', badge: false, text: 'Checked against measured anatomy: teeth at their true widths, skin at its true depths, a kneecap where it really sits.' },
+  { date: '2026-12-12', slug: '020-body', text: 'A woman’s body beside the man’s, in plain atlas anatomy.' },
+];
 // ─────────────────────────────────────────────────────────────────────
 const $ = s => document.querySelector(s);
 const D = d => new Date(d + 'T12:00:00');
-const longDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const shortDate = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dayMonth = d => D(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const thumb = p => `assets/thumbs/${p.slug}.jpg${p.v ? `?v=${p.v}` : ''}`;
 const preview = p => `assets/previews/${p.slug}.mp4${p.v ? `?v=${p.v}` : ''}`;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const today = PIECES[0];
+const BY = Object.fromEntries(PIECES.map(p => [p.slug, p]));
+const ROOMS = {
+  body: COURSE.map(s => BY[s]).filter(Boolean),
+  wild: PIECES.filter(p => p.room === 'wild'),
+  sky: PIECES.filter(p => p.room === 'sky'),
+};
+const now = new Date(), todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const fresh = new Map();   // slug → date of its latest change, if within the last 10 days
+for (const l of LATELY) if (l.badge !== false && (now - D(l.date)) / 864e5 < 10 && !fresh.has(l.slug)) fresh.set(l.slug, l);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// masthead issue line
-$('#issue').innerHTML = `ISSUE&nbsp;<span class="num">No. ${today.no}</span><br><span style="display:inline-block;margin-top:6px">${D(today.date).toLocaleDateString('en-GB', { weekday: 'long' }).toUpperCase()} · <span class="num">${shortDate(today.date)}</span></span>`;
+// course progress, read defensively: whatever is stored, of whatever shape, the gallery still draws
+const progress = (() => {
+  let d = {}; try { d = JSON.parse(localStorage.getItem('dailies.course.v1')) || {}; } catch (_) {}
+  const done = d && typeof d === 'object' && d.done && typeof d.done === 'object' && !Array.isArray(d.done) ? d.done : {};
+  const n = s => Array.isArray(done[s]) ? done[s].filter(v => typeof v === 'string').length : 0;
+  return { n, any: COURSE.some(s => n(s) > 0), finished: COURSE.filter(s => n(s) >= 5).length };
+})();
 
-// on view: hung live
+// masthead: the real date, so the page reads as today's
+$('#issue').innerHTML = `<span class="num">${now.toLocaleDateString('en-GB', { weekday: 'long' })}</span><br><span class="num">${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>`;
+
+// at a glance
+$('#facts').innerHTML = [
+  [PIECES.length, 'works to play with'],
+  [ROOMS.body.length, 'lessons on the body'],
+  ['Free', 'no sign-up, no ads'],
+  ['Phone', 'or computer, touch or mouse'],
+].map(([b, s]) => `<li><b class="num">${b}</b><span>${s}</span></li>`).join('');
+
+// three doors, one per room
+const DOORS = [
+  ['body', 'I', 'The Body', `${ROOMS.body.length} lessons, from one cell to the whole body`, '020-body'],
+  ['wild', 'II', 'Wild places', `${ROOMS.wild.length} real places: reef, pond, forest, shore, hive`, '031-tide-pool'],
+  ['sky', 'III', 'Sky, music & play', `${ROOMS.sky.length} works: your stars, your first tunes, light`, '003-aries'],
+];
+$('#doors').innerHTML = DOORS.map(([id, rn, name, sub, s]) => `
+  <a class="door rv" href="#${id}"><span class="dimg"><img src="${thumb(BY[s])}" alt="" loading="lazy"></span><span class="dtx"><em>${rn}</em><b>${esc(name)}</b><small>${esc(sub)}</small></span></a>`).join('');
+
+// a visitor part-way through the course is offered the next lesson
+if (progress.any) {
+  const at = COURSE.find(s => progress.n(s) > 0 && progress.n(s) < 5) || COURSE.find(s => progress.n(s) < 5);
+  const p = at && BY[at], i = COURSE.indexOf(at) + 1;
+  const r = $('#resume'); r.hidden = false;
+  r.innerHTML = p
+    ? `<span class="rs">Your course</span><span class="rt"><b class="num">${progress.finished}</b> of ${COURSE.length} lessons finished</span><a class="go" href="${p.slug}/">${progress.n(at) ? 'CONTINUE' : 'NEXT'}: ${i}. ${esc(p.title).toUpperCase()} <span aria-hidden="true">→</span></a>`
+    : `<span class="rs">Your course</span><span class="rt">All ${COURSE.length} lessons finished. Well done.</span><a class="go" href="020-body/?review">FIND THE PARTS <span aria-hidden="true">→</span></a>`;
+  $('#bodyGo').href = p ? `${p.slug}/` : '020-body/';
+  $('#bodyGo').innerHTML = p ? `${progress.n(at) ? 'CONTINUE WITH' : 'NEXT,'} ${esc(p.title).toUpperCase()} <span aria-hidden="true">→</span>` : 'ALL FINISHED: TRY THE QUIZ <span aria-hidden="true">→</span>';
+}
+
+// today's pick: a different work each day, the same for everyone that day (New Life is for adults, so not on the front wall)
+const pickable = PIECES.filter(p => p.slug !== '022-new-life');
+const dayNo = Math.floor(D(todayKey).getTime() / 864e5);
+const today = pickable[((dayNo * 7) % pickable.length + pickable.length) % pickable.length];
+const roomOf = p => p.room === 'body' ? `Lesson ${COURSE.indexOf(p.slug) + 1} of ${COURSE.length} in The Body` : p.room === 'wild' ? 'Wild places' : 'Sky, music & play';
+const firstSentences = (t, max) => { const ss = t.split(/(?<=[.!?])\s+/); let o = ''; for (const s of ss) { if (o && (o + ' ' + s).length > max) break; o = o ? o + ' ' + s : s; } return o; };
 $('#hero').innerHTML = `
   <div class="hangwrap rv">
     <div class="glow"></div><div class="lamp"><b></b><i></i></div>
-    <a class="hang" href="${today.slug}/" aria-label="Enter No. ${today.no}, ${today.title}">
+    <a class="hang" href="${today.slug}/" aria-label="Enter No. ${today.no}, ${esc(today.title)}">
       <div class="frame"><div class="mount"><div class="art" id="live">
-        <img src="${thumb(today)}" alt="${today.title}">
+        <img src="${thumb(today)}" alt="${esc(today.title)}">
         <span class="enter">ENTER THE WORK ↗</span>
       </div></div></div>
     </a>
   </div>
   <aside class="label rv" aria-label="Wall label">
-    <div class="dater on-paper"><small>No.</small><b>${today.no}</b><small>${shortDate(today.date)}</small></div>
-    <div class="no">No. <span class="num">${today.no}</span></div>
-    <h3>${today.title}</h3>
-    <div class="date">${longDate(today.date)}</div>
-    <div class="medium">${today.medium.toUpperCase()}</div>
-    <p>${today.how}</p>
+    <div class="no">No. <span class="num">${today.no}</span> · ${esc(roomOf(today)).toUpperCase()}</div>
+    <h3>${esc(today.title)}</h3>
+    <p class="line">${esc(today.line)}</p>
+    <p>${esc(firstSentences(today.blurb, 230))}</p>
+    <details><summary>HOW IT&rsquo;S MADE</summary><p class="medium">${esc(today.medium)}</p></details>
     <a class="go" href="${today.slug}/">ENTER THE WORK <span aria-hidden="true">→</span></a>
   </aside>`;
 
-// the collection, newest first, with an empty frame waiting for tomorrow's
-const next = new Date(D(today.date).getTime() + 864e5);
-const nextNo = String(+today.no + 1).padStart(3, '0');
-$('#works').innerHTML = PIECES.map(p => `
+// the rooms: small framed works with a plain line each
+const card = (p, i, room) => {
+  const k = room === 'body' ? progress.n(p.slug) : 0, f = fresh.get(p.slug);
+  const tick = k >= 5 ? '<span class="tick" title="Finished on this device">✓</span>' : k ? `<span class="tick some" title="Started on this device">${k}</span>` : '';
+  return `
   <a class="hang work rv" href="${p.slug}/">
-    <div class="frame"><div class="mount"><div class="art" data-pv="${preview(p)}"><img src="${thumb(p)}" alt="${p.title}" loading="lazy"><span class="enter">ENTER ↗</span></div></div></div>
-    <div class="cap"><span class="n">${p.no}</span><h3>${p.title}</h3><span class="d">${longDate(p.date)}</span><span class="m">${p.medium.toUpperCase()}</span></div>
-  </a>`).join('') + `
-  <div class="work empty rv" aria-label="No. ${nextNo}, hanging tomorrow">
-    <div class="frame" style="position:relative"><span class="nail"></span><div class="mount"><div class="art"><span>No. ${nextNo}<br>hangs here on ${next.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</span></div></div></div>
-    <div class="cap"><span class="n" style="color:var(--faint)">${nextNo}</span><h3 style="color:var(--mute)">Tomorrow</h3><span class="d">${longDate(iso(next))}</span><span class="m">IN THE STUDIO</span></div>
-  </div>`;
-$('#ccount').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'work' : 'works'}, newest first`;
+    <div class="frame"><div class="mount"><div class="art" data-pv="${preview(p)}"><img src="${thumb(p)}" alt="" loading="lazy">${f ? `<span class="new">${f.new ? 'NEW' : 'UPDATED'} · ${f.date === todayKey ? 'TODAY' : dayMonth(f.date).toUpperCase()}</span>` : ''}<span class="enter">ENTER ↗</span></div></div></div>
+    <div class="cap"><span class="n">${room === 'body' ? i + 1 : p.no}</span><h3>${esc(p.title)}${tick}</h3><p>${esc(p.line)}</p></div>
+  </a>`;
+};
+for (const r of Object.keys(ROOMS)) $(`#g-${r}`).innerHTML = ROOMS[r].map((p, i) => card(p, i, r)).join('');
+$('#bodyCount').textContent = progress.any ? `${progress.finished} of ${ROOMS.body.length} finished on this device` : `${ROOMS.body.length} lessons, in order`;
+$('#wildCount').textContent = `${ROOMS.wild.length} works`;
+$('#skyCount').textContent = `${ROOMS.sky.length} works`;
 
-// the run: this month, a stamp on every day a work was made
-(function calendar() {
-  const d0 = D(today.date), y = d0.getFullYear(), m = d0.getMonth(), days = new Date(y, m + 1, 0).getDate();
-  const made = new Map(PIECES.map(p => [p.date, p]));
-  const key = d => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  const lead = (new Date(y, m, 1).getDay() + 6) % 7, nextKey = iso(next);
-  let h = `<div class="mon"><b>${d0.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</b><span>${[...made.keys()].filter(k => k.startsWith(key(1).slice(0, 7))).length} OF ${days} DAYS</span></div><div class="grid">`;
-  h += ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(w => `<div class="wd">${w}</div>`).join('');
-  for (let i = 0; i < lead; i++) h += '<div class="day"></div>';
-  for (let d = 1; d <= days; d++) {
-    const k = key(d), p = made.get(k), past = k <= today.date;
-    if (p) h += `<div class="day made" style="--r:${(d * 37 % 17) - 9}deg"><a href="${p.slug}/" aria-label="${d} ${d0.toLocaleDateString('en-GB', { month: 'long' })}: No. ${p.no}, ${p.title}"></a><span class="s" aria-hidden="true">No.<b>${p.no}</b></span></div>`;
-    else h += `<div class="day${past ? ' past' : ''}${k === nextKey ? ' next' : ''}">${d}</div>`;
-  }
-  $('#cal').innerHTML = h + '</div>';
-  const first = PIECES[PIECES.length - 1];
-  $('#runText').textContent = `Started on ${longDate(first.date)}. ${PIECES.length} ${PIECES.length === 1 ? 'work' : 'works'} so far, each one made in a day, then hung here. The next goes up on ${next.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
+// lately: a stamp for each day, the changes under it
+(function lately() {
+  const days = [...new Set(LATELY.map(l => l.date))];
+  $('#log').innerHTML = days.map((d, i) => `
+    <li class="rv"><div class="dater on-paper" style="--tilt:${[-5, 3, -2, 4][i % 4]}deg"><small>${D(d).toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase()}</small><b>${D(d).getDate()}</b><small>${D(d).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</small></div>
+      <ul>${LATELY.filter(l => l.date === d).map(l => BY[l.slug] ? `<li><a href="${l.slug}/"><img src="${thumb(BY[l.slug])}" alt="" loading="lazy"><span><b>${esc(l.title || BY[l.slug].title)}</b>${esc(l.text)}</span></a></li>` : '').join('')}</ul></li>`).join('');
 })();
 
-// today's work runs live in its frame while it's on screen, and stops when it isn't (no UI, no sound inside)
+// today's pick runs live in its frame while it's on screen, and stops when it isn't (no UI, no sound inside)
 (function live() {
   const art = $('#live'); if (!art || REDUCED || (navigator.connection && navigator.connection.saveData)) return;
   let fr = null, t = 0;
@@ -542,7 +724,7 @@ $('#ccount').textContent = `${PIECES.length} ${PIECES.length === 1 ? 'work' : 'w
 // far away. It fades in only once a frame is really on screen, so there is never a black flash. With reduced motion or
 // Save-Data there are no videos at all; if autoplay is refused (iPhone Low Power Mode), the stills simply stay.
 (function previews() {
-  const arts = [...document.querySelectorAll('#works .art[data-pv]')];
+  const arts = [...document.querySelectorAll('.grid .art[data-pv]')];
   if (!arts.length || REDUCED || (navigator.connection && navigator.connection.saveData) || !('IntersectionObserver' in window)) return;
   const MAX = 2, st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
   let blocked = false, queued = 0, turnT = 0;
@@ -600,7 +782,6 @@ if (!REDUCED && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = `${(i % 3) * 90}ms`; io.observe(el); });
 } else document.querySelectorAll('.rv').forEach(el => el.classList.add('in'));
-setTimeout(() => { const d = document.querySelector('.label .dater'); if (d) d.classList.add('thump'); }, 900);
 
 $('#yr').textContent = new Date().getFullYear();
 if (INSTAGRAM) { const a = $('#ig'); a.href = INSTAGRAM; a.hidden = false; $('#igf').innerHTML = ` · <a href="${INSTAGRAM}">Instagram</a>`; }
