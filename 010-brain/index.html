@@ -225,7 +225,7 @@ body.dzgo #frame,body.dzgo canvas{opacity:0;transition:opacity .35s}
 #tip{order:4;margin-top:0!important;font-size:13.5px}
 #bSee,#bAlt,#bGo{order:5;margin-top:0!important}#bGo{order:4}
 body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.named #say p,body.named #say #todo,body.named #say #tip,body.named #bSee,body.named #bAlt{display:none!important}
-#probe{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px + var(--lineH,48px));max-height:34vh!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
+#probe{top:auto!important;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px + var(--lineH,48px));max-height:clamp(34vh,calc(100vh - 330px),46vh)!important;width:min(440px,calc(100vw - 28px))!important;left:max(14px,env(safe-area-inset-left))!important;padding:12px 14px 12px!important;font-size:14px!important}
 #probe>b{font-size:24px!important}#probe>i{font-size:15.5px!important}#probe .back:not(.dzb){display:none!important}
 @media (min-width:821px) and (min-height:561px){#say{bottom:28px;left:max(24px,env(safe-area-inset-left))!important}#probe{bottom:calc(28px + var(--lineH,48px))}}
 #bWhy::before{content:'i'}
@@ -235,6 +235,12 @@ body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.n
 #todo{max-width:100%}#todo:has(em){flex-wrap:wrap;row-gap:4px}#todo em{white-space:normal;max-width:100%}
 /* the level-down button (Look closer, Go inside) under the number tiles; on short phones it and the words give a little so all of it stays whole */
 @media (max-height:700px){#probe>.back.dzb{min-height:40px;margin-top:6px}#probe:has(>.dzb)>.cb{min-height:34px}#probe:has(>.dzb)>.cb.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}}
+/* arriving from Body (14 Dec 2026): the "Back out to the whole body" button sits on top of the corner, so the line and a card stand that much higher and never under it */
+@media (max-width:820px),(max-height:560px){body:has(#bOut:not([hidden])) #say{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px)}body:has(#bOut:not([hidden])) #probe{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px + var(--lineH,48px))}}
+/* a phone on its side (14 Dec 2026): the words, the chips and a part card keep to one column on the left, 340 px wide, and the card runs from under the mark down to
+   the line, its words scrolling and its numbers whole, as on a phone held upright; the brain has the rest of the width (layout() moves it right) */
+@media (max-height:500px) and (min-width:600px){#todo{max-width:340px}#say p{max-width:340px!important}#say h2{max-width:340px!important}
+#probe{display:flex;flex-direction:column;overflow:hidden;width:340px!important;max-height:calc(100vh - 136px - var(--lineH,48px))!important}#probe>*{flex:none}#probe>.cb{flex:0 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}#probe>.cb.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}#probe .nums{margin-top:7px;gap:5px}#probe .nums span{padding:4px 8px 5px;border-radius:10px}#probe .nums b{font-size:19px}#probe .nums small{font-size:10.5px}#probe .nums i{font-size:10.5px;line-height:1.2;margin-top:2px}body:has(#bOut:not([hidden])) #probe{max-height:calc(100vh - 194px - var(--lineH,48px))!important}}
 /* the step owns the finger: a stray tap makes the hint ring flare once and the gold button nod. On a touch screen the hint is a ring, larger, and open in the middle, so it never hides the part it marks */
 #bAlt{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;position:relative;display:flex;width:max-content;align-items:center;min-height:44px;padding:0 17px;border-radius:999px;font-size:14px;font-weight:500;color:#f4e6d6;background:rgba(24,12,10,.6);box-shadow:inset 0 0 0 1px rgba(255,236,214,.34);text-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #bAlt[hidden],body.watch #bAlt{display:none}#bAlt:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
@@ -404,8 +410,16 @@ const MESH = {}, PID = { cerebellum: 40, pons: 42, medulla: 43, midbrain: 44, th
 // the eyes: two balls 24 mm across, each set in its orbit with the front of the cornea about 12 mm in front of the outer rim of the orbit (BodyParts3D's own
 // skull puts it 13 to 14 mm: 2 mm further back here). The old head is a mask with holes for eyes, so each gets closed lids: a curved shell 2.5 mm in front of the
 // cornea, its edge tucked 1.5 mm under the skin round the hole (the same shell Body lays over its eyes)
-const EYEC = [29.2, -148.6, 1518], EYER = 12;
-{ const n = 28, k = 20, p = [], t = [], c = EYEC, R = EYER; for (let i = 0; i <= k; i++) for (let j = 0; j < n; j++) { const a = i / k * Math.PI, b = j / n * TAU, e = 1 + .07 * Math.exp(-a * a * 9); p.push(c[0] + R * Math.sin(a) * Math.cos(b), c[1] - R * e * Math.cos(a), c[2] + R * Math.sin(a) * Math.sin(b)); if (i < k) { const x = i * n + j, y = i * n + (j + 1) % n; t.push(x, y, x + n, y, y + n, x + n); } } MESH.eye = { nm: 'eye', mir: 1, n: p.length / 3, p: new Float32Array(p), t: new Uint32Array(t), lb: new Uint8Array(p.length / 3), ao: new Uint8Array(p.length / 3).fill(31) }; }
+// 14 Dec 2026: pupils 63 mm apart (adult mean, about 64 in men and 62 in women: ANSUR II), so each centre is 31.5 mm from the midline (was 30.1)
+const EYEC = [MIDX + 31.5, -148.6, 1518], EYER = 12, CORD = 5.32, CORR = 7.8;
+// the ball, with a true cornea: a cap of radius 7.8 mm whose centre sits 5.32 mm in front of the ball's, so it meets the white in a ring 11.7 mm across
+// (the limbus, 29 degrees off the axis) and its front stands 1.1 mm proud of the ball, 13.1 mm from the centre. The rings crowd towards the front, so the cap is round
+{ const n = 40, k = 34, p = [], t = [], c = EYEC; for (let i = 0; i <= k; i++) for (let j = 0; j < n; j++) { const a = Math.PI * Math.pow(i / k, 1.45), b = j / n * TAU, r = Math.max(EYER, CORD * Math.cos(a) + Math.sqrt(Math.max(0, CORR * CORR - CORD * CORD * Math.sin(a) * Math.sin(a)))); p.push(c[0] + r * Math.sin(a) * Math.cos(b), c[1] - r * Math.cos(a), c[2] + r * Math.sin(a) * Math.sin(b)); if (i < k) { const x = i * n + j, y = i * n + (j + 1) % n; t.push(x, y, x + n, y, y + n, x + n); } } MESH.eye = { nm: 'eye', mir: 1, n: p.length / 3, p: new Float32Array(p), t: new Uint32Array(t), lb: new Uint8Array(p.length / 3), ao: new Uint8Array(p.length / 3).fill(31) }; }
+// the optic nerve ran on into the middle of the ball: what lies inside is laid flat against its back wall, so the nerve ends where it joins the ball
+// (about 4 mm to the nose side of the back, as the real one does)
+{ const N = MESH.opticnerve, c = EYEC, R = EYER - .25; if (N) { const D = i => [N.p[i * 3] - c[0], N.p[i * 3 + 1] - c[1], N.p[i * 3 + 2] - c[2]]; let e = [0, 0, 0];
+    for (let i = 0; i < N.n; i++) { const d = D(i), r = Math.hypot(...d); if (Math.abs(r - EYER) < 1.2) for (let k = 0; k < 3; k++) e[k] += d[k] / r; } const l = Math.hypot(...e) || 1; e = e.map(v => v / l);   // where the nerve meets the ball
+    for (let i = 0; i < N.n; i++) { const d = D(i); if (Math.hypot(...d) >= R) continue; const a = d[0] * e[0] + d[1] * e[1] + d[2] * e[2]; let q = d.map((v, k) => v - a * e[k]); const m = Math.hypot(...q); if (m > 2.2) q = q.map(v => v * 2.2 / m); const h = Math.sqrt(R * R - (q[0] * q[0] + q[1] * q[1] + q[2] * q[2])); for (let k = 0; k < 3; k++) N.p[i * 3 + k] = c[k] + e[k] * h + q[k]; } } }
 { const H = MESH.head, RN = 12, SG = 36, ax = 1.30, up = 1.0, dn = .86, Rf = EYER * 1.07 + 2.5, LP = [], LT = [], drop = new Set();
   // the height of a surface (its front-most point, y is backwards) at x, z, from the triangles in a list
   const surf = (Q, T, L, x, z) => { let best = Infinity; for (const f of L) { const a = T[f] * 3, b = T[f + 1] * 3, c = T[f + 2] * 3, d = (Q[b + 2] - Q[c + 2]) * (Q[a] - Q[c]) + (Q[c] - Q[b]) * (Q[a + 2] - Q[c + 2]); if (Math.abs(d) < 1e-9) continue;
@@ -427,7 +441,7 @@ const EYEC = [29.2, -148.6, 1518], EYER = 12;
 function normals(m) {
   const n = new Float32Array(m.n * 3), p = m.p, t = m.t;
   for (let i = 0; i < t.length; i += 3) { const a = t[i] * 3, b = t[i + 1] * 3, c = t[i + 2] * 3, ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; for (const k of [a, b, c]) { n[k] += x; n[k + 1] += y; n[k + 2] += z; } }
-  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]); if (!(l > 1e-12)) { n[i] = n[i + 1] = 0; n[i + 2] = 1; continue; } n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
   m.nn = n;
 }
 // how far each point of the folds lies above or below its neighbourhood: crowns are pale, grooves are deep
@@ -469,15 +483,21 @@ const vec3 RIM=vec3(.72,.25,-.64);
 vec3 inner(float crown){ float b=.72+.28*n3(vP*.16+vec3(0.,uT*.5,0.)); vec3 e=vG.rgb*b*(.45+.55*crown); vec3 d=vC-uSp.xyz; e+=uSpC.rgb*uSpC.a*exp(-dot(d,d)/(uSp.w*uSp.w));
   if(uLive>.01){ float a=n3(vP*.42+vec3(uT*.23,-uT*.31,uT*.19)), c=n3(vP*.09+vec3(-uT*.12,uT*.1,uT*.15)); e+=vec3(1.,.62,.34)*pow(a,7.)*smoothstep(.45,.8,c)*uLive*(.4+.6*crown); }
   for(int i=0;i<4;i++){ if(uWa[i]>.01&&uKind==0){ float w=(vP.y-uWv[i]+ (n3(vP*.035)-.5)*44.); w=w>0.?exp(-w*w/260.):exp(-w*w/900.); e+=vec3(.16,.34,1.)*w*uWa[i]*(.25+.75*crown); } } return e; }`;
-// a seated eye, the same in Brain, Sleep and Ear: w is the ball's normal in its own frame (x out towards the temple, y up, z forwards), d the same turned by the gaze.
-// The lids cover the front but for an almond opening (lid 0 open, 1 shut), with a lash line and a crease; past the lids the orbit (fat and bone) hides the ball, so eA, how much of it shows, falls to 0 at its sides and back
+// a seated eye (Brain's own, rebuilt 14 Dec 2026 from measurements): w is the ball's direction in its own frame (x out towards the temple, y up, z forwards); d is where the
+// eye is seen into from the front: on the cornea, the point of the iris (a plane 10 mm in front of the centre) that the refracted ray lands on, in ball radii; elsewhere w.
+// The lids leave an almond opening (lid 0 open, 1 shut) about 10 mm high, the upper lid over the top 1.5 mm of the iris and the lower at its foot, reaching further round
+// at the temple than at the nose, where the pink caruncle fills the corner. The white shows only there. Elsewhere the ball is seen through the lids and the orbit, muted
+// and half clear, so it reads as a ball in its socket and not as a white almond; the lid rims are a soft band of skin, darkest at the lash line
 const SEAT = `float eA=1., eO=0.;
 vec3 seatEye(vec3 w, vec3 d, float lid, vec3 sk, vec3 iris){ float lat=length(d.xy), an=atan(d.y,d.x);
-  vec3 ir=iris*mix(.40,1.,smoothstep(.20,.45,lat))*(.8+.4*n3(vec3(an*7.,lat*9.,1.))); float isr=(1.-smoothstep(.45,.50,lat))*step(0.,d.z);
-  vec3 a=mix(vec3(.80,.77,.73)*(1.-.10*smoothstep(.5,.9,lat)),mix(ir,vec3(.015),1.-smoothstep(.17,.21,lat)),isr);
-  float cy=-.05+.05*w.x, hh=mix(.34,0.,lid)*(1.-min(1.,w.x*w.x/.85)), dy=abs(w.y-cy)-hh; eO=smoothstep(.03,-.01,dy)*step(0.,w.z)*smoothstep(0.,.04,hh);
-  float fr=smoothstep(-.45,.75,w.z+.18*w.x); vec3 l=sk*(1.-.30*(1.-smoothstep(0.,.07,abs(dy)))*fr)*(1.-.12*smoothstep(.10,.30,w.y-cy-hh)*fr)*.9;
-  eA=mix(fr*fr*.72,1.,eO); return mix(l,a,eO); }`;
+  vec3 ir=iris*mix(.40,1.,smoothstep(.20,.45,lat))*(.8+.4*n3(vec3(an*7.,lat*9.,1.)))*(1.-.45*smoothstep(.36,.47,lat)); float isr=(1.-smoothstep(.455,.49,lat))*step(0.,d.z);
+  vec3 scl=vec3(.68,.64,.60)*(1.-.22*smoothstep(.45,.95,length(w.xy)))+vec3(.05,-.01,-.02)*smoothstep(.55,.95,abs(w.x));
+  vec3 a=mix(scl,mix(ir,vec3(.012),1.-smoothstep(.16,.20,lat)),isr); a=mix(a,vec3(.74,.46,.44),1.-smoothstep(-.88,-.76,w.x));
+  float rc=w.x>0.?.97:.90, cy=-.055+.04*w.x, hh=mix(.42,0.,lid)*(1.-min(1.,pow(abs(w.x)/rc,2.2))), dy=abs(w.y-cy)-hh; eO=(1.-smoothstep(-.01,.025,dy))*step(0.,w.z)*smoothstep(0.,.04,hh); a*=1.-.40*smoothstep(-.13,0.,dy)*smoothstep(cy-.02,cy+.08,w.y)-.15*smoothstep(-.05,0.,dy);   /* the upper lid's shadow on the ball, and a soft edge at both */
+  float fr=smoothstep(-.45,.75,w.z+.18*w.x), up=w.y-cy-hh, lo=cy-hh-w.y, side=1.-smoothstep(.84,1.,abs(w.x)), lz=smoothstep(-.05,.32,w.z)*side*(1.-smoothstep(.62,.80,up))*(1.-smoothstep(.40,.58,lo))*smoothstep(-.02,.02,dy);
+  float rim=1.-smoothstep(.0,.10,max(dy,0.)), ck=(up-.50)/.05, crease=exp(-ck*ck)*step(0.,up);
+  vec3 ball=mix(vec3(.30,.23,.25),vec3(.20,.15,.18),1.-smoothstep(-.8,.2,w.z)), skin=sk*(1.-.55*rim*fr)*(1.-.22*crease);
+  vec3 l=mix(ball,skin,lz); eA=mix(mix(.08+.14*fr,.66,lz),1.,eO); return mix(l,a,eO); }`;
 const FS_IN = FS_COMMON + SEAT + `
 uniform float uVis, uClear, uFade, uMute, uQuiet;
 void main(){
@@ -494,7 +514,10 @@ void main(){
     vec3 t=normalize(cross(vec3(1.,0.,0.),vec3(0.,c))); alb=mix(vec3(.62,.320,.258),vec3(.36,.125,.10),g*.6*k); n=normalize(n+mat3(uV)*t*cos(s*2.)*.28*k); ao*=1.-.35*g*k; alb=mix(alb,vJ.rgb*(1.15-.5*g*k),uJob*vJ.a*1.3); crown=1.-g; ro=.40; }
   else if(uKind==2){ alb=mix(vec3(.60,.42,.335),vec3(.68,.52,.43),n3(vP*vec3(.5,.5,.08))); alb=mix(alb,vJ.rgb,uJob*vJ.a*.85); ro=.40; }
   else if(uKind==4){ alb=vec3(.42,.026,.022); ro=.22; ao=1.; }
-  else if(uKind==5){ vec3 ce=vec3(vS>.5?-31.:29.2,-148.6,1518.), q=normalize(vP-ce), w=vec3(q.x*(vS>.5?-1.:1.),q.z,-q.y); if(dot(mat3(uV)*q,-(uV*vec4(vP,1.)).xyz)<0.) discard; alb=seatEye(w,w,smoothstep(.35,.85,uNight),vec3(.62,.55,.60),vec3(.36,.30,.18)); ro=mix(.42,.16,eO); eA=mix(eA*.12,1.,eO); }   // the lid shell in the head glass is the skin here: the ball behind it only shows faintly
+  else if(uKind==5){ float sx=vS>.5?-1.:1.; vec3 ce=vec3(vS>.5?${(2 * MIDX - EYEC[0]).toFixed(2)}:${EYEC[0].toFixed(2)},${EYEC[1].toFixed(2)},${EYEC[2].toFixed(2)}), P=vP-ce, q=normalize(P), w=vec3(q.x*sx,q.z,-q.y), pe=vec3(P.x*sx,P.z,-P.y); if(dot(mat3(uV)*q,-(uV*vec4(vP,1.)).xyz)<0.) discard;
+    vec3 vw=normalize(transpose(mat3(uV))*v), ve=vec3(vw.x*sx,vw.z,-vw.y), d=w; float cor=smoothstep(10.3,10.7,pe.z), hl=0.;   // through the cornea, bent as light is (1 to 1.34), onto the iris
+    if(cor>0.){ vec3 nc=normalize(pe-vec3(0.,0.,${CORD.toFixed(2)})), rd=refract(-ve,nc,.75); if(dot(rd,rd)<.01) rd=-ve; vec3 h=pe+rd*((pe.z-10.)/max(-rd.z,.05)); hl=-rd.z<.05?9.:length(h.xy)/${EYER.toFixed(1)}; d=vec3(h.xy/${EYER.toFixed(1)}*cor+w.xy*(1.-cor),1.); }
+    alb=seatEye(w,d,smoothstep(.35,.85,uNight),vec3(.44,.29,.27),vec3(.36,.30,.18)); eA*=1.-.82*cor*smoothstep(.47,.60,hl)*eO; eA*=mix(1.,.25+.75*smoothstep(0.,.55,max(dot(n,v),0.)),1.-eO);   /* the ball fades towards its outline, where it turns away under the lids and into the orbit */   /* seen from the side, the ray through the cornea misses the iris: the cornea is a clear dome there */ ro=mix(.58,mix(.16,.05,cor),eO); }   // the cornea is wet and smooth: a small bright catchlight
 
   else { alb=mix(vec3(.60,.44,.40),vJ.rgb,max(.35+.65*uJob,.8*uQuiet)); alb*=.86+.28*n3(vP*.5); alb=mix(alb,vec3(dot(alb,vec3(.3,.5,.2)))*vec3(.92,.86,.95),uMute); ro=.38; }
   if(uKind!=4&&uKind!=5&&vG.a>.004){ vec3 gc=vG.rgb/vG.a; alb=mix(alb,gc*(.50+.45*crown),clamp(vG.a*1.7,0.,uKind==0?.86:.6)); }
@@ -837,7 +860,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && WA
 // the words of each step, told as a story
 const TOLD = { 'Tap the upper cell': ['Between two cells'],
   'Swipe across the brain': ['This is a real brain', 'Its shape was traced from a real person. Now the surface turns clear, so that you can see inside.'],
-  'Carry the spark': ['A ball is coming', 'Its light has reached the eye, and the eye has made a spark. The spark sets off along the nerve.'], 'Carry it to the back': ['To the back of the head'], 'Carry it up, to take aim': ['Then up, to take aim'], 'Send it to the hand': ['And down to the hand'], 'Now it runs by itself': ['Once more, all in one go', 'The same six stops, one after another.', 60],
+  'Carry the spark': ['A ball is coming', 'Its light has reached the eye, and the eye has made a spark. The spark sets off along the nerve.'], 'Carry it to the back': ['To the back of the head'], 'Carry it up, to take aim': ['Then up, to take aim'], 'Send it to the hand': ['And down to the hand'], 'Watch it run by itself': ['Once more, all in one go', 'The same six stops, one after another.', 60],
   'Slide the spark down': ['Where two cells meet', 'Closer now, to where one nerve cell meets the next. They almost touch. The spark runs <b>down</b> to the gap.'], 'Wake the next cell': ['More sparks arrive', 'Every spark adds a little. If enough of them come quickly, the bar reaches the line.'], 'Sweep the gap clean': ['Clearing the gap', 'The leftover drops have to go, before the next message comes.'], 'Hold to calm it': ['A cell that says hush', 'The lower cell keeps firing, because others are urging it on. Then the upper cell sends <b>GABA</b>.'],
   'Touch where you hear': ['Where you hear'], 'Touch where you speak': ['Where you speak'], 'Touch where you know faces': ['Where you know faces'], 'Touch where memories begin': ['Where memories begin'], 'Touch the alarm': ['The alarm'], 'Touch where you plan': ['Where you plan'], 'Slide down the strip': ['The strip that moves you', 'One fold moves your whole body. Every part has its own place on it, from the toes at the top to the tongue near the ear.'], 'A map, not walls': [0, 'These parts lead in these jobs, but none works alone. The map also shifts a little with practice, and from one person to another.'],
   'Hold where dopamine is made': ['Where dopamine is made', 'Two small dark patches in the midbrain. Watch how far it rises.'], 'Hold where serotonin is made': ['Where serotonin is made', 'A seam of cells down the middle of the stem.'], 'Hold the blue spot': ['The blue spot', 'A tiny spot on each side of the stem. It makes noradrenaline.'], 'Hold where acetylcholine is made': ['Where acetylcholine is made', 'A patch low at the front.'], 'Hold where oxytocin is made': ['Where oxytocin is made', 'The hypothalamus, just above the pituitary gland.'],
@@ -1032,7 +1055,7 @@ const over = t => t.p[1] < -100 ? [[5, -104, 1544], [6, -128, 1560]] : t.p[2] > 
 const CH = [
   { k: 'dopamine', n: 'Dopamine', c: [1, .46, .07], f: 420, src: [[9.5, -85, 1537], [3, -84, 1537]], look: { yaw: -1.2, pitch: .06, zoom: 1.16 }, h: 'Hold where dopamine is made', where: 'Two small dark patches in the midbrain. Keep your finger there and let it rise.', p: 'It marks what is worth doing again, and it helps you start to move. It is more about <b>wanting</b> than about pleasure.', paths: () => [...pairC(49, [9.5, -85, 1537], [13, -90, 1546], [22, -94, 1556], [25, -98, 1560]), ...pairC(49, [9.5, -85, 1537], [14, -88, 1546], [25, -86, 1556], [26, -86, 1562]), ...pairC(48, [9.5, -85, 1537], [11, -96, 1547], [12, -112, 1560], [13, -117, 1564]), ...pairC(48, [3, -84, 1537], [5, -100, 1541], [9, -114, 1545], [10, -117, 1549]), ...pairC(47, [3, -84, 1537], [12, -94, 1538], [24, -98, 1538]), ...fan([3, -84, 1537], t => [[5, -104, 1542], [8, -122, 1550]], t => t.p[1] < -112 && t.l !== 9 && t.l !== 16 && t.l !== 4)] },
   { k: 'serotonin', n: 'Serotonin', c: [.10, .85, .42], f: 300, src: [[-.9, -70, 1533], [-.9, -70, 1520]], look: { yaw: -1.35, pitch: .06, zoom: 1.04 }, h: 'Hold where serotonin is made', where: 'A seam of cells down the middle of the stem. Keep your finger there.', p: 'It reaches nearly everywhere, and helps steady <b>mood, sleep and appetite</b>. Most of your body’s serotonin is in your gut.', paths: () => [...fan([-.9, -70, 1533], over, () => true), ...pairC(51, [-.9, -70, 1533], [8, -84, 1540], [25, -84, 1536], [30, -78, 1538]), ...pairC(40, [-.9, -70, 1520], [10, -56, 1516], [26, -42, 1512])] },
-  { k: 'noradrenaline', n: 'Noradrenaline', c: [1, .12, .24], f: 900, src: [[5, -67, 1521]], look: { yaw: -2.05, pitch: .10, zoom: 1.04 }, h: 'Hold the blue spot', where: 'A tiny spot on each side of the stem makes noradrenaline. Keep your finger there.', p: 'It <b>wakes the whole brain</b> at once when something needs your attention. Americans call it norepinephrine.', paths: () => [...fan([5, -67, 1521], t => [[6, -78, 1535], ...over(t)], () => true), ...pairC(40, [5, -67, 1521], [14, -54, 1520], [28, -38, 1520]), ...pairC(45, [5, -67, 1521], [7, -72, 1540], [12, -80, 1554])] },
+  { k: 'noradrenaline', n: 'Noradrenaline', c: [.26, .62, 1], f: 900, src: [[5, -67, 1521]], look: { yaw: -2.05, pitch: .10, zoom: 1.04 }, h: 'Hold the blue spot', where: 'A tiny spot on each side of the stem makes noradrenaline. Keep your finger there.', p: 'It <b>wakes the whole brain</b> at once when something needs your attention. Americans call it norepinephrine.', paths: () => [...fan([5, -67, 1521], t => [[6, -78, 1535], ...over(t)], () => true), ...pairC(40, [5, -67, 1521], [14, -54, 1520], [28, -38, 1520]), ...pairC(45, [5, -67, 1521], [7, -72, 1540], [12, -80, 1554])] },
   { k: 'acetylcholine', n: 'Acetylcholine', c: [.95, .78, .10], f: 1500, src: [[15, -109, 1547]], look: { yaw: -.95, pitch: .04, zoom: 1.04 }, h: 'Hold where acetylcholine is made', where: 'A patch low at the front. Keep your finger there.', p: 'It turns up what you <b>pay attention</b> to, and helps you learn. The same chemical tells your muscles to move.', paths: () => [...fan([15, -109, 1547], t => t.p[1] < -100 ? [[16, -120, 1552]] : t.p[2] > 1575 ? [[14, -122, 1562], [12, -112, 1586]] : [[28, -104, 1548]], () => true), ...pairC(51, [4, -108, 1550], [3, -92, 1564], [14, -66, 1562], [28, -64, 1546], [30, -76, 1538])] },
   { k: 'oxytocin', n: 'Oxytocin', c: [.62, .22, 1], f: 520, src: [[3.2, -103, 1546]], look: { yaw: -1.2, pitch: .0, zoom: 1.35, cy: -14 }, h: 'Hold where oxytocin is made', where: 'The hypothalamus, just above the pituitary gland. Keep your finger there.', p: 'It goes down to the <b>pituitary</b> and out into the blood, to help with birth and milk. Inside the brain it plays a part in closeness and trust.', paths: () => [...pairC(58, [3.2, -103, 1546], [1.5, -104, 1538], [.4, -105, 1530]), ...pairC(58, [3.2, -103, 1546], [.6, -103, 1538], [-.4, -107, 1528]), ...pairC(0, [.4, -106, 1529], [10, -106, 1527], [13, -102, 1514], [26, -98, 1500], [31, -101, 1478], [30, -104, 1456]), ...pairC(47, [3.2, -103, 1546], [12, -100, 1542], [24, -98, 1539]), ...pairC(51, [3.2, -103, 1546], [14, -92, 1542], [30, -78, 1539])] }];
 const flow = { on: null, r: 0, hold: false, held: 0 };                        // which chemical is out, and how far it has risen
@@ -1066,9 +1089,9 @@ const SC = [
     enter() { setLayer('whole', 1); LAYER.head = 0; LAYER.live = .55; brushed = 0; ST.k = 0; ST.s = 0; look({ yaw: -1.1, pitch: .14 }); say('Swipe across the brain', 'This shape was traced from a real person. Swipe back and forth to see what is inside.', { g: 'stroke' }); },
     leg(k) { const C = CATCH[k]; ST.st = 1; ST.k = k; ST.s = ST.to = 0; ST.t = 0; look(C.look); say(C.h, C.p, { g: 'pull' }); todo(chips(CATCH.map(c => c.k), k)); },
     step(dt) {
-      if (ST.st === 0) { if (KSP) { brushed += dt * (WATCH ? 720 : 1500); strokeV = .6; } const k = brushed / 2600; todo(null, k); LAYER.clear = sm01((k - .5) / .5); LAYER.art = 1 - sm01((k - .35) / .4); LAYER.head = sm01((k - .6) / .4); if (k >= 1) { setLayer('deep', 1); LAYER.head = 1; LAYER.quiet = 1; LAYER.live = .16; sfx.close('puff', 0, .2, -.5, .3); this.leg(0); } return; }
+      if (ST.st === 0) { if (KSP) { brushed += dt * (WATCH ? 720 : 1500); strokeV = .6; } const k = brushed / 1600;   /* 14 Dec 2026: about three sweeps across a phone, not six */ todo(null, k); LAYER.clear = sm01((k - .5) / .5); LAYER.art = 1 - sm01((k - .35) / .4); LAYER.head = sm01((k - .6) / .4); if (k >= 1) { setLayer('deep', 1); LAYER.head = 1; LAYER.quiet = 1; LAYER.live = .16; sfx.close('puff', 0, .2, -.5, .3); this.leg(0); } return; }
       if (ST.st === 1) { const C = CATCH[ST.k]; if (KSP) ST.to = ST.s + 40; const d = clamp(ST.to - ST.s, -60 * dt, (WATCH ? 48 : 135) * dt); ST.s = clamp(ST.s + d, 0, C.cv.L); const g = ST.s / 7 | 0; if (d > 0 && g !== ST.g) { ST.g = g; sfx.tick((scr(at(C.cv, ST.s))[0] / W - .5) * 1.6); }          // a small tick at each dot: the slider sound, as in every piece
-        if (ST.s > C.cv.L - 2.5 && ST.t > .5) { PT.forEach(p => { if (p.mode === 'spark') p.mode = 'none'; }); KSP = false; sfx.close('bloom', (scr(C.path[C.path.length - 1])[0] / W - .5) * 1.4, 0, -.4, .4, [98, 110, 123, 92, 138, 82][ST.k]); ST.flash = 1; if (ST.k < 5) this.leg(ST.k + 1); else { ST.st = 2; ST.k = 6; ST.s = 0; ST.t = 0; look({ yaw: -1.45, pitch: .1 }); say('Now it runs by itself', 'The same six stops, without any help from you.'); todo(chips(CATCH.map(c => c.k), 6)); } } return; }
+        if (ST.s > C.cv.L - 2.5 && ST.t > .5) { PT.forEach(p => { if (p.mode === 'spark') p.mode = 'none'; }); KSP = false; sfx.close('bloom', (scr(C.path[C.path.length - 1])[0] / W - .5) * 1.4, 0, -.4, .4, [98, 110, 123, 92, 138, 82][ST.k]); ST.flash = 1; if (ST.k < 5) this.leg(ST.k + 1); else { ST.st = 2; ST.k = 6; ST.s = 0; ST.t = 0; look({ yaw: -1.45, pitch: .1 }); say('Watch it run by itself', 'The same six stops, without any help from you.'); todo(chips(CATCH.map(c => c.k), 6)); } } return; }
       if (ST.st === 2 && ST.t > 1.5) { ST.s += dt * 150; sparkV = Math.max(sparkV, .6); let a = 0, k = 0; while (k < 6 && ST.s > a + CATCH[k].cv.L) a += CATCH[k++].cv.L; if (k !== ST.rk) { ST.rk = k; if (k) sfx.close('bloom', 0, 0, -.4, .3, [98, 110, 123, 92, 138, 82][k - 1]); } if (k > 5) { ST.st = 3; win(); } } },
     paint() { if (ST.st === 0) return; const run = ST.st > 1, C = run ? null : CATCH[ST.k]; for (let i = 0; i < Math.min(6, ST.k); i++) { const Q = CATCH[i]; glow(Q.id, Q.c, run ? .34 : .40); for (let s = 0; s < Q.cv.L; s += 5) dotAt(at(Q.cv, s), 3, Q.c, .22); }
       if (C) { glow(C.id, C.c, pulse(.40, .24)); for (let s = ST.s; s < C.cv.L; s += 3.4) dotAt(at(C.cv, s), 3.6, [1, .78, .46], .34 + .42 * Math.pow(.5 + .5 * Math.sin(time * 5 - s * .16), 4)); const p = at(C.cv, ST.s); for (let i = 1; i < 12; i++) dotAt(at(C.cv, ST.s - i * 2.2), 8 - i * .5, [1, .56, .22], .5 * (1 - i / 12)); dotAt(p, 19 + 2 * Math.sin(time * 9), [1, .66, .34], 1); dotAt(p, 7, [1, 1, .9], 1); SPARK.p = p; SPARK.a = .45;
@@ -1128,7 +1151,7 @@ const SC = [
       if (ST.st === 0) { if (KSP) night = Math.min(1, night + dt * (WATCH ? .26 : .4)); { const g = night * 20 | 0; if (ST.ng === undefined) ST.ng = g; else if (g !== ST.ng) { ST.ng = g; sfx.tick(0, .8); } } todo(null, night); LAYER.live = .3 - .12 * night; if (night >= .985) { night = 1; ST.st = 1; ST.t = 0; KSP = false; sfx.close('exhale', 0, 0, -.5, .2); PT.forEach(p => { p.mode = 'none'; }); say('It is dark', 'Your eyes told the brain’s clock, and the <b>pineal gland</b> is letting out melatonin. It is the sign for night, and it prepares you for sleep.', { btn: 'Go on', go: () => this.sw() }); todo(chips(['Dark', 'Switch', 'Waves'], 1)); } return; }
       if (ST.st === 2) { const on = KSP || [...PT.values()].some(p => p.mode === 'sw'); hush = clamp(hush + (on ? dt / 4.2 : -dt * .1), 0, 1); riseV = on ? .4 : 0; riseF = 260; todo(null, hush); LAYER.live = .18 * (1 - hush); if (hush >= 1) { ST.st = 3; ST.t = 0; KSP = false; sfx.close('exhale', 0, -.1, -.4, .2); PT.forEach(p => { p.mode = 'none'; }); todo(chips(['Dark', 'Switch', 'Waves'], 2)); say('The wake centres are quiet', 'While you are awake, these small groups of cells keep the whole brain alert. The switch sent them <b>GABA</b>, and they let go.', { btn: 'Into deep sleep', go: () => this.waves() }); } return; }
       if (ST.st === 4) { if (KSP && ST.t > (WATCH ? 2.3 : 1.3) && waveN < 5) { ST.t = 0; WAVES.push({ y: -175, y0: -175, a: 0, v: 74, n: 1 }); waveN++; } todo([1, 2, 3, 4, 5].map(i => [String(i), waveN >= i ? 2 : waveN === i - 1 ? 1 : 0])); if (waveN >= 5) { ST.w = (ST.w || 0) + dt; if (ST.w > 2.4) { ST.w = 0; ST.st = 5; KSP = false; win(); } } else ST.w = 0; } },
-    sw() { ST.st = 2; ST.t = 0; look({ yaw: -1.35, pitch: .04, zoom: 1.15, cy: -14, cz: 20 });   /* close enough for the switch, wide enough to keep both eyes in the frame */ say('Hold the sleep switch', 'It is a tiny patch in the <b>hypothalamus</b>. Press it and keep holding, until the three bright wake centres go quiet.', { g: 'hold' }); },
+    sw() { ST.st = 2; ST.t = 0; look({ yaw: -1.35, pitch: .04, zoom: 1.05, cy: -10, cz: 20 });   /* close enough for the switch, wide enough to keep both eyes in the frame */ say('Hold the sleep switch', 'It is a tiny patch in the <b>hypothalamus</b>. Press it and keep holding, until the three bright wake centres go quiet.', { g: 'hold' }); },
     waves() { ST.st = 4; ST.t = 0; waveN = 0; setLayer('whole', 1); LAYER.quiet = 0; LAYER.art = 0; LAYER.head = 0; LAYER.live = 0; look({ yaw: -1.5, pitch: .12 }); say('Swipe from front to back', 'Slowly, from the forehead to the back of the head. Send five waves, one after another.', { g: 'pull' }); },
     paint() { const B = [.22, .5, 1];
       if (ST.st < 2) { const m = clamp(night * 1.4 - .4, 0, 1); glow(57, [.3, 1, .7], pulse(.4, .2) * Math.max(.25, m)); dotAt(PINE, 16, [.3, 1, .7], .3 + .5 * m); for (let i = 0; i < 46; i++) { const u = (time * .11 + i / 46) % 1, a = i * 2.4, r = 6 + u * 66; dotAt(V3.add(PINE, [Math.cos(a) * r * .9, Math.sin(a) * r, Math.sin(i * 1.7) * r * .7 + u * 8]), 5, [.34, 1, .74], .75 * m * Math.sin(u * Math.PI)); } }
@@ -1242,7 +1265,7 @@ function update(dt) {
   titleY = ez(titleY, !live && portrait && !CLEAN ? 1 : 0, 1.8); if (time - roomT > .25) { roomT = time; const on = (CARD || !sayEl.classList.contains('off')) && !document.body.classList.contains('clean') && live, bare = document.body.classList.contains('clean') || CLEAN;
     document.documentElement.style.setProperty('--lineH', Math.round(sayEl.getBoundingClientRect().bottom - sayH.getBoundingClientRect().top + 10) + 'px');
     // the room the model has: below the mark, above the line (or the card or the open sheet), in a portrait window
-    const r = on ? (CARD ? probe : sayEl).getBoundingClientRect() : null, b = portrait ? bare ? 0 : 66 : 0, low = portrait ? r ? Math.min(H - 62, r.top - 8) : bare ? H : H - 62 : H, need = (GAPV ? 290 : LAYER.head > .5 ? 176 : 150) * CAM.s; tyW = portrait ? clamp(((b + low) / 2 - (LAYER.head > .5 ? 10 : 18)) / H, .3, .74) : TY; if (portrait && GAPV && !bare) tyW = clamp((b + 18 + 138 * CAM.s * CT.zoom * fitW) / H, .3, .74); if (!live && $('#title')) titleB = $('#title').getBoundingClientRect().bottom;          /* under the whole title card, its buttons too (Or just watch, Continue) */ fitW = portrait ? clamp((low - b) / need, .5, 1) : 1; if (s && sayEl.dataset.g === 'pull' && s.hint && !ST.win) { const h = s.hint(), g = h && s.goal && s.goal(), q = g ? [h[0], g] : h; if (q) sayEl.style.setProperty('--dir', (Math.round((Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4).toFixed(2) + 'rad'); } }
+    const r = on ? (CARD ? probe : sayEl).getBoundingClientRect() : null, b = portrait ? bare ? 0 : 66 : 0, low = portrait ? r ? Math.min(H - 62, r.top - 8) : bare ? H : H - 62 : H, need = (GAPV ? 290 : LAYER.head > .5 ? 176 : 150) * CAM.s * (ST.win ? Math.max(1, CT.zoom) : 1);   /* 14 Dec 2026: at a scene's end the camera may still be closer in, and the end words must not cover the brainstem on a short phone */ tyW = portrait ? clamp(((b + low) / 2 - (LAYER.head > .5 ? 10 : 18)) / H, .3, .74) : TY; if (portrait && GAPV && !bare) tyW = clamp((b + 18 + 138 * CAM.s * CT.zoom * fitW) / H, .3, .74); if (!live && $('#title')) titleB = $('#title').getBoundingClientRect().bottom;          /* under the whole title card, its buttons too (Or just watch, Continue) */ fitW = portrait ? clamp((low - b) / need, .5, 1) : 1; if (s && sayEl.dataset.g === 'pull' && s.hint && !ST.win) { const h = s.hint(), g = h && s.goal && s.goal(), q = g ? [h[0], g] : h; if (q) sayEl.style.setProperty('--dir', (Math.round((Math.atan2(q[1][1] - q[0][1], q[1][0] - q[0][0]) - Math.PI / 2) / (Math.PI / 4)) * Math.PI / 4).toFixed(2) + 'rad'); } }
   /* title card: the brain sits under the card's last button; on a short phone it shrinks a little (a fifth of it may run off the bottom) rather than sit on the buttons */
   const fT = portrait ? clamp((H - titleB - 10) / (1.6 * 79 * CAM.s), .7, 1) : 1, tyT = portrait ? clamp((titleB + 10 + 79 * CAM.s * fT) / H, .66, .9) : clamp((titleB + 84 * CAM.s) / H, .66, .80);
   CAM.ty = ez(CAM.ty, lerp(tyW, tyT, titleY), 2.6); fit = ez(fit, lerp(fitW, fT, titleY), 2.6); cardClear((x, y) => [x + (CAM.tx * W - x) * (1 - fitW / fit), tyW * H + (y - CAM.ty * H) * fitW / fit]);
@@ -1275,7 +1298,7 @@ const PXB = 3.2e6, QF = +(new URLSearchParams(location.search).get('q')) || 0, Q
 const PERFEL = /[?&]perf\b/.test(location.search) ? Object.assign(document.body.appendChild(document.createElement('div')), { id: 'perfR' }) : null; if (PERFEL) PERFEL.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translateX(-50%);font:500 11px Inter,system-ui,sans-serif;color:rgba(255,236,226,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:9px;pointer-events:none;z-index:999;white-space:nowrap';
 function layout() {
   let w = innerWidth, h = innerHeight; if (FRAME) { const [a, b] = FRAME.split('x').map(Number); if (w / h > a / b) w = h * a / b; else h = w * b / a; } W = Math.round(w); H = Math.round(h); const fr = $('#frame'); fr.style.width = W + 'px'; fr.style.height = H + 'px'; portrait = H > W * 1.1; sizeOnly();
-  const bare = CLEAN; if (GAPV) CAM.s = portrait ? Math.min(W / 262, H / 566) : H / 420; else CAM.s = portrait ? Math.min(W / 206, H / 250) : Math.min((H - 40) / 196, W / 300); CAM.tx = portrait || bare ? .5 : clamp(.5 + 120 / W, .5, .64); TY = .52; if (ST.look) look(ST.look);
+  const bare = CLEAN; if (GAPV) CAM.s = portrait ? Math.min(W / 262, H / 566) : H / 420; else CAM.s = portrait ? Math.min(W / 206, H / 250) : Math.min((H - 40) / 196, W / 300); CAM.tx = portrait || bare ? .5 : H <= 500 && W >= 600 ? clamp((370 + (W - 370) / 2) / W, .5, .74) : clamp(.5 + 120 / W, .5, .64);   /* a phone on its side: the brain sits right of the 340 px column of words */ TY = .52; if (ST.look) look(ST.look);
 }
 function sizeOnly() { const d = devicePixelRatio || 1, top = Math.min(d, EMBED ? 1.25 : 2); if (!QS.set && W * H > 9) { QS.set = 1; QS.lo = Math.min(1, .75 / top); RQ = clamp(Math.sqrt(PXB / (W * H)) / top, QS.lo, 1); } DPR = HD ? Math.max(d, 2) : QF ? QF : top * clamp(RQ, QS.lo, 1); canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); }
 function setQ(v) { RQ = clamp(v, QS.lo, 1); sizeOnly(); }
@@ -1486,6 +1509,174 @@ window.__dz = { DZ, where: dzWhere, out: dzOutTo, lay: () => typeof LAY !== 'und
 
 window.__brain = { HP, feel, get CARD() { return CARD; }, NAMES, follow, canGo, shutCard, homeView, held, gapPick, shown, inView, NM, get WATCH() { return WATCH; }, watchOn, watchOff, watchNext, watchHold, ST, SC, G, CH, JB, CATCH, SPOT, BODY, flow, CAM, CT, LW, LAYER, HOLD, MESH, WAVES, GLOWC, perf, audio, sfx, J, PT, enter, go, win, setLayer, freeView, letOut, look, layout, render, scr, at, pick, name, letBe, zoomNow, VLPO, gapPt, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get GAPV() { return GAPV; }, get trans() { return trans; }, get night() { return night; }, set night(v) { night = v; }, get time() { return time; }, set paused(v) { paused = v; }, get VR() { return VR; }, ev: x => eval(x) };
 if (!window.__ca) window.__ca = { ev: x => eval(x) };   // the walk-through test's hook, as in the newer lessons
+// ───────────────────────────────────────────── one body at every level (added to Brain 14 Dec 2026)
+// The same block as every other lesson in the course (copied byte for byte from Ear, Heart, Eye and Sleep, where it is identical, with Brain's own line in CARL):
+// a What if running in Body (Run, A fright, ...) carries into Brain when you pinch into it, shows "From the whole body" with its numbers and a way to end it,
+// and goes back up with you to Body, which picks its chain up again. Brain had none of this, so the chain stopped on the way through.
+// Resting values: heart 64 a minute, 14 breaths, carbon dioxide 40 mmHg, oxygen 98%, blood sugar 5.0 mmol/L, saltiness 287 mOsm/kg,
+// urine 1 mL a minute, 37.0 °C inside and 33 °C on the skin, which gets about 9% of the blood, and a blood pressure near 118/79 (a mean of 93 mmHg).
+// A germ: white cells gather over hours, their messengers turn the thermostat up to about 38.5 °C, and the body heats itself to the new setting by
+// narrowing the skin's vessels and shivering; when the germ is beaten the setting falls back, and sweat brings the heat down (the fever breaks).
+// The loops (Keep it steady) can slow the body's answer down to show it one step at a time (g, 0 to 1), and can take one part out (cut).
+const BS0 = { hr: 64, rr: 14, depth: .5, co2: 40, o2: 98, glu: 5, ins: 1, adr: 0, temp: 37, skin: 33, skinF: .09, shiv: 0, sweat: 0, water: 1, osm: 287, adh: .5, urine: 1, drink: 0, stom: 0, gut: 0, churn: 0, mus: .2, gutF: .25, store: .5, apT: 0, map: 93, wbc: 0, pyro: 0, set: 37, pool: 0, tone: .5, g: 1, cut: '', t: 0 };
+const IN0 = { work: 0, fright: 0, sleep: 0, cold: 0, apnea: 0, stand: 0, wet: 0, dry: 0, bug: 0 };
+const BS = { in: { ...IN0 }, ...BS0 };
+function bsReset() { Object.assign(BS, BS0); Object.assign(BS.in, IN0); }
+function bsStep(dt) {
+  const S = BS, I = S.in, g = S.g, to = (v, T, r) => v + (T - v) * (1 - Math.exp(-dt * r)); S.t += dt;
+  // adrenaline: a fright brings it in seconds, hard work more slowly; it lingers for minutes after
+  const aT = Math.max(I.fright, Math.max(0, I.work - .4) * .9); S.adr = to(S.adr, aT, aT > S.adr ? (I.fright ? 1.8 : .5) : .10);
+  // a germ: white cells gather, and send messengers to the hypothalamus, which turns its setting up
+  S.wbc = to(S.wbc, I.bug, I.bug ? .3 : .12); S.pyro = to(S.pyro, I.bug * clamp(S.wbc * 1.3 - .2, 0, 1), I.bug ? .3 : .35); S.set = 37 + 1.5 * S.pyro; const lowT = g * clamp((S.set - S.temp - .1) * 1.6, 0, 1);
+  // cold: the skin cools; the hypothalamus first narrows the skin's vessels, then, if that is not enough, starts the shivering
+  const tight = Math.max(g * clamp((33 - S.skin) / 6, 0, 1), lowT); S.skin = to(S.skin, 33 - 9 * I.cold * (1 - .25 * tight) - 12 * I.wet + 1.5 * S.sweat, .35 + .6 * I.wet);
+  S.skinF = to(S.skinF, clamp(.09 * (1 - .85 * tight) + .30 * S.sweat, .012, .5), .6); S.shiv = to(S.shiv, Math.max(g * clamp((33 - S.skin - 4) / 4, 0, 1) * (S.temp < S.set + .2 ? 1 : 0), clamp(lowT * 1.3 - .15, 0, 1)), .5);
+  // muscles at work or shivering make carbon dioxide; breathing clears it. The brainstem answers what it senses, so breathing lags a little behind
+  const made = 1 + 3.2 * I.work + .8 * S.shiv;
+  if (I.apnea) { S.apT += dt; S.rr = to(S.rr, 0, 6); S.co2 = Math.min(60, S.co2 + dt * (S.co2 < 46 ? .30 : .07)); S.o2 = Math.max(88, 98 - Math.max(0, S.apT - 35) * .09); }
+  else { S.apT = 0; S.o2 = to(S.o2, 98, .6); const vent = S.cut === 'dead' ? .45 : Math.max(.2, S.rr) / 14 * (.5 + S.depth); /* through a long tube, breathing harder only moves the same stale air back and forth */ S.co2 = to(S.co2, clamp(40 + 6 * (made / vent - 1), 34, 56), .3);
+    const rT = clamp(14 + 10 * I.work + 12 * S.adr + 3 * S.shiv + 2.5 * Math.max(0, S.temp - 37) - 3 * I.sleep + 3.2 * g * Math.max(-2, S.co2 - 40), 9, 46); S.rr = to(S.rr, rT, rT > S.rr ? .9 : .45); }
+  S.depth = to(S.depth, clamp(.5 + .5 * I.work + .15 * S.adr - .12 * I.sleep + .05 * g * (S.co2 - 40), .3, 1), .55);
+  // blood pressure: standing up lets about half a litre settle in the legs, and less comes back to the heart. Stretch sensors in the neck and in the aorta feel the fall,
+  // and the brainstem answers within a few beats: the heart beats faster and the vessels narrow. A slow answer (cut 'baro') leaves the pressure low for longer
+  S.pool = to(S.pool, I.stand, 2.2); S.map = 93 * (1 - .24 * S.pool) * (1 + .6 * (S.tone - .5)) * (1 + .12 * (S.hr - 64) / 64); const low = g * (S.cut === 'baro' ? .1 : 1) * clamp(93 - S.map, 0, 40);
+  S.tone = to(S.tone, clamp(.5 + .08 * low, .5, 1.1), .9);
+  // the heart: nerves and adrenaline speed it, sleep slows it, and so, a little, does holding your breath; it settles more slowly than it rises
+  const hT = clamp(64 + 62 * I.work + 40 * S.adr - 12 * I.sleep + 30 * S.gut + 10 * S.shiv + 10 * Math.max(0, S.temp - 37.1) - 7 * I.apnea + 2 * low, 48, 182); S.hr = to(S.hr, hT, hT > S.hr ? .55 : .2);
+  // where the blood goes: open vessels in working muscle, less to the gut in a run or a fright, more to the gut while digesting
+  S.mus = to(S.mus, clamp(.2 + .6 * I.work + .12 * S.adr + .1 * S.shiv, 0, .85), .6); S.gutF = to(S.gutF, clamp((.25 + .2 * Math.min(1, S.stom + 3 * S.gut)) * (1 - .8 * I.work) * (1 - .6 * S.adr), .04, .45), .6);
+  // heat: work and shivering warm the blood; sweat and open skin vessels cool it; narrow skin vessels keep it in
+  { const tT = S.set + 1.4 * I.work - .4 * I.sleep - .5 * S.sweat * (1 - I.work * .6) - .9 * I.cold * (1 - .75 * tight) + .28 * S.shiv - 2.9 * I.wet; S.temp = to(S.temp, tT, tT > S.temp ? .12 + .1 * lowT : .05 + .1 * I.wet + .06 * S.sweat); }
+  S.sweat = to(S.sweat, clamp((S.temp - S.set - .15) * 2.4, 0, 1), .6);
+  // water: a drink is taken in from the gut; sweat and urine cost it. Saltiness follows, the brain answers with ADH, and ADH sets how much urine the kidneys make
+  const sip = S.drink * .12 * dt * clamp(1 - .8 * S.adr, .2, 1); S.drink -= sip; S.water = clamp(S.water + sip * .024 - S.sweat * dt * .0003 - I.dry * dt * .0008 - (S.urine - 1) * dt * .00028, .9, 1.06);
+  S.osm = 287 / S.water; S.adh = to(S.adh, S.cut === 'adh' ? 0 : clamp(.5 + g * (S.osm - 287) * .09 + .25 * I.sleep, 0, 1), .45);
+  S.urine = to(S.urine, (.4 + 9.6 * Math.pow(1 - S.adh, 4)) * (1 - .5 * I.work), .5);
+  // a meal: the stomach empties a little at a time into the small intestine, which takes the sugar in; a fright or a run puts digestion on hold
+  const hold = clamp(1 - .8 * I.work - .9 * S.adr, .05, 1), emp = S.stom * .06 * hold * dt, abs = S.gut * .22 * hold * dt; S.stom -= emp; S.gut += emp - abs; S.churn = to(S.churn, S.stom > .03 ? (.45 + .5 * S.stom) * hold : 0, 1.2);
+  // blood sugar: what comes in from the gut, what the liver lets out (more with adrenaline, work and little insulin), what the cells take up (more with insulin, work and shivering)
+  const out = .3 * (1 + 1.0 * S.adr + 1.5 * I.work + .5 * S.shiv) * clamp(1.4 - .4 * S.ins, .25, 1.4), take = .3 * (S.glu / 5) * (.4 + .6 * S.ins) * (1 + 1.5 * I.work + .5 * S.shiv);
+  S.glu = clamp(S.glu + (abs * 14 + (out - take) * dt * .5), 3.6, S.cut === 'ins' ? 16 : 9.5); S.store = clamp(S.store + (take - out) * dt * .02, 0, 1);
+  // insulin follows the sugar, a little behind; adrenaline holds it back
+  S.ins = to(S.ins, S.cut === 'ins' ? .04 : clamp(1 + g * (S.glu - 5) * 1.7, .3, 6) * (1 - .7 * S.adr), .35);
+}
+const bsLevel = v => '<span class="lv">' + [0, 1, 2, 3, 4].map(i => `<i${v > i * .2 + .05 ? ' class="on"' : ''}></i>`).join('') + '</span>';
+// the numbers each part of the course can show: label, value, unit, and a scale for the rising and falling arrows
+const VIT = { hr: ['Heart', () => Math.round(BS.hr), 'a min', () => BS.hr], rr: ['Breaths', () => Math.round(BS.rr), 'a min', () => BS.rr], co2: ['CO<sub>2</sub>', () => Math.round(BS.co2), 'mmHg', () => BS.co2 * 4],
+  glu: ['Sugar', () => BS.glu.toFixed(1), 'mmol/L', () => BS.glu * 10], ins: ['Insulin', () => bsLevel(BS.ins / 5), '', () => BS.ins * 10], adr: ['Adrenaline', () => bsLevel(BS.adr), '', () => BS.adr * 30],
+  mus: ['To muscles', () => Math.round(BS.mus * 100) + '%', '', () => BS.mus * 100], gut: ['To the gut', () => Math.round(BS.gutF * 100) + '%', '', () => BS.gutF * 100], temp: ['Warmth', () => BS.temp.toFixed(1) + '°', 'C', () => BS.temp * 10],
+  o2: ['Oxygen', () => Math.round(BS.o2) + '%', '', () => BS.o2 * 3], skin: ['Skin', () => Math.round(BS.skin) + '°', 'C', () => BS.skin * 3], skinF: ['To the skin', () => Math.round(BS.skinF * 100) + '%', '', () => BS.skinF * 400], shiv: ['Shivering', () => bsLevel(BS.shiv), '', () => BS.shiv * 30],
+  osm: ['Saltiness', () => Math.round(BS.osm), 'mOsm/kg', () => BS.osm * 2], adh: ['ADH', () => bsLevel(BS.adh), '', () => BS.adh * 30], urine: ['Urine', () => BS.urine.toFixed(1), 'mL a min', () => BS.urine * 10],
+  wbc: ['White cells', () => bsLevel(BS.wbc), '', () => BS.wbc * 30], set: ['Thermostat', () => BS.set.toFixed(1) + '°', 'C', () => BS.set * 10],
+  bp: ['Pressure', () => Math.round(BS.map * 1.27) + '<small>/' + Math.round(BS.map * .85) + '</small>', 'mmHg', () => BS.map * 1.27] };
+// ───────────────────────────────────────────── one body at every level: what the whole body is doing (a run, a meal, the cold) goes with you
+// when you pinch into an organ's lesson, keeps going there, and comes back out with you. It is handed over in this tab only, for ten minutes,
+// and only to the page you went to; a reload or any other way in starts fresh, as always.
+const CARK = 'dailies.carry.v1', CARBODY = LSN === '020-body';
+const CARNM = { run: 'A run', meal: 'A meal', drink: 'A drink', cold: 'The cold', breath: 'A held breath', fright: 'A fright', sleep: 'Asleep', germ: 'A germ' };
+const CARTIP = { run: 'Still running: everything in here keeps pace with the whole body.', meal: 'The meal is still being dealt with, in here too.', drink: 'The drink is still being dealt with, in here too.', cold: 'Still in the cold: everything in here feels it too.', breath: 'Still catching your breath, in here too.', fright: 'Still frightened: everything in here feels it too.', sleep: 'Still asleep: everything in here slows down too.', germ: 'Still fighting the germ: everything in here feels the fever too.' };
+// what each input is called when you end it, and which What if it belongs to
+const CARSTOP = [['work', 'Stop running'], ['fright', 'It was nothing'], ['cold', 'Warm up'], ['sleep', 'Wake up'], ['bug', 'It is beaten']];
+const CARIN = { run: 'work', fright: 'fright', cold: 'cold', germ: 'bug' };
+// each lesson: which numbers to show, and how the body's state moves this lesson's own picture (go), and how to hand it back (off)
+const caSet = (o, v) => { if (o) Object.assign(o, v); };
+const CARL = {
+  '011-heart': { rows: ['hr', 'adr'], go() { BT.to = BS.hr; BT.sq = 1 + .14 * clamp((BS.hr - 70) / 80, 0, 1); }, off() { BT.to = 64; BT.sq = 1; } },
+  '012-lungs': { rows: ['rr', 'co2', 'o2', 'hr'], go() { BR.to = Math.max(4, BS.rr); BR.depTo = BS.depth; HB.to = BS.hr; }, off() { BR.to = 15; BR.depTo = .5; HB.to = 68; } },
+  '013-blood': { rows: ['hr', 'mus', 'gut', 'glu'], go() { HB.to = BS.hr; FLOWU.k = clamp(1 + (BS.hr - 64) / 96, .7, 2.1); }, off() { HB.to = 68; FLOWU.k = 1; } },
+  '014-gut': { rows: ['gut', 'glu', 'ins'], go() { const a = clamp(BS.stom * 1.2, 0, 1), s = BS.in.sleep, f = clamp(BS.gutF / .3, .3, 1.1), m = (r, e, z) => lerp(lerp(r, e, a), z, s * .7);
+    caSet(AMB, { stom: m(1, 1.25, .6) * f, si: m(1, .7, .6) * f, col: m(.4, .9, 0), sp: m(1, 1.2, .5) * f, full: a }); }, off() { caSet(AMB, { stom: 1, si: 1, col: .4, sp: 1, full: 0 }); } },
+  '015-filter': { rows: ['urine', 'adh', 'osm', 'glu'], go() { const k = BS.in.sleep ? 'sleep' : BS.urine > 2.6 ? 'drank' : BS.adh > .78 ? 'thirsty' : BS.glu > 6.2 ? 'ate' : ''; if (k !== CARRY.mood) { CARRY.mood = k; mood(k); } HB.bpm = BS.hr; }, off() { CARRY.mood = ''; mood(''); } },
+  '016-eye': { rows: ['adr', 'hr'], go() { CARRY.pup0 ??= ET.pup; ET.pup = CARRY.pup0 * (1 + .55 * BS.adr) * (1 - .25 * BS.in.sleep); }, off() { if (CARRY.pup0) ET.pup = CARRY.pup0; } },
+  '017-ear': { rows: ['hr'], go() {}, off() {} },
+  '024-joints': { rows: ['hr', 'mus', 'temp'], go() {}, off() {} },
+  '018-step': { rows: ['hr', 'mus', 'temp'], go() { const w = BS.in.work > .5 && worldOf(LAY) === 'bod'; if (w && MO.m !== 'walk') { calm(); MO.ph = .02; MO.ry = undefined; MO.m = 'walk'; FLO.on = 1; MO.wv = .5; CARRY.walk = 1; } else if (!w && CARRY.walk && MO.m === 'walk') { CARRY.walk = 0; calm(); } }, off() { if (CARRY.walk) { CARRY.walk = 0; calm(); } } },
+  '019-skin': { rows: ['skin', 'skinF', 'temp', 'shiv'], go() { HT.to = clamp(BS.sweat * 1.3 - BS.shiv * 1.1 - Math.max(0, .09 - BS.skinF) * 7, -1, 1); HT.f = clamp(BS.adr * 1.3, 0, 1); }, off() { HT.to = 0; HT.f = 0; } },
+  '021-hormones': { rows: ['adr', 'ins', 'glu', 'adh'], go() { Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, depthT: BS.depth, flushT: BS.sweat, churnT: BS.churn }); BD.fillT = clamp(.15 + (BS.urine - 1) * .09, .1, .8); BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); }, off() { calm(); } },
+  '022-new-life': { rows: ['hr'], go() {}, off() {} },
+  '010-brain': { rows: ['hr', 'adr'], go() { if (!flow.on) LAYER.live = (LAY === 'deep' ? .1 : LAY === 'blood' ? 0 : .4) + .45 * clamp(BS.adr, 0, 1); }, off() { if (!flow.on) LAYER.live = LAY === 'deep' ? .1 : LAY === 'blood' ? 0 : .4; } },   // the sparks of a busy brain quicken with the alarm
+  '023-defence': { rows: ['wbc', 'set', 'temp', 'hr'], go() { Object.assign(BD, { hrT: BS.hr, rrT: BS.rr, flushT: BS.sweat }); for (let i = 0; i < 12; i++) BD.actT[i] = Math.max(i > 6 ? BS.in.work : 0, .45 * BS.shiv); BEAT.hear = clamp((BS.hr - 70) / 45, 0, 1); }, off() { calm(); } },
+};
+let CARRY = null, caSkip = 0;
+if (CARBODY) { const to0 = dzTo; dzTo = id => { if (caSkip) { caSkip = 0; return; } to0(id); }; } // in a lesson: { k (which What if), ch (where its chain had got to in the whole body), live, rows, quiet }
+const caRest = () => { const S = BS, I = S.in; return !I.work && !I.fright && !I.cold && !I.sleep && !I.apnea && !I.bug && S.wbc < .05 && Math.abs(S.set - 37) < .1 && Math.abs(S.hr - 64) < 3 && Math.abs(S.rr - 14) < 1.5 && Math.abs(S.co2 - 40) < 1 && Math.abs(S.glu - 5) < .3 && S.adr < .05 && Math.abs(S.temp - 37) < .1 && Math.abs(S.skin - 33) < .7 && S.shiv < .03 && S.sweat < .03 && Math.abs(S.osm - 287) < 1 && Math.abs(S.urine - 1) < .4 && S.stom < .05 && S.gut < .03 && S.drink < .02; };
+const caSnap = () => { const o = {}; for (const k in BS0) o[k] = BS[k]; o.in = { ...BS.in }; return o; };
+// leaving for another page: write down what the body is doing, for that page only
+function caSave(url) {
+  try { sessionStorage.removeItem(CARK); } catch (_) {}
+  const m = String(url).match(/(\d{3}-[a-z-]+)\/?(\?|$)/); if (!m) return;
+  let ch = null;
+  if (CARBODY) { if (typeof CH !== 'undefined' && CH && !IF[CH.k].lp) { /* a loop (Keep it steady) is not carried down: it is about the whole body */ const C0 = IF[CH.k], inp = CARIN[CH.k]; ch = { k: CH.k, i: CH.i, end: CH.end ? 1 : 0, got: CH.got || null, stopped: CH.end && C0.stop && inp && !BS.in[inp] ? 1 : 0 }; } else if (BS.in.sleep) ch = { k: 'sleep' }; }
+  else if (CARRY) ch = CARRY.ch;
+  if (!ch && caRest()) return;
+  try { sessionStorage.setItem(CARK, JSON.stringify({ to: m[1], t: Date.now(), from: LSN, ch, s: caSnap() })); } catch (_) {}
+}
+function caTake() {
+  let d = null; try { d = JSON.parse(sessionStorage.getItem(CARK) || 'null'); sessionStorage.removeItem(CARK); } catch (_) {}
+  if (!d || d.to !== LSN || !(Date.now() - d.t < 6e5) || !d.s) return null; return d;
+}
+const caPut = s => { for (const k in BS0) if (typeof s[k] === 'number') BS[k] = s[k]; Object.assign(BS.in, s.in || {}); };
+{ const go0 = dzGo; dzGo = function (w) { if (w && w.url) caSave(w.url); return go0(w); }; }
+// a card's own link to a lesson goes the same way down a level
+addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.les'); if (a && DZ.ok && /[?&]from=/.test(a.getAttribute('href') || '')) caSave(a.getAttribute('href')); }, true);
+// ── in a lesson: the panel at the side, the model running on, and a way to end what you started
+const CARP = CARL[LSN];
+let caEl = null, caT = 0, caV = {}, caLast = 0, caQuiet = 0;
+function caPanel() {
+  if (caEl) return caEl;
+  if (!document.getElementById('vitcss')) { const st = document.createElement('style'); st.id = 'vitcss'; st.textContent = "#vit{position:fixed;right:18px;top:calc(50% - 130px);z-index:2;display:flex;flex-direction:column;gap:1px;padding:8px 11px 9px;border-radius:14px;background:rgba(12,19,27,.5);border:1px solid rgba(255,226,220,.13);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;opacity:0;transition:opacity .6s;min-width:92px}body.vit #vit{opacity:1}body.vit #vit.dim{opacity:.18}#vit div{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;padding:3px 14px 3px 0;transition:color .4s}#vit small{flex-basis:100%;font:12px/1.15 'IM Fell English SC',serif;letter-spacing:.03em;color:rgba(255,236,226,.6)}#vit b{font:400 23px/1 var(--serif);color:#f4ece6;font-variant-numeric:tabular-nums;transition:color .4s}#vit em{font:normal 10px/1 Inter,sans-serif;color:rgba(255,236,226,.48)}#vit div>i{position:absolute;right:0;bottom:5px;font:normal 12px/1 Inter,sans-serif;color:#ffd88a}#vit i.up::after{content:'\\2191'}#vit i.dn::after{content:'\\2193'}#vit .lv{display:inline-flex;gap:3px;padding:6px 0 4px}#vit .lv i{width:8px;height:10px;border-radius:2px;background:rgba(255,236,226,.14)}#vit .lv i.on{background:currentColor}body.clean #vit{opacity:0!important}@media (max-width:600px){#vit{right:8px;top:max(36%,250px);width:84px;min-width:0;padding:6px 8px 7px}#vit b{font-size:20px}#vit small{font-size:10.5px;letter-spacing:0;white-space:nowrap}#vit .lv{gap:2px}#vit .lv i{width:7px}}@media (max-height:520px){#vit{top:64px}#vit b{font-size:18px}}@media (min-width:821px) and (min-height:561px){#vit{right:88px}}"; document.head.appendChild(st); }
+  const st2 = document.createElement('style'); st2.textContent = "#vit .cah{display:block;padding:0 0 4px;margin-bottom:2px;border-bottom:1px solid rgba(255,226,220,.12);font:11px/1.2 'IM Fell English SC',serif;color:rgba(255,236,226,.55);white-space:normal}#vit .cah b{display:block;font:400 17px/1.1 var(--serif);color:#ffd88a;padding-top:1px}#vit .cab{all:unset;pointer-events:auto;cursor:pointer;margin-top:7px;padding:7px 8px;border-radius:10px;text-align:center;font:600 12px/1.15 Inter,sans-serif;color:#1d1410;background:#ffd88a;-webkit-tap-highlight-color:transparent}#vit .cab:active{transform:scale(.96)}#vit .cab[hidden]{display:none}#vit .car{font:12px/1.25 Inter,sans-serif;color:rgba(255,236,226,.7);padding-top:4px;white-space:normal}";
+  document.head.appendChild(st2);
+  caEl = document.getElementById('vit'); if (!caEl) { caEl = document.createElement('div'); caEl.id = 'vit'; caEl.className = 'ui'; caEl.setAttribute('aria-label', 'The body’s numbers'); document.body.appendChild(caEl); }
+  return caEl;
+}
+function caBuild() {
+  const el = caPanel(); caV = {};
+  el.innerHTML = `<span class="cah">From the whole body<b>${CARNM[CARRY.k] || 'The body'}</b></span>` + CARRY.rows.map(k => `<div data-k="${k}"><small>${VIT[k][0]}</small><b></b><em>${VIT[k][2]}</em><i></i></div>`).join('') + '<button class="cab" hidden></button><span class="car" hidden>Back at rest</span>';
+  const b = el.querySelector('.cab'); b.onclick = e => { e.stopPropagation(); interact(); const s = CARSTOP.find(q => BS.in[q[0]]); if (!s) return; BS.in[s[0]] = 0; if (CARRY.ch) { if (CARRY.ch.k === 'sleep') CARRY.ch = null; else { CARRY.ch.end = 1; CARRY.ch.stopped = 1; } } feel('tap'); sfx.close('bloom', 0, 0, -.4, .3, 86); };
+}
+function caOff(drop) { if (!CARRY) return; if (CARRY.live) try { CARP.off(); } catch (_) {} CARRY.live = 0; if (drop) { CARRY = null; bsReset(); } document.body.classList.remove('vit'); }
+let caNx = 0; const caTx = () => portrait || CLEAN ? .5 : clamp(.5 + 120 / W, .5, .64);
+function caFrame(now) {
+  requestAnimationFrame(caFrame); const dt = Math.min(.05, Math.max(0, (now - (caLast || now)) / 1000)); caLast = now;
+  if (!CARBODY && typeof CAM !== 'undefined') { const want = CARRY && CARRY.live && portrait && W < 700 ? 46 / W : 0; if (want || caNx) { caNx = Math.abs(want - caNx) < 1e-4 ? want : lerp(caNx, want, 1 - Math.exp(-dt * 3)); CAM.tx = caTx() - caNx; } }
+  if (!CARRY || !CARRY.live) return;
+  if (SC[ST.i] || QUIZ || (typeof WATCH !== 'undefined' && WATCH)) { caOff(true); return; }
+  bsStep(dt); try { CARP.go(); } catch (_) {}
+  const rest = caRest(); caQuiet = rest ? caQuiet + dt : 0;
+  if (caQuiet > 4) { caOff(false); return; }
+  document.body.classList.add('vit'); caEl.classList.toggle('dim', !!CARD);
+  if ((caT -= dt) > 0) return; caT = .25;
+  for (const r of caEl.querySelectorAll('div[data-k]')) { const k = r.dataset.k, V = VIT[k], b = r.children[1], s = String(V[1]()); if (b.innerHTML !== s) b.innerHTML = s; const v = V[3](), o = caV[k] ?? v; caV[k] = lerp(o, v, .25); const d = v - o; r.lastChild.className = d > .35 ? 'up' : d < -.35 ? 'dn' : ''; }
+  const s = CARSTOP.find(q => BS.in[q[0]]), b = caEl.querySelector('.cab'); b.hidden = !s; if (s && b.textContent !== s[1]) b.textContent = s[1];
+  caEl.querySelector('.car').hidden = !rest;
+}
+// a lesson's own choices take over from the body's
+if (!CARBODY && typeof setPace === 'function') { const sp0 = setPace; setPace = k => { caOff(true); sp0(k); }; }
+// arriving: pick up what the body was doing
+const CARGO = DZ.ok && (DZPART || DZFROM) ? caTake() : null;
+if (CARGO) (async () => {
+  for (let i = 0; i < 60 && (i < 8 || trans || SC[ST.i]); i++) await wait1(100);
+  if (SC[ST.i] || QUIZ) return;
+  const ch = CARGO.ch, k = ch && ch.k;
+  if (CARBODY) {
+    // back in the whole body: the What if goes on from where it had got to
+    if (k && IF[k]) { if (!ifStart(k)) return; const C0 = IF[k];
+      if (ch.end) { CH.i = C0.L.length - 1; ifNext(); if (ch.stopped && C0.stop) { const [, , h, p] = C0.stop; say(h, p, { btn: 'Done', go: ifDone }); } }
+      else if (ch.i > 0) { CH.i = Math.min(ch.i, C0.L.length) - 1; ifNext(); }
+      if (ch.got) CH.got = ch.got; paceUI(); caSkip = 1; setTimeout(() => { caSkip = 0; }, 3000); }
+    else if (k === 'sleep') setPace('sleep');
+    caPut(CARGO.s); return;
+  }
+  if (!CARP) return;
+  caPut(CARGO.s); const kk = k || (CARGO.s.in && CARGO.s.in.sleep ? 'sleep' : '');
+  CARRY = { k: kk, ch, live: 1, rows: CARP.rows, mood: null }; caQuiet = 0; if (typeof pace !== 'undefined') pace.on = null; caBuild();
+  setTimeout(() => { if (CARRY && CARRY.live && CARTIP[kk]) tip(CARTIP[kk]); }, 1400);
+})();
+requestAnimationFrame(caFrame);
+window.__ca = { get CA() { return CARRY; }, BS, rest: caRest, save: caSave, ev: x => eval(x) };
+
+// (the page's one script ends here: f3.js, then ca.js, then this)
 })();
 </script>
 </body>
