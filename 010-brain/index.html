@@ -484,24 +484,19 @@ const vec3 RIM=vec3(.72,.25,-.64);
 vec3 inner(float crown){ float b=.72+.28*n3(vP*.16+vec3(0.,uT*.5,0.)); vec3 e=vG.rgb*b*(.45+.55*crown); vec3 d=vC-uSp.xyz; e+=uSpC.rgb*uSpC.a*exp(-dot(d,d)/(uSp.w*uSp.w));
   if(uLive>.01){ float a=n3(vP*.42+vec3(uT*.23,-uT*.31,uT*.19)), c=n3(vP*.09+vec3(-uT*.12,uT*.1,uT*.15)); e+=vec3(1.,.62,.34)*pow(a,7.)*smoothstep(.45,.8,c)*uLive*(.4+.6*crown); }
   for(int i=0;i<4;i++){ if(uWa[i]>.01&&uKind==0){ float w=(vP.y-uWv[i]+ (n3(vP*.035)-.5)*44.); w=w>0.?exp(-w*w/260.):exp(-w*w/900.); e+=vec3(.16,.34,1.)*w*uWa[i]*(.25+.75*crown); } } return e; }`;
-// a seated eye (Brain's own, rebuilt 14 Dec 2026 from measurements): w is the ball's direction in its own frame (x out towards the temple, y up, z forwards); d is where the
-// eye is seen into from the front: on the cornea, the point of the iris (a plane 10 mm in front of the centre) that the refracted ray lands on, in ball radii; elsewhere w.
-// The lids leave an almond opening (lid 0 open, 1 shut) about 10 mm high, the upper lid over the top 1.5 mm of the iris and the lower at its foot, reaching further round
-// at the temple than at the nose, where the pink caruncle fills the corner. The white shows only there. Elsewhere the ball is seen through the lids and the orbit, muted
-// and half clear, so it reads as a ball in its socket and not as a white almond; the lid rims are a soft band of skin, darkest at the lash line
-// eNV: how straight on the eye is seen (its own forward axis against the view). The lids' margins are about 2 mm thick, so from the side they hide the white between them.
-const SEAT = `float eA=1., eO=0., eNV=1.;
-vec3 seatEye(vec3 w, vec3 d, float lid, vec3 sk, vec3 iris){ float lat=length(d.xy), an=atan(d.y,d.x);
+// the eyes (15 Dec 2026): in a see-through head the inside is shown, so each eye is a whole eyeball, as on an anatomy model: a matte white globe 24 mm across,
+// faintly warm, lit like the other inner parts, with the cornea's clear dome and the iris behind it on the front. w is the ball's direction in its own frame (x out
+// towards the temple, y up, z forwards); d is where the eye is seen into from the front: on the cornea, the point of the iris (a plane 10 mm in front of the centre)
+// that the refracted ray lands on, in ball radii; elsewhere w. Seen from the side the ray through the cornea misses the iris, so the iris is a thin edge behind a clear dome
+const SEAT = `float eA=1.;
+vec3 globeEye(vec3 w, vec3 d, vec3 iris){ float lat=length(d.xy), an=atan(d.y,d.x);
   vec3 ir=iris*mix(.40,1.,smoothstep(.20,.45,lat))*(.8+.4*n3(vec3(an*7.,lat*9.,1.)))*(1.-.45*smoothstep(.36,.47,lat)); float isr=(1.-smoothstep(.455,.49,lat))*step(0.,d.z);
-  vec3 scl=vec3(.68,.64,.60)*(1.-.22*smoothstep(.45,.95,length(w.xy)))+vec3(.05,-.01,-.02)*smoothstep(.55,.95,abs(w.x));
-  vec3 a=mix(scl,mix(ir,vec3(.012),1.-smoothstep(.16,.20,lat)),isr); a=mix(a,vec3(.74,.46,.44),1.-smoothstep(-.88,-.76,w.x));
-  float rc=w.x>0.?.80:.76, cy=-.055+.04*w.x, hh=mix(.42,0.,lid)*(1.-min(1.,pow(abs(w.x)/rc,1.7))), dy=abs(w.y-cy)-hh+.34*smoothstep(.80,.995,sqrt(max(0.,1.-eNV*eNV)))*smoothstep(.40,.56,length(w.xy)); eO=(1.-smoothstep(-.01,.025,dy))*step(0.,w.z)*smoothstep(0.,.04,hh); a*=1.-.40*smoothstep(-.13,0.,dy)*smoothstep(cy-.02,cy+.08,w.y)-.15*smoothstep(-.05,0.,dy);   /* the upper lid's shadow on the ball, and a soft edge at both */
-  float fr=smoothstep(-.45,.75,w.z+.18*w.x), up=w.y-cy-hh, lo=cy-hh-w.y, side=1.-smoothstep(.84,1.,abs(w.x)), lz=smoothstep(.12,.42,w.z)*side*(1.-smoothstep(.26,.46,up))*(1.-smoothstep(.18,.36,lo))*smoothstep(-.02,.02,dy);
-  float rim=1.-smoothstep(.0,.10,max(dy,0.)), ck=(up-.50)/.05, crease=exp(-ck*ck)*step(0.,up);
-  vec3 ball=mix(vec3(.30,.23,.25),vec3(.20,.15,.18),1.-smoothstep(-.8,.2,w.z)), skin=sk*(1.-.72*rim)*(1.-.22*crease);
-  vec3 l=mix(ball,skin,lz); eA=mix(mix(.015+.02*fr,.05+.62*(1.-smoothstep(.02,.14,max(dy,0.)))*smoothstep(0.,.05,hh),lz),1.,eO); return mix(l,a,eO); }`;
+  float r=length(w.xy), bk=1.-smoothstep(-.9,.35,w.z);
+  vec3 scl=mix(vec3(.50,.47,.44),vec3(.49,.40,.37),bk)*(.94+.06*n3(w*9.));   /* the white: warm, a little pinker towards the back, where the muscles and vessels are */
+  scl=mix(scl,scl*vec3(.86,.80,.80),smoothstep(.50,.56,r)*step(0.,w.z)*(1.-smoothstep(.62,.72,r)));   /* the limbus, a soft grey ring round the cornea */
+  return mix(scl,mix(ir,vec3(.012),1.-smoothstep(.16,.20,lat)),isr); }`;
 const FS_IN = FS_COMMON + SEAT + `
-uniform float uVis, uClear, uFade, uMute, uQuiet;
+uniform float uVis, uClear, uFade, uMute, uQuiet, uEyeD;
 void main(){
   vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN); float ao=clamp(vAo,0.,1.), px=length(fwidth(vP)); if(uVis<.01) discard;
   float low=1.; if(uKind==2||uKind==4){ low=smoothstep(uFade,uFade+26.,vP.z); if(low<.02) discard; }
@@ -519,8 +514,8 @@ void main(){
   else if(uKind==5){ float sx=vS>.5?-1.:1.; vec3 ce=vec3(vS>.5?${(2 * MIDX - EYEC[0]).toFixed(2)}:${EYEC[0].toFixed(2)},${EYEC[1].toFixed(2)},${EYEC[2].toFixed(2)}), P=vP-ce, q=normalize(P), w=vec3(q.x*sx,q.z,-q.y), pe=vec3(P.x*sx,P.z,-P.y); if(dot(mat3(uV)*q,-(uV*vec4(vP,1.)).xyz)<0.) discard;
     vec3 vw=normalize(transpose(mat3(uV))*v), ve=vec3(vw.x*sx,vw.z,-vw.y), d=w; float cor=smoothstep(10.3,10.7,pe.z), hl=0.;   // through the cornea, bent as light is (1 to 1.34), onto the iris
     if(cor>0.){ vec3 nc=normalize(pe-vec3(0.,0.,${CORD.toFixed(2)})), rd=refract(-ve,nc,mix(1.,.75,smoothstep(.22,.62,ve.z))); if(dot(rd,rd)<.01) rd=-ve; vec3 h=pe+rd*((pe.z-10.)/max(-rd.z,.05)); hl=-rd.z<.05?9.:length(h.xy)/${EYER.toFixed(1)}; d=vec3(h.xy/${EYER.toFixed(1)}*cor+w.xy*(1.-cor),1.); }
-    eNV=clamp(ve.z,0.,1.); alb=seatEye(w,d,smoothstep(.35,.85,uNight),vec3(.44,.29,.27),vec3(.36,.30,.18)); eA*=1.-.82*cor*smoothstep(.47,.60,hl)*eO; eA*=mix(1.,.25+.75*smoothstep(0.,.55,max(dot(n,v),0.)),1.-eO); alb*=mix(1.,.18+.82*smoothstep(.12,.62,max(dot(n,v),0.)),eO*(1.-cor));   /* the ball fades towards its outline, where it turns away under the lids and into the orbit */   /* seen from the side, the ray through the cornea misses the iris: the cornea is a clear dome there */ ro=mix(.58,mix(.16,.05,cor),eO); }   // the cornea is wet and smooth: a small bright catchlight
-
+    alb=globeEye(w,d,vec3(.36,.30,.18)); float miss=cor*smoothstep(.47,.60,hl); alb=mix(alb,vec3(.50,.47,.45),miss*.5); eA=1.-.55*miss;   /* from the side the cornea is a clear dome over the iris's edge */
+    alb*=uEyeD*mix(1.,.54,uQuiet); ro=mix(.62,.07,cor); }   // matte white, the cornea wet and smooth: a small catchlight
   else { alb=mix(vec3(.60,.44,.40),vJ.rgb,max(.35+.65*uJob,.8*uQuiet)); alb*=.86+.28*n3(vP*.5); alb=mix(alb,vec3(dot(alb,vec3(.3,.5,.2)))*vec3(.92,.86,.95),uMute); ro=.38; }
   if(uKind!=4&&uKind!=5&&vG.a>.004){ vec3 gc=vG.rgb/vG.a; alb=mix(alb,gc*(.50+.45*crown),clamp(vG.a*1.7,0.,uKind==0?.86:.6)); }
   if(uKind!=5) alb*=mix(1.,uKind==1?.34:uKind==2?.26:.30,uQuiet); sp=1.-.55*uQuiet;
@@ -617,7 +612,7 @@ function render() {
   const c = LW.clear, h = LW.half, u = GP.in.u, kind = (k, v = 1) => { gl.uniform1i(u.uKind, k); gl.uniform1f(u.uVis, v); },
     // a layer part-way in or out: lay down its nearest surface in depth, then blend that surface alone by alpha, so no fold shows through another and no dither is left standing
     fade = (v, ks, set, off = off0) => { if (v < .01) return; if (v >= .999) { set(); for (const k of ks) drawM(k); return; } uni(GP.d); if (GP.d.u.uOff) gl.uniform3fv(GP.d.u.uOff, off); gl.colorMask(false, false, false, false); for (const k of ks) drawM(k); gl.colorMask(true, true, true, true); uni(GP.in); gl.uniform3fv(u.uOff, off0); set(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const k of ks) drawM(k); gl.disable(gl.BLEND); }, pair = k => { drawM(k); if (MESH[k].mir && (h < .5 || k === 'thalamus' && 0)) drawM(k + 'R'); };
-  uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uClear, 0); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet);
+  uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uEyeD, 1); gl.uniform1f(u.uClear, 0); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet);
   // in the half view the person's left is taken away, so the right side of every pair stays
   const side = k => { if (h > .5 && MESH[k].mir) drawM(k + 'R'); else pair(k); }, sideL = k => !MESH[k].mir ? [k] : h > .5 ? [k + 'R'] : [k, k + 'R'];
   kind(1); gl.uniform1f(u.uVis, 1); side('cerebellum'); kind(2); side('pons'); side('medulla');
@@ -627,8 +622,8 @@ function render() {
   const L = h > .995 ? ['cortexR'] : ['cortexL', 'cortexR'], offL = k => k === 'cortexL' && h > 0 ? [h * h * 150, 0, 0] : off0;
   if (c < .99 && LW.fold > .01) for (const k of L) { const v = (1 - c) * (k === 'cortexL' ? 1 - h : 1); fade(v, [k], () => { gl.uniform3fv(u.uOff, offL(k)); kind(0, v); }, offL(k)); } gl.uniform3fv(u.uOff, off0);
   if (c > .01) { uni(GP.d); gl.colorMask(false, false, false, false); for (const k of L) drawM(k); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 0); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 0); for (const k of L) { gl.uniform1f(GP.gl.u.uVis, c * (k === 'cortexL' ? 1 - h : 1)); drawM(k); } gl.disable(gl.BLEND); }
-  // the eyes last of the solid things, blended: past the lids the orbit hides each ball, so its sides fade over whatever lies behind. The far eye first
-  if (LW.head > .02) { uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet); kind(5, LW.head); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); sideL('eye').map(k => [k, view([k === 'eye' ? EYEC[0] : 2 * MIDX - EYEC[0], EYEC[1], EYEC[2]])[2]]).sort((a, b) => a[1] - b[1]).forEach(e => drawM(e[0])); gl.disable(gl.BLEND); }
+  // the eyes last of the solid things, blended (the cornea is a clear dome seen from the side). The far eye first
+  if (LW.head > .02) { uni(GP.in); gl.uniform1f(u.uFade, FADE); gl.uniform1f(u.uMute, LW.mute); gl.uniform1f(u.uQuiet, LW.quiet); kind(5, LW.head); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); { const E = sideL('eye').map(k => [k, view([k === 'eye' ? EYEC[0] : 2 * MIDX - EYEC[0], EYEC[1], EYEC[2]])[2]]).sort((a, b) => a[1] - b[1]), z1 = E[E.length - 1][1]; E.forEach(e => { gl.uniform1f(u.uEyeD, 1 - .6 * sm01((z1 - e[1] - 6) / 34)); drawM(e[0]); }); }   /* the far eye is dimmed with its depth, so it reads as behind */ gl.disable(gl.BLEND); }
   drawSoft();
   if (LW.head > .01) { gl.enable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT); uni(GP.d); gl.colorMask(false, false, false, false); for (const k of ['head', 'ear', 'earR', 'lid']) drawM(k); gl.colorMask(true, true, true, true); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); uni(GP.gl); gl.uniform1f(GP.gl.u.uHead, 1); gl.uniform1f(GP.gl.u.uDim, 1); gl.uniform1i(GP.gl.u.uKind, 7); gl.uniform1f(GP.gl.u.uVis, LW.head); drawM('head'); gl.uniform1f(GP.gl.u.uEarS, 1); drawM('ear'); drawM('earR'); gl.uniform1f(GP.gl.u.uEarS, 0); gl.disable(gl.BLEND); }   // the lid shell only fills the depth pass (it closes the mask's eye slits); the mask fades round each orbit instead. The ears' rims are softened, or the outer ear reads as a clear "J" hook from the side
 }
