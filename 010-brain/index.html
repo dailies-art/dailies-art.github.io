@@ -497,7 +497,7 @@ vec3 seatEye(vec3 w, vec3 d, float lid, vec3 sk, vec3 iris){ float lat=length(d.
   float fr=smoothstep(-.45,.75,w.z+.18*w.x), up=w.y-cy-hh, lo=cy-hh-w.y, side=1.-smoothstep(.84,1.,abs(w.x)), lz=smoothstep(-.05,.32,w.z)*side*(1.-smoothstep(.62,.80,up))*(1.-smoothstep(.40,.58,lo))*smoothstep(-.02,.02,dy);
   float rim=1.-smoothstep(.0,.10,max(dy,0.)), ck=(up-.50)/.05, crease=exp(-ck*ck)*step(0.,up);
   vec3 ball=mix(vec3(.30,.23,.25),vec3(.20,.15,.18),1.-smoothstep(-.8,.2,w.z)), skin=sk*(1.-.55*rim*fr)*(1.-.22*crease);
-  vec3 l=mix(ball,skin,lz); eA=mix(mix(.08+.14*fr,.66,lz),1.,eO); return mix(l,a,eO); }`;
+  vec3 l=mix(ball,skin,lz); eA=mix(mix(.08+.14*fr,.66*(1.-.62*smoothstep(.12,.62,max(up,lo))),lz),1.,eO); return mix(l,a,eO); }`;
 const FS_IN = FS_COMMON + SEAT + `
 uniform float uVis, uClear, uFade, uMute, uQuiet;
 void main(){
