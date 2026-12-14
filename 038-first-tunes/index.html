@@ -183,6 +183,32 @@ body.clean #gl{display:none}
 #info .key{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#info .key span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--ink);font-size:13px}#info .key svg{width:20px;height:20px}
 #info .close:focus-visible,#info a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#title .dater.thump{animation:none}}
+/* the instrument, on the title card */
+#title .inst{position:absolute;right:0;top:20px;display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);pointer-events:auto;text-shadow:none}
+#title .inst button{all:unset;cursor:pointer;padding:9px 20px;border-radius:999px;font-size:14px;line-height:1;color:var(--ink);touch-action:manipulation}
+#title .inst button[aria-pressed=true]{background:var(--ink);color:#16110e;font-weight:500}
+#title .inst button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.started #title .inst{pointer-events:none;visibility:hidden}
+@media (max-height:560px) and (min-width:601px){#title .inst{top:4px}#title .inst button{padding:7px 16px}}
+/* the guitar on a phone turned sideways: the page and the goal box on the left, the neck on the right; the line of words under the neck, beside the Menu */
+body.gside #cL{right:auto;width:calc(48vw - max(16px,env(safe-area-inset-left)) - 4px);max-width:none}
+body.gside #cL .pill{position:fixed;top:auto;bottom:max(10px,env(safe-area-inset-bottom));left:51vw;right:calc(max(16px,env(safe-area-inset-right)) + var(--cRw,58px) + 10px);max-width:none}
+body.gside #cL #chips{position:fixed;z-index:3;left:51vw;right:calc(max(16px,env(safe-area-inset-right)) + var(--cRw,58px) + 10px);bottom:max(10px,env(safe-area-inset-bottom))}
+body.gside #cL .chips button{flex:0 0 auto;font-size:13px}
+body.gside #say{min-width:0}body.gside #say .k{white-space:normal;line-height:1.3}
+body.gside:has(#pill:not([hidden])) #chips{visibility:hidden}
+body.gside #toast{left:25vw;max-width:calc(48vw - 24px)}
+/* the Menu turned sideways: no rules between items (one row less); on the guitar, three columns, for its three more items */
+@media (max-height:500px){.cor.open .pan .sep{display:none}body.gtr .cor.open .pan{grid-template-columns:1fr 1fr 1fr}body.gtr #dock{width:min(820px,calc(100vw - 24px))}}
+/* Listen to my guitar, and Tune up */
+#gl p.ear{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:12px;color:var(--ink)}
+#gl p.err{color:#ffb38a}#gl p.err[hidden]{display:none}
+#gl .tuner{margin:12px 0 4px}
+#gl .tuner .strs{display:flex;gap:6px}#gl .tuner .strs span{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:rgba(255,255,255,.06);font:600 15px/1 var(--sans);color:var(--mute)}#gl .tuner .strs span.ok{background:rgba(243,198,107,.2);color:var(--gold)}#gl .tuner .strs span.ok::after{content:' ✓'}
+#gl .tuner .rd{display:flex;align-items:baseline;gap:12px;margin:14px 0 10px;min-height:46px}#gl .tuner .rd b{font:400 44px/1 var(--serif);color:var(--ink);min-width:2.4em}#gl .tuner .rd span{color:var(--ink);font-size:14px}
+#gl .tuner .bar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(243,198,107,.28) 45%,rgba(243,198,107,.28) 55%,rgba(255,255,255,.05))}
+#gl .tuner .bar i{position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--gold)}
+#gl .tuner .bar em{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ink);transition:left .08s}#gl .tuner .bar em.ok{background:var(--gold)}
 /* the delay test (?latency): a test bench over the page of music; the keys stay where they are */
 #lat{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 50px);max-height:var(--latH,46vh);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 14px;border-radius:18px;background:rgba(22,16,12,.95);border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--mute);-webkit-user-select:text;user-select:text}
 #lat[hidden]{display:none}
@@ -204,6 +230,8 @@ body.lat #title{display:none}
 </head>
 <body>
 <div id="safeT" aria-hidden="true" style="position:fixed;left:0;top:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none"></div>
+<div id="safeL" aria-hidden="true" style="position:fixed;left:0;top:0;height:1px;width:env(safe-area-inset-left);visibility:hidden;pointer-events:none"></div>
+<div id="safeR" aria-hidden="true" style="position:fixed;left:0;top:0;height:1px;width:env(safe-area-inset-right);visibility:hidden;pointer-events:none"></div>
 <div id="frame"><canvas id="scene" role="img" aria-label="A page of music above a piano keyboard. The next note glows on the page and on its key, in the same colour."></canvas></div>
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 038 — First Tunes</span></a>
 <nav id="tbar" class="ui" aria-label="The whole tune: which phrases are yours"></nav>
@@ -211,7 +239,8 @@ body.lat #title{display:none}
 <section id="title" class="ui">
   <div class="dater thump" aria-label="No. 038, 11 January 2027"><small>No.</small><b>038</b><small>11 Jan 2027</small></div>
   <h1>First Tunes</h1>
-  <p>Play your first tunes on the piano, and learn to read them from the page as you go. Five tunes you half know, with one hand, phrase by phrase.</p>
+  <p>Play your first tunes on the piano or the guitar, and learn to read them from the page as you go. Five tunes you half know, phrase by phrase.</p>
+  <div class="inst" role="group" aria-label="Instrument"><button data-inst="piano" aria-pressed="true">Piano</button><button data-inst="guitar" aria-pressed="false">Guitar</button></div>
   <div class="hint"><i></i><span>Tap anywhere to begin</span></div>
   <div class="more"><button id="tCont" hidden>Continue</button><button id="tWatch">Or just watch</button><button id="tThru">Or play a whole tune</button></div>
 </section>
@@ -230,6 +259,9 @@ body.lat #title{display:none}
     <button data-x id="bWatch" aria-pressed="false" aria-label="Just watch: the lesson plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
     <button data-x id="bLand" aria-label="Landmarks: middle C, the G line, low G"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 11h18M3 14h18M3 17h18"/><circle cx="12" cy="20" r="2.6" fill="currentColor"/><path d="M8 20h8"/></svg><span class="t">Landmarks</span></button>
     <button id="bStage" aria-label="Notes on the page"><svg viewBox="0 0 24 24"><ellipse cx="9" cy="16" rx="4" ry="3" transform="rotate(-20 9 16)"/><path d="M13 15V4"/></svg><span class="t" id="stT">Notes: colour and letter</span></button>
+    <button id="bInst" aria-label="Instrument: piano or guitar"><svg viewBox="0 0 24 24"><path d="M14.5 9.5l6-6M18.5 2.5l3 3"/><path d="M13 11a4.6 4.6 0 0 0-6.4-.4c-1 .9-.6 2.2-1.8 3C3.4 14.6 2.6 16.4 4 18.6l1.4 1.4c2.2 1.4 4 .6 5-.8.8-1.2 2.1-.8 3-1.8A4.6 4.6 0 0 0 13 11z"/><circle cx="9.6" cy="14.4" r="1.3"/></svg><span class="t">Instrument<small id="bInstT">Piano</small></span></button>
+    <button id="bTab" hidden aria-pressed="false" aria-label="TAB under the staff"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 9.6h18M3 13.2h18M3 16.8h18"/><path d="M8 4.5v13.8"/></svg><span class="t">TAB under the staff</span></button>
+    <button data-x id="bEar" hidden aria-pressed="false" aria-label="Listen to my guitar: the lesson hears your own guitar"><svg viewBox="0 0 24 24"><path d="M7 9.5a5 5 0 1 1 10 0c0 3-2.6 3.6-3 6.2-.3 2.2-1.5 3.8-3.6 3.8"/><path d="M10 9.5a2 2 0 1 1 4 0"/></svg><span class="t">Listen to my guitar</span></button>
     <button id="bFing" aria-pressed="true" aria-label="Finger numbers on the keys"><svg viewBox="0 0 24 24"><path d="M9 21v-9a1.6 1.6 0 0 1 3.2 0V4.6a1.6 1.6 0 0 1 3.2 0V13"/><path d="M15.4 11.5a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.5A5 5 0 0 1 6.5 18L5 15"/></svg><span class="t">Finger numbers</span></button>
     <div class="sep"></div>
     <button data-x id="bInfo" aria-label="About and help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
@@ -251,7 +283,7 @@ body.lat #title{display:none}
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 038 · 11 January 2027</div>
   <h2>First Tunes</h2>
-  <p class="lede">Play tunes that everyone half knows, and learn to read them from the page while you play. The next note always glows, on the page and on its key, in the same colour.</p>
+  <p class="lede">Play tunes that everyone half knows, and learn to read them from the page while you play. The next note always glows, on the page and on its key or fret, in the same colour.</p>
   <h3>How to play</h3>
   <ul>
     <li><b>Do what the goal box says</b> (bottom left). Above it: which phrase and which step you are on. Tap <b>i</b> for why; it never opens by itself.</li>
@@ -269,8 +301,19 @@ body.lat #title{display:none}
     <li><b>Finger numbers</b> on the keys (1 is the thumb) show where your hand is now, and only over the keys it covers. When a tune asks the hand to move, the numbers glide to the new keys in gold, and a short line says where. Turn the numbers off in the Menu.</li>
     <li><b>Turn the phone sideways</b>, or use a tablet or computer, for two octaves.</li>
   </ul>
+  <h3>On the guitar</h3>
+  <ul>
+    <li><b>Piano or guitar.</b> Choose on the title card, or with <b>Instrument</b> in the Menu. The choice is remembered, and each instrument keeps its own progress on this device.</li>
+    <li><b>The neck</b> is drawn as TAB draws it: the thinnest string, the high e, on top, the nut on the left, and the names E A D G B E at the nut. Tap a string between two frets to play it there, or left of the nut to play it open; swipe across the strings to strum them. Turn the phone sideways and the neck sits beside the page.</li>
+    <li><b>Standard tuning, first position.</b> The six strings are E A D G B E, from the thickest [10]. Every note of the five tunes is open or in the first three frets, one finger to a fret [12]: the numbers over the neck are your fingers (1 the first finger), and 0 an open string. Each fret is a half step [11]. The tunes are the same arrangements; no note needs the hand to move.</li>
+    <li><b>Before Ode to Joy</b>, four short steps: name the strings (Eddie Ate Dynamite, Good Bye Eddie), what a fret is, an open string, and your first fretted note.</li>
+    <li><b>The same page.</b> Guitar music is written an octave above how it sounds [10], so the staff is the piano's staff, and each note sounds an octave lower on the guitar. Under it, <b>TAB</b> [11]: six lines for the six strings, high e on top, with the fret on the line. It goes when the print goes plain, so that the staff alone is read; turn it on or off with <b>TAB</b> in the Menu (it starts off on a small phone and on a phone turned sideways, where the page would be too small).</li>
+    <li><b>Listen to my guitar</b> (in the Menu, and with Play it through): play your own guitar, and the lesson moves on when it hears the right note, in every step without a clock. A wrong note is only named, never counted. The microphone is asked for only when you choose this; the sound is looked at on this device, a moment at a time, and never kept or sent. <b>Tune up first</b> uses the same listening to bring each string to E A D G B E.</li>
+    <li><b>The guitar is made live</b> as well: a plucked string (Karplus and Strong's model [13], with Jaffe and Smith's fine tuning and pluck position [14]). One period of soft noise goes round a delay line one period long and loses a little of its top each time round, longer on the low strings. Played through a guitar body's two lowest resonances, near 100 and 200 Hz [15]. An open string rings on when the finger lifts; a fretted note stops.</li>
+    <li><b>The listening</b> is the Dailies tuner's own pitch engine, shared rather than copied: YIN with an FFT [16], refined with McLeod's normalised square difference over many periods [17], in an AudioWorklet, with the tuner's settings for a guitar (a 65 Hz high-pass takes out mains hum and rumble).</li>
+  </ul>
   <h3>Keys</h3>
-  <dl><dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>your fingers: the keys under the finger numbers, wherever the hand is; <kbd>6</kbd>–<kbd>9</kbd> the white keys above, <kbd>0</kbd> the one below</dd><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>the goal box's button, or play the glowing note for me (never in Play it through)</dd><dt><kbd>W</kbd> <kbd>N</kbd></dt><dd>just watch · next step</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
+  <dl><dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>your fingers: the keys under the finger numbers, wherever the hand is; <kbd>6</kbd>–<kbd>9</kbd> the white keys above, <kbd>0</kbd> the one below</dd><dt><kbd>1</kbd>–<kbd>6</kbd> guitar</dt><dd>the six strings, open (1 is the high e)</dd><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>the goal box's button, or play the glowing note for me (never in Play it through)</dd><dt><kbd>W</kbd> <kbd>N</kbd></dt><dd>just watch · next step</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
   <h3>The tunes</h3>
   <p>Every arrangement here is our own, written for this piece, for the right hand, in C major so that the music sits under one hand. Each has a written proof of its notes, scale degree by scale degree. All five composers died long ago; the melodies are out of copyright, and nothing here is copied from a modern edition or a recording.</p>
   <ul>
@@ -305,6 +348,14 @@ body.lat #title{display:none}
     <li>Fletcher, H. (1964). Normal vibration frequencies of a stiff piano string. <i>JASA</i> 36, 203. (inharmonic partials)</li>
     <li>Weinreich, G. (1977). Coupled piano strings. <i>JASA</i> 62, 1474. (the quick, then slow, decay)</li>
     <li>Askenfelt, A. and Jansson, E. (1990). From touch to string vibrations. Five lectures on the acoustics of the piano, KTH. (hammer, strike point)</li>
+    <li>Standard tuning, E2 A2 D3 G3 B3 E4 (82.41 to 329.63 Hz), and guitar music written an octave above how it sounds. <a href="https://en.wikipedia.org/wiki/Standard_tuning" target="_blank" rel="noopener">Wikipedia: Standard tuning</a>; <a href="https://en.wikipedia.org/wiki/Guitar_tunings" target="_blank" rel="noopener">Guitar tunings</a></li>
+    <li>Each fret a semitone; TAB, its lines the strings and its numbers the frets, 0 the open string. <a href="https://en.wikipedia.org/wiki/Fret" target="_blank" rel="noopener">Wikipedia: Fret</a>; <a href="https://en.wikipedia.org/wiki/Tablature" target="_blank" rel="noopener">Tablature</a></li>
+    <li>Phillips, M. and Chappell, J. <i>Guitar For Dummies</i> (Wiley): in first position the first finger plays fret 1, the second fret 2, and so on. <a href="https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-understand-left-hand-fingering-in-guitar-tablature-198033/" target="_blank" rel="noopener">dummies.com</a></li>
+    <li>Karplus, K. and Strong, A. (1983). Digital synthesis of plucked-string and drum timbres. <i>Computer Music Journal</i> 7(2), 43–55.</li>
+    <li>Jaffe, D. A. and Smith, J. O. (1983). Extensions of the Karplus-Strong plucked-string algorithm. <i>Computer Music Journal</i> 7(2), 56–69.</li>
+    <li>Fletcher, N. H. and Rossing, T. D. (1998). <i>The Physics of Musical Instruments</i>, 2nd ed., Springer, ch. 9. (the guitar body's air and top resonances)</li>
+    <li>de Cheveigné, A. and Kawahara, H. (2002). YIN, a fundamental frequency estimator for speech and music. <i>JASA</i> 111, 1917.</li>
+    <li>McLeod, P. and Wyvill, G. (2005). A smarter way to find pitch. <i>Proceedings of the International Computer Music Conference</i>.</li>
   </ol>
 </aside>
 
@@ -410,6 +461,221 @@ const MusicNotes = (() => {
   return api;
 })();
 
+// ═════ music-shared/pitch.js
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+// music-shared/pitch.js: the Dailies pitch engine, shared by the Tuner (plan 024) and First Tunes' Listen mode (plan 023).
+// Owner: the Tuner. First Tunes builds it in as it is; ask for a change instead of editing a copy.
+//
+// What it does: hears one note at a time from the microphone, on the device, and says its frequency.
+//   · YIN (de Cheveigné and Kawahara, 2002): the difference function, worked out with an FFT, then the cumulative mean
+//     normalised difference, the first dip under a threshold, and a parabola through it. It finds the period of the
+//     whole waveform, so a low string whose fundamental the microphone hardly hears (a bass E is 41 Hz) is still found
+//     from its overtones: they repeat at the same period.
+//   · Then the period is measured again over as many whole periods as the window holds (the McLeod normalised square
+//     difference, NSDF, at k × the period, divided by k). This is what takes a reading from a few cents to a fraction.
+//   · A tracker steadies the readout: a noise gate that learns the room, a fresh start on each pluck, a median of five
+//     and a light smoothing, and two frames that agree before it believes a big jump (twelve, about a quarter of a
+//     second, when the jump is an octave, a twelfth or another overtone's interval: no octave flicker).
+//   · stream() filters before it listens: a high-pass (30 Hz by default; the Tuner uses 65 Hz, 4th order, for a guitar,
+//     which takes out mains hum and room rumble) and a low-pass at 2.5 kHz (hiss).
+//
+// Nothing is recorded or kept: each window of sound is analysed and overwritten.
+//
+// Plain script, no imports or exports. It defines one name, DailiesPitch (also on globalThis).
+//   const P = DailiesPitch;
+//   const h = await P.attach(ctx, micSourceNode, frame => …, { fMin: 35, fMax: 1500 });   // AudioWorklet (ScriptProcessor if missing)
+//       frame = { f, c, rms, t }   f: Hz (0 = no pitch), c: clarity 0..1, rms: level, t: seconds of sound heard
+//   const tr = P.tracker();  const s = tr.push(frame)  → { active, onset, cents, f, steady, … }   cents: from A4 = 440 (×1200 log2)
+//   h.stop()
+//   P.core()  the detector itself (makeDetector, makeStream, makeTracker, fft): the worklet, the fallback and the tests use the same code.
+// ═══════════════════════════════════════════════════════════════════════════════════════════════
+const DailiesPitch = (() => {
+  // Everything inside core() is sent to the AudioWorklet as text (core.toString()), so it must use nothing from outside.
+  function core() {
+    // ── an in-place radix-2 FFT on Float64Arrays (size a power of two)
+    function makeFFT(n) {
+      const lev = Math.log2(n) | 0, rev = new Uint32Array(n), cs = new Float64Array(n / 2), sn = new Float64Array(n / 2);
+      for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < lev; b++) r |= ((i >> b) & 1) << (lev - 1 - b); rev[i] = r; }
+      for (let i = 0; i < n / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / n); sn[i] = -Math.sin(2 * Math.PI * i / n); }
+      function fft(re, im) {
+        for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+        for (let size = 2; size <= n; size <<= 1) {
+          const half = size >> 1, step = n / size;
+          for (let i = 0; i < n; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+            const a = i + j, b = a + half, tr = re[b] * cs[k] - im[b] * sn[k], ti = re[b] * sn[k] + im[b] * cs[k];
+            re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+          }
+        }
+      }
+      return { n, fft };
+    }
+
+    // ── one window → one reading. N samples (4096 at 44.1/48 kHz: 85 ms), lags up to N/2.
+    function makeDetector(sr, o) {
+      o = o || {};
+      const N = o.n || (sr > 64000 ? 8192 : 4096), W = N >> 1, M = N * 2;
+      const fMax = o.fMax || 1500, fMin = o.fMin || 35, thr = o.thr || 0.12;
+      const tMin = Math.max(2, Math.floor(sr / fMax)), tMax = Math.min(W - 2, Math.ceil(sr / fMin));
+      const F = makeFFT(M);
+      const ar = new Float64Array(M), ai = new Float64Array(M), br = new Float64Array(M), bi = new Float64Array(M);
+      const d = new Float64Array(W + 1), dn = new Float64Array(W + 1), ns = new Float64Array(W + 1), sq = new Float64Array(N + 1);
+      // the peak of a parabola through three points: offset from the middle one (−0.5 … 0.5)
+      const parab = (a, b, c) => { const den = a - 2 * b + c; return den === 0 ? 0 : Math.max(-.5, Math.min(.5, .5 * (a - c) / den)); };
+      function detect(x) {
+        let mean = 0; for (let i = 0; i < N; i++) mean += x[i]; mean /= N;
+        sq[0] = 0; for (let i = 0; i < N; i++) { const v = x[i] - mean; sq[i + 1] = sq[i] + v * v; }
+        const rms = Math.sqrt(sq[N] / N);
+        if (!(rms > 1e-6)) return { f: 0, c: 0, rms: rms || 0 };
+        if (sq[W] < .15 * (sq[N] - sq[W])) return { f: 0, c: 0, rms, rising: true };   // a pluck has only just begun in this window: wait for the next
+        ar.fill(0); ai.fill(0); br.fill(0); bi.fill(0);
+        for (let i = 0; i < W; i++) ar[i] = x[i] - mean;
+        for (let i = 0; i < N; i++) br[i] = x[i] - mean;
+        F.fft(ar, ai); F.fft(br, bi);
+        // r(τ) = Σ a_j b_{j+τ}: the inverse FFT of conj(A)·B, done as a forward FFT of its conjugate
+        for (let k = 0; k < M; k++) { const cr = ar[k] * br[k] + ai[k] * bi[k], ci = ar[k] * bi[k] - ai[k] * br[k]; ar[k] = cr; ai[k] = -ci; }
+        F.fft(ar, ai);
+        const e0 = sq[W]; let run = 0; d[0] = 0; dn[0] = 1; ns[0] = 1;
+        for (let t = 1; t <= W; t++) {
+          const r = ar[t] / M, et = sq[t + W] - sq[t];
+          let v = e0 + et - 2 * r; if (v < 0) v = 0; d[t] = v; run += v;
+          dn[t] = run > 0 ? v * t / run : 1;                       // YIN's cumulative mean normalised difference
+          ns[t] = e0 + et > 0 ? 2 * r / (e0 + et) : 0;            // McLeod's normalised square difference (1 = a perfect repeat)
+        }
+        // the first dip under the threshold, then down to the bottom of it
+        let t0 = -1;
+        for (let t = tMin; t < tMax; t++) if (dn[t] < thr) { while (t + 1 < tMax && dn[t + 1] < dn[t]) t++; t0 = t; break; }
+        if (t0 < 0) {                                                // none under it (a noisy room): the first dip nearly as deep as the deepest,
+          let g = 1e9; for (let t = tMin; t < tMax; t++) if (dn[t] < g) g = dn[t];   // never simply the deepest, which is often two or four periods
+          const lim = g + Math.max(.03, g * .35);
+          for (let t = tMin; t < tMax; t++) if (dn[t] < lim) { while (t + 1 < tMax && dn[t + 1] < dn[t]) t++; t0 = t; break; }
+        }
+        if (t0 <= tMin || t0 >= tMax - 1) return { f: 0, c: Math.max(0, 1 - dn[Math.max(1, t0)]), rms };
+        const c = Math.max(0, Math.min(1, 1 - dn[t0]));
+        if (c < .5) return { f: 0, c, rms };
+        let T = t0 + parab(dn[t0 - 1], dn[t0], dn[t0 + 1]);
+        // measure it again over k whole periods: the peak of the NSDF near k·T, divided by k
+        for (let k = Math.floor((W - 3) / T); k >= 2; k--) {
+          const ctr = k * T, lo = Math.max(2, Math.floor(ctr - .35 * T)), hi = Math.min(W - 2, Math.ceil(ctr + .35 * T));
+          let p = -1, pv = -2; for (let t = lo; t <= hi; t++) if (ns[t] > pv) { pv = ns[t]; p = t; }
+          if (p <= lo || p >= hi || pv < .5) continue;               // no clean repeat that far out: try one period fewer
+          const Tk = (p + parab(-ns[p - 1], -ns[p], -ns[p + 1])) / k;
+          if (Math.abs(Tk - T) < .02 * T) { T = Tk; break; }
+        }
+        return { f: sr / T, c, rms };
+      }
+      return { N, W, sr, detect, tMin, tMax };
+    }
+
+    // ── a stream of sound in, a reading out every `hop` samples (1024 by default: about 47 a second at 48 kHz)
+    // a two-pole filter (RBJ's cookbook): the sound is band-limited to 30 Hz … 2.5 kHz before it is looked at, which
+    // keeps a guitar's useful overtones and drops most of a room's hiss and rumble (about 10 dB less noise in the window)
+    function biquad(sr, type, fc, q) {
+      const w = 2 * Math.PI * fc / sr, cw = Math.cos(w), al = Math.sin(w) / (2 * q);
+      let b0, b1, b2; if (type === 'lp') { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; } else { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; }
+      const a0 = 1 + al, a1 = -2 * cw / a0, a2 = (1 - al) / a0; b0 /= a0; b1 /= a0; b2 /= a0;
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      return v => { const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; };
+    }
+    function makeStream(sr, o, onFrame) {
+      o = o || {};
+      const det = makeDetector(sr, o), N = det.N, hop = o.hop || (N >> 2), buf = new Float32Array(N);
+      // hpOrder 4 (two filters, 24 dB an octave) for an instrument whose lowest note is well above mains hum and room rumble
+      const hp1 = biquad(sr, 'hp', o.hp || 30, .707), hp2 = o.hpOrder === 4 ? biquad(sr, 'hp', o.hp || 30, .707) : v => v, hp = v => hp2(hp1(v)), lp = biquad(sr, 'lp', o.lp || 2500, .707);
+      let since = 0, total = 0, filled = 0;
+      return {
+        det, hop,
+        push(x) {
+          let i = 0;
+          while (i < x.length) {
+            const n = Math.min(x.length - i, hop - since);
+            buf.copyWithin(0, n); for (let j = 0; j < n; j++) buf[N - n + j] = lp(hp(x[i + j]));
+            i += n; since += n; total += n; filled = Math.min(N, filled + n);
+            if (since >= hop) { since = 0; const r = det.detect(buf); r.t = total / sr; onFrame(r); }
+          }
+        },
+        clear() { buf.fill(0); since = 0; filled = 0; }
+      };
+    }
+
+    // ── the readout: steady, but quick to a new pluck
+    function makeTracker(o) {
+      o = o || {};
+      const gateMin = o.gate || 0.0016, clMin = o.clarity || 0.8, hold = o.hold || 0.35;
+      let floor = 0.0006, lastRms = 0, hist = [], sm = null, cand = null, lastOk = -1, active = false, onsetAt = -1, n = 0, cn = 0;
+      const median = a => { const b = a.slice().sort((p, q) => p - q), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+      return {
+        reset() { hist = []; sm = null; cand = null; active = false; },
+        get floor() { return floor; },
+        push(r) {
+          const t = r.t || 0; n++;
+          const gate = Math.max(gateMin, floor * 3);
+          const ok = r.f > 0 && r.c >= clMin && r.rms >= gate;
+          if (!ok && !r.rising) { const v = Math.max(r.rms, 0.0002); floor = Math.min(0.03, v < floor ? floor * .8 + v * .2 : floor * .993 + v * .007); }   // the room, learnt while no note sounds: down quickly, up slowly (a pluck's first frames are loud and have no pitch yet)
+          let onset = false;
+          if (r.rms > gate && r.rms > lastRms * 1.9 && lastRms > 0) { onset = true; onsetAt = t; }
+          lastRms = r.rms;
+          if (ok) {
+            const c = 1200 * Math.log2(r.f / 440);
+            if (!active || onset) { hist = [c]; sm = c; cand = null; }
+            else if (sm !== null && Math.abs(c - sm) > 30) {
+              // a big jump with no new pluck: believe it only when readings agree. A jump to an overtone or an undertone (an octave,
+              // a twelfth, two octaves…) is the usual slip in a noisy room, so it must hold for about a quarter of a second.
+              const d = Math.abs(c - sm), slip = [1200, 1902, 2400, 2786, 3102, 3369, 3600].some(k => Math.abs(d - k) < 35), need = slip ? 12 : 2;
+              if (cand !== null && Math.abs(c - cand) < 25) { cn++; if (cn >= need) { hist = [c]; sm = c; cand = null; cn = 0; } } else { cand = c; cn = 1; }
+            } else {
+              cand = null; hist.push(c); if (hist.length > 5) hist.shift();
+              const m = median(hist); sm += (m - sm) * (hist.length < 3 ? .6 : .35);
+            }
+            lastOk = t; active = true;
+          } else if (active && t - lastOk > hold) { active = false; hist = []; cand = null; }
+          let spread = 0; if (hist.length > 2) { const a = Math.min(...hist), b = Math.max(...hist); spread = b - a; }
+          return { active, onset, cents: sm, f: sm === null ? 0 : 440 * Math.pow(2, sm / 1200), raw: r.f, c: r.c, rms: r.rms, t, steady: active && hist.length >= 3 && spread < 2.5, since: onsetAt >= 0 ? t - onsetAt : 0 };
+        }
+      };
+    }
+    return { makeFFT, makeDetector, makeStream, makeTracker };
+  }
+
+  function workletSource() {
+    return `const C = (${core.toString()})();
+class DailiesPitch extends AudioWorkletProcessor {
+  constructor(opt) { super(); const o = (opt && opt.processorOptions) || {}; this.live = true; this.on = true;
+    this.s = C.makeStream(sampleRate, o, r => this.port.postMessage(r));
+    this.port.onmessage = e => { if (e.data === 'stop') this.live = false; else if (e.data === 'pause') { this.on = false; this.s.clear(); } else if (e.data === 'resume') this.on = true; }; }
+  process(inputs) { const x = inputs[0] && inputs[0][0]; if (x && this.on) this.s.push(x); return this.live; }
+}
+registerProcessor('dailies-pitch', DailiesPitch);`;
+  }
+
+  // Listen to an audio node. Returns { kind, pause(), resume(), stop() }.
+  async function attach(ctx, src, onFrame, o) {
+    o = Object.assign({}, o || {});
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);    // keeps the analyser pulled; silent
+    if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined' && !o.noWorklet) {
+      try {
+        if (!ctx.__dailiesPitch) { const url = URL.createObjectURL(new Blob([workletSource()], { type: 'application/javascript' })); ctx.__dailiesPitch = ctx.audioWorklet.addModule(url); }
+        await ctx.__dailiesPitch;
+        const node = new AudioWorkletNode(ctx, 'dailies-pitch', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: o });
+        node.port.onmessage = e => onFrame(e.data);
+        src.connect(node); node.connect(sink);
+        return { kind: 'worklet', node, sr: ctx.sampleRate, pause() { node.port.postMessage('pause'); }, resume() { node.port.postMessage('resume'); },
+          stop() { try { src.disconnect(node); } catch (e) {} node.port.postMessage('stop'); try { node.disconnect(); sink.disconnect(); } catch (e) {} } };
+      } catch (e) { /* fall through to the older way */ }
+    }
+    const C = core(), s = C.makeStream(ctx.sampleRate, o, onFrame); let on = true;
+    const sp = ctx.createScriptProcessor(1024, 1, 1);
+    sp.onaudioprocess = e => { if (on) s.push(e.inputBuffer.getChannelData(0)); };
+    src.connect(sp); sp.connect(sink);
+    return { kind: 'script', node: sp, sr: ctx.sampleRate, pause() { on = false; s.clear(); }, resume() { on = true; }, stop() { sp.onaudioprocess = null; try { src.disconnect(sp); sp.disconnect(); sink.disconnect(); } catch (e) {} } };
+  }
+
+  const C = core();
+  const api = { core, workletSource, attach, tracker: o => C.makeTracker(o), stream: (sr, o, cb) => C.makeStream(sr, o, cb), detector: (sr, o) => C.makeDetector(sr, o),
+    centsOf: (f, ref) => 1200 * Math.log2(f / ref) };
+  try { globalThis.DailiesPitch = api; } catch (e) {}
+  return api;
+})();
+
 // ═════ a-core.js
 // ───────────────────────────────────────────── First Tunes (No. 038). Piano, right hand: five tunes, a gentle ladder, each phrase in five steps, the staff above the keys.
 const $ = s => document.querySelector(s);
@@ -494,18 +760,37 @@ for (const T of TUNES) {   // each phrase's notes with their beat in the tune an
   T.total = b; T.bars = Math.round(b / B); const all = T.phrases.flat().map(n => n[0]); T.low = Math.min(...all); T.high = Math.max(...all);
   T.eighths = T.phrases.flat().some(n => n[1] < 1);
 }
-const STEPDEF = { thru: 'Play it through', up: 'Up is right', hear: 'Hear it', find: 'Find it', time: 'Keep time', read: 'Read it', heart: 'By heart', same: 'Hear it again' };
-const unitSteps = u => u.kind === 'up' ? ['up'] : u.kind === 'phrase' ? ['hear', 'find', 'time', 'read', 'heart'] : u.kind === 'same' ? ['same'] : u.kind === 'join' ? ['read', 'heart'] : u.kind === 'whole' ? ['heart'] : ['read'];
+// ── the guitar (round 5): the same five tunes in standard tuning, E A D G B E, every note in first position (proof: notes/arrangement-guitar.md).
+// Guitar music is written an octave above how it sounds (Wikipedia: Standard tuning; Guitar tunings), so the page is the piano's page: a note m
+// on the page sounds at m − 12. Each written note has one place, [string, fret]: string 1 is the high e, fret 0 the open string, and each fret
+// is a semitone (Wikipedia: Fret). In first position one finger plays each fret: fret 1 finger 1 … fret 4 finger 4 (Phillips and Chappell).
+const GOPEN = [0, 64, 59, 55, 50, 45, 40];                     // the open strings as they sound, string 1 (high e) to 6 (low E): E4 B3 G3 D3 A2 E2
+const GNAME = ['', 'e', 'B', 'G', 'D', 'A', 'E'], GLONG = ['', 'high e', 'B', 'G', 'D', 'A', 'low E'];
+const GPOS = { 52: [6, 0], 53: [6, 1], 55: [6, 3], 57: [5, 0], 59: [5, 2], 60: [5, 3], 62: [4, 0], 64: [4, 2], 65: [4, 3], 67: [3, 0], 69: [3, 2], 71: [2, 0], 72: [2, 1], 74: [2, 3], 76: [1, 0], 77: [1, 1], 79: [1, 3] };
+for (const m in GPOS) { const [s, f] = GPOS[m]; if (GOPEN[s] + f !== m - 12) console.error('guitar place wrong', m, s, f); }
+// a written note's place: its first-position place, or (a sharp from a tap between) the highest string that has it by fret 5
+const gPos = m => { const p = GPOS[m]; if (p) return { s: p[0], f: p[1] }; for (let s = 1; s <= 6; s++) { const f = m - 12 - GOPEN[s]; if (f >= 0 && f <= 5) return { s, f }; } return null; };
+let INST = 'piano';
+const GTR = () => INST === 'guitar';
+// before the first tune on the guitar: four short steps, one action each, in place of Up is right
+for (const T of TUNES) { T.pU = T.units; T.gU = T.units.map(u => u.kind === 'up' ? U('gup', 'gup') : u); }
+const GUP = { strings: [52, 57, 62, 67, 71, 76], fret: [72, 74], open: [67], fretted: [64] };
+const STEPDEF = { strings: 'Name the strings', fret: 'What a fret is', open: 'An open string', fretted: 'Your first fretted note', thru: 'Play it through', up: 'Up is right', hear: 'Hear it', find: 'Find it', time: 'Keep time', read: 'Read it', heart: 'By heart', same: 'Hear it again' };
+const unitSteps = u => u.kind === 'gup' ? ['strings', 'fret', 'open', 'fretted'] : u.kind === 'up' ? ['up'] : u.kind === 'phrase' ? ['hear', 'find', 'time', 'read', 'heart'] : u.kind === 'same' ? ['same'] : u.kind === 'join' ? ['read', 'heart'] : u.kind === 'whole' ? ['heart'] : ['read'];
 // what the page shows now: the unit's phrases as one stretch of music (TUNE keeps the slice's name and shape: notes, total, bars)
 let CUR = { t: 0, u: 0 }, TUNEDEF = TUNES[0], UNIT = TUNEDEF.units[0], TUNE = null;
 function spanOf(T, u) {
   const B = T.beats;
   if (u.kind === 'up') return { id: T.id, title: T.title, beats: B, bpm: T.bpm, notes: [{ i: 0, m: MIDC, len: B, at: 0, bar: 0, h: 'home' }], total: B, bars: 1, bar0: 0, up: true };
+  if (u.kind === 'gup') return gupSpan(T, 'strings');
   const ps = u.ph.map(k => T.ph[k]), b0 = ps[0].notes[0].at, notes = [];
   for (const p of ps) for (const n of p.notes) notes.push({ i: notes.length, m: n.m, len: n.len, at: n.at - b0, bar: Math.floor((n.at - b0) / B + 1e-6), h: n.h });
   const total = notes.reduce((a, n) => a + n.len, 0);
   return { id: T.id, title: T.title, beats: B, bpm: T.bpm, hearBpm: T.hearBpm, notes, total, bars: Math.ceil(total / B - 1e-6), bar0: ps[0].bar0 };
 }
+// the guitar's first steps: a few notes each (the strings step shows its memory line in place of notes)
+function gupSpan(T, id) { const B = T.beats, ms = GUP[id] || GUP.strings, notes = ms.map((m, i) => ({ i, m, len: 1, at: i, bar: Math.floor(i / B), h: 'home' }));
+  return { id: T.id, title: T.title, beats: B, bpm: T.bpm, hearBpm: T.hearBpm, notes, total: ms.length, bars: Math.ceil(ms.length / B), bar0: 0, gup: id, words: id === 'strings' }; }
 function setUnit(t, u) { CUR = { t, u }; TUNEDEF = TUNES[t]; UNIT = TUNEDEF.units[u]; TUNE = spanOf(TUNEDEF, UNIT); }
 setUnit(0, 0);
 const N = () => TUNE.notes.length;
@@ -516,30 +801,44 @@ const fingerOf = n => handOf(n).map[n.m] || 0;
 // ── the device's own record, under one key: progress and settings only; every visit still starts at the beginning.
 // Whatever is stored there, of whatever type, the page starts (as the lessons' course guard does).
 const KEY = 'dailies.tunes.v1';
-const PREF = { done: {}, stage: 0, fing: true, speed: .5, seen: {}, last: '', thru: {} };      // thru: tunes played from start to finish in Play it through; stage 0: by tune (one stage up per tune learned); 1–4 set by hand
-const SEEN = ['midc', 'g', 'lowg', 'whole', 'half', 'move', 'three', 'eighth', 'win'];
+const PREF = { done: {}, stage: 0, fing: true, speed: .5, seen: {}, last: '', thru: {}, inst: 'piano', tab: 0 };      // thru: tunes played from start to finish in Play it through; stage 0: by tune (one stage up per tune learned); 1–4 set by hand
+// progress is kept per instrument: the piano's where it always was, the guitar's under gtr (inst: the one chosen last; tab: TAB under the staff, 0 by the screen, 1 on, -1 off)
+const REC = { piano: { done: PREF.done, seen: PREF.seen, last: '', thru: PREF.thru }, guitar: { done: {}, seen: {}, last: '', thru: {} } };
+const SEEN = ['midc', 'g', 'lowg', 'whole', 'half', 'move', 'three', 'eighth', 'win', 'tab'];
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const STEPIDS = new Set(TUNES.flatMap(T => T.units.flatMap(u => unitSteps(u).map(s => u.id + '.' + s)).concat(['learned'])));
-function loadPref() {
-  let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { o = null; }
-  for (const T of TUNES) PREF.done[T.id] = [];
+const STEPIDS = new Set(TUNES.flatMap(T => T.pU.concat(T.gU).flatMap(u => unitSteps(u).map(s => u.id + '.' + s)).concat(['learned'])));
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+// one instrument's record, field by field: whatever is stored there, of whatever type, the page starts
+function loadRec(o, r, piano) {
+  for (const T of TUNES) r.done[T.id] = [];
   if (!obj(o)) return;
   if (obj(o.done)) {
-    for (const T of TUNES) { const d = Object.prototype.hasOwnProperty.call(o.done, T.id) ? o.done[T.id] : null; if (Array.isArray(d)) PREF.done[T.id] = [...new Set(d.slice(0, 500).filter(v => typeof v === 'string' && STEPIDS.has(v)))]; }
+    for (const T of TUNES) { const d = own(o.done, T.id) ? o.done[T.id] : null; if (Array.isArray(d)) r.done[T.id] = [...new Set(d.slice(0, 500).filter(v => typeof v === 'string' && STEPIDS.has(v)))]; }
     // the first slice kept { hear: true, find: true, … } for Ode to Joy's first phrase
-    for (const s of ['hear', 'find', 'time', 'read', 'heart']) if (o.done[s] === true && !PREF.done.ode.includes('p1.' + s)) PREF.done.ode.push('p1.' + s);
+    if (piano) for (const s of ['hear', 'find', 'time', 'read', 'heart']) if (o.done[s] === true && !r.done.ode.includes('p1.' + s)) r.done.ode.push('p1.' + s);
     // round 2's Largo was two phrases; it is the whole theme now, so a Largo learned then is not learned yet
-    if (o.v === 2 && PREF.done.largo.includes('learned')) PREF.done.largo = PREF.done.largo.filter(k => k !== 'learned' && k !== 'heart.heart' && k !== 'print.read');
+    if (piano && o.v === 2 && r.done.largo.includes('learned')) r.done.largo = r.done.largo.filter(k => k !== 'learned' && k !== 'heart.heart' && k !== 'print.read');
   }
+  if (obj(o.seen)) for (const k of SEEN) if (o.seen[k] === true) r.seen[k] = true;
+  if (typeof o.last === 'string' && TUNES.some(T => T.id === o.last)) r.last = o.last;
+  if (obj(o.thru)) for (const T of TUNES) if (own(o.thru, T.id) && o.thru[T.id] === true) r.thru[T.id] = true;
+}
+function loadPref() {
+  let o = null; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { o = null; }
+  loadRec(o, REC.piano, true); loadRec(null, REC.guitar, false); PREF.last = REC.piano.last;
+  if (!obj(o)) return;
   if ([1, 2, 3, 4].includes(o.stage) && (o.v === 2 || o.v === 3)) PREF.stage = o.stage;
   if (typeof o.fing === 'boolean') PREF.fing = o.fing;
   if ([.5, .75, 1].includes(o.speed)) PREF.speed = o.speed;
-  if (obj(o.seen)) for (const k of SEEN) if (o.seen[k] === true) PREF.seen[k] = true;
-  if (typeof o.last === 'string' && TUNES.some(T => T.id === o.last)) PREF.last = o.last;
-  if (obj(o.thru)) for (const T of TUNES) if (Object.prototype.hasOwnProperty.call(o.thru, T.id) && o.thru[T.id] === true) PREF.thru[T.id] = true;
+  if (obj(o.gtr)) loadRec(o.gtr, REC.guitar, false);
+  if (o.inst === 'piano' || o.inst === 'guitar') PREF.inst = o.inst;
+  if (o.tab === 1 || o.tab === -1) PREF.tab = o.tab;
 }
-function savePref() { if (EMBED) return; try { localStorage.setItem(KEY, JSON.stringify({ v: 3, done: PREF.done, stage: PREF.stage, fing: PREF.fing, speed: PREF.speed, seen: PREF.seen, last: PREF.last, thru: PREF.thru })); } catch (e) {} }
+function savePref() { if (EMBED) return; REC[INST].last = PREF.last; const P = REC.piano, Q = REC.guitar;
+  try { localStorage.setItem(KEY, JSON.stringify({ v: 3, done: P.done, stage: PREF.stage, fing: PREF.fing, speed: PREF.speed, seen: P.seen, last: P.last, thru: P.thru, inst: PREF.inst, tab: PREF.tab, gtr: { done: Q.done, seen: Q.seen, last: Q.last, thru: Q.thru } })); } catch (e) {} }
 loadPref();
+// the instrument in use: its record, and its first unit for Ode to Joy (Up is right on the piano, the strings and frets on the guitar)
+function instUse(i) { REC[INST].last = PREF.last; INST = i; const r = REC[i]; PREF.done = r.done; PREF.seen = r.seen; PREF.thru = r.thru; PREF.last = r.last; for (const T of TUNES) T.units = i === 'guitar' ? T.gU : T.pU; }
 const isDone = (tid, key) => (PREF.done[tid] || []).includes(key);
 const learned = tid => isDone(tid, 'learned');
 const unitDone = (T, u) => unitSteps(u).every(s => isDone(T.id, u.id + '.' + s));
@@ -615,11 +914,38 @@ class Piano extends AudioWorkletProcessor {
 }
 registerProcessor('piano', Piano);`;
 
+// ───────────────────────────────────────────── the guitar: a plucked string, made once per note and kept (Karplus and Strong 1983, with
+// Jaffe and Smith's extensions, 1983). A burst one period long goes round a delay line one period long; each time round, a two-point average
+// takes the top off and a loss factor sets how long it rings, longer on the low strings. The burst is low-passed (a fingertip, not a pick)
+// and combed as a pluck an eighth of the way along the string is; an all-pass filter makes up the fraction of a sample, so every note is in
+// tune. Nothing but the first period is noise: no hiss. Played through a gentle low-pass and the two lowest resonances of a guitar's body,
+// near 100 and 200 Hz (Fletcher and Rossing 1998). An open string rings on when the finger lifts; a fretted note is damped; a new pluck on
+// the same string stops the note before.
+function pluckWave(sr, f, vel) {
+  const P = sr / f, N = Math.max(2, Math.floor(P - .6)), dl = P - .5 - N, C = (1 - dl) / (1 + dl);       // the loop: N samples, the average's half, the all-pass's dl
+  const t60 = clamp(4.2 * Math.pow(82.4 / f, .55), 1.2, 4.5), rho = Math.pow(10, -3 / (t60 * f)), len = Math.round(sr * Math.min(t60 * .9, 4));
+  const out = new Float32Array(len), ex = new Float32Array(N), k = 1 - Math.exp(-2 * Math.PI * (700 + 1800 * vel) / sr);
+  let seed = 12345 + Math.round(f * 10), l1 = 0, l2 = 0;
+  for (let i = 0; i < N; i++) { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; l1 += k * ((seed >>> 0) / 4294967296 * 2 - 1 - l1); l2 += k * (l1 - l2); ex[i] = l2; }
+  const d = Math.max(1, Math.round(N * .13)), cb = new Float32Array(N); let mean = 0, peak = 1e-9;
+  for (let i = 0; i < N; i++) { cb[i] = ex[i] - (i >= d ? ex[i - d] : 0); mean += cb[i] / N; }
+  for (let i = 0; i < N; i++) { cb[i] -= mean; peak = Math.max(peak, Math.abs(cb[i])); }
+  const g = .5 * vel / peak, kl = 1 - Math.exp(-2 * Math.PI * (2600 + 2400 * vel) / sr); let u1 = 0, a1 = 0, lo = 0;
+  for (let n = 0; n < len; n++) {
+    const u = .5 * ((n >= N ? out[n - N] : 0) + (n > N ? out[n - N - 1] : 0)), ap = C * u + u1 - C * a1; u1 = u; a1 = ap;
+    out[n] = (n < N ? cb[n] * g : 0) + rho * ap;
+  }
+  const fi = Math.round(sr * .0015), fo = Math.round(sr * .05);
+  for (let n = 0; n < len; n++) { lo += kl * (out[n] - lo); out[n] = lo * (n < fi ? n / fi : 1) * (n > len - fo ? (len - n) / fo : 1); }
+  return out;
+}
+const GTRS = { gain: .62, damp: .09 };
+
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // before any context: the ring/silent switch does not mute it, and the speaker is used (the delay test's microphone needs 'play-and-record' while it listens: WebKit refuses capture in 'playback')
 
 const sound = {
   ctx: null, master: null, dest: null, on: !EMBED, path: 'worklet', want: 'worklet', hint: 'interactive', alive: true, node: null, wl: false, nid: 0, voices: new Map(),
-  knockBuf: null, warm: null, keep: null, log: [], started: new Map(), ready: false,
+  knockBuf: null, warm: null, keep: null, log: [], started: new Map(), ready: false, pbufs: new Map(), gstr: {}, body: null, outUntil: 0,
   // the context is made on the first touch (a browser rule) and kept running
   init() {
     if (this.ctx || EMBED) return;
@@ -669,7 +995,8 @@ const sound = {
   },
   // a touch's own time stamp on the same clock (what the ear would line it up with)
   atPerf(ms) { return this.heard() - (performance.now() - ms) / 1000; },
-  press(m, vel = .7, at = 0) {
+  press(m, vel = .7, at = 0, str = 0) {
+    if (GTR() && !LAT) return this.pluck(m, vel, at, str);
     this.init(); const c = this.ctx; const id = ++this.nid; if (!c || !this.on) return id;
     if (this.path === 'native') return id;
     if (this.path === 'worklet' && this.node) this.node.port.postMessage({ t: 'on', id, m, v: vel, at, p: pianoParts(m, vel) });
@@ -682,7 +1009,38 @@ const sound = {
     if (this.node) this.node.port.postMessage({ t: 'off', id, at });
     const v = this.voices.get(id); if (v) { v.off(at || c.currentTime); this.voices.delete(id); }
   },
-  allOff() { if (this.node) this.node.port.postMessage({ t: 'all' }); const c = this.ctx; if (c) for (const v of this.voices.values()) v.off(c.currentTime); this.voices.clear(); },
+  allOff() { if (this.node) this.node.port.postMessage({ t: 'all' }); const c = this.ctx; if (c) { for (const v of this.voices.values()) v.off(c.currentTime); for (const s in this.gstr) this.gstr[s].choke(c.currentTime, .06); } this.voices.clear(); this.gstr = {}; },
+  // the guitar's string, as heard: m is the note on the page, which sounds an octave lower; str, the string it was played on (else its usual place)
+  pluck(m, vel = .7, at = 0, str = 0) {
+    const p = str ? { s: str, f: m - 12 - GOPEN[str] } : gPos(m), id = ++this.nid; if (!p) return id;
+    this.init(); const c = this.ctx, t = c ? Math.max(at || c.currentTime, c.currentTime) : 0, wait = c ? t - c.currentTime : 0;
+    gVib(p, vel, wait); this.outUntil = Math.max(this.outUntil, performance.now() + wait * 1000 + 900);
+    if (!c || !this.on) return id;
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = this.pluckBuf(440 * 2 ** ((m - 81) / 12), vel); g.gain.value = GTRS.gain; src.connect(g).connect(this.gIn()); src.start(t);
+    const old = this.gstr[p.s]; if (old) old.choke(t, .012);
+    const v = { choke: (t2, tau) => { g.gain.cancelScheduledValues(t2); g.gain.setTargetAtTime(0, Math.max(t2, t), tau); try { src.stop(Math.max(t2, t) + tau * 8); } catch (e) {} } };
+    this.gstr[p.s] = v; src.onended = () => { if (this.gstr[p.s] === v) delete this.gstr[p.s]; };
+    this.voices.set(id, { off: t2 => { if (p.f === 0) return; v.choke(Math.max(t2, t + .03), GTRS.damp); gDamp(p.s, (Math.max(t2, t + .03) - c.currentTime)); } });      // an open string rings on
+    return id;
+  },
+  pluckBuf(f, vel) {
+    const c = this.ctx, vb = Math.round(clamp(vel, .2, 1) * 20) / 20, key = f.toFixed(3) + '|' + vb; let b = this.pbufs.get(key);
+    if (!b) { const w = pluckWave(c.sampleRate, f, vb); b = c.createBuffer(1, w.length, c.sampleRate); b.getChannelData(0).set(w); this.pbufs.set(key, b); }
+    return b;
+  },
+  // the body: the air inside it near 100 Hz and the top near 200 Hz, a little louder; a gentle low-pass over everything
+  gIn() {
+    const c = this.ctx; if (this.body && this.body.ctx === c) return this.body.in;
+    const i = c.createGain(), r1 = c.createBiquadFilter(), r2 = c.createBiquadFilter(), lp = c.createBiquadFilter();
+    r1.type = 'peaking'; r1.frequency.value = 100; r1.Q.value = 1.4; r1.gain.value = 4; r2.type = 'peaking'; r2.frequency.value = 205; r2.Q.value = 1.6; r2.gain.value = 2.5;
+    lp.type = 'lowpass'; lp.frequency.value = 4200; lp.Q.value = .6; i.connect(r1).connect(r2).connect(lp).connect(this.master); this.body = { ctx: c, in: i }; return i;
+  },
+  // every note of first position made ahead, one at a time between frames, so the first pluck of each does not wait
+  gtrPrep() {
+    const c = this.ctx; if (!c || this.prepping === c) return; this.prepping = c; const ms = Object.keys(GPOS).map(Number); let i = 0;
+    const step = () => { if (this.ctx !== c || i >= ms.length || !GTR()) { this.prepping = null; return; } for (const v of [.7, .38]) this.pluckBuf(440 * 2 ** ((ms[i] - 81) / 12), v); i++; setTimeout(step, 30); };
+    setTimeout(step, 60);
+  },
   nodesOn(m, vel, t, id) {
     const c = this.ctx, g = c.createGain(); g.gain.value = PIANO.gain * vel; g.connect(this.master); const os = [];
     for (const [f, a, tf, ts] of pianoParts(m, vel).slice(0, 9)) for (const [mul, amp, tau] of [[1, a * PIANO.fast, tf], [PIANO.beat, a * PIANO.slow, ts]]) {
@@ -714,7 +1072,7 @@ const sound = {
   },
   // a soft bell when a step is done: three sine partials, no noise
   bell() {
-    const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + .02;
+    const c = this.ctx; if (!c || !this.on) return; const t = c.currentTime + .02; this.outUntil = Math.max(this.outUntil, performance.now() + 1300);
     [[1046.5, .05, .9], [1568, .025, .6], [2093, .012, .4]].forEach(([f, a, d], i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t + i * .06); g.gain.linearRampToValueAtTime(a, t + i * .06 + .004); g.gain.setTargetAtTime(0, t + i * .06 + .004, d / 3); o.connect(g).connect(this.master); o.start(t + i * .06); o.stop(t + 3); });
   }
 };
@@ -742,6 +1100,9 @@ function layout() {
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR); canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   portrait = H > W * 1.05; TWO = W >= 600;
   const short = H < 520, st = safeTop();
+  document.body.classList.toggle('gtr', GTR() && !LAT); if (!GTR() || LAT) document.body.classList.remove('gside');
+  if (GTR() && !LAT) { gLayout(short, st); return; }       // the guitar: the neck in the keys' place (d2-guitar.js)
+  LY.tab = 0;
   // the keyboard: eight white keys upright on a phone (C to C, sliding when a phrase reaches past them), two octaves when there is room
   // two octaves start on C3, or on G3 for a tune that climbs past C5 (the Largo's top E), so every note of every tune is on screen
   LY.nw = TWO ? 15 : 8; LY.home = TWO ? (!LAT && TUNEDEF.high > 72 ? 55 : 48) : 60;
@@ -785,6 +1146,7 @@ function spanLayout() {
 }
 // where the keyboard sits: at home (C to C upright) unless the notes on the page need other keys; then it slides, by itself, as little as it can
 function winTarget() {
+  if (GTR() && !LAT) return 0;
   const home = dOf(LY.home) - dOf(LY.bLo); if (TWO || LAT) return home;
   const lo0 = dOf(LY.bLo), hi0 = dOf(LY.bHi) - LY.nw + 1, h0 = dOf(LY.home), h1 = h0 + LY.nw - 1, place = (lo, hi, from) => clamp(clamp(from, hi - LY.nw + 1, lo), lo0, hi0) - lo0;
   const ms = TUNE.up ? [MIDC, 72] : TUNE.notes.map(n => n.m), lo = dOf(Math.min(...ms)), hi = dOf(Math.max(...ms));
@@ -813,12 +1175,13 @@ function keyRects() {
   for (const k of LY.whites.concat(LY.blacks)) k.vis = k.x + k.w > LY.kx + 2 && k.x < LY.kx + LY.kw - 2;
 }
 function keyAt(x, y) {
+  if (GTR() && !LAT) { const p = gAt(x, y); GB.hit = p; return p ? p.m : -1; }
   if (x < LY.kx || x > LY.kx + LY.kw) return -1;
   for (const k of LY.blacks) if (k.vis && x >= k.x && x <= k.x + k.w && y >= k.y - 2 && y <= k.y + k.h) return k.m;
   for (const k of LY.whites) if (k.vis && x >= k.x && x < k.x + k.w && y >= k.y - 6 && y <= k.y + k.h + 4) return k.m;
   return -1;
 }
-const keyRect = m => LY.whites.find(k => k.m === m) || LY.blacks.find(k => k.m === m);
+const keyRect = m => GTR() && !LAT ? gRect(m) : LY.whites.find(k => k.m === m) || LY.blacks.find(k => k.m === m);
 
 // ── shapes: every note has one, on the page and on its key
 const shapePath = MusicNotes.shapePath;
@@ -855,9 +1218,9 @@ function bakeAll() {
   let g; [bakeBg, g] = mk(W, H);
   const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#221912'); gr.addColorStop(.55, '#1a130e'); gr.addColorStop(1, '#120d0a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) { const y = (i * 53.7) % H; g.strokeStyle = `rgba(255,220,180,${.012 + (i % 5) * .004})`; g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W * .3, y + 6, W * .6, y - 5, W, y + 3); g.stroke(); }   // the grain of the wood
-  // the fallboard and the felt strip above the keys
-  const fy = LY.ky - Math.max(10, LY.s * .9); g.fillStyle = '#0e0a08'; g.fillRect(LY.kx - 10, fy, LY.kw + 20, LY.ky - fy + 2);
-  g.fillStyle = '#5b1f1c'; g.fillRect(LY.kx - 2, LY.ky - 4, LY.kw + 4, 4);
+  // the fallboard and the felt strip above the keys (the guitar's neck brings its own edge)
+  if (!GTR() || LAT) { const fy = LY.ky - Math.max(10, LY.s * .9); g.fillStyle = '#0e0a08'; g.fillRect(LY.kx - 10, fy, LY.kw + 20, LY.ky - fy + 2);
+    g.fillStyle = '#5b1f1c'; g.fillRect(LY.kx - 2, LY.ky - 4, LY.kw + 4, 4); }
   // the paper
   [bakePaper, g] = mk(LY.pw, LY.ph); const s = LY.s;
   g.fillStyle = paperCol; g.beginPath(); g.roundRect ? g.roundRect(0, 0, LY.pw, LY.ph, Math.min(14, s * .8)) : g.rect(0, 0, LY.pw, LY.ph); g.fill();
@@ -872,6 +1235,7 @@ function bakeAll() {
 }
 // the keys are baked as one strip, wider than the keyboard when a tune needs the slide; the frame shows LY.nw white keys of it
 function bakeKeys() {
+  if (GTR() && !LAT) { gBake(); return; }
   const sw = LY.whites.length * LY.ww + 2, lp = LY.lp; let g; [bakeWhite, g] = mk(sw, LY.kh + lp + 2);
   const r = Math.min(6, LY.ww * .12), lab = VIS.labels && VIS.stage !== 4, y0 = lp;
   for (const k of LY.whites) {
@@ -901,6 +1265,7 @@ function render(t, dt) {
 // a landmark on the page: the line glows gold for a moment (and while its card is open), with its name at the clef
 function drawLandmark(g, t) {
   const L = VIS.lm; if (!L) return; let a = clamp(1 - (t - L.t - 5) / 1.2, 0, 1); if (L.keep && sheetOpen()) a = 1; if (a <= 0) { if (!L.keep || !sheetOpen()) VIS.lm = null; return; }
+  if (L.tab) { if (!tabOn()) return; const p = .55 + .45 * Math.sin(t * 4); g.save(); g.globalAlpha = a; g.fillStyle = `rgba(243,198,107,${.18 + .14 * p})`; g.fillRect(LY.px + .4 * LY.s, tabY(0) - .3 * LY.s, LY.pw - .8 * LY.s, tabY(5) - tabY(0) + .6 * LY.s); g.restore(); return; }
   const s = LY.s, y = yOf(L.m), p = .55 + .45 * Math.sin(t * 4), x0 = LY.px + .4 * s, x1 = LY.px + LY.pw - .4 * s;
   g.save(); g.globalAlpha = a; g.fillStyle = `rgba(243,198,107,${.28 + .18 * p})`; g.fillRect(x0, y - s * .2, x1 - x0, s * .4);
   if (L.m === GLINE) { g.save(); g.beginPath(); g.rect(LY.px, LY.py, LY.hx, LY.ph); g.clip(); drawClef(g, LY.px + 1.75 * s, LY.yB - s, s, `rgba(184,134,43,${.55 + .4 * p})`); g.restore(); }
@@ -918,11 +1283,14 @@ function noteHead(g, n, x, y, s, stg, held, played) {   // one note on the page,
 function drawPaper(g, t) {
   if (LAT) return;
   const s = LY.s; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.drawImage(bakePaper, LY.px, LY.py, LY.pw, LY.ph); g.restore();
+  if (TUNE.words) { drawWords(g, t); return; }        // the guitar's first step: the strings' memory line
+  const tab = tabOn(); if (tab) tabClef(g);
   // the notes move under the clef; everything after the clef and time is clipped to the page
   g.save(); g.beginPath(); g.rect(LY.px + LY.hx, LY.py, LY.pw - LY.hx - .3 * s, LY.ph); g.clip(); g.translate(LY.px - LY.vx, 0);
   const yB = LY.yB, stg = VIS.stage, lowY = LY.low * s;
   { const xe = TUNE.up ? LY.vx + LY.pw - .55 * s : Math.min(LY.vx + LY.pw - .55 * s, barlineX(TUNE.bars - 1) + .42 * s); g.strokeStyle = 'rgba(43,36,28,.78)'; g.lineWidth = Math.max(1, s * .065);
-    for (let k = 0; k < 5; k++) { const y = Math.round(yB - k * s) + .5; g.beginPath(); g.moveTo(LY.vx + LY.hx - .5 * s, y); g.lineTo(xe, y); g.stroke(); } }
+    for (let k = 0; k < 5; k++) { const y = Math.round(yB - k * s) + .5; g.beginPath(); g.moveTo(LY.vx + LY.hx - .5 * s, y); g.lineTo(xe, y); g.stroke(); }
+    if (tab) tabLines(g, LY.vx + LY.hx - .5 * s, xe); }
   if (TUNE.up) { drawUp(g, t); g.restore(); drawLandmark(g, t); return; }
   for (let b = 0; b < TUNE.bars; b++) { const x = barlineX(b); g.strokeStyle = 'rgba(43,36,28,.8)'; g.lineWidth = Math.max(1, s * .08);
     if (b === TUNE.bars - 1) { g.beginPath(); g.moveTo(x, yB - 4 * s); g.lineTo(x, yB); g.stroke(); g.lineWidth = s * .32; g.beginPath(); g.moveTo(x + s * .42, yB - 4 * s); g.lineTo(x + s * .42, yB); g.stroke(); }
@@ -947,6 +1315,7 @@ function drawPaper(g, t) {
     if (n.m <= 60) { g.strokeStyle = ink; g.lineWidth = Math.max(1, s * .08); for (let d = dOf(60); d >= noteOf(n.m).d; d -= 2) { const yy = LY.yB - (d - dOf(64)) * s / 2; g.beginPath(); g.moveTo(x - .95 * s, yy); g.lineTo(x + .95 * s, yy); g.stroke(); } }
     const held = VIS.held && VIS.held.i === n.i ? VIS.held.p : (played && n.len >= 2 ? 1 : 0);
     const sx = noteHead(g, n, x, y, s, stg, held, played);
+    if (tab) tabNum(g, n, x, due);
     if (VIS.ticks && (played || stg === 5)) { const yl = yB + 1.92 * s + lowY; g.save(); g.globalAlpha = 1;
       if (played) { g.strokeStyle = 'rgba(184,134,43,.85)'; g.lineWidth = Math.max(1.3, s * .13); g.lineCap = 'round'; g.beginPath(); g.moveTo(x - .32 * s, yl); g.lineTo(x - .08 * s, yl + .26 * s); g.lineTo(x + .36 * s, yl - .3 * s); g.stroke(); }
       else { g.fillStyle = due ? '#2b241c' : 'rgba(43,36,28,.72)'; g.font = `${due ? 600 : 500} ${Math.round(s * .74)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(noteOf(n.m).letter, x, yl); }
@@ -1002,6 +1371,7 @@ function drawUp(g, t) {
   g.strokeStyle = ink; g.lineWidth = Math.max(1, s * .1); g.beginPath(); if (down) { g.moveTo(x - sx, y + s * .1); g.lineTo(x - sx, y + 3.4 * s); } else { g.moveTo(x + sx, y - s * .1); g.lineTo(x + sx, y - 3.4 * s); } g.stroke();
 }
 function drawKeys(g, t) {
+  if (GTR() && !LAT) { drawGuitar(g, t); return; }
   g.save(); g.beginPath(); g.rect(LY.kx, LY.ky - LY.lp, LY.kw, LY.kh + LY.lp + 4); g.clip();
   const sx = LY.kx - LY.koff, sy = LY.ky - LY.lp, sw = bakeWhite.width / DPR, sh = bakeWhite.height / DPR;
   g.drawImage(bakeWhite, sx, sy, sw, sh);
@@ -1047,18 +1417,208 @@ function drawFingers(g, t) {
 // the moment a note is due, a thin line joins it on the page to its key
 function drawJoin(g, t) {
   const i = VIS.joinNote; if (i == null || i < 0 || i >= TUNE.notes.length) return; const a = clamp(1 - (t - VIS.joinT) / 1.1, 0, 1) * (1 - (VIS.hideA[TUNE.notes[i].bar] || 0)); if (a <= 0) return;
+  if (GTR() && !LAT) { gJoin(g, t, i, a); return; }
   const m = TUNE.up ? VIS.upM : TUNE.notes[i].m, k = keyRect(m); if (!k || !k.vis) return; const x = screenX(noteX(i)); if (x < LY.px + LY.hx || x > LY.px + LY.pw) return;
   const y = yOf(m) + LY.s * .7, x2 = k.x + k.w / 2, y2 = k.y + 2;
   g.save(); g.strokeStyle = colOf(m, .85 * a); g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x, (y + y2) / 2, x2, (y + y2) / 2, x2, y2); g.stroke();
   g.fillStyle = colOf(m, a); g.beginPath(); g.arc(x2, y2, 2.6, 0, 7); g.fill(); g.restore();
 }
 
+// ═════ d2-guitar.js
+// ───────────────────────────────────────────── the guitar: the neck in first position, seen as in TAB (the high e on top), the nut on the left
+// It takes the keys' place: under the page on a phone held upright or a tablet, beside the page on a phone turned sideways.
+// Each string is a row at least 44 px tall; left of the nut is where a string is played open, and the string names sit at the far left, always.
+const GB = { x: 0, y: 0, w: 0, h: 0, rowH: 44, fr: 20, nameW: 0, openX: 0, nutX: 0, nutW: 0, fx: [], side: false, hit: null };
+const GVIB = [];                  // per string: a pluck's shake { t, a, f, damp }
+let bakeNeck = null, bakeMarks = null;
+function gVib(p, vel, wait) { GVIB[p.s] = { t: performance.now() / 1000 + wait + latMs() / 1000, a: .45 + .55 * vel, f: p.f, damp: 0 }; }
+function gDamp(s, wait) { const v = GVIB[s]; if (v && !v.damp) v.damp = performance.now() / 1000 + wait; }
+const sideIn = k => { const e = $('#safe' + k); return e ? e.getBoundingClientRect().width : 0; };
+// TAB under the staff: by the screen unless set in the Menu (off on a small phone, where the page would get too small)
+const tabWanted = () => PREF.tab === 1 || (PREF.tab === 0 && !GB.side && !(!TWO && H < 740));
+
+function gLayout(short, st) {
+  const side = W < 600 ? 12 : Math.max(20, Math.round(W * .03)), cR = $('#cR'), cr = cR && cR.getBoundingClientRect(), margin = cr && cr.height ? Math.max(8, innerHeight - cr.bottom) : (W < 560 ? 12 : 16);
+  GB.side = short && W > H * 1.3 && !FRAME; document.body.classList.toggle('gside', GB.side && !CLEAN);
+  LY.low = TUNEDEF.low < MIDC ? 1.25 : 0; LY.tab = tabWanted() ? 4.3 : 0; const pf = 10.2 + LY.low + LY.tab;
+  GB.fr = 20; let s;
+  if (GB.side) {         // a phone on its side: the page on the left, above the goal box; the neck on the right, above the Menu
+    const sl = sideIn('L'), sr = sideIn('R');
+    LY.top = CLEAN ? 12 + st : st + 52; LY.reserve = CLEAN ? 12 : margin + 64 + 30;     // the goal box is narrower here: room for its words on two lines
+    LY.px = Math.round(side + sl); LY.pw = Math.round(W * .48 - LY.px);
+    GB.x = Math.round(LY.px + LY.pw + side); GB.w = Math.round(W - sr - side - GB.x);
+    const top = st + 10 + GB.fr, bot = CLEAN ? H - 12 : H - margin - 58;      // below the neck: one line of words or a row of choices, beside the Menu
+    GB.rowH = Math.round(clamp((bot - top) / 6, 30, 64)); GB.h = GB.rowH * 6; GB.y = Math.round(top + Math.max(0, bot - top - GB.h) * .5);
+    const avail = H - LY.top - LY.reserve; s = Math.min(22, avail / pf, (LY.pw - 10) / 20);
+    LY.s = s = Math.max(9, s); LY.ph = Math.round(pf * s); LY.py = Math.round(LY.top + Math.max(0, avail - LY.ph) * .3);
+  } else {               // the page above, the neck below, where the keys are on the piano
+    const tbH = CLEAN || short || W >= 700 ? 0 : 34;
+    LY.top = CLEAN ? (short ? 12 : 24) + st : st + (short ? 52 : 62) + tbH;
+    LY.reserve = CLEAN ? (short ? 12 : 24) : margin + 64 + (short ? 8 : W < 600 ? 72 : 62);
+    const avail = H - LY.top - LY.reserve;
+    LY.pw = Math.min(W - 2 * side, 1240); LY.px = Math.round((W - LY.pw) / 2);
+    GB.w = Math.min(W - 2 * side, TWO ? 900 : 760); GB.x = Math.round((W - GB.w) / 2);
+    GB.rowH = TWO ? Math.round(clamp(avail * .065, 46, 62)) : 44; GB.h = GB.rowH * 6;
+    const tall = TWO && portrait && avail > 760;
+    s = TWO ? (portrait ? Math.min(tall ? 40 : 30, (LY.pw - 10) / (tall ? 24 : 30)) : Math.min(24, (LY.pw - 10) / 48)) : Math.min(23, W / 17);
+    s = Math.min(s, (avail - GB.h - GB.fr - 14) / pf); LY.s = s = Math.max(9, s); LY.ph = Math.round(pf * s);
+    GB.y = Math.round(H - LY.reserve - GB.h);
+    const room = GB.y - GB.fr - 10 - LY.top - LY.ph; LY.py = Math.round(LY.top + Math.max(0, room) * (TWO && portrait ? .5 : .4));
+  }
+  LY.yB = LY.py + 6.6 * s; LY.hx = 4.4 * s; LY.beatW = (TWO && !GB.side ? 2.45 : 2.05) * s * (TUNEDEF.eighths ? 1.45 : 1);
+  LY.barPad = .9 * s; spanLayout();
+  // the checks and the Just watch ring read the neck as "the keys"
+  LY.kx = GB.x; LY.ky = GB.y; LY.kw = GB.w; LY.kh = GB.h; LY.lp = GB.fr; LY.wi = LY.wiT = 0; LY.whites = []; LY.blacks = [];
+  gGeom(); bakeAll(); LY.vx = LY.vxT = panFor(Math.max(0, STEPST ? STEPST.n : 0), true);
+}
+// the frets close up towards the body as a real neck's do: each fret is 2^(−1/12) of the one before
+function gGeom() {
+  const nameW = Math.round(clamp(GB.rowH * .62, 22, 32)), openW = Math.round(clamp(GB.w * .13, 48, 76)), nutW = Math.round(Math.max(5, GB.rowH * .14));
+  GB.nameW = nameW; GB.openX = GB.x + nameW; GB.nutX = GB.openX + openW; GB.nutW = nutW;
+  const A = GB.w - nameW - openW - nutW, r = 2 ** (-1 / 12); let sum = .35 * r ** 5; for (let n = 0; n < 5; n++) sum += r ** n;
+  const w1 = A / sum; GB.fx = [GB.nutX + nutW]; for (let n = 1; n <= 5; n++) GB.fx.push(GB.fx[n - 1] + w1 * r ** (n - 1));    // fx[n]: fret wire n (fx[0], the nut's edge)
+}
+const gRowY = s => GB.y + (s - .5) * GB.rowH;
+// a tap on the neck: its string (1 is the top row, the high e) and fret (0 left of the nut)
+function gAt(x, y) {
+  if (x < GB.x || x > GB.x + GB.w || y < GB.y - 6 || y > GB.y + GB.h + 6) return null;
+  const s = clamp(Math.floor((y - GB.y) / GB.rowH) + 1, 1, 6); let f = 0;
+  if (x >= GB.nutX + GB.nutW * .5) { f = 5; for (let n = 1; n <= 5; n++) if (x < GB.fx[n]) { f = n; break; } }
+  if (STEPST.id === 'strings' || STEPST.id === 'open') f = 0;       // the first steps play each string open, wherever it is tapped
+  return { s, f, m: GOPEN[s] + f + 12 };
+}
+// where a note is played: the space behind its fret (the fingertip goes just behind the wire), or left of the nut for an open string
+function gRect(m, p) {
+  p = p || gPos(m); if (!p) return null; const x0 = p.f ? GB.fx[p.f - 1] : GB.openX, x1 = p.f ? GB.fx[p.f] : GB.nutX, y = GB.y + (p.s - 1) * GB.rowH;
+  return { m, x: x0, y, w: x1 - x0, h: GB.rowH, cx: p.f ? x0 + (x1 - x0) * .6 : (x0 + x1) / 2, cy: y + GB.rowH / 2, s: p.s, f: p.f, vis: true };
+}
+const gStr = s => [0, 1.1, 1.4, 1.8, 2.4, 2.9, 3.5][s] * clamp(GB.rowH / 46, .8, 1.3);
+
+// ── the baked neck: the headstock end with the names, the nut, the rosewood board, the frets and the dots at 3 and 5
+function gBake() {
+  const w = GB.w + 4, h = GB.h + GB.fr + 8, oy = GB.fr + 4; let g; [bakeNeck, g] = mk(w, h);
+  const X = x => x - GB.x + 2, k = GB.rowH;
+  g.fillStyle = '#120d0a'; g.beginPath(); g.roundRect ? g.roundRect(0, oy - 4, w, GB.h + 8, 10) : g.rect(0, oy - 4, w, GB.h + 8); g.fill();
+  const hs = g.createLinearGradient(0, oy, 0, oy + GB.h); hs.addColorStop(0, '#3a2516'); hs.addColorStop(1, '#2a1a10'); g.fillStyle = hs; g.fillRect(X(GB.openX), oy, GB.nutX - GB.openX, GB.h);
+  const bd = g.createLinearGradient(0, oy, 0, oy + GB.h); bd.addColorStop(0, '#2e1d14'); bd.addColorStop(.5, '#3b2519'); bd.addColorStop(1, '#2a1a12'); g.fillStyle = bd; g.fillRect(X(GB.fx[0]), oy, GB.x + GB.w - GB.fx[0], GB.h);
+  for (let i = 0; i < 26; i++) { const y = oy + ((i * 37.3) % GB.h); g.strokeStyle = `rgba(0,0,0,${.08 + (i % 4) * .03})`; g.lineWidth = 1 + (i % 2); g.beginPath(); g.moveTo(X(GB.fx[0]), y); g.bezierCurveTo(X(GB.fx[2]), y + 3, X(GB.fx[4]), y - 3, w, y + 1); g.stroke(); }
+  // the dots, where a real neck has them: between frets 2 and 3, and 4 and 5, in the middle of the board
+  g.fillStyle = 'rgba(236,226,206,.55)'; for (const n of [3, 5]) { g.beginPath(); g.arc(X((GB.fx[n - 1] + GB.fx[n]) / 2), oy + GB.h / 2, Math.max(3, k * .14), 0, 7); g.fill(); }
+  for (let n = 1; n <= 5; n++) { const x = X(GB.fx[n]); g.fillStyle = '#8f8a80'; g.fillRect(x - 1.5, oy, 3, GB.h); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x - .5, oy, 1, GB.h); }
+  g.fillStyle = '#ece2c8'; g.fillRect(X(GB.nutX), oy - 2, GB.nutW, GB.h + 4); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(X(GB.nutX) + GB.nutW - 1.5, oy - 2, 1.5, GB.h + 4);
+  // the names, always: e B G D A E, top to bottom
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${Math.round(clamp(k * .36, 13, 19))}px Inter, system-ui, sans-serif`;
+  for (let s = 1; s <= 6; s++) { g.fillStyle = '#f3e6c8'; g.fillText(GNAME[s], X(GB.x + GB.nameW / 2) - 1, oy + (s - .5) * k + 1); }
+  gBakeMarks();
+}
+// every note of first position marked on its place, in the stage's style (as the piano's keys are)
+function gBakeMarks() {
+  const w = GB.w + 4, h = GB.h + GB.fr + 8; let g; [bakeMarks, g] = mk(w, h);
+  if (!VIS.labels || VIS.stage === 4) return; const br = Math.min(GB.rowH * .27, 13), oy = GB.fr + 4;
+  for (const m in GPOS) { const r = gRect(+m), x = r.cx - GB.x + 2, y = r.cy - GB.y + oy;
+    if (VIS.stage <= 2) badge(g, +m, x, y, br, VIS.stage);
+    else if (VIS.stage === 5) { g.fillStyle = 'rgba(243,236,221,.9)'; g.beginPath(); g.arc(x, y, br * .95, 0, 7); g.fill(); g.fillStyle = '#3a3024'; g.font = `600 ${Math.round(br * 1.2)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(noteOf(+m).letter, x, y + .5); }
+    else { g.beginPath(); g.arc(x, y, br * .42, 0, 7); g.fillStyle = colOf(+m); g.fill(); } }
+}
+// ── a frame of the neck: the board, the strings (a plucked one shakes, more at the middle, dying away), the marks, the glow, the fingers
+function drawGuitar(g, t) {
+  const oy = GB.fr + 4; g.drawImage(bakeNeck, GB.x - 2, GB.y - oy, bakeNeck.width / DPR, bakeNeck.height / DPR);
+  const xe = GB.x + GB.w, p = .5 + .5 * Math.sin(t * 5.2);
+  for (let s = 1; s <= 6; s++) {
+    const y = gRowY(s), th = gStr(s), wound = s >= 4, col = wound ? '#c8a46c' : '#dcd7cf', v = GVIB[s];
+    let amp = 0, x0 = GB.openX;
+    if (v && t >= v.t) { const age = t - v.t, tau = s >= 4 ? 1.1 : .75; amp = v.a * GB.rowH * .1 * Math.exp(-age / tau); if (v.damp && t > v.damp) amp *= Math.exp(-(t - v.damp) / .06); if (amp < .12) GVIB[s] = null; x0 = v.f ? GB.fx[v.f] : GB.nutX + GB.nutW; }
+    g.lineCap = 'round'; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = th; g.beginPath(); g.moveTo(GB.openX, y + th * .9); g.lineTo(xe, y + th * .9); g.stroke();
+    if (amp < .12) { g.strokeStyle = col; g.lineWidth = th; g.beginPath(); g.moveTo(GB.openX, y); g.lineTo(xe, y); g.stroke(); continue; }
+    g.strokeStyle = col; g.lineWidth = th; g.beginPath(); g.moveTo(GB.openX, y); g.lineTo(x0, y); g.stroke();
+    const L = (xe - x0) * 2.4, wob = Math.sin(t * 61) * .25;
+    for (const [k, al] of [[1, .5], [-1, .5], [wob, 1]]) { g.globalAlpha = al; g.beginPath(); for (let i = 0; i <= 24; i++) { const x = x0 + (xe - x0) * i / 24, yy = y + k * amp * Math.sin(Math.PI * (x - x0) / L); i ? g.lineTo(x, yy) : g.moveTo(x, yy); } g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  g.lineCap = 'butt';
+  g.drawImage(bakeMarks, GB.x - 2, GB.y - oy, bakeMarks.width / DPR, bakeMarks.height / DPR);
+  // fingertips: where a note is held, or was just played
+  for (const [m, pr] of PRESS) { let wash = pr.down ? .55 : Math.max(0, .55 - (t - pr.t) * 1.4); if (!pr.down && wash <= 0) { PRESS.delete(m); continue; }
+    const r = gRect(m, pr.pos); if (!r) continue; g.fillStyle = colOf(m, wash * .7); g.beginPath(); g.arc(r.cx, r.cy, GB.rowH * .4, 0, 7); g.fill(); }
+  // the next note: its place glows in its colour once the glow from the page has reached it (faint gold after a wait in plain print)
+  const due = VIS.glowKey, lm = VIS.lm && !VIS.lm.tab ? VIS.lm.m : -1;
+  if (due >= 0) { const r = gRect(due); if (r) {
+    const arrive = VIS.joinNote >= 0 && !TUNE.words ? clamp((t - VIS.joinT) / .45, 0, 1) : 1, R = GB.rowH * (.62 + .1 * p);
+    if (VIS.glowFaint) { g.strokeStyle = `rgba(243,198,107,${.3 + .2 * p})`; g.lineWidth = 2; g.beginPath(); g.arc(r.cx, r.cy, R * .8, 0, 7); g.stroke(); }
+    else { g.globalAlpha = arrive;
+      if (!r.f) { g.strokeStyle = colOf(due, .35 + .25 * p); g.lineWidth = gStr(r.s) + 3; g.beginPath(); g.moveTo(GB.openX, r.cy); g.lineTo(xe, r.cy); g.stroke(); }    // an open string: the whole string lights
+      const hg = g.createRadialGradient(r.cx, r.cy, 2, r.cx, r.cy, R * 1.5); hg.addColorStop(0, colOf(due, .55 + .2 * p)); hg.addColorStop(1, colOf(due, 0)); g.fillStyle = hg; g.beginPath(); g.arc(r.cx, r.cy, R * 1.5, 0, 7); g.fill();
+      g.strokeStyle = colOf(due, .75 + .25 * p); g.lineWidth = 3; g.beginPath(); g.arc(r.cx, r.cy, R * .8, 0, 7); g.stroke(); g.globalAlpha = 1; } } }
+  // a landmark: its place ringed in gold, its name over the board
+  if (lm >= 0) { const r = gRect(lm), a = clamp(1 - (t - VIS.lm.t - 5) / 1.2, 0, 1) || (VIS.lm.keep && sheetOpen() ? 1 : 0); if (r && a > 0) {
+    g.globalAlpha = a; g.strokeStyle = `rgba(243,198,107,${.6 + .35 * p})`; g.lineWidth = 2.5; g.beginPath(); g.arc(r.cx, r.cy, GB.rowH * .5, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(243,198,107,.95)'; g.font = `400 12px 'IM Fell English SC', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText(lm === MIDC ? 'middle C' : lm === GLINE ? 'the G string' : 'low G', clamp(r.cx, GB.x + 40, xe - 40), GB.y - 4); g.globalAlpha = 1; } }
+  // fingers: in first position, one finger to a fret (1 the first finger); 0 is an open string. The next note's finger is gold
+  if (VIS.fing && !(lm >= 0 && a0lm())) { const dp = due >= 0 ? gPos(due) : null; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    for (let n = 0; n <= 4; n++) { const x = n ? (GB.fx[n - 1] + GB.fx[n]) / 2 : (GB.openX + GB.nutX) / 2, on = dp && dp.f === n && !VIS.glowFaint && VIS.stage !== 4;
+      g.fillStyle = on ? 'rgba(243,198,107,.98)' : 'rgba(244,239,228,.5)'; g.font = `400 ${on ? 19 : 16}px 'Instrument Serif', Georgia, serif`; g.fillText(n, x, GB.y - 3); } }
+  if (LS.on) drawEar(g, t);
+}
+const a0lm = () => VIS.lm && !VIS.lm.tab && clamp(1 - (performance.now() / 1000 - VIS.lm.t - 5) / 1.2, 0, 1) > 0;
+// while it listens: a small ear at the end of the finger row, with the note it hears
+function drawEar(g, t) {
+  const x = GB.x + GB.w - 4, y = GB.y - 4, h = LS.heard, lv = clamp(LS.lvl * 9, 0, 1);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.font = `400 12px 'IM Fell English SC', Georgia, serif`; g.fillStyle = 'rgba(243,198,107,.9)';
+  const txt = LS.mode === 'tune' ? 'tuning' : h && t - h.t < 1.5 ? 'heard ' + h.name : 'listening'; g.fillText(txt, x, y);
+  const tw = g.measureText(txt).width; g.fillStyle = `rgba(243,198,107,${.35 + .6 * lv})`; g.beginPath(); g.arc(x - tw - 8, y - 6, 3 + 2 * lv, 0, 7); g.fill();
+}
+// the glow's way from the note on the page to its place on the neck: a bright point runs along the line, then the line fades
+function gJoin(g, t, i, a) {
+  const m = TUNE.notes[i].m, r = gRect(m); if (!r) return; let x, y;
+  if (TUNE.words) { const w = VIS.wordXY && VIS.wordXY[i]; if (!w) return; x = w[0]; y = w[1]; } else { x = screenX(noteX(i)); if (x < LY.px + LY.hx || x > LY.px + LY.pw) return; y = yOf(m) + LY.s * .7; }
+  const x2 = r.cx, y2 = r.cy, mx = GB.side ? (x + x2) / 2 : x, my = GB.side ? y : (y + y2) / 2, mx2 = GB.side ? (x + x2) / 2 : x2, my2 = GB.side ? y2 : (y + y2) / 2;
+  const e = REDUCED ? 1 : ease(clamp((t - VIS.joinT) / .45, 0, 1)), pt = u => { const v = 1 - u; return [v * v * v * x + 3 * v * v * u * mx + 3 * v * u * u * mx2 + u * u * u * x2, v * v * v * y + 3 * v * v * u * my + 3 * v * u * u * my2 + u * u * u * y2]; };
+  g.save(); g.strokeStyle = colOf(m, .85 * a); g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= 30; k++) { const [px, py] = pt(k / 30 * e); k ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke();
+  if (e < 1) { const [px, py] = pt(e); const hg = g.createRadialGradient(px, py, 0, px, py, 9); hg.addColorStop(0, colOf(m, .95)); hg.addColorStop(1, colOf(m, 0)); g.fillStyle = hg; g.beginPath(); g.arc(px, py, 9, 0, 7); g.fill(); }
+  g.restore();
+}
+// TAB under the staff: six lines, the high e on top as on the neck; each note's fret on its string's line
+const tabY = k => LY.yB + (2.95 + LY.low) * LY.s + k * .62 * LY.s;
+const tabOn = () => GTR() && !LAT && LY.tab > 0 && VIS.stage !== 4 && !TUNE.words && !TUNE.up;
+function tabClef(g) {
+  const s = LY.s; g.strokeStyle = 'rgba(43,36,28,.6)'; g.lineWidth = Math.max(1, s * .055);
+  for (let k = 0; k < 6; k++) { const y = Math.round(tabY(k)) + .5; g.beginPath(); g.moveTo(LY.px + .55 * s, y); g.lineTo(LY.px + LY.hx + .2 * s, y); g.stroke(); }
+  g.beginPath(); g.moveTo(LY.px + .55 * s, tabY(0)); g.lineTo(LY.px + .55 * s, tabY(5)); g.stroke();
+  g.fillStyle = ink; g.font = `700 ${Math.round(s * .78)}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  ['T', 'A', 'B'].forEach((c, i) => g.fillText(c, LY.px + 1.9 * s, tabY(.8 + i * 1.7)));
+}
+function tabLines(g, x0, x1) { const s = LY.s; g.strokeStyle = 'rgba(43,36,28,.6)'; g.lineWidth = Math.max(1, s * .055); for (let k = 0; k < 6; k++) { const y = Math.round(tabY(k)) + .5; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); } }
+function tabNum(g, n, x, due) {
+  const p = gPos(n.m); if (!p) return; const s = LY.s, y = tabY(p.s - 1), fs = Math.round(Math.max(9, s * .74)), tx = String(p.f);
+  g.font = `600 ${fs}px Inter, system-ui, sans-serif`; const tw = g.measureText(tx).width; g.fillStyle = paperCol; g.fillRect(x - tw / 2 - s * .14, y - fs * .52, tw + s * .28, fs * 1.04);
+  g.fillStyle = due ? '#8a5a12' : ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tx, x, y + fs * .04);
+}
+// Name the strings: the memory line in place of notes, one word to a string, low to high; each word lights as its string is played
+const GWORDS = ['Eddie', 'Ate', 'Dynamite,', 'Good', 'Bye', 'Eddie'];
+function drawWords(g, t) {
+  const s = LY.s, x0 = LY.px, y0 = LY.py, w = LY.pw, h = LY.ph; g.fillStyle = paperCol; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, Math.min(14, s * .8)) : g.rect(x0, y0, w, h); g.fill();
+  g.fillStyle = 'rgba(43,36,28,.6)'; g.font = `400 ${Math.round(clamp(s * .78, 11, 16))}px 'IM Fell English SC', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('the six strings, from the thickest', x0 + w / 2, y0 + h * .17);
+  const fs = Math.round(clamp(Math.min(w / 8.4, h / 4.4), 18, 56)), p = .5 + .5 * Math.sin(t * 5.2); g.font = `400 ${fs}px 'Instrument Serif', Georgia, serif`;
+  const lines = [[0, 1, 2], [3, 4, 5]], sp = fs * .32; VIS.wordXY = [];
+  lines.forEach((ln, li) => { const ws = ln.map(i => g.measureText(GWORDS[i]).width), tot = ws.reduce((a, b) => a + b, 0) + sp * (ln.length - 1); let x = x0 + (w - tot) / 2; const y = y0 + h * (li ? .76 : .48);
+    ln.forEach((i, k) => { const m = GUP.strings[i], due = i === VIS.glowNote, done = i < VIS.doneN, wd = GWORDS[i], fw = g.measureText(wd[0]).width;
+      if (due) { g.fillStyle = colOf(m, .22 + .2 * p); g.fillRect(x - fs * .12, y + fs * .3, ws[k] + fs * .24, fs * .12); }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = done || due ? colOf(m, 1) : 'rgba(43,36,28,.25)'; g.fillText(wd[0], x, y);
+      g.fillStyle = done || due ? ink : 'rgba(43,36,28,.25)'; g.fillText(wd.slice(1), x + fw, y);
+      VIS.wordXY[i] = [x + ws[k] / 2, y + fs * .45]; x += ws[k] + sp; }); });
+}
+
 // ═════ e-steps.js
 // ───────────────────────────────────────────── the five steps, the same for every phrase: Hear it, Find it, Keep time, Read it, By heart.
 // A tune is a list of units (a.core.js): its phrases one by one, two phrases joined, the whole tune by heart, then the whole tune from plain black print.
 let STEPS = [];
-const unitName = (u, T = TUNEDEF) => u.kind === 'up' ? 'Up is right' : u.kind === 'phrase' || u.kind === 'same' ? `Phrase ${u.ph[0] + 1}` : u.kind === 'join' ? `Phrases ${u.ph[0] + 1} and ${u.ph[1] + 1}` : u.kind === 'whole' ? 'The whole tune by heart' : 'The whole tune from print';
+const unitName = (u, T = TUNEDEF) => u.kind === 'up' ? 'Up is right' : u.kind === 'gup' ? 'Strings and frets' : u.kind === 'phrase' || u.kind === 'same' ? `Phrase ${u.ph[0] + 1}` : u.kind === 'join' ? `Phrases ${u.ph[0] + 1} and ${u.ph[1] + 1}` : u.kind === 'whole' ? 'The whole tune by heart' : 'The whole tune from print';
 const NEWV = { half: 'the half note', move: 'a sixth note, A, and your hand’s first move', three: 'three beats in a bar', whole: 'the whole note', eighth: 'the eighth note' };
+const newv = k => GTR() && k === 'move' ? 'a sixth note, A' : NEWV[k];        // the guitar stays in first position: no hand moves
+// where a note is on the guitar, in words
+const gWhere = m => { const p = gPos(m); return !p ? '' : p.f ? `fret ${p.f} on the ${GLONG[p.s]} string` : `the open ${GLONG[p.s]} string`; };
 // the why behind each step: on demand from the (i), never by itself. Per tune, one card per phrase for Hear it
 const STORY = {
   ode: [['Ode to Joy', 'Beethoven wrote this tune for the last part of his Ninth Symphony, first played in Vienna in 1824. It has four phrases of four bars. You learn them one at a time, each in five steps, then join them. This first one uses five keys next to each other, so your hand never has to move.'],
@@ -1081,14 +1641,40 @@ const STORY = {
     ['Phrase 3 is phrase 1', 'The dance starts again. You already know this one.'],
     ['Phrase 4', 'Like phrase 2, but at the end it comes home to C.']]
 };
+// the cards that speak of keys and hands, for the guitar (every place checked in notes/arrangement-guitar.md)
+const GSTORY = {
+  ode: { 0: ['Ode to Joy', 'Beethoven wrote this tune for the last part of his Ninth Symphony, first played in Vienna in 1824. It has four phrases of four bars. You learn them one at a time, each in five steps, then join them. On the guitar this first one uses three strings, A, D and G, and only the first three frets.'],
+    2: ['Phrase 3, the middle', 'The same notes in a new order, and one reach: at the end, a low G, fret 3 on the low E string, the thickest. Then back to C.'] },
+  twinkle: { 0: ['Twinkle', 'A French song, “Ah! vous dirai-je, maman”, printed in Paris in 1761. Mozart wrote twelve variations on it; in English it is Twinkle, Twinkle. New in this tune: a sixth note, A: fret 2 on the G string, with your second finger.'],
+    1: ['Phrase 2', 'Four notes stepping down, played twice: G, F, E, D. The open G string, then frets 3 and 2 on the D string, then the open D.'] },
+  morning: { 0: ['Morning Mood', 'Edvard Grieg wrote it for Ibsen’s play Peer Gynt, first staged in 1876: the sun coming up, on a flute. New in this tune: three beats in a bar. Count 1 2 3. This tune has no F.'] },
+  largo: { 2: ['Phrase 3, the middle', 'The tune lifts to the B string: C is fret 1 there, and B is the open string.'], 4: ['Phrase 5 is phrase 1', 'Back down: the opening once more.'],
+    5: ['Phrase 6, the top', 'It starts like phrase 1, then climbs higher than anything so far: C and D on the B string, then E, the open high e string.'] },
+  minuet: { 0: ['Minuet in G', 'A dance in three, from the music book kept for Anna Magdalena Bach in 1725. It is now thought to be by Christian Petzold. We play it in C. New in this tune: the eighth note, two to a beat, joined by a beam. Bar 3 climbs to the open B string; bar 4 starts on C, fret 1 on the B string.'],
+    1: ['Phrase 2', 'Down the steps, then down to B: fret 2 on the A string, with your second finger. It ends on D, waiting: not home yet.'] }
+};
+const GWHY = {
+  strings: ['Six strings', ['A guitar in standard tuning has six strings, E A D G B E from the thickest to the thinnest. One line helps you remember them: Eddie Ate Dynamite, Good Bye Eddie.', 'The neck here is drawn as TAB draws it: the thinnest string, the high e, on top. On your guitar it is the one nearest the floor.']],
+  fret: ['What a fret is', 'A fret is one of the metal bars across the neck. Press a string just behind one and the part that rings is shorter, so it sounds higher: each fret is a half step. Fret 2 on the B string would be C sharp, which these tunes do not use.'],
+  open: ['An open string', 'A string played with no finger on it is an open string; TAB writes it 0. The open G string is the note on the G line, the line the treble clef curls round. Guitar music is written an octave above how it sounds, so each note on the page sounds an octave lower than on a piano.'],
+  fretted: ['Your first fretted note', 'Press the D string just behind fret 2 with your second finger, and it sounds E: the bottom line of the page, and the first note of Ode to Joy. In first position each finger looks after one fret: first finger fret 1, second fret 2, third fret 3, little finger fret 4.']
+};
 function whyFor(id) {
-  const T = TUNEDEF, k = UNIT.ph ? UNIT.ph[0] : 0;
+  const T = TUNEDEF, k = UNIT.ph ? UNIT.ph[0] : 0, G = GTR();
+  if (G && GWHY[id]) return GWHY[id];
+  if (G && (id === 'hear' || id === 'same') && GSTORY[T.id] && GSTORY[T.id][k]) return GSTORY[T.id][k];
+  if (G && id === 'find') return ['Same colour, same shape', 'Every note has one colour and one shape, and keeps them on the page and on the neck: E is a yellow triangle in both places. The numbers over the neck are your fingers: in first position, fret 1 is your first finger, fret 2 your second, fret 3 your third. 0 is an open string: no finger.'];
+  if (G && id === 'read') return UNIT.kind === 'print' ? ['From plain print', 'This is how the tune looks in any book of music: black notes, no colours, no letters, no TAB, and the neck stays dark. Play it all the way through and the tune is yours.'] :
+    ['Reading', `The neck stays dark now; only the page shows what comes next.${LY.tab ? ' The TAB under the staff says the string and the fret, until the print goes plain.' : ''} If you play another note, a pale note shows on the page where you played, with an arrow to the right one.`];
+  if (G && id === 'thru') return ['Play it through', ['The whole tune, from the first note to the last. The music waits for each right note, then moves on; a wrong note sounds softly and changes nothing. There is no clock, and no way to fail.',
+    'Choose how much help the page gives. <b>Colours</b>: each note in its colour and shape, with its letter, and its place on the neck glows. <b>Letters</b>: black notes with their letter names underneath. <b>Plain print</b>: as in any book of music, and the neck stays dark; wait a few seconds and the place lights faintly.',
+    'With a guitar in your hands, <b>Listen to my guitar</b> in the Menu lets you play it on yours.']];
   if (id === 'up') return ['Up is right', 'On the page, a note higher up sounds higher. On the keys, higher is further to the right. Each line and each space of the page is the next white key: step up one, move one key right.'];
   if (id === 'hear' || id === 'same') return (STORY[T.id] || [])[k] || [T.title, ''];
   if (id === 'find') return ['Same colour, same shape', 'Every note has one colour and one shape, and keeps them on the page and on its key: E is a yellow triangle in both places. The numbers on the keys are your fingers: 1 is the thumb.'];
   if (id === 'time') { const ls = new Set(T.phrases.flat().map(n => n[1]));
     return ['How long', [`A soft tick marks each beat; a higher tick starts each bar of ${T.beats}. The music does not wait here, so start slow.`,
-      [ls.has(.5) ? 'Two eighth notes, joined by a beam, share one beat.' : '', 'A black note lasts one beat.', ls.has(2) ? 'An open note with a stem lasts two: hold its key, and it fills as you hold.' : '', ls.has(3) ? 'With a dot, it lasts three.' : '', ls.has(4) ? 'An open note with no stem (a whole note) lasts four.' : ''].filter(Boolean).join(' ')]]; }
+      [ls.has(.5) ? 'Two eighth notes, joined by a beam, share one beat.' : '', 'A black note lasts one beat.', ls.has(2) ? `An open note with a stem lasts two: hold ${G ? 'the string down' : 'its key'}, and it fills as you hold.` : '', ls.has(3) ? 'With a dot, it lasts three.' : '', ls.has(4) ? 'An open note with no stem (a whole note) lasts four.' : ''].filter(Boolean).join(' ')]]; }
   if (id === 'read') return UNIT.kind === 'print' ? ['From plain print', 'This is how the tune looks in any book of music: black notes, no colours, no letters, and the keys stay dark. Play it all the way through and the tune is yours.'] :
     ['Reading', 'The keys stay dark now; only the page shows what comes next. One step higher on the page is the next white key to the right. If you play another key, a pale note shows on the page where you played, with an arrow to the right one.'];
   if (id === 'thru') return ['Play it through', ['The whole tune, from the first note to the last. The music waits for each right note, then moves on; a wrong key sounds softly and changes nothing. There is no clock, and no way to fail.',
@@ -1106,6 +1692,14 @@ const WHY = {
     'hangs below two short lines, four keys left of C.'],
   lowg: ['Low G', 'Below middle C there is a second short line; the note just under it is the G below middle C, four white keys to the left. Your thumb reaches down to it and comes back to C.']
 };
+// the landmarks on the guitar: the same lines on the page, and where each is on the neck
+const GLM = {
+  midc: ['Middle C, your first landmark', 'On the page, middle C sits on its own short line below the five, called a ledger line. Guitar music is written an octave higher than it sounds, so on the guitar this C is fret 3 on the A string, with your third finger. Every other note can be found by stepping up or down from a landmark.'],
+  g: ['The G line, your second landmark', 'The treble clef is a fancy letter G: its curl wraps round the second line from the bottom, and that line is G. On the guitar it is the open G string: no finger at all.'],
+  lowg: ['Low G', 'Below middle C there is a second short line; the note just under it is a low G. On the guitar it is fret 3 on the low E string, the thickest, with your third finger.'],
+  tab: ['TAB', 'Under the staff: TAB. Six lines for the six strings, the high e on top, as on the neck. The number on a line is the fret to play; 0 is the open string. Many guitar books print both. TAB goes when the print goes plain, so that the staff alone is read.'],
+  short: ['sits on its own short line below the five: fret 3 on the A string.', 'is the second line up: the open G string.', 'hangs below two short lines: fret 3 on the low E string.']
+};
 let STEPST = { i: 0, id: 'up', n: 0, round: 0, phase: 'ready', ok: 0, t0: 0, spb: .6, sched: [], judged: [], gen: 0 };
 const sayEl = $('#say'), sayB = $('#sayB'), sayW = $('#sayW'), sheetEl = $('#sheet'), pillEl = $('#pill'), chipsEl = $('#chips');
 const SAY = { kick: '', goal: '', fn: null, why: null };
@@ -1113,7 +1707,7 @@ let started = false;
 function start() { if (started) return; started = true; document.body.classList.add('started'); }
 function kickBase(extra) {
   const u = UNIT, st = STEPS[STEPST.i], n = STEPS.length;
-  const head = u.kind === 'up' ? 'Before you start' : u.kind === 'whole' || u.kind === 'print' ? 'The whole tune' : unitName(u);
+  const head = u.kind === 'up' || u.kind === 'gup' ? 'Before you start' : u.kind === 'whole' || u.kind === 'print' ? 'The whole tune' : unitName(u);
   return [head, n > 1 ? `Step ${STEPST.i + 1} of ${n}` : '', st ? st.name : '', extra || ''].filter(Boolean).join(' · ');
 }
 // one goal at a time, verb first; a kicker says which phrase and step; one button; the why waits behind the (i)
@@ -1129,7 +1723,8 @@ function say(goal, btn, opts = {}) {
 }
 // Just watch says what it is doing, not what to tap
 function watchWords(g) {
-  const R = [[/^Drag the note up the page/, 'Dragging the note up the page'], [/^Tap Listen to hear (.*)/, 'Listening to $1'], [/^Tap Listen: (.*)/, 'Listening: $1'], [/^Tap the glowing key/, 'Playing each glowing key'],
+  const R = [[/^Drag the note up the page/, 'Dragging the note up the page'], [/^Tap Listen to hear (.*)/, 'Listening to $1'], [/^Tap Listen: (.*)/, 'Listening: $1'], [/^Tap the glowing key/, 'Playing each glowing key'], [/^Tap the glowing note/, 'Playing each glowing note'], [/^Tap the glowing string/, 'Playing each string, low to high'], [/^Tap the glowing fret/, 'Playing each glowing fret'],
+    [/^Tap the open G string/, 'Playing the open G string'], [/^Tap fret 2 on the D string/, 'Playing fret 2 on the D string'], [/^Tap the string and fret for each note/, 'Reading each note from the page'],
     [/^Tap Start, then tap each note at the line/, 'Keeping time with the line'], [/^Tap each note as it reaches the line/, 'Playing each note as it reaches the line'], [/^Tap the key for each note on the page/, 'Reading each note from the page'],
     [/^Tap it again from plain black print/, 'Once more, from plain black print'], [/^Tap Next for (.*)/, 'Next: $1'], [/^Tap Next to (.*)/, 'Next: $1'], [/^Tap Again.*/, 'Once more'], [/^Play /, 'Playing ']];
   for (const [a, b] of R) if (a.test(g)) return g.replace(a, b); return g;
@@ -1161,7 +1756,7 @@ function chips(list, onPick) {
 // the Menu's top: this part's steps as one row of five, then Tunes and parts (a panel with every tune and every part of this one)
 function stepList() {
   const el = $('#stepList'); if (!el) return; const T = TUNEDEF, free = STEPST.id === 'free';
-  const lbl = `<div class="lbl">${esc(UNIT.kind === 'up' ? 'Before you start' : unitName(UNIT))}</div>`;
+  const lbl = `<div class="lbl">${esc(UNIT.kind === 'up' || UNIT.kind === 'gup' ? 'Before you start' : unitName(UNIT))}</div>`;
   const steps = STEPS.length > 1 ? lbl + `<div class="pills">` + STEPS.map((s, i) => `<button data-x data-go="${i}" class="${i === STEPST.i && !free ? 'cur' : ''} ${isDone(T.id, UNIT.id + '.' + s.id) ? 'done' : ''}" aria-label="Step ${i + 1}: ${s.name}"><b>${i + 1}</b><span>${s.name}</span></button>`).join('') + `</div>` : '';
   const tunes = `<button data-x id="bTunes" aria-label="Tunes and parts: choose a tune or a part of this one"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="t">Tunes and parts<small>${esc(T.title)}</small></span></button>`;
   const thru = STEPST.id === 'thru', back = `<div class="lbl">Play it through</div><button data-x id="bBack" aria-label="Back to the lesson: ${esc(T.title)}"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="t">Back to the lesson<small>${esc(T.title)}${learned(T.id) ? ' · yours' : ''}</small></span></button>`;
@@ -1180,15 +1775,16 @@ function openTunes(mode) {
   const tl = TUNES.map((x, i) => { const n = x.units.filter(u => unitDone(x, u)).length, cur = i === CUR.t && !th, pt = !!PREF.thru[x.id];
     if (th) return `<li class="${i === CUR.t ? 'cur' : ''}"><button data-tune="${i}" class="${pt ? 'done' : ''}" aria-label="Play ${esc(x.title)} through${pt ? ', played through before' : ''}"><i>${i + 1}</i><span><b>${esc(x.title)}</b><small>${esc(x.by)} · ${nN(x)} notes</small></span><em>${pt ? '✓' : playSvg}</em></button></li>`;
     const parts = cur ? `<div class="parts">${x.units.map((u, k) => `<button data-unit="${k}" class="${k === CUR.u && STEPST.id !== 'free' && STEPST.id !== 'thru' ? 'cur' : ''} ${unitDone(x, u) ? 'done' : ''}">${unitDone(x, u) ? '✓ ' : ''}${esc(unitName(u, x))}</button>`).join('')}</div>` : '';
-    return `<li class="${cur ? 'cur' : ''}"><button data-tune="${i}" class="${learned(x.id) ? 'done' : ''}"><i>${i + 1}</i><span><b>${esc(x.title)}</b><small>${esc(x.by)} · new: ${NEWV[x.newThing]}</small></span><em>${learned(x.id) ? '✓' : n ? `${n} of ${x.units.length}` : ''}</em></button>`
+    return `<li class="${cur ? 'cur' : ''}"><button data-tune="${i}" class="${learned(x.id) ? 'done' : ''}"><i>${i + 1}</i><span><b>${esc(x.title)}</b><small>${esc(x.by)} · new: ${newv(x.newThing)}</small></span><em>${learned(x.id) ? '✓' : n ? `${n} of ${x.units.length}` : ''}</em></button>`
       + `<button data-thru="${i}" class="thru ${pt ? 'done' : ''}" aria-label="Play ${esc(x.title)} through, start to finish${pt ? ': played through before' : ''}">${pt ? '<i>✓</i>' : playSvg}<span>Play it through</span></button>${parts}</li>`; }).join('');
-  glEl.innerHTML = th ? `<button class="x" aria-label="Close">×</button><div class="kk">Play it through</div><h2>Play a whole tune</h2><p>From the first note to the last. The music waits for each right note, then moves on.</p><ol class="tunes thru">${tl}</ol>`
+  glEl.innerHTML = th ? `<button class="x" aria-label="Close">×</button><div class="kk">Play it through</div><h2>Play a whole tune</h2><p>From the first note to the last. The music waits for each right note, then moves on.</p><ol class="tunes thru">${tl}</ol>${GTR() && listenCan() ? `<p class="ear">A guitar in your hands? <button class="b" id="glEar">Listen to my guitar</button></p>` : ''}`
     : `<button class="x" aria-label="Close">×</button><div class="kk">Tunes and parts</div><h2>Five tunes</h2><p>Each brings one new thing. Your progress stays on this device.</p><ol class="tunes">${tl}</ol>`;
   glArm = true; glEl.classList.add('open', 'list'); glEl.removeAttribute('inert'); glEl.setAttribute('aria-hidden', 'false'); glEl.querySelector('.x').onclick = () => closeGl();
   const tap = f => b => b.onclick = () => { start(); sound.unlock(); if (WATCH.on) watchStop(true); closeGl(); feel('tap'); f(b); };
   glEl.querySelectorAll('[data-tune]').forEach(tap(b => th ? goThru(+b.dataset.tune) : pickTune(+b.dataset.tune)));
   glEl.querySelectorAll('[data-thru]').forEach(tap(b => goThru(+b.dataset.thru)));
   glEl.querySelectorAll('[data-unit]').forEach(tap(b => goUnit(CUR.t, +b.dataset.unit)));
+  if ($('#glEar')) $('#glEar').onclick = () => { closeGl(); listenPanel(() => openTunes('thru')); };
   setTimeout(() => { const b = glEl.querySelector('li.cur [data-tune]'); if (b) b.focus({ preventScroll: true }); }, 50);
 }
 // the bar across the top: the whole tune, phrase by phrase; gold when a phrase is yours, outlined while it is on the page; tap one to go there
@@ -1212,12 +1808,13 @@ function goUnit(t, u, si = 0) {
   const tuneChanged = t !== CUR.t; setUnit(t, u); STEPS = unitSteps(UNIT).map(id => ({ id, name: STEPDEF[id] }));
   if (tuneChanged) { VIS.fing = PREF.fing; layout(); } else { spanLayout(); LY.wiT = winTarget(); LY.vx = LY.vxT = 0; }
   go(si);
-  if (!TWO && Math.abs(LY.wiT - LY.wi) > .01 && STEPST.id !== 'free') { const homeW = dOf(LY.home) - dOf(LY.bLo);
+  if (!TWO && !GTR() && Math.abs(LY.wiT - LY.wi) > .01 && STEPST.id !== 'free') { const homeW = dOf(LY.home) - dOf(LY.bLo);
     pill(LY.wiT === homeW ? 'The keys slide back home: thumb on <b>middle&nbsp;C</b>.' : LY.wiT < LY.wi ? 'The keys slide over: this phrase reaches <b>below middle&nbsp;C</b>.' : 'The keys slide up: this phrase <b>climbs higher</b>.', 4600); }
 }
 function go(i) {
   clearStep(); STEPST.i = clamp(i, 0, STEPS.length - 1); STEPST.id = STEPS[STEPST.i].id; STEPST.t0 = performance.now() / 1000;
-  ({ thru: enterThru, up: enterUp, hear: enterHear, find: enterFind, time: enterTime, read: enterRead, heart: enterHeart, same: enterSame })[STEPST.id]();
+  if (UNIT.kind === 'gup') { TUNE = gupSpan(TUNEDEF, STEPST.id); spanLayout(); LY.vx = LY.vxT = 0; }      // each first guitar step has its own few notes
+  ({ strings: enterG, fret: enterG, open: enterG, fretted: enterG, thru: enterThru, up: enterUp, hear: enterHear, find: enterFind, time: enterTime, read: enterRead, heart: enterHeart, same: enterSame })[STEPST.id]();
   if (WATCH.on) watchStep();
 }
 // on from a finished step: the next step, the next unit, or the end of the tune
@@ -1237,6 +1834,7 @@ function showDue(keys = true) {
 }
 // the hand moves: say so once per step, the first time a note asks for a new hand position (the finger numbers glide there in gold)
 function handSay(d) {
+  if (GTR()) return;          // the guitar stays in first position
   if (!d || WATCH.on && STEPST.id !== 'find' && STEPST.id !== 'thru') return; const prev = TUNE.notes[d.i - 1], h = d.h || 'home';
   if (!prev || (prev.h || 'home') === h || !HANDS[h]) return; STEPST.saidH = STEPST.saidH || {}; if (STEPST.saidH[h] || !['find', 'hear', 'same', 'thru'].includes(STEPST.id)) return;
   STEPST.saidH[h] = 1; pill(HANDS[h].say, 4200);
@@ -1247,14 +1845,16 @@ function unitEnd(extra) {
   const nx = TUNEDEF.units[CUR.u + 1];
   if (!nx) { finishTune(); return; }
   if (TUNEDEF.id === 'ode' && UNIT.id === 'p1' && !WATCH.on && !PREF.seen.win) { PREF.seen.win = true; savePref(); firstWin(); }
-  const what = UNIT.kind === 'phrase' || UNIT.kind === 'same' ? `phrase ${UNIT.ph[0] + 1} is yours` : UNIT.kind === 'join' ? 'both are yours' : 'by heart';
+  const what = UNIT.kind === 'phrase' || UNIT.kind === 'same' ? `phrase ${UNIT.ph[0] + 1} is yours` : UNIT.kind === 'join' ? 'both are yours' : UNIT.kind === 'gup' ? 'ready to play' : 'by heart';
   const to = nx.kind === 'phrase' || nx.kind === 'same' ? `phrase ${nx.ph[0] + 1}` : nx.kind === 'join' ? `phrases ${nx.ph[0] + 1} and ${nx.ph[1] + 1} together` : nx.kind === 'whole' ? 'the whole tune by heart' : 'the whole tune from print';
   say(`Tap Next for ${to}`, ['Next', nextStep], { done: 1, extra: extra || what });
 }
 // a landmark, the first time it matters: a line of words, the line glowing on the page and the key outlined, the card behind the (i)
 function landmark(k) {
   if (PREF.seen[k]) return false; PREF.seen[k] = true; savePref(); STEPST.whyK = k;
-  VIS.lm = { m: k === 'g' ? GLINE : k === 'midc' ? MIDC : LOWG, t: performance.now() / 1000, keep: true };
+  VIS.lm = { m: k === 'tab' ? -1 : k === 'g' ? GLINE : k === 'midc' ? MIDC : LOWG, tab: k === 'tab', t: performance.now() / 1000, keep: true };
+  if (GTR()) { pill({ midc: '<b>Middle C</b> is next: its own short line, and fret 3 on the A string. Tap <b>i</b> for more.', g: '<b>G</b> is next: the line the clef curls round, and the open G string. Tap <b>i</b> for more.',
+    lowg: '<b>Low G</b> is next: fret 3 on the low E string, the thickest. Tap <b>i</b> for more.', tab: '<b>TAB</b>: a line for each string, high e on top; the number is the fret. Tap <b>i</b> for more.' }[k], 6500); return true; }
   pill({ midc: '<b>Middle C</b> is next: your first landmark, on its own short line. Tap <b>i</b> to read about it.', g: '<b>G</b> is next: the line the clef curls round, your second landmark. Tap <b>i</b> for more.', lowg: '<b>Low G</b> is next: reach your thumb down to it, then back to C. Tap <b>i</b> for more.' }[k], 6500);
   return true;
 }
@@ -1271,7 +1871,7 @@ function upDrag(d) { upSet(whiteAt(clamp(d, dOf(TWO ? 48 : MIDC), dOf(72)))); } 
 // 1 · Hear it: the phrase plays once, and its notes light as they sound
 function enterHear() {
   say(`Tap Listen to hear phrase ${UNIT.ph[0] + 1}`, ['Listen', playHear]);
-  const nt = TUNEDEF.newThing, NEWP = { whole: 'New in this tune: <b>the whole note</b>, an open note with no stem. Hold it for four beats.', move: 'New in this tune: <b>A</b>, a sixth note, and <b>your hand moves</b>. Watch the finger numbers.',
+  const nt = TUNEDEF.newThing, NEWP = { whole: 'New in this tune: <b>the whole note</b>, an open note with no stem. Hold it for four beats.', move: GTR() ? 'New in this tune: <b>A</b>, a sixth note: fret 2 on the G string.' : 'New in this tune: <b>A</b>, a sixth note, and <b>your hand moves</b>. Watch the finger numbers.',
     three: 'New in this tune: <b>three beats in a bar</b>. Count 1 2 3.', eighth: 'New in this tune: <b>the eighth note</b>. Two share a beat, joined by a beam.' };
   if (NEWP[nt] && !PREF.seen[nt] && UNIT.ph[0] === 0) { PREF.seen[nt] = true; savePref(); pill(NEWP[nt], 6500); }
 }
@@ -1290,9 +1890,9 @@ function playHear() {
 const latMs = () => sound.ctx ? ((sound.ctx.baseLatency || 0) + (sound.ctx.outputLatency || 0)) * 1000 : 0;
 
 // 2 · Find it: the next note glows, and nothing moves until you play it
-function enterFind() { STEPST.n = 0; showDue(true); findLm(); findSay(); }
+function enterFind() { STEPST.n = 0; showDue(true); findLm(); if (!STEPST.whyK && tabOn()) landmark('tab'); findSay(); }
 function findLm() { const d = due(); if (!d) return; if (d.m === GLINE) landmark('g'); else if (d.m === MIDC) landmark('midc'); else if (d.m === LOWG) landmark('lowg'); }
-function findSay() { const k = STEPST.whyK; say('Tap the glowing key', null, { extra: `${STEPST.n} of ${N()}`, why: k ? WHY[k] : null, whyNew: STEPST.whyNew }); STEPST.whyNew = false; }
+function findSay() { const k = STEPST.whyK; say(GTR() ? 'Tap the glowing note' : 'Tap the glowing key', null, { extra: `${STEPST.n} of ${N()}`, why: k ? (GTR() && GLM[k] ? GLM[k] : WHY[k]) : null, whyNew: STEPST.whyNew }); STEPST.whyNew = false; }
 function findKey(m) {
   const d = due(); if (!d) return;
   if (m === d.m) {
@@ -1302,7 +1902,7 @@ function findKey(m) {
     findSay();
   } else {
     const nd = noteOf(d.m), wn = noteOf(m), dir = m < d.m ? 'right' : 'left';
-    pill(`That was ${wn.name}. The glowing ${nd.name} is to the ${dir}.`, 2600);
+    pill(GTR() ? `That was ${wn.name}. The glowing ${nd.name} is ${gWhere(d.m)}.` : `That was ${wn.name}. The glowing ${nd.name} is to the ${dir}.`, 2600);
   }
 }
 
@@ -1366,7 +1966,7 @@ function enterRead() { STEPST.round = 1; STEPST.n = 0; setStage(readRounds()[0])
 function readSay() {
   const R = readRounds(), r = STEPST.round, st = R[r - 1], black = st === 4, many = R.length > 1;
   VIS.roundTxt = black ? 'Black print' : 'In colour';
-  const goal = UNIT.kind === 'print' ? 'Play the whole tune from plain black print' : UNIT.kind === 'join' ? 'Play both phrases from the page' : r > 1 ? 'Tap it again from plain black print' : 'Tap the key for each note on the page';
+  const goal = UNIT.kind === 'print' ? 'Play the whole tune from plain black print' : UNIT.kind === 'join' ? 'Play both phrases from the page' : r > 1 ? 'Tap it again from plain black print' : GTR() ? 'Tap the string and fret for each note on the page' : 'Tap the key for each note on the page';
   say(goal, null, { extra: (black ? 'Black print' : 'In colour') + (many ? ` · ${r} of ${R.length}` : '') });
 }
 function readKey(m) {
@@ -1437,8 +2037,8 @@ function finishTune() {
   const stw = ['', 'colour and letter', 'colour only, no letters', 'a coloured ring round a black note', 'plain black print'];
   const nph = T.ph.length, words = ['', 'one', 'two', 'three', 'four', 'five', 'six'][nph];
   glOpen(`<button class="x" aria-label="Close">×</button>${ok ? stampH(esc(T.title.split(' ')[0]), '✓', 'Yours') : ''}<div class="kk">${esc(T.title)} · ${esc(T.by)}</div><h2>${ok ? 'You can play it' : seen ? 'You watched it all' : 'Nearly yours'}</h2>
-    <p>${ok ? `All ${words} phrases, the whole tune by heart, then from plain black print with the keys dark.${nl > 1 ? ` That is ${['', '', 'two', 'three', 'four', 'five'][nl]} tunes you can play.` : ''}` : seen ? 'Now play it yourself: tap Start again, or a phrase in the bar at the top. Watching ticks nothing off.' : 'Play the whole tune from plain black print to make it yours.'}</p><ul>${all}</ul>
-    <p class="nx">${last ? 'That is the last of the five tunes. Play any of them again from <b>Tunes</b> in the Menu.' : `<b>Next: ${esc(nt.title)}</b> (${esc(nt.by)}). New in it: ${NEWV[nt.newThing]}. Its notes on the page: ${stw[nst]}.`}</p>
+    <p>${ok ? `All ${words} phrases, the whole tune by heart, then from plain black print with the ${GTR() ? 'neck' : 'keys'} dark.${nl > 1 ? ` That is ${['', '', 'two', 'three', 'four', 'five'][nl]} tunes you can play.` : ''}` : seen ? 'Now play it yourself: tap Start again, or a phrase in the bar at the top. Watching ticks nothing off.' : 'Play the whole tune from plain black print to make it yours.'}</p><ul>${all}</ul>
+    <p class="nx">${last ? 'That is the last of the five tunes. Play any of them again from <b>Tunes</b> in the Menu.' : `<b>Next: ${esc(nt.title)}</b> (${esc(nt.by)}). New in it: ${newv(nt.newThing)}. Its notes on the page: ${stw[nst]}.`}</p>
     <div class="row">${last ? '<button class="b go" id="glTunes">Tunes</button>' : '<button class="b go" id="glNext">Next tune</button>'}${ok ? '<button class="b" id="glRec">Record it</button>' : ''}<button class="b" id="glThru">Play it through</button><button class="b" id="glFree">Play freely</button><button class="b" id="glAgain">Start again</button></div>`, last ? '#glTunes' : '#glNext');
   $('#glThru').onclick = () => { closeGl(); goThru(ti); };
   $('#glFree').onclick = () => closeGl(); $('#glAgain').onclick = () => { closeGl(); goUnit(ti, 0); };
@@ -1493,7 +2093,7 @@ function thruFrame() {
 function thruKey(m, virt) {
   const d = due(); if (!d) return;
   if (m !== d.m) { STEPST.miss.add(d.i); const w = noteOf(m).name;      // a wrong key: it sounds, softly, and nothing else changes
-    pill(HELPS[THRU.help].keys ? `That was ${w}. The glowing ${noteOf(d.m).name} is to the ${m < d.m ? 'right' : 'left'}.` : `That was ${w}. The note on the page is ${m < d.m ? 'higher' : 'lower'}.`, 2600); return; }
+    pill(HELPS[THRU.help].keys ? (GTR() ? `That was ${w}. The glowing ${noteOf(d.m).name} is ${gWhere(d.m)}.` : `That was ${w}. The glowing ${noteOf(d.m).name} is to the ${m < d.m ? 'right' : 'left'}.`) : `That was ${w}. The note on the page is ${m < d.m ? 'higher' : 'lower'}.`, 2600); return; }
   if (virt && WATCH.on) STEPST.byWatch++;
   STEPST.n++; VIS.doneN = STEPST.n;
   if (STEPST.n < N()) { thruShow(); return; }
@@ -1530,6 +2130,30 @@ function backToLesson() {
 function pickTune(i) { goUnit(i, 0); const T = TUNES[i]; toast(`${esc(T.title)} · ${esc(T.by)}`); }
 function closeGl() { if (!glEl.classList.contains('open')) return; glEl.classList.remove('open', 'list'); glEl.setAttribute('inert', ''); glEl.setAttribute('aria-hidden', 'true'); }
 
+// ── the guitar's first steps (in place of Up is right): name the strings, what a fret is, an open string, a fretted note. One action each;
+// the place glows, and nothing moves until it is played
+const GSAY = { strings: 'Tap the glowing string', fret: 'Tap the glowing fret', open: 'Tap the open G string', fretted: 'Tap fret 2 on the D string' };
+function enterG() {
+  STEPST.n = 0; showDue(true); const id = STEPST.id;
+  if (id === 'strings') pill('Six strings, from the thickest: <b>E A D G B E</b>. Eddie Ate Dynamite, Good Bye Eddie.', 6500);
+  if (id === 'fret') pill('A <b>fret</b> is a metal bar across the neck. Just behind one, a string sounds higher.', 6500);
+  if (id === 'open') { PREF.seen.g = true; savePref(); VIS.lm = { m: GLINE, t: performance.now() / 1000, keep: true }; pill('A string with no finger on it is <b>open</b>. The open G string is the G line on the page.', 6500); }
+  if (id === 'fretted') pill('Second finger, just behind fret 2 on the D string: <b>E</b>, the first note of Ode to Joy.', 6500);
+  gSay();
+}
+function gSay() { say(GSAY[STEPST.id], null, { extra: N() > 1 ? `${STEPST.n} of ${N()}` : '' }); }
+function gKey(m) {
+  const d = due(); if (!d) return;
+  if (m !== d.m) { const p = gPos(m); pill(STEPST.id === 'strings' && p ? `That was the ${GLONG[p.s]} string. The glowing one is the ${GLONG[gPos(d.m).s]} string.` : `That was ${noteOf(m).name}. The glowing ${noteOf(d.m).name} is ${gWhere(d.m)}.`, 2600); return; }
+  STEPST.n++; VIS.doneN = STEPST.n;
+  if (STEPST.id === 'fret' && STEPST.n === 1) pill('<b>C</b>: fret 1, a half step above the open B. Now fret 3.', 3600);
+  if (STEPST.n < N()) { showDue(true); gSay(); return; }
+  VIS.glowNote = VIS.glowKey = -1; done(STEPST.id);
+  if (STEPST.id === 'fretted') pill('<b>E</b>: the bottom line of the page. That is where Ode to Joy begins.', 4600);
+  const nx = { strings: 'Tap Next to see what a fret is', fret: 'Tap Next for an open string', open: 'Tap Next for your first fretted note' }[STEPST.id];
+  if (nx) say(nx, ['Next', nextStep], { done: 1, extra: N() > 1 ? `${N()} of ${N()}` : '' }); else unitEnd();
+}
+
 // ── every key press comes here (after its sound has already started)
 function onKey(m, evT, virt) {
   start();
@@ -1542,11 +2166,12 @@ function onKey(m, evT, virt) {
     case 'read': readKey(m); break;
     case 'heart': heartKey(m); break;
     case 'thru': thruKey(m, virt); break;
+    case 'strings': case 'fret': case 'open': case 'fretted': gKey(m); break;
     case 'hear': case 'same': if (STEPST.phase === 'ready' && !virt) pill('First, tap <b>Listen</b> to hear the phrase.', 2600); break;
   }
 }
 // how loud a key should be: a wrong note sounds, softly
-function velFor(m) { if (LAT) return .7; const d = due(); if ((STEPST.id === 'find' || STEPST.id === 'read' || STEPST.id === 'heart' || STEPST.id === 'thru') && d && m !== d.m) return .38; return .7; }
+function velFor(m) { if (LAT) return .7; const d = due(); if (['find', 'read', 'heart', 'thru', 'strings', 'fret', 'open', 'fretted'].includes(STEPST.id) && d && m !== d.m) return .38; return .7; }
 
 // ═════ f-ui.js
 // ───────────────────────────────────────────── touch: the sound starts on the finger's landing (pointerdown), before anything else is done
@@ -1554,12 +2179,12 @@ const PT = new Map();                     // pointer → { m, sid }
 const INPUT = { mode: 'pointer' };        // the delay test can switch to touchstart
 const TAPLOG = [];                        // every key press: its own time stamp, when the handler ran, when the note was scheduled
 function keyFromXY(x, y) { const r = canvas.getBoundingClientRect(); return keyAt(x - r.left, y - r.top); }
-function downKey(m, evT, pid, virt) {
+function downKey(m, evT, pid, virt, pos) {
   const h0 = performance.now(); sound.unlock();
-  const sid = sound.press(m, velFor(m)); const h1 = performance.now();
+  const sid = sound.press(m, velFor(m), 0, pos ? pos.s : 0); const h1 = performance.now();
   const rec = { m, sid, evT, h0, h1, ct: sound.ctx ? sound.ctx.currentTime : 0, path: sound.path, mode: virt ? 'virtual' : INPUT.mode, ts: sound.ctx && sound.ctx.getOutputTimestamp ? sound.ctx.getOutputTimestamp() : null };
   TAPLOG.push(rec); if (TAPLOG.length > 200) TAPLOG.shift();
-  PRESS.set(m, { down: true, t: h1 / 1000 }); if (pid != null) PT.set(pid, { m, sid });
+  PRESS.set(m, { down: true, t: h1 / 1000, pos }); if (pid != null) PT.set(pid, { m, sid, s: pos ? pos.s : 0 });
   if (LAT) latTap(rec);
   onKey(m, evT, virt); wake();
 }
@@ -1573,13 +2198,13 @@ canvas.addEventListener('pointerdown', e => {
   const m = keyFromXY(e.clientX, e.clientY);
   if (m < 0) { start(); sound.unlock(); return; }
   if (e.pointerType === 'mouse' && e.button !== 0) return;
-  downKey(m, e.timeStamp, e.pointerId); e.preventDefault();
+  downKey(m, e.timeStamp, e.pointerId, false, GTR() ? GB.hit : null); e.preventDefault();
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
   if (UPD.pid === e.pointerId) { if (STEPST.id === 'up') upDrag(UPD.d0 + Math.round((UPD.y0 - e.clientY) / (LY.s / 2))); return; }
   const p = PT.get(e.pointerId); if (!p) return; const m = keyFromXY(e.clientX, e.clientY);
-  if (m >= 0 && m !== p.m) { upKey(e.pointerId); downKey(m, e.timeStamp, e.pointerId); }       // a finger sliding along the keys plays each one
+  if (m >= 0 && (m !== p.m || (GTR() && GB.hit && GB.hit.s !== p.s))) { upKey(e.pointerId); downKey(m, e.timeStamp, e.pointerId, false, GTR() ? GB.hit : null); }       // a finger sliding along the keys plays each one (across the strings, a strum)
 });
 for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(t, e => { if (UPD.pid === e.pointerId) UPD.pid = null; upKey(e.pointerId); });
 // touchstart instead (the delay test compares the two)
@@ -1617,7 +2242,7 @@ async function watchStep() {
     while (ok() && STEPST.id === 'thru' && STEPST.gen === me && due()) { const d = due(), ms = d.len * spb * 1000; await vpress(d.m, Math.max(200, ms * .8)); if (!ok()) return; await sleep(Math.max(160, ms * .2)); }
     return;                      // the tune's end opens its own card
   }
-  if (id === 'find' || id === 'read' || id === 'heart') {
+  if (['find', 'read', 'heart', 'strings', 'fret', 'open', 'fretted'].includes(id)) {
     const me = STEPST.gen; while (ok() && STEPST.id === id && STEPST.gen === me && due()) { await vpress(due().m, 330); if (!ok()) return; await sleep(id === 'find' ? 470 : 420); if (STEPST.n === 0 && STEPST.round > 1) await sleep(readMs(SAY.goal) * .6); }
     if (!ok() || STEPST.gen !== me) return; await sleep(readMs(SAY.goal)); if (ok() && STEPST.gen === me) nextStep(); return;
   }
@@ -1640,14 +2265,14 @@ if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(corner
 
 // ── menu items
 $('#bWatch').addEventListener('click', () => WATCH.on ? watchStop() : watchOn());
-$('#bLand').addEventListener('click', () => { start(); SAY.why = ['Three landmarks', WHY.short.map((p, i) => `<em>${['Middle C', 'The G line', 'Low G'][i]}</em> ${p}`)]; VIS.lm = { m: GLINE, t: performance.now() / 1000, keep: true }; sheetToggle(true); });
+$('#bLand').addEventListener('click', () => { start(); SAY.why = ['Three landmarks', (GTR() ? GLM.short : WHY.short).map((p, i) => `<em>${['Middle C', 'The G line', 'Low G'][i]}</em> ${p}`)]; VIS.lm = { m: GLINE, t: performance.now() / 1000, keep: true }; sheetToggle(true); });
 const STN = ['', 'Notes: colour and letter', 'Notes: colour only', 'Notes: a coloured ring', 'Notes: plain print'];
 const stageName = () => STN[stageNow()] + (PREF.stage ? '' : ' (by tune)');
 function stageUI() { $('#stT').textContent = stageName(); }
 // by tune (one stage up for each tune learned), then each stage by hand, then back to by tune
 $('#bStage').addEventListener('click', () => { PREF.stage = PREF.stage >= 4 ? 0 : PREF.stage ? PREF.stage + 1 : (autoStage() % 4) + 1; savePref(); stageUI();
   if (STEPST.id === 'read') { const R = readRounds(); setStage(R[STEPST.round - 1]); } else setStage(stageNow()); toast(stageName()); });
-function fingUI() { $('#bFing').setAttribute('aria-pressed', PREF.fing); }
+function fingUI() { $('#bFing').setAttribute('aria-pressed', PREF.fing); $('#bFing').setAttribute('aria-label', GTR() ? 'Finger numbers over the neck' : 'Finger numbers on the keys'); }
 $('#bFing').addEventListener('click', () => { PREF.fing = !PREF.fing; VIS.fing = PREF.fing; savePref(); fingUI(); bakeKeys(); toast(PREF.fing ? 'Finger numbers on' : 'Finger numbers off'); });
 function soundUI() { const b = $('#bSound'); b.setAttribute('aria-pressed', sound.on); b.querySelector('.w').style.display = sound.on ? '' : 'none'; b.querySelector('.x').style.display = sound.on ? 'none' : ''; }
 function toggleSound() { sound.unlock(); sound.setOn(!sound.on); soundUI(); toast(sound.on ? 'Sound on' : 'Sound off'); }
@@ -1697,11 +2322,13 @@ function digKey(k) {
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key;
+  // on the guitar, 1 to 6 are the six strings played open (string 1, the high e)
+  if (GTR() && /^[0-9]$/.test(k)) { const s = +k; if (s >= 1 && s <= 6 && !e.repeat && !KD.has(k)) { KD.set(k, 1); downKey(GOPEN[s] + 12, e.timeStamp, 'k' + k, false, { s, f: 0 }); } e.preventDefault(); return; }
   const dm = digKey(k); if (dm) { if (!e.repeat && !KD.has(k)) { const kr = keyRect(dm); if (kr && kr.vis) { KD.set(k, dm); downKey(dm, e.timeStamp, 'k' + k); } } e.preventDefault(); return; }
   if (k === 'Escape') { closeMenus(); closeInfo(); sheetToggle(false); closeGl(); return; }
   if ((k === ' ' || k === 'Enter') && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); if (e.repeat) return; start();
     if (!sayB.hidden && SAY.fn) { sayB.click(); return; }
-    const d = due(); if (d && (STEPST.id === 'find' || STEPST.id === 'read' || STEPST.id === 'heart')) vpress(d.m, 260); return; }        // never in Play it through: there, every note is yours to play
+    const d = due(); if (d && ['find', 'read', 'heart', 'strings', 'fret', 'open', 'fretted'].includes(STEPST.id)) vpress(d.m, 260); return; }        // never in Play it through: there, every note is yours to play
   const lk = k.toLowerCase();
   const act = { h: () => { if (!CLEAN) document.body.classList.toggle('clean'); }, p: photo, r: startRec, i: () => info.classList.contains('open') ? closeInfo() : openInfo(), f: fullscreen, s: toggleSound, w: () => WATCH.on ? watchStop() : watchOn(), n: () => { start(); if (STEPST.id !== 'free') nextStep(); } }[lk];
   if (act) { start(); act(); }
@@ -1711,7 +2338,7 @@ addEventListener('keyup', e => { if (KD.has(e.key)) { KD.delete(e.key); upKey('k
 // ── idle: controls step back with a mouse only (on a touch screen it swallowed the first tap after a pause)
 let idleT = 0; function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!document.querySelector('.cor.open,.cor:hover') && !info.classList.contains('open')) document.body.classList.add('idle'); }, 3200); }
 // a touch anywhere starts the piece, except on the title card's own links: they start it themselves on their click (hiding the card first would lose that click)
-addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerdown', e => { if (!(e.target && e.target.closest && e.target.closest('#title .more'))) start(); wake(); }, { passive: true });
+addEventListener('pointermove', wake, { passive: true }); addEventListener('pointerdown', e => { if (!(e.target && e.target.closest && e.target.closest('#title .more,#title .inst'))) start(); wake(); }, { passive: true });
 
 // ── photo and clip
 let rec = null;
@@ -1749,17 +2376,37 @@ function resumePoint() {
   // the tune last worked on, if it is not learned yet; else the first tune with progress that is not learned; else the first tune not yet learned after one that is
   const order = [TUNES.findIndex(T => T.id === PREF.last), ...TUNES.map((T, i) => i)].filter(i => i >= 0);
   for (const ti of order) { const T = TUNES[ti]; if (!(PREF.done[T.id] || []).length || learned(T.id)) continue;
-    for (let u = 0; u < T.units.length; u++) { if (T.units[u].kind === 'up') continue; const st = unitSteps(T.units[u]), si = st.findIndex(s => !isDone(T.id, T.units[u].id + '.' + s)); if (si >= 0) return { t: ti, u, si, name: `${T.title} · ${unitName(T.units[u], T)}${st.length > 1 ? ' · ' + STEPDEF[st[si]] : ''}` }; } }
+    for (let u = 0; u < T.units.length; u++) { if (T.units[u].kind === 'up' || T.units[u].kind === 'gup') continue; const st = unitSteps(T.units[u]), si = st.findIndex(s => !isDone(T.id, T.units[u].id + '.' + s)); if (si >= 0) return { t: ti, u, si, name: `${T.title} · ${unitName(T.units[u], T)}${st.length > 1 ? ' · ' + STEPDEF[st[si]] : ''}` }; } }
   const nx = TUNES.findIndex((T, i) => !learned(T.id) && i > 0 && learned(TUNES[i - 1].id));
   if (nx > 0) return { t: nx, u: 0, si: 0, name: TUNES[nx].title, fresh: true };
   return null;
 }
 function titleCard() {
-  const tc = $('#tCont'), r = resumePoint();
+  const tc = $('#tCont'), r = resumePoint(); tc.hidden = true;
   if (r && !(r.t === 0 && r.u === 0 && r.si === 0)) { tc.hidden = false; tc.textContent = `${r.fresh ? 'Next tune' : 'Continue'}: ${r.name}`; tc.onclick = () => { start(); sound.unlock(); goUnit(r.t, r.u, r.si); }; }
   $('#tWatch').onclick = () => watchOn();
   $('#tThru').onclick = () => { start(); sound.unlock(); openTunes('thru'); };
+  document.querySelectorAll('#title [data-inst]').forEach(b => b.onclick = () => { sound.unlock(); feel('tap'); if (b.dataset.inst === INST) { start(); return; } setInst(b.dataset.inst); });   // the one already chosen: yes, begin
 }
+// ── the instrument: piano or guitar, chosen on the title card or in the Menu, and remembered. Each keeps its own progress
+function setInst(i, quiet) {
+  if (LAT || (i !== 'piano' && i !== 'guitar')) return;
+  if (WATCH.on) watchStop(true); if (i !== 'guitar' && LS.on) listenStop();
+  const thru = STEPST.id === 'thru', ti = CUR.t, fresh = !started, changed = i !== INST;
+  if (changed) { sound.allOff(); instUse(i); }
+  PREF.inst = i; savePref(); setUnit(ti, Math.min(CUR.u, TUNEDEF.units.length - 1)); VIS.fing = PREF.fing; VIS.stage = stageNow(); stageUI(); instUI(); layout();
+  if (changed || fresh) { if (thru) goThru(ti); else if (fresh) goUnit(ti, 0); else backToLesson(); }
+  if (GTR()) { sound.gtrPrep(); }
+  titleCard(); if (!quiet && changed) toast(GTR() ? 'Guitar, in standard tuning' : 'Piano');
+}
+function instUI() {
+  document.querySelectorAll('[data-inst]').forEach(b => b.setAttribute('aria-pressed', b.dataset.inst === INST));
+  $('#bInstT').textContent = GTR() ? 'Guitar' : 'Piano'; $('#bTab').hidden = !GTR(); $('#bTab').setAttribute('aria-pressed', LY.tab > 0 || tabWanted()); fingUI(); listenUI();
+  canvas.setAttribute('aria-label', GTR() ? 'A page of music above a guitar neck in standard tuning, the high e string on top. The next note glows on the page and on its place on the neck, in the same colour.' : 'A page of music above a piano keyboard. The next note glows on the page and on its key, in the same colour.');
+}
+$('#bInst').addEventListener('click', () => { start(); sound.unlock(); setInst(GTR() ? 'piano' : 'guitar'); });
+$('#bTab').addEventListener('click', () => { PREF.tab = LY.tab > 0 ? -1 : 1; savePref(); layout(); instUI(); toast(LY.tab > 0 ? 'TAB under the staff' : 'TAB off'); });
+$('#bEar').addEventListener('click', () => { start(); listenPanel(); });
 
 // ═════ g-latency.js
 // ───────────────────────────────────────────── ?latency: how long from a touch to the sound, on this device
@@ -2002,6 +2649,108 @@ async function latSelfTest() {
 }
 if (LAT && params.has('selftest')) setTimeout(latSelfTest, 500);
 
+// ═════ i-listen.js
+// ───────────────────────────────────────────── Listen to my guitar: the lesson hears a real guitar and moves on when the right note sounds.
+// The pitch engine is the Tuner's own (plans/music-shared/pitch.js, DailiesPitch, built in as it is, with the Tuner's guitar settings): YIN
+// with an FFT, refined over many periods, in an AudioWorklet, and a tracker that steadies the reading and marks each new pluck.
+// The microphone is asked for only here, when the visitor chooses it, never by itself; the sound is looked at on the device, a window at a
+// time, and never kept or sent. It works in the steps with no clock (the first steps, Find it, Read it, By heart, Play it through).
+const LS = { on: false, mode: '', st: null, src: null, eng: null, tr: null, armed: true, lastM: -1, k: 0, heard: null, lvl: 0, virt: null, tune: null, s: null };
+const LOPTS = { fMin: 64, fMax: 1500, hp: 65, hpOrder: 4 };
+const LSTEPS = ['strings', 'fret', 'open', 'fretted', 'find', 'read', 'heart', 'thru'];
+const listenCan = () => !EMBED && !LAT && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && !!(window.AudioContext || window.webkitAudioContext);
+async function listenStart(mode) {
+  if (LS.on) { LS.mode = mode; listenUI(); return ''; }
+  sound.unlock(); const c = sound.ctx; if (!c) return 'The page could not start its sound.';
+  if (!listenCan()) return 'This browser cannot use the microphone here. Tapping the neck still works.';
+  // the page plays as 'playback'; WebKit will not record in that session type, so it listens as play-and-record (as the delay test does)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+  let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); }
+  catch (e) { sessionBack(); return e && e.name === 'NotAllowedError' ? 'The microphone was not allowed. Tapping the neck still works.' : `The microphone did not start (${e && e.name}). Tapping the neck still works.`; }
+  try { if (c.state !== 'running') await c.resume(); } catch (e) {}
+  LS.st = st; LS.src = c.createMediaStreamSource(st); LS.tr = DailiesPitch.tracker();
+  try { LS.eng = await DailiesPitch.attach(c, LS.src, lsFrame, LOPTS); } catch (e) { listenStop(); return 'Listening could not start in this browser. Tapping the neck still works.'; }
+  LS.on = true; LS.mode = mode; LS.armed = true; LS.lastM = -1; listenUI(); return '';
+}
+function listenStop() {
+  const had = LS.on; LS.on = false; LS.tune = null; LS.mode = '';
+  try { if (LS.eng) LS.eng.stop(); } catch (e) {} try { if (LS.src) LS.src.disconnect(); } catch (e) {} try { if (LS.st) LS.st.getTracks().forEach(t => t.stop()); } catch (e) {}
+  LS.eng = LS.src = LS.st = LS.virt = null; if (had) sessionBack(); listenUI();
+}
+// for checks: the same engine fed with a plucked string made by the page's own guitar, no microphone
+function listenFake(mode = 'lesson') { listenStop(); LS.tr = DailiesPitch.tracker(); LS.virt = DailiesPitch.stream(48000, LOPTS, lsFrame); LS.on = true; LS.mode = mode; LS.armed = true; LS.lastM = -1; listenUI(); }
+function hearFake(m, ms = 700, cents = 0) {
+  if (!LS.virt) return; const f = 440 * 2 ** ((m - 81 + cents / 100) / 12), w = pluckWave(48000, f, .7), n = Math.min(w.length, Math.round(48 * ms)), x = new Float32Array(n + 48 * 450);
+  x.set(w.subarray(0, n)); for (let i = 0; i < x.length; i += 1024) LS.virt.push(x.subarray(i, Math.min(x.length, i + 1024)));
+}
+// each reading (about 47 a second): a note counts once it is steady, once per pluck (or per change of note), and never while the page's own sound rings
+function lsFrame(r) {
+  const s = LS.tr.push(r); LS.s = s; LS.lvl = s.rms || 0;
+  if (s.onset) LS.armed = true;
+  if (LS.tune) { LS.tune(s); return; }
+  if (!s.active || s.cents === null) { LS.lastM = -1; LS.k = 0; return; }
+  const mf = 69 + s.cents / 100, m = Math.round(mf), off = (mf - m) * 100;
+  if (m !== LS.lastM) { LS.lastM = m; LS.k = 0; LS.armed = true; }        // a new note with no new pluck (a slide, a hammer-on) counts too
+  LS.k++; if (!(s.steady || LS.k >= 4) || Math.abs(off) > 45) return;
+  if (performance.now() < sound.outUntil) return;
+  LS.heard = { name: noteOf(m).name, m, t: performance.now() / 1000 };
+  if (!LS.armed || WATCH.on || !LSTEPS.includes(STEPST.id)) return;
+  const w = m + 12, d = due(); if (!d) return; LS.armed = false;           // on the page, a guitar's note is written an octave above how it sounds
+  if (w === d.m) { const p = gPos(w); if (p) gVib(p, .7, 0); PRESS.set(w, { down: false, t: performance.now() / 1000 }); start(); onKey(w, performance.now(), false); return; }
+  const same = noteOf(w).letter === noteOf(d.m).letter && !noteOf(w).sh;     // another note: the lesson waits, and says what it heard (it never counts against you)
+  pill(same ? `Heard ${noteOf(w).name}, an octave ${w > d.m ? 'higher' : 'lower'}. This one is ${gWhere(d.m)}.` : `Heard ${noteOf(w).name}. The next note is ${noteOf(d.m).name}: ${gWhere(d.m)}.`, 2800);
+}
+function listenUI() { const b = $('#bEar'); if (b) { b.setAttribute('aria-pressed', LS.on); b.hidden = !GTR() || !listenCan(); } }
+
+// the choice, said plainly before the microphone is asked for
+function listenPanel(after) {
+  const on = LS.on;
+  glOpenList(`<button class="x" aria-label="Close">×</button><div class="kk">Listen to my guitar</div><h2>${on ? 'Listening' : 'Play your own guitar'}</h2>
+    <p>Put your phone near the guitar. The lesson listens, and moves on when it hears the right note: in the first steps, Find it, Read it, By heart and Play it through. Hear it and Keep time do not listen.</p>
+    <p>${on ? 'The microphone is on.' : 'The microphone is asked for now, and only now.'} The sound is looked at on this device, a moment at a time, and never kept or sent. Tapping the neck still works.</p>
+    <p class="err" id="lsErr" hidden></p>
+    <div class="row">${on ? '<button class="b" id="lsOff">Stop listening</button><button class="b" id="lsTune">Tune up</button><button class="b go" id="lsGo">Back to playing</button>'
+      : '<button class="b go" id="lsGo">Start listening</button><button class="b" id="lsTune">Tune up first</button><button class="b" id="lsNo">Not now</button>'}</div>`, '#lsGo');
+  const err = t => { const e = $('#lsErr'); if (e) { e.textContent = t; e.hidden = !t; } };
+  $('#lsGo').onclick = async () => { if (!LS.on) { const e = await listenStart('lesson'); if (e) { err(e); return; } toast('Listening: play the glowing note'); } closeGl(); if (after) after(); };
+  $('#lsTune').onclick = async () => { const e = await listenStart('tune'); if (e) { err(e); return; } tunePanel(after); };
+  if ($('#lsOff')) $('#lsOff').onclick = () => { listenStop(); closeGl(); toast('Listening off'); };
+  if ($('#lsNo')) $('#lsNo').onclick = () => { closeGl(); if (after) after(); };
+}
+// Tune up: the same engine. Play each string open; it finds the nearest string of standard tuning and says how far off it is
+function tunePanel(after) {
+  const ok = {}; let lastS = 0, inT = 0;
+  glOpenList(`<button class="x" aria-label="Close">×</button><div class="kk">Tune up</div><h2>Tune your guitar</h2>
+    <p>Play one string at a time, open. If it is flat, tighten its peg a little; if it is sharp, loosen it, then come up to the note.</p>
+    <div class="tuner"><div class="strs">${[6, 5, 4, 3, 2, 1].map(s => `<span data-s="${s}">${GNAME[s]}</span>`).join('')}</div>
+      <div class="rd"><b id="tnN">–</b><span id="tnW">Play a string</span></div><div class="bar"><i></i><em id="tnM"></em></div></div>
+    <div class="row"><button class="b go" id="tnDone">Done: listen to my guitar</button><button class="b" id="tnOff">Stop listening</button></div>`, '#tnDone');
+  const close = () => { LS.tune = null; if (LS.mode === 'tune') LS.mode = 'lesson'; listenUI(); };
+  LS.mode = 'tune';
+  LS.tune = s => {
+    if (!glEl.classList.contains('open') || !$('#tnN')) { close(); return; }
+    const N2 = $('#tnN'), W2 = $('#tnW'), M = $('#tnM');
+    if (!s.active || s.cents === null) { inT = 0; return; }
+    const mf = 69 + s.cents / 100; let best = 1, bd = 1e9; for (let k = 1; k <= 6; k++) { const d = Math.abs(mf - GOPEN[k]); if (d < bd) { bd = d; best = k; } }
+    const off = (mf - GOPEN[best]) * 100;
+    if (Math.abs(off) > 100) { N2.textContent = noteOf(Math.round(mf)).name; W2.textContent = 'Not a string\'s own note: play one string open, with no finger on it'; M.style.left = '50%'; M.className = ''; return; }
+    if (best !== lastS) { lastS = best; inT = 0; }
+    N2.textContent = GNAME[best] === 'e' ? 'high e' : GNAME[best]; M.style.left = (50 + clamp(off, -50, 50)) + '%';
+    const good = Math.abs(off) <= 5; M.className = good ? 'ok' : '';
+    if (good) { if (++inT === 12 && !ok[best]) { ok[best] = true; feel('good'); const e = glEl.querySelector(`[data-s="${best}"]`); if (e) e.classList.add('ok'); } }
+    else inT = 0;
+    W2.textContent = good ? (ok[best] ? 'In tune ✓' : 'In tune: hold it…') : `${Math.round(Math.abs(off))} cents ${off < 0 ? 'flat: tighten a little' : 'sharp: loosen a little'}`;
+  };
+  $('#tnDone').onclick = () => { close(); closeGl(); toast('Listening: play the glowing note'); if (after) after(); };
+  $('#tnOff').onclick = () => { listenStop(); closeGl(); };
+  glEl.querySelector('.x').onclick = () => { close(); closeGl(); };
+}
+// a list panel (as Tunes and parts is): opened by a choice, so its buttons work at once
+function glOpenList(html, focus) {
+  glEl.innerHTML = html; glArm = true; glEl.classList.add('open', 'list'); glEl.removeAttribute('inert'); glEl.setAttribute('aria-hidden', 'false');
+  glEl.querySelector('.x').onclick = () => closeGl(); setTimeout(() => { const b = glEl.querySelector(focus); if (b) b.focus({ preventScroll: true }); }, 50);
+}
+
 // ═════ h-main.js
 // ───────────────────────────────────────────── the frame loop, the gallery's silent loop, start-up and the debug hook
 let last = performance.now(), paused = false;
@@ -2015,7 +2764,7 @@ function embedFrame(t) {                    // ?embed: the gallery hangs it live
 }
 function drawFinger(g, t) {               // Just watch: a ring where a fingertip would be
   const f = VIS.finger; if (!f) return; const a = clamp(1 - (t - f.t) / .5, 0, 1); if (a <= 0) return; const k = keyRect(f.m); if (!k) return;
-  const x = f.page ? screenX(upX()) : k.x + k.w / 2, y = f.page ? yOf(f.m) : k.y + k.h * (noteOf(f.m).sh ? .6 : .72); g.save(); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const x = f.page ? screenX(upX()) : k.cx != null ? k.cx : k.x + k.w / 2, y = f.page ? yOf(f.m) : k.cy != null ? k.cy : k.y + k.h * (noteOf(f.m).sh ? .6 : .72); g.save(); g.setTransform(DPR, 0, 0, DPR, 0, 0);
   g.strokeStyle = `rgba(243,198,107,${a})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, Math.min(k.w * .42, 22) * (1.15 - .15 * a), 0, 7); g.stroke();
   g.fillStyle = `rgba(255,248,230,${.22 * a})`; g.fill(); g.restore();
 }
@@ -2042,10 +2791,12 @@ function frame(now) {
   render(t, dt); drawFinger(ctx2, t); drawPerf(ctx2, t);
   perf.ms = lerp(perf.ms, performance.now() - t0, .05); perf.fps = lerp(perf.fps, 1 / Math.max(dt, .001), .05); perf.frames++;
 }
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.allOff(); PT.clear(); } });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.allOff(); PT.clear(); if (LS.on && !LS.virt) listenStop(); } });     // the microphone goes off with the page
 
 function boot() {
-  hpInit(); fingUI(); soundUI(); infoKey(); titleCard();
+  // the instrument chosen last (the gallery's live frame stays on the piano); ?inst=guitar for checks and stills
+  const pi = params.get('inst'), want = pi === 'guitar' || pi === 'piano' ? pi : EMBED ? 'piano' : PREF.inst; if (want === 'guitar' && !LAT) instUse('guitar');
+  hpInit(); fingUI(); soundUI(); infoKey(); titleCard(); instUI();
   if (CLEAN) document.body.classList.add('clean', 'started');
   if (CLEAN) started = true;
   // every visit starts at the beginning; links for checks and stills can name a tune, a unit and a step (?tune=largo&unit=p2&step=find)
@@ -2072,8 +2823,8 @@ boot();
 // for checks and captures
 window.__tunes = {
   get TUNE() { return TUNE; }, get STEPS() { return STEPS; }, get CUR() { return CUR; }, get UNIT() { return UNIT; }, TUNES, STEPST, VIS, LY, PREF, LT, TAPLOG, perf, sound,
-  get state() { return { tune: TUNEDEF.id, unit: UNIT.id, step: STEPST.id, i: STEPST.i, n: STEPST.n, N: N(), round: STEPST.round, phase: STEPST.phase, kick: SAY.kick, goal: SAY.goal, btn: sayB.hidden ? '' : sayB.textContent, glowKey: VIS.glowKey, glowNote: VIS.glowNote, watch: WATCH.on, stage: VIS.stage, ok: STEPST.ok, upM: VIS.upM, wi: LY.wi, wiT: LY.wiT, help: THRU.help, miss: STEPST.miss ? STEPST.miss.size : 0, faint: !!VIS.glowFaint, vx: LY.vx, vxT: LY.vxT }; },
-  get THRU() { return THRU; }, goThru, openTunes, backToLesson, go, goUnit, pickTune, nextStep, due, keyRect, watchOn, watchStop, startTime, finishTune, upSet, analyse, layout, pianoParts, deviceInfo, resultLine, stageNow, unitDone, learned, savePref, loadPref,
+  get state() { return { inst: INST, tune: TUNEDEF.id, unit: UNIT.id, step: STEPST.id, i: STEPST.i, n: STEPST.n, N: N(), round: STEPST.round, phase: STEPST.phase, kick: SAY.kick, goal: SAY.goal, btn: sayB.hidden ? '' : sayB.textContent, glowKey: VIS.glowKey, glowNote: VIS.glowNote, watch: WATCH.on, stage: VIS.stage, ok: STEPST.ok, upM: VIS.upM, wi: LY.wi, wiT: LY.wiT, help: THRU.help, miss: STEPST.miss ? STEPST.miss.size : 0, faint: !!VIS.glowFaint, vx: LY.vx, vxT: LY.vxT }; },
+  get THRU() { return THRU; }, get INST() { return INST; }, GB, LS, GVIB, REC, setInst, gRect, gAt, gPos, GPOS, GOPEN, listenFake, hearFake, listenStop, listenPanel, tunePanel, pluckWave, goThru, openTunes, backToLesson, go, goUnit, pickTune, nextStep, due, keyRect, watchOn, watchStop, startTime, finishTune, upSet, analyse, layout, pianoParts, deviceInfo, resultLine, stageNow, unitDone, learned, savePref, loadPref,
   press: (m, hold = 200) => vpress(m, hold), playDue: () => { const d = due(); if (d) return vpress(d.m, 200); },
   pause(v) { paused = v; }, render() { render(performance.now() / 1000, .016); }
 };
