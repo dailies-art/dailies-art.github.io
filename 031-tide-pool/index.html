@@ -429,6 +429,22 @@ const TIDE = (() => {
   return { height, hilo, speed, species, astro, nodal, vfu, prep, B, C, key };
 })();
 
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 // ───────────────────────────────────────────── basics
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -1670,7 +1686,7 @@ function initAudio() {
   const ir = A.createBuffer(2, A.sampleRate * 1.1, A.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp2 = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp2 = lp2 * .8 + (Math.random() * 2 - 1) * .2; d[i] = lp2 * Math.exp(-t * 5.5); } }
   const verb = A.createConvolver(); verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .4; verb.connect(wet); wet.connect(audio.m); audio.vs = verb;
-  // the one continuous sound: water moving, only while a finger (or Just watch) is moving the tide. Silent at rest, and silent while the tide runs by itself.
+  // water moving (13 Dec 2026: no longer played while the tide is dragged; moving the tide ticks like every slider, in moveSound). Silent at rest.
   // Brown noise, band-passed 300-450 Hz (a phone speaker plays it; nothing above 460 Hz, so no hiss), its level and colour following the speed.
   const ws = A.createBufferSource(); ws.buffer = bb; ws.loop = true; const wb = A.createBiquadFilter(); wb.type = 'bandpass'; wb.frequency.value = 330; wb.Q.value = .8;
   const wl = A.createBiquadFilter(); wl.type = 'lowpass'; wl.frequency.value = 460; const wg = A.createGain(); wg.gain.value = 0; ws.connect(wb); wb.connect(wl); wl.connect(wg); wg.connect(audio.m);
@@ -1772,12 +1788,25 @@ function step(dt) {
   if (SEL) camFollow(); CAMY += (camTo - CAMY) * (1 - Math.exp(-dt * 7)); if (Math.abs(camTo - CAMY) < .3) CAMY = camTo;
   if (rec) { rec.t += dt; if (rec.t > rec.dur) stopRec(); }
 }
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
 let touchWater = 0;
 function moveSound(dt) {   // water moving: only while a finger moves the tide (or a step runs it after a tap); it fades out within half a second
   const M = audio.move; if (!M || !audio.A) return; const now = performance.now() / 1000; dt = clamp(now - (M.t || now), 1e-3, .5); M.t = now;
   const dh = levM - (M.last ?? levM); M.last = levM; const sp = Math.abs(dh) / Math.max(dt, 1e-3) / Math.max(.3, SH.hi - SH.lo);
   const hand = WD.on || MOON.drag || (TGO.on && !WATCH) || WATCH && WD.on;
-  const want = Math.max(hand ? clamp(sp * 1.6, 0, 1) : 0, touchWater); M.v += (want - M.v) * (1 - Math.exp(-dt / (want > M.v ? .08 : .16))); if (M.v < .02) M.v = want > 0 ? M.v : 0;
+  { const n = Math.floor((levM - SH.lo) / Math.max(.3, SH.hi - SH.lo) * 30); if (hand && M.n !== undefined && n !== M.n && audio.on) houseTick(audio.A, audio.m, 0, 1); M.n = n; }          // moving the tide is a slider: a tick each thirtieth of the day's range, nothing between (13 Dec 2026)
+  const want = touchWater; M.v += (want - M.v) * (1 - Math.exp(-dt / (want > M.v ? .08 : .16))); if (M.v < .02) M.v = want > 0 ? M.v : 0;
   const t = audio.A.currentTime; M.g.gain.setTargetAtTime(.4 * Math.sqrt(M.v), t, .03); M.f.frequency.setTargetAtTime(300 + 150 * M.v * (dh > 0 ? 1 : .8), t, .05);
   if (M.v > 0 && !M.on) { M.on = 1; SND.log('water moving: start'); } else if (!M.v && M.on) { M.on = 0; SND.log('water moving: stop'); }
 }

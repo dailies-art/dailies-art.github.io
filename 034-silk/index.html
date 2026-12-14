@@ -521,6 +521,22 @@ body.clean #gl{display:none}
 (() => {
 'use strict';
 // ═════ a-core.js
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'), FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED;
@@ -1060,6 +1076,18 @@ const HX = {
 
 // ───────────────────────────────────────────── sound: almost nothing, and only in answer to you. A plucked thread rings; the web hums under a resting finger, placed left or right; a bell for each find. No birds, no calls, no music, no loops.
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // before any context, so the silent switch and the speaker behave (as in Hive)
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
 const sound = (() => {
   const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: null, log: [] };
   const note = k => { S.log.push([+(performance.now() / 1000).toFixed(2), k]); if (S.log.length > 300) S.log.shift(); };   // every sound, for checking that nothing repeats on its own
@@ -1127,6 +1155,8 @@ const sound = (() => {
   // building: a soft round tick as a thread is laid, its pitch by how long the thread is
   let lastTick = 0;
   S.tick = (f = 520, g = .035, pan = 0) => { const now = performance.now(); if (!S.on || now - lastTick < 45) return; lastTick = now; note('tick'); tone(f, .12, g, pan, 0, .004, 1400); tone(f * .5, .1, g * .5, pan, 0, .006, 700); };
+  // the timeline dragged back: the house slider tick, one per step passed (13 Dec 2026)
+  S.slide = (pan = 0, k = 1) => { if (S.on) houseTick(S.ctx, S.master, pan, k); };
   // silk drawn out under a moving finger: a low soft hum that follows the hand, stopped on lift
   S.draw = (lv, pan) => S.humSet(lv * .7, .1, pan);
   // under water: one air bubble let go, a round blip that rises
@@ -3027,7 +3057,7 @@ function rewindUpd(dt) {          // dt: real seconds; |RATE| fifths of a second
   const was = Math.floor(HPOS); HPOS = Math.max(0, HPOS - Math.abs(RATE) * dt / .2 * (BACK.to >= 0 ? 3 : 1));
   if (BACK.to >= 0 && HPOS <= BACK.to) HPOS = BACK.to;
   const s = HIST[Math.floor(HPOS)]; if (Math.floor(HPOS) !== was || !rewindUpd.on) { applySnap(s); rewindUpd.on = 1; }
-  if (Math.floor(HPOS) % 3 === 0 && PLACE.kind === 'orb') sound.tick(380 + 260 * (s.B || 0) / 6, .015);
+  if (Math.floor(HPOS) !== was && Math.floor(HPOS) % 3 === 0) sound.slide(0, 1.6);          // a tick each time the build steps back (it ticked every frame, its pitch wandering)
   if (BACK.to >= 0 && HPOS <= BACK.to) { const then = BACK.then; BACK.to = -1; BACK.then = null; RATE = 1; HOLDR = 0; rewindUpd.on = 0; HIST.length = Math.floor(HPOS); HPOS = -1; then && then(); trUI(); return true; }
   if (HPOS <= 0) { HIST.length = 1; resumeAt(s); RATE = 1; HOLDR = 0; rewindUpd.on = 0; trUI(); toastMsg('Back to the start', true); return true; }
   return true;
@@ -3134,7 +3164,7 @@ if (trEl) {
   // the timeline: drag along it to play the build back to any point
   const tl = $('#tl'); let tlOn = false;
   const tlAt = x => { const r = tl.getBoundingClientRect(), u = clamp((x - r.left) / r.width, 0, 1), cur = HPOS >= 0 ? HPOS : HIST.length - 1; if (!HIST.length) return; const k = Math.round(u * (HIST.length - 1));
-    if (k < cur) { HPOS = cur; const was = Math.floor(HPOS); HPOS = k; applySnap(HIST[k]); rewindUpd.on = 1; RATE = -4; HOLDR = -4; } };
+    if (k < cur) { HPOS = cur; const was = Math.floor(HPOS); HPOS = k; if (Math.floor(k / 3) !== Math.floor(was / 3)) sound.slide(0, 1.6); applySnap(HIST[k]); rewindUpd.on = 1; RATE = -4; HOLDR = -4; } };
   tl.addEventListener('pointerdown', e => { e.preventDefault(); start(); tlOn = true; try { tl.setPointerCapture(e.pointerId); } catch (er) {} tlAt(e.clientX); });
   tl.addEventListener('pointermove', e => { if (tlOn) tlAt(e.clientX); });
   const tlEnd = () => { if (!tlOn) return; tlOn = false; if (RATE < 0) setRate(1); };

@@ -436,6 +436,22 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
 
 
 <script>
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -2131,8 +2147,21 @@ function render2D() {
 }
 
 // ───────────────────────────────────────────── sound: the hive's warm hum, wings, feet on wax, a dancer's buzz
+  // the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
+const SLID = {}; function slide(id, v, x = 0) { const n = Math.floor(v); if (SLID[id] !== undefined && n !== SLID[id] && sound.on) houseTick(sound.ctx, sound.master, x, 1.8); SLID[id] = n; }          // the dials tick as they pass each step
 const sound = (() => {
-  const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: null, humG: null, hiG: null, fanG: null, warmG: null, warmO: [], wagAcc: 0, tickAcc: 0, boost: 0, lastWhirr: 0, lastBell: -9, lastWag: -9, drift: [], log: [] };
+const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: null, humG: null, hiG: null, fanG: null, warmG: null, warmO: [], wagAcc: 0, tickAcc: 0, boost: 0, lastWhirr: 0, lastBell: -9, lastWag: -9, drift: [], log: [] };
   // every sound the piece makes, with its time: a check that nothing repeats on a timer
   const note = n => { if (S.log.length < 6000) S.log.push([+now.toFixed(2), n]); };
   try { S.want = localStorage.getItem('dailies-sound') !== 'off'; } catch (e) {}
@@ -2195,7 +2224,7 @@ const sound = (() => {
     const win = winterMode(), act = win ? .3 + .5 * WARM.heat : isNight() ? .45 : .6 + .3 * PR.nectar + Math.min(.25, FLY.length * .006);
     S.boost = Math.max(0, S.boost - dt * .12);
     const zoom = clamp(cam.s / home.s, 1, 4), near = .8 + .2 * zoom;
-    const touch = ptrs.size > 0 || GH.down || WARM.hold || FAN.hold;   // the hum only while a finger (or Just watch's) is on the hive
+    const dial = gest && (gest.type === 'year' || gest.type === 'sun'), touch = (ptrs.size > 0 && !dial) || GH.down || WARM.hold || FAN.hold;   // the hum only while a finger (or Just watch's) is on the hive; turning a dial only ticks
     S.humG.gain.setTargetAtTime(touch ? (.075 + .075 * act + .08 * S.boost) * near : 0, t, touch ? .2 : .7);
     // each wing's level and pitch wander on their own, never on a cycle, so the hum never loops
     for (const v of S.drift) { v.t -= dt; if (v.t <= 0) { v.t = 1.2 + Math.random() * 3.4; v.g.setTargetAtTime(v.a * (1 - v.k + Math.random() * v.k * 2), t, .9 + Math.random() * 1.5); v.d.setTargetAtTime((Math.random() - .5) * 14, t, 2.5); } }
@@ -2970,8 +2999,8 @@ function down(e) {
   }
   if (ptrs.size > 2) return;
   const h = hitMap(x, y), mouse = e.pointerType === 'mouse';
-  if (h === 'rim') { gest = { type: 'year' }; dragging = true; setMonth(yearFrom(x, y)); feel('tap'); return; }
-  if (h === 'sun') { gest = { type: 'sun', x0: x, y0: y, moved: false }; dragging = true; return; }
+  if (h === 'rim') { gest = { type: 'year' }; dragging = true; setMonth(yearFrom(x, y)); SLID.y = Math.floor(TM.m * 4); feel('tap'); return; }
+  if (h === 'sun') { gest = { type: 'sun', x0: x, y0: y, moved: false }; dragging = true; SLID.s = Math.floor(TM.hour * 2); return; }
   if (h === 'land') { gest = { type: 'tap', where: 'map', x0: x, y0: y, t: performance.now() }; return; }
   if (isStep('weeks') && !GUIDE.ok && FB.b) { gest = { type: 'weeks' }; FB.fast = true; feel('hold'); return; }
   if (isStep('egg') && !GUIDE.ok && GUIDE.sub === 2 && EGG.c) { const [cx, cy] = W2S(EGG.c.x, EGG.c.y); if (Math.hypot(x - cx, y - cy) < Math.max(34, DW * cam.s)) { gest = { type: 'egg' }; EGG.hold = true; feel('hold'); return; } }
@@ -2988,8 +3017,8 @@ function move(e) {
     const [wx, wy] = S2W(gest.mx, gest.my); cam.s *= d / Math.max(1, gest.d); clampCam(); cam.x = wx - (mx - VC.x) / cam.s; cam.y = wy - (my - VC.y) / cam.s; clampCam();
     gest.mx = mx; gest.my = my; gest.d = d; gest.moved = true; moved(); return;
   }
-  if (gest.type === 'year') { setMonth(yearFrom(x, y)); return; }
-  if (gest.type === 'sun') { const az = (Math.atan2(x - MAP.x, -(y - MAP.y)) / RAD + 360) % 360; setHour(hourFromAz(az)); gest.moved = true; return; }
+  if (gest.type === 'year') { setMonth(yearFrom(x, y)); slide('y', TM.m * 4, (x / innerWidth - .5) * 1.2); return; }
+  if (gest.type === 'sun') { const az = (Math.atan2(x - MAP.x, -(y - MAP.y)) / RAD + 360) % 360; setHour(hourFromAz(az)); slide('s', TM.hour * 2, (x / innerWidth - .5) * 1.2); gest.moved = true; return; }
   if (gest.type === 'mouse') { if (!gest.moved && Math.hypot(x - gest.x0, y - gest.y0) > 4) gest.moved = true; if (gest.moved) { cam.x -= (x - gest.lx) / cam.s; cam.y -= (y - gest.ly) / cam.s; clampCam(); camT.on = false; moved(); view.style.cursor = 'grabbing'; } gest.lx = x; gest.ly = y; return; }
   if ((gest.type === 'tap' || gest.type === 'weeks') && gest.where === 'comb' && Math.hypot(x - gest.x0, y - gest.y0) > 40 && now - tipT > 8) { tipT = now; toastMsg('Use two fingers to move the comb'); if (gest.type === 'weeks') FB.fast = false; gest.type = 'none'; }
 }

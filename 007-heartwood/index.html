@@ -366,6 +366,22 @@ body.idle #ctl .rb{opacity:1}
   <p style="margin-top:26px">Made for <a href="../">Dailies</a>, a new web artwork every day.</p>
 </aside>
 <script>
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -1440,7 +1456,7 @@ function bedLevels() {
  
   lvl(B.wind, (.07 + open * .05 + up * .22 + st * 2.2 + fi * 1.1) * breath, st + fi > 0 ? .6 : 1.4); lvl(B.rain, ry, 1.5);
   audio.skin.frequency.setTargetAtTime(LENS.on ? 1100 : 18000, t, .25); lvl(B.inside, LENS.on ? .5 : 0, .3);
-  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, clamp(sp * .5, 0, .8), .05); B.turn.fl.frequency.setTargetAtTime(150 + sp * 50, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
+  const sp = clamp(Math.abs(audio.spin), 0, 3); lvl(B.turn, 0, .05);          /* the rings tick as they pass; no rumble that swells with the speed (13 Dec 2026) */ B.turn.fl.frequency.setTargetAtTime(150 + sp * 50, t, .08); lvl(B.grow, clamp((audio.flow || 0) * 1.6, 0, .9), .35);
 }
 const CALL = {
   drip(o, t) { const f = 900 + Math.random() * 1300; tone(o, t, f, .07, { v: .025 + Math.random() * .035, f2: f * .55, a: .002 }); },
@@ -1506,6 +1522,18 @@ const CALL = {
   seed(o, t) { for (let i = 0; i < 26; i++) nburst(o, t + i * .085, .06, { f: 1500 + Math.sin(i) * 300, q: 1.2, v: .03 * (1 - Math.abs(i - 13) / 18), a: .02, buf: audio.pink }); [784, 988, 1175, 1568].forEach((f, i) => tone(o, t + .6 + i * .34, f, 2.4, { v: .018, a: .08 })); },
 };
 const LOUD = { tiny: 3.6, silk: 2.4, ants: 3, chew: 2.2, threads: 3, mouse: 2.6, damp: 2.4, pop: 1.8, slug: 2.2, step: 2, crossbill: 2, chatter: 2, chickadee: 2.2, bat: 2.6, glide: 2.2, seed: 2.2, creak: 1.8, spotted: 1, bugle: 1.1, peck: 1.1, hummer: 1.4, bee: 1.4, drip: 1.2, leafdrop: 1.3, brush: 1.5, gust: 1 };      // small sounds are brought close
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
 const sfx = {
   at(kind, wx, wy, send = .5, inner = false) { if (!snd() || !CALL[kind]) return; const v = voice(wx, wy, send, 0, inner); v.gain.value *= LOUD[kind] || 1.7; CALL[kind](v, audio.A.currentTime + .03 + Math.random() * (audio.jit || 0)); },
   close(kind, x = 0, y = 0, z = -.6, send = .08, k) { if (snd()) CALL[kind](near(x, y, z, send), audio.A.currentTime + .015 + Math.random() * (audio.jit || 0), k); },
@@ -1654,7 +1682,7 @@ disc.addEventListener('pointermove', e => {
   if (!DP.mode) { const r = Math.hypot(...DP.s), ex = p[0] - DP.s[0], ey = p[1] - DP.s[1], rad = r ? Math.abs(ex * DP.s[0] + ey * DP.s[1]) / r : 0, tan = r ? Math.abs(ex * DP.s[1] - ey * DP.s[0]) / r : 0; DP.mode = PLACE.strip || r < DC.r * .45 || rad > tan ? 'slide' : 'turn'; scrub = DP; trip = null; play = false; playUI(); ST = S; cam.tx = cam.tcl = null; start(); }
   let d; if (DP.mode === 'slide') d = (dx + (PLACE.strip ? dy : 0)) / 120; else { const r2 = Math.max(DP.p[0] ** 2 + DP.p[1] ** 2, 900); d = (DP.p[0] * dy - DP.p[1] * dx) / r2 / 3.3; } DP.p = p; ST = clamp(ST + d, .02, AN - .02); turned(d);
 });
-let tickAt = 0; function turned(d) { stuck = 0; audio.spin = lerp(audio.spin, Math.abs(d) * 60, .4); const n = Math.floor(ST * 26); if (n !== tickAt) { tickAt = n; sfx.close('tick', .15, -.5, -.35, .06, .75); if (navigator.vibrate && n % 2 === 0) try { navigator.vibrate(3); } catch (er) {} } }
+let tickAt = 0; function turned(d) { stuck = 0; audio.spin = lerp(audio.spin, Math.abs(d) * 60, .4); const n = Math.floor(ST * 26); if (n !== tickAt) { tickAt = n; if (snd()) houseTick(audio.A, audio.m, .15, 1); if (navigator.vibrate && n % 2 === 0) try { navigator.vibrate(3); } catch (er) {} } }
 function endDisc(e) {
   if (!DP || e.pointerId !== DP.id) return; const tap = DP.m < 8 && e.type === 'pointerup', p = DP.s; DP = null; dirtyDisc = true; if (scrub) { scrub = null; holdZ = 1.1; const h = homeOf(ST); cam.tx = h[0]; cam.tcl = h[1]; due = due && ageNow() === due.k ? due : due; return; }
   if (!tap) return; let bk = -1, bd = 22; for (let k = 0; k < AN; k++) { const a = dotA(k), q = Math.hypot(p[0] - Math.cos(a) * DC.a, p[1] - Math.sin(a) * DC.a); if (q < bd) { bd = q; bk = k; } } if (bk >= 0 && Math.hypot(...p) > DC.r + 4) { sfx.close('tap', 0, -.4, -.4); goAge(bk); return; }

@@ -224,7 +224,8 @@ body.named #say{opacity:1}body.named #say *{pointer-events:auto!important}body.n
 @media (max-width:600px){#pred{gap:5px!important}#pred button{min-height:40px!important;padding:5px 12px 5px 6px!important;font-size:14px!important;line-height:1.2!important;gap:8px!important}#pred button b{width:26px!important;height:26px!important;font-size:15px!important}}
 @media (min-width:821px) and (min-height:561px){#say{right:auto!important;width:min(440px,calc(50vw - 170px))}}
 body.watch #say p{display:block}body.watch #bWhy{display:none!important}/* Just watch plays hands-free, so the why stays open to read */
-#bWhy::before{content:'i'}</style>
+#bWhy::before{content:'i'}#dock{max-height:calc(100dvh - 100px - max(16px,env(safe-area-inset-bottom)));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#dock>*{flex-shrink:0}          /* a long Menu (the classroom edition's levels and languages, with Heartbeat) scrolls inside itself instead of running off the top */
+</style>
 </head>
 <body>
 <div id="frame"><canvas id="scene" data-feel role="img" aria-label="A real human hand and forearm, palm towards you. Swipe across the skin to see inside. Pull a cord towards the elbow and its finger bends. Keys 1 to 5 pull the thumb, index, middle, ring and little finger."></canvas></div>
@@ -266,6 +267,7 @@ body.watch #say p{display:block}body.watch #bWhy{display:none!important}/* Just 
     <button id="bHome2"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.500"/></svg><span>Reset view</span></button>
     <button id="bTone"><i></i><span>Skin tone</span></button>
     <button id="bSound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span>Sound</span></button>
+    <button id="bBeat" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7.500-4.600-7.500-10.200A4 4 0 0 1 12 7.300a4 4 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/><path d="M4.500 12.500h3.500l1.500-2.500 2 5 1.500-2.500h1.500"/></svg><span>Heartbeat</span></button>
     <button id="bFeel" aria-pressed="true" hidden><svg viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4.500 9v6M1.500 10.500v3M19.500 9v6M22.500 10.500v3"/></svg><span>Touch feedback</span></button>
     <button id="bPhoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Save a photo</span></button>
     <button id="bRec" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Record a clip</span></button>
@@ -811,6 +813,22 @@ function wrapF(f, sdf, o = {}) {
   return T;
 }
 // ───────────────────────────────────────────── sound: skin, silk, a heart, and a small harp, all made live and close to the ear
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 const audio = { A: null, on: false, m: null, dest: null, verb: null, nb: null, pink: null, brown: null, beds: {}, fr: 0, spin: 0 };
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -875,7 +893,7 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 const CALL = {
   tap(o, t, f = 480) { nburst(o, t, .035, { f: f * 1.6, q: 3, v: .045, a: .002 }); tone(o, t, f * .5, .07, { v: .035, f2: f * .38, a: .002 }); },                                  // a fingertip put down softly
   skin(o, t) { const f = 340 + Math.random() * 380; tone(o, t, f, .11, { v: .016, f2: f * 1.45, a: .008 }); },          // a hand over skin: small round drops
-  creak(o, t, k = .6) { const f = 520 + Math.random() * 260; nburst(o, t, .026, { f: f * 3, q: 5, v: .05 * k, a: .002 }); tone(o, t, f, .035, { v: .020 * k, f2: f * .72, a: .002 }); },                  // one small band of the cord passing
+  creak(o, t, k = .6) { woodTick(audio.A, o, t, .18 + .22 * k); },                  // one small band of the cord passing: the house slider tick (was a random falling pitch)
   joint(o, t) { tone(o, t, 196, .1, { v: .05, f2: 130, a: .002 }); nburst(o, t, .03, { f: 1100, q: 3, v: .05, a: .001 }); nburst(o, t + .035, .018, { f: 1900, q: 4, v: .02, a: .001 }); },                   // a knuckle settling
   exhale(o, t) { nburst(o, t, .9, { f: 900, f2: 420, q: .6, v: .05, a: .16, buf: audio.pink }); },
   air(o, t) { nburst(o, t, .7, { f: 700, f2: 1500, q: .5, v: .035, a: .25, buf: audio.pink }); },
@@ -887,8 +905,15 @@ const CALL = {
   heart(o, t, k = 1) { for (const [d, f, v] of [[0, 56, 1], [.29, 70, .62]]) { tone(o, t + d, f * 1.35, .22, { v: .30 * v * k, f2: f * .72, a: .014 }); nburst(o, t + d, .13, { type: 'lowpass', f: 190, v: .22 * v * k, a: .012, buf: audio.brown }); tone(o, t + d, f * 4, .12, { v: .055 * v * k, f2: f * 2.4, a: .012 }); nburst(o, t + d, .07, { f: 340, q: 1.2, v: .05 * v * k, a: .01, buf: audio.pink }); } },            // lub, dub, from inside
   harp(o, t, f, v = .05) { tone(o, t, f, 3.6, { v, a: .006 }); tone(o, t, f * 2, 1.9, { v: v * .26, a: .004 }); tone(o, t, f * 3.01, .9, { v: v * .09, a: .003 }); nburst(o, t, .04, { f: f * 3, q: 2, v: v * .5, a: .002 }); },          // a gut string, plucked with the soft part of a finger
 };
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
 const sfx = {
-  close(kind, x = 0, y = 0, z = -.6, send = .08, k) { if (!snd()) return; const g = near(x, y, z, send); g.gain.value = kind === 'heart' ? .72 : 1.7; CALL[kind](g, audio.A.currentTime + .012, k); },
+  tick(x = 0, k = 1) { if (!snd()) return; const A = audio.A, t = A.currentTime + .004; if (t < (audio.tk || 0) + .035) return; audio.tk = t; const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = clamp(x, -.9, .9); p.connect(audio.m); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); } woodTick(A, p || audio.m, t, k * (.85 + .15 * Math.random())); },          // one tick as a dragged value passes a step
+  close(kind, x = 0, y = 0, z = -.6, send = .08, k) { if (!snd()) return; if (audio.st) return sfx.tick(x);          /* a value passing a step: the house tick */ const g = near(x, y, z, send); g.gain.value = kind === 'heart' ? .72 : 1.7; CALL[kind](g, audio.A.currentTime + .012, k); },
   note(i, x, v = .05) { if (snd()) CALL.harp(near((x / W - .5) * 1.8, .1, -.6, .45), audio.A.currentTime + .02, 174.6 * Math.pow(2, PENTA[clamp(i, 0, 9)] / 12), v); },
   up(x) { if (!snd()) return; const t = audio.A.currentTime + .03; [0, 4, 7, 12].forEach((n, i) => CALL.harp(near((x / W - .5) * 1.8 + i * .12, .2, -.7, .5), t + i * .16, 174.6 * Math.pow(2, n / 12), .032)); },
   star() { if (!snd()) return; const t = audio.A.currentTime + .03; [0, 4, 7, 9, 12, 16, 21].forEach((n, i) => CALL.harp(near(Math.sin(i * 1.9) * .9, .3 + i * .08, -Math.cos(i * 1.9) * .7, .5), t + i * .2, 174.6 * Math.pow(2, n / 12), .038 - i * .002)); tone(near(0, 0, -1, .5), t + .1, 87.3, 5, { v: .05, a: .9 }); CALL.puff(near(0, .6, .5, .3), t + .3); },
@@ -898,6 +923,15 @@ function toggleSound(on, msg) {
   if (on && !audio.A && !initAudio()) return; audio.on = on; if (audio.A) on ? audio.A.resume() : audio.A.suspend();
   try { localStorage.setItem('dailies-sound', on ? 'on' : 'off'); } catch (e) {}
   soundPref = on; bedLevels(); $('#bSound').setAttribute('aria-pressed', on); $('#bSound .x').style.display = on ? 'none' : ''; $('#bSound .w').style.display = on ? '' : 'none'; if (msg !== false) toastMsg(on ? 'Sound on · best with headphones' : 'Sound off');
+}
+// ───────────────────────────────────────────── Heartbeat in the Menu (13 Dec 2026): one choice for every Dailies page, kept on this device (dailies.heartbeat.v1). Off fades the heartbeat out; every other sound stays
+const HBEAT = { on: (() => { try { return localStorage.getItem('dailies.heartbeat.v1') !== 'off'; } catch (e) { return true; } })(), g: new Set() };
+for (const k of ['heart', 'lub', 'dub', 'kick']) if (CALL[k]) { const f = CALL[k]; CALL[k] = function (o, t, ...a) { if (!HBEAT.on || !audio.A) return; const g = audio.A.createGain(); g.connect(o); HBEAT.g.add(g); setTimeout(() => HBEAT.g.delete(g), 1600); return f.call(this, g, t, ...a); }; }
+function hbeatUI() { const b = $('#bBeat'); if (b) b.setAttribute('aria-pressed', HBEAT.on); }
+function setHeartbeat(on, msg) {
+  HBEAT.on = !!on; try { localStorage.setItem('dailies.heartbeat.v1', on ? 'on' : 'off'); } catch (e) {}
+  if (!on && audio.A) { const t = audio.A.currentTime; for (const g of HBEAT.g) { try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + .35); } catch (e) {} } }
+  hbeatUI(); if (msg !== false) toastMsg(on ? 'Heartbeat on' : 'Heartbeat off');
 }
 // ───────────────────────────────────────────── just watch: the whole lesson by itself, at a reading pace
 // The words stay up long enough to read, then a fingertip does the step, then it goes on. Each piece brings TOLD (the words as a story instead of instructions), act() and finger().
@@ -1451,7 +1485,7 @@ document.querySelectorAll('#lay button').forEach(b => { b.onclick = () => { inte
 const cL = $('#cL'), cR = $('#cR'), pop = (c, b, on) => { c.classList.toggle('open', on); b.setAttribute('aria-expanded', on); }, closePops = () => { pop(cL, $('#bLay'), false); pop(cR, $('#bMenu'), false); };
 $('#bLay').onclick = () => { const o = !cL.classList.contains('open'); interact(); closePops(); pop(cL, $('#bLay'), o); sfx.close('tap', -.5, -.3, -.4, .05, 500); }; $('#bMenu').onclick = () => { const o = !cR.classList.contains('open'); interact(); closePops(); pop(cR, $('#bMenu'), o); sfx.close('tap', .5, -.3, -.4, .05, 500); }; $('#bAgain').onclick = () => location.reload(); for (const q of ['#bList', '#bPhoto', '#bRec', '#bInfo', '#bFull']) $(q).addEventListener('click', closePops);
 $('#bList').onclick = () => { interact(); listEl.classList.contains('open') ? closeList() : openList(); }; $('#bTurn').onclick = turnOver; $('#bTone').onclick = nextTone; toneUI();
-hpInit(); hpSounds({ tap: 'tap', knock: 'step', snap: 'step', joint: 'soft', puff: 'soft' }); $('#bFeel').onclick = hpToggle; $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
+hpInit(); hpSounds({ tap: 'tap', knock: 'step', snap: 'step', joint: 'soft', puff: 'soft' }); $('#bFeel').onclick = hpToggle; $('#bBeat').onclick = () => setHeartbeat(!HBEAT.on); hbeatUI(); $('#bSound').onclick = () => toggleSound(!audio.on); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 infoEl.inert = true; new MutationObserver(() => { infoEl.inert = !infoEl.classList.contains('open'); }).observe(infoEl, { attributes: true, attributeFilter: ['class'] }); if (COARSE) $('#bFull').hidden = true;
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase(); if (e.target.closest && e.target.closest('button,a') && (k === ' ' || k === 'enter')) return;
   if (k === 'w') { e.preventDefault(); WATCH ? watchOff() : watchOn(); return; } if (WATCH && (k === ' ' || k === 'n')) { e.preventDefault(); if (!e.repeat) k === 'n' ? watchNext() : watchHold(); wake(); return; } if (WATCH && k >= '1' && k <= '5') return;

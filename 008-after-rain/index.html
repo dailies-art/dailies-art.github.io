@@ -345,6 +345,22 @@ body:not(.started) #row small{opacity:.9}
 </aside>
 
 <script>
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
@@ -945,6 +961,18 @@ const CALL = {
   puff(o, t) { nburst(o, t, 1.5, { f: 900, f2: 2400, q: .5, v: .05, a: .35, buf: audio.pink }); },
   drop(o, t) { const f = 500 + Math.random() * 900; tone(o, t, f, .11, { v: .05, f2: f * 1.9, a: .002 }); nburst(o, t, .02, { f: 2600, q: 2, v: .02, a: .001 }); },        // a drip into wet soil
 };
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
 const sfx = {
   close(kind, x = 0, y = 0, z = -.6, send = .08, k) { if (snd()) CALL[kind](near(x, y, z, send), audio.A.currentTime + .015, k); },
   at(kind, x, y, send = .3, k) { if (snd()) CALL[kind](near((x / W - .5) * 2, (.5 - y / H) * 1.6, -.55, send), audio.A.currentTime + .015, k); },
@@ -1173,7 +1201,7 @@ function drawYear() {
 }
 const yx = e => e.clientX - yc.getBoundingClientRect().left;
 yc.addEventListener('pointerdown', e => { e.preventDefault(); if (YD && !e.isPrimary) return; interact(); YD = { id: e.pointerId, x: yx(e), x0: yx(e), y0: e.clientY - yc.getBoundingClientRect().top, m: 0 }; try { yc.setPointerCapture(e.pointerId); } catch (er) {} });
-yc.addEventListener('pointermove', e => { if (!YD || e.pointerId !== YD.id) return; const x = yx(e), dx = x - YD.x; YD.m = Math.max(YD.m, Math.abs(x - YD.x0)); YD.x = x; if (YD.m < 5 || COL.some(c => c.ph === 'grow')) return; scrubbing = true; glide = null; const a = Math.floor(MO()); day -= dx * 270 / yc.clientWidth; if (Math.floor(MO()) !== a) sfx.close('tick', 0, -.5, -.4, .08); yearDirty = true; });
+yc.addEventListener('pointermove', e => { if (!YD || e.pointerId !== YD.id) return; const x = yx(e), dx = x - YD.x; YD.m = Math.max(YD.m, Math.abs(x - YD.x0)); YD.x = x; if (YD.m < 5 || COL.some(c => c.ph === 'grow')) return; scrubbing = true; glide = null; const a = Math.floor(MO()); day -= dx * 270 / yc.clientWidth; if (Math.floor(MO()) !== a) if (snd()) houseTick(audio.A, audio.m, 0, 1); yearDirty = true; });
 const endY = e => { if (!YD || e.pointerId !== YD.id) return; const tap = YD.m < 6 && e.type === 'pointerup', x = YD.x0, y = YD.y0; YD = null; scrubbing = false; if (day > 1e5 || day < -1e5) day = yr(day); if (!tap || COL.some(c => c.ph === 'grow')) return; const i = yRows(yc.clientHeight).findIndex(r => y >= r.y - 2 && y < r.y + r.h + 2); if (i >= 0) { const q = day + dist(COL[i]); if (q - day < 364) { glide = q + 6; sfx.close('slide', 0, -.4, -.4); return; } } glide = day + (x - yc.clientWidth / 2) * 270 / yc.clientWidth; };
 yc.addEventListener('pointerup', endY); yc.addEventListener('pointercancel', endY);
 yc.addEventListener('keydown', e => { const k = { ArrowRight: 10, ArrowLeft: -10 }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); interact(); if (!COL.some(c => c.ph === 'grow')) { glide = null; day += k; yearDirty = true; } } });

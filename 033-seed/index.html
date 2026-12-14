@@ -307,6 +307,22 @@ body.glopen #cL,body.glfade #cL{visibility:hidden}#gl.open{opacity:1;transform:t
 <script>
 (() => {
 'use strict';
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
 // ───────────────────────────────────────────── the facts: sources, places, plants, sowing calendars
 // Every number shown on a card comes from SRC. Where nobody has measured it, the card says so and the page's own choice is marked "page".
 const SRC = {
@@ -1379,6 +1395,18 @@ const CALL = {
   roll(o, t) { for (let i = 0; i < 5; i++) nburst(o, t + i * .05, .02, { f: 900 + i * 120, q: 2, v: .03, a: .002 }); tone(o, t, 160, .22, { v: .03, f2: 120, a: .02 }); },
 };
 const QUIET = { tick: .3, tap: .35, slide: .3, roll: .4 };   // the controls' own sounds stay very quiet
+// the house slider sound (13 Dec 2026): one small wooden tick each time a dragged value passes a step. Fixed pitch, a few milliseconds, a little varied; nothing sounds between ticks, so it stops the moment the finger does
+function woodTick(A, out, t, k = 1) {
+  const f = 740 * (1 + (Math.random() - .5) * .04), lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = .5; lp.connect(out);
+  for (const [r, v, d] of [[1, .05, .026], [2.76, .011, .012], [.26, .03, .034]]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * k, t + .0015); g.gain.exponentialRampToValueAtTime(.0002, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .01); }
+  setTimeout(() => { try { lp.disconnect(); } catch (e) {} }, 400);
+}
+let houseTickT = 0;
+function houseTick(A, out, x = 0, k = 1) {          // one tick, placed left or right; never two within 35 ms
+  if (!A || !out || A.state !== 'running') return; const t = A.currentTime + .004; if (t < houseTickT + .035) return; houseTickT = t;
+  const p = A.createStereoPanner ? A.createStereoPanner() : null; if (p) { p.pan.value = Math.max(-.9, Math.min(.9, x)); p.connect(out); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 400); }
+  woodTick(A, p || out, t, k * (.85 + .15 * Math.random()));
+}
 const sfx = { close(kind, x = 0, y = 0, z = -.6, send = .1, k) { if (audio.log) audio.log.push([kind, S ? +S.day.toFixed(1) : 0]); if (!snd()) return; const o = near(x, y, z, send); o.gain.value = QUIET[kind] ?? 1; CALL[kind](o, audio.A.currentTime + .015, k); } };
 function bells() {   // one bell as each stage on the bar is reached
   const n = [S.imb >= 1, S.p >= pRoot(), S.p >= pShoot(), S.up, S.done].filter(Boolean).length;
@@ -1913,7 +1941,7 @@ addEventListener('pointermove', wake, { passive: true });
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
   });
   cv.addEventListener('pointermove', e => { if (!dn || dn.id !== e.pointerId) return; const [x, y] = pos(e); dn.x = x; dn.y = y;
-    if (dn.kind === 'seed') { const P = PLT, d = clamp((y - GY) / K - P.w * .5, -P.w * .5 - .2, depthMax(P) * 1.12); for (const o of depthOpts(P)) if ((S.dep - o.mm) * (d - o.mm) < 0) { sfx.close('crumb', 0, -.5, -.45, .04); feel('soft'); } S.dep = d; }
+    if (dn.kind === 'seed') { const P = PLT, d = clamp((y - GY) / K - P.w * .5, -P.w * .5 - .2, depthMax(P) * 1.12); let mark = 0; for (const o of depthOpts(P)) if ((S.dep - o.mm) * (d - o.mm) < 0) { mark = 1; feel('soft'); } if (snd() && (mark || Math.floor(d / 2) !== Math.floor(S.dep / 2))) houseTick(audio.A, audio.m, 0, mark ? 1.5 : .8); S.dep = d; }          // the seed pushed down ticks every 2 mm, a little firmer at each depth to choose (13 Dec 2026: the house slider tick)
     else if (dn.kind === 'sun') { SUN.h = clamp(dn.h0 + (dn.y0 - y) / Math.max(30, SUN.lo - SUN.hi), 0, 1); SUN.to = SUN.h; }
     else if (dn.kind === 'sky' && y - dn.y0 > 24 && !dn.poured) { dn.poured = 1; pourNow(x); }
   });
