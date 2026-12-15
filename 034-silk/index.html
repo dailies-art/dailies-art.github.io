@@ -259,6 +259,14 @@ body.clean #gl{display:none}
 /* the moments between plays: the doors, the goals list, naming your web */
 #gl{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,12px);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box;padding:18px 18px 16px;border-radius:20px;background:rgba(14,19,17,.95);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;font-size:13.5px;line-height:1.45;color:var(--mute)}
 #gl.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (max-width:820px),(max-height:560px){.cor .pan .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;flex:none}.cor .pan .tiles button{flex-direction:column;justify-content:center;gap:4px;height:60px;padding:4px 3px;font-size:11px;line-height:1.15;white-space:normal;text-align:center}.cor .pan .tiles button svg{width:19px;height:19px}}
+@media (max-height:500px){.cor .pan .tiles{grid-column:1/-1;grid-template-columns:repeat(5,1fr)}}
+@media (min-width:821px) and (min-height:561px){.cor .pan .tiles{display:contents}}
+#say button.lx{font:400 20px/1 var(--sans);font-style:normal;color:var(--ink);border-color:rgba(255,240,205,.28)}
+#trace{position:fixed;left:50%;top:max(58px,calc(env(safe-area-inset-top) + 50px));transform:translateX(-50%);width:min(340px,calc(100vw - 32px));height:62px;border-radius:14px;background:rgba(12,16,15,.62);border:1px solid rgba(255,240,205,.14);z-index:4;pointer-events:none}
+@media (max-height:500px){#trace{left:auto;right:max(16px,env(safe-area-inset-right));transform:none;top:12px;width:250px;height:54px}}
+#trace[hidden]{display:none}body.clean #trace{display:none}
+#gl .door b{display:block}#gl ul.nb li{display:block;font-size:13.5px;line-height:1.35;color:var(--ink)}#gl ul.nb li i{display:inline;width:auto;margin-right:8px;color:var(--gold);font:400 14px var(--serif)}#gl .nb0{color:var(--mute);font-size:13.5px;padding:4px 0}
 #gl .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #gl .kk{font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:var(--mute)}
 #gl h2{font:400 32px/1 var(--serif);color:var(--ink);margin:4px 40px 6px 0}
@@ -301,6 +309,7 @@ body.clean #gl{display:none}
 
 <div id="sheet" class="ui" role="dialog" aria-label="Why" aria-hidden="true" data-panel="sheet"><b></b><p></p><span class="x" aria-hidden="true">×</span></div>
 
+<canvas id="trace" class="ui" hidden aria-hidden="true"></canvas>
 <div id="cL" class="cor ui">
   <div id="pill" class="pill" hidden role="status" aria-live="polite"></div>
   <div id="chips" class="chips" hidden role="group" aria-label="Choices"></div>
@@ -312,7 +321,7 @@ body.clean #gl{display:none}
     <button id="bMoon" aria-label="The Moon: jump to dusk, midnight or dawn"><canvas id="moonIco" width="48" height="48"></canvas></button>
     <button id="bTimeX" aria-label="Hide the time controls"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><span class="k"></span><b></b><span class="ct"></span><span class="p"></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayW" class="why" aria-label="Why? Read more about this step" aria-expanded="false">i</button><button id="sayB" hidden></button><button id="bStep" hidden aria-label="Next step"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="sayQ" class="q" hidden></button></div></div>
+  <div id="say" class="ui" role="status" aria-live="polite"><i class="g"></i><div class="w"><span class="k"></span><b></b><span class="ct"></span><span class="p"></span><div class="pips" aria-hidden="true"></div></div><div class="bs"><button id="sayW" class="why" aria-label="Why? Read more about this step" aria-expanded="false">i</button><button id="sayB" hidden></button><button id="bStep" hidden aria-label="Next step"><span>Next</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button id="sayQ" class="q" hidden></button><button id="sayX" class="why lx" hidden aria-label="Leave the lab">×</button></div></div>
   <div hidden id="spare">
     <nav id="tools" aria-label="Steps"><div class="lbl" id="stepsLbl">Steps</div><div id="stepList" style="display:contents"></div><button data-x id="bChangeM2" aria-label="Change something"><span class="t" id="chT">Change</span></button></nav>
     <button id="bHold" aria-pressed="false" aria-label="Hold"><span class="t">Hold</span></button>
@@ -329,6 +338,7 @@ body.clean #gl{display:none}
     <div class="lbl">Play</div>
     <button data-x id="bGoals" aria-label="Goals and paths"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="t">Goals and paths<kbd>L</kbd></span></button>
     <button data-x id="bWatchM" aria-label="Just watch: it plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
+    <button data-x id="bLabs" aria-label="Labs: inside her, fair tests, feel the web"><svg viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.6 1.6 0 0 0 1.4 2.5h10.8a1.6 1.6 0 0 0 1.4-2.5l-5.3-9.3V3.5"/><path d="M7.4 14.5h9.2"/></svg><span class="t">Labs<kbd>A</kbd></span></button>
     <button data-x id="bPlaces" aria-label="Spiders and finds"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 6.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.6l2-.3z"/></svg><span class="t">Spiders and finds<kbd>T</kbd></span><span class="badge" id="jrBadge2"></span></button>
     <button data-x id="bDesign" aria-label="Design a spider"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14.5" rx="3.2" ry="4.2"/><circle cx="12" cy="8" r="2.2"/><path d="M9.4 12.5L4 9M9.2 14.5H3.5M9.4 16.5L4.5 20M14.6 12.5L20 9M14.8 14.5h5.7M14.6 16.5l4.9 3.5M10.5 6.2L8 3M13.5 6.2L16 3"/></svg><span class="t">Design a spider<kbd>G</kbd></span></button>
     <button data-x id="bDCard" hidden aria-label="Her card: your spider"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="t">Her card</span></button>
@@ -337,6 +347,7 @@ body.clean #gl{display:none}
     <button data-x id="bChangeM" aria-label="Change something"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg><span class="t" id="chT3">Change something<kbd>C</kbd></span></button>
     <button data-x id="bTime" aria-pressed="false" aria-label="Time controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span class="t">Time controls<kbd>[ ]</kbd></span></button>
     <div class="sep"></div>
+    <div class="tiles">
     <button id="bDot" aria-pressed="false" aria-label="Show her as a dot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/></svg><span class="t">Show her as a dot<kbd>D</kbd></span></button>
     <button id="bUnits" aria-label="Temperatures in °C"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 10v6"/></svg><span class="t" id="uT">Show °C<kbd>U</kbd></span></button>
     <button data-x id="bResetM" aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span class="t">Reset view<kbd>0</kbd></span></button>
@@ -346,6 +357,7 @@ body.clean #gl{display:none}
     <button data-x id="bRec" aria-pressed="false" aria-label="Record a clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
     <button data-x id="bInfo" aria-label="About and help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
     <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
+    </div>
   </nav>
   <div class="row"><button id="bReset" hidden aria-label="Reset the view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span class="t">Reset</span></button><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
 </div>
@@ -390,6 +402,7 @@ body.clean #gl{display:none}
     <li><b>Your choices count.</b> Spokes take most of the blow when an insect flies into an orb web (Sensenig et al. 2012): with few of them a heavy insect breaks through. An insect smaller than the gap can slip between the sticky turns. Her silk is limited: ask for many spokes and close turns together and the spiral stops short of the middle. A moth sheds scales on the glue and slips free unless she reaches it quickly (Eisner et al. 1964), so waiting hidden in a leaf, at the end of a signal line, costs moths. What arrives is what lives there at that hour. How likely each outcome is, here, is an estimate; the summary says what your web caught and why.</li>
     <li><b>Goals and paths</b> (Menu): the count, the next goal named, Show me from the start, Just watch, play freely, jump to a step, and your saved webs. Name your web after a run and send it as a link: whoever opens it builds the same web.</li>
     <li><b>Pluck a thread</b>: swipe across the spokes like harp strings.</li>
+    <li><b>Labs</b> (Menu, or <kbd>A</kbd>): five short guided paths with goals of their own. <b>Inside her</b>: tap to open her body and find the silk glands and spinnerets, drag along a magnified dragline to stretch it, tap a glue bead, and watch her silk store run down as she builds and fill a little as she eats the old web. <b>A fair test</b>: two webs with one thing changed (spokes, gaps, a stiff spiral, or waiting in a leaf); guess which catches more, run the same eight insects at both, and read the chart. <b>Pull a thread</b>: guess, then drag a clamp to stretch dragline and spiral silk until each breaks, and compare steel. <b>Feel the web</b>: rest a finger at the middle and feel (on a phone that buzzes) or watch and hear what shakes the web, then guess: a fly, a wasp, the wind, a twig or a male. <b>Full circle</b>: her egg sac in autumn, the winter, spiderlings in spring, one rising on her silk in still air, and her first web where she lands. Each test writes one line in your <b>Lab notebook</b> (Menu, Labs), kept on this device only. Leave a lab with <b>×</b> in the goal box, or <kbd>Esc</kbd>. Just watch the labs plays all five.</li>
     <li><b>Six places, four finds each.</b> Three come with the steps (the silk, the build, the catch). The fourth needs something changed: Menu, Change something. Finds and stars are kept on this device only; every visit starts at the beginning.</li>
     <li><b>Next, Back, faster, rewind</b> (Menu, Time controls; they show by themselves in free play and while your web runs). <b>Next</b> lets her finish the step she is on, quickly, and moves on; <b>‹</b> goes back to the step before. Hold <b>▶▶</b> to run at 4× (8× after a second), or tap it to keep it running; hold <b>◀◀</b> to rewind: the build is recorded as it happens, so threads come up again in the order she laid them. Drag back along the little timeline to play the build back to any point.</li>
     <li><b>A real day and night.</b> Each place keeps its own time, from your date and time now: the Sun and Moon are where they really are there, and the Moon's phase is tonight's. Fast forward runs the clock too, half an hour a second (an hour at 8×). By moonlight the threads show as fine silver lines; under a new Moon there is only starlight. Dew gathers on the glue through the night and shines at sunrise. The Moon button takes you to dusk, midnight or dawn. The net-casting and bolas spiders hunt only at night, so their places keep to the real night there. Fast forward through a night in the garden and she takes her web down in the dark, eats it, and builds a new one before dawn.</li>
@@ -401,7 +414,7 @@ body.clean #gl{display:none}
     <li><b>°F or °C.</b> Temperatures show in °F. Tap one, or press <kbd>U</kbd>, for °C.</li>
   </ul>
   <h3>Keys</h3>
-  <dl><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>do the step for me</dd><dt><kbd>W</kbd></dt><dd>just watch · <kbd>N</kbd> next</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>back a step · next step</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>rewind · fast forward (hold; press twice for 8×)</dd><dt><kbd>G</kbd></dt><dd>design a spider</dd><dt><kbd>Alt</kbd> + drag</dt><dd>tear a gap in the web (free play)</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>go to a place</dd><dt><kbd>C</kbd></dt><dd>change something (the fourth find)</dd><dt><kbd>J</kbd> <kbd>T</kbd></dt><dd>finds · places</dd><dt><kbd>L</kbd></dt><dd>goals and paths</dd><dt><kbd>D</kbd></dt><dd>show her as a dot</dd><dt><kbd>U</kbd></dt><dd>°F or °C</dd><dt><kbd>0</kbd></dt><dd>reset the view</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
+  <dl><dt><kbd>Space</kbd> <kbd>Enter</kbd></dt><dd>do the step for me</dd><dt><kbd>W</kbd></dt><dd>just watch · <kbd>N</kbd> next</dd><dt><kbd>A</kbd></dt><dd>labs · <kbd>Esc</kbd> leaves a lab</dd><dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>back a step · next step</dd><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>rewind · fast forward (hold; press twice for 8×)</dd><dt><kbd>G</kbd></dt><dd>design a spider</dd><dt><kbd>Alt</kbd> + drag</dt><dd>tear a gap in the web (free play)</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>go to a place</dd><dt><kbd>C</kbd></dt><dd>change something (the fourth find)</dd><dt><kbd>J</kbd> <kbd>T</kbd></dt><dd>finds · places</dd><dt><kbd>L</kbd></dt><dd>goals and paths</dd><dt><kbd>D</kbd></dt><dd>show her as a dot</dd><dt><kbd>U</kbd></dt><dd>°F or °C</dd><dt><kbd>0</kbd></dt><dd>reset the view</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>S</kbd> <kbd>I</kbd> <kbd>F</kbd></dt><dd>sound · about · fullscreen</dd></dl>
   <h3>How it's made</h3>
   <ul>
     <li><b>A real network of springs.</b> Each orb web is about 1,100 knots joined by 2,200 threads, each with its own stiffness and pull. Frame and spokes are stiff; the sticky spiral is many times stretchier. Six hundred times a second every thread pulls on its two ends; threads can only pull, never push. A touch anywhere sends waves along the threads that reach the middle at different times and strengths.</li>
@@ -417,6 +430,7 @@ body.clean #gl{display:none}
     <li>The bigger webs are drawn to scale, but the spiders on them are never drawn smaller than about a fingertip, so that you can find them. The bolas spider's and diving bell spider's places are framed close; on a phone the diving bell spider is drawn about one and a half times life size. Darwin's bark spider's web is about a metre across here.</li>
     <li>Food or not: a struggling insect keeps shaking the threads, a leaf lies still. That difference, as played here, is our simple version of a question scientists still study (Masters 1984; Landolfa &amp; Barth 1996; Mortimer et al. 2016, 2019). Courting males pluck a thread to be known (Wignall &amp; Herberstein 2013, in <i>Argiope</i>).</li>
     <li>The catch is shown as wrapping, from a distance (Robinson et al. 1969).</li>
+    <li>In the labs: the glands are drawn in their places and kinds (Wikipedia, Spider silk) but not to scale. Her silk store in metres is an estimate; how much silk a spider holds is not something we found measured. How much of an eaten web comes back as silk is debated; we show about a third, the most one study found (Townley &amp; Tillinghast 1988). In the fair test the odds of each outcome are our estimates, the same ones the eight-hour run uses; the insects, spots and dice are the same for both webs, so only the change differs. In the pull test the break points are measured (Gosline et al. 1999) and the shape of each curve is drawn simply; "five times as strong as steel" is weight for weight. In Feel the web the shaking is the web model's own; the male's plucks follow a study of another orb weaver, <i>Argiope</i> (Wignall &amp; Herberstein 2013). In Full circle the field lines are drawn, not to scale, and the distance she flies is an example.</li>
     <li>The insects shake the threads more slowly than their wings beat (a midge's 900 beats a second are played here as 40), so the web can carry them; the sound under your finger uses the real wingbeat. Which insects come to which place, and what she does with each, follows the sources on the field notes; the moth's long bite is from <i>Argiope</i>, the wrap-first for stinging prey from orb weavers in general.</li>
     <li>Garden spiders build in the night or early morning here, as Nyffeler &amp; Bonte (2020) and the British Arachnological Society describe; some books say evening.</li>
     <li>The designer's sizes, spokes and turns are rounded; a designed spider's finds do not count, and the web she builds is the same model as the place's own, scaled to her.</li>
@@ -425,7 +439,7 @@ body.clean #gl{display:none}
   </ul>
   <h3>The twenty-four finds</h3>
   <ul>
-    <li><b>Garden orb weaver</b> (<i>Araneus diadematus</i>), A European garden. Seven kinds of silk: The line she let out on the breeze is dragline silk, like the frame and spokes. The sticky spiral is another silk, far stretchier, and coated in glue that pulls itself into beads. An orb weaver has seven kinds of silk gland. 27 % dragline stretches before it breaks; 270 % sticky spiral stretches; 7 kinds of silk gland [5, 9]. A wheel in about an hour: Bridge, then a Y, then frame and spokes. Then a wide dry spiral outwards as scaffolding, and the sticky spiral from the edge inwards, taking the scaffold down as she goes. 25–30 spokes, usually; 12–15 ° between spokes; 1 hour to build, once under way [1, 3, 4]. Wrapped in silk: She found the fly by the shaking of its spoke and wrapped it in silk. Her feet felt the waves through slit-shaped sense organs in her legs. 6.5–20 mm her body; 5.5–13 mm a male's body [15, 1, 12]. A new web every night: She eats the old web before she builds the next, so its silk is not wasted. A garden spider's web is usually replaced every night or every other night. 1–2 nights a web lasts; 51 °F (10.5 °C) September dawn at Kew [3, 1, 6, 17].</li>
+    <li><b>Garden orb weaver</b> (<i>Araneus diadematus</i>), A European garden. Seven kinds of silk: The line she let out on the breeze is dragline silk, like the frame and spokes. The sticky spiral is another silk, far stretchier, and coated in glue that pulls itself into beads. An orb weaver has seven kinds of silk gland. 27 % dragline stretches before it breaks; 270 % sticky spiral stretches; 7 kinds of silk gland [5, 9]. A wheel in about an hour: Bridge, then a Y, then frame and spokes. Then a wide dry spiral outwards as scaffolding, and the sticky spiral from the edge inwards, taking the scaffold down as she goes. 25–30 spokes, usually; 12–15 ° between spokes; 1 hour to build, once under way [1, 3, 4]. Wrapped in silk: She found the fly by the shaking of its spoke and wrapped it in silk. Her feet felt the waves through slit-shaped sense organs in her legs. 6.5–20 mm her body; 5.5–13 mm a male's body [15, 1, 12]. A new web every night: She eats the old web before she builds the next, and some of its silk protein is used again. A garden spider's web is usually replaced every night or every other night. 1–2 nights a web lasts; 51 °F (10.5 °C) September dawn at Kew [3, 1, 6, 17].</li>
     <li><b>Golden orb weaver</b> (<i>Nephila pilipes</i>), A Queensland rainforest edge. Gold silk: Her silk is yellow-gold. The colour comes mainly from carotenoids. Why it is gold is still argued: in sunlight it may draw bees in, in shade it blends with the leaves. 75 °F (24 °C) January night, Cairns; 89 °F (31.8 °C) January afternoon [21, 24]. Kept and mended: She keeps the same web for a long time and mends it, replacing the sticky lines. The hub sits near the top, and a tangle of barrier threads stands beside the orb. 0.5–1 m across, a typical web; 10–60 min to mend a damaged one [20, 19]. A big spider, gently: She is one of Australia's largest spiders by leg span: black legs with yellow bands at the joints, a long silvery body. She wraps her catch and hangs it at the hub. 4–4.5 cm her body; 15 cm her leg span, at most [18, 19, 15]. Lodgers and thieves: Tiny males wait at the edge of her web. Silver dewdrop spiders move in too, and steal small catches from it. 5–6 mm a male's body; 2–3 mm a dewdrop spider; 0–5 males per web (Singapore study) [18, 23, 22].</li>
     <li><b>Darwin's bark spider</b> (<i>Caerostris darwini</i>), A river in Madagascar. A line across a river: She lets a great deal of silk out into the breeze and the wind carries it over the water. Once it catches on the far bank it is the bridge her web hangs from. 25 m longest bridge line, across a lake; 10–14 m across a river [25, 26]. The biggest orb webs: She hangs her orb below the bridge, over open water, and doubles the spokes in its upper half. 2.8 m² largest web measured; 0.19 m² smallest [25, 26]. Mayflies over the river: Insects flying along the river fly into it: bees, small dragonflies and, in swarms, mayflies. 32 mayflies in one web; 18–22 mm her body; 6 mm a male's body [25, 27]. The toughest silk: A dragonfly hit the web and it held. Her silk is the toughest biological material measured: it takes more energy to break than any other. 354 MJ/m³ toughness, on average; 10× tougher than Kevlar; 1.65 GPa strength [25].</li>
     <li><b>Rufous net-casting spider</b> (<i>Asianopis subrufa</i>), The Australian bush at night. Woolly silk, combed: Her net is cribellate silk: very many fine threads combed out by a row of bristles on her back legs. It looks bluish-white and woolly, and it is about the size of a postage stamp. 4th pair of legs combs it; 68 °F (20 °C) January night, Sydney [29, 34, 37]. Held in four legs: She builds the net at night and holds it in her front four legs, head down. A net that is not used may be kept for the next night, or eaten. 4 legs hold the net; 25 mm her body; 15–20 mm a male's body [30, 29]. Cast downwards: When something walks underneath, she lunges down and opens the net over it. For insects flying behind her she flips backwards instead, and an American relative was found to hear them. 2–3× the net stretches; 2 m flying prey heard from (relative) [29, 36]. Night eyes: Two of her eyes are huge. Each night she builds a light-catching layer in them, and breaks it down again at dawn. With them covered, an American relative caught walking prey far more slowly. 1.4 mm across each big eye; f/0.58 its lens; 2,000× light caught per cell, vs ours [32, 33, 31, 35].</li>
@@ -513,6 +527,12 @@ body.clean #gl{display:none}
     <li>Wikipedia, Jumping spider. <a href="https://en.wikipedia.org/wiki/Jumping_spider" target="_blank" rel="noopener">link</a></li>
     <li>Wikipedia, <i>Portia</i> (spider). <a href="https://en.wikipedia.org/wiki/Portia_(spider)" target="_blank" rel="noopener">link</a></li>
     <li>National Taiwan Normal University, on Peng P. et al. 2020 (Functional Ecology): how the golden orb weaver's colours lure prey. ScienceDaily, 11 February 2020. <a href="https://www.sciencedaily.com/releases/2020/02/200211092550.htm" target="_blank" rel="noopener">link</a></li>
+    <li>Wikipedia. Spider silk (silk glands, structure, strength for weight). <a href="https://en.wikipedia.org/wiki/Spider_silk" target="_blank" rel="noopener">link</a></li>
+    <li>Wikipedia. Spinneret. <a href="https://en.wikipedia.org/wiki/Spinneret" target="_blank" rel="noopener">link</a></li>
+    <li>Townley M.A., Tillinghast E.K. 1988. Orb web recycling in Araneus cavaticus (Araneae, Araneidae) with an emphasis on the adhesive spiral component, GABamide. J. Arachnol. 16:303–319. <a href="https://scholars.unh.edu/mcbs_facpub/41" target="_blank" rel="noopener">link</a></li>
+    <li>UWM Field Station. Cross orbweaver spider (Araneus diadematus). <a href="https://uwm.edu/field-station/cross-orbweaver-spider/" target="_blank" rel="noopener">link</a></li>
+    <li>Wikipedia. Ballooning (spider). <a href="https://en.wikipedia.org/wiki/Ballooning_(spider)" target="_blank" rel="noopener">link</a></li>
+    <li>Morley E.L., Robert D. 2018. Electric fields elicit ballooning in spiders. Curr. Biol. 28:2324–2330. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6065530" target="_blank" rel="noopener">link</a></li>
     <li>Agafonkin V. SunCalc: Sun and Moon positions and lunar phase, after Meeus J. Astronomical Algorithms. <a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener">link</a></li>
   </ol>
 </aside>
@@ -553,6 +573,9 @@ const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if
 // temperatures: °F unless the visitor taps one for °C (kept for this visit only)
 let FAH = true;
 const tempText = c => FAH ? Math.round(c * 1.8 + 32) + ' °F' : (Math.round(c * 10) / 10).toString().replace('-', '−') + ' °C';
+// the labs (n-lab.js): which one is open, its step, and its own state; LABCLB: how tall the bottom-left corner is
+const LAB = { on: false, take: false, k: '', i: 0, t: 0, S: null, pid: null, did: 0, wt: 0, all: false, pdown: 0 };
+let LABCLB = 190;
 // the place being played, and the world: the web hangs in a vertical plane, centimetres ÷ PLC, y down, z away from you
 let PLACE = null, PLC = 1, NIGHT = 0;
 
@@ -641,6 +664,12 @@ const SRC = [
   { id: 'wiki-jump', t: 'Wikipedia, Jumping spider.', u: 'https://en.wikipedia.org/wiki/Jumping_spider' },
   { id: 'wiki-portia', t: 'Wikipedia, <i>Portia</i> (spider).', u: 'https://en.wikipedia.org/wiki/Portia_(spider)' },
   { id: 'peng20', t: 'National Taiwan Normal University, on Peng P. et al. 2020 (Functional Ecology): how the golden orb weaver\'s colours lure prey. ScienceDaily, 11 February 2020.', u: 'https://www.sciencedaily.com/releases/2020/02/200211092550.htm' },
+  { id: 'wiki-silk', t: 'Wikipedia. Spider silk (silk glands, structure, strength for weight).', u: 'https://en.wikipedia.org/wiki/Spider_silk' },
+  { id: 'wiki-spin', t: 'Wikipedia. Spinneret.', u: 'https://en.wikipedia.org/wiki/Spinneret' },
+  { id: 'townley88', t: 'Townley M.A., Tillinghast E.K. 1988. Orb web recycling in Araneus cavaticus (Araneae, Araneidae) with an emphasis on the adhesive spiral component, GABamide. J. Arachnol. 16:303–319.', u: 'https://scholars.unh.edu/mcbs_facpub/41' },
+  { id: 'uwm', t: 'UWM Field Station. Cross orbweaver spider (Araneus diadematus).', u: 'https://uwm.edu/field-station/cross-orbweaver-spider/' },
+  { id: 'wiki-balloon', t: 'Wikipedia. Ballooning (spider).', u: 'https://en.wikipedia.org/wiki/Ballooning_(spider)' },
+  { id: 'morley18', t: 'Morley E.L., Robert D. 2018. Electric fields elicit ballooning in spiders. Curr. Biol. 28:2324–2330.', u: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6065530' },
   { id: 'suncalc', t: 'Agafonkin V. SunCalc: Sun and Moon positions and lunar phase, after Meeus J. Astronomical Algorithms.', u: 'https://github.com/mourner/suncalc' },
 ];
 const PL = [
@@ -651,7 +680,7 @@ const PL = [
       { k: 'silk', t: 'Seven kinds of silk', x: 'The line she let out on the breeze is dragline silk, like the frame and spokes. The sticky spiral is another silk, far stretchier, and coated in glue that pulls itself into beads. An orb weaver has seven kinds of silk gland.', nums: [['27', '%', 'dragline stretches before it breaks'], ['270', '%', 'sticky spiral stretches'], ['7', '', 'kinds of silk gland']], src: ['gosline', 'opell'], hint: 'Comes when she lets out her first line.' },
       { k: 'build', t: 'A wheel in about an hour', x: 'Bridge, then a Y, then frame and spokes. Then a wide dry spiral outwards as scaffolding, and the sticky spiral from the edge inwards, taking the scaffold down as she goes.', nums: [['25–30', '', 'spokes, usually'], ['12–15', '°', 'between spokes'], ['1', 'hour', 'to build, once under way']], src: ['adw-ad', 'zsch', 'wiki-web'], hint: 'Comes when the web is finished.' },
       { k: 'catch', t: 'Wrapped in silk', x: 'She found the fly by the shaking of its spoke and wrapped it in silk. Her feet felt the waves through slit-shaped sense organs in her legs.', nums: [['6.5–20', 'mm', 'her body'], ['5.5–13', 'mm', 'a male\'s body']], src: ['robinson', 'adw-ad', 'mort19'], hint: 'Comes when she catches something.' },
-      { k: 'four', t: 'A new web every night', x: 'She eats the old web before she builds the next, so its silk is not wasted. A garden spider\'s web is usually replaced every night or every other night.', nums: [['1–2', 'nights', 'a web lasts'], [10.5, '°C', 'September dawn at Kew']], src: ['zsch', 'adw-ad', 'breed', 'london'], hint: 'Try “Let the night pass” in the Menu.' }
+      { k: 'four', t: 'A new web every night', x: 'She eats the old web before she builds the next, and some of its silk protein is used again. A garden spider\'s web is usually replaced every night or every other night.', nums: [['1–2', 'nights', 'a web lasts'], [10.5, '°C', 'September dawn at Kew']], src: ['zsch', 'adw-ad', 'breed', 'london'], hint: 'Try “Let the night pass” in the Menu.' }
     ] },
   { id: 'golden', n: 'A Queensland rainforest edge', short: 'Queensland', sp: 'Golden orb weaver', la: 'Nephila pilipes', kind: 'orb', cm: 2.6, when: 'Morning', temp: [24.0, 'January night in Cairns'],
     line: 'Morning at the edge of the rainforest in north Queensland.', look: 'golden', prey: 'fly',
@@ -1832,6 +1861,11 @@ function leafScreen(l) {
 function drawLeaf(l) {
   const [x, y, k] = leafScreen(l), s = Math.max(k, 8) * l.sz * 1.4;
   ctx.save(); ctx.translate(x, y); ctx.rotate(l.rot + (l.st === 'fall' ? Math.sin(l.t * 2.6) * .6 : 0)); ctx.scale(s * (l.st === 'fall' ? .55 + .45 * Math.abs(Math.cos(l.t * 2.1)) : 1), s);
+  if (l.twig) {          // a small dead twig (Feel the web): bark brown, one side shoot
+    ctx.lineCap = 'round'; const tg = ctx.createLinearGradient(-.06, 0, .06, 0); tg.addColorStop(0, '#4a3420'); tg.addColorStop(.5, '#8a6a46'); tg.addColorStop(1, '#3a2814');
+    ctx.strokeStyle = tg; ctx.lineWidth = .09; ctx.beginPath(); ctx.moveTo(0, -.8); ctx.quadraticCurveTo(.05, 0, -.02, .8); ctx.moveTo(.02, -.1); ctx.quadraticCurveTo(.2, -.3, .34, -.42); ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,190,150,.35)'; ctx.lineWidth = .02; ctx.beginPath(); ctx.moveTo(-.02, -.75); ctx.quadraticCurveTo(.03, 0, -.04, .75); ctx.stroke(); ctx.restore(); return;
+  }
   const g = ctx.createLinearGradient(0, -.8, 0, .7); g.addColorStop(0, l.hue < .5 ? '#d9b54a' : '#b9c25a'); g.addColorStop(1, l.hue < .5 ? '#9c6a26' : '#6f8a30');
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -.75); ctx.bezierCurveTo(.5, -.45, .48, .3, 0, .62); ctx.bezierCurveTo(-.48, .3, -.5, -.45, 0, -.75); ctx.fill();
   ctx.strokeStyle = 'rgba(255,235,170,.55)'; ctx.lineWidth = .03; ctx.stroke();
@@ -2129,7 +2163,7 @@ function say(h, p, b, q) {
 }
 function quiet() { return WATCH.on ? 'Stop' : ''; }
 // a tip (a nudge, a count) takes the goal line's place for a moment; the step's why stays in the sheet
-function showStep(tip) { const s = stepText(STATE.id); say(fill(s.h), fill(s.p), s.b, quiet()); if (tip) pillTip(tip); }
+function showStep(tip) { if (LAB.on) return labSay(tip); const s = stepText(STATE.id); say(fill(s.h), fill(s.p), s.b, quiet()); if (tip) pillTip(tip); }
 // the why: opens on demand from Why?, and by itself when a step has finished (her web is done, how she knew); any tap closes it
 const sheetOn = () => sheetEl.classList.contains('on');
 function sheetFill() { sheetEl.querySelector('b').textContent = sayEl.querySelector('b').textContent; sheetEl.querySelector('p').textContent = sayEl.querySelector('.p').textContent; }
@@ -2303,7 +2337,7 @@ function stepUpd(dt) {
   } else if (id === 'free') {
     if (PLACE.kind === 'orb' || PLACE.kind === 'bell') {
       if (!CHG.on) { FREE.t -= dt; if (FREE.t < 0) { FREE.t = 14 + Math.random() * 12; freeEvent(); } }
-      for (const f of flies) if (f.st === 'stuck') { f.life += dt; const [fx, fy] = flyScreen(f); const found = F.down && Math.hypot(F.x - fx, F.y - fy) < Math.max(26, K0); if ((found || f.life > 14) && SP.mode === 'hub') { goTo(f); if (found) { feel('good'); sound.chime(); } } }
+      for (const f of flies) if (f.st === 'stuck') { f.life += dt; const [fx, fy] = flyScreen(f); const found = !f.hid && F.down && Math.hypot(F.x - fx, F.y - fy) < Math.max(26, K0); if ((found || f.life > 14) && SP.mode === 'hub') { goTo(f); if (found) { feel('good'); sound.chime(); } } }
     } else if (PLACE.kind === 'net') { FREE.t -= dt; if (FREE.t < 0 && !NETS.beetles.some(b => b.st === 'walk')) { FREE.t = 6 + Math.random() * 5; sendBeetle(); } }
     else if (PLACE.kind === 'bolas') { FREE.t -= dt; if (FREE.t < 0 && (!BOL.moth || BOL.moth.st === 'parcel')) { FREE.t = 5; sendMoth(); } }
   }
@@ -2390,6 +2424,7 @@ function freeEvent() {
   else { if (leaves.filter(l => l.st === 'stuck').length >= 4) { const o = leaves.find(l => l.st === 'stuck'); addMass(o.a, -.25 * (1 - o.u)); addMass(o.b, -.25 * o.u); o.st = 'off'; o.t = 0; } dropLeaf(landingSpot(a, r)); }
 }
 function explain() {     // the gold button
+  if (LAB.on) return labBtn();
   if (playBtn(STATE.id)) return;
   const id = STATE.id; start(); sound.unlock(); const fl = FLOW[PLACE.id], next = fl[fl.indexOf(id) + 1];
   if (id === 'built') go(next);
@@ -2586,7 +2621,7 @@ const HOLD = new Set(['rest', 'rest2', 'wait', 'leaf', 'find', 'bwait']);
 function actUpd(dt) {
   if (WATCH.paused) return;
   const a = ACT.q[0];
-  if (!a) { if (VF.down && !(WATCH.on && HOLD.has(STATE.id))) { VF.down = false; if (FING.virt) fingerUp(); } return; }
+  if (!a) { if (VF.down && !(WATCH.on && (LAB.on ? LAB.k === 'feel' : HOLD.has(STATE.id)))) { VF.down = false; if (FING.virt) fingerUp(); } return; }
   if (a.t === 0) { a.from = [VF.x, VF.y]; if (!VF.vis) { const p = a.fn(); a.from = [p[0] + 60, p[1] + 90]; VF.vis = 1; } }
   a.t += dt; const k = sstep(0, 1, a.t / a.dur), p = a.fn(); VF.x = lerp(a.from[0], p[0], k); VF.y = lerp(a.from[1], p[1], k);
   if (a.down && !VF.down) { VF.down = true; fingerDown(VF.x, VF.y, true); }
@@ -2596,7 +2631,7 @@ function actUpd(dt) {
 }
 const WAITS = new Set(['wait', 'leaf', 'wrap', 'threads', 'nwait', 'nwrap', 'bwrap', 'out', 'y2']);
 function watchUpd(dt) {
-  if (!WATCH.on || WATCH.paused) return; WATCH.t += dt; const id = STATE.id, s = stepText(id);
+  if (!WATCH.on || WATCH.paused) return; WATCH.t += dt; if (LAB.on) return labWatch(dt); const id = STATE.id, s = stepText(id);
   if (id === 'free') return watchFree();
   if (WAITS.has(id) || ACT.q.length || GROWS.length && id !== 'spokes') return;
   if (id === 'spokes' && STATE.auto) return;
@@ -2624,7 +2659,7 @@ function watchUI() {
   $('#wIco').setAttribute('d', WATCH.paused ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14');
   $('#bNext').hidden = true; $('#bWatchM').setAttribute('aria-pressed', WATCH.on);
 }
-function nextStep() { const id = STATE.id; if (id === 'built' || /^why|nwhy|bwhy/.test(id)) explain(); else { ACT.q.length = 0; WATCH.did = 0; WATCH.t = 99; if (!WATCH.on) act(id); } }
+function nextStep() { if (LAB.on) { LACT.length = 0; ACT.q.length = 0; labAct(); return; } const id = STATE.id; if (id === 'built' || /^why|nwhy|bwhy/.test(id)) explain(); else { ACT.q.length = 0; WATCH.did = 0; WATCH.t = 99; if (!WATCH.on) act(id); } }
 let wakeLock = null;
 function keepAwake(on) { try { if (on && navigator.wakeLock && !wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {}); else if (!on && wakeLock) { wakeLock.release(); wakeLock = null; } } catch (e) {} }
 
@@ -2633,6 +2668,7 @@ let FRN = 0;
 function render(t, dt) {
   if (!(FRN++ % 4)) trDraw();
   if (DESIGN.on) { drawDesign(t); return; }
+  if (LAB.take) { drawLab(t, dt); return; }
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   drawSky();
   const k = PLACE.kind;
@@ -2640,21 +2676,23 @@ function render(t, dt) {
   if (k === 'orb') drawStems();
   if (k === 'net') drawNetScene(); else if (k === 'bolas') drawBolasScene();
   if (k === 'orb' || k === 'bell') { drawWeb(); drawProto(); drawDrift(); drawScales(); }
-  for (const l of leaves) drawLeaf(l);
-  for (const f of flies) if (f.st !== 'fly') drawFly(f);
+  for (const l of leaves) if (!l.hid) drawLeaf(l);
+  for (const f of flies) if (f.st !== 'fly' && !f.hid) drawFly(f);
   for (const m of MINIS) drawMini(m.x, m.y, m.ang + Math.sin(T * .7 + m.ph) * .1, m.kind === 'dew' ? .35 : .6, m.kind);
   if (k === 'net') netDarkOverlay();
   drawSpider(); drawRetreat();
   if (k === 'bell' && BEL.carry) { proj(SP.x - Math.cos(SP.ang) * .45 * BS, SP.y - Math.sin(SP.ang) * .45 * BS, bodyZ()); const r = Math.max(4, .5 * BS * PO[3]), g = ctx.createRadialGradient(PO[0] - r * .3, PO[1] - r * .3, r * .1, PO[0], PO[1], r); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.6, 'rgba(210,230,235,.5)'); g.addColorStop(1, 'rgba(230,245,250,.7)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(PO[0], PO[1], r, 0, TAU); ctx.fill(); }
   if (k === 'bell') drawBell();
-  for (const f of flies) if (f.st === 'fly') drawFly(f);
+  for (const f of flies) if (f.st === 'fly' && !f.hid) drawFly(f);
   if (k === 'bell') drawWeeds(true);
   drawMotes(t); drawVeil(); drawRain();
+  if (LAB.on) labDrawOver();
 }
 // the overlay: the glow on what to touch next, the swipe to make, and Just watch's fingertip
 const ovRings = $('#ovRings'), ovHub = $('#ovHub'), ovTip = $('#ovTip'), ovSw = $('#ovSw');
 const RINGS = Array.from({ length: 9 }, () => { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'ring p'); c.setAttribute('r', 0); ovRings.appendChild(c); return c; });
 function overlay() {
+  if (LAB.on) return labOverlay();
   if (DESIGN.on) { RINGS.forEach(c => { if (c.getAttribute('r') !== '0') c.setAttribute('r', 0); }); ovTip.setAttribute('r', 0); if (ovSw.getAttribute('d')) ovSw.setAttribute('d', ''); return; }
   const id = STATE.id, rings = [], f = FING.down && !FING.virt, rr = Math.max(22, 1.2 * K0); let sw = '';
   const ln = (a, b) => `M${(a[0] + FXo).toFixed(1)} ${(a[1] + FYo).toFixed(1)}L${(b[0] + FXo).toFixed(1)} ${(b[1] + FYo).toFixed(1)}`;
@@ -2702,6 +2740,7 @@ function down(e) {
   wake(); const x = e.clientX - FXo, y = e.clientY - FYo; ptrs.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now() });
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   if (WATCH.on && e.isTrusted && !WATCH.paused) { pauseWatch(); return; }
+  if (LAB.take) { if (ptrs.size === 1 && !WATCH.on) { start(); sound.unlock(); closeCard(); labPtr('down', x, y); LAB.pid = e.pointerId; } return; }
   if (ptrs.size === 2) { if (pend) { clearTimeout(pend.tm); pend = null; } if (FING.down && !FING.virt) fingerUp(); const [a, b] = [...ptrs.values()];
     if (TEARARM && STATE.id === 'free' && PLACE.kind === 'orb') { gest = { two: true, tear: true, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, n: 0 }; return; }
     gest = { two: true, d0: Math.hypot(a.x - b.x, a.y - b.y), a0: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, cam: { ...cam } }; camT.on = false; return; }
@@ -2715,6 +2754,7 @@ function down(e) {
 }
 function move(e) {
   const p = ptrs.get(e.pointerId); if (!p) { wake(); return; } const x = e.clientX - FXo, y = e.clientY - FYo; p.x = x; p.y = y;
+  if (LAB.take) { if (LAB.pid === e.pointerId) labPtr('move', x, y); return; }
   if (gest && gest.tear && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; gest.n += cutPath(gest.mx, gest.my, mx, my); gest.mx = mx; gest.my = my; return; }
   if (gest && gest.two && ptrs.size >= 2) {
     const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), an = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -2728,6 +2768,7 @@ function move(e) {
 }
 function up(e) {
   const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (!p) return;
+  if (LAB.take) { if (LAB.pid === e.pointerId) { LAB.pid = null; labPtr('up', p.x, p.y); } gest = null; return; }
   if (pend && pend.id === e.pointerId) { clearTimeout(pend.tm); fingerDown(pend.x, pend.y); FING.id = pend.id; pend = null; }
   if (FING.down && FING.id === e.pointerId) fingerUp();
   if (gest && gest.tear && gest.n) { TEARARM = false; showStep('A gap. She will come and mend it.'); gest.n = 0; }
@@ -2839,7 +2880,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.cor')) c
 document.querySelectorAll('.cor [data-x]').forEach(b => b.addEventListener('click', () => setTimeout(closeMenus, 60)));
 $('#bWatch').addEventListener('click', () => { start(); sound.unlock(); if (WATCH.on) pauseWatch(); });
 // how much of the screen the bottom-left corner takes, for what must clear it (the why, a toast, a popup)
-function cornerH() { const el = DESIGN.on ? $('#dsg') : $('#cL'); if (!el) return; const r = el.getBoundingClientRect(); document.documentElement.style.setProperty('--cLB', Math.round(r.height ? innerHeight - r.top : 0) + 'px'); document.documentElement.style.setProperty('--cLW', Math.round(r.width) + 'px'); }
+function cornerH() { const el = DESIGN.on ? $('#dsg') : $('#cL'); if (!el) return; const r = el.getBoundingClientRect(); LABCLB = Math.round(r.height ? innerHeight - r.top : 0); document.documentElement.style.setProperty('--cLB', LABCLB + 'px'); document.documentElement.style.setProperty('--cLW', Math.round(r.width) + 'px'); }
 new ResizeObserver(cornerH).observe($('#cL')); addEventListener('resize', cornerH);
 // ───────────────────────────────────────────── Hold: press and keep a finger on it, and it rests a finger on the web for you
 // (on her for a line, on the middle to feel), so the hand never covers her. It lets go when the finger lifts.
@@ -2886,14 +2927,15 @@ $('#bFull').addEventListener('click', fullscreen);
 let spaceHeld = false;
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key; wake();
-  if (k === 'Escape') { if (glEl.classList.contains('open')) glClose(); else if (infoEl.classList.contains('open')) closeInfo(); else if (jrEl.classList.contains('open')) closeJr(); else if (CARD) closeCard(); else closeMenus(); return; }
+  if (k === 'Escape') { if (glEl.classList.contains('open')) glClose(); else if (infoEl.classList.contains('open')) closeInfo(); else if (jrEl.classList.contains('open')) closeJr(); else if (CARD) closeCard(); else if (LAB.on && !$('#cL').classList.contains('open') && !$('#cR').classList.contains('open')) labLeave(); else closeMenus(); return; }
   if (e.target.closest && e.target.closest('input,textarea')) return;
   if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('button,a')) return;
   if (glEl.classList.contains('open')) return;
   start(); sound.unlock(); const lk = k.toLowerCase();
-  if (k === ' ' || k === 'Enter') { e.preventDefault(); if (WATCH.on && k === ' ') { pauseWatch(); return; } if (spaceHeld) return; spaceHeld = true; if (STATE.id === 'free') doChange(); else act(STATE.id); return; }
+  if (k === ' ' || k === 'Enter') { e.preventDefault(); if (WATCH.on && k === ' ') { pauseWatch(); return; } if (spaceHeld) return; spaceHeld = true; if (LAB.on) { if (!LACT.length && !ACT.q.length) labAct(); } else if (STATE.id === 'free') doChange(); else act(STATE.id); return; }
   if (DESIGN.on && !/^[psihf]$/.test(lk)) return;
-  if (lk === 'w') WATCH.on ? stopWatch() : startWatch(); else if (lk === 'n') nextStep(); else if (lk === 'g') openDesign(); else if (lk === 'l') glOpen('goals');
+  if (LAB.on && !/^[psihfwna0]$/.test(lk)) return;
+  if (lk === 'w') WATCH.on ? stopWatch() : startWatch(); else if (lk === 'n') nextStep(); else if (lk === 'g') openDesign(); else if (lk === 'l') glOpen('goals'); else if (lk === 'a') glOpen('labs');
   else if (k >= '1' && k <= '6') travel(PL[+k - 1].id);
   else if (lk === 'c') doChange(); else if (lk === 'j' || lk === 't') jrEl.classList.contains('open') ? closeJr() : openJr();
   else if (lk === 'u') units(); else if (lk === 'd') setDot(!DOT); else if (k === '0') resetView();
@@ -3127,7 +3169,7 @@ function lapseUpd(dt) {
   if (!LAPSE.on) return; if (RATE < 4) RATE = 8;
   let B = 6; if (down) B = 6 * clamp(1 - ((h >= 22.5 ? h - 22.5 : h + 1.5) / 3), 0, 1); else if (gone) B = 0; else if (build) B = 6 * clamp((h - 4.2) / 1.2, 0, 1);
   if (Math.abs(B - buildB()) > .01) { applyB(B); if (B > 0 && B < 6) { SP.mode = 'idle'; if (B > 5) atFront(SPIRAL, B - 5, true); else if (B > 4) atFront(TEMP, B - 4); } else if (B <= 0) { SP.mode = 'idle'; SP.x = lerp(SP.x, STEMS.L.x + .8, .05); SP.y = lerp(SP.y, -.5 * R, .05); initFeet(); } }
-  if (!down && !gone && !build && LAPSE.ph !== 'end') { LAPSE.on = false; LAPSE.ph = 'end'; webFull(); spiderHome(); RATE = 1; trUI(); award('four'); showStep('A new web before dawn. The old one was eaten, so its silk was not wasted.'); setTimeout(() => { LAPSE.ph = ''; }, 3000); }
+  if (!down && !gone && !build && LAPSE.ph !== 'end') { LAPSE.on = false; LAPSE.ph = 'end'; webFull(); spiderHome(); RATE = 1; trUI(); award('four'); showStep('A new web before dawn. The old one was eaten, so some of its silk protein is used again.'); setTimeout(() => { LAPSE.ph = ''; }, 3000); }
 }
 
 // ── the controls: ‹ Back, ◀◀, a little timeline of the build with the clock, ▶▶, Next ›, and the Moon (bottom left)
@@ -3138,7 +3180,7 @@ function trUI() {
   $('#trRate').textContent = RATE === 1 ? '' : (RATE < 0 ? '◀ ' : '') + Math.abs(RATE) + '×';
 }
 // one Next, on the goal line: the step's own button when it has one (Next, Play freely), else the plain Next; none in the designer
-function oneNext() { const b = $('#bStep'); if (!b) return; const hide = DESIGN.on || !sayB.hidden || !sayQ.hidden || STATE.id === 'free' || STATE.id === 'pick' || STATE.id === 'day' && STATE.run; if (b.hidden !== hide) b.hidden = hide; }
+function oneNext() { const b = $('#bStep'); if (!b) return; const hide = DESIGN.on || LAB.on || !sayB.hidden || !sayQ.hidden || STATE.id === 'free' || STATE.id === 'pick' || STATE.id === 'day' && STATE.run; if (b.hidden !== hide) b.hidden = hide; }
 function trDraw() {
   if (!trEl || CLEAN) return; const fl = FLOW[PLACE.id], i = Math.max(0, fl.indexOf(STATE.id));
   let p = i / Math.max(1, fl.length - 1); if (PLACE.kind === 'orb' && fl.indexOf('built') > i) p = buildB() / 6 * fl.indexOf('built') / (fl.length - 1);
@@ -3205,6 +3247,7 @@ const INS = {
   moth: { n: 'Moth', cm: 1.6, hz: 40, sim: 9, f: 1.2, m: .8, how: 'long', note: 'moth', night: 2 },
   lacewing: { n: 'Lacewing', cm: 1.2, hz: 27, sim: 8, f: .5, m: .3, how: 'bite', note: 'aphid', night: 2 },
   bee: { n: 'Honeybee', cm: 1.3, hz: 230, sim: 28, f: 1.5, m: .9, how: 'wrap', note: 'bee' },
+  wasp: { n: 'Common wasp', cm: 1.5, hz: 0, sim: 30, f: 1.9, m: .9, how: 'wrap' },     // only in Feel the web (n-lab.js): a hard, quick struggle
   ladybird: { n: 'Ladybird', cm: .7, hz: 72.5, sim: 12, f: .8, m: .5, how: 'bleed', note: 'ladybird' },
   grasshopper: { n: 'Grasshopper', cm: 3, hz: 21.5, sim: 5, f: 2.4, m: 2.2, how: 'wrap', note: 'grasshopper', tear: 1 },
   mayfly: { n: 'Mayfly', cm: 1.3, hz: 0, sim: 18, f: .8, m: .5, how: 'bite' },
@@ -3398,6 +3441,17 @@ function insDraw(f, flap, blur, tw) {
     ctx.fillStyle = bodyG(0, .15, .22, '#e0a84a', '#7a4a14'); ctx.beginPath(); ctx.ellipse(0, .17, .11, .2, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(40,28,14,.75)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, .1 + i * .09, .105, .025, 0, 0, TAU); ctx.fill(); }
     ctx.fillStyle = bodyG(0, -.05, .1, '#9a7a4a', '#3a2a16'); ctx.beginPath(); ctx.ellipse(0, -.04, .08, .08, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#2a1e10'; ctx.beginPath(); ctx.ellipse(0, -.16, .06, .055, 0, 0, TAU); ctx.fill();
+  } else if (k === 'wasp') {          // narrow smoky wings, a pinched waist, a yellow and black banded body
+    for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(sd * (.32 + flap * .4)); ctx.fillStyle = blur ? 'rgba(200,190,160,.2)' : 'rgba(205,195,165,.36)'; ctx.strokeStyle = 'rgba(90,70,40,.35)'; ctx.lineWidth = .012; ctx.beginPath(); ctx.ellipse(sd * .045, .1, .055, .27, sd * .18, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    legs(3, -.03, .08, .05, .17, '#5a4418', tw);
+    ctx.fillStyle = bodyG(0, .26, .17, '#ffd84a', '#a87a10'); ctx.beginPath(); ctx.ellipse(0, .27, .1, .19, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(30,22,10,.88)'; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, .17 + i * .085, .098 - i * .012, .024, 0, 0, TAU); ctx.fill(); } ctx.beginPath(); ctx.ellipse(0, .44, .03, .03, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a2010'; ctx.beginPath(); ctx.ellipse(0, .075, .025, .03, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = bodyG(0, -.02, .1, '#4a3a1e', '#140e06'); ctx.beginPath(); ctx.ellipse(0, -.01, .075, .085, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,214,70,.85)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * .045, -.03, .014, .03, sd * .3, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = bodyG(0, -.13, .07, '#ffd84a', '#8a6410'); ctx.beginPath(); ctx.ellipse(0, -.125, .065, .05, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#20180c'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * .05, -.13, .022, .04, sd * .2, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(30,22,10,.85)'; ctx.lineWidth = .014; ctx.beginPath(); for (const sd of [-1, 1]) { ctx.moveTo(sd * .02, -.17); ctx.quadraticCurveTo(sd * .07, -.25, sd * .1, -.3); } ctx.stroke();
   } else if (k === 'ladybird') {
     legs(3, -.04, .07, .1, .1, '#141210', tw);
     ctx.fillStyle = bodyG(0, .02, .24, '#e8584a', '#7a1a12'); ctx.beginPath(); ctx.ellipse(0, .04, .19, .21, 0, 0, TAU); ctx.fill();
@@ -3642,7 +3696,8 @@ function pillSet(html) { PILL.base = html || ''; PILL.tip = ''; clearTimeout(PIL
 function pillTip(html, ms = 4200) { PILL.tip = html; clearTimeout(PILL.tm); PILL.tm = setTimeout(() => { PILL.tip = ''; pillShow(); }, ms); pillShow(); }
 function kicker() {
   const k = sayEl.querySelector('.k'); if (!k) return; let t;
-  if (STATE.id === 'free') { const g = goalCount(); t = `Free play · ${g[0]} of ${g[1]} goals`; }
+  if (LAB.on) t = labKick();
+  else if (STATE.id === 'free') { const g = goalCount(); t = `Free play · ${g[0]} of ${g[1]} goals`; }
   else { const gr = GROUPS[PLACE.id], i = pipOf(STATE.id); t = `Step ${i + 1} of ${gr.length} · ${gr[i][1]}`; }
   // the longest version that fits on one line: with Just watch and the count, then without each, then the step alone
   const ct = sayEl.querySelector('.ct').textContent, base = t, step = base.split(' · ')[0];
@@ -3860,7 +3915,7 @@ function goalWhere(g) { return g.place || (isOrb() ? PLACE.id : 'garden');
 
 // ── what each step shows, and its one button
 const TB = { force: false, off: false };
-function tbarUI() { const show = !!(!CLEAN && !DESIGN.on && started && (TB.force || !TB.off && (STATE.id === 'free' || STATE.id === 'day' && STATE.run))); if (trEl.hidden === show) { trEl.hidden = !show; cornerH(); } $('#bTime').setAttribute('aria-pressed', !trEl.hidden); }
+function tbarUI() { const show = !!(!CLEAN && !DESIGN.on && !LAB.on && started && (TB.force || !TB.off && (STATE.id === 'free' || STATE.id === 'day' && STATE.run))); if (trEl.hidden === show) { trEl.hidden = !show; cornerH(); } $('#bTime').setAttribute('aria-pressed', !trEl.hidden); }
 function playGo(id) {
   if (!CLEAN && !DESIGN.on) sayEl.classList.add('on');
   if (id === 'pick') pickChips();
@@ -3913,6 +3968,7 @@ function glOpen(mode) {
     const def = J.last5 && J.last5.n || `${PLACE.short} web, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
     h = `<div class="kk">Your web</div><h2>Name your web</h2><div class="web"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${curNR()} spokes · ${mmText(gapMM(curNT()))} gaps${CH.wait === 'leaf' && PLACE.id === 'garden' ? ' · waits in a leaf' : ''}${RUN.sum ? '<br>' + esc(RUN.sum) : ''}</div></div>
       <input id="glName" maxlength="32" aria-label="Your web's name" value="${esc(def)}"><div class="row"><button class="b go" data-a="save">Save it</button>${SHAREOK ? '<button class="b" data-a="send">Send it</button>' : ''}</div><div class="lnk" id="glLnk"></div>`;
+  } else if (mode === 'labs') { h = labsHTML();
   } else if (mode === 'doors') {
     const w = (J.webs || [])[0];
     h = `<div class="kk">What next</div><h2>${w ? 'Saved: “' + esc(w.n) + '”' : 'What next'}</h2><div class="cnt"><b>${c[0]}</b> of ${c[1]} goals</div>` + doorsHTML();
@@ -3933,9 +3989,10 @@ function doorsHTML() {
   const d = [];
   if (isOrb()) d.push(['again', 'Try other spokes or gaps', 'Build it again and run another 8 hours.']);
   if (other) d.push(['place:' + other.place, `Build with the ${PL.find(p => p.id === other.place).sp.toLowerCase()}`, PICK[other.place][2]]);
+  d.push(['labs', 'Try a lab', 'Look inside her, run a fair test, feel the web.']);
   d.push(['free', 'Play freely', 'Send insects, change the weather, tear a gap: all in the Menu.']);
   if (nx && nx.place && nx.place !== PLACE.id) d.sort((a, b) => (b[0] === 'place:' + nx.place) - (a[0] === 'place:' + nx.place));
-  return d.slice(0, 3).map(([k, b, s]) => `<button class="door" data-d="${k}"><b>${b}</b><small>${s}</small></button>`).join('');
+  return d.slice(0, 4).map(([k, b, s]) => `<button class="door" data-d="${k}"><b>${b}</b><small>${s}</small></button>`).join('');
 }
 function webThumb(cv) {
   const c = cv.getContext('2d'), w = cv.width; c.clearRect(0, 0, w, w); let m = 0; for (let i = 0; i < NN; i++) m = Math.max(m, Math.abs(X0[i]), Math.abs(Y0[i]));
@@ -3962,11 +4019,13 @@ function readShare() {
 glEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); sound.unlock();
   if (b.matches('.x')) return glClose();
+  if (labGlClick(b)) return;
   const a = b.dataset.a, d = b.dataset.d;
   if (a === 'save' || a === 'send') { const w = saveWebAs($('#glName').value.trim()); if (a === 'send') sendWeb(w); else { feel('good'); glOpen('doors'); } return; }
   if (a === 'showme') { glClose(); setPlace(PLACE.id, 'pick'); return; }
   if (a === 'watch') { glClose(); startWatch(); return; }
   if (a === 'free' || d === 'free') { glClose(); if (STATE.id !== 'free') { prepare('free'); go('free'); } return; }
+  if (d === 'labs') { glClose(); glOpen('labs'); return; }
   if (d === 'again') { GLM = ''; glClose(); prepare('spokes'); go('spokes'); return; }
   if (d && d.startsWith('place:')) { GLM = ''; glClose(); setPlace(d.slice(6), 'pick'); return; }
   if (b.dataset.step) { glClose(); if (WATCH.on) stopWatch(true); prepare(b.dataset.step); go(b.dataset.step); return; }
@@ -3983,6 +4042,768 @@ $('#bLandM').addEventListener('click', e => { start(); if (STATE.id !== 'free') 
 $('#bTime').addEventListener('click', () => { TB.force = trEl.hidden; TB.off = !TB.force; tbarUI(); });
 $('#bTimeX').addEventListener('click', e => { e.stopPropagation(); TB.force = false; TB.off = true; tbarUI(); });
 
+// ═════ n-lab.js
+// ───────────────────────────────────────────── the labs (15 December 2026): Menu, Labs. Five guided paths of their own, each with a goal:
+// Inside her (the glands, the spinnerets, a thread up close, her silk store), A fair test (two webs, one thing changed, the same insects),
+// Pull a thread (dragline and spiral silk stretched until they break), Feel the web (a finger at the middle: guess what shook it),
+// Full circle (egg sac, winter, spiderlings, a silk line on the air, a new web where she lands).
+// Every lab: predict first where there is a guess, the run is sped up, a small chart and one plain line, and a line in the Lab notebook.
+// Four of them take the screen (LAB.take: drawn here, the web below waits); Feel the web plays on her real web.
+const LAB_DEF = {};
+const LABS = [
+  { k: 'inside', n: 'Inside her', s: 'Open her up: the silk glands, the spinnerets, a thread up close, her silk store.' },
+  { k: 'fair', n: 'A fair test', s: 'Two webs, one thing changed, the same insects at both. Predict, run, chart.' },
+  { k: 'pull', n: 'Pull a thread', s: 'Stretch dragline and spiral silk until they break, then compare steel.' },
+  { k: 'feel', n: 'Feel the web', s: 'Rest a finger at the middle, feel what shakes it, and guess.' },
+  { k: 'life', n: 'Full circle', s: 'Egg sac, winter, spiderlings, a silk line on the air, a new web.' }
+];
+const LACT = [];
+const lv_ = (x, S) => typeof x === 'function' ? x(S) : x;
+const labStep = () => LAB_DEF[LAB.k].steps[LAB.i];
+// the record on this device: which labs are done, the generation, and the notebook (every test run, newest first)
+try { const l = J.lab; J.lab = l && typeof l === 'object' && l.done && typeof l.done === 'object' ? { done: Object.fromEntries(Object.entries(l.done).filter(([k]) => LABS.some(x => x.k === k))), gen: Math.max(1, Math.min(999, +l.gen || 1)) } : { done: {}, gen: 1 };
+  J.nb = Array.isArray(J.nb) ? J.nb.filter(e => e && typeof e === 'object' && typeof e.t === 'string' && typeof e.k === 'string').map(e => ({ d: String(e.d || '').slice(0, 10), k: e.k.slice(0, 8), t: e.t.slice(0, 220) })).slice(0, 40) : []; } catch (e) { J.lab = { done: {}, gen: 1 }; J.nb = []; }
+function labDone(k, quiet) { if (!J.lab.done[k]) { J.lab.done[k] = 1; saveJ(); sound.find(); feel('good'); const n = Object.keys(J.lab.done).length; if (!quiet) setTimeout(() => pillTip(`Lab done: <b>${LABS.find(x => x.k === k).n}</b>. ${n} of ${LABS.length}.`, 3600), 900); } }
+function labLog(k, t) { if (EMBED) return; J.nb.unshift({ d: new Date().toISOString().slice(0, 10), k, t }); J.nb = J.nb.slice(0, 40); saveJ(); }
+const dShort = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+
+// ── the engine: a lab is a list of steps; each step has its goal line (h), its why (p), its button (b), and what it does
+function labStart(k) {
+  if (!LAB_DEF[k]) return; start(); sound.unlock(); closeMenus(); closeCard(); closeJr(); sheetClose(); if (GLM) glClose(); if (DESIGN.on) closeDesign();
+  if (LAB.on) labLeave(true);
+  if (FING.down) fingerUp(); setRate(1); NX.on = false; TB.force = false;
+  LAB.on = true; LAB.take = k !== 'feel'; LAB.k = k; LAB.S = LAB_DEF[k].init(); LAB.pid = null; LACT.length = 0;
+  document.body.classList.add('labbing'); $('#sayX').hidden = false; tbarUI(); labGo(0); cornerH();
+}
+function labLeave(quietly) {
+  if (!LAB.on) return; const D = LAB_DEF[LAB.k]; if (D.leave) D.leave(LAB.S);
+  if (FING.down && FING.virt) fingerUp(); ACT.q.length = 0;
+  LAB.on = false; LAB.take = false; LAB.k = ''; LAB.all = false; LACT.length = 0; VF.vis = 0; VF.down = false; LAB.pid = null;
+  document.body.classList.remove('labbing'); $('#sayX').hidden = true; $('#trace').hidden = true; chipsOff(); pillSet('');
+  if (quietly) return;
+  if (WATCH.on) stopWatch(true); playGo(STATE.id); showStep(); tbarUI(); cornerH(); kicker();
+}
+function labGo(i) {
+  LAB.i = i; LAB.t = 0; LAB.wt = 0; LAB.did = 0; LACT.length = 0; chipsOff(); pillSet('');
+  const s = labStep(); if (s.go) s.go(LAB.S); labSay(); feel('tap');
+}
+function labNext() { const n = LAB_DEF[LAB.k].steps.length; if (LAB.i + 1 < n) labGo(LAB.i + 1); }
+function labSay(tip) { if (!LAB.on) return; const s = labStep(), S = LAB.S; say(lv_(s.h, S), lv_(s.p, S) || '', lv_(s.b, S) || '', quiet()); $('#sayX').hidden = false; if (tip) pillTip(tip); }
+function labBtn() { const s = labStep(); start(); sound.unlock(); if (s.btn) s.btn(LAB.S); else labNext(); }
+function labPick(v) { const s = labStep(); if (s.pick) s.pick(LAB.S, v); }
+function labKick() { const D = LAB_DEF[LAB.k], s = labStep(); if (s.k) return s.k(LAB.S); return `Step ${LAB.i + 1} of ${D.steps.length} · ${LABS.find(x => x.k === LAB.k).n}`; }
+// a prediction: the choices sit above the goal box; nothing is marked wrong, the run says what happened
+function labAsk(S, opts) { chipsSet(opts.map(([v, t, s]) => ({ v, t, s })), '', v => { S.pred = v; S.predT = opts.find(o => o[0] === v)[1]; labNext(); pillTip(`You chose: <b>${S.predT}</b>. Now find out.`, 3800); }); }
+// Just watch (and Space, and N): the page does the step itself, with a fingertip of its own
+function labAct() {
+  const s = labStep(), S = LAB.S;
+  if (s.act) s.act(S); else if (s.ask) { S.pred = null; S.predT = ''; labNext(); } else if (lv_(s.b, S)) labBtn();
+}
+function labWatch(dt) {
+  if (WATCH.paused) return; LAB.wt += dt; if (LACT.length || ACT.q.length) return;
+  const s = labStep(), S = LAB.S; if (s.busy && s.busy(S)) { LAB.wt = 0; return; }
+  if (LAB.did) return;
+  const wait = s.ask ? watchReadT({ h: lv_(s.h, S) }) + 1 : s.wait != null ? s.wait : watchReadT({ h: lv_(s.h, S) });
+  if (s.ask && LAB.wt > .3 && !S.askT) { S.askT = 1; pillTip('What would you guess?', wait * 1000); }
+  if (LAB.wt > wait) { LAB.did = 1; S.askT = 0; labAct(); }
+}
+function labWatchEnd() {      // the end of a lab under Just watch: the next lab, or back to her web
+  const i = LABS.findIndex(x => x.k === LAB.k);
+  if (LAB.all && i + 1 < LABS.length) { const all = LAB.all; labStart(LABS[i + 1].k); LAB.all = all; return; }
+  labLeave();
+}
+function ltap(fn, d = .8) { LACT.push({ fn, dur: d, down: false }, { fn, dur: .14, down: true }, { fn, dur: .18, down: false }); }
+function ldrag(a, b, d = 1.3) { LACT.push({ fn: a, dur: .8, down: false }, { fn: a, dur: .14, down: true }, { fn: b, dur: d, down: true }, { fn: b, dur: .2, down: false }); }
+function lactUpd(dt) {
+  if (WATCH.paused) return; const a = LACT[0];
+  if (!a) { if (VF.down) { VF.down = false; labPtr('up', VF.x, VF.y); } return; }
+  if (a.t === undefined) { a.t = 0; a.from = [VF.x, VF.y]; if (!VF.vis) { const p = a.fn(); a.from = [p[0] + 60, p[1] + 90]; VF.vis = 1; } }
+  a.t += dt; const k = sstep(0, 1, a.t / a.dur), p = a.fn(); VF.x = lerp(a.from[0], p[0], k); VF.y = lerp(a.from[1], p[1], k);
+  if (a.down && !VF.down) { VF.down = true; labPtr('down', VF.x, VF.y); } else if (!a.down && VF.down) { VF.down = false; labPtr('up', VF.x, VF.y); } else if (VF.down) labPtr('move', VF.x, VF.y);
+  if (a.t >= a.dur) LACT.shift();
+}
+// pointers (one finger) for the labs that take the screen
+function labPtr(type, x, y) {
+  const s = labStep(), S = LAB.S; if (!s) return;
+  if (type === 'down') { LAB.pdown = 1; S.px = x; S.py = y; S.px0 = x; S.py0 = y; S.pt = 0; if (s.down) s.down(S, x, y); }
+  else if (type === 'move') { if (s.move) s.move(S, x, y, x - S.px, y - S.py); S.px = x; S.py = y; }
+  else { LAB.pdown = 0; const tap = Math.hypot(x - S.px0, y - S.py0) < 14; if (s.up) s.up(S, x, y, tap); if (tap && s.tap) s.tap(S, x, y); }
+}
+function labUpd(dt) {
+  if (!LAB.on) return; LAB.t += dt; const D = LAB_DEF[LAB.k], s = labStep(), S = LAB.S;
+  if (LAB.take) lactUpd(dt);
+  if (D.upd) D.upd(S, dt); if (s.up2) s.up2(S, dt);
+}
+function labForces(h) { if (LAB.on && LAB_DEF[LAB.k].forces) LAB_DEF[LAB.k].forces(LAB.S, h); }
+function drawLab(t, dt) { LAB_DEF[LAB.k].draw(LAB.S, t, dt); }
+function labDrawOver() { const D = LAB_DEF[LAB.k]; if (D.over) D.over(LAB.S); }
+// the glow on what to touch next (the house overlay), and Just watch's fingertip
+function labOverlay() {
+  const s = labStep(), S = LAB.S, fin = LAB.take ? LAB.pdown && !VF.down : FING.down && !FING.virt;
+  const show = started && !fin && !(WATCH.on && (LACT.length || ACT.q.length)) && !GLM;
+  const rings = show && s.ring ? s.ring(S) || [] : [], sw = show && s.sw ? s.sw(S) || '' : '';
+  RINGS.forEach((c, i) => { const r = rings[i]; if (r) { c.setAttribute('cx', (r[0] + FXo).toFixed(1)); c.setAttribute('cy', (r[1] + FYo).toFixed(1)); c.setAttribute('r', r[2].toFixed(1)); } else if (c.getAttribute('r') !== '0') c.setAttribute('r', 0); });
+  ovHub.setAttribute('r', 0);
+  ovTip.setAttribute('r', VF.vis && WATCH.on ? (VF.down ? 15 : 19) : 0); ovTip.setAttribute('cx', (VF.x + FXo).toFixed(1)); ovTip.setAttribute('cy', (VF.y + FYo).toFixed(1));
+  if (ovSw.getAttribute('d') !== sw) ovSw.setAttribute('d', sw);
+}
+const lnP = (a, b) => `M${(a[0] + FXo).toFixed(1)} ${(a[1] + FYo).toFixed(1)}L${(b[0] + FXo).toFixed(1)} ${(b[1] + FYo).toFixed(1)}`;
+
+// ── the Labs panel (Menu, Labs): the five, how many are done, Just watch them all, and the notebook
+function labsHTML() {
+  const n = Object.keys(J.lab.done).length, nx = LABS.find(x => !J.lab.done[x.k]);
+  return `<div class="kk">Labs</div><h2>Labs</h2><div class="cnt"><b>${n}</b> of ${LABS.length} done</div>`
+    + `<div class="nxt">${nx ? `Next: <b>${nx.n}</b>. ` : 'Every lab is done: run them again any time. '}Each lab: guess first, watch, then a line goes in your notebook.</div>`
+    + LABS.map(x => `<button class="door" data-lab="${x.k}"><b>${J.lab.done[x.k] ? '✓ ' : ''}${x.n}</b><small>${x.s}</small></button>`).join('')
+    + `<div class="row"><button class="b" data-a="labwatch">Just watch the labs</button>${LAB.on ? '<button class="b" data-a="lableave">Back to her web</button>' : ''}</div>`
+    + `<h3>Lab notebook</h3>` + (J.nb.length ? '<ul class="nb">' + J.nb.map(e => `<li><i>${esc(dShort(e.d))}</i>${esc(e.t)}</li>`).join('') + '</ul><div class="row"><button class="b" data-a="nbclear">Clear the notebook</button></div>' : '<div class="nb0">Nothing yet. Each test you run writes one line here, kept on this device.</div>');
+}
+function labGlClick(b) {
+  if (b.dataset.lab) { glClose(); labStart(b.dataset.lab); return true; }
+  const a = b.dataset.a;
+  if (a === 'labwatch') { glClose(); labStart(LABS[0].k); LAB.all = true; startWatch(); return true; }
+  if (a === 'lableave') { glClose(); labLeave(); return true; }
+  if (a === 'nbclear') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to clear it. This cannot be undone.'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Clear the notebook'; } }, 4000); return true; } J.nb = []; saveJ(); glOpen('labs'); return true; }
+  return false;
+}
+
+// ── drawing helpers shared by the labs
+const LGOLD = '#f3c66b', LBLUE = '#a9d4ee', LINK = '#f4efe4', LMUTE = 'rgba(244,239,228,.66)';
+function lbox() { const top = portrait ? 70 : 58, bot = H - (CLEAN ? 18 : LABCLB + 14); return { x0: 16, x1: W - 16, y0: top, y1: Math.max(top + 150, bot) }; }
+function ltxt(s, x, y, sz = 15, col = LINK, al = 'left', f = 'serif') {
+  ctx.font = f === 'serif' ? `400 ${sz}px 'Instrument Serif', Georgia, serif` : f === 'fell' ? `400 ${sz}px 'IM Fell English SC', 'Instrument Serif', Georgia, serif` : `400 ${sz}px Inter, system-ui, sans-serif`;
+  ctx.fillStyle = col; ctx.textAlign = al; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); ctx.textAlign = 'left';
+}
+function lrr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function labBG(tint) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = tint || 'rgba(8,11,10,.72)'; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W / 2, H * .4, Math.min(W, H) * .15, W / 2, H * .45, Math.max(W, H) * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+// a small garden spider, shaded and jointed (heading +x), for the labs' small scenes
+function labSpider(x, y, ang, s, o = {}) {
+  if (DOT) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * .8); g.addColorStop(0, 'rgba(255,226,150,.95)'); g.addColorStop(.3, 'rgba(255,200,110,.55)'); g.addColorStop(1, 'rgba(255,190,100,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s * .8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff3d2'; ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, s * .1), 0, TAU); ctx.fill(); return; }
+  const A = o.A || SPEC.garden.A, C = o.C || SPEC.garden.C, wk = o.walk ? Math.sin(T * 14) : 0, up = o.up || 0;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
+    const a = (.5 + i * .62) * sd + (i % 2 ? wk : -wk) * .12 * sd, r = i === 0 ? 1.0 : i === 3 ? .92 : .78, hx = .14, hy = sd * .05;
+    const kx = hx + Math.cos(a) * r * .5, ky = hy + Math.sin(a) * r * .5 + sd * .1, fx = hx + Math.cos(a) * r, fy = hy + Math.sin(a) * r;
+    ctx.strokeStyle = 'rgba(46,28,14,.95)'; ctx.lineWidth = .075; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.strokeStyle = 'rgba(214,176,124,.4)'; ctx.lineWidth = .03; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(10,8,6,.25)'; ctx.beginPath(); ctx.ellipse(-.36, .05, .46, .36, 0, 0, TAU); ctx.fill();
+  let g = ctx.createRadialGradient(-.34 - up * .1, -.12, .03, -.42, 0, .46); g.addColorStop(0, A[0]); g.addColorStop(.4, A[1]); g.addColorStop(.85, A[2]); g.addColorStop(1, A[3]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-.42 - up * .06, 0, .42 - up * .05, .33, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(244,228,196,.42)'; for (const [px, py, r] of [[-.24, 0, .035], [-.36, 0, .04], [-.5, 0, .035], [-.36, -.11, .03], [-.36, .11, .03], [-.62, 0, .025]]) { ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); }
+  g = ctx.createRadialGradient(.12, -.06, .02, .15, 0, .23); g.addColorStop(0, C[0]); g.addColorStop(.6, C[1]); g.addColorStop(1, C[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(.15, 0, .21, .17, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,244,220,.28)'; ctx.beginPath(); ctx.ellipse(-.5, -.13, .13, .06, -.4, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+// an insect, from the page's own drawings (the house fly has its own)
+function labIns(kind, x, y, ang, s, flap = 0, tw = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.scale(s, s);
+  if (!insDraw({ kind, wrap: 0, bleed: 0 }, flap, flap > 0, tw)) {
+    for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(sd * (.45 + flap * .35)); ctx.fillStyle = WING(flap > 0, .34); ctx.beginPath(); ctx.ellipse(sd * .06, .16, .08, .24, sd * .25, 0, TAU); ctx.fill(); ctx.restore(); }
+    legs(3, -.02, .07, .07, .14, '#1e1a16', tw);
+    ctx.fillStyle = bodyG(0, .12, .2, '#7a7468', '#24201c'); ctx.beginPath(); ctx.ellipse(0, .14, .1, .19, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = bodyG(0, -.06, .1, '#6a6458', '#1e1a16'); ctx.beginPath(); ctx.ellipse(0, -.05, .09, .08, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a2a1a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * .055, -.15, .045, 0, TAU); ctx.fill(); }
+  }
+  ctx.restore();
+}
+function labParcel(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); parcel(); ctx.restore(); }
+// the silk gauge: how much silk she has in store, as metres of thread (an estimate)
+function labGauge(x, y, h, f, lbl, m) {
+  ltxt(lbl, x + 7, y - 26, 10.5, LMUTE, 'center', 'fell'); ltxt(m, x + 7, y - 9, 17, LGOLD, 'center');
+  lrr(x, y, 14, h, 7); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,240,205,.3)'; ctx.lineWidth = 1; ctx.stroke();
+  const fh = Math.max(0, (h - 4) * clamp(f, 0, 1)), g = ctx.createLinearGradient(x, 0, x + 14, 0); g.addColorStop(0, '#b8892f'); g.addColorStop(.45, '#ffe3a0'); g.addColorStop(1, '#a87a26');
+  lrr(x + 2, y + h - 2 - fh, 10, fh, 5); ctx.fillStyle = g; ctx.fill();
+  ltxt('estimate', x + 7, y + h + 14, 10, LMUTE, 'center', 'sans');
+}
+// a bar chart, one row per outcome, a bar per web (or per thread)
+function labBars(x, y, w, rows, keys, cols, max) {
+  const lw = Math.min(118, w * .38), bw = w - lw - 30, rh = 34; let yy = y;
+  for (const [lbl, vals] of rows) {
+    ltxt(lbl, x, yy + 15, 13, LINK, 'left', 'sans');
+    vals.forEach((v, j) => { const by = yy + 2 + j * 14, len = Math.max(2, bw * v / Math.max(1, max)); lrr(x + lw, by, len, 11, 4); ctx.fillStyle = cols[j]; ctx.fill(); ltxt(String(v), x + lw + len + 6, by + 10.5, 14, cols[j], 'left'); });
+    yy += rh;
+  }
+  keys.forEach((k, j) => { const kx = x + lw + j * 92; lrr(kx, yy + 2, 10, 10, 3); ctx.fillStyle = cols[j]; ctx.fill(); ltxt(k, kx + 15, yy + 11, 12, LMUTE, 'left', 'sans'); });
+  return yy + 18;
+}
+
+// ═════════════ 1. Inside her
+// The abdomen opened from above: four kinds of gland in pairs, their ducts running back to the spinnerets at her tip.
+// Local units are her body's (as drawSpiderAt draws her): x towards her head (0.08 at the front of the abdomen, −0.96 at the tip), y across.
+const GLD = {
+  ma: { n: 'Major ampullate glands', w: 'dragline: the frame, the spokes, her safety line', c: '#f3c66b', d: '#7a5414', sac: [-.3, .2, .12, .066, -.55], tail: [[.02, .07], [-.05, .16], [-.14, .25], [-.21, .25]], duct: [[-.41, .15], [-.52, .27], [-.63, .22], [-.6, .12], [-.76, .08], [-.92, .05]], at: [-.3, .2] },
+  mi: { n: 'Minor ampullate glands', w: 'a dry spiral to walk on while she builds', c: '#c8e2b4', d: '#46703c', sac: [-.22, .065, .065, .036, -.25], tail: [[-.08, .03], [-.16, .05]], duct: [[-.28, .07], [-.56, .04], [-.92, .018]], at: [-.22, .065] },
+  fl: { n: 'Flagelliform glands', w: 'the stretchy core of the sticky spiral', c: '#a9d4ee', d: '#33627e', tube: [[-.1, .29], [-.2, .34], [-.3, .31], [-.4, .36], [-.5, .33], [-.6, .37], [-.69, .3]], duct: [[-.69, .3], [-.8, .2], [-.93, .085]], at: [-.42, .34] },
+  ag: { n: 'Aggregate glands', w: 'the glue, laid on the spiral as beads', c: '#f0a070', d: '#7e3c1c', lobes: [[-.57, .17, .068], [-.65, .24, .072], [-.72, .15, .06], [-.63, .1, .055], [-.53, .25, .05], [-.75, .24, .045], [-.59, .3, .045]], duct: [[-.74, .14], [-.85, .11], [-.94, .07]], at: [-.64, .2] }
+};
+const ORDER_G = ['ma', 'fl', 'ag'];
+function inGeo(S) {      // where she is drawn: her whole body, or (opened) the abdomen filling the space
+  const b = lbox(), aw = SPEC.garden.abd[1], ah = SPEC.garden.abd[2], ax0 = SPEC.garden.abd[0], mid = (b.y0 + b.y1) / 2, hh = b.y1 - b.y0;
+  const w0 = unproject(W / 2, mid); if (!w0) return null; proj(w0[0], w0[1], 0); const k0 = PO[3];
+  const span = LEGS0[0][1] * 2 + 1.3, sc0 = Math.min(W * .86, hh * .9) / (span * k0), kb1 = Math.min((W - 110) / (2 * ah), hh * .9 / (2 * aw)), sc1 = kb1 / k0;
+  const z = sstep(0, 1, S.zoom), sc = lerp(sc0, sc1, z), kb = sc * k0, cy = lerp(mid - .05 * hh, mid - (-ax0) * kb, z), cx = W / 2 - z * 20;
+  const w = unproject(cx, cy); return { w, sc, kb, x: cx, y: cy, k0 };
+}
+const abdToScr = (G, lx, ly) => [G.x + ly * G.kb, G.y - lx * G.kb];          // her head is up the screen: local x is up, local y is to the right (as ctx.rotate(-π/2) draws it)
+const scrToAbd = (G, px, py) => [-(py - G.y) / G.kb, (px - G.x) / G.kb];
+function tubePath(pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); } const l = pts[pts.length - 1]; ctx.lineTo(l[0], l[1]); }
+function tube(pts, w, c, d, lit, flow) {
+  tubePath(pts); ctx.strokeStyle = d; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w * .62; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = w * .18; ctx.save(); ctx.translate(.004, -.006); tubePath(pts); ctx.stroke(); ctx.restore();
+  if (flow) { ctx.save(); ctx.setLineDash([.03, .05]); ctx.lineDashOffset = -T * .25; tubePath(pts); ctx.strokeStyle = lit ? 'rgba(255,255,240,.95)' : 'rgba(255,255,240,.4)'; ctx.lineWidth = w * .3; ctx.stroke(); ctx.restore(); }
+}
+function blob(x, y, rx, ry, rot, c, d) { const g = ctx.createRadialGradient(x - rx * .35, y - ry * .4, Math.min(rx, ry) * .1, x, y, Math.max(rx, ry) * 1.05); g.addColorStop(0, 'rgba(255,255,245,.95)'); g.addColorStop(.25, c); g.addColorStop(1, d); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, TAU); ctx.fill(); }
+function drawGlands(S, a) {       // in the abdomen's own frame, already transformed; drawn twice, the second mirrored
+  for (const sd of [1, -1]) {
+    ctx.save(); ctx.scale(1, sd);
+    for (const id of ['mi', 'ma', 'fl', 'ag']) {
+      const g = GLD[id], lit = S.lit === id || S.seen.has(id), on = S.lit === id, al = id === 'mi' ? .75 : 1;
+      ctx.globalAlpha = a * al * (S.lit && !lit ? .55 : 1);
+      if (on) { ctx.shadowColor = g.c; ctx.shadowBlur = 18; }
+      if (g.duct) tube(g.duct, .028, g.c, g.d, on, lit);
+      if (g.tail) tube(g.tail, .045, g.c, g.d, on, false);
+      if (g.tube) tube(g.tube, .055, g.c, g.d, on, false);
+      if (g.sac) blob(g.sac[0], g.sac[1], g.sac[2], g.sac[3], g.sac[4], g.c, g.d);
+      if (g.lobes) for (const [x, y, r] of g.lobes) blob(x, y, r, r * .9, 0, g.c, g.d);
+      ctx.shadowBlur = 0;
+    }
+    // aciniform and piriform glands: hundreds of small ones near the tip
+    ctx.globalAlpha = a * .8; for (let q = 0; q < 26; q++) { const r = mulberry32(q * 31 + 7), x = -.8 - r() * .12, y = .04 + r() * .2, rr = .012 + r() * .01; blob(x, y, rr, rr, 0, '#efe2c4', '#8a7650'); }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawSpinnerets(S, a) {
+  ctx.globalAlpha = a; const on = S.lit === 'sp';
+  for (const [x, y, r, l] of [[-.93, .055, .04, .08], [-.95, .016, .024, .06], [-.92, .09, .03, .085]]) for (const sd of [1, -1]) {
+    ctx.save(); ctx.translate(x, y * sd); ctx.rotate(Math.PI + sd * .25 * (y > .05 ? 1 : .4));
+    const g = ctx.createLinearGradient(0, -r, 0, r); g.addColorStop(0, '#c49a6a'); g.addColorStop(.5, '#8a6038'); g.addColorStop(1, '#4a3018');
+    if (on) { ctx.shadowColor = LGOLD; ctx.shadowBlur = 14; } ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(l, -r * .7, l * 1.05, 0); ctx.quadraticCurveTo(l, r * .7, 0, r); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,240,210,.55)'; for (let q = 0; q < 4; q++) { ctx.beginPath(); ctx.arc(l * 1.02, (q - 1.5) * r * .35, .005, 0, TAU); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function insideTaps(S, G, px, py) {      // which part a tap lands on (a generous 26 px)
+  const [lx, ly] = scrToAbd(G, px, py), ay = Math.abs(ly), m = 26 / G.kb;
+  const d = (x, y) => Math.hypot(lx - x, ay - y);
+  if (d(-.97, .05) < .1 + m * .5) return 'sp';
+  const c = [['ma', d(-.3, .2) - .1, d(-.12, .22) - .05], ['fl', Math.min(...GLD.fl.tube.map(p => d(p[0], p[1]))) - .04], ['ag', Math.min(...GLD.ag.lobes.map(p => d(p[0], p[1]) - p[2]))], ['mi', d(-.22, .065) - .05]].map(([id, ...v]) => [id, Math.min(...v)]).sort((p, q) => p[1] - q[1]);
+  return c[0][1] < m ? c[0][0] : '';
+}
+function threadGeo() { const b = lbox(), hh = b.y1 - b.y0, len = Math.min((b.x1 - b.x0 - 36) / 1.32, 520); return { b, y1: b.y0 + hh * .3, y2: b.y0 + hh * .72, xL: Math.max(b.x0 + 18, (W - len * 1.32) / 2), len, hb: clamp(hh * .1, 26, 44) }; }
+function drawThreads(S, a) {        // a dragline and a sticky spiral thread, magnified many thousand times
+  const tg = threadGeo(), { b, y1, y2, xL, len, hb } = tg, e = S.str * .27, L1 = len * (1 + e);
+  ctx.globalAlpha = a;
+  ltxt('Dragline, magnified', xL, y1 - hb / 2 - 14, 12, LMUTE, 'left', 'fell');
+  // the dragline: a glassy fibre, inside it protein chains; stiff crystals (gold) hold them, the loose chains between uncoil as it stretches
+  let g = ctx.createLinearGradient(0, y1 - hb / 2, 0, y1 + hb / 2); g.addColorStop(0, 'rgba(255,240,200,.16)'); g.addColorStop(.3, 'rgba(255,248,226,.34)'); g.addColorStop(.7, 'rgba(200,170,110,.12)'); g.addColorStop(1, 'rgba(255,240,200,.22)');
+  lrr(xL, y1 - hb / 2, L1, hb, hb / 2); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,236,190,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  const nC = Math.max(4, Math.round(len / 46)), cw = 10, gap0 = len / nC - cw, gap = gap0 + len * e / nC, amp = (hb * .09) * Math.pow(1 - S.str, .8) + .4;
+  ctx.save(); lrr(xL + 3, y1 - hb / 2 + 2, L1 - 6, hb - 4, hb / 2); ctx.clip();
+  for (let c = 0; c < 5; c++) { const yy = y1 + (c - 2) * hb * .17; ctx.beginPath(); ctx.moveTo(xL, yy);
+    for (let i = 0; i < nC; i++) { const x0 = xL + i * (gap + cw); for (let q = 1; q <= 12; q++) { const u = q / 12; ctx.lineTo(x0 + u * gap, yy + Math.sin(u * TAU * 3 + c * 1.7 + i) * amp); } ctx.lineTo(x0 + gap + cw, yy); }
+    ctx.strokeStyle = 'rgba(244,236,214,.7)'; ctx.lineWidth = 1.1; ctx.stroke(); }
+  for (let i = 0; i < nC; i++) { const x = xL + i * (gap + cw) + gap; for (let c = 0; c < 2; c++) { const yy = y1 + (c ? .12 : -.3) * hb; lrr(x, yy, cw, hb * .2, 2); const cg = ctx.createLinearGradient(x, 0, x + cw, 0); cg.addColorStop(0, '#c9922c'); cg.addColorStop(.5, '#ffe09a'); cg.addColorStop(1, '#b07e24'); ctx.fillStyle = cg; ctx.fill(); } }
+  ctx.restore();
+  ltxt(`+${Math.round(e * 100)}%`, xL + L1 + 8, y1 + 6, 20, S.str > .97 ? '#ff9a7a' : LGOLD, 'left');
+  if (S.str > .97) ltxt('as far as it goes', xL + L1 + 8, y1 + 22, 11, LMUTE, 'left', 'sans');
+  // the sticky spiral: a stretchy core (blue), coated in glue that has gathered into beads
+  ltxt('Sticky spiral, magnified', xL, y2 - hb / 2 - 20, 12, LMUTE, 'left', 'fell');
+  const L2 = len * 1.2, sp = clamp(hb * 1.25, 34, 52); ctx.strokeStyle = 'rgba(240,160,100,.35)'; ctx.lineWidth = hb * .16; ctx.beginPath(); ctx.moveTo(xL, y2); ctx.lineTo(xL + L2, y2); ctx.stroke();
+  for (const ph of [0, Math.PI]) { ctx.beginPath(); for (let x = 0; x <= L2; x += 2) { const yy = y2 + Math.sin(x * .55 + ph) * hb * .07; x ? ctx.lineTo(xL + x, yy) : ctx.moveTo(xL, yy); } ctx.strokeStyle = 'rgba(169,212,238,.95)'; ctx.lineWidth = 1.4; ctx.stroke(); }
+  S.beads = []; for (let x = sp * .6, i = 0; x < L2 - 6; x += sp, i++) {
+    const r = hb * (.36 + .05 * Math.sin(i * 2.3)), bx = xL + x, on = S.bead === i; S.beads.push([bx, y2, r]);
+    if (on) { ctx.shadowColor = '#ffc890'; ctx.shadowBlur = 22; }
+    g = ctx.createRadialGradient(bx - r * .35, y2 - r * .4, r * .08, bx, y2, r); g.addColorStop(0, 'rgba(255,250,235,.95)'); g.addColorStop(.3, 'rgba(250,190,120,.85)'); g.addColorStop(1, 'rgba(150,70,30,.75)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bx, y2, r * 1.08, r, 0, 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(bx - r * .35, y2 - r * .42, r * .22, r * .12, -.4, 0, TAU); ctx.fill();
+  }
+  if (S.bead >= 0 && S.beads[S.bead]) { const [bx, by, r] = S.beads[S.bead], lx = clamp(bx - 70, b.x0, b.x1 - 200); ctx.strokeStyle = 'rgba(255,200,140,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, by + r); ctx.lineTo(bx, by + r + 18); ctx.stroke(); ltxt('glue: sticky proteins, and salts', lx, by + r + 34, 13.5, LINK, 'left', 'sans'); ltxt('that draw water from the air', lx, by + r + 51, 13.5, LINK, 'left', 'sans'); }
+  ctx.globalAlpha = 1;
+}
+// her web, built and eaten, for the silk store (the same drawing as the fair test's webs)
+function smallWeb(cx, cy, r, w, holes, p = 1, alpha = 1, beads = true) {
+  const n = w.nr, rin = r * .16, rout = r * .92, inH = (x, y) => holes && holes.some(h => Math.hypot(x - h.x, y - h.y) < h.r);
+  ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = 'round';
+  const pf = clamp(p / .12, 0, 1), ps = clamp((p - .12) / .3, 0, 1), pr = clamp((p - .42) / .58, 0, 1);
+  if (pf > 0) { ctx.strokeStyle = 'rgba(240,232,214,.6)'; ctx.lineWidth = 1; ctx.beginPath(); const m = Math.ceil(7 * pf); for (let k = 0; k <= m; k++) { const a = k / 7 * TAU - .3, rr = r * (1.04 + .05 * Math.sin(k * 2.1)), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+  if (ps > 0) { ctx.beginPath(); const m = Math.round(n * ps); for (let i = 0; i < m; i++) { const a = i / n * TAU; let pen = false; for (let j = 0; j <= 14; j++) { const rr = lerp(r * .04, r * 1.03, j / 14), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, ok = !inH(x, y); if (ok && pen) ctx.lineTo(x, y); else if (ok) ctx.moveTo(x, y); pen = ok; } } ctx.strokeStyle = 'rgba(240,232,214,.55)'; ctx.lineWidth = .85; ctx.stroke(); }
+  if (pr > 0) { const tot = w.nt * n, q1 = Math.round(tot * pr); ctx.beginPath(); let pen = false; for (let q = 0; q <= q1; q++) { const a = q / n * TAU, rr = lerp(rout, rin, q / tot), x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr, ok = !inH(x, y); if (ok && pen) ctx.lineTo(x, y); else if (ok) ctx.moveTo(x, y); pen = ok; }
+    ctx.strokeStyle = w.silk === 'drag' ? 'rgba(243,198,107,.7)' : 'rgba(205,228,242,.5)'; ctx.lineWidth = .75; ctx.stroke();
+    if (beads && w.silk !== 'drag') { ctx.setLineDash([.01, 3.2]); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,210,150,.4)'; ctx.stroke(); ctx.setLineDash([]); } }
+  ctx.fillStyle = 'rgba(240,232,214,.6)'; ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, r * .035), 0, TAU); ctx.fill();
+  ctx.restore();
+}
+const SILKM = 23.3, WEBM = 20.3;       // her store and one web, in metres of thread (the garden web here; an estimate)
+LAB_DEF.inside = {
+  init: () => ({ zoom: 0, open: 0, lit: '', seen: new Set(), tv: 0, str: 0, bead: -1, beads: [], store: 1, web: 0, eat: 0, wv: 0, busyT: 0 }),
+  upd(S, dt) {
+    const i = LAB.i; S.zoom = clamp(S.zoom + (i >= 1 || S.opening ? dt / 1.1 : -dt), 0, 1); if (S.opening) S.open = clamp(S.open + dt / 1.3, 0, 1);
+    S.tv = clamp(S.tv + (i >= 6 && i <= 7 ? dt / .9 : -dt / .9), 0, 1); S.wv = clamp(S.wv + (i >= 8 ? dt / .9 : -dt / .9), 0, 1);
+    if (S.opening && S.open >= 1 && i === 0) { S.opening = 0; labNext(); }
+    if (S.build) { S.web = clamp(S.web + dt / 6, 0, 1); S.store = 1 - WEBM / SILKM * S.web; if (Math.floor(S.web * 28) !== Math.floor((S.web - dt / 6) * 28)) sound.tick(420 + 200 * S.web, .022); if (S.web >= 1) { S.build = 0; labNext(); } }
+    if (S.eating) { S.eat = clamp(S.eat + dt / 4, 0, 1); S.store = S.st0 + WEBM / SILKM * .32 * sstep(0, 1, S.eat); if (S.eat >= 1) { S.eating = 0; labNext(); } }
+    if (S.stretching && !LAB.pdown) { S.str = Math.max(0, S.str - dt * 2.2); }
+  },
+  draw(S, t) {
+    labBG(); const b = lbox(), G = inGeo(S); if (!G) return;
+    const aA = 1 - Math.max(S.tv, S.wv);
+    if (aA > .01 && G.w) {
+      ctx.globalAlpha = aA; const spec = SPEC.garden, ang = -Math.PI / 2, feet = [];
+      for (let q = 0; q < 8; q++) { const side = q < 4 ? -1 : 1, L = LEGS0[q % 4], a = ang + side * L[0] * Math.PI / 180, r = L[1] * spec.leg * G.sc, br = Math.sin(t * 1.3 + q) * .02 * G.sc; feet.push([G.w[0] + Math.cos(a) * (r + br), G.w[1] + Math.sin(a) * (r + br), 0]); }
+      if (!DOT) drawSpiderAt(G.w[0], G.w[1], ang, -.15 * G.sc, feet, spec, G.sc, aA);
+      // the opened abdomen, seen from above: her body wall cut away
+      const [ax0, aw, ah] = spec.abd, oa = S.open * aA;
+      ctx.save(); ctx.translate(G.x, G.y); ctx.rotate(-Math.PI / 2); ctx.scale(G.kb, G.kb);
+      if (DOT && oa < .01) { ctx.fillStyle = 'rgba(255,226,150,.25)'; ctx.beginPath(); ctx.ellipse(ax0, 0, aw, ah, 0, 0, TAU); ctx.fill(); }
+      if (oa > .01) {
+        ctx.globalAlpha = oa; ctx.save(); ctx.beginPath(); ctx.ellipse(ax0, 0, aw * .97, ah * .95, 0, 0, TAU); ctx.clip();
+        const g = ctx.createRadialGradient(ax0 + .1, -.08, .05, ax0, 0, aw); g.addColorStop(0, '#f0dcc0'); g.addColorStop(.6, '#cfa984'); g.addColorStop(1, '#7a5236'); ctx.fillStyle = g; ctx.fillRect(-1.1, -.6, 1.3, 1.2);
+        ctx.fillStyle = 'rgba(140,96,60,.18)'; for (let q = 0; q < 18; q++) { const r = mulberry32(q * 13 + 3); ctx.beginPath(); ctx.ellipse(ax0 + (r() - .5) * .8, (r() - .5) * .7, .06 + r() * .05, .03 + r() * .03, r() * 3, 0, TAU); ctx.fill(); }
+        drawGlands(S, oa); ctx.restore();
+        ctx.globalAlpha = oa; ctx.strokeStyle = 'rgba(70,44,22,.9)'; ctx.lineWidth = .025; ctx.beginPath(); ctx.ellipse(ax0, 0, aw * .97, ah * .95, 0, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,230,190,.35)'; ctx.lineWidth = .008; ctx.stroke();
+        drawSpinnerets(S, oa);
+        // silk leaving the spinnerets: the gland just tapped (gold dragline, a blue core, amber glue beads)
+        if (S.lit && S.lit !== 'mi' && S.lit !== 'sp' || LAB.i >= 4) {
+          const id = LAB.i >= 4 ? 'ma' : S.lit, gl = GLD[id], wob = Math.sin(t * 1.4) * .04;
+          ctx.strokeStyle = id === 'ma' ? 'rgba(255,226,150,.95)' : id === 'fl' ? 'rgba(190,226,246,.9)' : 'rgba(255,190,130,.9)'; ctx.lineWidth = .012;
+          ctx.beginPath(); ctx.moveTo(-.98, .05); ctx.quadraticCurveTo(-1.3, .1 + wob, -1.75, .35); ctx.stroke();
+          if (id === 'ag') { ctx.fillStyle = 'rgba(255,196,130,.9)'; for (let q = 1; q < 7; q++) { const u = q / 7, x = lerp(-.98, -1.75, u), y = lerp(.05, .35, u * u) + wob * u; ctx.beginPath(); ctx.arc(x, y, .016, 0, TAU); ctx.fill(); } }
+        }
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      if (LAB.i >= 1 && LAB.i <= 5) labGauge(b.x1 - 22, b.y0 + 40, Math.min(150, (b.y1 - b.y0) * .4), S.store, 'Silk', SILKM.toFixed(1) + ' m');
+    }
+    if (S.tv > .01) drawThreads(S, S.tv);
+    if (S.wv > .01) {
+      const r = Math.min((b.x1 - b.x0 - 80) / 2.3, (b.y1 - b.y0) * .42), cx = b.x0 + (b.x1 - b.x0 - 50) / 2, cy = (b.y0 + b.y1) / 2, sh = 1 - .9 * sstep(0, 1, S.eat);
+      ctx.globalAlpha = S.wv; smallWeb(cx, cy, r * sh, { nr: 28, nt: 32 }, null, S.web, S.wv * (1 - .7 * S.eat));
+      labSpider(cx, cy + 4, -Math.PI / 2, Math.max(16, r * .16), { walk: S.build || S.eating ? 1 : 0 });
+      labGauge(b.x1 - 22, b.y0 + 40, Math.min(170, (b.y1 - b.y0) * .5), S.store, 'Silk left', (SILKM * S.store).toFixed(1) + ' m'); ctx.globalAlpha = 1;
+    }
+  },
+  steps: [
+    { h: 'Tap her body to look inside', p: 'Behind her legs is her abdomen, the big rear part of her body. The silk is made in there, in glands, as a liquid; it becomes a thread as she draws it out.', ring: S => { const G = inGeo(S); if (!G) return; const [x, y] = abdToScr(G, -.44, 0); return [[x, y, Math.max(30, .45 * G.kb)]]; },
+      tap(S, x, y) { const G = inGeo(S); if (!G || S.opening) return; const [lx, ly] = scrToAbd(G, x, y); if (Math.hypot((lx + .44) / .6, ly / .55) < 1.15 || Math.hypot(x - W / 2, y - G.y) < 60) { S.opening = 1; S.zoom = Math.max(S.zoom, .01); sound.tick(300, .03); feel('tap'); } else pillTip('Tap the big round part of her body.'); },
+      act: S => ltap(() => { const G = inGeo(S); return abdToScr(G, -.44, 0); }), busy: S => !!S.opening },
+    ...ORDER_G.map((id, j) => ({ h: ['Tap the gold glands: her dragline', 'Tap the blue glands: the stretchy spiral', 'Tap the orange glands: the glue'][j],
+      p: ['Major ampullate glands make dragline: the frame, the spokes and the line she drops on. A garden spider has four ampullate glands, the minor pair (pale green) for the dry spiral she walks on while she builds (Wikipedia, Spider silk).', 'Flagelliform glands make the core of the sticky spiral: a silk that stretches to nearly four times its length before it breaks (Gosline et al. 1999). A garden spider has one pair.', 'Aggregate glands make the glue. It is laid on the spiral core as it comes out and gathers into beads. A garden spider has four (Wikipedia, Spider silk).'][j],
+      ring: S => { const G = inGeo(S); if (!G || S.zoom < .9) return; const [x, y] = abdToScr(G, GLD[id].at[0], GLD[id].at[1]), [x2, y2] = abdToScr(G, GLD[id].at[0], -GLD[id].at[1]); return [[x, y, 22], [x2, y2, 22]]; },
+      go: S => { if (j === 0) S.lit = ''; },
+      tap(S, x, y) { const G = inGeo(S), hit = G && insideTaps(S, G, x, y); if (hit === id) { S.lit = id; S.seen.add(id); sound.ping(330 + j * 90, 0, .06); feel('good'); pillSet(`<b>${GLD[id].n}</b>: ${GLD[id].w}.`); setTimeout(() => { if (LAB.on && LAB.k === 'inside' && LAB.i === j + 1) { labNext(); pillSet(`<b>${GLD[id].n}</b>: ${GLD[id].w}.`); } }, 1300); } else if (hit) { S.lit = hit; pillTip(`That is ${hit === 'sp' ? 'her spinnerets' : 'a ' + GLD[hit].n.toLowerCase().replace(/s$/, '')}. ${hit === 'mi' ? 'The minor ampullate: her walking silk.' : ''} Find the glowing one.`); } },
+      act: S => ltap(() => abdToScr(inGeo(S), GLD[id].at[0], GLD[id].at[1])) })),
+    { h: 'Tap her spinnerets, at her tip', p: 'Most spiders have six spinnerets, each made of many tiny spigots that each give one fine strand (Wikipedia, Spinneret). The glue goes on the spiral core as she spins it. A garden spider also has about 300 aciniform glands for wrapping and 500 piriform glands for fixing threads together (Wikipedia, Spider silk).',
+      ring: S => { const G = inGeo(S); if (!G) return; const [x, y] = abdToScr(G, -.97, 0); return [[x, y, 24]]; },
+      tap(S, x, y) { const G = inGeo(S), hit = G && insideTaps(S, G, x, y); if (hit === 'sp') { S.lit = 'sp'; sound.ping(560, 0, .05); feel('good'); setTimeout(() => { if (LAB.on && LAB.k === 'inside' && LAB.i === 4) labNext(); }, 1200); } else pillTip('Her tip is at the bottom, where the threads come out.'); },
+      act: S => ltap(() => abdToScr(inGeo(S), -.97, 0)) },
+    { h: 'Tap the gold thread to look closer', p: 'A dragline is a few thousandths of a millimetre thick, far thinner than a hair. Next, many thousand times closer.',
+      go: S => { S.lit = ''; }, ring: S => { const G = inGeo(S); if (!G) return; const [x, y] = abdToScr(G, -1.5, .25); return [[x, y, 22]]; },
+      tap(S, x, y) { const G = inGeo(S); const [tx, ty] = abdToScr(G, -1.5, .25); if (Math.hypot(x - tx, y - ty) < 60 || Math.hypot(x - tx, y - ty) < .4 * G.kb) { sound.tick(700, .03); labNext(); } else pillTip('Tap the gold thread coming out at her tip.'); },
+      act: S => ltap(() => abdToScr(inGeo(S), -1.5, .25)) },
+    { h: 'Drag along the gold thread to stretch it', p: 'Dragline is protein chains. Where they lie packed in stiff crystals (gold) they hold together; the loose stretches between them uncoil as you pull. It stretches about a quarter before it breaks, and it is one of the toughest fibres known (Gosline et al. 1999).',
+      go: S => { S.stretching = 1; S.str = 0; S.max = 0; }, ring: S => { const tg = threadGeo(); return [[tg.xL + tg.len * .8, tg.y1, 20]]; }, sw: S => { const tg = threadGeo(); return lnP([tg.xL + tg.len * .55, tg.y1], [tg.xL + tg.len * 1.05, tg.y1]); },
+      down(S, x, y) { S.dx0 = x - S.str * threadGeo().len * .7; }, move(S, x, y) { const tg = threadGeo(), was = S.str; S.str = clamp((x - S.dx0) / (tg.len * .7), 0, 1); S.max = Math.max(S.max, S.str); if (Math.floor(S.str * 13) !== Math.floor(was * 13)) sound.slide(.2, .8); },
+      up(S) { if (S.max > .9) { S.stretching = 1; labNext(); } else if (S.max > .05) pillTip('Further: drag right along it.'); },
+      act: S => ldrag(() => { const tg = threadGeo(); return [tg.xL + tg.len * .4, tg.y1]; }, () => { const tg = threadGeo(); return [tg.xL + tg.len * 1.15, tg.y1]; }, 1.6) },
+    { h: 'Tap a bead of glue on the spiral thread', p: 'The glue is laid as a coat on the stretchy core and pulls itself into beads, like beads on a string. In each: sticky proteins, and salts that draw water from the air and keep it tacky (Singla et al. 2018).',
+      go: S => { S.bead = -1; }, ring: S => { const bb = S.beads[2] || S.beads[0]; return bb ? [[bb[0], bb[1], bb[2] + 8]] : []; },
+      tap(S, x, y) { const i = S.beads.findIndex(([bx, by, r]) => Math.hypot(x - bx, y - by) < r + 16); if (i >= 0) { S.bead = i; sound.ping(620, 0, .05); feel('good'); setTimeout(() => { if (LAB.on && LAB.k === 'inside' && LAB.i === 7) labNext(); }, 2200); } else pillTip('Tap one of the round beads.'); },
+      act: S => ltap(() => { const bb = S.beads[2] || S.beads[0] || [W / 2, H / 2]; return [bb[0], bb[1]]; }), busy: S => S.bead >= 0 },
+    { h: 'Tap Build and watch her silk run down', b: 'Build', p: 'A whole web takes most of her store: here 20 of her 23 metres of thread. The metres are an estimate for this web; how much silk protein a spider has in store is not something we found measured.',
+      btn: S => { if (S.build || S.web >= 1) return; S.build = 1; feel('tap'); }, busy: S => !!S.build },
+    { h: 'Tap Eat it: she takes the old web back in', b: 'Eat it', p: 'Before she builds again she eats the old web, and some of its protein comes back as new silk (Breed et al. 1964). How much is debated: one careful study found never more than about a third (Townley & Tillinghast 1988). The rest comes from what she catches.',
+      btn: S => { if (S.eating || S.eat >= 1) return; S.st0 = S.store; S.eating = 1; feel('tap'); }, busy: S => !!S.eating },
+    { h: 'Lab done: tap Labs for the next one', b: 'Labs', p: 'Inside her: dragline from the major ampullate glands, the spiral core from the flagelliform glands, glue from the aggregate glands. A web costs most of her silk, and eating it brings some back.',
+      go: S => { labDone('inside'); pillSet(`Her silk store: ${(SILKM * S.store).toFixed(1)} of ${SILKM} m, with up to a third of the old web back.`); }, btn: () => glOpen('labs'), act: () => labWatchEnd() }
+  ]
+};
+
+// ═════════════ 2. A fair test
+// Two webs, one thing changed. The same eight insects fly at both, at the same spots and times, with the same dice for each:
+// only the change can make the difference. The odds are the main game's own (runSend), all estimates.
+const FT = {
+  spokes: { t: 'Fewer spokes', s: '18, not 28', web: { nr: 18 }, why: 'With fewer spokes, heavy insects broke through: spokes take most of the blow when an insect flies in (Sensenig et al. 2012).', cat: 'tore' },
+  gap: { t: 'Wider gaps', s: '5.6 mm, not 3.4', web: { nt: 19 }, why: 'With wider gaps, the smallest insects slipped between the sticky turns.', cat: 'mesh' },
+  silk: { t: 'A stiff spiral', s: 'dragline, not stretchy silk', web: { silk: 'drag' }, why: 'The stiff spiral snapped where insects hit it: spiral silk stretches to nearly four times its length before it breaks, dragline only about a quarter longer (Gosline et al. 1999).', cat: 'tore' },
+  wait: { t: 'Wait in a leaf', s: 'not at the middle', web: { wait: 'leaf' }, why: 'From the leaf she reached them later, and moths shed scales on the glue and slipped free (Eisner et al. 1964).', cat: 'slip' }
+};
+const FT_INS = ['fly', 'aphid', 'bee', 'moth', 'midge', 'ladybird', 'moth', 'mosquito'];
+const FTCAT = [['caught', 'Caught'], ['tore', 'Broke through'], ['mesh', 'Slipped between'], ['slip', 'Slipped free']];
+function ftWebs(S) { const A = { nr: 28, nt: 32, silk: 'flag', wait: 'hub' }; return [A, Object.assign({}, A, FT[S.ch].web)]; }
+function ftOutcome(ins, w) {        // the same rules as eight hours on your web (m-play.js runSend), with a stiff spiral and a hiding place added
+  const I = INS[ins.kind], gapcm = .336 * 32 / w.nt, S = w.nr / 28;
+  if (ins.u1 < clamp((gapcm / (1.6 * I.cm) - .6) / .6, 0, 1)) return 'mesh';
+  if (ins.u2 < clamp((I.m / S - (w.silk === 'drag' ? .35 : .85)) / .3, 0, 1)) return 'tore';
+  const tt = (ins.rf + (w.wait === 'leaf' ? 1.15 : 0)) / .9;          // seconds for her to get there (an estimate)
+  if (ins.u3 < (I.how === 'long' ? clamp((tt - .9) / .8, 0, 1) : clamp((tt - 2.5) / 3, 0, 1) * .5)) return 'slip';
+  return 'caught';
+}
+function ftGeo() {
+  const b = lbox(), wide = !portrait && W > H * 1.15, hh = b.y1 - b.y0;
+  const r = wide ? Math.min((b.x1 - b.x0) * .58 / 4.5, hh * .36) : Math.min((b.x1 - b.x0 - 40) / 4.6, hh * .2);
+  const cy = b.y0 + 24 + r * 1.12, cx = wide ? [b.x0 + r * 1.3, b.x0 + r * 3.7] : [W / 2 - r * 1.22, W / 2 + r * 1.22];
+  return { b, r, cy, cx, chart: wide ? { x: b.x0 + r * 5.1, y: b.y0 + 8, w: b.x1 - b.x0 - r * 5.1 - 4 } : { x: b.x0 + 4, y: cy + r * 1.3 + 22, w: b.x1 - b.x0 - 8 } };
+}
+function ftLeaf(cx, cy, r) { return [cx - r * 1.05, cy - r * 1.12]; }
+LAB_DEF.fair = {
+  init: () => ({ ch: 'spokes', pred: null, run: 0, rt: 0, ins: [], sp: [], res: null, done: 0, holes: [[], []], logged: 0, seed: 1 }),
+  upd(S, dt) { if (S.run) ftRun(S, dt * (WATCH.paused ? 0 : 1)); },
+  draw(S, t) {
+    labBG(); const g = ftGeo(), ws = ftWebs(S), { r, cy, cx } = g;
+    ws.forEach((w, j) => {
+      ltxt(j ? 'Web B' : 'Web A', cx[j], cy - r * 1.12 - 8, 17, j ? LBLUE : LGOLD, 'center');
+      ltxt(j ? FT[S.ch].t.toLowerCase() : 'her usual', cx[j], cy - r * 1.12 + 8, 11.5, LMUTE, 'center', 'sans');
+      smallWeb(cx[j], cy, r, w, S.holes[j]);
+      if (w.wait === 'leaf') { const [lx, ly] = ftLeaf(cx[j], cy, r); ctx.strokeStyle = 'rgba(240,232,214,.55)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(cx[j], cy); ctx.lineTo(lx, ly); ctx.stroke(); ctx.save(); ctx.translate(lx, ly); ctx.rotate(-.7); const lg = ctx.createLinearGradient(-r * .2, 0, r * .2, 0); lg.addColorStop(0, '#46602e'); lg.addColorStop(.6, '#6e8a3e'); lg.addColorStop(1, '#3c5226'); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-r * .22, 0); ctx.quadraticCurveTo(0, -r * .17, r * .22, 0); ctx.quadraticCurveTo(0, r * .1, -r * .22, 0); ctx.fill(); ctx.restore(); }
+    });
+    // the insects and her, in each web
+    for (const ins of S.ins) for (let j = 0; j < 2; j++) {
+      const st = ins.st[j], sz = clamp(INS[ins.kind].cm * r / 8, 10, 24);
+      if (!st || st.ph === 'gone') continue;
+      if (st.ph === 'parcel') { labParcel(st.x, st.y, sz * .8); continue; }
+      const flap = st.ph === 'fly' || st.ph === 'leave' ? Math.sin(t * 60) : 0;
+      labIns(ins.kind, st.x, st.y, st.ang, sz, flap, st.ph === 'stuck');
+      if (st.wrap) { ctx.globalAlpha = st.wrap; labParcel(st.x, st.y, sz * .8); ctx.globalAlpha = 1; }
+      if (st.flash > 0) { ctx.strokeStyle = `rgba(255,200,140,${st.flash})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(st.x, st.y, sz * (2 - st.flash), 0, TAU); ctx.stroke(); }
+    }
+    ws.forEach((w, j) => { const sp = S.sp[j] || ftHome(S, j); labSpider(sp.x, sp.y, sp.ang != null ? sp.ang : -Math.PI / 2, Math.max(10, r * .14), { walk: sp.moving ? 1 : 0 }); });
+    // the chart: live while it runs, kept after
+    const c = g.chart, R0 = S.res || { A: {}, B: {} }, rows = FTCAT.map(([k, l]) => [l, [R0.A[k] || 0, R0.B[k] || 0]]);
+    if (S.run || S.res) { ltxt(S.run ? `Insect ${Math.min(8, S.sent || 0)} of 8` : 'What happened', c.x, c.y + 4, 11.5, LMUTE, 'left', 'fell'); labBars(c.x, c.y + 14, c.w, rows, ['Web A', 'Web B'], [LGOLD, LBLUE], 8); }
+    else { ltxt('The same eight insects will fly at both', c.x, c.y + 14, 15, LMUTE, 'left'); let x = c.x, y = c.y + 52; for (const k of FT_INS) { const s = clamp(INS[k].cm * 22, 16, 34); if (x + 42 > c.x + c.w) { x = c.x; y += 50; } labIns(k, x + 20, y, -Math.PI / 2, s, 0); x += 44; } }
+  },
+  steps: [
+    { h: 'Choose one thing to change, then tap Set up', b: 'Set up', p: 'A fair test changes one thing and keeps everything else the same: the same spider, the same silk, the same insects at the same spots and times. Then any difference comes from the change.',
+      go: S => { S.res = null; S.run = 0; S.ins = []; S.sp = []; S.holes = [[], []]; S.logged = 0; S.pred = null; chipsSet(Object.entries(FT).map(([v, o]) => ({ v, t: o.t, s: o.s })), S.ch, v => { S.ch = v; chipsMark(v); }); },
+      btn: S => { chipsOff(); labNext(); }, act: S => { const ks = Object.keys(FT); S.ch = ks[(ks.indexOf(S.ch) + (WATCH.on ? 3 : 0)) % ks.length]; chipsMark(S.ch); setTimeout(() => { if (LAB.on && LAB.i === 0) labBtn(); }, 900); } },
+    { h: 'Predict: which web catches more?', ask: 1, p: S => `Web A is her usual web. Web B has one change: ${FT[S.ch].t.toLowerCase()} (${FT[S.ch].s}).`,
+      go: S => labAsk(S, [['A', 'Web A'], ['B', 'Web B'], ['same', 'The same']]) },
+    { h: 'Tap Run: the same insects fly at both', b: S => S.run ? '' : 'Run', p: 'Eight insects, one every few seconds, sped up. What each does in each web follows the same rules as your eight hours, with the same dice for both webs; how likely each outcome is, is an estimate.',
+      btn: S => { if (!S.run) ftStart(S); }, busy: S => !!S.run },
+    { h: 'Tap Log it to save it in your notebook', b: 'Log it', p: S => S.why || '',
+      go: S => ftResult(S), btn: S => { if (!S.logged) { S.logged = 1; labLog('fair', S.line); labDone('fair'); } labNext(); } },
+    { h: 'Saved. Tap Another to change something else', b: 'Another', p: 'One run is a small sample: run the same test again and it can come out differently. Scientists repeat a test many times before they trust it.',
+      go: S => pillSet('In your notebook: Menu, Labs.'), btn: S => labGo(0), act: () => labWatchEnd() }
+  ]
+};
+function ftHome(S, j) { const g = ftGeo(), w = ftWebs(S)[j]; if (w.wait === 'leaf') { const [lx, ly] = ftLeaf(g.cx[j], g.cy, g.r); return { x: lx, y: ly + 2, ang: -.7 }; } return { x: g.cx[j], y: g.cy, ang: -Math.PI / 2 }; }
+function ftStart(S) {
+  const rnd = mulberry32((Date.now() & 0xffff) + 17); S.ins = FT_INS.map((kind, i) => ({ kind, a: rnd() * TAU, rf: .38 + rnd() * .44, side: rnd() < .5 ? -1 : 1, u1: rnd(), u2: rnd(), u3: rnd(), t0: 1 + i * 2.7, st: [null, null] }));
+  S.res = { A: { caught: 0, tore: 0, mesh: 0, slip: 0 }, B: { caught: 0, tore: 0, mesh: 0, slip: 0 } }; S.holes = [[], []]; S.sp = [0, 1].map(j => Object.assign(ftHome(S, j), { q: [], cur: null, moving: 0 }));
+  S.run = 1; S.rt = 0; S.sent = 0; chipsOff(); labSay(); feel('tap');
+}
+function ftRun(S, dt) {
+  S.rt += dt; const g = ftGeo(), ws = ftWebs(S), sp = g.r * .9;
+  for (const ins of S.ins) for (let j = 0; j < 2; j++) {
+    const cx = g.cx[j], cy = g.cy, tx = cx + Math.cos(ins.a) * ins.rf * g.r, ty = cy + Math.sin(ins.a) * ins.rf * g.r, fx = cx + ins.side * g.r * 1.9, fy = cy - g.r * (.9 + .4 * ins.u3);
+    if (!ins.st[j] && S.rt >= ins.t0) { ins.st[j] = { ph: 'fly', t: 0, x: fx, y: fy, ang: Math.atan2(ty - fy, tx - fx), out: ftOutcome(ins, ws[j]), flash: 0, wrap: 0 }; if (j === 0) S.sent++; }
+    const st = ins.st[j]; if (!st) continue; st.t += dt; st.flash = Math.max(0, st.flash - dt * 2);
+    const key = j ? 'B' : 'A';
+    if (st.ph === 'fly') { const u = clamp(st.t / .8, 0, 1); st.x = lerp(fx, tx, u); st.y = lerp(fy, ty, u) - Math.sin(u * Math.PI) * 10;
+      if (u >= 1) { st.t = 0; if (st.out === 'mesh') { st.ph = 'leave'; S.res[key].mesh++; sound.tick(820, .008); }
+        else if (st.out === 'tore') { st.ph = 'leave'; st.flash = 1; S.holes[j].push({ x: tx, y: ty, r: g.r * .17 }); S.res[key].tore++; if (j) feel('buzz'); sound.knock(j ? .3 : -.3, .05); }
+        else { st.ph = 'stuck'; sound.land(j ? .3 : -.3); S.sp[j].q.push(ins); } } }
+    else if (st.ph === 'leave') { st.x += Math.cos(st.ang) * dt * g.r * 2.2; st.y += Math.sin(st.ang) * dt * g.r * 2.2 - dt * 8; if (st.t > 1.2) st.ph = 'gone'; }
+    else if (st.ph === 'stuck' && st.out === 'slip' && st.t > .7) { st.ph = 'leave'; st.t = 0; st.ang = -Math.PI / 2 + (Math.random() - .5); S.res[key].slip++; }
+  }
+  // each spider: out to what is stuck (in the order it landed), wrap it, carry it home
+  for (let j = 0; j < 2; j++) {
+    const s = S.sp[j], home = ftHome(S, j), cx = g.cx[j], cy = g.cy;
+    if (!s.cur) { while (s.q.length && s.q[0].st[j].ph !== 'stuck') s.q.shift(); if (s.q.length) { s.cur = s.q.shift(); s.ph = 'out'; s.path = ws[j].wait === 'leaf' ? [[cx, cy], [s.cur.st[j].x, s.cur.st[j].y]] : [[s.cur.st[j].x, s.cur.st[j].y]]; } }
+    s.moving = 0; if (!s.cur) continue; const st = s.cur.st[j];
+    if (s.ph === 'out') { if (st.ph !== 'stuck') { s.ph = 'home'; s.path = ws[j].wait === 'leaf' ? [[cx, cy], [home.x, home.y]] : [[home.x, home.y]]; }
+      else if (ftWalk(s, dt, sp)) { s.ph = 'wrap'; s.t = 0; } }
+    else if (s.ph === 'wrap') { s.t += dt; st.wrap = clamp(s.t / .7, 0, 1); if (s.t > .7) { st.ph = 'carried'; S.res[j ? 'B' : 'A'].caught++; sound.tick(560, .02, j ? .3 : -.3); s.ph = 'home'; s.path = ws[j].wait === 'leaf' ? [[cx, cy], [home.x, home.y]] : [[home.x, home.y]]; } }
+    else if (s.ph === 'home') { if (st.ph === 'carried') { st.x = s.x; st.y = s.y + 6; } if (ftWalk(s, dt, sp)) { if (st.ph === 'carried') { st.ph = 'parcel'; st.x = cx + (Math.random() - .5) * 8; st.y = cy - g.r * .12; } s.cur = null; s.ang = home.ang; } }
+  }
+  const busy = S.ins.some(i => i.st.some(st => !st || st.ph === 'fly' || st.ph === 'stuck' || st.ph === 'leave' || st.ph === 'carried')) || S.sp.some(s => s.cur);
+  if (S.rt > S.ins[S.ins.length - 1].t0 + 1 && !busy || S.rt > 45) { S.run = 0; labNext(); }
+}
+function ftWalk(s, dt, v) { const p = s.path[0]; if (!p) return true; const dx = p[0] - s.x, dy = p[1] - s.y, d = Math.hypot(dx, dy); s.ang = Math.atan2(dy, dx); s.moving = 1; if (d <= v * dt) { s.x = p[0]; s.y = p[1]; s.path.shift(); return !s.path.length; } s.x += dx / d * v * dt; s.y += dy / d * v * dt; return false; }
+function ftResult(S) {
+  const A = S.res.A, B = S.res.B, f = FT[S.ch], d = B[f.cat] - A[f.cat], won = A.caught > B.caught ? 'A' : B.caught > A.caught ? 'B' : 'same';
+  const it = { A: 'Web A', B: 'Web B', same: 'the same' }[won];
+  S.why = d > 0 ? f.why : `This time the change made no difference here: ${A.caught} caught in A, ${B.caught} in B. One run is a small sample.`;
+  const guess = S.pred ? ` You guessed ${({ A: 'Web A', B: 'Web B', same: 'the same' })[S.pred]}; it was ${it}.` : '';
+  pillSet(`<b>Web A caught ${A.caught}, Web B ${B.caught}.</b> ${d > 0 ? f.why.split(':')[0] + '.' : 'No difference from the change this time.'}${guess}`);
+  S.line = `Fair test, ${f.t.toLowerCase()}: A caught ${A.caught}, B caught ${B.caught} (B: ${B.tore} broke through, ${B.mesh} slipped between, ${B.slip} slipped free).${S.pred ? ' Guess: ' + ({ A: 'A', B: 'B', same: 'the same' })[S.pred] + '.' : ''}`;
+}
+
+// ═════════════ 3. Pull a thread
+// The ends are measured (Gosline et al. 1999): dragline breaks at about 27% longer, at about 1.1 GPa; the sticky spiral at about 270%, at about 0.5 GPa;
+// high-tensile steel at under 1%, at about 1.5 GPa. The shape of each curve between is simplified.
+const PT = {
+  drag: { n: 'Dragline', eb: .27, sb: 1.1, col: LGOLD, f: e => e < .02 ? 10 * e : .2 + .9 * Math.pow((e - .02) / .25, 1.35) },
+  spiral: { n: 'Sticky spiral', eb: 2.7, sb: .5, col: LBLUE, f: e => .003 * e + .497 * Math.pow(e / 2.7, 3.2) },
+  steel: { n: 'Steel', eb: .0075, sb: 1.5, col: '#d8d8d0', f: e => 200 * e }
+};
+function ptGeo() { const b = lbox(), wide = !portrait && W > H * 1.15, L0 = Math.min(150, ((wide ? (b.x1 - b.x0) * .5 : b.x1 - b.x0) - 70) / 3.75); return { b, wide, xa: b.x0 + 26, y: b.y0 + 42, L0, chart: wide ? { x: b.x0 + (b.x1 - b.x0) * .54, y: b.y0 + 16, w: (b.x1 - b.x0) * .44, h: b.y1 - b.y0 - 50 } : { x: b.x0 + 34, y: b.y0 + 134, w: b.x1 - b.x0 - 48, h: Math.min(260, b.y1 - b.y0 - 180) } }; }
+LAB_DEF.pull = {
+  init: () => ({ which: 'drag', e: 0, broke: {}, pts: { drag: [], spiral: [] }, snap: 0, cmp: 0, pred: null }),
+  upd(S, dt) { if (S.snap > 0) { S.snap = Math.max(0, S.snap - dt); if (S.snap === 0) { S.e = 0; if (LAB.i === 1 || LAB.i === 2) labNext(); } } },
+  draw(S, t) {
+    labBG(); const g = ptGeo(), P = PT[S.which], xb = g.xa + g.L0 * (1 + S.e), y = g.y;
+    ltxt(S.which === 'drag' ? 'Dragline' : 'Sticky spiral thread', g.xa, y - 26, 12, LMUTE, 'left', 'fell');
+    // the thread: whole, or snapped and curling back
+    if (S.snap > 0) { const u = 1 - S.snap / .9; for (const sd of [0, 1]) { const x0 = sd ? xb : g.xa, dir = sd ? -1 : 1, len = (xb - g.xa) / 2 * (1 - .55 * u); ctx.strokeStyle = P.col; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo(x0 + dir * len * .6, y + 14 * u, x0 + dir * len, y + 22 * u * (sd ? -1 : 1)); ctx.stroke(); } }
+    else { const gl = ctx.createLinearGradient(g.xa, 0, xb, 0); gl.addColorStop(0, P.col); gl.addColorStop(.5, '#fffbe8'); gl.addColorStop(1, P.col); ctx.strokeStyle = gl; ctx.lineWidth = S.which === 'drag' ? 1.6 : 1.3; ctx.beginPath(); ctx.moveTo(g.xa, y); ctx.lineTo(xb, y); ctx.stroke();
+      if (S.which === 'spiral') { const n = Math.round(g.L0 / 9); for (let i = 1; i < n; i++) { const x = lerp(g.xa, xb, i / n), r = 2.6; const bg2 = ctx.createRadialGradient(x - 1, y - 1, .3, x, y, r); bg2.addColorStop(0, '#fff6e6'); bg2.addColorStop(.4, 'rgba(250,190,120,.9)'); bg2.addColorStop(1, 'rgba(150,70,30,.8)'); ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); } } }
+    for (const [x, gold] of [[g.xa, 0], [xb, 1]]) { const cg = ctx.createLinearGradient(x - 9, 0, x + 9, 0); cg.addColorStop(0, '#6e5428'); cg.addColorStop(.5, gold && LAB.i >= 1 && LAB.i <= 2 ? '#ffe2a0' : '#c8a058'); cg.addColorStop(1, '#5a4420'); lrr(x - 9, y - 16, 18, 32, 4); ctx.fillStyle = cg; ctx.fill(); ctx.fillStyle = 'rgba(30,22,10,.6)'; ctx.beginPath(); ctx.arc(x, y - 8, 2.4, 0, TAU); ctx.fill(); }
+    const held = S.snap > 0 || LAB.i > 2 || (LAB.i === 2 && S.e === 0 && S.broke.drag), sh = S.snap > 0 ? S.which : LAB.i === 2 && S.e === 0 ? 'drag' : 'spiral', ee = held ? PT[sh].eb : S.e, sig = held ? PT[sh].sb : P.f(S.e), col = held ? PT[sh].col : P.col;
+    if (LAB.i >= 1) { ltxt(`+${Math.round(ee * 100)}%`, g.xa, y + 50, 22, col, 'left'); ltxt(`${sig.toFixed(2)} GPa`, g.xa + 92, y + 50, 22, LINK, 'left'); ltxt(held ? 'stretch when it broke' : 'stretch', g.xa, y + 66, 10.5, LMUTE, 'left', 'sans'); ltxt(held ? 'pull per area when it broke' : 'pull per area', g.xa + 92 + (held ? 40 : 0), y + 66, 10.5, LMUTE, 'left', 'sans'); }
+    // the chart: pull against stretch, each thread to where it broke
+    const c = g.chart, X = e => c.x + c.w * e / 3, Y = s => c.y + c.h - c.h * s / 1.6;
+    ctx.strokeStyle = 'rgba(255,240,205,.28)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x, c.y + c.h); ctx.lineTo(c.x + c.w, c.y + c.h); ctx.stroke();
+    for (const e of [0, 1, 2, 3]) ltxt(e * 100 + '%', X(e), c.y + c.h + 15, 11, LMUTE, 'center', 'sans');
+    for (const s of [.5, 1, 1.5]) { ltxt(String(s), c.x - 6, Y(s) + 4, 11, LMUTE, 'right', 'sans'); ctx.strokeStyle = 'rgba(255,240,205,.07)'; ctx.beginPath(); ctx.moveTo(c.x, Y(s)); ctx.lineTo(c.x + c.w, Y(s)); ctx.stroke(); }
+    ltxt('stretch before it breaks', c.x + c.w, c.y + c.h + 30, 10.5, LMUTE, 'right', 'sans'); ltxt('GPa', c.x - 6, c.y - 4, 10.5, LMUTE, 'right', 'sans');
+    const curve = (k, upto) => { const p = PT[k]; ctx.strokeStyle = p.col; ctx.lineWidth = 2; ctx.beginPath(); for (let q = 0; q <= 60; q++) { const e = upto * q / 60, s = p.f(e); q ? ctx.lineTo(X(e), Y(s)) : ctx.moveTo(X(e), Y(s)); } ctx.stroke(); };
+    for (const k of ['drag', 'spiral']) { const up = S.broke[k] ? PT[k].eb : S.which === k && LAB.i >= 1 && LAB.i <= 2 ? S.e : 0; if (up > 0) { curve(k, up); if (S.broke[k]) { ltxt('×', X(PT[k].eb) + 2, Y(PT[k].sb) + 5, 16, PT[k].col, 'left'); ltxt(PT[k].n, X(PT[k].eb) + (k === 'drag' ? 12 : -4), Y(PT[k].sb) - 8, 13, PT[k].col, k === 'drag' ? 'left' : 'right'); } } }
+    if (S.cmp) { curve('steel', PT.steel.eb); ltxt('×', X(PT.steel.eb) + 1, Y(1.5) + 5, 16, PT.steel.col, 'left'); ltxt('Steel', X(PT.steel.eb) + 14, Y(1.5) + 5, 13, PT.steel.col, 'left');
+      // weight for weight
+      const wide = ptGeo().wide, bx = wide ? g.xa : c.x + c.w * .3, by = wide ? y + 100 : c.y + 30, bw = (wide ? c.x - 40 : c.x + c.w) - bx - 64; ltxt('Strength, weight for weight', bx, by, 11, LMUTE, 'left', 'fell');
+      for (const [n, v, col, j] of [['Steel', 1, PT.steel.col, 0], ['Dragline', 5, LGOLD, 1]]) { const yy = by + 10 + j * 30; ltxt(n, bx, yy + 10, 12.5, col, 'left', 'sans'); lrr(bx, yy + 14, Math.max(6, bw * v / 5), 9, 4); ctx.fillStyle = col; ctx.fill(); ltxt(v === 1 ? '1×' : 'about 5×', bx + Math.max(6, bw * v / 5) + 6, yy + 22, 13, col, 'left'); } }
+  },
+  steps: [
+    { h: 'Predict: which stretches further before it breaks?', ask: 1, p: 'Two of her silks: dragline, for the frame and spokes, and the core of the sticky spiral. You will pull each until it breaks.',
+      go: S => labAsk(S, [['drag', 'Dragline'], ['spiral', 'Sticky spiral'], ['same', 'The same']]) },
+    { h: 'Drag the gold clamp right to stretch the dragline', p: 'Pull per area is the force divided by how thick the thread is, so thick and thin threads compare fairly. GPa: gigapascals.',
+      go: S => { S.which = 'drag'; S.e = 0; }, ...ptPull('drag') },
+    { h: 'Drag the gold clamp right to stretch the spiral', p: 'The spiral thread stretches a long way, easily at first, then harder and harder.',
+      go: S => { S.which = 'spiral'; S.e = 0; }, ...ptPull('spiral') },
+    { h: 'Tap Compare to add steel', b: 'Compare', p: 'High-tensile steel takes more pull per area than dragline, but stretches less than 1% before it breaks (Gosline et al. 1999). Silk is far lighter, so weight for weight dragline is about five times as strong as steel (Wikipedia, Spider silk).',
+      btn: S => { if (S.cmp) return labNext(); S.cmp = 1; sound.ping(440, 0, .05); feel('tap'); pillSet('<b>Dragline</b> took twice the pull of the spiral, but the spiral stretched ten times as far. Steel hardly stretches at all.'); setTimeout(() => { if (LAB.on && LAB.k === 'pull' && LAB.i === 3) labNext(); }, 2600); }, busy: S => !!S.cmp && LAB.i === 3 },
+    { h: 'Tap Log it to save it in your notebook', b: 'Log it', p: 'A web needs both: stiff, strong spokes and frame to take the blow, and a stretchy spiral that gives without breaking and holds what it catches.',
+      go: S => { const g = S.pred ? ` You guessed ${({ drag: 'dragline', spiral: 'the spiral', same: 'the same' })[S.pred]}; it was the spiral.` : ''; pillSet(`<b>The spiral stretched to nearly four times its length; dragline broke at about a quarter longer.</b>${g}`); },
+      btn: S => { labLog('pull', `Pull test: dragline broke at +27%, 1.1 GPa; spiral at +270%, 0.5 GPa.${S.pred ? ' Guess: ' + ({ drag: 'dragline', spiral: 'spiral', same: 'the same' })[S.pred] + '.' : ''}`); labDone('pull'); labNext(); } },
+    { h: 'Saved. Tap Labs for the next one', b: 'Labs', p: 'The numbers are from Gosline et al. (1999); the shape of each curve between zero and the break is drawn simply.', go: S => pillSet('In your notebook: Menu, Labs.'), btn: () => glOpen('labs'), act: () => labWatchEnd() }
+  ]
+};
+function ptPull(k) {
+  const P = PT[k], clampAt = S => { const g = ptGeo(); return [g.xa + g.L0 * (1 + S.e), g.y]; };
+  return {
+    ring: S => S.snap ? [] : [[...clampAt(S), 22]], sw: S => { if (S.snap || S.e > .02) return ''; const g = ptGeo(), p = clampAt(S); return lnP(p, [g.xa + g.L0 * (1 + Math.min(P.eb, 1.2)) + 30, p[1]]); },
+    down(S, x, y) { const p = clampAt(S); S.grab = Math.hypot(x - p[0], y - p[1]) < 54 || x > p[0] - 20; S.gx = x - (p[0]); if (!S.grab) pillTip('Put your finger on the gold clamp, then drag right.'); },
+    move(S, x) { if (!S.grab || S.snap) return; const g = ptGeo(), was = S.e; S.e = clamp((x - S.gx - g.xa) / g.L0 - 1, 0, P.eb); if (Math.floor(S.e * (k === 'drag' ? 60 : 8)) !== Math.floor(was * (k === 'drag' ? 60 : 8))) sound.slide(.3, .8);
+      if (S.e >= P.eb - 1e-6) { S.snap = .9; S.broke[k] = 1; S.grab = 0; sound.ping(k === 'drag' ? 900 : 640, .3, .07); sound.knock(.3, .06); feel('good'); pillSet(k === 'drag' ? '<b>Snap</b> at +27%: dragline is stiff and strong, but stretches only about a quarter.' : '<b>Snap</b> at +270%: the spiral thread stretched to nearly four times its length.'); } },
+    up(S) { S.grab = 0; if (!S.snap && S.e > 0) S.e = 0; },
+    act: S => ldrag(() => clampAt(S), () => { const g = ptGeo(); return [g.xa + g.L0 * (1 + P.eb) + 30, g.y]; }, k === 'drag' ? 1.0 : 2.6), busy: S => S.snap > 0
+  };
+}
+
+// ═════════════ 4. Feel the web: her real web; a finger at the middle; five rounds, each something else shaking it
+// What each one does to the threads is the web model's own physics: a fly or a wasp caught and struggling (their own pace and strength),
+// the wind (the whole web swaying slowly), a twig (one soft thump), a male plucking and bouncing on a thread at the edge.
+const FEEL = {
+  fly: { n: 'A fly', l: 'A fly: a struggle, pulse after pulse along one spoke. She runs out to it and wraps it.' },
+  wasp: { n: 'A wasp', l: 'A wasp: hard, quick shaking that hardly stops. She wraps it from a little way off before she comes close (Robinson et al. 1969).' },
+  wind: { n: 'The wind', l: 'The wind: the whole web sways slowly, with no sharp taps from any one side. She stays where she is.' },
+  twig: { n: 'A twig', l: 'A twig: one soft thump, then nothing. She goes to it and cuts it free, so it does not tear the web.' },
+  male: { n: 'A male', l: 'A male: he plucks and bounces on a thread at the edge, a rhythm unlike prey (Wignall & Herberstein 2013, in Argiope). She turns to him.' }
+};
+function feelClear(S) {
+  for (let i = flies.length - 1; i >= 0; i--) { const f = flies[i]; if (!f.lab) continue; if (f.st === 'stuck' || f.st === 'wrapping') freeFly(f); if (f.st !== 'parcel') flies.splice(i, 1); }
+  for (let i = leaves.length - 1; i >= 0; i--) { const l = leaves[i]; if (!l.lab) continue; if (l.st === 'stuck') { addMass(l.a, -.25 * (1 - l.u)); addMass(l.b, -.25 * l.u); } leaves.splice(i, 1); }
+  for (let i = MINIS.length - 1; i >= 0; i--) if (MINIS[i].lab) MINIS.splice(i, 1);
+  S.src = null; S.kind = ''; S.male = null; S.wind = 0; S.cut = 0;
+  if (SP.prey && SP.prey.lab || !/^(hub)$/.test(SP.mode)) spiderHome();
+}
+function feelSrc(S) {
+  const k = S.kind = S.order[S.r], a = [210, 250, 290, 330, 30, 150][(S.r * 7 + 3) % 6] + (Math.random() - .5) * 20;
+  if (k === 'fly' || k === 'wasp') { const f = sendFly(landingSpot(a, .62), k); f.t = f.dur; f.lab = 1; f.hid = 1; S.src = f; }
+  else if (k === 'twig') { const l = dropLeaf(landingSpot(a, .55)); l.t = 3.2; l.lab = 1; l.hid = 1; l.twig = 1; S.src = l; }
+  else if (k === 'male') { let best = 0, bd = 9; const ar = a * Math.PI / 180; RADS.forEach((r, i) => { const d = Math.abs(angDiff(r.a, ar)); if (d < bd) { bd = d; best = i; } }); const r = RADS[best], n = r.nodes[r.nodes.length - 1]; S.male = { n, a: r.a, t: 0 }; }
+  else if (k === 'wind') S.wind = 1;
+}
+function feelShow(S) {
+  const k = S.kind, src = S.src; S.acted = 0;
+  if (src) src.hid = 0;
+  if (k === 'fly' || k === 'wasp') { if (src && src.st === 'stuck') { src.life = 0; src.go = 1; } }
+  else if (k === 'twig' && src) S.cut = 1;
+  else if (k === 'male' && S.male) { const n = S.male.n, ox = Math.cos(S.male.a), oy = Math.sin(S.male.a), x = X0[n] + ox * 1.6, y = Y0[n] + oy * 1.6; MINIS.push({ x, y, tx: x, ty: y, ang: Math.atan2(-oy, -ox), kind: 'male', ph: 0, lab: 1 }); }
+}
+function feelRounds() {
+  const out = [];
+  for (let r = 0; r < 5; r++) out.push(
+    { h: r ? 'Rest your finger at the middle again' : 'Rest a finger at the middle, just below her', g: 'Rest', p: 'Your fingertip rests on the threads beside her, so you feel what she feels. Orb weavers sit at the hub and read the web through slit-shaped sense organs in their legs.',
+      k: S => `Round ${r + 1} of 5 · Rest · Feel the web`,
+      go: S => { feelClear(S); S.r = r; S.held = 0; S.guess = null; }, ring: S => [[...restPt(), Math.max(22, 1.2 * K0)]],
+      up2(S, dt) { const rp = restPt(); if (FING.down && Math.hypot(FING.x - rp[0], FING.y - rp[1]) < Math.max(44, 1.7 * K0)) { S.held += dt; if (S.held > .6) labNext(); } else { S.held = 0; if (FING.down && FING.t > 1.2 && LAB.t > 3) { if (!S.nudT || LAB.t - S.nudT > 6) { S.nudT = LAB.t; pillTip('Rest it on the glowing spot below her.'); } } } },
+      act: S => { moveTo(restPt, 1.0, false); moveTo(restPt, .9, true); } },
+    { h: 'Keep your finger there and feel', g: 'Feel', p: 'Something is shaking the web. Feel the rhythm: taps, a buzz, a slow sway, one thump? On a computer, listen and watch the line above the goal box.',
+      k: S => `Round ${r + 1} of 5 · Feel · Feel the web`,
+      go: S => { S.ft = 0; }, up2(S, dt) { S.ft += dt; if (S.ft > .5 && !S.kind) feelSrc(S); if (S.ft > 4.4) labNext(); }, busy: S => S.ft < 4.4 },
+    { h: 'Tap what you think shook the web', g: 'Guess', ask: 1, p: 'A fly, a wasp, the wind, a twig, or a male come to court her. Your finger can stay or lift: it is still shaking.',
+      k: S => `Round ${r + 1} of 5 · Guess · Feel the web`,
+      go: S => { chipsSet(Object.entries(FEEL).map(([v, o]) => ({ v, t: o.n.replace(/^(A|The) /, '').replace(/^./, c => c.toUpperCase()) })), '', v => { S.guess = v; labNext(); }); $('#chips').classList.add('fit'); },
+      act: S => { S.guess = null; labNext(); } },
+    { h: S => S.acted ? (r < 4 ? 'Tap Next for the next round' : 'Tap Next to see how you did') : 'Watch what she does', g: 'What it was', b: S => S.acted ? 'Next' : '', p: S => FEEL[S.kind] ? FEEL[S.kind].l : '',
+      k: S => `Round ${r + 1} of 5 · What it was · Feel the web`,
+      go: S => { const ok = S.guess === S.kind; if (ok) S.right++; else if (S.guess) S.miss.push(S.kind); S.tally.push([S.kind, S.guess]); feelShow(S); sound.chime(); feel(ok ? 'good' : 'tap');
+        pillSet(`<b>${FEEL[S.kind].n}.</b> ${S.guess ? (ok ? 'You felt it right. ' : `You guessed ${FEEL[S.guess].n.toLowerCase()}. `) : ''}${FEEL[S.kind].l.split(': ').slice(1).join(': ').split('. ')[0].replace(/\.$/, '')}.`); },
+      up2(S) { const k = S.kind, ok = k === 'wind' || k === 'male' ? LAB.t > 2.5 : k === 'twig' ? S.cut === 3 : LAB.t > 1.2 && (SP.mode === 'wrap' || SP.mode === 'back' || SP.mode === 'settle' || LAB.t > 9); if (!S.acted && ok) { S.acted = 1; labSay(); } }, busy: S => !S.acted, btn: S => { if (S.acted) labNext(); } });
+  out.push({ h: 'Lab done: tap Labs for the next one', b: 'Labs', g: 'Done', k: S => `Done · Feel the web`, p: 'Orb weavers tell prey, wind, debris and a male apart by how the web shakes under their feet: the rhythm, the strength, the side it comes from. How exactly they do it is still being studied (Masters 1984; Mortimer et al. 2019).',
+    go: S => { feelClear(S); const t = `Feel the web: ${S.right} of 5 right${S.miss.length ? ' (missed: ' + S.miss.map(k => FEEL[k].n.toLowerCase()).join(', ') + ')' : ''}.`; pillSet(WATCH.on ? 'Your turn next: rest a finger and guess.' : `<b>${S.right} of 5</b> felt right.`); if (!WATCH.on) labLog('feel', t); labDone('feel'); }, btn: () => glOpen('labs'), act: () => labWatchEnd() });
+  return out;
+}
+LAB_DEF.feel = {
+  init() {
+    if (!(PLACE.id === 'garden' && !DSG.active)) setPlace('garden');
+    prepare('free'); go('free'); chipsOff(); NOPLUCK = true; clearScene('free'); flies.length = 0; leaves.length = 0; PREY = null; spiderHome();
+    const o = ['fly', 'wasp', 'wind', 'twig', 'male']; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    $('#trace').hidden = CLEAN; cornerH();
+    return { order: o, r: 0, right: 0, miss: [], tally: [], kind: '', src: null, trace: new Float32Array(160), sway: new Float32Array(160), ti: 0, w0: WX.wind };
+  },
+  leave(S) { feelClear(S); NOPLUCK = false; FREE.t = 6; $('#trace').hidden = true; },
+  upd(S, dt) {
+    FREE.t = 1e9;
+    // the wind: the whole web pushed and let go, slowly
+    WX.wind += ((S.wind ? 1.6 : 0) - WX.wind) * (1 - Math.exp(-dt * 1.5));
+    for (const f of flies) if (f.lab && f.hid && f.st === 'stuck') f.life = -1e9;
+    // her answer, once it is shown
+    const src = S.src;
+    if (src && src.go && SP.mode === 'hub' && src.st === 'stuck') { src.go = 0; goTo(src); }
+    if (S.cut === 1 && SP.mode === 'hub') { const a = Math.atan2(src.y, src.x), d = Math.hypot(src.x, src.y) - .9 * BS; SP.path = [[SP.x, SP.y], [Math.cos(a) * 1.1, Math.sin(a) * 1.1], [Math.cos(a) * d, Math.sin(a) * d]]; SP.pi = 0; SP.mode = 'go'; SP.speed = 2.4 * Math.max(1, BS); S.cut = 2; }
+    else if (S.cut === 2 && SP.mode === 'idle') { if (src.st === 'stuck') { addMass(src.a, -.25 * (1 - src.u)); addMass(src.b, -.25 * src.u); } src.st = 'off'; src.t = 0; sound.tick(300, .03); SP.path = [[SP.x, SP.y], [HOME.x, HOME.y]]; SP.pi = 0; SP.mode = 'back'; SP.speed = 2 * Math.max(1, BS); S.cut = 3; }
+    if (S.male) { S.male.t += dt; if (MINIS.some(m => m.lab)) SP.look = clamp(angDiff(Math.PI / 2, S.male.a) * .5, -.7, .7); }
+    // the wind under a resting finger: no sharp pulses, a slow soft sway (felt as a low hum, heard and drawn)
+    if (S.wind && FING.down && !WATCH.on) { const w = .18 + .12 * Math.sin(T * 1.25); HX.cont(w, .05); sound.humSet(w, .05, Math.sin(T * .7) * .35); S.wt = (S.wt || 0) - dt; if (S.wt <= 0 && HP.can === 'buzz') { S.wt = .9; HX.pulse(.2, .1, [[0, .2, .1]]); } }
+    // the trace: what the finger feels (gold), and the slow sway of the web around it (pale)
+    let md = 0; for (let i = 0; i < NN; i++) { const d = (X[i] - X0[i]) ** 2 + (Y[i] - Y0[i]) ** 2 + Z[i] * Z[i]; if (d > md) md = d; } md = Math.sqrt(md); if (S.base == null || LAB.i % 4 === 0) S.base = S.base == null ? md : lerp(S.base, md, .05); const sw = (md - S.base) / 4;
+    S.ti = (S.ti + 1) % S.trace.length; S.trace[S.ti] = FING.down ? clamp(Math.log2(Math.max(LS.fast, 1e-3) / (TH * .35)) / 6, 0, 1) : 0; S.sway[S.ti] = FING.down ? clamp(sw, 0, 1) : 0;
+    traceDraw(S);
+  },
+  forces(S, h) {
+    if (S.male && !MINIS.some(m => m.lab && m.gone)) {      // a male at the edge: plucks in fours, then bounces; again and again
+      const m = S.male, n = m.n, t = (m.t % 1.7), ox = Math.cos(m.a), oy = Math.sin(m.a); let f = 0;
+      for (let q = 0; q < 4; q++) { const u = (t - q * .13) / .028; if (u > 0 && u < 1) f += Math.sin(Math.PI * u) * 1700; }
+      if (t > .6 && t < 1.05) f += Math.sin((t - .6) * TAU * 7) * 300;
+      if (IM[n]) { EX[n] += ox * f; EY[n] += oy * f; }
+    }
+    const tw = S.src && S.src.twig && S.src.st === 'stuck' ? S.src : null;      // a twig lands with a knock: stiff wood, then its weight
+    if (tw) { tw.kn = (tw.kn || 0) + h; if (tw.kn < .04) { const f = Math.sin(Math.PI * tw.kn / .04) * 9000; EY[tw.a] += f * (1 - tw.u); EY[tw.b] += f * tw.u; EZ[tw.a] += f * .2 * (1 - tw.u); EZ[tw.b] += f * .2 * tw.u; } }
+    if (S.wind && RADS.length) { const k = Math.sin(SIMT * 1.1) * 6 + Math.sin(SIMT * 2.3 + 1) * 2.5; for (const r of RADS) { const n = r.nodes[r.nodes.length - 1]; EX[n] += k; EY[n] += k * .3; } }
+  },
+  over(S) {       // his mating thread, from him to the edge of her web
+    const m = MINIS.find(x => x.lab); if (!m || !S.male) return; proj(m.x, m.y, 0); const x0 = PO[0], y0 = PO[1]; proj(DXw[S.male.n], DYw[S.male.n], DZw[S.male.n]);
+    ctx.strokeStyle = 'rgba(244,236,214,.55)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(PO[0], PO[1]); ctx.stroke();
+  },
+  draw() {},
+  steps: feelRounds()
+};
+function traceDraw(S) {
+  const cv = $('#trace'); if (cv.hidden) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const d = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+  c.font = `400 10px 'IM Fell English SC', Georgia, serif`; c.fillStyle = 'rgba(244,239,228,.6)'; c.fillText(FING.down ? 'Under your finger' : 'Rest a finger to feel', 10, 13);
+  c.fillStyle = 'rgba(243,198,107,.85)'; c.fillText('taps', w - 74, 13); c.fillStyle = 'rgba(200,220,235,.7)'; c.fillText('sway', w - 38, 13);
+  const n = S.trace.length, plot = (arr, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let q = 0; q < n; q++) { const v = arr[(S.ti + 1 + q) % n], x = 8 + (w - 16) * q / (n - 1), y = h - 5 - (h - 22) * v; q ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); };
+  plot(S.sway, 'rgba(200,220,235,.55)', 1.2); plot(S.trace, 'rgba(243,198,107,.95)', 1.6);
+}
+
+// ═════════════ 5. Full circle
+// Autumn: her egg sac (tubuliform silk) under a leaf, as many as 800 eggs (UWM Field Station); she lives until the first frosts (British Arachnological Society).
+// Winter passes; in spring they hatch and stay together until their first moult; one climbs, tiptoes and lets out silk;
+// in still air an electric field like the open air's can lift small spiders (Morley & Robert 2018); the wind carries them too,
+// a few metres to hundreds of kilometres (Wikipedia, Ballooning); where she lands, her first web begins.
+const MONTHS = ['October', 'November', 'December', 'January', 'February', 'March', 'April', 'May'];
+function lfGeo() { const b = lbox(), hh = b.y1 - b.y0, z = clamp(Math.min(W * .9, hh * .62) / 200, 1.2, 2.6), sx = portrait ? W * .56 : W * .55, top = b.y0 + hh * .06, base = b.y1 + 30, ly = top + hh * .3; return { b, z, sx, top, base, leaf: [sx + 3 * z, ly], sac: [sx + 22 * z, ly + 28 * z], cl: [sx + 26 * z, ly + 62 * z], tip: [sx - 2, top] }; }
+LAB_DEF.life = {
+  init: () => { const lings = []; const r = mulberry32(77); for (let i = 0; i < 60; i++) { const a = r() * TAU, d = Math.sqrt(r()); lings.push({ a, d, ph: r() * TAU }); } return { season: 0, sac: 0, hatch: 0, she: 1, climb: 0, lift: 0, field: 0, fly: 0, dist: 0, lings, pred: null, sacT: 0 }; },
+  upd(S, dt) {
+    if (S.sacking) { S.sac = clamp(S.sac + dt / 3.2, 0, 1); if (S.sac >= 1) { S.sacking = 0; S.she = 1; setTimeout(() => { if (LAB.on && LAB.k === 'life' && LAB.i === 0) labNext(); }, 600); } }
+    if (LAB.i >= 1) S.she = Math.max(0, S.she - dt / 2.5);
+    if (S.hatching) { S.hatch = clamp(S.hatch + dt / 1.6, 0, 1); if (S.hatch >= 1) { S.hatching = 0; labNext(); } }
+    if (S.climbing) { S.climb = clamp(S.climb + dt / 2.6, 0, 1); if (S.climb >= 1) { S.climbing = 0; labNext(); } }
+    if (S.lifting) { S.field = clamp(S.field + dt / .8, 0, 1); S.lift = clamp(S.lift + dt / 4, 0, 1); if (S.lift >= 1) { S.lifting = 0; labNext(); } }
+    if (S.flying) { S.fly = clamp(S.fly + dt / 6, 0, 1); S.dist = Math.round(S.d1 * sstep(0, 1, S.fly)); if (Math.floor(S.fly * 12) !== Math.floor((S.fly - dt / 6) * 12)) sound.slide(0, .6); if (S.fly >= 1) { S.flying = 0; labNext(); } }
+  },
+  draw(S, t) {
+    const g = lfGeo(), b = g.b, s = S.season, autumn = 1 - clamp(s * 2.2, 0, 1), spring = clamp((s - .7) / .3, 0, 1), winter = 1 - autumn - spring * 1;
+    // the sky changes with the year; once she flies the view rises into it
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const sk = ctx.createLinearGradient(0, 0, 0, H); const mix = (a, w, sp) => a.map((v, i) => Math.round(v * autumn + w[i] * Math.max(0, winter) + sp[i] * spring));
+    const top = mix([58, 40, 30], [40, 48, 60], [70, 96, 120]), bot = mix([140, 84, 46], [96, 108, 118], [150, 170, 120]);
+    sk.addColorStop(0, `rgba(${top},.86)`); sk.addColorStop(1, `rgba(${bot},.8)`); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H);
+    const rise = sstep(0, 1, S.fly) * (H * .9);
+    ctx.save(); ctx.translate(0, rise);
+    // ground and grass
+    ctx.fillStyle = `rgba(${mix([60, 40, 20], [70, 74, 80], [46, 70, 30])},.9)`; ctx.fillRect(0, b.y1 + 10, W, H);
+    for (let q = 0; q < 26; q++) { const r = mulberry32(q * 11 + 5), x = r() * W, hgt = (40 + r() * 120) * (.6 + .4 * g.z), lean = (r() - .5) * 50 + Math.sin(t * .6 + q) * 3, gc = mix([118, 86, 44], [96, 100, 96], [84, 128, 58]);
+      ctx.strokeStyle = `rgba(${gc.map(v => Math.round(v * (.7 + .5 * r())))},.85)`; ctx.lineWidth = 1.5 + r() * 2; ctx.beginPath(); ctx.moveTo(x, b.y1 + 14); ctx.quadraticCurveTo(x + lean * .3, b.y1 + 14 - hgt * .6, x + lean, b.y1 + 14 - hgt); ctx.stroke(); }
+    // the stem and its leaf
+    ctx.strokeStyle = `rgb(${mix([96, 70, 40], [80, 74, 66], [70, 110, 50])})`; ctx.lineWidth = 2.5 + 1.6 * g.z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(g.sx + 10, g.base); ctx.quadraticCurveTo(g.sx - 8, (g.base + g.top) / 2, g.tip[0], g.tip[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,240,210,.18)'; ctx.lineWidth = 1.2; ctx.stroke();
+    if (autumn + spring > .05) { ctx.save(); ctx.translate(g.leaf[0], g.leaf[1]); ctx.rotate(.35); ctx.scale(g.z, g.z); const lc = autumn > spring ? ['#b8842e', '#7a4a1a'] : ['#8ab45a', '#4a6a2a']; const lg = ctx.createLinearGradient(0, -12, 0, 14); lg.addColorStop(0, lc[0]); lg.addColorStop(1, lc[1]); ctx.globalAlpha = Math.max(autumn, spring); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.quadraticCurveTo(24, -18, 52, 2); ctx.quadraticCurveTo(26, 14, -2, 0); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,10,.4)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(48, 2); ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
+    // frost in winter
+    if (winter > .05) { ctx.fillStyle = `rgba(240,248,255,${.8 * winter})`; for (let q = 0; q < 70; q++) { const r = mulberry32(q * 5 + 1); const x = r() * W, y = b.y0 + r() * (b.y1 - b.y0 + 20); ctx.beginPath(); ctx.arc(x, y + Math.sin(t + q) * 2, .8 + r() * 1.2, 0, TAU); ctx.fill(); } }
+    // the egg sac: tough, fluffy silk, pale yellow
+    if (S.sac > 0) { const [x, y] = g.sac, r = 14 * g.z * sstep(0, 1, S.sac); ctx.strokeStyle = 'rgba(240,230,200,.6)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(g.leaf[0] + 18 * g.z, g.leaf[1] + 6 * g.z); ctx.moveTo(x - r * .7, y - r * .6); ctx.lineTo(g.leaf[0] + 8 * g.z, g.leaf[1] + 3 * g.z); ctx.stroke();
+      const sg = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r * 1.1); sg.addColorStop(0, '#fff8dc'); sg.addColorStop(.55, '#e8d28a'); sg.addColorStop(1, '#a8904a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x, y, r * 1.05, r, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,250,230,.45)'; ctx.lineWidth = .6; for (let q = 0; q < 16; q++) { const a = q * 2.4; ctx.beginPath(); ctx.arc(x, y, r * (.4 + (q % 5) * .13), a, a + 1.2); ctx.stroke(); }
+      if (winter > .05) { ctx.fillStyle = `rgba(245,250,255,${.5 * winter})`; ctx.beginPath(); ctx.ellipse(x, y - r * .5, r * .8, r * .35, 0, 0, TAU); ctx.fill(); } }
+    // her, spinning it (autumn), until she is gone with the year
+    if (S.she > .01 && LAB.i <= 1) { const [x, y] = g.sac, a = S.sacking ? Math.sin(t * 3) * .5 : 0; ctx.globalAlpha = S.she; labSpider(x - 30 * g.z + (S.sacking ? Math.cos(t * 2) * 8 * g.z : 0), y + (S.sacking ? Math.sin(t * 2) * 6 * g.z : -12 * g.z), a - Math.PI * .1, 21 * g.z, { walk: S.sacking ? 1 : 0 }); ctx.globalAlpha = 1; }
+    // the spiderlings: a cluster on fine silk beside the sac
+    if (S.hatch > 0) { const [x, y] = g.sac, [cxl, cyl] = g.cl, z = g.z; ctx.strokeStyle = 'rgba(240,235,220,.35)'; ctx.lineWidth = .5; for (let q = 0; q < 14; q++) { ctx.beginPath(); ctx.moveTo(cxl + Math.cos(q) * 22 * z, cyl + Math.sin(q * 1.7) * 16 * z); ctx.lineTo(cxl + Math.cos(q + 2) * 22 * z, cyl + Math.sin(q * 1.7 + 2) * 16 * z); ctx.stroke(); }
+      S.lings.forEach((l, i) => { if (i === 0 && S.climb > 0) return; const u = clamp(S.hatch * 1.4 - l.d * .4, 0, 1); if (u <= 0) return; const px = lerp(x, cxl + Math.cos(l.a) * l.d * 19 * z, u) + Math.sin(t * 2 + l.ph) * .6, py = lerp(y, cyl + Math.sin(l.a) * l.d * 14 * z, u); ling(px, py, l.a + t * .2, 2.6 * z); }); }
+    // the one that climbs, tiptoes, lets out silk and rises
+    if (S.climb > 0 && S.fly === 0) { const from = g.cl, c = sstep(0, 1, S.climb), px = lerp(from[0], g.tip[0], c) + Math.sin(c * 9) * 3, py = lerp(from[1], g.tip[1], c), ly = py - S.lift * (b.y1 - b.y0) * .55, lx = px + S.lift * 30;
+      if (LAB.i >= 4 || S.lift > 0) { const n = 5, len = (30 + 60 * Math.max(S.field, .3)) * (.6 + .4 * g.z); for (let q = 0; q < n; q++) { const a = -Math.PI / 2 + (q - 2) * .14; ctx.strokeStyle = 'rgba(250,245,230,.55)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + Math.cos(a) * len * .5 + Math.sin(t * 2 + q) * 4, ly + Math.sin(a) * len * .5, lx + Math.cos(a) * len, ly + Math.sin(a) * len); ctx.stroke(); } }
+      ling(lx, ly, -Math.PI / 2 + (LAB.i >= 4 ? .4 : 0), 4 * g.z, true); }
+    ctx.restore();
+    // the field: faint lines straight up, the air's own electric field (lab strength, drawn, not to scale)
+    if (S.field > 0 && S.fly < 1) { ctx.strokeStyle = `rgba(190,215,255,${.18 * S.field * (1 - S.fly)})`; ctx.lineWidth = 1; ctx.setLineDash([3, 7]); ctx.lineDashOffset = -t * 12; for (let x = 18; x < W; x += 34) { ctx.beginPath(); ctx.moveTo(x, b.y1); ctx.lineTo(x, b.y0); ctx.stroke(); } ctx.setLineDash([]); }
+    // in the air: her, and how far she has come
+    if (S.fly > 0) { const x = lerp(g.tip[0], W * .5, sstep(0, 1, S.fly)) + Math.sin(t * .8) * 18, y = lerp(g.tip[1] + rise, (b.y0 + b.y1) * .45, sstep(0, .4, S.fly)) + Math.sin(t * 1.1) * 6;
+      for (let q = 0; q < 5; q++) { const a = -Math.PI / 2 + (q - 2) * .14 - .3; ctx.strokeStyle = 'rgba(250,245,230,.6)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 90, y + Math.sin(a) * 90); ctx.stroke(); }
+      ling(x, y, Math.PI / 2, 4 * g.z, true); ltxt(`${S.dist} m`, W / 2, b.y0 + 30, 30, LINK, 'center'); ltxt('from where she hatched (an example)', W / 2, b.y0 + 48, 11.5, LMUTE, 'center', 'sans');
+      if (S.fly > .92) { const u = (S.fly - .92) / .08, gx = W * .5, gy = b.y1 - 6; ctx.globalAlpha = u; ctx.strokeStyle = '#5a7a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx - 40, gy); ctx.quadraticCurveTo(gx - 30, gy - 60, gx - 20, gy - 110); ctx.moveTo(gx + 40, gy); ctx.quadraticCurveTo(gx + 36, gy - 60, gx + 30, gy - 100); ctx.stroke(); ctx.globalAlpha = 1; } }
+    // the month
+    if (LAB.i >= 1 && LAB.i <= 2 && S.fly === 0) ltxt(MONTHS[Math.min(7, Math.floor(s * 7.99))], b.x0 + 4, b.y0 + 24, 26, LINK, 'left');
+  },
+  steps: [
+    { h: 'Tap Autumn: she spins her egg sac', b: S => S.sacking || S.sac >= 1 ? '' : 'Autumn', p: 'In autumn she spins a sac of tough silk from her tubuliform glands and lays her eggs inside: as many as 800 (UWM Field Station). She lives until the first frosts (British Arachnological Society).',
+      btn: S => { if (!S.sacking && S.sac < 1) { S.sacking = 1; sound.tick(400, .03); labSay(); } }, busy: S => !!S.sacking },
+    { h: 'Drag across the screen to pass the winter', p: 'The eggs wait out the winter inside the sac, and the young come out in spring (Animal Diversity Web).', sw: S => { const b = lbox(); return lnP([b.x0 + 30, (b.y0 + b.y1) / 2], [b.x1 - 30, (b.y0 + b.y1) / 2]); },
+      move(S, x, y, dx) { const was = S.season; S.season = clamp(S.season + Math.abs(dx) / (W * 1.05), 0, 1); if (Math.floor(was * 7.99) !== Math.floor(S.season * 7.99)) sound.slide(0, .9); if (S.season >= 1 && !S.sd) { S.sd = 1; labNext(); } },
+      act: S => { const b = lbox(); for (let q = 0; q < 2; q++) ldrag(() => [b.x0 + 30, (b.y0 + b.y1) / 2], () => [b.x1 - 30, (b.y0 + b.y1) / 2 + 10], 1.4); } },
+    { h: 'Tap the egg sac: spring, and they hatch', p: 'They hatch in spring and stay together until their first moult (UWM Field Station).', ring: S => { const g = lfGeo(); return [[...g.sac, 16 * g.z + 8]]; },
+      tap(S, x, y) { const [sx, sy] = lfGeo().sac; if (Math.hypot(x - sx, y - sy) < 24 * lfGeo().z + 26) { S.hatching = 1; sound.ping(520, 0, .05); feel('good'); } else pillTip('Tap the pale yellow sac under the leaf.'); }, act: S => ltap(() => lfGeo().sac), busy: S => !!S.hatching },
+    { h: 'Tap one spiderling to send her up the stem', p: 'Young garden spiders leave by letting out silk threads that the air carries off, which is called ballooning (Animal Diversity Web).', ring: S => { const g = lfGeo(); return [[...g.cl, 18 * g.z + 8]]; },
+      tap(S, x, y) { const g = lfGeo(); if (Math.hypot(x - g.cl[0], y - g.cl[1]) < 24 * g.z + 30) { S.climbing = 1; feel('tap'); sound.tick(600, .02); } else pillTip('Tap the little cluster under the sac.'); }, act: S => ltap(() => lfGeo().cl), busy: S => !!S.climbing },
+    { h: 'Predict: can she take off with no wind at all?', ask: 1, p: 'At the top she stands on tiptoe, raises her body and lets out fine silk lines.', go: S => labAsk(S, [['yes', 'Yes'], ['no', 'No']]) },
+    { h: 'Tap Still air and watch', b: S => S.lifting || S.lift >= 1 ? '' : 'Still air', p: 'In a lab with no air moving at all, a vertical electric field, like the ones in the open air, made small spiders tiptoe, let out silk and take off (Morley & Robert 2018). Outdoors the wind carries them too.',
+      btn: S => { if (!S.lifting && S.lift < 1) { S.lifting = 1; feel('tap'); labSay(); pillSet(`${S.pred ? (S.pred === 'yes' ? 'You guessed yes. ' : 'You guessed no. ') : ''}<b>Yes:</b> the field alone can lift a small spider on her silk.`); } }, busy: S => !!S.lifting },
+    { h: 'Swipe up to send her off on the breeze', p: 'Ballooning spiders travel from a few metres to hundreds of kilometres, and have been caught nearly 5 km up (Wikipedia, Ballooning). The distance here is an example.', sw: S => S.flying || S.fly > 0 ? '' : lnP([W / 2, lbox().y1 - 20], [W / 2, lbox().y0 + 40]),
+      down(S) { S.sy0 = S.py; }, up(S, x, y) { if (S.py0 - y > 40) { S.d1 = 30 + Math.round(Math.random() * 370); S.flying = 1; feel('tap'); } else pillTip('A quick swipe upwards, anywhere.'); },
+      act: S => ldrag(() => [W / 2, lbox().y1 - 40], () => [W / 2, lbox().y0 + 60], .35), busy: S => !!S.flying },
+    { h: 'Tap Build: her first web starts where she landed', b: 'Build', p: S => `She landed ${S.dist} m away. Next comes a web of her own, built thread by thread, as you did.`,
+      go: S => pillSet(`<b>Generation ${J.lab.gen + 1}:</b> she landed ${S.dist} m away.`),
+      btn: S => { const d = S.dist; J.lab.gen++; labLog('life', `Full circle: generation ${J.lab.gen} landed ${d} m away and began a web.`); labDone('life', true); const all = LAB.all, w = WATCH.on, nd = Object.keys(J.lab.done).length; labLeave(true); if (w && all) stopWatch(true); setPlace('garden', 'line'); setTimeout(() => pillTip(`<b>Generation ${J.lab.gen}.</b> She landed ${d} m from where she hatched: her first web starts here. Labs done: ${nd} of ${LABS.length}.`, 6500), 300); },
+      act: S => labBtn() }
+  ]
+};
+function ling(x, y, ang, s, one) {     // a spiderling: a tiny pale body, dark legs
+  if (DOT) { ctx.fillStyle = 'rgba(255,226,150,.85)'; ctx.beginPath(); ctx.arc(x, y, s * .35, 0, TAU); ctx.fill(); return; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.strokeStyle = 'rgba(40,26,12,.85)'; ctx.lineWidth = .09; ctx.beginPath();
+  for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) { const a = (.5 + i * .6) * sd; ctx.moveTo(.1, 0); ctx.lineTo(.1 + Math.cos(a) * .75, Math.sin(a) * .75); } ctx.stroke();
+  const g = ctx.createRadialGradient(-.3, -.08, .02, -.3, 0, .35); g.addColorStop(0, '#fff4b0'); g.addColorStop(.6, '#e8c84a'); g.addColorStop(1, '#8a6a18'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-.3, 0, .32, .26, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(40,26,12,.8)'; ctx.beginPath(); ctx.ellipse(-.38, 0, .12, .1, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#6a4a1e'; ctx.beginPath(); ctx.ellipse(.12, 0, .16, .13, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+// the Menu: Labs; the end of Show me offers it too
+$('#bLabs').addEventListener('click', () => glOpen('labs'));
+$('#sayX').addEventListener('click', e => { e.stopPropagation(); labLeave(); feel('tap'); });
+// anything in the Menu that changes the scene leaves the lab first
+$('#dock').addEventListener('click', e => { const b = e.target.closest('button'); if (LAB.on && b && /^(bGoals|bPlaces|bDesign|bShare|bLandM|bChangeM|bTime|bDCard)$/.test(b.id)) labLeave(); }, true);
+
 // ═════ i-main.js
 // ───────────────────────────────────────────── the loop
 const perf = { u: 0, r: 0, fps: 60, frames: [] };
@@ -3992,6 +4813,7 @@ function update(dt) {
   if (FING.down) FING.t += dt;
   timeUpd(dt); nxUpd(dt); hpUpd(dt); holdUpd();
   if (DESIGN.on) { designUpd(dt); return; }
+  if (LAB.take) { labUpd(dt); watchUpd(dt); return; }
   // rewinding: the recorded build plays backwards; the threads still move as threads do
   if (RATE < 0) { if (rewindUpd(dt)) { physics(dt, 24); spiderUpd(dt); if (RATE < 0) return; } }
   // fast forward: everything runs 4 or 8 times as fast; the web's physics keeps its small steps and only takes more of them
@@ -4004,7 +4826,7 @@ function update(dt) {
     if (!FING.down && (LS.src === 'finger' || SP.mode !== 'hub' || T % 1 < dt)) spiderListen();
     if (FING.down) { const lv = clamp(Math.log2(Math.max(LS.fast, 1e-3) / (TH * .5)) / 6, 0, 1); HX.cont(lv, LS.S); if (!/^(comb|sheet)$/.test(STATE.id) && !flies.some(f => f.burst && (f.st === 'stuck' || f.st === 'wrapping') && INS[f.kind] && INS[f.kind].hz)) sound.humSet(lv, LS.S, LS.pan); }
   } else SIMT += d;
-  spiderUpd(d); actUpd(d); watchUpd(d); stepUpd(d); lifeUpd(d); insSound(dt);
+  spiderUpd(d); actUpd(d); watchUpd(d); stepUpd(d); lifeUpd(d); if (LAB.on) labUpd(d); insSound(dt);
   if (RATE > 0) histRec(d);
   if (rec) { rec.t += dt; if (rec.t > 15) stopRec(); }
 }
@@ -4013,7 +4835,7 @@ function physics(d, cap) {
   simAcc += d; let n = 0; const h = 1 / 600;
   while (simAcc >= h && n < cap) {
     simAcc -= h; n++; SIMT += h; EX.fill(0, 0, NN); EY.fill(0, 0, NN); EZ.fill(0, 0, NN);
-    breeze(h); flyForces(h); leafForces(h); substep(h); listenSample(h);
+    breeze(h); flyForces(h); leafForces(h); labForces(h); substep(h); listenSample(h);
   }
   if (n >= cap) simAcc = 0;
 }
@@ -4044,6 +4866,7 @@ function boot() {
   if (HXTEST) hxTest();
   if (params.has('change')) { start(); prepare('free'); go('free'); doChange(); }
   if (params.has('watch')) { start(); startWatch(); }
+  if (params.has('lab') && LAB_DEF[params.get('lab')]) { start(); labStart(params.get('lab')); }
   setTimeout(() => { if (!started && !EMBED) start(); }, 12000);
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__silk = { sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
@@ -4051,7 +4874,7 @@ function boot() {
     subject() { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const add = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }; if (webby()) for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.anchor) continue; add(SX[SA[s]], SY[SA[s]]); add(SX[SB[s]], SY[SB[s]]); } const p = herPt(), r = Math.max(14, 1.6 * BS * K0); add(p[0] - r, p[1] - r); add(p[0] + r, p[1] + r); return [a + FXo, b + FYo, c + FXo, d + FYo]; },
     rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
     nodeXY: i => [SX[i] + FXo, SY[i] + FYo], preyXY: () => { if (!PREY) return null; const p = flyScreen(PREY); return [p[0] + FXo, p[1] + FYo]; }, spokeEnd: i => { const r = RADS[i], e = r.nodes[r.nodes.length - 1]; return [SX[e] + FXo, SY[e] + FYo]; },
-    CH, RUN, GOALS, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
+    CH, RUN, GOALS, LAB, LABS, LAB_DEF, LACT, labStart, labLeave, labGo, labNext, labPtr, labPick, labBtn, labAct, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
     go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], herPt: () => { const p = herPt(); return [p[0] + FXo, p[1] + FYo]; }, dReal, dName, sheetOpen, sheetClose, scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
