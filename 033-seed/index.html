@@ -19,7 +19,7 @@
 html,body{height:100%;overflow:hidden;background:#140f0a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;touch-action:none}
 body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #frame{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#140f0a}
-#scene{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+body *{touch-action:manipulation}#scene{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .ui{transition:opacity .7s ease}
 @media (hover:hover) and (pointer:fine){body.idle .ui.auto{opacity:0;pointer-events:none}}
 body.clean .ui{opacity:0!important;pointer-events:none!important}
@@ -2082,6 +2082,10 @@ setTimeout(() => {
   let rz = 0, lastW = innerWidth, lastH = innerHeight; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 2) return; lastW = innerWidth; lastH = innerHeight; if (MODE) { labResize(); kickerFit(); return; } metrics(); const k0 = K; K = scaleFor(PLT); bakeSoil(PLT); bakeSky(PLT); if (Math.abs(K - k0) > .01) { ROOTS = []; rootsUpdate(); } kickerFit(); }, 160); });
   if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 150); requestAnimationFrame(t => { last = t; frame(t); }); wake();
 }, 30);
+// Safari's own page zoom (a double tap on words, a pinch on the panels) could leave the page zoomed in with no way out, as every
+// touch on the scene is the piece's own: pinches never zoom the page, and a page found zoomed is set back to its own size
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+if (window.visualViewport) { const vm = document.querySelector('meta[name=viewport]'), base = vm && vm.content; visualViewport.addEventListener('resize', () => { if (vm && visualViewport.scale > 1.01) { vm.content = base + ',user-scalable=no'; setTimeout(() => { vm.content = base; }, 300); } }); }
 window.__seed = { sfx, get P() { return PLT; }, get S() { return S; }, get K() { return K; }, get W() { return W; }, get H() { return H; }, get GY() { return GY; }, get topUI() { return topUI; }, get botUI() { return botUI; }, M, get ROOTS() { return ROOTS; }, PL, PID, SOW, best, rate, daysAt, daysBest, daysFor, depthOpts, waterOpts, regionFor, sowNow, portrait, render, perf, audio,
   loadPlant(id) { start(); sowStart(id); }, grow(id) { start(); sowStart(id); }, setPlant, jump, sowStart, guideNext, stepWords, chipPick, sowAt, pourNow, glOpen, glClose, verdict, openCard, closeCard, hitPart, startWatch, stopWatch, waterStep, GOALS, glowNow, gSeed, gSun, gRain,
   get RUN() { return RUN; }, get GOAL() { return GOAL; }, get SUN() { return SUN; }, get J() { return J; }, get LASTG() { return LASTG; }, get watering() { return watering; }, get pond() { return pond; }, set paused(v) { paused = v; },
@@ -2580,7 +2584,11 @@ function lensDraw(g, tx, ty, z, inner, tags) {
 // name tags for a lens, each joined to its point and kept inside the screen
 function lensTags(g, cx, cy, R, list) {
   const f = Math.round(clamp(W * .036, 13, 15)); g.font = `400 ${f}px "Instrument Serif", Georgia, serif`;
-  for (const [t, px, py, below] of list) { const tw = g.measureText(t).width + 16, th = f * 1.35, tx = clamp(px - tw / 2, 8, W - 8 - tw), ty = below ? Math.min(py + 22, H - botUI - th - 4) : Math.max(py - 22 - th, topUI + 2);
+  // placed one by one: a tag that would touch one already placed steps further out on its side, or, with no room there, to the other side
+  const done = [], hits = (x, y, w, h) => done.some(d => x < d[0] + d[2] + 4 && d[0] < x + w + 4 && y < d[1] + d[3] + 3 && d[1] < y + h + 3);
+  for (const [t, px, py, below0] of list) { const tw = g.measureText(t).width + 16, th = f * 1.35, tx = clamp(px - tw / 2, 8, W - 8 - tw); let below = below0, ty = 0;
+    for (let k = 0; k < 12; k++) { const side = k < 6 ? below0 : !below0, n = k % 6; below = side; ty = side ? Math.min(py + 22 + n * (th + 4), H - botUI - th - 4) : Math.max(py - 22 - th - n * (th + 4), topUI + 2); if (!hits(tx, ty, tw, th)) break; }
+    done.push([tx, ty, tw, th]);
     g.strokeStyle = 'rgba(255,216,138,.85)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(px, py); g.lineTo(clamp(px, tx + 8, tx + tw - 8), below ? ty : ty + th); g.stroke(); g.fillStyle = 'rgba(255,216,138,.95)'; g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill();
     g.fillStyle = 'rgba(16,11,6,.9)'; roundRect(g, tx, ty, tw, th, 8); g.fill(); g.strokeStyle = 'rgba(255,216,138,.4)'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#fbf3e2'; g.textBaseline = 'middle'; g.fillText(t, tx + 8, ty + th / 2 + 1); g.textBaseline = 'alphabetic'; }
 }
@@ -2646,7 +2654,7 @@ const TILT_STEPS = () => [
     why: () => ['Phototropism', 'Phototropins, blue-light receptors near the shoot tip, feel where the light comes from. Auxin moves to the shaded side, whose cells grow longer, so the shoot curves towards the light (Phototropism, Wikipedia). Sped up here.'],
     act() {}, auto() {} },
   { id: 'close', name: 'Closer',
-    line: () => COARSE ? 'Pinch out on the root tip to look inside' : 'Scroll up on the root tip, or press +', btn: () => COARSE ? null : ['Look closer', () => { TL.capTo = 1; }, true],
+    line: () => COARSE ? 'Tap the root tip to look inside' : 'Tap the root tip, or press +', btn: () => COARSE ? null : ['Look closer', () => { TL.capTo = 1; }, true],
     glow: () => { const r = ROOTS[0], t = r.pts[r.pts.length - 1]; return [SX(t[0]), SY(t[1]), 26]; }, check: () => TL.cap > .95,
     done: () => ['Inside the root tip', 'Middle cells of the cap hold heavy grains of starch.'], why: () => ['The root cap', 'A cap of cells protects the tip as it pushes through the soil. Its middle cells, the columella, hold statoliths: grains of starch denser than the rest of the cell (Gravitropism, Wikipedia).'],
     act() { TL.capTo = 1; }, auto(t) { if (t > 1.4) TL.capTo = 1; } },
@@ -2756,7 +2764,7 @@ function lifeUpdate(dt) {
     else if (s.mode === 'arc') { const k = Math.min(1, s.t / s.dur), e = k * k * (3 - 2 * k); s.x = lerp(s.x0, s.x1, e); s.y = lerp(s.y0, s.y1, e) - Math.sin(k * PI) * s.hgt; if (k >= 1) { s.done = 1; LF.landed.push({ x: s.x1, y: GY - 1, bury: s.bury }); sfx.close('crumb', (s.x1 / W - .5) * 2, -.4, -.45, .06); feel('tap'); } }
     else if (s.mode === 'fall') { s.vy += 900 * dt; s.y += s.vy * dt; s.x += s.vx * dt; if (s.y >= GY - 6) { s.y = GY - 6; if (Math.abs(s.vy) > 120) { s.vy *= -.3; s.vx *= .6; sfx.close('roll', (s.x / W - .5) * 2, -.4, -.5, .05); } else { s.done = 1; LF.landed.push({ x: s.x, y: GY - 1, fruit: 1 }); } } } }
   if (LF.trail) { LF.trail.t += dt; if (LF.trail.t > 2.2 && !LF.trail.done) { LF.trail.done = 1; const x = LF.trail.x1; LF.landed.push({ x: x - 8, y: GY - 1, dung: 1 }, { x, y: GY - 1, dung: 1 }, { x: x + 9, y: GY - 1, dung: 1 }); sfx.close('crumb', .5, -.4, -.45, .06); } }
-  if (RUN && RUN.landing) { LF.zoom = Math.min(1, LF.zoom + dt / .9); }
+  { const zt = RUN && RUN.landing && !LF.shut ? 1 : 0; LF.zoom = zt ? Math.min(1, LF.zoom + dt / .9) : Math.max(0, LF.zoom - dt / .45); }   // a tap off the close-up closes it; a tap on a seed opens it again
   // a jay comes in, takes the acorn from the tree, carries it off and buries it, then leaves (Quercus robur, Wikipedia)
   for (const j of LF.jays) { j.t += dt; j.fl += dt * (j.ph === 'dig' ? 0 : 15);
     if (j.ph === 'in') { const k = clamp(j.t / .9, 0, 1), e = k * k * (3 - 2 * k); j.x = lerp(W + 40, j.fx + 18, e); j.y = lerp(topUI + 30, j.fy - 8, e) - Math.sin(k * PI) * 30; j.dir = -1; if (k >= 1) { j.ph = 'carry'; j.t = 0; j.f.held = 0; j.f.gone = 1; LF.dirty = true; sfx.close('slide', 0, .2, -.6, .06); feel('tap'); } }
@@ -2834,7 +2842,11 @@ function lifeSeedAt(g, x, y, s) {
 }
 function lifeTapAt(x, y) {
   const P = LF.P, L = LIFE[P.id], st = RUN && RUN.steps[RUN.i] ? RUN.steps[RUN.i].id : '';
-  if (st === 'land' && !RUN.landing) { const l = LF.landed.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (l && Math.hypot(l.x - x, l.y - y) < 46) { lifeLand(l); return true; } return false; }
+  if (st === 'land') { const l = LF.landed.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0], on = l && Math.hypot(l.x - x, l.y - y) < 46;
+    if (!RUN.landing) { if (on) { lifeLand(l); return true; } return false; }
+    if (!RUN.ok) return false;   // opening: let it finish
+    if (on && (LF.shut || l !== RUN.landing)) { LF.shut = 0; if (l !== RUN.landing) { LF.zoom = 0; lifeLand(l); } else feel('tap'); return true; }   // another seed, or this one again
+    if (!LF.shut) { LF.shut = 1; feel('tap'); return true; } return false; }
   if (st !== 'go' || LF.t < 1) return false;
   if (L.by === 'people') { const t = LF.sk.br.filter(t => !t.cut).sort((a, b) => Math.abs(LF.bx + a.x - x) - Math.abs(LF.bx + b.x - x))[0]; if (!t || Math.abs(LF.bx + t.x - x) > 60 || y > GY - LF.Hp * .4) return false; t.cut = 1; LF.dirty = true; sfx.close('crumb', 0, -.4, -.45, .06); feel('tap');
     if (LF.sk.br.filter(t => t.cut).length >= 2 && !LF.sown) { LF.sown = 1; for (let i = 0; i < 4; i++) LF.seeds.push({ mode: 'arc', x0: LF.bx, y0: GY - LF.Hp * .7, x1: W * (.6 + i * .09), y1: GY - 2, hgt: 40, dur: 1 + i * .2, t: 0, bury: 1 }); } return true; }
@@ -2853,7 +2865,7 @@ function lifeGust(vx) {
   for (let i = 0; i < 30; i++) { const [x, y] = src[i % src.length], k = i / 30; LF.seeds.push({ mode: 'wind', x, y, vx: dir * sp * (.05 + k * .25), wx: dir * sp * (.03 + k * .28) * (i % 3 === 0 ? .1 : 1), vy: -20 - Math.random() * 30, t: 0, ph: Math.random() * 6 }); }
   sfx.close('unfurl', dir * .4, .3, -.6, .12); feel('soft');
 }
-function lifeLand(l) { RUN.landing = l; LF.zx = l.x; LF.zy = l.y; sfx.close('crumb', 0, -.5, -.45, .06); feel('step'); }
+function lifeLand(l) { RUN.landing = l; LF.shut = 0; LF.zx = l.x; LF.zy = l.y; sfx.close('crumb', 0, -.5, -.45, .06); feel('step'); }
 const LIFE_STEPS = () => [
   { id: 'pick', name: 'Plant',
     enter() { chipsSet('life', lifeChoices().map(id => ({ k: id, t: PID[id].n, s: { wind: 'seeds on the wind', gut: 'seeds eaten', jay: 'acorns buried', fall: 'fruit falls', people: 'farmers sow it' }[LIFE[id].by] })), LF.P.id, k => { if (k !== LF.P.id) { lifeSetup(k); sfx.close('roll', 0, -.5, -.45, .06); } }); },
@@ -2894,7 +2906,7 @@ const LABS = [
 ];
 const labDone = id => !!J.flags['lab' + id];
 function labSave() { if (LABM) return; LABM = { P: PLT, S, ROOTS, M: M.slice(), pour, pond, poured, watering, WMOVE, flowAv, EV, RUN, SUNh: SUN.h, SUNto: SUN.to, LIT, SUNUP }; }
-function labReset() { GRAV = PI / 2; GRAVK = 1; DRAINK = 1; POTS = []; PT = null; TL.capTo = TL.cap = 0; LF.zoom = 0; LF.hold = false; const r = $('#labres'); if (r) r.hidden = true; }
+function labReset() { GRAV = PI / 2; GRAVK = 1; DRAINK = 1; POTS = []; PT = null; TL.capTo = TL.cap = 0; LF.zoom = 0; LF.shut = 0; LF.hold = false; const r = $('#labres'); if (r) r.hidden = true; }
 function labRestore() {
   const m = LABM; LABM = null; MODE = ''; labReset(); chipsOff(); pillSet(''); ghostOff();
   if (!m) { setPlant(PLT.id); RUN = null; freeWords(); return; }
@@ -2962,6 +2974,7 @@ function labRender(g) { g.setTransform(DPR, 0, 0, DPR, 0, 0); if (MODE === 'insi
     if (o.kind === 'drop') { const d = IN.drop; d.drag = false; const P2 = IN.P, onSeed = Math.abs(d.x - IN.cx) < P2.L * IN.k * .6 + 24 && Math.abs(d.y - IN.cy) < P2.w * IN.k * .7 + 34; if (onSeed || moved < 10) { d.x = IN.cx; d.y = Math.min(d.y, IN.cy - 10); d.fall = 1; d.vy = 0; } else { d.x = IN.dx; d.y = IN.dy0; } return; }
     if (e.type === 'pointercancel' || moved > 14 || !quick) return;
     const st = RUN && RUN.steps[RUN.i] ? RUN.steps[RUN.i].id : '';
+    if (MODE === 'tilt') { const r = ROOTS[0], t = r && r.pts[r.pts.length - 1]; if (TL.capTo) { TL.capTo = 0; feel('tap'); } else if (t && Math.hypot(o.x - SX(t[0]), o.y - SY(t[1])) < 48) { TL.capTo = 1; feel('tap'); sfx.close('slide', 0, 0, -.6, .08); } return; }
     if (MODE === 'inside') { if (st === 'cut' && !IN.cutGo && Math.hypot(o.x - IN.cx, o.y - IN.cy) < IN.P.L * IN.k * .6) { toastMsg('Swipe right across it to cut it', 1800); return; } if (st === 'parts') { const k2 = inHit(o.x, o.y); if (!inFind(k2) && !k2) toastMsg('Tap on the seed itself', 1500); } }
     else if (MODE === 'life') lifeTapAt(o.x, o.y); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
