@@ -195,6 +195,7 @@ body:not(.started) .pill,body:not(.started) .chips{display:none}
 #gl button.door{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;width:100%;margin-top:8px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);touch-action:manipulation}
 #gl button.door b{font:400 19px/1.1 var(--serif);color:var(--ink);font-weight:400}#gl button.door small{font-size:12.5px;color:var(--mute)}#gl button.door:first-of-type{border-color:var(--gold)}
 #gl .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#gl .ldoor{display:flex;gap:8px;align-items:stretch;margin-top:8px}#gl .ldoor button.door{margin-top:0;flex:1;border-color:rgba(255,255,255,.16)}#gl .ldoor button.b.lw{flex:none;align-self:center}#gl li a{color:var(--mute)}
 #gl .sum{margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);color:var(--ink)}
 #gl input{all:unset;box-sizing:border-box;width:100%;min-height:40px;margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:var(--ink);font:400 19px/1.2 var(--serif);-webkit-user-select:text;user-select:text}
 #gl .lnk{font-size:11.5px;word-break:break-all;color:var(--mute);margin-top:6px}
@@ -216,7 +217,7 @@ body:not(.started) #cL{opacity:0;pointer-events:none}
 #scene{cursor:grab}
 #ql{position:fixed;top:calc(max(18px,env(safe-area-inset-top)) + 46px);left:max(22px,env(safe-area-inset-left));font:400 12.5px/1.2 var(--sans);color:var(--mute);text-shadow:0 1px 3px rgba(4,10,12,.9),0 0 12px rgba(4,10,12,.7);z-index:3;pointer-events:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ql b{font:400 15px/1 var(--serif);color:var(--ink);font-weight:400}
-body:not(.started) #ql{opacity:0}
+body:not(.started) #ql{opacity:0}body.lab #ql{opacity:0}
 #card{left:50%!important;transform:translate(-50%,105%)!important;bottom:0!important;width:min(560px,100vw)!important;height:var(--cardH,460px);max-height:none!important;padding:0!important;border-radius:22px 22px 0 0!important;display:flex;flex-direction:column;overflow:hidden!important;background:rgba(8,14,16,.97)!important;border:1px solid var(--line);border-bottom:0;box-shadow:0 -12px 40px rgba(0,0,0,.45);opacity:1!important;pointer-events:none;transition:transform .38s cubic-bezier(.2,.9,.3,1)!important;touch-action:none}
 #card.open{transform:translate(-50%,0)!important;pointer-events:auto}
 #card .grab{position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(40,30,20,.35);z-index:2}
@@ -259,6 +260,7 @@ body.carding #cR{opacity:.0;pointer-events:none}
     <button data-x id="bWatch" aria-pressed="false" aria-label="Just watch: a low tide plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
     <button data-x id="bList" aria-label="The rock-pooler’s list"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5l1.5 1.5L14 6.5"/></svg><span class="t">Rock-pooler’s list<span class="badge" id="listBadge"></span><kbd>C</kbd></span></button>
     <button data-x id="bDesign" aria-label="Design your pool"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="9" ry="6.5"/><circle cx="9" cy="12" r="1.6"/><path d="M14 10.5l2.2 1.3-.4 2.4M12 16.5c1-1 2.5-1 3.5 0"/></svg><span class="t">Design your pool<kbd>E</kbd></span></button>
+    <button data-x id="bLabs" aria-label="Labs: go further in"><svg viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5.5-9.5v-6"/><path d="M7.5 15h9"/></svg><span class="t">Labs<kbd>X</kbd></span></button>
     <button data-x id="bPools" aria-label="Your low tides and pools"><svg viewBox="0 0 24 24"><path d="M3 15c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/><path d="M9 7.5l2 2 4-4.5"/></svg><span class="t">Yours: low tides and pools<kbd>Y</kbd></span></button>
     <div class="lbl">Tide and shore</div>
     <button data-x id="bTides" aria-label="Today’s tides"><svg viewBox="0 0 24 24"><path d="M3 14c3 0 3-6 6-6s3 8 6 8 3-6 6-6"/><path d="M3 20h18"/></svg><span class="t">Today’s tides<kbd>T</kbd></span></button>
@@ -291,7 +293,8 @@ body.carding #cR{opacity:.0;pointer-events:none}
 <li><b>Tap anyone</b> for its card, with a painted portrait: what it is doing now and why, and two or three numbers, each with its source. The picture slides up so the one you tapped stays in sight, ringed in gold. Swipe the card down, or tap the pool, to close it.</li>
 <li><b>The octopus.</b> Drag it and it matches what it sits on in about a second: pink over coralline crust, olive in the weed, pale on sand, with bumps on its skin over rough rock. Tap it and it flashes dark and jets away, leaving a little ink.</li>
 <li><b>Design your pool</b> (Menu): add up to eight things, three to choose from each time, each saying what it brings; run the tide out and in and watch who settles where; name it and keep it, or copy a link.</li>
-<li><b>The Menu</b> holds Goals and paths, Just watch (the whole low tide plays itself), the Rock-pooler's list of who you have met, Design your pool, Yours (named low tides and pools), Today's tides (the curve, the highs and lows, the Moon), the six Shores, Who's out, the real tide now, Let it run, and sound, touch, photo and clip.</li>
+<li><b>Labs</b> (Menu): four ways further in, each its own path of steps with Just watch. <b>Why the tide:</b> pinch out to the Earth, the Moon and the Sun, and turn the Moon with two fingers (or drag it) to make spring and neap tides. <b>Inside three animals:</b> a barnacle, a limpet and an anemone cut in half, with the sea over them or off them. <b>Fair tests:</b> two plots alike but for one thing; guess first, run the months, keep what happened in your Lab notebook. <b>Tip the pool:</b> tilt your phone (or drag) and the water tips and sloshes. <b>The next generation:</b> let the barnacles’ young go and see who settles where; they stay on the rock beside your pool.</li>
+<li><b>The Menu</b> holds Goals and paths, Labs, Just watch (the whole low tide plays itself), the Rock-pooler's list of who you have met, Design your pool, Yours (named low tides and pools), Today's tides (the curve, the highs and lows, the Moon), the six Shores, Who's out, the real tide now, Let it run, and sound, touch, photo and clip.</li>
 <li><b>Kept on this device only:</b> who you have met, your named low tides, your pools and your goals. Nothing is sent anywhere.</li>
 </ul>
 <h3>The real tides</h3>
@@ -314,6 +317,12 @@ body.carding #cR{opacity:.0;pointer-events:none}
 <p><b>Who feeds first.</b> Once the sea covers them, barnacles start sweeping the water with their legs within moments, anemones open over minutes as the water deepens, and limpets wait longer before they set off to graze; each creature's card names the sources for its kind. The minutes this page shows are its own estimate, set from those descriptions and timed from the moment the water reaches each one. Day and dark are the Sun more or less than 6° below the horizon (civil twilight), worked out in the page.</p>
 <p>Every creature is drawn to one scale, about 12 pixels to a centimetre on a phone, with the biggest ones (sea stars, big anemones, kelp) drawn smaller than true so the pool stays in view: this page's own choice, an estimate. The heights on the shore are true to each kind's zone: barnacles highest, mussels in the middle, sea stars and urchins low. The colour of the water deepens with depth by how much clear coastal water takes out of red, green and blue light in each metre (estimated, after Jerlov's water types), so the pool is clear and the sea turns green or blue where it is deep. The pool is a made-up one, but every shore has pools like it.</p>
 <p><b>The octopus.</b> Octopuses change colour with thousands of chromatophores, small elastic sacs of red, brown and yellow pigment opened by muscles under direct nervous control, in well under a second, and raise papillae to match the texture of what they sit on; startled, they flash dark, ink and jet away (Hanlon and Messenger, <i>Cephalopod Behaviour</i>; <a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/red-octopus" target="_blank" rel="noopener">Monterey Bay Aquarium</a>; <a href="https://en.wikipedia.org/wiki/Cephalopod_camouflage" target="_blank" rel="noopener">cephalopod camouflage</a>). The second it takes here is an estimate from those descriptions.</p>
+<h3>The labs</h3>
+<p><b>Why the tide.</b> The Earth is seen from above the North Pole, with the Sun far off to the right; nothing is to scale, and the sea's two bulges are drawn about a million times taller than they are. The Moon's pull is stronger on the near side of the Earth than on its middle, and on its middle than on the far side, which stretches the sea toward and away from it; the Sun's tide is about half as strong as the Moon's (<a href="https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html" target="_blank" rel="noopener">NOAA</a>). The range shown as you turn the Moon comes from this shore's gauge: its M2 (Moon) and S2 (Sun) waves add at new and full Moon and part at the quarters, giving 2√(M2² + S2² + 2·M2·S2·cos 2φ) from high to low, where φ is the Moon's angle from the Sun. The real spring and neap of the next 30 days, and how long after new and full Moon the biggest tides come here (the age of the tide, from the gap between the S2 and M2 timings), are worked out from all of the gauge's waves.</p>
+<p><b>Inside three animals.</b> A barnacle is a crustacean lying on its back, cemented to the rock by its head inside a cone of wall plates, with door plates on top; under water it opens them and beats six pairs of feathery legs, the cirri, to comb plankton from the water (<a href="https://en.wikipedia.org/wiki/Barnacle" target="_blank" rel="noopener">barnacle</a>). A limpet grazes under water and comes back along its own mucus trail to a home scar its shell has worn into the rock, where it clamps down with its foot and keeps water in (<a href="https://en.wikipedia.org/wiki/Limpet" target="_blank" rel="noopener">limpet</a>); on shores where the limpet keeps no fixed home, the step says so. An anemone pulls its tentacles in and closes its rim over them with a ring of muscle when touched or left in the air. The hours out of water at the top of each one's zone, at the next low and the longest in four weeks, are worked out from this shore's tide; the water each keeps, and how fast the cirri beat, are this page's estimates.</p>
+<p><b>Fair tests.</b> Each test is a real experiment. <i>No sea stars:</i> Paine pulled the ochre sea star off a stretch of rock at Mukkaw (now Makah) Bay, Washington, from 1963; young acorn barnacles settled first, then mussels took over, and the kinds holding the rock fell from 15 to 8 (<a href="https://doi.org/10.1086/282400" target="_blank" rel="noopener">Paine 1966</a>; <a href="https://doi.org/10.1086/688045" target="_blank" rel="noopener">Lafferty and Suchanek 2016</a>). <i>No grazers:</i> in New England's high tide pools the periwinkle eats the fast green weed it likes best, which outgrows the rest when the snails are gone; a middling number of snails gave the most kinds of weed (<a href="https://doi.org/10.1086/283250" target="_blank" rel="noopener">Lubchenco 1978</a>). <i>Shade:</i> shading young acorn barnacles high on the shore kept the rock and the barnacles cooler, and far more lived (<a href="https://polydora.github.io/General-ecology/Literature/bertness1989%20Semibalanus.pdf" target="_blank" rel="noopener">Bertness 1989</a>). <i>High or low:</i> at Millport, Scotland, the big barnacle Balanus crushed, smothered or undercut the small Chthamalus low on the shore, but dried out higher up, where Chthamalus lived (<a href="https://doi.org/10.2307/1933500" target="_blank" rel="noopener">Connell 1961</a>). In each test the start and the end follow the study; the shapes of the curves between, the months shown and the sizes of the plots are this page's estimates. Your guesses and the results are kept in the Lab notebook on this device only.</p>
+<p><b>Tip the pool.</b> On a phone, the tilt comes from the phone's own motion sensor, which iPhone asks your leave to use; it is set to level when the step starts. Water stays level while the rock tips, so one side of the pool deepens. It sloshes back and forth at the pool's own period from Merian's formula, T = 2L / √(g·depth), with L the pool's width (<a href="https://en.wikipedia.org/wiki/Seiche" target="_blank" rel="noopener">seiche</a>); the pool is drawn at about 12 pixels to a centimetre, and how fast the slosh dies away is an estimate. Anemones and hermit crabs pull in when jostled, and small fish dart for cover.</p>
+<p><b>The next generation.</b> Barnacles brood their eggs and let the young go into the sea. The nauplius feeds on plankton and moults through six stages, then becomes a cyprid, which does not feed and has days to weeks to settle; it explores the rock with its antennules, prefers rock where barnacles already live, settles head first and cements itself down, then becomes a barnacle (<a href="https://en.wikipedia.org/wiki/Barnacle" target="_blank" rel="noopener">barnacle</a>, <a href="https://en.wikipedia.org/wiki/Semibalanus_balanoides" target="_blank" rel="noopener">Semibalanus balanoides</a>). Those that land too high dry out, and those that land low are eaten or crowded out (Connell 1961); the odds of each, and the speed of it all, are this page's estimates. The young that settle are kept on this device and drawn on the rock beside your pool, in the barnacle zone.</p>
 <h3>The shores</h3>
 <p><b>Neah Bay</b>, Olympic coast, Washington. Two highs and two lows a day here, and they are not alike: the usual swing from the higher high to the lower low is about 2.4 m. This year's tides run from −0.88 m to 3.11 m. The rock: Thin beds of dark grey siltstone and sandstone, the Makah Formation, cut flat by the waves (<a href="https://ngmdb.usgs.gov/Geolex/UnitRefs/MakahRefs_5960.html" target="_blank" rel="noopener">source</a>). Who lives here: Giant green anemone, Finger limpet, Acorn barnacle, Purple shore crab, California mussel, Checkered periwinkle, Tidepool sculpin, Ochre sea star, Rockweed.</p>
 <p><b>Eastport</b>, Bay of Fundy, Maine. The Bay of Fundy has the biggest tides in the world. At Eastport the sea rises and falls about 5.6 m twice a day, and more at spring tides. This year's tides run from −0.77 m to 6.61 m. The rock: Hard dark volcanic rock, basalt and rhyolite of the Eastport Formation (<a href="https://www.usgs.gov/publications/bimodal-silurian-and-lower-devonian-volcanic-rock-assemblages-machias-eastport-area" target="_blank" rel="noopener">source</a>). Who lives here: Northern red (dahlia) anemone, Tortoiseshell limpet, Northern rock barnacle, European green crab, Blue mussel, Common periwinkle, Rock gunnel, Green sea urchin, Knotted wrack.</p>
@@ -322,7 +331,7 @@ body.carding #cR{opacity:.0;pointer-events:none}
 <p><b>Bergen</b>, Western Norway. A gentle tide: about 0.9 m between high and low water, 1.2 m at spring tides. Beadlet anemones, limpets and shore crabs here are the same as on British and Breton shores. This year's tides run from 0.07 m to 1.78 m. The rock: Smooth, ice-worn gneiss of the Bergen Arcs (<a href="https://folk.uib.no/nglhe/caledonides.html" target="_blank" rel="noopener">source</a>). Who lives here: Beadlet anemone, Common limpet, Northern rock barnacle, Shore crab, Blue mussel, Flat periwinkle, Shanny, Common starfish, Bladder wrack.</p>
 <p><b>Monterey</b>, Pacific Grove, California. Two unequal tides a day. The lowest tides of the year here fall in the mornings of early summer and the evenings of winter. This year's tides run from −0.55 m to 2.10 m. The rock: Granodiorite: coarse, sparkly granite-like rock with big pink-white crystals (<a href="https://pubs.usgs.gov/of/1979/0383/report.pdf" target="_blank" rel="noopener">source</a>). Who lives here: Aggregating anemone, Owl limpet, Little acorn barnacle, Lined (striped) shore crab, California mussel, Black turban snail, Woolly sculpin, Purple sea urchin, Rockweed.</p>
 <h3>Keys</h3>
-<dl><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move the tide and the Moon</dd><dt><kbd>N</kbd></dt><dd>Back to the real tide now</dd><dt><kbd>G</kbd></dt><dd>Let the real tide run, sped up</dd><dt><kbd>D</kbd></dt><dd>Play today's tides in a minute</dd><dt><kbd>T</kbd></dt><dd>Today's tides</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Go to a shore</dd><dt><kbd>O</kbd></dt><dd>Who's out</dd><dt><kbd>C</kbd></dt><dd>The rock-pooler's list</dd><dt><kbd>E</kbd></dt><dd>Design your pool</dd><dt><kbd>Y</kbd></dt><dd>Your low tides and pools</dd><dt><kbd>L</kbd></dt><dd>Goals and paths</dd><dt><kbd>W</kbd></dt><dd>Just watch (Space pauses, Enter goes on)</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Save a photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>This panel</dd><dt><kbd>Esc</kbd></dt><dd>Close a card or panel</dd></dl>
+<dl><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move the tide and the Moon</dd><dt><kbd>N</kbd></dt><dd>Back to the real tide now</dd><dt><kbd>G</kbd></dt><dd>Let the real tide run, sped up</dd><dt><kbd>D</kbd></dt><dd>Play today's tides in a minute</dd><dt><kbd>T</kbd></dt><dd>Today's tides</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Go to a shore</dd><dt><kbd>O</kbd></dt><dd>Who's out</dd><dt><kbd>C</kbd></dt><dd>The rock-pooler's list</dd><dt><kbd>E</kbd></dt><dd>Design your pool</dd><dt><kbd>X</kbd></dt><dd>Labs (in a lab, the arrows turn the Moon, move the sea or tip the pool)</dd><dt><kbd>Y</kbd></dt><dd>Your low tides and pools</dd><dt><kbd>L</kbd></dt><dd>Goals and paths</dd><dt><kbd>W</kbd></dt><dd>Just watch (Space pauses, Enter goes on)</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Save a photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>This panel</dd><dt><kbd>Esc</kbd></dt><dd>Close a card or panel</dd></dl>
 <h3>Made with</h3>
 <p>The tide is a sum of 31 to 60 cosine waves per shore, with Schureman's nodal corrections, worked out in the page every frame. The shore is a height map: noise, strata and cracks, with a basin pressed into it, and a priority flood that finds where water stays when the sea goes (the pool and the puddles). Its rock, weed beds, barnacles and mussels are painted once per shore into a 2D canvas, lit by the slope of the height map. The water is one WebGL shader: for each pixel it knows the sea level and the rock height, so it bends the floor by the slope of small travelling waves (refraction), takes colour out of the light by depth, plays moving caustics on the floor, reflects the sky and the Sun's glint, and draws foam where the sea runs over the rock. Creatures under water are drawn into their own layer, bent and veiled by the same water; those in the air are drawn over it. Every creature is drawn in the page from curves, gradients and highlights, and cached as sprites at the screen's resolution: anemones fold their tentacles in, barnacles sweep their legs, limpets walk home to their scars, weed floats up and falls flat, the octopus samples the floor under it and eases its colour and pattern toward it. The card's portrait is the same drawing, large, on a plate of its own. The sound is made live with Web Audio and only answers touch: water moving while your finger moves the tide, a drop when you tap the pool, a bell for each step done. One HTML file, no images.</p>
 <p>Tide constants: NOAA CO-OPS (public domain); 出典：気象庁ホームページ, processed (JMA Public Data License 1.0); Kartverket, CC BY 4.0.</p>
@@ -633,9 +642,11 @@ let SWA = .03;
 function swellAt(x, y, t) { const k = 1 / CS; return SWA * (.62 * Math.sin(y * .02 * k - t * .95 + 1.4 * Math.sin(x * .007 * k + t * .1)) + .38 * Math.sin((y * .012 + x * .005) * k - t * .62 + 2)); }
 // the water's level over a point now, and how deep it is there
 let SEA = 0, WETZ = 1;                       // the sea's level (tide units), and the line the sea last reached (the rock below it is still wet)
-function levelAt(x, y) { const E = zAt(x, y), F = fAt(x, y), S = SEA + swellAt(x, y, T); return F > E + .004 && F > S ? F : S; }
+const TLT = { on: 0, sx: 0, sy: 0, cx: 0, cy: 0 };   // the labs' tilt: the pool's kept water tips by this slope (z per pixel) about the pool's centre
+const tiltF = (x, y, E, F) => TLT.on && F > E + .004 ? F + TLT.sx * (x - TLT.cx) + TLT.sy * (y - TLT.cy) : F;
+function levelAt(x, y) { const E = zAt(x, y), F = tiltF(x, y, E, fAt(x, y)), S = SEA + swellAt(x, y, T); return F > E + .004 && F > S ? F : S; }
 const depthAt = (x, y) => levelAt(x, y) - zAt(x, y);
-const calmAt = (x, y) => { const E = zAt(x, y), F = fAt(x, y); return Math.max(SEA, F > E + .004 ? F : -9) - E; };   // without the swell
+const calmAt = (x, y) => { const E = zAt(x, y), F = tiltF(x, y, E, fAt(x, y)); return Math.max(SEA, F > E + .004 ? F : -9) - E; };   // without the swell
 // ripples on the surface: the same small waves as the shader, for the creatures seen through it
 const RIPW = [[.07, .03, 1.9, 1], [-.045, .06, 1.5, .8], [.02, -.08, 2.3, .55], [-.09, -.02, 2.7, .4], [.05, .1, 3.1, .3]];
 function waveG(x, y, t) { let gx = 0, gy = 0; const k = 1 / CS; for (const [a, b, w, m] of RIPW) { const c = Math.cos((a * x + b * y) * k - t * w + m * 7) * m; gx += a * c; gy += b * c; } return [gx * .8, gy * .8]; }
@@ -787,7 +798,7 @@ const GL = { ok: false, q: .75, gl: null, max: 4096 };
 const glc = document.createElement('canvas');
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS = `precision highp float;
-uniform sampler2D uF,uH,uC;uniform vec2 uRes,uWorld;uniform vec3 uHG;uniform vec4 uWin;uniform float uT,uS,uWet,uSw,uDay,uCS,uNight,uMz,uScat,uSurge,uWash,uPD;uniform vec3 uDeep,uAbs,uSky,uSky2,uMoon;uniform vec4 uRip[6];
+uniform sampler2D uF,uH,uC;uniform vec2 uRes,uWorld;uniform vec3 uHG;uniform vec4 uWin;uniform float uT,uS,uWet,uSw,uDay,uCS,uNight,uMz,uScat,uSurge,uWash,uPD;uniform vec3 uDeep,uAbs,uSky,uSky2,uMoon;uniform vec4 uRip[6];uniform vec4 uTilt;
 float swell(vec2 p){float k=1./uCS;return uSw*(1.+uSurge*1.6)*(.62*sin(p.y*.02*k-uT*.95+1.4*sin(p.x*.007*k+uT*.1))+.38*sin((p.y*.012+p.x*.005)*k-uT*.62+2.));}
 vec2 waves(vec2 p){vec2 g=vec2(0.);float k=1./uCS;
  g+=vec2(.07,.03)*cos((.07*p.x+.03*p.y)*k-uT*1.9+7.)*1.;g+=vec2(-.045,.06)*cos((-.045*p.x+.06*p.y)*k-uT*1.5+5.6)*.8;
@@ -799,7 +810,7 @@ float dec(float v){return v*${(ZE1 - ZE0).toFixed(3)}+${ZE0.toFixed(3)};}
 void main(){
  vec2 fc=gl_FragCoord.xy;float r=2.*uRes.y-fc.y;bool top=r<uRes.y;float ly=top?r:r-uRes.y;
  vec2 p=vec2(fc.x/uRes.x*uWin.z,ly/uRes.y*uWin.w+uWin.y),uv=p/uWorld,hv=(p/uHG.x+.5)/uHG.yz;
- vec4 hh=texture2D(uH,hv);float E=dec(hh.r),F=dec(hh.g);float sw=swell(p),S=uS+sw;bool kept=F>E+.004&&F>S;float L=kept?F:S;
+ vec4 hh=texture2D(uH,hv);float E=dec(hh.r),F=dec(hh.g);if(F>E+.004)F+=dot(uTilt.xy,p-uTilt.zw);float sw=swell(p),S=uS+sw;bool kept=F>E+.004&&F>S;float L=kept?F:S;
  vec2 g=waves(p);float rip=dot(g,vec2(.6,.8));float d=L-E+rip*.004;
  vec4 o=vec4(0.);
  if(top){
@@ -835,7 +846,7 @@ function initGL() {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } return o; };
   const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, FS); if (!v || !f) return false; const pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uF', 'uH', 'uC', 'uRes', 'uWorld', 'uHG', 'uWin', 'uT', 'uS', 'uWet', 'uSw', 'uDay', 'uCS', 'uNight', 'uMz', 'uScat', 'uDeep', 'uAbs', 'uSky', 'uSky2', 'uMoon', 'uRip', 'uSurge', 'uWash', 'uPD']) GLU[n] = gl.getUniformLocation(pr, n);
+  for (const n of ['uF', 'uH', 'uC', 'uRes', 'uWorld', 'uHG', 'uWin', 'uT', 'uS', 'uWet', 'uSw', 'uDay', 'uCS', 'uNight', 'uMz', 'uScat', 'uDeep', 'uAbs', 'uSky', 'uSky2', 'uMoon', 'uRip', 'uSurge', 'uWash', 'uPD', 'uTilt']) GLU[n] = gl.getUniformLocation(pr, n);
   const tex = (unit, rep) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const w = rep ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); return t; };
   GL.max = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096; GLT.F = tex(0); GLT.H = tex(1); GLT.C = tex(2, 1); gl.uniform1i(GLU.uF, 0); gl.uniform1i(GLU.uH, 1); gl.uniform1i(GLU.uC, 2);
   gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, caustTile());
@@ -869,7 +880,7 @@ function renderGL(day, moon) {
   gl.viewport(0, 0, w, h * 2); const L = LOOKW[SH.id];
   gl.uniform2f(GLU.uRes, w, h); gl.uniform2f(GLU.uWorld, W, WH); gl.uniform3f(GLU.uHG, GR.c, GR.w, GR.h); gl.uniform4f(GLU.uWin, 0, CAMY, W, H);
   gl.uniform1f(GLU.uT, T); gl.uniform1f(GLU.uS, SEA); gl.uniform1f(GLU.uWet, WETZ); gl.uniform1f(GLU.uSw, SWA); gl.uniform1f(GLU.uDay, day); gl.uniform1f(GLU.uCS, CS); gl.uniform1f(GLU.uNight, 1 - day);
-  gl.uniform1f(GLU.uSurge, SURGE.k); gl.uniform1f(GLU.uWash, SURGE.w); gl.uniform1f(GLU.uPD, SURGE.pd);
+  gl.uniform1f(GLU.uSurge, SURGE.k); gl.uniform1f(GLU.uWash, SURGE.w); gl.uniform1f(GLU.uPD, SURGE.pd); gl.uniform4f(GLU.uTilt, TLT.on ? TLT.sx : 0, TLT.on ? TLT.sy : 0, TLT.cx, TLT.cy);
   gl.uniform3fv(GLU.uDeep, L.deep); gl.uniform3fv(GLU.uAbs, L.abs); gl.uniform1f(GLU.uMz, mPerZ()); gl.uniform1f(GLU.uScat, L.scat);
   const nk = 1 - day, sk = mixc(L.sky, [.16, .2, .3], nk), sk2 = mixc(L.sky2, [.08, .1, .16], nk); gl.uniform3f(GLU.uSky, ...sk); gl.uniform3f(GLU.uSky2, ...sk2);
   gl.uniform3f(GLU.uMoon, moon ? moon.x : 0, moon ? moon.y : 0, moon ? moon.k : 0);
@@ -1022,7 +1033,8 @@ function crabStep(I, dt, mv) {
   if (I.st === 'stone') { const S = I.stone; I.x = S.hx; I.y = S.hy; I.k = 0; I.out = false; if (S.lift > .5 && Math.hypot(S.x - S.hx, S.y - S.hy) > S.r * .8) { I.st = 'bare'; I.t = 0; } return; }
   if (I.st === 'bare') { I.k = 1; I.out = true; I.t += dt; I.note = 'Uncovered: it scuttles for shade.'; const S = I.stone; if (I.t > .5) { const dx = S.x - I.x, dy = S.y - I.y, d = Math.hypot(dx, dy); if (d > 3) { I.x += dx / d * Math.min(d, 60 * CS * dt); I.y += dy / d * Math.min(d, 60 * CS * dt); I.hd = Math.atan2(dy, dx) - Math.PI / 2; I.lp += dt * 18; } }
     if (S.lift < .1 && Math.hypot(S.x - S.hx, S.y - S.hy) < 3) { I.st = 'stone'; } return; }
-  const covHome = calmAt(I.hx, I.hy) > .006, want = I.d.out === 'dry' ? !covHome || I.dep < .01 : covHome && I.tc > 300, home = I.den ? [I.hx, I.hy] : [I.hx, I.hy];
+  if (I.scare > 0) I.scare -= dt;   // jostled (the labs' slosh): it stays under its boulder a while
+  const covHome = calmAt(I.hx, I.hy) > .006, want = (I.d.out === 'dry' ? !covHome || I.dep < .01 : covHome && I.tc > 300) && !(I.scare > 0), home = I.den ? [I.hx, I.hy] : [I.hx, I.hy];
   if (I.st === 'hid') { I.k = 0; I.out = false; I.x = home[0]; I.y = home[1]; if (want) { I.st = 'out'; I.wait = 0; I.tx = I.x; I.ty = I.y; if (typeof moment === 'function') moment('crab', I); } return; }
   I.k = Math.min(1, I.k + dt * 2); I.out = true;
   if (!want) { const dx = home[0] - I.x, dy = home[1] - I.y, d = Math.hypot(dx, dy); I.note = 'Scuttling back under its boulder.'; if (d < 2) { I.st = 'hid'; return; } const m = Math.min(d, 50 * CS * dt); I.x += dx / d * m; I.y += dy / d * m; I.hd = Math.atan2(dy, dx) - Math.PI / 2; I.lp += dt * 16; return; }
@@ -2032,7 +2044,7 @@ function shoreLine(s) { return SHORT[s.id] || s.line; }
 let last = 0, paused = false; const perf = { ms: 16, fps: 60, t: 0, u: 0, r: 0, long: 0 };
 function frame(now) {
   requestAnimationFrame(frame); let dt = (now - last) / 1000; last = now; if (!(dt > 0) || dt > 1) dt = 1 / 60; perf.ms = lerp(perf.ms, dt * 1000, .05); perf.fps = 1000 / perf.ms; if (dt > .05) perf.long++; if (paused) return;
-  dt = Math.min(dt, 1 / 24); const t0 = performance.now(); step(dt); lesStep(dt); const t1 = performance.now(); render(); if (SEL) drawPortrait(); if (++perf.t % 6 === 0) words(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);
+  dt = Math.min(dt, 1 / 24); const t0 = performance.now(); step(dt); lesStep(dt); const t1 = performance.now(); drawFrame(); if (SEL && !LAB.view) drawPortrait(); if (++perf.t % 6 === 0) words(); const t2 = performance.now(); perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);
 }
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
 
@@ -2048,8 +2060,9 @@ function startRec() {
   $('#bRec').classList.add('on'); $('#bRec').setAttribute('aria-pressed', 'true'); toastMsg('<span class="dot"></span>Recording 15 seconds');
 }
 function stopRec() { if (!rec) return; rec.mr.stop(); rec = null; $('#bRec').classList.remove('on'); $('#bRec').setAttribute('aria-pressed', 'false'); }
+const drawFrame = () => { if (LAB.view) labRender(); else { render(); if (TL.on) drawTilt(); } };   // a lab's own view (space, inside, a fair test, the young) or the pool
 function photo() {
-  render(); const clean = document.body.classList.contains('clean'), w = canvas.width, h = canvas.height, c = mk(w, h), q = c.getContext('2d'); q.drawImage(canvas, 0, 0);
+  drawFrame(); const clean = document.body.classList.contains('clean'), w = canvas.width, h = canvas.height, c = mk(w, h), q = c.getContext('2d'); q.drawImage(canvas, 0, 0);
   if (!clean) { const s = Math.min(w, h) / 760, pad = 34 * s, band = 150 * s, f = q.createLinearGradient(0, h - band * 1.5, 0, h), out = SH.life.filter(d => SPEC[d.id] && SPEC[d.id].out).map(d => d.n); f.addColorStop(0, 'rgba(4,10,12,0)'); f.addColorStop(1, 'rgba(4,10,12,.88)'); q.fillStyle = f; q.fillRect(0, h - band * 1.5, w, band * 1.5);
     q.fillStyle = '#eef4f0'; q.font = `500 ${12 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .82; q.fillText('DAILIES No. 031 · TIDE POOL', pad, h - pad - 70 * s); q.textAlign = 'right'; q.fillText('dailies-art.github.io', w - pad, h - pad - 70 * s); q.textAlign = 'left'; q.globalAlpha = 1;
     q.font = `400 ${46 * s}px "Instrument Serif", Georgia, serif`; q.fillText(`${SH.n}, ${fm(levM)} m and ${trend > 0 ? 'rising' : 'falling'}`, pad, h - pad - 18 * s); q.font = `400 ${13 * s}px Inter, system-ui, sans-serif`; q.globalAlpha = .8; q.fillText(out.length ? 'Out: ' + out.join(' · ') : 'Everyone is hiding', pad, h - pad + 4 * s); }
@@ -2087,7 +2100,7 @@ addEventListener('keydown', e => {
   if (k === 'Escape') { if (infoEl.classList.contains('open')) closeInfo(); else if (glEl.classList.contains('open')) glClose(); else if (sheetOpen()) sheetToggle(false); else if (SEL) closeCard(); return; }
   if (WATCH && k === ' ') { e.preventDefault(); watchHold(); return; } if (WATCH && k === 'Enter') { e.preventDefault(); watchNext(); return; }
   if (/^[1-6]$/.test(k)) { interact(); leaveGuide(); enter(KEYS[+k - 1]); return; }
-  const act = { n: () => { leaveGuide(); goNow(); }, g: () => { leaveGuide(); flowOn(); }, d: () => { leaveGuide(); playDay(); }, o: () => glOpen('out'), w: () => WATCH ? leaveGuide() : watchOn(), l: () => glOpen('goals'), t: () => glOpen('tides'), c: () => glOpen('list'), y: () => glOpen('pools'), e: () => glOpen('design'), s: () => toggleSound(!audio.on), p: photo, r: startRec, h: toggleClean, f: fullscreen, i: () => infoEl.classList.contains('open') ? closeInfo() : openInfo() }[K];
+  const act = { n: () => { leaveGuide(); goNow(); }, g: () => { leaveGuide(); flowOn(); }, d: () => { leaveGuide(); playDay(); }, o: () => glOpen('out'), x: () => glOpen('labs'), w: () => WATCH ? leaveGuide() : watchOn(), l: () => glOpen('goals'), t: () => glOpen('tides'), c: () => glOpen('list'), y: () => glOpen('pools'), e: () => glOpen('design'), s: () => toggleSound(!audio.on), p: photo, r: startRec, h: toggleClean, f: fullscreen, i: () => infoEl.classList.contains('open') ? closeInfo() : openInfo() }[K];
   if (act) { interact(); act(); }
 });
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
@@ -2472,19 +2485,19 @@ function guideGo(i) {
 }
 function goalRefresh() {
   if (!GUIDE.on) { freeBox(); return; }
-  const S = curStep(), id = GUIDE.list[GUIDE.i], k = `Step ${GUIDE.i + 1} of ${GUIDE.list.length} · ${S.name}${GUIDE.ok ? ' ✓' : ''}`;
-  if (GUIDE.ok) { const last = GUIDE.i === GUIDE.list.length - 1; goalSet(k, S.line(), last ? 'Your low tide' : 'Next', WHY[id === 'oct' && !OCT ? 'stone' : id], guideNext, true); return; }
+  const S = curStep(), id = GUIDE.list[GUIDE.i], LB = typeof LABS === 'object' && LABS[GUIDE.mode], k = `${LB ? LB.t + ' · ' : ''}Step ${GUIDE.i + 1} of ${GUIDE.list.length}${LB ? '' : ' · ' + S.name}${GUIDE.ok ? ' ✓' : ''}`;
+  if (GUIDE.ok) { const last = GUIDE.i === GUIDE.list.length - 1; goalSet(k, S.line(), last ? (LB ? (LB.test ? 'Notebook' : 'Done') : 'Your low tide') : 'Next', WHY[id === 'oct' && !OCT ? 'stone' : id], guideNext, true); return; }
   const b = S.btn ? S.btn() : ''; goalSet(k, S.line(), b, WHY[id === 'oct' && !OCT ? 'stone' : id], b ? () => { S.btnFn(); goalRefresh(); } : null, false);
   if (b) sayBtn.classList.add('glow');
 }
 function guideDone() { const S = curStep(); GUIDE.ok = true; const h = S.done(); pillSet(h); SND.bell(W * .4, .8); feel('good'); goalRefresh(); }
-function guideNext() { if (!GUIDE.on || !GUIDE.ok) return; if (GUIDE.i >= GUIDE.list.length - 1) { runEnd(); return; } guideGo(GUIDE.i + 1); }
-function leaveGuide() { if (!GUIDE.on) return; GUIDE.on = false; watchOff(); chipsOff(); pillOff(); LES.on = false; TGO.on = 0; FREE = true; freeBox(); ovSet(null); }
+function guideNext() { if (!GUIDE.on || !GUIDE.ok) return; if (GUIDE.i >= GUIDE.list.length - 1) { if (isLab(GUIDE.mode)) labEnd(); else runEnd(); return; } guideGo(GUIDE.i + 1); }
+function leaveGuide() { if (LAB.view) labView(''); TL.on = 0; if (!GUIDE.on) return; GUIDE.on = false; watchOff(); chipsOff(); pillOff(); LES.on = false; TGO.on = 0; FREE = true; freeBox(); ovSet(null); }
 function guideTick(dt) {
   const S = curStep(); if (!S) return; GUIDE.t += dt;
   if (!GUIDE.ok && S.check()) guideDone();
   if (!GUIDE.ok && !WATCH) { GUIDE.idle += dt; if (GUIDE.idle > 9 && !GUIDE.told) { GUIDE.told = 1; const id = GUIDE.list[GUIDE.i];
-    const h = { low: 'Put a finger on the picture and drag it up.', back: 'Put a finger on the picture and drag it down.', oct: OCT ? 'Put a finger on the octopus and drag it.' : 'Put a finger on the glowing stone and drag it aside.', pool: 'Tap the water in the pool.' }[id]; if (h) pillTip(h, 4200); } }
+    const h = S.hint ? S.hint() : { low: 'Put a finger on the picture and drag it up.', back: 'Put a finger on the picture and drag it down.', oct: OCT ? 'Put a finger on the octopus and drag it.' : 'Put a finger on the glowing stone and drag it aside.', pool: 'Tap the water in the pool.' }[id]; if (h) pillTip(h, 4200); } }
 }
 // the end of a run: the verdict, kept with its name, then the doors
 function runEnd() {
@@ -2569,6 +2582,7 @@ function watchTick(dt) {
   WATCH.t += dt; const id = GUIDE.list[GUIDE.i], t = WATCH.t, f = frR();
   if (GUIDE.ok) { GH.down = false; const b = sayBtn.getBoundingClientRect(); if (t - WATCH.at > 3.2 && ghostTo(b.left + b.width / 2, b.top + b.height / 2, dt)) { if (t - WATCH.at > 4.4) guideNext(); } return; }
   WATCH.at = t;
+  if (isLab(GUIDE.mode)) { labAuto(id, dt, t); return; }
   const drag = dir => {   // the finger on the sea's edge, then up (or down) to the turn
     const x = f.left + W * .82; if (!WATCH.k) { if (ghostTo(x, f.top + edgeY(W * .82), dt) && t > 1) { WATCH.k = 'drag'; WATCH.d0 = t; GH.down = true; WATCH.y0 = GH.y; waterStart(); const end = dir < 0 ? Math.min(WD.a.v, WD.b.v) : Math.max(WD.a.v, WD.b.v); WATCH.dy = (end - WD.m0) / (SH.hi - SH.lo) * dragPx() + dir * 8; } return; }
     if (WATCH.k === 'drag') { const k = Math.min(1, (t - WATCH.d0) / 3), dy = WATCH.dy * ease(k); waterTo(dy); GH.x = x; GH.y = WATCH.y0 + dy; if (k >= 1) { waterEnd(); GH.down = false; WATCH.k = 'up'; WATCH.up = t; } }
@@ -2632,7 +2646,7 @@ function readDesign() {
   let name = ''; try { name = decodeURIComponent(m[3]).slice(0, 48); } catch (e) {}
   return cleanDesign({ s: m[1], items, name });
 }
-function drawDesign() { drawShells(); }
+function drawDesign() { drawShells(); drawSpat(); }
 function designLoad() { PLACED.length = 0; SHELLS.length = 0; }
 function designGrab(I) { return DES.on && I.design && I.role !== 'stone'; }
 function designDrop(I) { }
@@ -2641,6 +2655,7 @@ function designDrop(I) { }
 let GLM = '';
 const DOORS = () => [
   { t: 'Another shore', s: 'Pick a shore and a real low tide, move the octopus, add to the pool, bring the sea back: five steps.', fn: () => guideStart('again') },
+  { t: 'Labs: go further in', s: 'Why the tide, inside three animals, fair tests with a notebook, tip the pool, and the next generation.', fn: () => glOpen('labs') },
   { t: 'Design your pool', s: 'Choose what goes in, three things at a time, then run the tide and watch who settles where.', fn: () => desStart(FRIENDD) },
   { t: 'Free play', s: 'The real tide runs by itself, sped up. Drag it, tap anyone, move the octopus.', fn: () => { glClose(); FREE = true; if (MODE !== 'flow') setMode('flow'); freeBox(); } },
 ];
@@ -2677,12 +2692,13 @@ function glOpen(m, refresh) {
     h = `${X}<div class="kk">SIX REAL SHORES</div><h2>Shores</h2><ul>${SHORES.map((x, i) => `<li class="${x === SH ? 'ok' : ''}"><button data-s="${x.id}"><i>${i + 1}</i><span><b style="font-weight:400;color:var(--ink)">${esc(x.n)}</b>, ${esc(x.where)} · ${(x.hi - x.lo).toFixed(2)} m range${octOf(x) ? '' : ' · no octopus'}</span></button></li>`).join('')}</ul>`;
   } else if (m === 'out') {
     h = `${X}<div class="kk">${esc(s.n.toUpperCase())} · ${hhmm(shoreMs, tz)}</div><h2>Who’s out</h2><ul>${KINDS(s).map(d => { const S = SPEC[d.id], o = S && S.out; return `<li class="${o ? 'out ok' : ''}"><button data-c="${d.id}"><i>${o ? '●' : '○'}</i><span>${esc(d.n)}: ${esc(lc(S ? S.doing : ''))}</span></button></li>`; }).join('')}</ul>`;
+  } else if (m === 'labs' || m === 'notebook') { h = labPanel(m);
   } else if (m === 'list') {
     h = `${X}<div class="kk">THE ROCK-POOLER’S LIST · THIS DEVICE</div><h2>Who you met</h2>` + [SH, ...SHORES.filter(x => x !== SH)].map(x => { const K = KINDS(x), n = K.filter(d => J.found[`${x.id}:c:${d.id}`]).length;
       return `<h3>${esc(x.n.toUpperCase())} · ${n} OF ${K.length}</h3><ul>${K.map(d => { const ok = J.found[`${x.id}:c:${d.id}`]; return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : '·'}</i><span>${ok || x === SH ? esc(d.n) : '…'}${d.special ? ' · only here' : ''}</span></li>`; }).join('')}</ul>`; }).join('');
   }
   glEl.innerHTML = h; glEl.classList.add('open'); glEl.setAttribute('aria-hidden', 'false'); glEl.inert = false;
-  glEl.querySelector('.x').onclick = glClose;
+  glEl.querySelector('.x').onclick = glClose; if (m === 'labs' || m === 'notebook') labBind();
   const cv = glEl.querySelector('#glCurve'); if (cv) curve(cv, TURNS.d0, TURNS.d1);
   glEl.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { interact(); feel('tap'); DOORS()[+b.dataset.d].fn(); });
   glEl.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { interact(); feel('tap'); leaveGuide(); DES.on = false; glClose(); enter(b.dataset.s); listBadge(); freeBox(); });
@@ -2733,7 +2749,7 @@ function lesStep(dt) {
   if (TGO.on) { TGO.t += dt; const k = Math.min(1, TGO.t / TGO.d); MOON.ms = TGO.a + (TGO.b - TGO.a) * ease(k); if (MODE !== 'pull') setMode('pull'); if (k >= 1) { TGO.on = 0; feel('step'); if (GUIDE.on) goalRefresh(); } }
   if (WD.on && GUIDE.idle !== undefined) GUIDE.idle = 0;
   if (WD.on && (!pillTmp || (T * 10 | 0) % 5 === 0)) pillTip(tideLine(), 900);
-  shellStep(dt); watchPred(dt); watchTick(dt); desTick(dt);
+  shellStep(dt); watchPred(dt); watchTick(dt); desTick(dt); labTick(dt);
   if (GUIDE.on) guideTick(dt);
   ovFrame(dt);
   if (document.body.classList.contains('idle') && GUIDE.on) wake();
@@ -2817,6 +2833,702 @@ function lunitidal() {
 const moonDragTo = dx => pullT(dx / Math.max(320, W) * LDAY);
 // the Moon's glint on the water at night: where its light would reflect, toward the top of the picture, as it would to someone standing at the pool
 function moonGlint() { const M = moonState(); if (M.alt <= 0 || M.sun > -4) return null; const a = (M.az - Math.PI) * .5; return { x: W * (.5 + clamp(a / Math.PI, -.45, .45)), y: CAMY + HS * (.2 + .35 * (1 - M.alt / (Math.PI / 2))), k: clamp(M.frac * 1.4, .15, 1) * clamp(M.alt * 3, 0, 1) }; }
+
+// ───────────────────────────────────────────── the labs (15 December 2026): four ways further in, each its own guided path under Menu, Labs
+// 1 Inside: out to the Earth, the Moon and the Sun (why the tide), then into a barnacle, a limpet and an anemone, each with a gauge of its time out
+//   of water. 2 Fair tests: two pools side by side, one thing changed, predict first, months run fast, a chart, a line in the Lab notebook.
+// 3 Your body is the input: tilt the phone and the pool tips and sloshes; two fingers turn the Moon. 4 Full circle: the young drift, settle head
+//   down and cement, and the next pool is settled by who lands where. Every lab starts at its own Step 1; Just watch plays each one.
+const LAB = { view: '', fade: 1, key: '', t: 0, test: null };
+const LABS = {
+  tides: { t: 'Why the tide', s: 'Out to the Earth, the Moon and the Sun: the two bulges, springs and neaps, and this shore’s real range.', steps: ['t-out', 't-bulge', 't-spring', 't-neap', 't-real'] },
+  inside: { t: 'Inside three animals', s: 'How a barnacle feeds with its legs, how a limpet clamps to its home scar, how an anemone shuts. A gauge of each one’s time out of water.', steps: ['i-barn', 'i-limp', 'i-anem'] },
+  tilt: { t: 'Tip the pool', s: 'Tilt your phone and the water tips and sloshes; the anemones shut, the hermit crabs pull in.', steps: ['b-tilt', 'b-slosh', 'b-still'] },
+  young: { t: 'The next generation', s: 'Let your barnacles’ young go: they drift, moult, settle head down and cement. Who lands where makes the next pool.', steps: ['l-release', 'l-grow', 'l-steer', 'l-settle', 'l-next'] },
+};
+const TESTS = {   // the fair tests. Each end point is what the study found; the shape of each curve between is this page's estimate.
+  'test-star': { t: 'No sea stars', who: 'Paine, Mukkaw Bay, Washington, from 1963', a: 'Sea stars left', b: 'Sea stars taken away', mo: 36, unit: 'months',
+    q: 'Take the sea stars away. What holds the rock?', o: ['Mussels take it over', 'More kinds move in', 'Nothing changes'], ans: 0,
+    why: 'The ochre sea star eats mussels. Without it, young barnacles settled first, then mussels crowded out the rest: 15 kinds holding the rock became 8.',
+    src: 'https://doi.org/10.1086/688045', sp: ['alga', 'goose', 'barn', 'mus'], star: [1, 0],
+    A: { alga: [[0, .26]], goose: [[0, .12]], barn: [[0, .18]], mus: [[0, .16]] },
+    B: { alga: [[0, .26], [6, .08], [36, .02]], goose: [[0, .12], [12, .16], [24, .12], [36, .06]], barn: [[0, .18], [4, .55], [12, .5], [24, .18], [36, .05]], mus: [[0, .16], [12, .22], [24, .55], [36, .84]] },
+    kinds: [[[0, 15]], [[0, 15], [6, 14], [18, 11], [36, 8]]] },
+  'test-graze': { t: 'No grazers', who: 'Lubchenco, high tide pools, New England, 1970s', a: 'Periwinkles left', b: 'Periwinkles taken away', mo: 12, unit: 'months',
+    q: 'Take the periwinkles out of a pool. What grows?', o: ['One weed covers it', 'The pool stays bare', 'Many kinds of weed'], ans: 0,
+    why: 'Periwinkles eat the fast green weed they like best. With none, that weed outgrows the rest and covers the pool; a middling number of snails left the most kinds of weed.',
+    src: 'https://doi.org/10.1086/283250', sp: ['chond', 'brown', 'ulva'], snail: [8, 0],
+    A: { chond: [[0, .3], [12, .36]], brown: [[0, .16], [12, .2]], ulva: [[0, .12], [12, .08]] },
+    B: { chond: [[0, .3], [6, .2], [12, .08]], brown: [[0, .16], [6, .1], [12, .04]], ulva: [[0, .12], [3, .4], [8, .78], [12, .86]] } },
+  'test-shade': { t: 'Shade', who: 'Bertness, young acorn barnacles high on the shore, New England, 1989', a: 'In shade', b: 'In the sun', mo: 6, unit: 'months',
+    q: 'Young barnacles high on the shore, one patch shaded. Where do more live?', o: ['More live in the shade', 'More live in the sun', 'No difference'], ans: 0,
+    why: 'Out of the water in summer sun the rock and the young barnacles on it overheat and dry. Shade kept them cooler, and far more lived.',
+    src: 'https://polydora.github.io/General-ecology/Literature/bertness1989%20Semibalanus.pdf', sp: ['barn'], shade: [1, 0],
+    A: { barn: [[0, .7], [3, .62], [6, .55]] }, B: { barn: [[0, .7], [2, .5], [4, .22], [6, .1]] } },
+  'test-height': { t: 'High or low', who: 'Connell, two barnacles, Millport, Scotland, 1954 to 1955', a: 'High on the shore', b: 'Low on the shore', mo: 12, unit: 'months',
+    q: 'Young of two barnacles on a high stone and a low one. Who holds the low stone?', o: ['The small Chthamalus', 'The big Balanus', 'They share it'], ans: 1,
+    why: 'High up, the big Balanus dries out and the small Chthamalus lives. Low down, Balanus grows faster and crushes, smothers or undercuts Chthamalus: the bottom of each one’s zone is set by others, the top by drying.',
+    src: 'https://doi.org/10.2307/1933500', sp: ['chth', 'barn'],
+    A: { chth: [[0, .3], [12, .34]], barn: [[0, .4], [4, .2], [8, .05], [12, .03]] }, B: { chth: [[0, .3], [4, .18], [8, .06], [12, .02]], barn: [[0, .4], [6, .62], [12, .78]] } },
+};
+for (const k in TESTS) LABS[k] = { t: TESTS[k].t, s: TESTS[k].who, steps: ['f-guess', 'f-run', 'f-note'], test: 1 };
+for (const k in LABS) RUNS[k] = LABS[k].steps;
+const SPN = { alga: 'Seaweeds', goose: 'Goose barnacles', barn: 'Acorn barnacles', mus: 'Mussels', chond: 'Irish moss (red)', brown: 'Brown weeds', ulva: 'Green weed', chth: 'Chthamalus' };
+const SPC = { alga: '#8a6a3a', goose: '#b8a890', barn: '#e4ded2', mus: '#3a4a7a', chond: '#8a2f3c', brown: '#7a6428', ulva: '#6fc24a', chth: '#9a8a74' };
+const isLab = m => !!LABS[m];
+const lab = () => GUIDE.on && isLab(GUIDE.mode);
+
+// ───────────────────────────────────────────── kept: the notebook, which labs you finished, and the young that settled (per shore)
+function cleanLab(o) {
+  const L = { note: [], done: {}, spat: {} }; if (!isObj(o)) return L;
+  if (Array.isArray(o.note)) L.note = o.note.slice(0, 60).filter(n => isObj(n) && TESTS[n.k] && Number.isFinite(n.g) && n.g >= 0 && n.g <= 2 && Number.isFinite(n.t) && n.t > 1.7e12 && n.t < Date.now() + 864e5).map(n => ({ k: n.k, g: clamp(n.g | 0, 0, 2), ok: n.ok === true, t: n.t, s: KEYS.includes(n.s) ? n.s : '' }));
+  if (isObj(o.done)) for (const k of Object.keys(LABS)) if (o.done[k] === 1) L.done[k] = 1;
+  if (isObj(o.spat)) for (const s of KEYS) if (Array.isArray(o.spat[s])) { const a = o.spat[s].slice(0, 80).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])).map(p => [clamp(+p[0], 0, 1), clamp(+p[1], 0, 1), clamp((p[2] | 0) || 1, 1, 99)]); if (a.length) L.spat[s] = a; }
+  return L;
+}
+J.lab = cleanLab(EMBED ? null : (rd(STORE) || {}).lab);
+GOALS.push({ id: 'lab', h: 'Run a fair test and note it', ok: () => J.lab.note.length > 0 }, { id: 'gen', h: 'Settle a new generation in your pool', ok: () => Object.keys(J.lab.spat).length > 0 });
+goalsWas = goalCount();
+
+// ───────────────────────────────────────────── starting and leaving a lab
+function labStart(key, watch) {
+  if (EMBED || !LABS[key]) return; closeMenus(); glClose(); closeInfo(); if (DES.on) DES.on = false;
+  LAB.key = key; LAB.test = TESTS[key] || null; guideStart(key);
+  if (watch) { WATCH = { t: 0, k: '', hold: false, at: 0, chain: watch === 'all' ? labChain() : null }; GH.a = 0; $('#bWatch').setAttribute('aria-pressed', 'true'); pillTip('<b>Just watch.</b> Tap anywhere to pause; Menu, Just watch, to stop.', 3600); }
+  start();
+}
+const labChain = () => ['tides', 'inside', 'test-star', 'tilt', 'young'];
+function labView(v) {
+  if (LAB.view === v) return; const was = LAB.view; LAB.view = v; LAB.fade = v && !was ? 0 : 1; LAB.t = 0; document.body.classList.toggle('lab', !!v);
+  if (v) { closeCard(); CAMY = camTo = 0; } TL.on = 0; TLT.on = 0; TLT.sx = TLT.sy = 0;
+}
+function labEnd() {
+  const k = GUIDE.mode; J.lab.done[k] = 1; saveJ(); goalCheck(); const w = WATCH, chain = w && w.chain; GUIDE.on = false; LES.on = false; chipsOff(); pillOff(); ovSet(null);
+  if (w) { watchOff(); }
+  labView(''); FREE = true; freeBox();
+  if (chain) { const i = chain.indexOf(k); if (i >= 0 && i < chain.length - 1) { setTimeout(() => labStart(chain[i + 1], 'all'), 900); return; } }
+  glOpen(TESTS[k] ? 'notebook' : 'labs');
+}
+// every way out of a guided path leaves the lab view too
+
+// ───────────────────────────────────────────── the lab views are drawn into the same canvas (photos and clips catch them)
+const LG = () => { const cl = document.body.classList.contains('clean'), top = cl ? 16 : 76, bot = cl ? H - 12 : Math.min(H - 12, HS + 44);   /* above the pill and the goal box */ return { top, bot, cx: W / 2, cy: (top + bot) / 2, h: bot - top }; };
+const STARS = (() => { const r = mulberry32(31), a = []; for (let i = 0; i < 170; i++) a.push([r(), r(), r() * r() * 1.5 + .3, r()]); return a; })();
+function labRender() {
+  const k = LAB.fade; if (k < 1) render();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = k; ctx.globalCompositeOperation = 'source-over';
+  if (LAB.view === 'space') drawSpace(); else if (LAB.view === 'inside') drawInside(); else if (LAB.view === 'test') drawTest(); else if (LAB.view === 'young') drawYoung();
+  ctx.globalAlpha = 1;
+  if (!document.body.classList.contains('clean') && !FRAME) { const y0 = HS + 40, g = ctx.createLinearGradient(0, y0, 0, H); g.addColorStop(0, 'rgba(6,12,14,0)'); g.addColorStop(.4, 'rgba(6,12,14,.6)'); g.addColorStop(1, 'rgba(6,12,14,.9)'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, H - y0); }
+}
+function labTick(dt) {
+  if (LAB.view) { LAB.fade = Math.min(1, LAB.fade + dt / .7); LAB.t += dt; }
+  if (LAB.view === 'space') skyTick(dt); else if (LAB.view === 'inside') inTick(dt); else if (LAB.view === 'test') testTick(dt); else if (LAB.view === 'young') youngTick(dt);
+  tiltTick(dt);
+}
+const lbl = (g, s, x, y, al = 'left', a = .8, sz = 11) => { g.font = `400 ${sz}px ${'"IM Fell English SC", "Instrument Serif", Georgia, serif'}`; const w = g.measureText(s).width, o = al === 'left' ? 0 : al === 'right' ? w : w / 2; x = clamp(x - o, 8, Math.max(8, W - 8 - w)) + o; g.textAlign = al; g.fillStyle = `rgba(238,244,240,${a})`; g.fillText(s, x, y); g.textAlign = 'left'; };
+const serif = (g, s, x, y, sz = 17, al = 'left', c = 'rgba(238,244,240,.95)') => { g.font = `400 ${sz}px "Instrument Serif", Georgia, serif`; const w = g.measureText(s).width; if (w > W - 24) { sz *= (W - 24) / w; g.font = `400 ${sz}px "Instrument Serif", Georgia, serif`; } g.textAlign = al; g.fillStyle = c; g.fillText(s, x, y); g.textAlign = 'left'; };
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+// ───────────────────────────────────────────── 1a. why the tide: the Earth from above the North Pole, the Moon round it, the Sun far off to the right
+// The sea is drawn as the equilibrium tide: the Moon's pull and the Sun's (about half as strong, NOAA) each raise two bulges, one facing and one
+// opposite, of height P2(cos θ) = (3cos²θ − 1)/2 of their angle. Drawn about a million times higher than they are.
+const SKY = { ma: 0, turned: 0, rot: 0, z: 1, tapped: 0, tw: null, drag: 0, lastTick: 0 };
+const P2 = c => (3 * c * c - 1) / 2;
+const conAmp = n => { const c = SH.st.con.find(x => x[0] === n); return c ? c[1] : 0; };
+const conG = n => { const c = SH.st.con.find(x => x[0] === n); return c ? c[2] : 0; };
+// the range from high to low the gauge's two biggest waves give at a Moon angle φ from the Sun: M2 and S2 add at new and full Moon, and part at the quarters
+const rangeAt = phi => 2 * Math.sqrt(Math.max(0, conAmp('M2') ** 2 + conAmp('S2') ** 2 + 2 * conAmp('M2') * conAmp('S2') * Math.cos(2 * phi)));
+const tideAge = () => wrapA((conG('S2') - conG('M2')) * Math.PI / 180) * 180 / Math.PI / (30 - 28.9841042);   // hours spring tides come after new and full Moon here
+function skyGeo() { const g = LG(), R = Math.min(W * .98, g.h); return { ...g, RE: R * .14, RO: Math.min(R * .41, W * .42), RM: R * .14 * .273 }; }
+let EARTH = null, MOONS = null;
+function sphereSprite(R, kind) {
+  const k = Math.max(8, Math.round(R * DPR)), c = mk(k * 2 + 2, k * 2 + 2), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = im.data;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    const nx = (x - k - 1) / k, ny = (y - k - 1) / k, r2 = nx * nx + ny * ny; if (r2 > 1) continue; const z = Math.sqrt(1 - r2), o = (y * c.width + x) * 4, rr = Math.sqrt(r2);
+    let col;
+    if (kind === 'earth') { // an ocean world from above the pole: the Arctic ice in the middle, clouds in bands, the limb hazy blue
+      const a = Math.atan2(ny, nx), cl = fbm(nx * 3.2 + 7 + Math.cos(a * 3) * .3, ny * 3.2 + 2, 4), band = .5 + .5 * Math.sin(rr * 13 + fbm(nx * 2, ny * 2, 2) * 6);
+      const ice = smst(.36, .24, rr + (fbm(nx * 6 + 3, ny * 6, 3) - .5) * .18);
+      col = mixc([24, 74, 132], [16, 46, 96], rr * .8); col = mixc(col, [236, 242, 246], ice * .95);
+      const cw = clamp((cl - .5) * 2.6 + band * .35 - .25, 0, 1) * (1 - ice * .6); col = mixc(col, [244, 246, 250], cw * .85);
+      col = mixc(col, [150, 190, 235], Math.pow(1 - z, 3) * .7);
+    } else { const m = fbm(nx * 2.4 + 11, ny * 2.4 + 5, 4), cr = fbm(nx * 9, ny * 9, 3); col = mixc([196, 194, 186], [118, 116, 112], smst(.48, .62, m)); col = shade(col, (cr - .5) * .25); }
+    const l = .62 + .38 * Math.pow(z, .5); D[o] = col[0] * l; D[o + 1] = col[1] * l; D[o + 2] = col[2] * l; D[o + 3] = 255 * clamp((1 - rr) * k * 1.5, 0, 1);
+  }
+  g.putImageData(im, 0, 0); return { c, k };
+}
+function sunLight(g, x, y, R) {   // the night side: away from the Sun, which is to the right
+  const gr = g.createLinearGradient(x - R, 0, x + R, 0); gr.addColorStop(0, 'rgba(2,6,16,.9)'); gr.addColorStop(.45, 'rgba(2,6,16,.82)'); gr.addColorStop(.55, 'rgba(2,6,16,.3)'); gr.addColorStop(.72, 'rgba(2,6,16,.06)'); gr.addColorStop(1, 'rgba(2,6,16,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R + .5, 0, TAU); g.fill();
+}
+function skyEnter() { const M = moonAt(realNow()); SKY.ma = M.phase * TAU; SKY.turned = 0; SKY.tapped = 0; SKY.z = 0; SKY.zt = 1; }
+function skyTick(dt) {
+  SKY.rot += dt * TAU / 24; SKY.z += ((SKY.zt ?? 1) - SKY.z) * (1 - Math.exp(-dt * 2.2)); if (Math.abs(SKY.z - SKY.zt) < .002) SKY.z = SKY.zt;
+  const st = Math.floor(SKY.ma / (TAU / 24)); if (st !== SKY.lastTick) { if (SKY.drag && audio.on) houseTick(audio.A, audio.m, 0, .8); if (SKY.drag) feel('soft'); SKY.lastTick = st; }
+}
+function seaR(th, G) { const ma = SKY.ma; return G.RE * (1.07 + .12 * (P2(Math.cos(th - ma)) + .46 * P2(Math.cos(th))) / 1.46); }
+function drawSpace() {
+  const G = skyGeo(), g = ctx, z = SKY.z, sc = 1 + 6 * (1 - z) * (1 - z), RE = G.RE * sc, cx = G.cx, cy = G.cy;
+  const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H)); bg.addColorStop(0, '#0b1424'); bg.addColorStop(1, '#03060c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (const [sx, sy, r, tw] of STARS) { g.fillStyle = `rgba(230,236,255,${.25 + .5 * tw * (.7 + .3 * Math.sin(T * 1.3 + tw * 9))})`; g.fillRect(sx * W, sy * H, r, r); }
+  // the Sun, far off to the right: its glow, and its light crossing the picture
+  const sg = g.createRadialGradient(W + 40, cy, 0, W + 40, cy, W * .55); sg.addColorStop(0, 'rgba(255,236,190,.95)'); sg.addColorStop(.2, 'rgba(255,214,150,.35)'); sg.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
+  g.globalAlpha *= 1; lbl(g, 'THE SUN, FAR OFF', W - 12, cy - W * .2, 'right', .75);
+  if (z > .2) { g.save(); g.globalAlpha *= smst(.2, .8, z); g.strokeStyle = 'rgba(238,244,240,.16)'; g.setLineDash([3, 6]); g.beginPath(); g.arc(cx, cy, G.RO, 0, TAU); g.stroke(); g.setLineDash([]); g.restore(); }
+  // the sea, bulging toward and away from the Moon, with the Sun's smaller pair along the Sun's line
+  g.beginPath(); for (let i = 0; i <= 120; i++) { const th = i / 120 * TAU, r = seaR(th, G) * sc; const x = cx + Math.cos(th) * r, y = cy - Math.sin(th) * r; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath();
+  const wg = g.createRadialGradient(cx, cy, RE * .9, cx, cy, RE * 1.25); wg.addColorStop(0, 'rgba(80,150,220,.9)'); wg.addColorStop(1, 'rgba(120,190,255,.55)'); g.fillStyle = wg; g.fill(); g.strokeStyle = 'rgba(200,230,255,.7)'; g.lineWidth = 1.2; g.stroke();
+  // the Earth, turning once a day (here, once in 24 seconds); the shore you are on marked in gold
+  if (!EARTH || EARTH.R !== Math.round(G.RE)) { EARTH = sphereSprite(G.RE, 'earth'); EARTH.R = Math.round(G.RE); }
+  g.save(); g.translate(cx, cy); g.rotate(-SKY.rot); const ek = RE / EARTH.k * DPR / DPR; g.drawImage(EARTH.c, -RE - ek, -RE - ek, RE * 2 + 2 * ek, RE * 2 + 2 * ek); g.restore();
+  sunLight(g, cx, cy, RE);
+  const sa = SKY.rot + SH.st.lon * Math.PI / 180, sx = cx + Math.cos(sa) * RE * .86, sy = cy - Math.sin(sa) * RE * .86;
+  g.fillStyle = '#ffd88a'; g.shadowColor = 'rgba(255,216,138,.9)'; g.shadowBlur = 8; g.beginPath(); g.arc(sx, sy, 3.2, 0, TAU); g.fill(); g.shadowBlur = 0;
+  if (z > .6) lbl(g, SH.n.toUpperCase(), sx + (Math.cos(sa) > 0 ? -8 : 8), sy + 4, Math.cos(sa) > 0 ? 'right' : 'left', .9);
+  // the Moon, lit from the right as the Earth is
+  if (z > .15) { const mx = cx + Math.cos(SKY.ma) * G.RO, my = cy - Math.sin(SKY.ma) * G.RO; if (!MOONS || MOONS.R !== Math.round(G.RM)) { MOONS = sphereSprite(G.RM, 'moon'); MOONS.R = Math.round(G.RM); }
+    g.save(); g.globalAlpha *= smst(.15, .7, z); g.drawImage(MOONS.c, mx - G.RM - 1, my - G.RM - 1, G.RM * 2 + 2, G.RM * 2 + 2); sunLight(g, mx, my, G.RM);
+    lbl(g, `THE MOON · ${phaseName((SKY.ma / TAU % 1 + 1) % 1).toUpperCase()}`, mx, my + G.RM + 15, 'center', .85); g.restore(); }
+  if (z > .6) { lbl(g, 'SEEN FROM ABOVE THE NORTH POLE · NOT TO SCALE', 14, G.top + 4, 'left', .55, 10); lbl(g, 'THE SEA’S BULGES DRAWN ABOUT A MILLION TIMES TALLER', 14, G.top + 18, 'left', .55, 10); }
+  // the gauge: this shore's range from high to low at this Moon, from its two biggest waves
+  if (z > .6 && !CLEAN) { const lo = rangeAt(Math.PI / 2), hi = rangeAt(0), r = rangeAt(SKY.ma), x0 = 18, x1 = W - 18, y = G.bot - 30, k = hi > lo ? (r - lo) / (hi - lo) : 1;
+    serif(g, `${SH.n}: ${r.toFixed(2)} m from high to low`, x0, y - 14, 18);
+    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x0, y - 3, x1 - x0, 6); const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#5f8fb0'); gr.addColorStop(1, '#ffd88a'); g.fillStyle = gr; g.fillRect(x0, y - 3, (x1 - x0) * k, 6);
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x0 + (x1 - x0) * k, y, 6, 0, TAU); g.fill();
+    lbl(g, `NEAP ${lo.toFixed(2)} M`, x0, y + 18, 'left', .7, 10); lbl(g, `SPRING ${hi.toFixed(2)} M`, x1, y + 18, 'right', .7, 10); lbl(g, 'M2 + S2 AT THE GAUGE', (x0 + x1) / 2, y + 18, 'center', .5, 10); }
+}
+function moonScr() { const G = skyGeo(); return { x: G.cx + Math.cos(SKY.ma) * G.RO, y: G.cy - Math.sin(SKY.ma) * G.RO, r: G.RM * 2.2 + 14 }; }
+function moonTurn(d) { SKY.ma = (SKY.ma + d) % TAU; if (SKY.ma < 0) SKY.ma += TAU; SKY.turned += Math.abs(d); }
+const aligned = (a, tol = .2) => Math.min(Math.abs(wrapA(a)), Math.abs(wrapA(a - Math.PI))) < tol;
+const quarter = (a, tol = .2) => Math.min(Math.abs(wrapA(a - Math.PI / 2)), Math.abs(wrapA(a + Math.PI / 2))) < tol;
+function realSpring() {   // the next 30 days here: the biggest and smallest rise or fall, and when, from the gauge's full set of waves
+  const now = realNow(), E = TIDE.hilo(SH.tide, now, now + 30 * 864e5); let big = null, small = null;
+  for (let i = 1; i < E.length; i++) { const d = Math.abs(E[i].v - E[i - 1].v), lo = E[i].hi ? E[i - 1] : E[i]; if (!big || d > big.d) big = { d, t: lo.t, lo };
+    // the smallest of each day's biggest: a neap day
+  }
+  const days = {}; for (let i = 1; i < E.length; i++) { const d = Math.abs(E[i].v - E[i - 1].v), k = ymdAt(E[i].t, SH.tz); if (!days[k] || d > days[k].d) days[k] = { d, t: E[i].t }; }
+  for (const k in days) if (!small || days[k].d < small.d) small = days[k];
+  return { big, small };
+}
+
+// ───────────────────────────────────────────── 1b. inside: a barnacle, a limpet, an anemone, cut in half; the water rises and falls over each
+const IN = { who: 'barn', w: 0, wt: 0, drag: null, sweep: 0, sweeps: 0, open: 0, lx: 0, lst: 'home', clamp: 1, trail: 0, shut: 0, tapT: -9, out: 0, plank: [] };
+const ZTOP = { high: .9, mid: .62, low: .36, pool: -1 };
+const EMC = {};
+function emersion(d) {   // hours out of water at the top of its zone here: this low and the longest in the next four weeks (the tide gauge's own constants)
+  const k = SH.id + d.id; if (EMC[k]) return EMC[k]; const zt = ZTOP[d.zone] ?? .6; if (zt < 0) return EMC[k] = { pool: 1 };
+  const h = zToM(zt), now = realNow(); let cur = 0, best = 0, next = 0, inside = false, n0 = 0;
+  for (let i = 0; i < 4 * 7 * 144; i++) { const t = now + i * 6e5, out = tideAt(t) < h; if (out) { cur += 10; if (!inside) { inside = true; } } else if (inside) { inside = false; if (!next && n0 === 0) next = cur; n0++; best = Math.max(best, cur); cur = 0; } }
+  best = Math.max(best, cur); return EMC[k] = { h, next: next || cur, best };
+}
+const hrsMin = m => `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')} min`;
+const DRY = { barn: [.012, 'sealed behind its door plates'], limp: [.02, 'clamped to its scar'], anem: [.05, 'closed, holding water in its body'] };   // water lost an hour while shut, as a share (this page's estimate)
+function inKind(r) { return SH.life.find(d => d.role === r) || SHORES[0].life.find(d => d.role === r); }
+function inGeo() { const g = LG(), base = g.bot - 134, S = Math.min(W * .9, (base - g.top - 30) * 1.15, 400); return { ...g, S, x: W / 2, base, top: g.top + 10 }; }
+function inEnter(who, w) { IN.who = who; IN.w = IN.wt = w; IN.sweep = 0; IN.sweeps = 0; IN.open = w > .8 ? 1 : 0; IN.lx = who === 'limp' && w > .5 ? .8 : 0; IN.lst = who === 'limp' && w > .5 ? 'graze' : 'home'; IN.clamp = IN.lst === 'home' ? 1 : 0; IN.trail = IN.lx; IN.shut = 0; IN.out = 0; IN.tapT = -9;
+  IN.plank = []; const r = mulberry32(5); for (let i = 0; i < 26; i++) IN.plank.push({ x: r(), y: r(), s: .6 + r() * 1.2, a: r() * TAU }); }
+function inTick(dt) {
+  const G = inGeo(); IN.w += (IN.wt - IN.w) * (1 - Math.exp(-dt * 4));
+  const cov = IN.w > .72;
+  if (IN.who === 'barn') { IN.open += ((cov ? 1 : 0) - IN.open) * (1 - Math.exp(-dt * (cov ? 1.6 : 3))); if (IN.open > .8) { const p = IN.sweep; IN.sweep += dt * 1.1; if (Math.floor(IN.sweep) > Math.floor(p)) { IN.sweeps++; feel('soft'); if (IN.sweeps === 1) SND.feed(W / 2); } } }
+  if (IN.who === 'limp') { const sp = dt * .16;
+    if (IN.lst === 'graze') { if (!cov) IN.lst = 'back'; else { IN.lx = Math.min(.8, IN.lx + sp * .5); IN.trail = Math.max(IN.trail, IN.lx); } IN.clamp = Math.max(0, IN.clamp - dt); }
+    if (IN.lst === 'back') { IN.lx = Math.max(0, IN.lx - sp * 1.6); if (IN.lx <= 0) { IN.lst = 'home'; SND.home(W / 2); feel('step'); } }
+    if (IN.lst === 'home') IN.clamp = Math.min(1, IN.clamp + dt * 1.4); }
+  if (IN.who === 'anem') { const want = cov && LAB.t - IN.tapT > 14 ? 1 : 0; IN.open += (want - IN.open) * (1 - Math.exp(-dt * (want ? .7 : 2.2))); if (IN.open < .15) IN.shut = 1; }
+  if (IN.w < .5) IN.out += dt * 20; else IN.out = Math.max(0, IN.out - dt * 60);   // minutes out of water, run fast: a second is twenty minutes
+  for (const p of IN.plank) { p.a += dt * .7; p.x += Math.cos(p.a) * dt * .004; p.y += Math.sin(p.a * 1.3) * dt * .004; if (IN.who === 'barn' && IN.open > .8) { const dx = .5 - p.x, dy = .42 - p.y; p.x += dx * dt * .25; p.y += dy * dt * .25; if (Math.hypot(dx, dy) < .03) { p.x = Math.random(); p.y = Math.random() * .3; } } }
+}
+function rockBand(g, G, y0) {   // the rock in section: its surface (with the limpet's scar pressed in), grain and a few pits
+  const C = ROCK[SH.id] || ROCK.neah, b1 = hex(C.base), b2 = hex(C.b2), k = SH.id + W + 'x' + H + '|' + Math.round(y0);
+  if (!RB.c || RB.k !== k) { RB.k = k; const sc = .5, w = Math.ceil(W), h = Math.ceil(H - y0 + 30), c = RB.c = mk(w * sc, h * sc), q = c.getContext('2d'), im = q.createImageData(c.width, c.height), D = im.data;   // half resolution: grain enough, and quick to make
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const u = x / sc, v = y / sc, n = fbm(u * .018, v * .03, 4), f = fbm(u * .12 + 7, v * .12, 2), dk = clamp(v / 160, 0, 1);
+      let col = mixc(b2, b1, smst(.35, .7, n)); col = shade(col, (f - .5) * .35 - dk * .45); const o = (y * c.width + x) * 4; D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255; }
+    q.putImageData(im, 0, 0); }
+  g.save(); g.beginPath(); g.moveTo(-2, H + 2); for (let x = -2; x <= W + 6; x += 4) g.lineTo(x, y0 + surfDip(x) + (fbm(x * .03, 3.3, 2) - .5) * 3); g.lineTo(W + 6, H + 2); g.closePath(); g.clip();
+  g.drawImage(RB.c, 0, y0 - 6, W, H - y0 + 36); const sh = g.createLinearGradient(0, y0 - 4, 0, y0 + 16); sh.addColorStop(0, 'rgba(255,255,255,.16)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(0, y0 - 6, W, 24); g.restore();
+}
+const RB = { c: null, k: '' };
+let surfDip = () => 0;
+function waterOver(g, G, wy) { if (wy > H) return; const gr = g.createLinearGradient(0, wy, 0, G.bot); gr.addColorStop(0, 'rgba(90,160,170,.22)'); gr.addColorStop(1, 'rgba(30,80,96,.38)'); g.fillStyle = gr; g.fillRect(0, wy, W, H - wy);
+  g.strokeStyle = 'rgba(230,248,250,.75)'; g.lineWidth = 1.4; g.beginPath(); for (let x = 0; x <= W; x += 8) { const y = wy + Math.sin(x * .05 + T * 2) * 1.6; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+function drawInside() {
+  const G = inGeo(), g = ctx; const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#a9bfc2'); bg.addColorStop(.55, '#7d999d'); bg.addColorStop(1, '#2c3a3c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const wy = lerp(G.base + 40, G.top + 24, IN.w), S = G.S;
+  surfDip = IN.who === 'limp' ? x => { const d = (x - (G.x - S * .2)) / (S * .3); return Math.abs(d) < 1 ? 5 * (1 - d * d) : 0; } : () => 0;
+  rockBand(g, G, G.base);
+  for (const p of IN.plank) { const x = p.x * W, y = G.top + p.y * (G.base - G.top); if (y > wy) { g.fillStyle = 'rgba(240,250,235,.6)'; g.beginPath(); g.arc(x, y, p.s, 0, TAU); g.fill(); } }
+  if (IN.who === 'barn') drawBarnCut(g, G); else if (IN.who === 'limp') drawLimpCut(g, G); else drawAnemCut(g, G);
+  waterOver(g, G, wy);
+  if (!CLEAN) inGauge(g, G);
+}
+function taper(g, P, w0, w1) {   // a limb or tentacle: a path along the points P, w0 wide at its root and w1 at its tip
+  const n = P.length, A = [], B = [];
+  for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = lerp(w0, w1, i / (n - 1)) / 2; A.push([P[i][0] - dy / l * w, P[i][1] + dx / l * w]); B.push([P[i][0] + dy / l * w, P[i][1] - dx / l * w]); }
+  g.beginPath(); g.moveTo(A[0][0], A[0][1]); for (const p of A) g.lineTo(p[0], p[1]); const t = P[n - 1]; g.quadraticCurveTo(t[0] + (t[0] - P[n - 2][0]) * .6, t[1] + (t[1] - P[n - 2][1]) * .6, B[n - 1][0], B[n - 1][1]); for (let i = n - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.closePath();
+}
+function curl(x, y, a, len, c, n = 16) { const P = [[x, y]]; for (let j = 0; j < n; j++) { a += c * (1 + j / n); x += Math.cos(a) * len / n; y += Math.sin(a) * len / n; P.push([x, y]); } return P; }
+function drawBarnCut(g, G) {
+  // a barnacle cut down the middle: a cone of wall plates cemented to the rock, door plates on top, and inside, lying on its back with its head
+  // glued down, the animal, its six pairs of legs (cirri) curled in or, under water, swept out through the doors as a net
+  const S = G.S, x = G.x, b = G.base, B = S * .4, Hb = S * .36, top = b - Hb, o = S * .12, tb = S * .085, tt = S * .03, op = IN.open, d = inKind('barnacle'), c = hex((ART[d.id] || {}).col || '#ddd6c8');
+  const outerC = s => [x + s * B, b, x + s * B * .88, b - Hb * .38, x + s * (o + tt) * 1.3, top + Hb * .16, x + s * (o + tt), top];
+  const innerC = s => [x + s * o, top, x + s * o * 1.2, top + Hb * .22, x + s * (B - tb) * .9, b - Hb * .36, x + s * (B - tb), b - 4];
+  const bez = (P, first) => { if (first) g.moveTo(P[0], P[1]); else g.lineTo(P[0], P[1]); g.bezierCurveTo(P[2], P[3], P[4], P[5], P[6], P[7]); };
+  // cement and the base plate
+  g.fillStyle = 'rgba(214,160,70,.9)'; g.beginPath(); g.ellipse(x, b + 1, B * .96, 3.5, 0, 0, TAU); g.fill();
+  g.fillStyle = rgba(shade(c, -.1), 1); g.fillRect(x - B + tb * .6, b - 4, (B - tb * .6) * 2, 4);
+  // the mantle cavity: the dark room inside the plates; a little sea water kept in it while shut
+  const cav = g.createLinearGradient(0, top, 0, b); cav.addColorStop(0, '#4a3a36'); cav.addColorStop(1, '#2c2220'); g.fillStyle = cav;
+  const iL = innerC(-1), iR = innerC(1); g.beginPath(); g.moveTo(iL[6], iL[7]); g.bezierCurveTo(iL[4], iL[5], iL[2], iL[3], iL[0], iL[1]); bez(iR, false); g.closePath(); g.fill();
+  if (op < .6) { g.save(); g.clip(); g.fillStyle = `rgba(90,160,180,${.4 * (1 - op / .6)})`; g.fillRect(x - B, top + Hb * .18, B * 2, Hb); g.restore(); }
+  // the body: head down on the base, a soft pink mass, its back (the thorax) curving up toward the doors
+  const by = b - Hb * .18, bs = S * .1; const bg = g.createRadialGradient(x - bs * .3, by - bs * .4, 2, x, by, bs * 1.3); bg.addColorStop(0, '#f2cdb6'); bg.addColorStop(.7, '#c98d74'); bg.addColorStop(1, '#9a5e4c'); g.fillStyle = bg;
+  g.beginPath(); g.moveTo(x - bs * 1.2, b - 5); g.bezierCurveTo(x - bs * 1.4, by - bs * .9, x - bs * .2, by - bs * 1.25, x + bs * .4, by - bs * .8); g.bezierCurveTo(x + bs * 1.1, by - bs * .4, x + bs * 1.3, b - bs * .3, x + bs * 1.1, b - 5); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(120,60,50,.35)'; g.lineWidth = 1; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + bs * .1, by + bs * .2, bs * (.45 + k * .2), -2.4, -.9); g.stroke(); }
+  // the legs: six pairs (one side shows), jointed and fringed with hairs; curled in a fist while shut, opened into a cupped net and swept while covered
+  const sw = op > .6 ? Math.sin(IN.sweep * TAU) : 0, ext = smst(.25, 1, op), rx = x + bs * .3, ry = by - bs * .85;
+  for (let i = 0; i < 6; i++) { const f = (i - 2.5) / 2.5, len = S * (.1 + .3 * ext) * (1 - Math.abs(f) * .15), a0 = lerp(-Math.PI / 2 + .9, -Math.PI / 2 + f * .85 + sw * .3, ext), cu = ext > .5 ? -Math.sign(f) * (.055 + (1 + sw) * .03) : -.26;
+    const P = curl(rx + f * S * .015, ry, a0, len, cu, 18);
+    if (ext > .3) { g.strokeStyle = `rgba(250,238,214,${.55 * ext})`; g.lineWidth = .7; g.beginPath(); for (let j = 4; j < P.length - 1; j += 1) { const [u, v] = P[j], [u2, v2] = P[j + 1], l = Math.hypot(u2 - u, v2 - v) || 1, sd = f < 0 ? 1 : -1, hl = S * .03 * ext * (1 - j / P.length * .5); g.moveTo(u, v); g.lineTo(u - (v2 - v) / l * hl * sd + (u2 - u) / l * hl * .4, v + (u2 - u) / l * hl * sd + (v2 - v) / l * hl * .4); } g.stroke(); }
+    const lg = g.createLinearGradient(P[0][0], P[0][1], P[P.length - 1][0], P[P.length - 1][1]); lg.addColorStop(0, '#d9b08e'); lg.addColorStop(1, '#f3e1c4'); g.fillStyle = lg; taper(g, P, S * .026, S * .007); g.fill();
+    g.strokeStyle = 'rgba(120,80,60,.35)'; g.lineWidth = .8; g.beginPath(); for (let j = 3; j < P.length; j += 3) { g.moveTo(P[j][0] - 1.5, P[j][1] - 1.5); g.lineTo(P[j][0] + 1.5, P[j][1] + 1.5); } g.stroke(); }
+  // the wall plates in section: ribbed limey slabs, the cut face pale with growth layers
+  for (const s of [-1, 1]) { const O = outerC(s), I = innerC(s); g.beginPath(); bez(O, true); bez(I, false); g.lineTo(x + s * (B - tb), b); g.closePath();
+    const gr = g.createLinearGradient(O[0], 0, I[0], 0); gr.addColorStop(0, rgba(shade(c, -.32), 1)); gr.addColorStop(.35, rgba(shade(c, .05), 1)); gr.addColorStop(1, rgba(shade(c, .28), 1)); g.fillStyle = gr; g.fill();
+    g.save(); g.clip(); g.strokeStyle = rgba(shade(c, -.4), .35); g.lineWidth = 1; for (let k = 1; k < 9; k++) { const t = k / 9, yy = lerp(b, top, t); g.beginPath(); g.moveTo(x + s * (B + 10), yy + 5); g.lineTo(x + s * o * .5, yy - 4); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.3)'; g.beginPath(); bez(O, true); g.stroke(); g.restore(); }
+  // the door plates (scuta and terga): a little beak, shut tight, or swung open on their hinges
+  for (const s of [-1, 1]) { g.save(); g.translate(x + s * (o + tt * .3), top + 1); g.rotate(s * (.25 - op * 1.15)); const L = o * 1.05, dg = g.createLinearGradient(0, -6, 0, 6); dg.addColorStop(0, rgba(shade(c, .3), 1)); dg.addColorStop(1, rgba(shade(c, -.35), 1)); g.fillStyle = dg;
+    g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(-s * L * .5, -S * .045, -s * L, -S * .02); g.lineTo(-s * L * .95, S * .004); g.quadraticCurveTo(-s * L * .5, -S * .005, 0, 4); g.closePath(); g.fill(); g.strokeStyle = 'rgba(60,50,40,.45)'; g.lineWidth = .8; g.stroke(); g.restore(); }
+  if (!CLEAN) { const Lb = (s, tx, ty, px, py) => { g.strokeStyle = 'rgba(30,40,44,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(tx, ty + 3); g.lineTo(px, py); g.stroke(); lbl(g, s, tx, ty, tx < x ? 'right' : 'left', .95); };
+    Lb('WALL PLATES', x - B * .82, b - Hb * 1.0, x - B * .78, b - Hb * .5); Lb('DOOR PLATES', x + o + S * .16, top - S * .16, x + o * .9, top - 3);
+    Lb(op > .5 ? 'CIRRI: SIX PAIRS OF LEGS' : 'LEGS CURLED IN', x - o - S * .16, top - S * .3, x - S * .04, top - S * .06 * (op > .5 ? 3 : 0)); Lb('HEAD, CEMENTED DOWN', x + B * .7, b - Hb * 1.0, x + S * .1, b - 8); }
+}
+function drawLimpCut(g, G) {
+  // a limpet cut in half: a low cone of shell over a body and a broad foot; home, its shell edge fits the scar it has worn into the rock
+  const S = G.S, b = G.base, home = G.x - S * .2, x = home + IN.lx * S * .62, d = inKind('limpet'), A = ART[d.id] || ART['common-limpet'] || {}, c = hex(A.col || '#8a826f');
+  const R = S * .28, hg = S * .2, lift = (1 - IN.clamp) * 4, y = b - lift + (Math.abs(x - home) < S * .05 ? 4 : 0), ax = x + R * .12;
+  // the trail of mucus it follows home
+  if (IN.trail > .02) { g.strokeStyle = 'rgba(225,240,240,.5)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(home + R * .9, b + 1); g.lineTo(home + IN.trail * S * .62 + R * .3, b + 1); g.stroke(); }
+  // the foot: a broad sucker of muscle; the head with its two tentacles out in front while it grazes
+  const fg = g.createLinearGradient(0, y - 12, 0, y); fg.addColorStop(0, '#c9a690'); fg.addColorStop(1, '#e8cdb8'); g.fillStyle = fg; g.beginPath(); g.moveTo(x - R * .82, y); g.quadraticCurveTo(x - R * .86, y - 13, x - R * .6, y - 14); g.lineTo(x + R * .6, y - 14); g.quadraticCurveTo(x + R * .86, y - 13, x + R * .82, y); g.closePath(); g.fill();
+  if (IN.clamp < .6) { const hx = x + R * .82, hy = y - 9; g.fillStyle = '#c49a86'; ell(g, hx, hy, 7, 5); g.fill(); g.strokeStyle = '#c49a86'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx + 3, hy - 3); g.quadraticCurveTo(hx + 12, hy - 9, hx + 18, hy - 6); g.stroke(); }
+  if (IN.clamp > .5) { g.fillStyle = `rgba(90,160,180,${.55 * IN.clamp})`; g.beginPath(); g.ellipse(x, y - 15, R * .6, 3, 0, 0, TAU); g.fill(); }
+  // the body in its cone: gut and gills, and the horseshoe of muscle that clamps the shell down
+  const vg = g.createRadialGradient(x, y - hg * .5, 2, x, y - hg * .45, R * .7); vg.addColorStop(0, '#8e6a5c'); vg.addColorStop(1, '#5a3e36'); g.fillStyle = vg;
+  g.beginPath(); g.moveTo(x - R * .72, y - 14); g.bezierCurveTo(x - R * .55, y - hg * .7, ax - R * .1, y - hg * .92, ax, y - hg * .9); g.bezierCurveTo(ax + R * .15, y - hg * .9, x + R * .55, y - hg * .7, x + R * .72, y - 14); g.closePath(); g.fill();
+  g.fillStyle = '#b9806a'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * R * .78, y - 13); g.quadraticCurveTo(x + s * R * .74, y - hg * .45, x + s * R * .5, y - hg * .62); g.lineTo(x + s * R * .44, y - hg * .52); g.quadraticCurveTo(x + s * R * .62, y - hg * .38, x + s * R * .64, y - 13); g.closePath(); g.fill(); }
+  // the mantle's fringe of little tentacles at the shell's rim
+  g.strokeStyle = '#d8b8a4'; g.lineWidth = 1.2; for (let k = -1; k <= 1; k += 2) for (let j = 0; j < 4; j++) { const ex = x + k * (R * .86 - j * 2), ey = y - 14 + j; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + k * 4, ey + 2); g.stroke(); }
+  // the shell in section: thick at the apex, thin at the rim, ribbed outside, pale and smooth inside
+  const outer = () => { g.beginPath(); g.moveTo(x - R, y - 12); g.bezierCurveTo(x - R * .78, y - hg * .55, ax - R * .3, y - hg * 1.02, ax, y - hg); g.bezierCurveTo(ax + R * .3, y - hg * 1.0, x + R * .8, y - hg * .5, x + R, y - 12); };
+  outer(); g.lineTo(x + R * .9, y - 12); g.bezierCurveTo(x + R * .72, y - hg * .46, ax + R * .26, y - hg * .84, ax, y - hg * .84); g.bezierCurveTo(ax - R * .26, y - hg * .86, x - R * .7, y - hg * .5, x - R * .9, y - 12); g.closePath();
+  const sg = g.createLinearGradient(x - R, y - hg, x + R, y); sg.addColorStop(0, rgba(shade(c, .25), 1)); sg.addColorStop(.5, rgba(shade(c, .05), 1)); sg.addColorStop(1, rgba(shade(c, -.35), 1)); g.fillStyle = sg; g.fill();
+  g.save(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(x - R * .9 + k * 3, y - 12); g.bezierCurveTo(x - R * .72, y - hg * .5 + k, ax - R * .2, y - hg * .9 + k * 2, ax, y - hg * .92 + k * 2); g.stroke(); } g.restore();
+  outer(); g.strokeStyle = rgba(shade(c, -.5), .7); g.lineWidth = 1.2; g.stroke();
+  g.strokeStyle = rgba(shade(c, -.45), .5); g.lineWidth = 1; for (let k = 0; k < 7; k++) { const t = k / 6, ex = lerp(x - R, x + R, t); g.beginPath(); g.moveTo(ex, y - 12 - Math.sin(t * Math.PI) * 3); g.lineTo(lerp(ex, ax, .55), y - hg * .97 + Math.abs(t - .5) * 10); g.stroke(); }
+  if (!CLEAN) { lbl(g, 'HOME SCAR, WORN INTO THE ROCK', home, b + 17, 'center', .95); lbl(g, 'SHELL', x - R - 8, y - hg * .55, 'right', .9); lbl(g, 'FOOT: A SUCKER OF MUSCLE', x + R + 8, y - 2, 'left', .9); lbl(g, 'CLAMPING MUSCLE', x - R * .2, y - hg - 14, 'right', .85);
+    if (IN.clamp > .5) lbl(g, 'SEA WATER KEPT IN', x + R * .2, y - hg - 14, 'left', .85); }
+}
+function drawAnemCut(g, G) {
+  // an anemone cut in half: a soft column on a sticky foot, a sac of sea water inside divided by thin walls, a throat from the mouth, and a crown
+  // of stinging tentacles round it; shut, the tentacles are pulled in and a ring of muscle closes the top over them
+  const S = G.S, x = G.x, b = G.base, d = inKind('anemone'), A = ART[d.id] || {}, col = hex(A.col || '#6a3b33'), ten = hex(A.ten || '#e08472'), tip = hex(A.tip || '#f8cdb8'), disc = hex(A.disc || A.ten || '#c96458'), op = smst(0, 1, IN.open);
+  const hw = S * lerp(.2, .15, op), ht = S * lerp(.2, .36, op), top = b - ht, rim = hw * lerp(.35, 1.18, op), wt = S * .035;
+  const body = (k) => { g.beginPath(); g.moveTo(x - hw * 1.25 * k, b); g.bezierCurveTo(x - hw * 1.05 * k, b - ht * .3, x - hw * .9 * k, b - ht * .7, x - rim * k, top); g.lineTo(x + rim * k, top); g.bezierCurveTo(x + hw * .9 * k, b - ht * .7, x + hw * 1.05 * k, b - ht * .3, x + hw * 1.25 * k, b); g.closePath(); };
+  // tentacles behind the cut (the far half of the crown)
+  const crown = (front) => { const n = front ? 15 : 13; for (let i = 0; i < n; i++) { const f = (i / (n - 1)) * 2 - 1, ring = (i % 3) ? .78 : 1, len = S * .22 * op * ring * (A.tl ? clamp(A.tl * 1.2, .7, 1.3) : 1) * (1 - Math.abs(f) * .15); if (len < 3) continue;
+      const sx = x + f * rim * .92, sy = top + (front ? 2 : -1), a = -Math.PI / 2 + f * (front ? .85 : .6) + Math.sin(T * .7 + i) * .05, P = curl(sx, sy, a, len, f * .045 + Math.sin(T * .9 + i * 1.7) * .006, 12);
+      const tg = g.createLinearGradient(P[0][0], P[0][1], P[12][0], P[12][1]); tg.addColorStop(0, rgba(shade(ten, front ? -.05 : -.35), 1)); tg.addColorStop(1, rgba(shade(tip, front ? 0 : -.3), 1)); g.fillStyle = tg; taper(g, P, S * .03, S * .008); g.fill(); } };
+  crown(false);
+  // the column: outside skin, then the cut face of its wall, then the gut inside, full of sea water, with its thin walls (mesenteries)
+  body(1); const cg = g.createLinearGradient(x - hw * 1.3, 0, x + hw * 1.3, 0); cg.addColorStop(0, rgba(shade(col, -.35), 1)); cg.addColorStop(.5, rgba(shade(col, .12), 1)); cg.addColorStop(1, rgba(shade(col, -.4), 1)); g.fillStyle = cg; g.fill();
+  if (A.warts || A.grit) { g.save(); g.clip(); const r = mulberry32(3); for (let i = 0; i < 40; i++) { g.fillStyle = A.grit ? `rgba(${200 + r() * 40},${190 + r() * 40},${170 + r() * 30},.5)` : rgba(shade(col, .25), .6); g.beginPath(); g.arc(x + (r() - .5) * hw * 2.5, b - r() * ht, 1 + r() * 1.6, 0, TAU); g.fill(); } g.restore(); }
+  const ix = hw - wt, irim = Math.max(3, rim - wt * 1.2); g.beginPath(); g.moveTo(x - ix * 1.18, b - 4); g.bezierCurveTo(x - ix * 1.0, b - ht * .3, x - ix * .86, b - ht * .7, x - irim, top + wt); g.lineTo(x + irim, top + wt); g.bezierCurveTo(x + ix * .86, b - ht * .7, x + ix * 1.0, b - ht * .3, x + ix * 1.18, b - 4); g.closePath();
+  g.fillStyle = rgba(shade(col, .45), 1); g.fill(); g.save(); g.clip();
+  g.fillStyle = 'rgba(70,140,160,.78)'; g.fillRect(x - hw * 2, top, hw * 4, ht); const cv = g.createLinearGradient(0, top, 0, b); cv.addColorStop(0, 'rgba(255,255,255,.12)'); cv.addColorStop(1, 'rgba(0,20,30,.3)'); g.fillStyle = cv; g.fillRect(x - hw * 2, top, hw * 4, ht);
+  g.strokeStyle = rgba(shade(col, .55), .8); g.lineWidth = 1.6; for (let k = -2; k <= 2; k++) { if (!k) continue; const mx = x + k * ix * .38; g.beginPath(); g.moveTo(mx * .98 + x * .02, b - 4); g.bezierCurveTo(mx, b - ht * .4, mx * .9 + x * .1, top + ht * .3, x + k * irim * .4, top + wt); g.stroke();
+    g.strokeStyle = rgba(shade(col, .65), .6); g.lineWidth = 1; g.beginPath(); for (let j = 0; j < 9; j++) { const yy = b - ht * (.15 + j * .07), xx = mx + Math.sign(-k) * (3 + Math.sin(j * 2.1 + T) * 2); j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); g.strokeStyle = rgba(shade(col, .55), .8); g.lineWidth = 1.6; }
+  // the throat (pharynx), from the mouth down into the gut
+  const ph = ht * lerp(.25, .4, op); g.fillStyle = rgba(shade(disc, -.1), .95); g.beginPath(); g.moveTo(x - S * .03, top + wt); g.lineTo(x - S * .022, top + wt + ph); g.quadraticCurveTo(x, top + wt + ph + 5, x + S * .022, top + wt + ph); g.lineTo(x + S * .03, top + wt); g.closePath(); g.fill(); g.restore();
+  // the oral disc on top, and the near half of the crown; shut, a puckered dome where the ring of muscle has closed
+  if (op > .2) { g.fillStyle = rgba(disc, 1); g.beginPath(); g.ellipse(x, top + 1, rim, S * .022 * op + 1, 0, 0, TAU); g.fill(); g.fillStyle = rgba(shade(disc, -.4), 1); g.beginPath(); g.ellipse(x, top + 1, S * .03, 2.5, 0, 0, TAU); g.fill(); }
+  else { g.fillStyle = rgba(shade(col, -.05), 1); g.beginPath(); g.ellipse(x, top + 2, rim + wt * .4, S * .03, 0, Math.PI, TAU); g.fill(); g.strokeStyle = rgba(shade(col, -.45), .7); g.lineWidth = 1; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * 3, top - S * .02); g.lineTo(x + k * 5, top + 2); g.stroke(); } }
+  crown(true);
+  if (!CLEAN) { lbl(g, op > .5 ? 'TENTACLES, STINGING' : 'TENTACLES PULLED IN', x - rim - 16, top - S * .1, 'right', .95); lbl(g, 'GUT: A SAC OF SEA WATER', x + hw * 1.3 + 10, b - ht * .5, 'left', .95); lbl(g, 'FOOT, STUCK TO THE ROCK', x + hw * 1.3 + 10, b + 15, 'left', .9);
+    if (op < .5) lbl(g, 'A RING OF MUSCLE CLOSES THE TOP', x, top - S * .07, 'center', .95); }
+}
+function inGauge(g, G) {   // time out of water at the top of its zone here (worked out), and how its water lasts (estimate)
+  const role = { barn: 'barnacle', limp: 'limpet', anem: 'anemone' }[IN.who], d = inKind(role), E = emersion(d), y = G.bot - 76, x0 = 16, x1 = W - 16;
+  g.fillStyle = 'rgba(6,12,14,.72)'; g.beginPath(); g.roundRect ? g.roundRect(x0 - 6, y - 26, x1 - x0 + 12, 96, 12) : g.rect(x0 - 6, y - 26, x1 - x0 + 12, 96); g.fill();
+  lbl(g, `${d.n.toUpperCase()} · ${SH.n.toUpperCase()}`, x0 + 4, y - 10, 'left', .75, 10.5);
+  if (E.pool) { serif(g, 'It lives in the pool here: never out of water.', x0 + 4, y + 12, 16); return; }
+  serif(g, `Out at the next low: ${hrsMin(E.next)} · longest in 4 weeks: ${hrsMin(E.best)}`, x0 + 4, y + 10, 16);
+  const [rate, how] = DRY[IN.who], kept = Math.max(0, 1 - rate * IN.out / 60), mark = Math.max(0, 1 - rate * E.best / 60), bx = x0 + 4, bw = x1 - x0 - 8, by = y + 26;
+  g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(bx, by, bw, 7); g.fillStyle = kept > mark ? '#7fc4d0' : '#e0a060'; g.fillRect(bx, by, bw * kept, 7);
+  g.fillStyle = '#ffd88a'; g.fillRect(bx + bw * mark - 1, by - 4, 2, 15);
+  lbl(g, `WATER KEPT, ${how.toUpperCase()}: ${Math.round(kept * 100)}% · OUT ${hrsMin(IN.out)}`, bx, by + 22, 'left', .75, 10);
+  lbl(g, 'GOLD: AFTER THE LONGEST LOW · ESTIMATE', bx + bw, by + 36, 'right', .55, 9.5);
+}
+
+// ───────────────────────────────────────────── 2. fair tests: two pools side by side, one thing changed. A plot is 49 patches of rock; who holds each
+// follows the share each kind holds over the months, and patches of one kind lie together (they are ranked by a smooth noise).
+const FX = { m: 0, run: 0, hist: [[], []], cells: null, guess: -1, noted: 0, mob: [] };
+function curveAt(K, m) { if (!K) return 0; if (m <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (m <= K[i][0]) { const [a, va] = K[i - 1], [b2, vb] = K[i]; return lerp(va, vb, sm((m - a) / (b2 - a))); } return K[K.length - 1][1]; }
+function fracs(P, m) { const X = LAB.test; return X.sp.map(s => curveAt(X[P][s], m)); }
+function ftEnter() { const X = LAB.test; FX.m = 0; FX.run = 0; FX.hist = [[fracs('A', 0)], [fracs('B', 0)]]; FX.guess = -1; FX.noted = 0;
+  FX.cells = [0, 1].map(p => { const r = mulberry32(77 + p * 13), L = []; for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) { const u = (i + .5 + (r() - .5) * .6) / 7, v = (j + .5 + (r() - .5) * .6) / 7; L.push({ u, v, n: fbm(u * 2.6 + p * 4, v * 2.6, 3) + r() * .08, s: r(), seed: (r() * 1e6) | 0 }); }
+    const o = L.slice().sort((a, b) => a.n - b.n); o.forEach((c, i) => c.rk = (i + .5) / L.length); return L; });
+  FX.mob = []; for (let p = 0; p < 2; p++) { const n = X.star ? X.star[p] * 2 : X.snail ? X.snail[p] : 0, r = mulberry32(3 + p); for (let i = 0; i < n; i++) FX.mob.push({ p, u: .2 + r() * .6, v: .2 + r() * .6, a: r() * TAU, seed: (r() * 1e6) | 0, col: ['#7b3b6b', '#e0762a', '#8a3c7a'][i % 3] }); } }
+function testTick(dt) { const X = LAB.test; if (!X) return; if (FX.run === 1) { const d = X.mo / 22; FX.m = Math.min(X.mo, FX.m + dt * d); const n = FX.hist[0].length; if (FX.m / X.mo * 60 > n) { FX.hist[0].push(fracs('A', FX.m)); FX.hist[1].push(fracs('B', FX.m)); }
+  if ((FX.m | 0) !== (FX.mi | 0)) { feel('soft'); if (audio.on) houseTick(audio.A, audio.m, 0, .6); } FX.mi = FX.m; if (FX.m >= X.mo) { FX.run = 2; } }
+  for (const M of FX.mob) { M.a += (Math.random() - .5) * dt * 2; M.u = clamp(M.u + Math.cos(M.a) * dt * .02, .08, .92); M.v = clamp(M.v + Math.sin(M.a) * dt * .02, .08, .92); if (M.u <= .08 || M.u >= .92 || M.v <= .08 || M.v >= .92) M.a += Math.PI * .7; } }
+function testGeo() { const g = LG(), port = W < g.h * 1.1, gap = 14, pw = Math.min((W - gap * 3) / 2, g.h - 150, 300), x0 = (W - pw * 2 - gap) / 2; return { ...g, pw, gap, x0, y0: g.top + 44, ch: clamp(g.h - pw - 150, 50, 140) }; }
+const PLOTBG = {};
+function plotBg(sz, p) { const k = SH.id + sz + p; if (PLOTBG[k]) return PLOTBG[k]; const C = ROCK[SH.id] || ROCK.neah, s = Math.round(sz * DPR), c = mk(s, s), g = c.getContext('2d'), im = g.createImageData(s, s), D = im.data, b1 = hex(C.base), b2 = hex(C.b2);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const n = fbm(x / s * 5 + p * 9, y / s * 5, 4), f = fbm(x / s * 22, y / s * 22 + p, 2), col = shade(mixc(b1, b2, n), (f - .5) * .5), o = (y * s + x) * 4; D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255; }
+  g.putImageData(im, 0, 0); return PLOTBG[k] = c; }
+function cellArt(g, sp, x, y, r, seed) {
+  const rn = mulberry32(seed);
+  if (sp === 'barn' || sp === 'chth') { const n = sp === 'barn' ? 3 : 5, base = sp === 'barn' ? [226, 220, 208] : [150, 138, 118]; for (let i = 0; i < n; i++) { const a = rn() * TAU, d = rn() * r * .55, s = r * (sp === 'barn' ? .36 : .24) * (.7 + rn() * .5), bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d;
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(bx + s * .25, by + s * .3, s, 0, TAU); g.fill(); const gr = g.createRadialGradient(bx - s * .3, by - s * .35, s * .1, bx, by, s); gr.addColorStop(0, rgba(shade(base, .3), 1)); gr.addColorStop(1, rgba(shade(base, -.3), 1)); g.fillStyle = gr; g.beginPath(); g.arc(bx, by, s, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(60,52,46,.8)'; ell(g, bx, by, s * .32, s * .18, rn() * 3); g.fill(); } return; }
+  if (sp === 'mus') { for (let i = 0; i < 2; i++) { const a0 = rn() * TAU, L = r * 1.2, wd = L * .44, mx = x + (rn() - .5) * r * .5, my = y + (rn() - .5) * r * .5; g.save(); g.translate(mx, my); g.rotate(a0); g.fillStyle = 'rgba(0,0,0,.4)'; ell(g, 2, 2, L * .52, wd * .55); g.fill();
+    const gr = g.createLinearGradient(0, -wd / 2, 0, wd / 2); gr.addColorStop(0, '#5a6890'); gr.addColorStop(.45, '#2a3350'); gr.addColorStop(1, '#10141f'); g.fillStyle = gr; g.beginPath(); g.moveTo(-L * .5, 0); g.bezierCurveTo(-L * .38, -wd * .58, L * .42, -wd * .62, L * .5, 0); g.bezierCurveTo(L * .42, wd * .62, -L * .38, wd * .58, -L * .5, 0); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.28)'; ell(g, -L * .05, -wd * .22, L * .22, wd * .07); g.fill(); g.restore(); } return; }
+  if (sp === 'goose') { g.save(); g.translate(x, y); drawGoose(g, { s: r * 1.7, seed }, T, false); g.restore(); return; }
+  const C = { alga: [[138, 98, 52], [98, 70, 30]], brown: [[132, 104, 40], [90, 70, 24]], chond: [[140, 46, 60], [88, 24, 36]], ulva: [[120, 200, 80], [70, 150, 50]] }[sp] || [[120, 120, 80], [80, 80, 60]];
+  for (let i = 0; i < (sp === 'ulva' ? 9 : 5); i++) { const a = rn() * TAU, L = r * (sp === 'ulva' ? 1.1 : .9) * (.6 + rn() * .5), w = sp === 'ulva' ? r * .12 : r * .3, ox = x + (rn() - .5) * r * .4, oy = y + (rn() - .5) * r * .4, sw = Math.sin(T * 1.2 + seed) * .12;
+    g.save(); g.translate(ox, oy); g.rotate(a + sw); const gr = g.createLinearGradient(0, 0, L, 0); gr.addColorStop(0, rgba(C[1], 1)); gr.addColorStop(1, rgba(C[0], .95)); g.fillStyle = gr; g.beginPath(); g.moveTo(0, -w * .3); g.quadraticCurveTo(L * .5, -w, L, 0); g.quadraticCurveTo(L * .5, w, 0, w * .3); g.fill(); g.restore(); }
+}
+function drawTest() {
+  const X = LAB.test, G = testGeo(), g = ctx; if (!X || !FX.cells) return;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#122024'); bg.addColorStop(1, '#070d0e'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  serif(g, X.t, 16, G.top + 10, 22); lbl(g, X.who.toUpperCase(), 16, G.top + 28, 'left', .6, 9.5);
+  for (let p = 0; p < 2; p++) {
+    const px = G.x0 + p * (G.pw + G.gap), py = G.y0 + 16, s = G.pw, fr = fracs(p ? 'B' : 'A', FX.m);
+    lbl(g, (p ? X.b : X.a).toUpperCase(), px, py - 6, 'left', .9, 11);
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(px, py, s, s, 10) : g.rect(px, py, s, s); g.clip(); g.drawImage(plotBg(s, p), px, py, s, s);
+    const r = s / 7 * .62;
+    for (const c of FX.cells[p]) { let acc = 0, sp = ''; for (let i = 0; i < X.sp.length; i++) { acc += fr[i]; if (c.rk < acc) { sp = X.sp[i]; break; } } if (sp) cellArt(g, sp, px + c.u * s, py + c.v * s, r, c.seed); }
+    for (const M of FX.mob) { if (M.p !== p) continue; const mx = px + M.u * s, my = py + M.v * s; g.save(); g.translate(mx, my); g.rotate(M.a);
+      if (X.star) drawStar(g, { A: ART['ochre-star'] || {}, s: r * 2.8, id: 'lab', col: M.col, seed: M.seed, arms: [1, .94, .98, .9, 1] }, T, true); else drawSnail(g, { A: ART['common-periwinkle'] || { kind: 'peri' }, s: r * 1.5, id: 'labsn', seed: M.seed, act: 1, hd: 0, k: 1 }, T, true); g.restore(); }
+    if (X.shade && X.shade[p]) { g.fillStyle = 'rgba(4,10,14,.42)'; g.fillRect(px, py, s, s); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; for (let q = 0; q < s; q += 5) { g.beginPath(); g.moveTo(px + q, py); g.lineTo(px + q, py + s); g.moveTo(px, py + q); g.lineTo(px + s, py + q); g.stroke(); } }
+    g.restore(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(px + .5, py + .5, s - 1, s - 1, 10) : g.rect(px, py, s, s); g.stroke();
+    // the chart: who holds the rock, month by month (stacked shares)
+    const cy0 = py + s + 12, ch = G.ch, Hh = FX.hist[p], n = Hh.length; g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, cy0, s, ch);
+    let base = new Array(n).fill(0);
+    for (let i = 0; i < X.sp.length; i++) { g.beginPath(); for (let j = 0; j < n; j++) { const xx = px + j / 60 * s, yy = cy0 + ch - (base[j] + Hh[j][i]) * ch; j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } for (let j = n - 1; j >= 0; j--) g.lineTo(px + j / 60 * s, cy0 + ch - base[j] * ch); g.closePath(); g.fillStyle = rgba(hex(SPC[X.sp[i]]), .85); g.fill(); base = base.map((v, j) => v + Hh[j][i]); }
+    if (X.kinds) { const k = Math.round(curveAt(X.kinds[p], FX.m)); serif(g, `${k} kinds hold the rock`, px, cy0 + ch + 18, 14); }
+  }
+  // the key and the clock
+  const ky = G.y0 + 16 + G.pw + 12 + G.ch + (X.kinds ? 36 : 18); let kx = G.x0; g.font = '400 11px Inter, system-ui, sans-serif';
+  for (const s of X.sp) { g.fillStyle = SPC[s]; g.fillRect(kx, ky - 8, 9, 9); g.fillStyle = 'rgba(238,244,240,.8)'; g.fillText(SPN[s], kx + 13, ky); kx += g.measureText(SPN[s]).width + 26; }
+  serif(g, `${X.unit === 'months' ? 'Month' : ''} ${Math.floor(FX.m)} of ${X.mo}`, W - 16, G.top + 10, 18, 'right');
+  lbl(g, 'START AND END AS FOUND · CURVES BETWEEN: ESTIMATE', G.x0, ky + 20, 'left', .55, 9.5);
+}
+function noteTest() { const X = LAB.test; if (FX.noted) return; FX.noted = 1; J.lab.note.unshift({ k: LAB.key, g: FX.guess, ok: FX.guess === X.ans, t: Date.now(), s: SH.id }); J.lab.note.length = Math.min(J.lab.note.length, 60); saveJ(); goalCheck(); }
+
+// ───────────────────────────────────────────── 3. your body is the input: tip the phone and the pool's water stays level while the rock tips under it
+// It sloshes back and forth at the pool's own period, Merian's formula T = 2L / √(g·depth); the damping is this page's estimate.
+const TL = { on: 0, gx: 0, gy: 0, vx: 0, vy: 0, sx: 0, sy: 0, sensor: 0, need: 0, zero: null, drag: null, E: 0, Tp: .5, last: 0, flip: 0, held: 0, calm: 0, rev: 0 };
+const TMAX = Math.tan(25 * Math.PI / 180);
+function tiltPeriod() { const L = 2 * PF.ra / (1200 * CS), h = Math.max(.03, Math.max(.02, SURGE.pd) * mPerZ()), k = Math.PI / L; return TAU / Math.sqrt(9.81 * k * Math.tanh(k * h)); }   // the first mode of a basin L long and h deep; for h much less than L it is Merian's 2L / √(g·h)
+function tiltInit() { TL.need = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' ? 1 : 0; if (!TL.need) tiltListen(); }
+let tiltL = 0;
+function tiltListen() { if (tiltL) return; tiltL = 1; addEventListener('deviceorientation', e => { if (e.beta == null || e.gamma == null) return; TL.sensor = 1; const a = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * Math.PI / 180;
+  let bx = e.gamma, by = e.beta; if (!TL.zero) TL.zero = [bx, by]; bx -= TL.zero[0]; by -= TL.zero[1]; const rx = bx * Math.cos(a) + by * Math.sin(a), ry = -bx * Math.sin(a) + by * Math.cos(a);
+  if (TL.on && !TL.drag && !WATCH) { TL.gx = clamp(Math.tan(clamp(rx, -40, 40) * Math.PI / 180), -TMAX, TMAX); TL.gy = clamp(Math.tan(clamp(ry, -40, 40) * Math.PI / 180), -TMAX, TMAX); } }); }
+function tiltAsk() { try { DeviceOrientationEvent.requestPermission().then(r => { TL.need = 0; if (r === 'granted') { tiltListen(); pillTip('Tilt is on. Tip your phone.', 2400); } else pillTip('Tilt was not allowed: drag across the pool instead.', 3600); goalRefresh(); }).catch(() => { TL.need = 0; goalRefresh(); }); } catch (e) { TL.need = 0; } }
+function tiltTick(dt) {
+  if (!TL.on) { TLT.on = 0; return; } TL.Tp = tiltPeriod(); const w = TAU / TL.Tp, z = .12; dt = Math.min(dt, .03);
+  for (let i = 0; i < 4; i++) { const h = dt / 4; TL.vx += (w * w * (TL.gx - TL.sx) - 2 * z * w * TL.vx) * h; TL.vy += (w * w * (TL.gy - TL.sy) - 2 * z * w * TL.vy) * h; TL.sx += TL.vx * h; TL.sy += TL.vy * h; }
+  const k = 1 / (1200 * CS) / mPerZ(); TLT.on = 1; TLT.sx = TL.sx * k; TLT.sy = TL.sy * k; TLT.cx = PF.cx; TLT.cy = PF.cy;
+  TL.E = Math.hypot(TL.vx, TL.vy) * TL.Tp / TAU + Math.hypot(TL.sx - TL.gx, TL.sy - TL.gy);   // how hard it sloshes, in slope
+  const s = Math.sign(TL.vx || 0) + 2 * Math.sign(TL.vy || 0); if (TL.E > .12 && s !== TL.flip) { feel('soft'); TL.rev++; } TL.flip = s;
+  if (TL.E > .22) for (const I of LIFE) { if (!I.pool && !I.cov) continue; if (I.role === 'anemone' || I.role === 'hermit') I.touch = 1; if (I.role === 'fish') I.startle = 1; if (I.role === 'crab') I.scare = 3; }
+  TL.held = Math.hypot(TL.gx, TL.gy) > TMAX * .55 ? TL.held + dt : 0; TL.calm = TL.E < .05 && Math.hypot(TL.gx, TL.gy) < TMAX * .25 ? TL.calm + dt : 0;
+}
+function drawTilt() {   // over the pool while you tip it: light lying across the moving surface, and a small side view of the rock tipping under level water
+  const g = ctx, dev = [TL.sx - TL.gx, TL.sy - TL.gy], m = Math.hypot(TL.gx, TL.gy) + Math.hypot(...dev) * 2; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const cx = PF.cx, cy = PF.cy - CAMY, ra = PF.ra, rb = PF.rb;
+  if (m > .02) { g.save(); g.beginPath(); g.ellipse(cx, cy, ra * .95, rb * .95, 0, 0, TAU); g.clip(); const ang = Math.atan2(TL.sy || dev[1], TL.sx || dev[0] || 1e-6), ux = Math.cos(ang), uy = Math.sin(ang);
+    for (let i = -2; i <= 2; i++) { const off = i * ra * .34 + clamp(dev[0] * ux + dev[1] * uy, -1, 1) * ra * 1.6, px = cx + ux * off, py = cy + uy * off, a = clamp(m * .5, 0, .22) * (1 - Math.abs(i) * .22);
+      const gr = g.createLinearGradient(px - ux * 22, py - uy * 22, px + ux * 22, py + uy * 22); gr.addColorStop(0, 'rgba(220,245,255,0)'); gr.addColorStop(.5, `rgba(220,245,255,${a.toFixed(3)})`); gr.addColorStop(1, 'rgba(220,245,255,0)'); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(px - uy * ra * 2 - ux * 22, py + ux * ra * 2 - uy * 22); g.lineTo(px + uy * ra * 2 - ux * 22, py - ux * ra * 2 - uy * 22); g.lineTo(px + uy * ra * 2 + ux * 22, py - ux * ra * 2 + uy * 22); g.lineTo(px - uy * ra * 2 + ux * 22, py + ux * ra * 2 + uy * 22); g.fill(); }
+    g.restore(); }
+  if (document.body.classList.contains('clean')) return;
+  const w = 128, h = 66, x0 = W - w - 14, y0 = 84, mx = x0 + w / 2, my = y0 + h * .42, th = Math.atan(TL.gx), wl = Math.atan(TL.gx - TL.sx);   // the rock tips by the phone's tilt; the water stays level but for the slosh
+  g.fillStyle = 'rgba(6,12,14,.62)'; g.beginPath(); g.roundRect ? g.roundRect(x0, y0, w, h, 10) : g.rect(x0, y0, w, h); g.fill();
+  g.save(); g.beginPath(); g.rect(x0 + 2, y0 + 2, w - 4, h - 4); g.clip(); g.translate(mx, my);
+  g.save(); g.rotate(wl); g.fillStyle = 'rgba(90,170,190,.85)'; g.fillRect(-w, 0, w * 2, h); g.strokeStyle = 'rgba(230,250,255,.9)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-w, 0); g.lineTo(w, 0); g.stroke(); g.restore();
+  g.rotate(th); const C = ROCK[SH.id] || ROCK.neah; g.fillStyle = C.base; g.beginPath(); g.moveTo(-w, -h * .18); g.lineTo(-36, -h * .18); g.quadraticCurveTo(-30, h * .5, 0, h * .5); g.quadraticCurveTo(30, h * .5, 36, -h * .18); g.lineTo(w, -h * .18); g.lineTo(w, h * 2); g.lineTo(-w, h * 2); g.closePath(); g.fill();
+  g.restore(); lbl(g, 'SIDE VIEW', x0 + 8, y0 + h - 7, 'left', .7, 9.5);
+}
+const tiltLine = () => TL.sensor || TL.need ? 'Tilt your phone to tip the pool' : COARSE ? 'Drag across the pool to tip it' : 'Drag across the pool, or use the arrow keys, to tip it';
+
+// ───────────────────────────────────────────── 4. the next generation: a barnacle's young drift in the plankton, moult six times as nauplii, become
+// cyprids that do not feed, search the rock and settle head down, cemented; who lands where makes the next pool
+const YG = { L: [], cur: [0, 0], stage: 0, phase: '', idle: 0, drag: null, close: null, closeT: 0, gen: 1, counts: [0, 0, 0] };
+function ygGeo() { const g = LG(), surf = g.top + g.h * .14; return { ...g, surf, b0: surf + g.h * .08, b1: surf + g.h * .24 }; }   // the sea at high water; the barnacle band b0 to b1 below it
+const rockX = y => { const G = ygGeo(); return W * (.98 - .62 * clamp((y - G.top) / G.h, 0, 1)) + Math.sin(y * .05) * 6; };   // the shore's face, rising to the right
+function bandOf(y) { const G = ygGeo(); return y < G.b0 ? 'high' : y < G.b1 ? 'band' : 'low'; }
+function ygEnter() { const G = ygGeo(), r = mulberry32(17); YG.L = []; YG.stage = 0; YG.phase = 'wait'; YG.idle = 0; YG.cur = [0, 0]; YG.close = null; YG.counts = [0, 0, 0];
+  const old = J.lab.spat[SH.id] || []; YG.gen = old.length ? Math.max(...old.map(p => p[2])) + 1 : 1;
+  YG.adults = []; const ny = 11; for (let i = 0; i < ny; i++) { const y = G.b0 + (i + r()) / ny * (G.b1 - G.b0); YG.adults.push([rockX(y) - 4, y]); }
+  for (const p of old.slice(-12)) { const y = G.b0 + p[1] * (G.b1 - G.b0); YG.adults.push([rockX(y) - 5, y, 1]); } }
+function ygRelease() { const G = ygGeo(), r = mulberry32(5 + YG.gen); if (YG.phase !== 'wait') return; YG.phase = 'drift'; YG.t0 = LAB.t; SND.drop(W * .7, .6); feel('step');
+  for (let i = 0; i < 48; i++) { const a = YG.adults[i % YG.adults.length]; YG.L.push({ k: r() * 2 - 1, ty: G.b0 + (G.b1 - G.b0) / 2 + (r() - .5) * G.h * .42, x: a[0] - 6 - r() * 10, y: a[1] + (r() - .5) * 8, vx: -30 - r() * 45, vy: (r() - .5) * 30, ph: r() * TAU, st: 0, land: '', lt: 0 }); } }
+function youngTick(dt) {
+  const G = ygGeo(); if (YG.close) { YG.closeT += dt; return; }
+  if (YG.phase === 'drift' || YG.phase === 'cyprid') {
+    const t = LAB.t - YG.t0; YG.stage = Math.min(7, 1 + Math.floor(t / 1.5)); if (YG.stage >= 7 && YG.phase === 'drift') { YG.phase = 'cyprid'; feel('good'); }
+    const steer = !GUIDE.on || !lab() || GUIDE.list[GUIDE.i] === 'l-steer', hold = YG.phase === 'cyprid' && !steer;   // cyprids hang in the water until the steering step
+    YG.idle += dt; const you = TL.sensor && TL.on && Math.hypot(TL.gx, TL.gy) > .05 ? [TL.gx / TMAX * 34, TL.gy / TMAX * 26] : YG.idle < 2.5 ? YG.cur : null;
+    for (const p of YG.L) { if (p.land) { p.lt += dt; continue; }
+      let push = hold ? [0, 0] : YG.phase === 'drift' ? [-14 + p.k * 9, Math.sin(LAB.t * .7 + p.k * 5) * 6] : you;
+      if (!push) { const dx = rockX(p.ty) - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy) || 1; push = [dx / d * 20, dy / d * 20]; }   // the current carries each one in, to its own spot
+      p.ph += dt * 3; const swim = YG.phase === 'cyprid' ? 0 : 6; p.vx += (push[0] - p.vx) * dt * .8 + Math.cos(p.ph) * swim * dt; p.vy += (push[1] + (YG.phase === 'cyprid' && !hold ? 6 : 0) - p.vy) * dt * .8 + Math.sin(p.ph * 1.3) * swim * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < G.surf + 6) { p.y = G.surf + 6; p.vy = Math.abs(p.vy); } if (p.y > G.bot - 4) { p.y = G.bot - 4; p.vy = -Math.abs(p.vy); } if (p.x < 8) { p.x = 8; p.vx = Math.abs(p.vx); }
+      const rx = rockX(p.y); if (p.x > rx - 3) { if (YG.phase !== 'cyprid' || hold) { p.x = rx - 4; p.vx = -Math.abs(p.vx); continue; }
+        p.x = rx - 3; const b = bandOf(p.y), near = YG.adults.some(a => Math.hypot(a[0] - p.x, a[1] - p.y) < 26); p.land = b === 'band' && (near || Math.random() < .7) ? 'set' : b === 'band' ? 'lost' : b === 'high' ? 'dry' : (Math.random() < .5 ? 'lost' : 'set');
+        if (p.land === 'set' && b === 'low') p.land = 'lost'; p.lt = 0; YG.counts[p.land === 'set' ? 0 : p.land === 'dry' ? 1 : 2]++; if (p.land === 'set') { SND.drop(p.x, .35); feel('tap'); } } } }
+}
+function drawNaup(g, x, y, s, ph, st) {   // a nauplius from the side, as a plankton guide draws it: a shield with two horns, three pairs of limbs, one eye
+  g.save(); g.translate(x, y); const gr = g.createRadialGradient(-s * .2, -s * .2, 0, 0, 0, s); gr.addColorStop(0, 'rgba(250,245,225,.95)'); gr.addColorStop(1, 'rgba(200,190,150,.75)'); g.fillStyle = gr;
+  g.beginPath(); g.moveTo(-s, -s * .5); g.quadraticCurveTo(0, -s * 1.1, s, -s * .5); g.quadraticCurveTo(s * .9, s * .6, 0, s * (.8 + st * .05)); g.quadraticCurveTo(-s * .9, s * .6, -s, -s * .5); g.fill();
+  g.strokeStyle = 'rgba(240,235,210,.8)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-s, -s * .5); g.lineTo(-s * 1.5, -s * .2); g.moveTo(s, -s * .5); g.lineTo(s * 1.5, -s * .2);
+  for (let i = 0; i < 3; i++) { const a = Math.sin(ph + i) * .5; for (const sd of [-1, 1]) { g.moveTo(sd * s * .5, -s * .1 + i * s * .3); g.lineTo(sd * s * (1.3 + .2 * i), -s * .1 + i * s * .3 + a * s); } } g.stroke();
+  g.fillStyle = '#c0302a'; g.beginPath(); g.arc(0, -s * .45, s * .16, 0, TAU); g.fill(); g.restore();
+}
+function drawCyprid(g, x, y, s, a, head) {   // a cyprid: a clear two-valved shell like a seed, and the antennules it walks on
+  g.save(); g.translate(x, y); g.rotate(a); const gr = g.createLinearGradient(0, -s, 0, s); gr.addColorStop(0, 'rgba(240,236,214,.92)'); gr.addColorStop(1, 'rgba(176,160,120,.85)'); g.fillStyle = gr; ell(g, 0, 0, s * 1.2, s * .7); g.fill();
+  g.strokeStyle = 'rgba(90,70,50,.6)'; g.lineWidth = .7; g.beginPath(); g.moveTo(-s * 1.1, 0); g.lineTo(s * 1.1, 0); g.stroke(); g.fillStyle = '#3a2420'; g.beginPath(); g.arc(s * .7, -s * .15, s * .14, 0, TAU); g.fill();
+  if (head) { g.strokeStyle = 'rgba(230,220,190,.95)'; g.lineWidth = 1; g.beginPath(); g.moveTo(s * 1.1, 0); g.lineTo(s * 1.6, s * .5); g.moveTo(s * 1.1, -s * .1); g.lineTo(s * 1.65, -s * .2); g.stroke(); } g.restore();
+}
+const RT = { c: null, k: '' };
+function rockTex() {   // the shore's rock, as a texture the size of the screen: two tones, grain and veins (cached per shore and size)
+  const k = SH.id + W + 'x' + H; if (RT.k === k) return RT.c; const C = ROCK[SH.id] || ROCK.neah, b1 = hex(C.base), b2 = hex(C.b2), v = hex(C.vein || C.base), s = .5, w = Math.ceil(W * s), h = Math.ceil(H * s), c = mk(w, h), q = c.getContext('2d'), im = q.createImageData(w, h), D = im.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = fbm(x * .025, y * .02, 4), f = fbm(x * .2 + 9, y * .2, 2), vn = Math.abs(fbm(x * .012 + 3, y * .03 + 1, 3) - .5); let col = mixc(b2, b1, smst(.3, .72, n)); col = mixc(col, v, smst(.03, 0, vn) * .5); col = shade(col, (f - .5) * .4); const o = (y * w + x) * 4; D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255; }
+  q.putImageData(im, 0, 0); RT.c = c; RT.k = k; return c;
+}
+function drawYoung() {
+  const G = ygGeo(), g = ctx; const sky = g.createLinearGradient(0, 0, 0, G.surf); sky.addColorStop(0, '#8eaab4'); sky.addColorStop(1, '#c8d8d8'); g.fillStyle = sky; g.fillRect(0, 0, W, G.surf);
+  const sea = g.createLinearGradient(0, G.surf, 0, H); sea.addColorStop(0, '#3f7f86'); sea.addColorStop(1, '#0c2a32'); g.fillStyle = sea; g.fillRect(0, G.surf, W, H - G.surf);
+  for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(255,255,255,${.04 + i * .006})`; const y = G.surf + 20 + i * G.h * .1; g.fillRect(0, y + Math.sin(T * .5 + i) * 3, W, 1); }
+  // the shore's face, rising to the right, its barnacle band pale
+  const C = ROCK[SH.id] || ROCK.neah; g.beginPath(); g.moveTo(W, G.top - 30); for (let y = G.top - 30; y <= H; y += 6) g.lineTo(rockX(y), y); g.lineTo(W, H); g.closePath(); g.save(); g.clip(); g.drawImage(rockTex(), 0, 0, W, H); const rg = g.createLinearGradient(W * .3, 0, W, 0); rg.addColorStop(0, 'rgba(255,255,255,.12)'); rg.addColorStop(.25, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); g.restore();
+  const b0 = G.b0, b1 = G.b1; g.save(); g.clip(); g.fillStyle = 'rgba(235,230,215,.22)'; g.fillRect(0, b0, W, b1 - b0); g.restore();
+  for (const [ax, ay, mine] of YG.adults) { const s = mine ? 3 : 4.5; g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(ax + 1, ay + 1, s, 0, TAU); g.fill(); g.fillStyle = mine ? '#f4eedc' : '#ddd6c6'; g.beginPath(); g.arc(ax, ay, s, 0, TAU); g.fill(); g.fillStyle = '#5a5048'; g.fillRect(ax - 1, ay - .5, 2, 1); }
+  // the sea's surface over it all
+  g.strokeStyle = 'rgba(230,248,250,.8)'; g.lineWidth = 1.4; g.beginPath(); for (let x = 0; x <= rockX(G.surf); x += 6) { const y = G.surf + Math.sin(x * .04 + T * 1.6) * 1.5; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  if (!CLEAN) { const lx = Math.min(W - 14, rockX(G.top + 10) - 6); lbl(g, 'HIGH: DRIES OUT AT LOW TIDE', rockX((G.surf + b0) / 2) - 14, (G.surf + b0) / 2 + 4, 'right', .9, 10); lbl(g, 'THE BARNACLE BAND', rockX((b0 + b1) / 2) - 14, (b0 + b1) / 2 + 4, 'right', .9, 10); lbl(g, 'LOW: EATEN OR CROWDED OUT', rockX(b1 + 40) - 14, b1 + 40, 'right', .85, 10); }
+  const s = 6 * Math.max(1, CS);
+  for (const p of YG.L) { const fade = p.land === 'dry' || p.land === 'lost' ? Math.max(0, 1 - p.lt / 2.5) : 1; if (fade <= 0) continue; g.globalAlpha = fade;
+    if (p.land === 'set' && p.lt > 1.2) { g.fillStyle = '#f6f0e0'; g.beginPath(); g.arc(p.x, p.y, 2.2 + Math.min(1, p.lt / 4), 0, TAU); g.fill(); }
+    else if (YG.phase === 'cyprid' || p.land) drawCyprid(g, p.x, p.y, s * .9, p.land ? Math.PI / 2 * Math.min(1, p.lt) : Math.atan2(p.vy, p.vx), !!p.land); else drawNaup(g, p.x, p.y, s * (.8 + YG.stage * .06), p.ph, YG.stage);
+    g.globalAlpha = 1; }
+  if (YG.phase !== 'wait' && !CLEAN) { serif(g, YG.phase === 'drift' ? `Nauplius, stage ${Math.min(6, YG.stage)} of 6` : 'Cyprids: they do not feed; they search for rock', 16, G.top + 12, 17);
+    lbl(g, 'LARVAE DRAWN HUNDREDS OF TIMES LIFE SIZE', 16, G.bot - 6, 'left', .6, 9.5);
+    if (YG.phase === 'cyprid') lbl(g, `SETTLED ${YG.counts[0]} · DRIED HIGH ${YG.counts[1]} · LOST LOW ${YG.counts[2]}`, 16, G.top + 30, 'left', .8, 10.5); }
+  if (YG.close) drawClose(g, G);
+}
+function drawClose(g, G) {   // one cyprid close up: it walks on its antennules, stands on its head, cements, sheds its shell and grows plates
+  const t = YG.closeT, cx = W / 2, cy = G.cy + 20, R = Math.min(W, G.h) * .42; g.save(); g.fillStyle = 'rgba(6,14,18,.86)'; g.fillRect(0, 0, W, H);
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); const C = ROCK[SH.id] || ROCK.neah, bg = g.createLinearGradient(0, cy - R, 0, cy + R); bg.addColorStop(0, '#47808a'); bg.addColorStop(.62, '#2c5a62'); bg.addColorStop(.62, C.b2); bg.addColorStop(1, C.base); g.fillStyle = bg; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const gy = cy + R * .24, s = R * .2, walk = clamp(t / 3, 0, 1), stand = smst(3, 4.2, t), cem = smst(4.2, 5.5, t), grow = smst(5.5, 8.5, t), x = cx - R * .4 + walk * R * .4;
+  if (cem > 0) { g.fillStyle = `rgba(214,160,70,${.85 * cem})`; ell(g, x, gy + 2, s * .6 * cem, 5); g.fill(); }
+  if (grow < 1) { g.globalAlpha = 1 - grow; const step = Math.sin(t * 7) * (1 - stand); g.strokeStyle = 'rgba(230,220,190,.95)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + s * .6 * (1 - stand), gy - s * .5 * (1 - stand) - stand * s * .2); g.lineTo(x + s * .3 * step, gy); g.moveTo(x + s * .5 * (1 - stand), gy - s * .45 * (1 - stand) - stand * s * .2); g.lineTo(x - s * .2 * step, gy); g.stroke();
+    drawCyprid(g, x + (1 - stand) * s * .4, gy - s * .7 - stand * s * .45, s, lerp(-.1, -Math.PI / 2, stand), false); g.globalAlpha = 1; }
+  if (grow > 0) { const bh = s * 1.1 * grow, bw = s * 1.1; for (const sd of [-1, 1]) { g.fillStyle = sd < 0 ? '#e8e2d2' : '#c8c0ae'; g.beginPath(); g.moveTo(x + sd * bw, gy); g.lineTo(x + sd * bw * .4, gy - bh); g.lineTo(x, gy - bh); g.lineTo(x, gy); g.closePath(); g.fill(); } g.fillStyle = '#5a4e46'; ell(g, x, gy - bh, bw * .4, 3); g.fill(); }
+  g.restore(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  serif(g, t < 3 ? 'It walks on its antennules, testing the rock' : t < 4.2 ? 'It stands on its head' : t < 5.5 ? 'Cement from its antennules glues it down' : 'It sheds its shell and grows plates', W / 2, cy - R - 14, 18, 'center');
+}
+function ygNext() {   // the next pool: the young that settled are kept, per shore, and drawn on the rock beside the pool, in the barnacle zone
+  const G = ygGeo(), set = YG.L.filter(p => p.land === 'set'), b0 = G.b0, b1 = G.b1;
+  const add = set.map(p => [clamp((p.y * 7.3 + p.x * 3.1) % W / W, .04, .96), clamp((p.y - b0) / (b1 - b0), 0, 1), YG.gen]);
+  J.lab.spat[SH.id] = [...(J.lab.spat[SH.id] || []), ...add].slice(-80); saveJ(); goalCheck(); SPAT.k = ''; SPAT.t = performance.now(); return add.length;
+}
+const SPAT = { k: '', P: [] };
+function drawSpat() {   // the young barnacles you settled, on the upper rock where the barnacles live, small and pale; one generation over another
+  const L = J.lab && J.lab.spat[SH.id]; if (!L || !L.length || LAB.view) return;
+  const k = SH.id + W + 'x' + H + L.length; if (SPAT.k !== k) { SPAT.k = k; SPAT.P = [];
+    for (const [fx, fz, gn] of L) { const x = fx * W, zt = lerp(.66, .92, 1 - fz); let best = null, bd = 1e9; for (let y = 80; y < WH - 10; y += 3) { if (isPool(x, y)) continue; const d = Math.abs(zAt(x, y) - zt); if (d < bd) { bd = d; best = y; } } if (best != null && bd < .08) SPAT.P.push([x, best, gn, mulberry32((fx * 1e4) | 0)]); } }
+  for (const [x, y, gn, r0] of SPAT.P) { const r = mulberry32((x * 31 + y) | 0); const hl = SPAT.t ? clamp(1 - (performance.now() - SPAT.t) / 8000, 0, 1) : 0; if (hl > 0) { ctx.strokeStyle = `rgba(255,216,138,${(hl * .9).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 12 * CS, 0, TAU); ctx.stroke(); }
+    for (let i = 0; i < 4; i++) { const bx = x + (r() - .5) * 12 * CS, by = y + (r() - .5) * 9 * CS, s = (1.3 + r() * .7) * CS; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(bx + s * .3, by + s * .35, s, 0, TAU); ctx.fill(); ctx.fillStyle = '#f6f1e2'; ctx.beginPath(); ctx.arc(bx, by, s, 0, TAU); ctx.fill(); } }
+}
+
+// ───────────────────────────────────────────── the steps of every lab
+const nearP = (x, y, p, r) => Math.hypot(x - p.x, y - p.y) < r;
+Object.assign(STEPS, {
+  't-out': { name: 'Out to space', enter() { SKY.z = 0; SKY.zt = 0; },
+    line: () => COARSE ? 'Pinch out to see the whole Earth' : 'Scroll out, or tap Zoom out, to see the whole Earth', btn: () => LAB.view ? '' : 'Zoom out', btnFn: () => skyOut(),
+    glow: () => LAB.view ? null : { pool: 1 }, check: () => LAB.view === 'space' && SKY.z > .9,
+    done: () => `<b>The Earth from above the North Pole.</b> The gold dot is ${esc(SH.n)}. The Sun is far off to the right, so the left side is night.` },
+  't-bulge': { name: 'Two bulges', enter() { SKY.tapped = 0; }, line: () => 'Tap one of the two bulges of the sea',
+    glow: () => { const G = skyGeo(), r = seaR(SKY.ma, G); return { at: scr(G.cx + Math.cos(SKY.ma) * r, G.cy - Math.sin(SKY.ma) * r, 18) }; }, check: () => SKY.tapped,
+    done: () => '<b>One bulge faces the Moon, one faces away.</b> The Moon pulls the near side of the Earth harder than its middle, and its middle harder than the far side. The Earth turns under both: two high tides a day.' },
+  't-spring': { name: 'Spring tide', enter() { SKY.turned = 0; }, line: () => COARSE ? 'Twist two fingers to turn the Moon into line with the Sun' : 'Drag the Moon round into line with the Sun',
+    glow: () => { const m = moonScr(), a = Math.abs(wrapA(SKY.ma)) > Math.abs(wrapA(SKY.ma - Math.PI)) ? Math.PI : 0, G = skyGeo(); return { at: m, to: scr(G.cx + Math.cos(a) * G.RO, G.cy - Math.sin(a) * G.RO) }; },
+    check: () => SKY.turned > .5 && aligned(SKY.ma) && !SKY.drag,
+    done: () => `<b>Spring tide: ${Math.abs(wrapA(SKY.ma)) < 1 ? 'New' : 'Full'} Moon.</b> Sun and Moon pull in one line, their bulges add, and at ${esc(SH.n)} the gauge’s two biggest waves give ${rangeAt(0).toFixed(2)} m from high to low.` },
+  't-neap': { name: 'Neap tide', enter() { SKY.turned = 0; }, line: () => 'Turn the Moon a quarter of the way round',
+    glow: () => { const m = moonScr(), G = skyGeo(), a = SKY.ma + (wrapA(SKY.ma) >= 0 && wrapA(SKY.ma) < Math.PI / 2 ? 1 : 1) * Math.PI / 2; return { at: m, to: scr(G.cx + Math.cos(a) * G.RO, G.cy - Math.sin(a) * G.RO) }; },
+    check: () => SKY.turned > .5 && quarter(SKY.ma) && !SKY.drag,
+    done: () => `<b>Neap tide: a quarter Moon.</b> The Sun pulls across the Moon’s line and fills in its lows: only ${rangeAt(Math.PI / 2).toFixed(2)} m from high to low here.` },
+  't-real': { name: 'This shore', line: () => COARSE ? 'Pinch in to go back to the shore' : `Tap Back to ${SH.n}`, btn: () => LAB.view ? `Back to ${SH.n}` : '', btnFn: () => skyIn(),
+    glow: () => null, check: () => !LAB.view && LAB.realT && !TGO.on,
+    done() { const R = LAB.real; if (!R || !R.big) return 'Back at the pool.'; const ag = tideAge();
+      return `<b>The real spring: ${dayLabel(R.big.t, SH.tz)}, ${R.big.d.toFixed(2)} m</b> from high to low, and this is its low. The neap: ${dayLabel(R.small.t, SH.tz)}, ${R.small.d.toFixed(2)} m. Here the biggest tides come about ${Math.abs(ag) < 12 ? `${Math.round(Math.abs(ag))} hours` : `${(Math.abs(ag) / 24).toFixed(1)} days`} ${ag >= 0 ? 'after' : 'before'} new and full Moon.`; } },
+  'i-barn': { name: 'A barnacle', enter() { labView('inside'); inEnter('barn', 0); }, line: () => 'Drag down to bring the sea over the barnacle',
+    glow: () => IN.wt > .85 ? null : (() => { const G = inGeo(); return { at: scr(W * .5, G.top + 40, 22), to: scr(W * .5, G.base - G.S * .55) }; })(), check: () => IN.sweeps >= 3,
+    done: () => '<b>Feeding with its legs.</b> Under water its door plates open and six pairs of feathery legs, the cirri, sweep the water and comb out plankton. It lives on its head, cemented to the rock.' },
+  'i-limp': { name: 'A limpet', enter() { inEnter('limp', 1); }, line: () => 'Drag up to take the sea off the limpet',
+    glow: () => IN.wt < .3 ? null : (() => { const G = inGeo(); return { at: scr(W * .5, G.base - 30, 22), to: scr(W * .5, G.top + 30) }; })(), check: () => IN.lst === 'home' && IN.clamp > .95 && IN.wt < .5,
+    done() { const d = inKind('limpet'); return `<b>Home on its scar.</b> It follows its own trail of mucus back to a hollow its shell has worn in the rock, and clamps down there, sealing in water until the sea returns.${d.home ? '' : ` This shore’s ${esc(low1(d.n))} keeps no fixed home: it clamps where it stops.`}`; } },
+  'i-anem': { name: 'An anemone', enter() { inEnter('anem', 1); IN.open = 1; }, line: () => 'Tap the anemone’s tentacles',
+    glow: () => { const G = inGeo(); return IN.shut ? null : { at: scr(G.x, G.base - G.S * .42, G.S * .16) }; }, check: () => IN.shut && IN.open < .1,
+    done: () => '<b>Shut tight.</b> It pulls its tentacles in and a ring of muscle closes the rim over them, holding sea water in its body. Out of the water at low tide it does the same, so it does not dry out.' },
+  'f-guess': { name: 'Predict', enter() { labView('test'); ftEnter(); const X = LAB.test; chipsSet(X.o.map((t, i) => ({ t, fn: () => { FX.guess = i; chipsOff(); goalRefresh(); } }))); },
+    line: () => LAB.test.q, glow: () => null, check: () => FX.guess >= 0, done: () => `<b>You chose: ${esc(LAB.test.o[FX.guess])}.</b> Now find out.` },
+  'f-run': { name: 'Run it', line: () => `Tap Run to watch ${LAB.test.mo} months go by`, btn: () => FX.run ? '' : 'Run', btnFn: () => { FX.run = 1; }, glow: () => null, check: () => FX.run === 2,
+    done: () => `<b>${esc(LAB.test.b)}:</b> ${esc(LAB.test.why)}` },
+  'f-note': { name: 'Notebook', line: () => 'Tap Note it to keep this in your Lab notebook', btn: () => FX.noted ? '' : 'Note it', btnFn: () => noteTest(), glow: () => null, check: () => FX.noted,
+    done: () => { const X = LAB.test; return `<b>You guessed: ${esc(X.o[FX.guess])}. It was: ${esc(X.o[X.ans])}.</b> In your notebook, with the study it comes from.`; } },
+  'b-tilt': { name: 'Tip it', enter() { TL.on = 1; TL.zero = null; TL.gx = TL.gy = TL.sx = TL.sy = TL.vx = TL.vy = 0; tiltInit(); }, line: tiltLine, btn: () => TL.need ? 'Allow tilt' : '', btnFn: () => tiltAsk(),
+    glow: () => TL.need ? null : { pool: 1 }, check: () => TL.held > .4,
+    done: () => `<b>The water stays level; the rock tips under it.</b> One side of the pool deepens and the other goes shallow, as a tipped bowl does. This pool sloshes about once every ${TL.Tp.toFixed(2)} s.` },
+  'b-slosh': { name: 'Slosh it', enter() { TL.rev = 0; }, line: () => TL.sensor ? 'Tip it quickly one way, then back' : 'Drag quickly one way, then back', glow: () => ({ pool: 1 }),
+    check: () => TL.rev >= 3 && LIFE.some(I => (I.role === 'anemone' && I.pool && I.touch > .5) || (I.role === 'hermit' && I.touch > .5)),
+    done: () => '<b>Jostled, they shut.</b> The anemones pull in their tentacles and the hermit crabs pull into their shells, as they do in the surge of a real pool. Fish dart for cover.' },
+  'b-still': { name: 'Still', line: () => TL.sensor ? 'Hold your phone level and still' : 'Let go and wait for the water to settle', glow: () => null,
+    check: () => TL.calm > 3 && LIFE.filter(I => I.role === 'anemone' && I.pool).every(I => I.open > .7),
+    done: () => '<b>Calm again, they open.</b> The sloshing dies away, and the anemones spread their tentacles to feed.' },
+  'l-release': { name: 'Release', enter() { labView('young'); ygEnter(); TL.on = 1; tiltInit(); }, line: () => 'Tap Release to let your barnacles’ young go', btn: () => YG.phase === 'wait' ? 'Release' : '', btnFn: () => ygRelease(),
+    glow: () => null, check: () => YG.phase !== 'wait', done: () => `<b>Out into the plankton.</b> Each barnacle broods its eggs inside its shell and lets the young go into the water${YG.gen > 1 ? `: generation ${YG.gen} from this pool` : ''}.` },
+  'l-grow': { name: 'Moult', line: () => 'Watch them moult six times as they drift', glow: () => null, check: () => YG.phase === 'cyprid',
+    done: () => '<b>Six nauplius stages, then a cyprid.</b> A nauplius feeds on plankton and moults six times; the cyprid it becomes cannot feed, and has days to weeks to find a place to settle.' },
+  'l-steer': { name: 'Steer', enter() { YG.idle = 9; }, line: () => TL.sensor ? 'Tilt your phone to steer them to the rock' : 'Drag the water to steer them to the rock', glow: () => ({ at: scr(rockX(ygGeo().surf) - 20, ygGeo().surf + 10, 26) }),
+    check: () => YG.L.filter(p => p.land).length >= YG.L.length * .9 || GUIDE.t > 30, done: () => `<b>${YG.counts[0]} settled in the barnacle band.</b> ${YG.counts[1]} landed too high and dried out; ${YG.counts[2]} were lost low down, where others eat or crowd them (the odds are this page’s estimate).` },
+  'l-settle': { name: 'Settle', enter() { YG.close = null; }, line: () => 'Tap a young barnacle on the rock to watch it settle',
+    glow: () => { const p = !YG.close && YG.L.find(q => q.land === 'set'); return p ? { at: scr(p.x, p.y, 14) } : null; }, check: () => YG.close && YG.closeT > 9 || (!YG.L.some(q => q.land === 'set') && GUIDE.t > 2),
+    done: () => '<b>Head down, cemented for life.</b> The cyprid walks on its antennules, testing the rock (it prefers rock where barnacles already live), then stands on its head, glues itself down with cement and becomes a barnacle.' },
+  'l-next': { name: 'Next pool', enter() { YG.close = null; }, line: () => 'Tap The next pool to see who lands where', btn: () => LAB.view ? 'The next pool' : '', btnFn: () => { LAB.nset = ygNext(); labView(''); },
+    glow: () => null, check: () => !LAB.view, done: () => `<b>${LAB.nset} young barnacles</b> are on the rock beside your pool now, in the barnacle zone, small and pale and ringed in gold for a moment. Next time you let the young go, they start from here.` },
+});
+Object.assign(WHY, {
+  't-out': ['Why the tide', 'The tide is the sea pulled by the Moon and the Sun as the Earth turns. To see it, go out far enough to see the whole Earth. Sources in About.'],
+  't-bulge': ['Two bulges', 'The Moon pulls hardest on the side of the Earth nearest it and least on the far side. The difference stretches the sea into two bulges, one toward the Moon and one away. Drawn about a million times taller than true. Sources in About.'],
+  't-spring': ['Spring tides', 'The Sun raises tides too, about half as strong as the Moon’s (NOAA). When the Sun, Moon and Earth line up, at new and full Moon, the two add: spring tides, the biggest. The range shown is from this gauge’s M2 (the Moon’s) and S2 (the Sun’s) waves. Sources in About.'],
+  't-neap': ['Neap tides', 'At the quarter Moons the Sun pulls at right angles to the Moon’s line: its bulges sit in the Moon’s lows, and the tide rises and falls least. Sources in About.'],
+  't-real': ['This shore’s real tides', 'The real tide here comes from all the gauge’s waves, not just two, and the sea takes time to answer the Moon: so the biggest tides come a little after new and full Moon. Sources in About.'],
+  'i-barn': ['Inside a barnacle', 'A barnacle is a crustacean, like a crab, lying on its back inside a cone of plates, cemented to the rock by its head. Six pairs of legs (cirri) sweep the water when the sea covers it. The beat drawn is this page’s estimate. The gauge works out its hours out of water from this shore’s tide. Sources in About.'],
+  'i-limp': ['Inside a limpet', 'A limpet grazes the thin film of algae on the rock under water, then follows its trail of mucus home to a scar its shell has worn into the rock, and clamps there with its foot, a broad sucker of muscle. The water it keeps is this page’s estimate. Sources in About.'],
+  'i-anem': ['Inside an anemone', 'An anemone is a bag of sea water with a ring of stinging tentacles round its mouth. Touched, or left in the air, it pulls them in and closes over them with a ring of muscle, keeping its water in. Sources in About.'],
+  'f-guess': ['A fair test', 'Two pools alike in every way but one. Change one thing, keep the rest the same, and any difference is down to that one thing. Guess first: it is how scientists test what they think. Sources in About.'],
+  'f-run': ['Months, fast', 'The start and the end of each plot follow what the study found; the shape of the curves between is this page’s estimate. Sources in About.'],
+  'f-note': ['Your Lab notebook', 'Every test you run goes into the notebook on this device: what you guessed, what happened and the study it comes from. Menu, Labs, Notebook.'],
+  'b-tilt': ['Your phone is the rock', 'Tip the phone and the pool tips with it. Water finds its level, so one side deepens. It sloshes back and forth at the pool’s own period, worked out from its size and depth (Merian’s formula). Sources in About.'],
+  'b-slosh': ['Jostled', 'Anemones and hermit crabs pull in when they are disturbed, and small fish dart for cover. In a real pool the waves and the surge jostle them like this. Sources in About.'],
+  'b-still': ['Calm water', 'Once the water is still, they come out again to feed. Sources in About.'],
+  'l-release': ['Barnacle young', 'Barnacles brood their eggs inside the shell and release the young into the sea, where they drift as plankton. Sources in About.'],
+  'l-grow': ['Six moults', 'The nauplius moults six times, growing each time, then becomes a cyprid: a larva that does not feed and must find rock in days to weeks. Sources in About.'],
+  'l-steer': ['Who lands where', 'Currents carry the young. Those that land too high on the shore dry out; those that land low are eaten or crowded out by others; those in the barnacle band, near other barnacles, do best. The odds here are this page’s estimate; the pattern is from field studies. Sources in About.'],
+  'l-settle': ['Settling', 'A cyprid explores with its antennules, settles head first and cements itself to the rock, then sheds its larval shell and grows plates. It stays there for life. Sources in About.'],
+  'l-next': ['The next pool', 'The young that settle are the next generation on your shore. They are kept on this device and drawn on the rock beside the pool, in the barnacle zone.'],
+});
+
+// ───────────────────────────────────────────── moving between the pool and space
+function skyOut() { if (LAB.view === 'space') return; labView('space'); skyEnter(); SND.open(W / 2); feel('step'); goalRefresh(); }
+function skyIn() { if (LAB.view !== 'space') return; LAB.real = realSpring(); labView(''); LAB.realT = 1; const lo = LAB.real.big && LAB.real.big.lo; if (lo) { MOON.ms = shoreMs; setMode('pull'); timeGo(lo.t, 2.6); } feel('step'); goalRefresh(); }
+
+// ───────────────────────────────────────────── fingers in a lab view: one finger acts (taps, drags the water, drags the Moon); two fingers turn the Moon
+const LP = new Map(); let LPA = null;
+const labOwns = e => e.target === canvas && (LAB.view || (lab() && GUIDE.mode === 'tilt'));
+const cpos = e => { const r = frameEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+addEventListener('pointerdown', e => {
+  if (e.target !== canvas) return;
+  if (lab() && GUIDE.list[GUIDE.i] === 't-out' && !LAB.view) { LP.set(e.pointerId, cpos(e)); if (LP.size === 2) LPA = pinchOf(); return; }
+  if (!labOwns(e) || e.button > 0) return; e.stopPropagation(); if (WATCH) { watchHold(); return; } interact(); try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+  const [x, y] = cpos(e); LP.set(e.pointerId, [x, y]); const p0 = { x, y, x0: x, y0: y, t0: performance.now(), id: e.pointerId };
+  if (LP.size === 2) { LPA = pinchOf(); SKY.drag = 1; return; }
+  LAB.p = p0;
+  if (LAB.view === 'space' && nearP(x, y, moonScr(), moonScr().r)) { SKY.drag = 2; }
+  if (LAB.view === 'inside') IN.drag = { y, w: IN.wt };
+  if (LAB.view === 'young' && YG.phase !== 'wait') YG.drag = [x, y];
+  if (GUIDE.mode === 'tilt' && !LAB.view) TL.drag = [x, y];
+}, true);
+function pinchOf() { const [a, b] = [...LP.values()]; return { d: Math.hypot(b[0] - a[0], b[1] - a[1]), a: Math.atan2(b[1] - a[1], b[0] - a[0]) }; }
+addEventListener('pointermove', e => {
+  if (!LP.has(e.pointerId)) return; const xy = cpos(e); LP.set(e.pointerId, xy);
+  if (lab() && GUIDE.list[GUIDE.i] === 't-out' && !LAB.view) { if (LP.size === 2 && LPA) { const q = pinchOf(); if (q.d / LPA.d > 1.35) { LPA = null; skyOut(); } } return; }
+  e.stopPropagation(); if (WATCH) return; const [x, y] = xy;
+  if (LP.size === 2 && LPA) { const q = pinchOf(); if (LAB.view === 'space') { moonTurn(-wrapA(q.a - LPA.a)); if (GUIDE.list[GUIDE.i] === 't-real' && q.d / LPA.d < .72) { LPA = null; skyIn(); return; } } LPA = q; return; }
+  const p = LAB.p; if (!p) return;
+  if (LAB.view === 'space' && SKY.drag === 2) { const G = skyGeo(), a = Math.atan2(-(y - G.cy), x - G.cx), d = wrapA(a - SKY.ma); moonTurn(d); }
+  else if (LAB.view === 'space' && Math.hypot(x - p.x0, y - p.y0) > 30 && !SKY.drag && performance.now() - p.t0 > 350) { pillTip('Use two fingers to turn the Moon round the Earth, or drag the Moon itself.', 2600); p.t0 = 1e15; }
+  if (LAB.view === 'inside' && IN.drag) { const G = inGeo(); IN.wt = clamp(IN.drag.w + (y - IN.drag.y) / (G.h * .55), 0, 1); }
+  if (LAB.view === 'young' && YG.drag) { YG.cur = [clamp((x - YG.drag[0]) * .6, -40, 40), clamp((y - YG.drag[1]) * .5, -30, 30)]; YG.idle = 0; }
+  if (TL.drag) { TL.gx = clamp((x - TL.drag[0]) / 140 * TMAX, -TMAX, TMAX); TL.gy = clamp((y - TL.drag[1]) / 140 * TMAX, -TMAX, TMAX); }
+}, true);
+const lpEnd = e => {
+  if (!LP.has(e.pointerId)) return; LP.delete(e.pointerId); if (LP.size < 2) LPA = null; if (lab() && GUIDE.list[GUIDE.i] === 't-out' && !LAB.view) return;
+  e.stopPropagation(); const p = LAB.p; if (!LP.size) { SKY.drag = 0; IN.drag = null; YG.drag = null; if (TL.drag) { TL.drag = null; TL.gx = TL.gy = 0; } LAB.p = null; }
+  if (p && p.id === e.pointerId && e.type === 'pointerup' && performance.now() - p.t0 < 450 && Math.hypot(p.x - p.x0, p.y - p.y0) < 12) labTap(p.x0, p.y0);
+};
+addEventListener('pointerup', lpEnd, true); addEventListener('pointercancel', lpEnd, true);
+function labTap(x, y) {
+  const id = GUIDE.on ? GUIDE.list[GUIDE.i] : '';
+  if (LAB.view === 'space') { const G = skyGeo(), a = Math.atan2(-(y - G.cy), x - G.cx), r = Math.hypot(x - G.cx, y - G.cy); if (r > G.RE * .8 && r < G.RE * 1.6 && (Math.abs(wrapA(a - SKY.ma)) < .6 || Math.abs(wrapA(a - SKY.ma - Math.PI)) < .6)) { SKY.tapped = 1; feel('tap'); SND.click(x); } }
+  if (LAB.view === 'inside' && IN.who === 'anem') { const G = inGeo(); if (Math.hypot(x - G.x, y - (G.base - G.S * .42)) < G.S * .32) { IN.tapT = LAB.t; feel('tap'); SND.click(x); } }
+  if (LAB.view === 'young') { if (YG.phase === 'wait') { ygRelease(); return; } if (id === 'l-settle' && !YG.close) { const p = YG.L.filter(q => q.land === 'set').sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (p && Math.hypot(p.x - x, p.y - y) < 40) { YG.close = p; YG.closeT = 0; feel('tap'); } } else if (YG.close && YG.closeT > 9) YG.close = null; }
+}
+addEventListener('wheel', e => { if (e.target !== canvas) return; const id = GUIDE.on ? GUIDE.list[GUIDE.i] : '';
+  if (id === 't-out' && !LAB.view) { e.stopPropagation(); e.preventDefault(); if (e.deltaY > 0) skyOut(); return; }
+  if (LAB.view) { e.stopPropagation(); e.preventDefault(); if (LAB.view === 'space') { if (id === 't-real' && e.deltaY < 0) skyIn(); else moonTurn((e.deltaX || e.deltaY) / 600); } if (LAB.view === 'inside') IN.wt = clamp(IN.wt + e.deltaY / 400, 0, 1); } }, { capture: true, passive: false });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || !/^Arrow/.test(e.key)) return; const sp = LAB.view === 'space', tl = lab() && GUIDE.mode === 'tilt' && !LAB.view; if (!sp && !tl && LAB.view !== 'inside') return;
+  e.preventDefault(); e.stopPropagation(); interact(); const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : -1;
+  if (sp) { moonTurn(d * .09); SKY.drag = 1; clearTimeout(SKY.kt); SKY.kt = setTimeout(() => { SKY.drag = 0; }, 350); }
+  else if (LAB.view === 'inside') IN.wt = clamp(IN.wt + (e.key === 'ArrowDown' ? .12 : e.key === 'ArrowUp' ? -.12 : 0), 0, 1);
+  else { const k = TMAX * .9; if (/Left|Right/.test(e.key)) TL.gx = clamp(TL.gx + (e.key === 'ArrowRight' ? k : -k), -TMAX, TMAX); else TL.gy = clamp(TL.gy + (e.key === 'ArrowDown' ? k : -k), -TMAX, TMAX); clearTimeout(TL.kt); TL.kt = setTimeout(() => { TL.gx = TL.gy = 0; }, 700); } }, true);
+
+// ───────────────────────────────────────────── Just watch, in the labs: the ghost finger does each step
+function labAuto(id, dt, t) {
+  const f = frR(), W2 = WATCH; const tapP = (p, fn, wait = 1) => { if (!p) return; if (ghostTo(p.x, p.y, dt) && t > wait && W2.k !== 'tap') { W2.k = 'tap'; W2.tt = t; GH.down = true; fn(); } if (W2.k === 'tap' && t - W2.tt > .25) GH.down = false; };
+  const btn = () => { if (sayBtn.hidden) return; const b = sayBtn.getBoundingClientRect(); tapP({ x: b.left + b.width / 2, y: b.top + b.height / 2 }, () => sayBtn.click(), 1.4); };
+  if (id === 't-out' || id === 't-real' || id === 'f-run' || id === 'f-note' || id === 'l-release' || id === 'l-next') { if (W2.k === 'tap' && t - W2.tt > .3) { GH.down = false; } if (W2.k !== 'tap') btn(); return; }
+  if (id === 't-bulge') { const G = skyGeo(), r = seaR(SKY.ma, G); tapP(scr(G.cx + Math.cos(SKY.ma) * r, G.cy - Math.sin(SKY.ma) * r), () => { SKY.tapped = 1; }, 1.2); return; }
+  if (id === 't-spring' || id === 't-neap') { const m = moonScr(); if (!W2.k) { if (ghostTo(m.x + f.left, m.y + f.top, dt) && t > 1) { W2.k = 'turn'; GH.down = true; SKY.drag = 2; W2.goal = id === 't-spring' ? (Math.abs(wrapA(SKY.ma)) > Math.abs(wrapA(SKY.ma - Math.PI)) ? Math.PI : 0) : SKY.ma + Math.PI / 2; } return; }
+    if (W2.k === 'turn') { const d = wrapA(W2.goal - SKY.ma), s = Math.sign(d) * Math.min(Math.abs(d), dt * 1.1); moonTurn(s); if (SKY.turned < .55 && Math.abs(d) < .02) moonTurn(.6), moonTurn(-.6); const q = moonScr(); GH.x = q.x + f.left; GH.y = q.y + f.top; if (Math.abs(d) < .02) { SKY.drag = 0; GH.down = false; W2.k = 'done'; } } return; }
+  if (id === 'i-barn' || id === 'i-limp') { const G = inGeo(), down = id === 'i-barn'; if (!W2.k) { if (ghostTo(f.left + W * .5, f.top + (down ? G.top + 40 : G.base - 30), dt) && t > 1) { W2.k = 'drag'; W2.tt = t; GH.down = true; } return; }
+    if (W2.k === 'drag') { const k = Math.min(1, (t - W2.tt) / 2), e = ease(k); IN.wt = down ? e : 1 - e; GH.y = f.top + (down ? lerp(G.top + 40, G.base - 40, e) : lerp(G.base - 30, G.top + 40, e)); if (k >= 1) { GH.down = false; W2.k = 'wait'; } } return; }
+  if (id === 'i-anem') { const G = inGeo(); tapP(scr(G.x, G.base - G.S * .42), () => { IN.tapT = LAB.t; }, 1.2); return; }
+  if (id === 'f-guess') { if (!W2.k && t > 3) { const c = chipXY(LAB.test.ans === 0 ? 1 : 0); if (c && ghostTo(c.x, c.y, dt) && t > 4) { W2.k = 'chip'; GH.down = true; c.b.click(); } } return; }
+  if (id === 'b-tilt' || id === 'b-slosh' || id === 'b-still') { GH.a = Math.min(1, GH.a + dt * 3); const cx = f.left + PF.cx, cy = f.top + PF.cy; GH.down = id !== 'b-still';
+    if (id === 'b-tilt') { const k = Math.min(1, t / 2.5); TL.gx = TMAX * .8 * ease(k); GH.x = cx + 80 * ease(k); GH.y = cy; } else if (id === 'b-slosh') { const s = Math.sign(Math.sin(t * TAU / (TL.Tp * 2.2))); TL.gx = TMAX * .9 * s; TL.gy = 0; GH.x = cx + 80 * s; GH.y = cy; } else { TL.gx = TL.gy = 0; GH.x = cx; GH.y = cy; } return; }
+  if (id === 'l-steer') { const G = ygGeo(); if (t < 4) { YG.cur = [24, -5]; YG.idle = 0; } GH.a = Math.min(1, GH.a + dt * 3); GH.down = true; GH.x = f.left + W * .3 + Math.min(1, t / 2) * 60; GH.y = f.top + G.surf + G.h * .25; return; }
+  if (id === 'l-settle') { const p = YG.L.find(q => q.land === 'set'); if (p && !YG.close) tapP(scr(p.x, p.y), () => { YG.close = p; YG.closeT = 0; }, 1.2); return; }
+}
+
+// ───────────────────────────────────────────── the Labs panel and the Lab notebook (Menu, Labs)
+function labPanel(m) {
+  const X = '<button class="x" aria-label="Close">×</button>', n = J.lab.note.length;
+  if (m === 'notebook') return `${X}<div class="kk">LAB NOTEBOOK · THIS DEVICE</div><h2>Notebook</h2><div class="cnt"><b>${n}</b> ${n === 1 ? 'test' : 'tests'} run</div>`
+    + (n ? `<ul>${J.lab.note.map(e => { const T2 = TESTS[e.k]; return `<li class="ok"><i>${e.ok ? '✓' : '·'}</i><span><b style="font-weight:400;color:var(--ink)">${esc(T2.t)}</b>, ${esc(new Date(e.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}. You guessed: ${esc(T2.o[e.g])}. It was: ${esc(T2.o[T2.ans])}. ${esc(T2.why)} <a href="${T2.src}" target="_blank" rel="noopener">${esc(T2.who)}</a></span></li>`; }).join('')}</ul>` : '<p>No tests yet. Run one from Labs.</p>')
+    + `<div class="row"><button class="b" data-lab="labs">Labs</button></div>`;
+  const door = k => `<div class="ldoor"><button class="door" data-lab="${k}"><b>${esc(LABS[k].t)}${J.lab.done[k] ? ' ✓' : ''}</b><small>${esc(LABS[k].s)}</small></button><button class="b lw" data-labw="${k}" aria-label="Just watch: ${esc(LABS[k].t)}">Watch</button></div>`;
+  return `${X}<div class="kk">LABS · GO FURTHER IN</div><h2>Labs</h2><h3>INSIDE</h3>${door('tides')}${door('inside')}<h3>FAIR TESTS · PREDICT, RUN, NOTE</h3>${Object.keys(TESTS).map(door).join('')}<h3>YOUR BODY IS THE INPUT</h3>${door('tilt')}<h3>FULL CIRCLE</h3>${door('young')}`
+    + `<div class="row"><button class="b go" data-labw="all">Just watch the labs</button><button class="b" data-lab="notebook">Notebook · ${n}</button></div>`;
+}
+function labBind() {
+  glEl.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => { interact(); feel('tap'); const k = b.dataset.lab; if (k === 'labs' || k === 'notebook') glOpen(k); else labStart(k); });
+  glEl.querySelectorAll('[data-labw]').forEach(b => b.onclick = () => { interact(); feel('tap'); const k = b.dataset.labw; if (k === 'all') labStart('tides', 'all'); else labStart(k, 1); });
+}
+$('#bLabs').onclick = () => { interact(); glOpen('labs'); };
+if (params.has('lab') && !EMBED && !CLEAN) setTimeout(() => { const k = params.get('lab'); if (LABS[k]) labStart(k, params.has('watch') ? 1 : 0); }, 400);
+window.__lab = { guideGo, testTick, youngTick, inTick, tiltTick, LAB, LABS, TESTS, SKY, IN, FX, TL, TLT, YG, J: () => J, labStart, labView, labEnd, skyOut, skyIn, moonTurn, rangeAt, tideAge, realSpring, emersion, inKind, ygRelease, ygNext, noteTest, labTap, labPanel, cleanLab, tiltPeriod, get SPAT() { return SPAT; } };
 
 </script>
 </body>
