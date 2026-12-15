@@ -851,20 +851,22 @@ const stageNow = () => PREF.stage || autoStage();
 // One table of partials per note feeds every way of playing it (the AudioWorklet, plain nodes, ready nodes, and the app's native synth,
 // which is a line-by-line port of this). A stiff string's partials run sharp: f_n = n·f1·√(1 + B·n²) (Fletcher 1964). The hammer strikes
 // about an eighth of the way along, which sets each partial's strength (|sin(π·n/7.6)|), and a harder blow is brighter (a gentle low-pass).
+// Voiced soft (15 December 2026): a felt-soft hammer, so the low-pass sits lower, the upper partials fall away faster, the knock is quiet
+// and the attack a few milliseconds slower. The partials' frequencies, and so the tuning, are unchanged.
 // Each partial dies away quickly and then slowly (two decays, as coupled strings do: Weinreich 1977), the slow part a hair sharp so it beats.
 // A soft knock under 1 kHz marks the hammer. Lifting the finger brings the damper down (about 60 ms). No reverb.
 function pianoParts(m, vel) {
-  const f0 = 440 * 2 ** ((m - 69) / 12), B = 3.2e-4 * 2 ** ((m - 60) / 18), fc = 650 + 2300 * vel, reg = 2 ** (-(m - 60) / 24), out = [];
+  const f0 = 440 * 2 ** ((m - 69) / 12), B = 3.2e-4 * 2 ** ((m - 60) / 18), fc = 360 + 800 * vel, reg = 2 ** (-(m - 60) / 24), out = [];
   let sum = 0;
   for (let n = 1; n <= 12; n++) {
-    const f = n * f0 * Math.sqrt(1 + B * n * n); if (f > 5000) break;
-    const a = Math.abs(Math.sin(Math.PI * n / 7.6)) / n ** .75 / Math.sqrt(1 + (f / fc) ** 2);
+    const f = n * f0 * Math.sqrt(1 + B * n * n); if (f > 3800) break;
+    const a = Math.abs(Math.sin(Math.PI * n / 7.6)) / n ** 1.15 / Math.sqrt(1 + (f / fc) ** 2);
     out.push([f, a, .38 * reg / (1 + .25 * (n - 1)), 3.6 * reg / (1 + .4 * (n - 1))]); sum += a;
   }
   for (const p of out) p[1] /= sum;
   return out;
 }
-const PIANO = { fast: .62, slow: .38, beat: 1.0002, att: .0016, damp: .06, knock: .09, gain: .34 };
+const PIANO = { fast: .5, slow: .5, beat: 1.0002, att: .006, damp: .09, knock: .025, gain: .36 };
 
 // the same model, sample by sample, in an AudioWorklet: one node for every note, so a touch only sends a message
 const WORKLET_SRC = `
@@ -879,7 +881,7 @@ class Piano extends AudioWorkletProcessor {
       ps.push({ c1: Math.cos(w1), s1: Math.sin(w1), x1: 1, y1: 0, c2: Math.cos(w2), s2: Math.sin(w2), x2: 1, y2: 0,
         a1: a * P.fast, a2: a * P.slow, d1: Math.exp(-1 / (tf * sr)), d2: Math.exp(-1 / (ts * sr)) });
     }
-    this.v.push({ id: d.id, ps, g: P.gain * d.v, att: 0, attD: 1 / Math.max(1, P.att * sr), rel: 0, dm: 1, dmD: Math.exp(-1 / (P.damp * sr)), kn: Math.round(.012 * sr), knA: P.knock * d.v, lp1: 0, lp2: 0, lpK: 1 - Math.exp(-2 * Math.PI * 900 / sr), off, sent: 0, life: 0 });
+    this.v.push({ id: d.id, ps, g: P.gain * d.v, att: 0, attD: 1 / Math.max(1, P.att * sr), rel: 0, dm: 1, dmD: Math.exp(-1 / (P.damp * sr)), kn: Math.round(.012 * sr), knA: P.knock * d.v, lp1: 0, lp2: 0, lpK: 1 - Math.exp(-2 * Math.PI * 600 / sr), off, sent: 0, life: 0 });
   }
   rnd() { let x = this.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.seed = x >>> 0; return this.seed / 4294967296 * 2 - 1; }
   process(ins, outs) {
