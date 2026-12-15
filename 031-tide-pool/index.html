@@ -3075,18 +3075,19 @@ function segX(a, b, c, d) { const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[
 function perms(n) { if (n <= 1) return [[0].slice(0, n)]; const out = []; for (const p of perms(n - 1)) for (let i = 0; i <= p.length; i++) out.push([...p.slice(0, i), n - 1, ...p.slice(i)]); return out; }
 function callouts(g, G, y0) {
   const list = AN; AN = []; if (CLEAN || document.body.classList.contains('clean') || !list.length) return;
-  g.font = '400 11px "IM Fell English SC", "Instrument Serif", Georgia, serif';
-  list.sort((a, b) => a.x - b.x); const nl = Math.ceil(list.length / 2), cols = [[list.slice(0, nl), -1], [list.slice(nl), 1]], dy = 18, wmax = L2 => Math.max(0, ...L2.map(a => g.measureText(a.t).width)), clash = 14 + wmax(cols[0][0]) + 26 > W - 14 - wmax(cols[1][0]), rows = clash ? list.length : Math.max(nl, list.length - nl), top = Math.max(G.top + 14, y0 - rows * dy - 12);
+  g.font = '400 12.5px "IM Fell English SC", "Instrument Serif", Georgia, serif';
+  list.sort((a, b) => a.x - b.x); const nl = Math.ceil(list.length / 2), cols = [[list.slice(0, nl), -1], [list.slice(nl), 1]], dy = 26, wmax = L2 => Math.max(0, ...L2.map(a => g.measureText(a.t).width)), clash = 14 + wmax(cols[0][0]) + 26 > W - 14 - wmax(cols[1][0]), rows = clash ? list.length : Math.max(nl, list.length - nl), top = Math.max(G.top + 20, Math.min(y0 - rows * dy - 30, (G.top + y0) / 2 - rows * dy * .6));
   const yb = top + rows * dy + 2;   // below the last row: where each leader leaves its own drop line for its part
   for (const [L, side] of cols) { if (!L.length) continue;
-    const n = L.length, ws = L.map(a => g.measureText(a.t).width), mw = Math.max(...ws), tx = side < 0 ? 14 : W - 14, kb = side < 0 ? tx + mw + 10 : tx - mw - 10, sh = side > 0 && clash ? cols[0][0].length : 0, ry = i => top + (i + sh) * dy + 10, kx = i => kb - side * (n - 1 - i) * 6;
+    const n = L.length, ws = L.map(a => g.measureText(a.t).width), mw = Math.max(...ws), tx = side < 0 ? 18 : W - 18, kb = side < 0 ? tx + mw + 14 : tx - mw - 14, sh = side > 0 && clash ? cols[0][0].length : 0, ry = i => top + (i + sh) * dy + 10, kx = i => kb - side * (n - 1 - i) * 6;
     let best = null; for (const p of perms(n)) { let cr = 0, len = 0; const seg = p.map((ai, i) => [[kx(i), yb], [L[ai].x, L[ai].y]]);
       for (let i = 0; i < n; i++) { len += Math.hypot(seg[i][1][0] - seg[i][0][0], seg[i][1][1] - yb); for (let j = i + 1; j < n; j++) if (segX(seg[i][0], seg[i][1], seg[j][0], seg[j][1])) cr++; }
       const sc = cr * 1e5 + len; if (!best || sc < best.sc) best = { sc, p }; }
-    best.p.forEach((ai, i) => { const a = L[ai], y = ry(i), w = ws[ai], ex = side < 0 ? tx + w + 4 : tx - w - 4, k = kx(i);
+    best.p.forEach((ai, i) => { const a = L[ai], y = ry(i), w = ws[ai], ex = side < 0 ? tx + w + 6 : tx - w - 6, k = kx(i);
       for (const [c, lw] of [['rgba(4,14,16,.5)', 2.6], ['rgba(244,250,247,.9)', 1]]) { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(ex, y - 4); g.lineTo(k, y - 4); g.lineTo(k, yb); g.lineTo(a.x, a.y); g.stroke(); }
       g.fillStyle = '#fff'; g.strokeStyle = 'rgba(4,14,16,.7)'; g.lineWidth = 1; g.beginPath(); g.arc(a.x, a.y, 2.6, 0, TAU); g.fill(); g.stroke();
-      g.save(); g.shadowColor = 'rgba(4,14,16,.9)'; g.shadowBlur = 5; g.textAlign = side < 0 ? 'left' : 'right'; g.fillStyle = 'rgba(250,253,251,.98)'; g.fillText(a.t, tx, y); g.restore(); }); }
+      const bx = side < 0 ? tx - 6 : tx - w - 6; g.fillStyle = 'rgba(6,12,14,.78)'; g.beginPath(); g.roundRect ? g.roundRect(bx, y - 14, w + 12, 20, 7) : g.rect(bx, y - 14, w + 12, 20); g.fill(); g.strokeStyle = 'rgba(255,216,138,.28)'; g.lineWidth = 1; g.stroke();
+      g.textAlign = side < 0 ? 'left' : 'right'; g.fillStyle = 'rgba(250,253,251,1)'; g.fillText(a.t, tx, y); g.textAlign = 'left'; }); }
 }
 const RKH = (u, v) => fbm(u * .025, v * .025, 4) * 5 + fbm(u * .12 + 7, v * .12, 2) * 1.1 + fbm(u * .45 + 3, v * .45, 2) * .25 - Math.pow(Math.max(0, fbm(u * .07 + 3, v * .07, 2) - .62), 2) * 30;   // rock: lumps, grain and pits
 function rockCol(u, v) { const C = ROCK[SH.id] || ROCK.neah, n = fbm(u * .02, v * .03, 3), f = fbm(u * .3 + 4, v * .3, 2); let col = mixc(hex(C.b2), hex(C.base), smst(.32, .7, n)); if (C.vein) col = mixc(col, hex(C.vein), smst(.04, 0, Math.abs(fbm(u * .012 + 2, v * .03, 3) - .5)) * .5); return shade(col, (f - .5) * .3); }
@@ -3306,10 +3307,10 @@ function drawTest() {
     if (X.shade && X.shade[p]) { g.fillStyle = 'rgba(4,10,14,.42)'; g.fillRect(px, py, s, s); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1; for (let q = 0; q < s; q += 5) { g.beginPath(); g.moveTo(px + q, py); g.lineTo(px + q, py + s); g.moveTo(px, py + q); g.lineTo(px + s, py + q); g.stroke(); } }
     g.restore(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(px + .5, py + .5, s - 1, s - 1, 10) : g.rect(px, py, s, s); g.stroke();
     // the chart: who holds the rock, month by month (stacked shares)
-    const cy0 = py + s + 12, ch = G.ch, Hh = FX.hist[p], n = Hh.length; g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, cy0, s, ch);
+    const cy0 = py + s + 12, ch = G.ch, Hh = FX.hist[p], n = Hh.length; if (n > 1) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(px, cy0, s, ch);   // the chart waits for the first month of data
     let base = new Array(n).fill(0);
     for (let i = 0; i < X.sp.length; i++) { g.beginPath(); for (let j = 0; j < n; j++) { const xx = px + j / 60 * s, yy = cy0 + ch - (base[j] + Hh[j][i]) * ch; j ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } for (let j = n - 1; j >= 0; j--) g.lineTo(px + j / 60 * s, cy0 + ch - base[j] * ch); g.closePath(); g.fillStyle = rgba(hex(SPC[X.sp[i]]), .85); g.fill(); base = base.map((v, j) => v + Hh[j][i]); }
-    if (X.kinds) { const k = Math.round(curveAt(X.kinds[p], FX.m)); serif(g, `${k} kinds hold the rock`, px, cy0 + ch + 18, 14); }
+    if (X.kinds) { const k = Math.round(curveAt(X.kinds[p], FX.m)); serif(g, `${k} kinds hold the rock`, px, cy0 + ch + 18, 14); } }
   }
   // the key and the clock
   const ky = G.y0 + 16 + G.pw + 12 + G.ch + (X.kinds ? 36 : 18); let kx = G.x0; g.font = '400 11px Inter, system-ui, sans-serif';
