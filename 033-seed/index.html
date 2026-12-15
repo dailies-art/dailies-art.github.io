@@ -2348,7 +2348,7 @@ let POTS = [], PT = null, PKIND = '', PB = 0;
 function potIn(p) { S = p.S; ROOTS = p.R; M.set(p.M); pour = p.pour; pond = p.pond; poured = p.poured; watering = p.watering; WMOVE = p.WMOVE; flowAv = p.flowAv; EV = p.EV; CX = p.cx; WMM = p.wmm; DRAINK = p.noDrain ? 0 : 1; LASTG = p.G || null; }
 function potOut(p) { p.S = S; p.R = ROOTS; p.M.set(M); p.pour = pour; p.pond = pond; p.poured = poured; p.watering = watering; p.WMOVE = WMOVE; p.flowAv = flowAv; p.EV = EV; p.G = LASTG; DRAINK = 1; }
 function potLayout() {
-  const P = PLT, n = POTS.length; metrics(); topUI += 60; const top = topUI, bot = H - botUI - 12, avail = bot - top, gap = Math.max(10, W * .025), pw = (W - 24 - gap * (n - 1)) / n;
+  const P = PLT, n = POTS.length; metrics(); topUI += 60; const top = topUI, bot = H - botUI - 12 - (CLEAN || FRAME ? 0 : Math.round(clamp(H * .07, 30, 64))), avail = bot - top, gap = Math.max(10, W * .025), pw = (W - 24 - gap * (n - 1)) / n;
   const sky = P.h * (PKIND === 'light' ? 1.6 : 1) * .95 + 2, soil = (depthMax(P) + P.w + P.L * .6) * 1.3 + 10;
   K = Math.min(avail / (sky + soil), pw * .42 / Math.max(P.L, P.w * 1.2), Math.min(W, H) * .2 / P.L); GY = Math.round(top + sky * K + Math.max(0, avail - (sky + soil) * K) * .35);
   bakeSoil(P, { pot: 1 }); bakeSky(P); STONES = []; PB = bot;
@@ -2403,7 +2403,7 @@ function potsFinish() {
     else why = `${ft ? ft + '. ' : ''}${P.flood && POTS[2].res.up ? 'Rice came up even waterlogged: its sheath works as a snorkel. ' : 'A seed needs water to wake, and air to breathe: waterlogged soil has none. '}A soak wets the soil past the seed and leaves air between the crumbs.`; }
   PT.head = head; PT.why = why; PT.ans = ans;
   const g = RUN && RUN.guess; PT.line = g ? `You guessed ${guessName(g)}. It was ${guessName(ans)}.` : '';
-  if (!WATCH && !EMBED) { noteAdd({ l: PKIND, p: P.id, g: g || '', a: ans, r: head }); toastMsg('Written in your Lab notebook', 2200); }
+  if (!WATCH && !EMBED) { noteAdd({ l: PKIND, p: P.id, g: g || '', a: ans, r: head }); PT.noted = 1; }
   labresDraw(); bellK(4);
 }
 const guessName = k => ({ tie: 'a tie', none: 'none of them', both: 'both' }[k] || (POTS.find(p => p.ab === k) ? `${k} (${POTS.find(p => p.ab === k).lb.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())})` : k));
@@ -2450,17 +2450,17 @@ function drawPot(g, p) {
 // the result: a small chart in the band, a bar for each pot
 function labresDraw() {
   const el = $('#labres'); if (!el) return; const show = MODE === 'pots' && PT && PT.done && RUN && RUN.ok; el.hidden = !show; if (!show) return;
-  const cv = el.querySelector('canvas'), w = el.clientWidth - 20 || 300, rows = POTS.length, h = rows * 22 + 16, d = Math.min(2, devicePixelRatio || 1); cv.style.height = h + 'px'; cv.width = w * d; cv.height = h * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+  const cv = el.querySelector('canvas'), w = el.clientWidth - 20 || 300, rows = POTS.length, h = rows * 20 + 16, d = Math.min(2, devicePixelRatio || 1); cv.style.height = h + 'px'; cv.width = w * d; cv.height = h * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
   const light = PKIND === 'light', mx = light ? Math.max(1, ...POTS.map(p => p.res.h)) : Math.max(4, PT.end, ...POTS.map(p => p.res.up)), lw = 34, bw = w - lw - 74;
   g.font = '400 12px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
-  POTS.forEach((p, i) => { const y = 8 + i * 22 + 9, r = p.res, v = light ? r.h : r.up, frac = v ? v / mx : 1;
+  POTS.forEach((p, i) => { const y = 6 + i * 20 + 9, r = p.res, v = light ? r.h : r.up, frac = v ? v / mx : 1;
     g.fillStyle = 'rgba(243,238,223,.85)'; g.fillText(p.ab, 4, y); g.font = '400 15px "Instrument Serif", Georgia, serif';
     g.fillStyle = 'rgba(255,255,255,.07)'; roundRect(g, lw, y - 7, bw, 14, 7); g.fill();
     if (v) { const gg = g.createLinearGradient(lw, 0, lw + bw * frac, 0); if (light) { const c = mixc([236, 226, 170], [110, 168, 70], r.green); gg.addColorStop(0, rgb(shade(c, -.2))); gg.addColorStop(1, rgb(c)); } else { gg.addColorStop(0, 'rgba(255,216,138,.55)'); gg.addColorStop(1, 'rgba(255,216,138,.95)'); } g.fillStyle = gg; roundRect(g, lw, y - 7, Math.max(14, bw * frac), 14, 7); g.fill(); }
     else { g.strokeStyle = 'rgba(255,140,120,.7)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(lw + 6, y); g.lineTo(lw + bw - 6, y); g.stroke(); g.setLineDash([]); }
     g.fillStyle = '#fbf3e2'; g.fillText(light ? fmtMM(r.h) : v ? `day ${v}` : '✗', lw + bw + 8, y); g.font = '400 12px Inter, system-ui, sans-serif'; });
   el.querySelector('p').textContent = (PT.line ? PT.line + ' ' : '') + (PT.why.match(/^[^.]*[.:]/) || [PT.why])[0] + ' More under ⓘ.';
-  g.fillStyle = 'rgba(243,238,223,.6)'; g.font = '400 10.5px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(light ? 'height, the end of the run' : 'the day it came up · shorter is sooner', w - 2, h - 4); g.textAlign = 'left';
+  g.fillStyle = 'rgba(243,238,223,.6)'; g.font = '400 10.5px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.fillText(light ? 'height at the end' : 'day it came up', w - 2, h - 3); g.textAlign = 'left'; if (PT.noted) { g.fillStyle = 'rgba(255,216,138,.9)'; g.fillText('✎ In your Lab notebook', 2, h - 3); }
 }
 const POT_STEPS = () => [
   { id: 'fill', name: 'Pots',
@@ -2495,8 +2495,10 @@ function tiltAsk() {
   tiltListen(); setTimeout(() => { if (!TILT.got) fail('No tilt sensor here: choose which way is down'); }, 1500);
 }
 const TL = { sh: null, sx: 0, sy: 0, sdrag: false, cap: 0, capTo: 0, grains: [], rate: 1, srate: 1, rmax: 10, moved: 0, gm: 0 };
-function tiltSetup() {
-  const P = PID.maize; setPlant('maize'); S.dep = S.depT = P.dep; S.depK = 'advised'; S.imb = 1; S.T = 25; S.p = .5; S.a = .25; M.fill(.62); GRAV = PI / 2; GRAVK = 1; TILT.man = PI / 2;
+const tiltOK = id => PID[id] && !PID[id].light && PID[id].L >= 2;
+const tiltSeeds = () => { const out = [], c = LABM && LABM.P ? LABM.P.id : PLT ? PLT.id : ''; for (const id of [c, 'pea', 'maize', 'mung']) if (tiltOK(id) && !out.includes(id) && out.length < 3) out.push(id); return out; };
+function tiltSetup(id) {
+  id = tiltOK(id) ? id : tiltSeeds()[0]; const P = PID[id]; setPlant(id); S.dep = S.depT = P.dep; S.depK = 'advised'; S.imb = 1; S.T = 25; S.p = .5; S.a = .25; M.fill(.62); GRAV = PI / 2; GRAVK = 1; TILT.man = PI / 2;
   TL.rmax = Math.max(8, (H - GY - botUI - 8) / K - seedDepth(P) - P.L * .7); ROOTS = []; const rp = radPoint(), r = mkRoot(rp.x, rp.y, rp.a, P.roots.w, 'root'); ROOTS.push(r); r.tgt = TL.rmax * .22; growRoot(r);
   TL.rate = TL.rmax / 95; const b = shootBase(), skyMM = (GY - topUI) / K; TL.sh = { b: [b.x, b.y], ang: [], ds: Math.max(.25, 1.2 / K), pts: [[b.x, b.y]], len: 0 }; TL.max = seedDepth(P) + Math.min(P.h * .9, skyMM * .78); shootGrow(seedDepth(P) + Math.min(P.h * .22, skyMM * .2), -PI / 2); TL.srate = (TL.max - TL.sh.len) / 80;
   TL.sx = SX(0); TL.sy = topUI + (GY - topUI) * .2 + 10; TL.cap = TL.capTo = 0; TL.grains = []; TL.moved = 0; LIT = 1; SUN.h = SUN.to = 1; S.green = 1; S.Lv = 1;
@@ -2510,6 +2512,7 @@ function shootGrow(mm, fixA) { const t = TL.sh; let n = Math.round((t.carry || 0
 function shootBend(dt) { const t = TL.sh, n = t.ang.length; if (n < 3) return; const zone = Math.max(3, Math.round(clamp(t.len * .35, 6, 28) / t.ds)), i0 = Math.max(0, n - zone), tgt = shootTarget(), d = wrap(tgt - t.ang[n - 1]); t.aux = d;
   for (let i = i0; i < n; i++) { const w = (i - i0 + 1) / (n - i0); t.ang[i] += clamp(wrap(tgt - t.ang[i]), -1, 1) * w * Math.min(1, dt * .9); } shootPts(); }
 function tiltUpdate(dt) {
+  if (RUN && RUN.steps && RUN.steps[RUN.i] && RUN.steps[RUN.i].id === 'seed') return;
   const tgt = TILT.on && !TILT.no ? TILT.a : TILT.man; GRAV = wrap(GRAV + wrap(tgt - GRAV) * (1 - Math.exp(-dt * 6))); GRAVK = TILT.on && !TILT.no ? TILT.k : 1;
   const r = ROOTS[0]; if (r) { const [x, y] = r.pts[r.pts.length - 1]; if (y < SOILMM - 6 && y > 1 && Math.abs(x) < WMM * .44 && r.len < TL.rmax * 1.6) { r.tgt += TL.rate * dt * (TL.cap > .5 ? .3 : 1); growRoot(r); } }
   if (TL.sh) { if (TL.sh.len < TL.max) shootGrow(TL.srate * dt * (TL.cap > .5 ? .3 : 1)); shootBend(dt * (TL.cap > .5 ? .3 : 1)); }
@@ -2530,20 +2533,21 @@ function capCells() {   // the cells of a root cap in its own frame (units: the 
 }
 function tiltRender(g) {
   const z = TL.cap;
-  if (z < .999) { g.save(); if (z > 0) { const r = ROOTS[0], t = r.pts[r.pts.length - 1], tx = SX(t[0]), ty = SY(t[1]), s = 1 + z * 7; g.translate(tx, ty); g.scale(s, s); g.translate(-tx, -ty); }
+  { g.save();
     g.drawImage(SKY, 0, 0, W, GY); g.drawImage(SOIL, 0, GY, W, H - GY); const sh = H - GY, gr = g.createLinearGradient(0, GY, 0, H); gr.addColorStop(0, 'rgba(8,4,2,.2)'); gr.addColorStop(1, 'rgba(8,4,2,.25)'); g.fillStyle = gr; g.fillRect(0, GY, W, sh);
     // the sun, where it was dragged, and its light falling on the shoot
     { const sx = TL.sx, sy = TL.sy, sg = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(W, GY) * .55); sg.addColorStop(0, 'rgba(255,240,190,.5)'); sg.addColorStop(.3, 'rgba(255,220,160,.12)'); sg.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = sg; g.fillRect(0, 0, W, GY); const r = clamp(Math.min(W, GY) * .045, 13, 28), dg = g.createRadialGradient(sx - r * .3, sy - r * .3, 0, sx, sy, r); dg.addColorStop(0, '#fffbe8'); dg.addColorStop(.7, '#fff0c0'); dg.addColorStop(1, '#ffe39a'); g.fillStyle = dg; g.beginPath(); g.arc(sx, sy, r, 0, TAU); g.fill(); TL.sr = r; }
     TSH = .38; drawRoots(g); drawSeed(g, PLT, SX(seedPos().x), SY(seedPos().y), Math.atan2(mdir().y, mdir().x), K, { swell: sw(), wet: 1, crack: 1 });
     const pts = toPx(TL.sh.pts), w = Math.max(1.5, (PLT.L * .22 + .25) * K), below = [], above = []; TL.sh.pts.forEach((q, i) => (q[1] >= 0 ? below : above).push(pts[i])); if (above.length && below.length) above.unshift(below[below.length - 1]);
     TSH = .16; tube(g, pts, w, [240, 236, 214], .9, .2); if (above.length > 1) tube(g, above, w * .98, [110, 168, 72], 1, .12);
-    const e = pts[pts.length - 1], a = shootTipA(); if (TL.sh.pts[TL.sh.pts.length - 1][1] < 0) for (const s of [-1, 1]) leaf(g, e[0], e[1], a + s * .32, PLT.h * .22 * K, PLT.leaf.w * K * .9, [96, 158, 62], 'lan', { y: -1 });
+    const e = pts[pts.length - 1], a = shootTipA(); if (TL.sh.pts[TL.sh.pts.length - 1][1] < 0) for (const s of [-1, 1]) { if (PLT.kind === 'grass' && PLT.leaf) leaf(g, e[0], e[1], a + s * .32, PLT.h * .22 * K, PLT.leaf.w * K * .9, [96, 158, 62], 'lan', { y: -1 }); else if (PLT.tl) trueLeaf(g, PLT, e[0], e[1], a + s * .7, K * .55, 1, C(PLT.tl.c), s); else leaf(g, e[0], e[1], a + s * .6, PLT.h * .12 * K, PLT.h * .06 * K, [96, 158, 62], 'ov', { y: -1 }); }
     // the shoot's lit side and its shaded side: auxin gathers in the shade and the shade side grows more, so it bends to the light
     if (above.length > 3 && Math.abs(wrap(sunDirA() - a)) > .2) { const side = Math.sign(wrap(sunDirA() - a)), nx = Math.cos(a - side * PI / 2), ny = Math.sin(a - side * PI / 2), gx = e[0] - Math.cos(a) * w * 4 + nx * w * .4, gy = e[1] - Math.sin(a) * w * 4 + ny * w * .4, gg = g.createRadialGradient(gx, gy, 0, gx, gy, w * 3); gg.addColorStop(0, 'rgba(255,206,90,.5)'); gg.addColorStop(1, 'rgba(255,206,90,0)'); g.fillStyle = gg; g.beginPath(); g.arc(gx, gy, w * 3, 0, TAU); g.fill(); }
     if (!CLEAN) downDial(g);
     g.restore(); }
-  if (z > .02) { g.save(); g.globalAlpha = ss(.25, .9, z); capRender(g); g.restore(); }
-  if (z < .5) scaleBar(g, K); labGlow(g);
+  if (z < .5) scaleBar(g, K);
+  if (z > .01) { const r = ROOTS[0], t = r.pts[r.pts.length - 1]; lensDraw(g, SX(t[0]), SY(t[1]), z, (cx, cy, R) => capRender(g, cx, cy, R), capTags); }
+  labGlow(g);
 }
 const dialAt = () => [W - 48, GY + 52, 30];
 function downDial(g) {
@@ -2552,36 +2556,73 @@ function downDial(g) {
   g.fillStyle = '#ffd88a'; g.beginPath(); g.moveTo(x + Math.cos(a) * (L + 5), y + Math.sin(a) * (L + 5)); g.lineTo(x + Math.cos(a + 2.6) * 8 + Math.cos(a) * L, y + Math.sin(a + 2.6) * 8 + Math.sin(a) * L); g.lineTo(x + Math.cos(a - 2.6) * 8 + Math.cos(a) * L, y + Math.sin(a - 2.6) * 8 + Math.sin(a) * L); g.fill();
   g.fillStyle = 'rgba(243,238,223,.85)'; g.font = '400 10.5px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.fillText(TILT.on && !TILT.no ? 'REAL DOWN' : 'DOWN', x, y + r + 13); g.textAlign = 'left';
 }
-function capRender(g) {
-  // a root tip, cut lengthways, many times larger: the cap, its middle (columella) cells with their starch grains, and auxin on the lower flank
-  const cx = W * .5, cy = (topUI + H - botUI) * .5, U = Math.min(W * .2, (H - topUI - botUI) * .17), ra = rootTipA(), gl = GRAV - ra;
-  const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * .7); bg.addColorStop(0, '#2a2116'); bg.addColorStop(1, '#0e0a06'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.save(); g.translate(cx + Math.cos(ra) * U * .2, cy + Math.sin(ra) * U * .2); g.rotate(ra); g.scale(U, U); const lw = 1 / U;
+// a lens: a round close-up joined to the point it shows by two fine lines, the scene dimmed behind it, never a black void.
+// It opens from the point itself; it sits above the point, or below if the point is high
+function lensGeo(tx, ty, z) {
+  const top = topUI + 8, bot = H - botUI - 8, R = Math.min(W * .41, (bot - top) * .28), up = ty > (top + bot) / 2, cy0 = up ? top + R + 6 : bot - R - 6, e = ss(0, 1, z);
+  return { cx: lerp(tx, W / 2, e), cy: lerp(ty, cy0, e), R: lerp(8, R, e), e, R0: R };
+}
+let LENS = null;
+function lensDraw(g, tx, ty, z, inner, tags) {
+  const L = lensGeo(tx, ty, z), { cx, cy, R, e } = L; LENS = L;
+  g.fillStyle = `rgba(14,9,5,${.5 * e})`; g.fillRect(0, 0, W, H);
+  // the point it shows, ringed, and the two lines to the lens
+  const d = Math.hypot(cx - tx, cy - ty) || 1, nx = -(cy - ty) / d, ny = (cx - tx) / d, rr = 10;
+  if (d > R + rr) { g.strokeStyle = `rgba(255,216,138,${.75 * e})`; g.lineWidth = 1.2; g.beginPath(); for (const sd of [-1, 1]) { g.moveTo(tx + nx * rr * sd, ty + ny * rr * sd); g.lineTo(cx + nx * R * sd, cy + ny * R * sd); } g.stroke(); }
+  g.strokeStyle = `rgba(255,216,138,${.95 * e})`; g.lineWidth = 2; g.beginPath(); g.arc(tx, ty, rr, 0, TAU); g.stroke();
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 18; g.fillStyle = '#1a120a'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip(); inner(cx, cy, R);
+  const gl = g.createRadialGradient(cx - R * .45, cy - R * .5, 0, cx - R * .3, cy - R * .3, R * 1.1); gl.addColorStop(0, 'rgba(255,255,255,.12)'); gl.addColorStop(.4, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const vg = g.createRadialGradient(cx, cy, R * .7, cx, cy, R); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = vg; g.fillRect(cx - R, cy - R, R * 2, R * 2); g.restore();
+  g.strokeStyle = 'rgba(30,20,10,.8)'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, R + 1, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,216,138,.85)'; g.lineWidth = 1.6; g.beginPath(); g.arc(cx, cy, R + 1, 0, TAU); g.stroke();
+  if (tags && e > .85) tags(g, cx, cy, R);
+}
+// name tags for a lens, each joined to its point and kept inside the screen
+function lensTags(g, cx, cy, R, list) {
+  const f = Math.round(clamp(W * .036, 13, 15)); g.font = `400 ${f}px "Instrument Serif", Georgia, serif`;
+  for (const [t, px, py, below] of list) { const tw = g.measureText(t).width + 16, th = f * 1.35, tx = clamp(px - tw / 2, 8, W - 8 - tw), ty = below ? Math.min(py + 22, H - botUI - th - 4) : Math.max(py - 22 - th, topUI + 2);
+    g.strokeStyle = 'rgba(255,216,138,.85)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(px, py); g.lineTo(clamp(px, tx + 8, tx + tw - 8), below ? ty : ty + th); g.stroke(); g.fillStyle = 'rgba(255,216,138,.95)'; g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(16,11,6,.9)'; roundRect(g, tx, ty, tw, th, 8); g.fill(); g.strokeStyle = 'rgba(255,216,138,.4)'; g.lineWidth = 1; g.stroke(); g.fillStyle = '#fbf3e2'; g.textBaseline = 'middle'; g.fillText(t, tx + 8, ty + th / 2 + 1); g.textBaseline = 'alphabetic'; }
+}
+// a root tip, cut lengthways, inside the lens: soil round it, the cap, its middle (columella) cells with their starch grains, auxin on the lower flank
+const CAPF = { o: [0, 0], ra: 0, U: 1 };
+function capRender(g, cx, cy, R) {
+  const ra = rootTipA(), gl = GRAV - ra, U = R / 1.75, ox = cx + Math.cos(ra) * U * .35, oy = cy + Math.sin(ra) * U * .35; Object.assign(CAPF, { o: [ox, oy], ra, U, gl });
+  // soil, close up: dark crumbs and the pale grains of sand round the tip
+  const bg = g.createRadialGradient(cx - R * .3, cy - R * .3, 0, cx, cy, R * 1.2); bg.addColorStop(0, '#5a3e28'); bg.addColorStop(1, '#2a1c10'); g.fillStyle = bg; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const RR = mulberry32(31); for (let i = 0; i < 70; i++) { const x = cx + (RR() - .5) * R * 2, y = cy + (RR() - .5) * R * 2, r = R * (.03 + RR() * .07), c = RR() < .3 ? [196, 172, 130] : [70 + RR() * 30, 48 + RR() * 20, 30], cg = g.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r); cg.addColorStop(0, rgb(shade(c, .25))); cg.addColorStop(1, rgb(shade(c, -.35))); g.fillStyle = cg; g.beginPath(); g.ellipse(x, y, r, r * (.6 + RR() * .4), RR() * 3, 0, TAU); g.fill(); }
+  g.save(); g.translate(ox, oy); g.rotate(ra); g.scale(U, U); const lw = 1 / U;
   const body = new Path2D(); body.moveTo(-6, -1); body.lineTo(0, -1); body.bezierCurveTo(.75, -1, 1.25, -.55, 1.25, 0); body.bezierCurveTo(1.25, .55, .75, 1, 0, 1); body.lineTo(-6, 1); body.closePath();
-  const bgr = g.createLinearGradient(0, -1, 0, 1); bgr.addColorStop(0, 'rgb(250,244,226)'); bgr.addColorStop(.5, 'rgb(236,226,198)'); bgr.addColorStop(1, 'rgb(214,200,166)'); g.fillStyle = bgr; g.fill(body);
+  g.save(); g.translate(.06, .1); g.fillStyle = 'rgba(0,0,0,.4)'; g.fill(body); g.restore();
+  const bgr = g.createLinearGradient(0, -1, 0, 1); bgr.addColorStop(0, 'rgb(252,247,232)'); bgr.addColorStop(.5, 'rgb(238,228,200)'); bgr.addColorStop(1, 'rgb(206,190,152)'); g.fillStyle = bgr; g.fill(body);
   g.save(); g.clip(body);
-  // auxin on the side towards the ground, where it slows growth
-  const side = Math.sin(gl), ak = clamp(Math.abs(side) * 1.4, 0, 1); if (ak > .05) { const sy = Math.sign(side), ag = g.createLinearGradient(0, -sy, 0, sy); ag.addColorStop(0, 'rgba(255,206,90,0)'); ag.addColorStop(.55, 'rgba(255,206,90,0)'); ag.addColorStop(1, `rgba(255,196,70,${.55 * ak})`); g.fillStyle = ag; g.fillRect(-6, -1, 6.2, 2); }
-  // cells: long ones behind (growing), small ones near the tip (dividing), the cap in front
-  g.strokeStyle = 'rgba(120,96,60,.55)'; g.lineWidth = lw * 1.2;
-  for (let f = -3; f <= 3; f++) { const y0 = f * .27, hgt = .26; let x = -.02; for (let i = 0; i < 26 && x > -6; i++) { const len = .1 + Math.pow(i / 9, 1.8) * .3; x -= len; g.fillStyle = `rgba(255,250,236,${.3 + (i % 2) * .08})`; roundRect(g, x + .006, y0 - hgt / 2 + .006, len - .012, hgt - .012, .03); g.fill(); g.stroke(); if (i % 2 === 0 && i < 12) { g.fillStyle = 'rgba(150,120,80,.35)'; g.beginPath(); g.arc(x + len / 2, y0, .035, 0, TAU); g.fill(); } } }
-  g.fillStyle = 'rgba(240,228,196,.95)'; g.beginPath(); g.moveTo(0, -1); g.bezierCurveTo(.75, -1, 1.25, -.55, 1.25, 0); g.bezierCurveTo(1.25, .55, .75, 1, 0, 1); g.closePath(); g.fill();
-  for (const ring of [[.95, 1], [1.12, .8]]) { g.strokeStyle = 'rgba(140,112,70,.45)'; g.beginPath(); g.ellipse(0, 0, ring[0], ring[1], 0, -PI / 2, PI / 2); g.stroke(); }
-  for (const c of TL.grains) { g.fillStyle = 'rgba(214,226,236,.55)'; roundRect(g, c.x - c.hw, c.y - c.hh, c.hw * 2, c.hh * 2, .04); g.fill(); g.strokeStyle = 'rgba(110,96,70,.7)'; g.stroke();
-    for (const q of c.q) { const sg = g.createRadialGradient(q.x - q.r * .35, q.y - q.r * .35, 0, q.x, q.y, q.r); sg.addColorStop(0, 'rgb(250,246,236)'); sg.addColorStop(.55, 'rgb(196,184,150)'); sg.addColorStop(1, 'rgb(110,96,66)'); g.fillStyle = sg; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .8, 0, 0, TAU); g.fill(); } }
-  g.restore(); g.strokeStyle = 'rgba(90,70,40,.8)'; g.lineWidth = lw * 2; g.stroke(body); g.restore();
-  // the tags
-  const P2 = (lx, ly) => [cx + Math.cos(ra) * U * .2 + (Math.cos(ra) * lx - Math.sin(ra) * ly) * U, cy + Math.sin(ra) * U * .2 + (Math.sin(ra) * lx + Math.cos(ra) * ly) * U];
-  const tags = [['Root cap', P2(1.1, 0)], ['Starch grains: statoliths', P2(.55, .3)], ['Growing cells', P2(-1.8, -.55)]]; if (ak > .2) tags.push(['Auxin: more on the lower side', P2(-1.4, Math.sign(side) * .8)]);
-  const f = Math.round(clamp(W * .036, 13, 16)); g.font = `400 ${f}px "Instrument Serif", Georgia, serif`; let ly = topUI + 6;
-  for (const [t, [px, py]] of tags) { const tw = g.measureText(t).width + 16, tx = clamp(px - tw / 2, 8, W - 8 - tw), ty = py < cy ? clamp(py - 46, topUI + 4, H) : clamp(py + 26, 0, H - botUI - 26);
-    g.strokeStyle = 'rgba(255,216,138,.8)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px, py); g.lineTo(clamp(px, tx + 6, tx + tw - 6), py < cy ? ty + f * 1.3 : ty); g.stroke(); g.fillStyle = 'rgba(16,11,6,.86)'; roundRect(g, tx, ty, tw, f * 1.3, 8); g.fill(); g.fillStyle = '#fbf3e2'; g.textBaseline = 'middle'; g.fillText(t, tx + 8, ty + f * .67); g.textBaseline = 'alphabetic'; ly += 0; }
-  // which way is down, here too
-  { const x = W - 44, y = topUI + 30, r = 24, a = GRAV; g.fillStyle = 'rgba(16,11,6,.78)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#ffd88a'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - Math.cos(a) * r * .55, y - Math.sin(a) * r * .55); g.lineTo(x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5); g.stroke(); g.fillStyle = '#ffd88a'; g.beginPath(); g.moveTo(x + Math.cos(a) * r * .78, y + Math.sin(a) * r * .78); g.lineTo(x + Math.cos(a + 2.5) * 7 + Math.cos(a) * r * .45, y + Math.sin(a + 2.5) * 7 + Math.sin(a) * r * .45); g.lineTo(x + Math.cos(a - 2.5) * 7 + Math.cos(a) * r * .45, y + Math.sin(a - 2.5) * 7 + Math.sin(a) * r * .45); g.fill(); g.fillStyle = 'rgba(243,238,223,.8)'; g.font = '400 10px "IM Fell English SC", Georgia, serif'; g.textAlign = 'center'; g.fillText('DOWN', x, y + r + 12); g.textAlign = 'left'; }
+  const side = Math.sin(gl), ak = clamp(Math.abs(side) * 1.4, 0, 1); CAPF.ak = ak; CAPF.side = side; if (ak > .05) { const sy = Math.sign(side), ag = g.createLinearGradient(0, -sy, 0, sy); ag.addColorStop(0, 'rgba(255,206,90,0)'); ag.addColorStop(.55, 'rgba(255,206,90,0)'); ag.addColorStop(1, `rgba(255,196,70,${.6 * ak})`); g.fillStyle = ag; g.fillRect(-6, -1, 6.2, 2); }
+  g.strokeStyle = 'rgba(120,96,60,.6)'; g.lineWidth = lw * 1.2;
+  for (let f = -3; f <= 3; f++) { const y0 = f * .27, hgt = .26; let x = -.02; for (let i = 0; i < 14 && x > -3.5; i++) { const len = .1 + Math.pow(i / 9, 1.8) * .3; x -= len; g.fillStyle = `rgba(255,250,236,${.3 + (i % 2) * .08})`; roundRect(g, x + .006, y0 - hgt / 2 + .006, len - .012, hgt - .012, .03); g.fill(); g.stroke(); if (i % 2 === 0) { g.fillStyle = 'rgba(150,120,80,.4)'; g.beginPath(); g.arc(x + len / 2, y0, .035, 0, TAU); g.fill(); } } }
+  g.fillStyle = 'rgba(240,228,196,.96)'; g.beginPath(); g.moveTo(0, -1); g.bezierCurveTo(.75, -1, 1.25, -.55, 1.25, 0); g.bezierCurveTo(1.25, .55, .75, 1, 0, 1); g.closePath(); g.fill();
+  for (const ring of [[.95, 1], [1.12, .8]]) { g.strokeStyle = 'rgba(140,112,70,.5)'; g.beginPath(); g.ellipse(0, 0, ring[0], ring[1], 0, -PI / 2, PI / 2); g.stroke(); }
+  for (const c of TL.grains) { g.fillStyle = 'rgba(214,226,236,.6)'; roundRect(g, c.x - c.hw, c.y - c.hh, c.hw * 2, c.hh * 2, .04); g.fill(); g.strokeStyle = 'rgba(110,96,70,.75)'; g.stroke();
+    for (const q of c.q) { const sg = g.createRadialGradient(q.x - q.r * .35, q.y - q.r * .35, 0, q.x, q.y, q.r); sg.addColorStop(0, 'rgb(250,246,236)'); sg.addColorStop(.55, 'rgb(190,176,140)'); sg.addColorStop(1, 'rgb(100,86,58)'); g.fillStyle = sg; g.beginPath(); g.ellipse(q.x, q.y, q.r, q.r * .8, 0, 0, TAU); g.fill(); } }
+  g.restore(); g.strokeStyle = 'rgba(90,70,40,.85)'; g.lineWidth = lw * 2; g.stroke(body);
+  // sloughed cap cells, left behind in the soil as it pushes on
+  for (const [x, y] of [[.9, -1.1], [.5, 1.15], [1.35, .55]]) { g.fillStyle = 'rgba(236,224,190,.55)'; g.beginPath(); g.ellipse(x, y, .1, .07, .4, 0, TAU); g.fill(); }
+  g.restore();
+}
+function capTags(g, cx, cy, R) {
+  const { o, ra, U } = CAPF, P2 = (lx, ly) => [o[0] + (Math.cos(ra) * lx - Math.sin(ra) * ly) * U, o[1] + (Math.sin(ra) * lx + Math.cos(ra) * ly) * U], below = p => p[1] > cy;
+  const a = P2(1.15, 0), b = P2(.5, .27), c = P2(-1.6, -.55), list = [['Root cap', ...a, below(a)], ['Starch grains: statoliths', ...b, !below(a)], ['Growing cells', ...c, below(c)]];
+  if (CAPF.ak > .2) { const d = P2(-1.1, Math.sign(CAPF.side) * .75); list.push(['Auxin: more on the lower side', ...d, below(d)]); }
+  // a tag goes outside the lens where there is room, so the cells stay clear
+  lensTags(g, cx, cy, R, list.map(([t, x, y, bl]) => [t, x, y, bl]));
 }
 const tiltChips = () => { if (TILT.on && !TILT.no) return chipsOff(); chipsSet('down', [{ k: 'l', t: 'Down to the left', s: 'lay it on its side' }, { k: 'd', t: 'Down', s: 'stand it up' }, { k: 'r', t: 'Down to the right', s: 'lay it on its side' }], { l: 'l', d: 'd', r: 'r' }[TILT.manK || 'd'], k => { TILT.manK = k; TILT.man = { l: PI, d: PI / 2, r: 0 }[k]; sfx.close('roll', 0, -.4, -.45, .05); }); };
 const tiltLine = () => TILT.on && !TILT.no ? 'Turn the phone on its side' : COARSE && !TILT.no ? 'Tap Use the tilt, or choose where down is' : 'Choose where down is, or press ← →';
 const TILT_STEPS = () => [
+  { id: 'seed', name: 'Seed',
+    enter() { chipsSet('tiltseed', tiltSeeds().map(id => ({ k: id, t: PID[id].n, s: PID[id].kind === 'grass' ? 'a grass' : 'a bean or its like' })), PLT.id, k => { if (k !== PLT.id) { tiltSetup(k); sfx.close('roll', 0, -.5, -.45, .06); } }); },
+    line: () => 'Choose a seed, then tap Start', btn: () => ['Start', () => { RUN.go = 1; }, true], check: () => RUN.go,
+    done: () => [`${PLT.n}, just up`, 'Its root is going down and its shoot up. Now change which way is down.'], why: () => ['Root down, shoot up', 'Whichever way a seed lies, its root grows down and its shoot up. This lab shows how it knows.'],
+    act() { RUN.go = 1; }, auto(t) { if (t > 1.2) RUN.go = 1; } },
   { id: 'turn', name: 'Turn it',
     enter() { tiltChips(); RUN.tt = 0; }, line: tiltLine, btn: () => COARSE && !TILT.on && !TILT.no ? ['Use the tilt', () => { tiltAsk(); RUN.asked = 1; setTimeout(tiltChips, 1700); }, true] : null,
     glow: () => { const [x, y, r] = dialAt(); return [x, y, r + 8]; }, check: () => { if (Math.abs(wrap(GRAV - PI / 2)) > .9) RUN.tt = (RUN.tt || 0) + 1 / 7.5; else RUN.tt = 0; return RUN.tt > .5; },
@@ -2634,11 +2675,11 @@ const LIFE = {
   barley: { short: 'The ears kept their grain: it waits for a farmer to sow it.', form: 'grass', by: 'people', q: ['wshat'], land: { dep: 'advised', why: 'A farmer kept the grain and sowed it at the growers’ depth.' },
     go: 'Tap the ripe ears to harvest them', fact: 'Wild barley sheds its seed; the barley we grow keeps it until harvest, as wheat does (Shattering, Wikipedia).' },
 };
-const LF = { P: null, t: 0, hold: false, bake: null, bakeT: 0, dirty: true, sk: null, seeds: [], landed: [], eaten: 0, trail: null, zoom: 0, zx: 0, zy: 0, bx: 0, Hp: 1, gust: null, tick: 0 };
+const LF = { jays: [], P: null, t: 0, hold: false, bake: null, bakeT: 0, dirty: true, sk: null, seeds: [], landed: [], eaten: 0, trail: null, zoom: 0, zx: 0, zy: 0, bx: 0, Hp: 1, gust: null, tick: 0 };
 function lifeChoices() { const out = [], add = id => { if (LIFE[id] && !out.includes(id) && out.length < 3) out.push(id); }; if (PLT) add(PLT.id); ['fireweed', 'mesquite', 'oak', 'avocado', 'kapok', 'wheat'].forEach(add); return out; }
 function lifeSetup(id) {
   const P = PID[id] || PID.fireweed; PLT = P; newState(P); metrics(); GY = Math.round(H - botUI - 30); K = 1; bakeSky(P); bakeSoil(P);
-  Object.assign(LF, { P, t: 0, hold: false, dirty: true, seeds: [], landed: [], eaten: 0, trail: null, zoom: 0, gust: null, tick: 0, gone: 0 });
+  Object.assign(LF, { jays: [], P, t: 0, hold: false, dirty: true, seeds: [], landed: [], eaten: 0, trail: null, zoom: 0, gust: null, tick: 0, gone: 0 });
   LF.bx = Math.round(W * (LIFE[id].form === 'grass' ? .34 : .36)); LF.Hp = (GY - topUI - 20) * (LIFE[id].form === 'spike' ? .86 : .82); LF.sk = lifeSkel(P); LF.bake = mk(W * DPR, GY * DPR);
 }
 // the grown plant, worked out once: branches, leaves, flowers and fruit, each with the moment it appears
@@ -2716,20 +2757,74 @@ function lifeUpdate(dt) {
     else if (s.mode === 'fall') { s.vy += 900 * dt; s.y += s.vy * dt; s.x += s.vx * dt; if (s.y >= GY - 6) { s.y = GY - 6; if (Math.abs(s.vy) > 120) { s.vy *= -.3; s.vx *= .6; sfx.close('roll', (s.x / W - .5) * 2, -.4, -.5, .05); } else { s.done = 1; LF.landed.push({ x: s.x, y: GY - 1, fruit: 1 }); } } } }
   if (LF.trail) { LF.trail.t += dt; if (LF.trail.t > 2.2 && !LF.trail.done) { LF.trail.done = 1; const x = LF.trail.x1; LF.landed.push({ x: x - 8, y: GY - 1, dung: 1 }, { x, y: GY - 1, dung: 1 }, { x: x + 9, y: GY - 1, dung: 1 }); sfx.close('crumb', .5, -.4, -.45, .06); } }
   if (RUN && RUN.landing) { LF.zoom = Math.min(1, LF.zoom + dt / .9); }
+  // a jay comes in, takes the acorn from the tree, carries it off and buries it, then leaves (Quercus robur, Wikipedia)
+  for (const j of LF.jays) { j.t += dt; j.fl += dt * (j.ph === 'dig' ? 0 : 15);
+    if (j.ph === 'in') { const k = clamp(j.t / .9, 0, 1), e = k * k * (3 - 2 * k); j.x = lerp(W + 40, j.fx + 18, e); j.y = lerp(topUI + 30, j.fy - 8, e) - Math.sin(k * PI) * 30; j.dir = -1; if (k >= 1) { j.ph = 'carry'; j.t = 0; j.f.held = 0; j.f.gone = 1; LF.dirty = true; sfx.close('slide', 0, .2, -.6, .06); feel('tap'); } }
+    else if (j.ph === 'carry') { const k = Math.min(1, j.t / 1.5), e = k * k * (3 - 2 * k); j.x = lerp(j.fx, j.x1, e); j.y = lerp(j.fy, GY - 14, e) - Math.sin(k * PI) * 70; j.dir = j.x1 > j.fx ? 1 : -1; if (k >= 1) { j.ph = 'dig'; j.t = 0; } }
+    else if (j.ph === 'dig') { j.y = GY - 14 + Math.sin(j.t * 18) * 1.5; if (j.t > .7) { j.ph = 'out'; j.t = 0; LF.landed.push({ x: j.x1 + 8, y: GY - 1, bury: 1 }); sfx.close('crumb', (j.x1 / W - .5) * 2, -.4, -.45, .06); feel('tap'); } }
+    else if (j.ph === 'out') { const k = Math.min(1, j.t / 1.3); j.x = j.x1 + k * (W * .6); j.y = GY - 14 - k * k * (GY - topUI); j.dir = 1; if (k >= 1) j.ph = 'done'; } }
 }
 function lifeRender(g) {
-  const z = LF.zoom; g.save(); if (z > 0) { const s = 1 + z * z * 1.5; g.translate(LF.zx, LF.zy); g.scale(s, s); g.translate(-LF.zx, -LF.zy); }
+  const z = LF.zoom;
   g.drawImage(SKY, 0, 0, W, GY); g.drawImage(SOIL, 0, GY, W, H - GY); g.fillStyle = 'rgba(10,6,3,.25)'; g.fillRect(0, GY, W, H - GY);
   if (LF.bake) g.drawImage(LF.bake, 0, 0, W, GY);
   if (LF.trail) { const T = LF.trail, n = 14, k = Math.min(1, T.t / 2); g.fillStyle = 'rgba(60,40,24,.75)'; for (let i = 0; i < n * k; i++) { const x = lerp(T.x0, T.x1, i / n), y = GY + 4 + (i % 2) * 5; g.beginPath(); g.ellipse(x, y, 2.6, 1.6, 0, 0, TAU); g.fill(); g.beginPath(); g.ellipse(x + 3, y - 2.5, 1.1, .9, 0, 0, TAU); g.fill(); } }
   for (const l of LF.landed) { if (l.dung) { const dg = g.createRadialGradient(l.x - 3, GY - 6, 0, l.x, GY - 3, 13); dg.addColorStop(0, 'rgb(122,94,62)'); dg.addColorStop(1, 'rgb(62,44,28)'); g.fillStyle = dg; g.beginPath(); g.ellipse(l.x, GY - 2, 12, 6, 0, PI, TAU); g.fill(); }
-    if (l.bury) { g.fillStyle = 'rgb(70,50,32)'; g.beginPath(); g.ellipse(l.x, GY - 1, 9, 3.5, 0, PI, TAU); g.fill(); }
-    lifeSeedAt(g, l.x, l.y - (l.fruit ? 6 : 3), l); }
+    if (l.bury) { g.fillStyle = 'rgb(70,50,32)'; g.beginPath(); g.ellipse(l.x, GY - 1, 9, 3.5, 0, PI, TAU); g.fill(); } else lifeSeedAt(g, l.x, l.y - (l.fruit ? 6 : 3), l); }
   for (const s of LF.seeds) if (!s.done) lifeSeedAt(g, s.x, s.y, s);
-  g.restore();
-  if (z > .4) { const vg = g.createRadialGradient(LF.zx, LF.zy, 30, LF.zx, LF.zy, Math.max(W, H) * .7); vg.addColorStop(0, 'rgba(20,14,8,0)'); vg.addColorStop(1, `rgba(20,14,8,${ss(.4, 1, z) * .7})`); g.fillStyle = vg; g.fillRect(0, 0, W, H); }
+  for (const j of LF.jays) if (j.ph !== 'done' && j.t >= 0) drawJay(g, j.x, j.y, clamp(W * .13, 40, 70), j.fl, j.dir || 1, j.ph === 'carry' || j.ph === 'dig', j.ph === 'dig');
   if (!CLEAN && z < .3) { g.fillStyle = 'rgba(243,238,223,.6)'; g.font = '400 12px Inter, system-ui, sans-serif'; g.fillText('Not to scale', 14, H - botUI - 12); }
+  if (z > .01 && RUN && RUN.landing) { const l = RUN.landing; lensDraw(g, l.x, l.y - 3, z, (cx, cy, R) => landRender(g, cx, cy, R, l)); }
   labGlow(g);
+}
+// where it landed, close up and drawn sharp: a strip of sky, the ground's surface, the seed as it lies (on top, in dung, or pushed in)
+function landRender(g, cx, cy, R, l) {
+  const P = LF.P, gy = cy + R * .12, sk = g.createLinearGradient(0, cy - R, 0, gy); sk.addColorStop(0, '#b9cfe0'); sk.addColorStop(1, '#e8e2d2'); g.fillStyle = sk; g.fillRect(cx - R, cy - R, R * 2, gy - cy + R);
+  const so = g.createLinearGradient(0, gy, 0, cy + R); so.addColorStop(0, '#6a4c32'); so.addColorStop(1, '#2e2014'); g.fillStyle = so; g.fillRect(cx - R, gy, R * 2, cy + R - gy);
+  const RR = mulberry32(hash(P.id + 'land')); for (let i = 0; i < 90; i++) { const x = cx + (RR() - .5) * R * 2, y = gy - R * .02 + RR() * (R * 1.1), r = R * (.015 + RR() * .05) * (y < gy + R * .1 ? 1.2 : 1), c = RR() < .25 ? [176, 150, 110] : [92 + RR() * 30, 66 + RR() * 20, 42], cg = g.createRadialGradient(x - r * .3, y - r * .35, 0, x, y, r); cg.addColorStop(0, rgb(shade(c, .3))); cg.addColorStop(1, rgb(shade(c, -.35))); g.fillStyle = cg; g.beginPath(); g.ellipse(x, y, r, r * (.55 + RR() * .4), RR() * 3, 0, TAU); g.fill(); }
+  if (P.id === 'fireweed') { g.strokeStyle = 'rgba(30,24,18,.55)'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { const x = cx - R * .8 + i * R * .5; g.beginPath(); g.moveTo(x, gy + 2); g.lineTo(x + R * .12, gy - R * .02); g.stroke(); } }   // bare ground after a fire: a few charred stems
+  const k = clamp(R * .5 / Math.max(P.L, P.w * 1.4), .5, 400), x = cx, y = l.bury ? gy + P.w * k * .45 : gy - P.w * k * .5;
+  if (l.dung) { const dg = g.createRadialGradient(x - R * .15, gy - R * .2, 0, x, gy, R * .7); dg.addColorStop(0, 'rgb(128,98,64)'); dg.addColorStop(1, 'rgb(58,40,24)'); g.fillStyle = dg; g.beginPath(); g.ellipse(x, gy + R * .05, R * .75, R * .32, 0, PI, TAU); g.fill(); }
+  seedExtras(g, P, x, y, -.25, k, 1); drawSeed(g, P, x, y, -.25, k, { swell: 1, wet: l.bury ? .3 : 0 });
+  if (l.bury) { g.fillStyle = 'rgba(70,50,32,.8)'; g.beginPath(); g.ellipse(x, gy, P.L * k * .7, P.w * k * .35, 0, PI, TAU); g.fill(); for (let i = 0; i < 18; i++) { const a = PI + RR() * PI, r = R * (.02 + RR() * .03), px = x + Math.cos(a) * P.L * k * .6 * RR(), py = gy + Math.sin(a) * P.w * k * .3 * RR(); g.fillStyle = rgb([90 + RR() * 30, 64, 40]); g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill(); } }
+  if (l.dung) { g.fillStyle = 'rgba(80,58,36,.75)'; g.beginPath(); g.ellipse(x + R * .2, y - P.w * k * .1, R * .3, R * .12, -.3, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(16,11,6,.75)'; roundRect(g, cx - 44, cy + R * .72, 88, 20, 10); g.fill(); g.fillStyle = '#fbf3e2'; g.font = '400 13px "Instrument Serif", Georgia, serif'; g.textAlign = 'center'; g.fillText('the seed: ' + fmtMM(Math.round(P.L * 10) / 10), cx, cy + R * .72 + 14); g.textAlign = 'left';
+}
+// a Eurasian jay in flight: pinkish brown, a white rump, black tail, the blue-barred wing patch, a black moustache; an acorn in its bill
+function drawJay(g, x, y, Lpx, fl, dir, acorn, dig) {
+  const s = Lpx, flap = dig ? -.15 : Math.sin(fl) * .75 - .25;
+  g.save(); g.translate(x, y); g.scale(dir * s, s); const lw = 1 / s;
+  const wing = (a, far) => { g.save(); g.translate(.08, -.08); g.rotate(-a); g.scale(1, .55 + .45 * Math.abs(Math.cos(a)));
+    const p = new Path2D(); p.moveTo(0, 0); p.bezierCurveTo(-.2, -.16, -.55, -.16, -.92, -.06); p.lineTo(-.98, -.02); p.bezierCurveTo(-.8, .05, -.6, .12, -.4, .13); p.bezierCurveTo(-.25, .13, -.1, .1, 0, .07); p.closePath();
+    const wg = g.createLinearGradient(0, 0, -1, 0); wg.addColorStop(0, far ? '#6a4c40' : '#a07a68'); wg.addColorStop(.35, far ? '#3a2a24' : '#5a4038'); wg.addColorStop(.6, '#141216'); wg.addColorStop(1, '#0c0b0e'); g.fillStyle = wg; g.fill(p);
+    if (!far) { g.save(); g.clip(p); for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#101420' : (i < 3 ? '#4f8ad8' : '#2c5fae'); g.beginPath(); g.moveTo(-.12 - i * .035, -.15); g.lineTo(-.15 - i * .035, -.15); g.lineTo(-.2 - i * .035, .02); g.lineTo(-.17 - i * .035, .02); g.fill(); }
+      g.fillStyle = 'rgba(250,250,248,.95)'; g.beginPath(); g.ellipse(-.44, .08, .1, .035, -.1, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = lw; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-.5 - i * .07, .1 - i * .015); g.lineTo(-.62 - i * .06, -.04); g.stroke(); } g.restore(); }
+    g.restore(); };
+  wing(-flap * .9 - .2, true);
+  // tail and rump
+  const tl = new Path2D(); tl.moveTo(-.42, -.05); tl.lineTo(-1.0, -.1); tl.quadraticCurveTo(-1.06, -.01, -1.0, .08); tl.lineTo(-.42, .07); tl.closePath(); const tg = g.createLinearGradient(-.4, 0, -1.05, 0); tg.addColorStop(0, '#2a2226'); tg.addColorStop(1, '#0a090b'); g.fillStyle = tg; g.fill(tl);
+  g.fillStyle = '#f6f2ec'; g.beginPath(); g.ellipse(-.42, .01, .12, .085, 0, 0, TAU); g.fill();
+  // body
+  const bg = g.createRadialGradient(-.05, -.12, .02, 0, 0, .55); bg.addColorStop(0, '#dcbaa6'); bg.addColorStop(.6, '#a77f6c'); bg.addColorStop(1, '#6c4a3c'); g.fillStyle = bg; g.beginPath(); g.ellipse(0, 0, .5, .23, -.06, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(240,222,206,.6)'; g.beginPath(); g.ellipse(.06, .11, .36, .1, -.05, 0, TAU); g.fill();
+  g.save(); g.beginPath(); g.ellipse(0, 0, .5, .23, -.06, 0, TAU); g.clip(); const back = g.createLinearGradient(0, -.24, 0, 0); back.addColorStop(0, 'rgba(150,130,128,.7)'); back.addColorStop(1, 'rgba(150,130,128,0)'); g.fillStyle = back; g.fillRect(-.5, -.25, 1, .25);
+    g.strokeStyle = 'rgba(90,60,48,.22)'; g.lineWidth = lw * .9; const FR = mulberry32(5); for (let i = 0; i < 26; i++) { const fx = -.4 + FR() * .8, fy = -.18 + FR() * .34; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx - .03, fy + .015, fx - .06, fy + .005); g.stroke(); }
+    g.strokeStyle = 'rgba(255,240,230,.35)'; g.lineWidth = lw * 1.4; g.beginPath(); g.ellipse(0, 0, .48, .21, -.06, PI * 1.15, PI * 1.75); g.stroke(); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = lw; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(-.45, -.04 + i * .035); g.lineTo(-1.0, -.08 + i * .05); g.stroke(); }   // tail feathers
+  if (!dig) { g.strokeStyle = '#b89a8c'; g.lineWidth = .025; g.lineCap = 'round'; g.beginPath(); g.moveTo(.0, .2); g.lineTo(-.12, .25); g.moveTo(.05, .2); g.lineTo(-.07, .26); g.stroke(); }   // feet tucked under in flight
+  // head: streaked crown, pale eye, black moustache, a stout dark bill
+  { const ng = g.createLinearGradient(.3, -.2, .3, .05); ng.addColorStop(0, '#c9a896'); ng.addColorStop(1, '#a58070'); g.fillStyle = ng; g.beginPath(); g.ellipse(.36, -.08, .17, .13, -.5, 0, TAU); g.fill(); }
+  const hg = g.createRadialGradient(.46, -.2, .02, .48, -.13, .22); hg.addColorStop(0, '#e6d2c4'); hg.addColorStop(1, '#a8846f'); g.fillStyle = hg; g.beginPath(); g.arc(.48, -.13, .19, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(244,236,230,.55)'; g.beginPath(); g.ellipse(.52, -.25, .12, .05, -.2, 0, TAU); g.fill(); g.strokeStyle = 'rgba(30,24,28,.6)'; g.lineWidth = lw * 1.1; const HR = mulberry32(9); for (let i = 0; i < 9; i++) { const hx = .42 + HR() * .2, hy = -.29 + HR() * .06; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - .025, hy + .02); g.stroke(); }
+  g.fillStyle = '#141216'; g.beginPath(); g.moveTo(.64, -.1); g.lineTo(.6, -.06); g.lineTo(.47, -.005); g.lineTo(.5, -.035); g.closePath(); g.fill();
+  g.fillStyle = '#3a2c2c'; g.beginPath(); g.arc(.585, -.165, .03, 0, TAU); g.fill(); g.fillStyle = '#bcd2de'; g.beginPath(); g.arc(.585, -.165, .022, 0, TAU); g.fill(); g.fillStyle = '#0d0c10'; g.beginPath(); g.arc(.588, -.165, .011, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(.593, -.171, .005, 0, TAU); g.fill();
+  const bk = g.createLinearGradient(.64, -.15, .86, -.08); bk.addColorStop(0, '#3a3838'); bk.addColorStop(1, '#151416'); g.fillStyle = bk; g.beginPath(); g.moveTo(.63, -.17); g.quadraticCurveTo(.78, -.15, .87, -.1); g.quadraticCurveTo(.76, -.06, .63, -.07); g.closePath(); g.fill();
+  if (acorn) { g.save(); g.translate(.9, -.03); g.rotate(.35); const ag = g.createRadialGradient(-.02, -.02, .005, 0, .02, .1); ag.addColorStop(0, '#d9a868'); ag.addColorStop(.6, '#a06a32'); ag.addColorStop(1, '#5e3a18'); g.fillStyle = ag; g.beginPath(); g.ellipse(0, .03, .05, .085, 0, 0, TAU); g.fill(); const cg = g.createLinearGradient(0, -.08, 0, 0); cg.addColorStop(0, '#9a8a62'); cg.addColorStop(1, '#5e5034'); g.fillStyle = cg; g.beginPath(); g.ellipse(0, -.03, .058, .04, 0, PI, TAU); g.lineTo(.058, -.02); g.lineTo(-.058, -.02); g.fill(); g.strokeStyle = 'rgba(40,30,16,.6)'; g.lineWidth = lw * .8; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * .022, -.065); g.lineTo(i * .022 + .01, -.02); g.stroke(); } g.restore(); }
+  // feet tucked, or on the ground while it buries the acorn
+  if (dig) { g.strokeStyle = '#6a5a50'; g.lineWidth = .03; g.beginPath(); g.moveTo(.02, .2); g.lineTo(.06, .36); g.moveTo(.12, .19); g.lineTo(.16, .36); g.stroke(); }
+  wing(flap, false);
+  g.restore();
 }
 function lifeSeedAt(g, x, y, s) {
   const P = LF.P, k = Math.max(2.2, 7 / Math.max(P.L, 1)) * (P.L > 20 ? .45 : 1);
@@ -2743,10 +2838,10 @@ function lifeTapAt(x, y) {
   if (st !== 'go' || LF.t < 1) return false;
   if (L.by === 'people') { const t = LF.sk.br.filter(t => !t.cut).sort((a, b) => Math.abs(LF.bx + a.x - x) - Math.abs(LF.bx + b.x - x))[0]; if (!t || Math.abs(LF.bx + t.x - x) > 60 || y > GY - LF.Hp * .4) return false; t.cut = 1; LF.dirty = true; sfx.close('crumb', 0, -.4, -.45, .06); feel('tap');
     if (LF.sk.br.filter(t => t.cut).length >= 2 && !LF.sown) { LF.sown = 1; for (let i = 0; i < 4; i++) LF.seeds.push({ mode: 'arc', x0: LF.bx, y0: GY - LF.Hp * .7, x1: W * (.6 + i * .09), y1: GY - 2, hgt: 40, dur: 1 + i * .2, t: 0, bury: 1 }); } return true; }
-  const near = LF.sk.fr.filter(f => !f.gone).map(f => [f, Math.hypot(LF.bx + f.x - x, GY + 2 + f.y - y)]).sort((a, b) => a[1] - b[1])[0]; if (!near || near[1] > 46) return false; const f = near[0], fx = LF.bx + f.x, fy = GY + 2 + f.y;
+  const near = LF.sk.fr.filter(f => !f.gone && !f.held).map(f => [f, Math.hypot(LF.bx + f.x - x, GY + 2 + f.y - y)]).sort((a, b) => a[1] - b[1])[0]; if (!near || near[1] > 46) return false; const f = near[0], fx = LF.bx + f.x, fy = GY + 2 + f.y;
   f.gone = 1; LF.dirty = true; feel('tap');
   if (L.by === 'gut') { LF.eaten++; sfx.close('crumb', 0, -.3, -.45, .06); if (LF.eaten >= 2 && !LF.trail) LF.trail = { x0: LF.bx + 30, x1: W * .82, t: 0 }; }
-  else if (L.by === 'jay') { sfx.close('slide', 0, .2, -.6, .06); LF.seeds.push({ mode: 'arc', x0: fx, y0: fy, x1: W * (.62 + Math.random() * .3), y1: GY - 2, hgt: 90, dur: 1.4, t: 0, bury: 1 }); }
+  else if (L.by === 'jay') { f.gone = 0; f.held = 1; LF.jays.push({ f, x: W + 40, y: topUI + 30, fx, fy, x1: W * (.6 + Math.random() * .28), t: -.6 * LF.jays.filter(j => j.ph === 'in').length, ph: 'in', fl: Math.random() * 6 }); }
   else if (L.by === 'fall') { LF.seeds.push({ mode: 'fall', x: fx, y: fy, vx: 60 + Math.random() * 80, vy: 0, t: 0, fruit: 1 }); }
   return true;
 }
@@ -2776,7 +2871,7 @@ const LIFE_STEPS = () => [
     act() { LF.t = 1; LF.dirty = true; }, auto() { LF.hold = true; } },
   { id: 'go', name: 'Away',
     enter() { LF.hold = false; }, line: () => LIFE[LF.P.id].go, glow: () => { const L = LIFE[LF.P.id]; if (L.by === 'wind') return [W * .5, topUI + (GY - topUI) * .35, 40]; if (L.by === 'people') { const t = LF.sk.br.find(t => !t.cut); return t ? [LF.bx + t.x, GY - LF.Hp * .78, 30] : null; } const f = LF.sk.fr.find(f => !f.gone); return f ? [LF.bx + f.x, GY + 2 + f.y, 24] : null; },
-    check: () => LF.landed.length >= 1 && LF.seeds.every(s => s.done) && (!LF.trail || LF.trail.done),
+    check: () => LF.landed.length >= 1 && LF.seeds.every(s => s.done) && (!LF.trail || LF.trail.done) && LF.jays.every(j => j.ph === 'out' || j.ph === 'done'),
     done: () => ['Gone their own way', LIFE[LF.P.id].short], why: () => ['How seeds travel', LIFE[LF.P.id].fact],
     act() { const L = LIFE[LF.P.id]; if (L.by === 'wind') lifeGust(500); else if (L.by === 'people') { for (const t of LF.sk.br.slice(0, 2)) lifeTapAt(LF.bx + t.x, GY - LF.Hp * .7); } else for (const f of LF.sk.fr.filter(f => !f.gone).slice(0, 2)) lifeTapAt(LF.bx + f.x, GY + 2 + f.y); },
     auto(t) { if (t > 1.4 && !RUN.went) { RUN.went = 1; this.act(); } } },
@@ -2794,7 +2889,7 @@ const LABS = [
   { id: 'water', mode: 'pots', n: 'How much water?', s: 'A sprinkle, a soak, waterlogged', setup: o => potsSetup('water', o.id), steps: POT_STEPS },
   { id: 'light', mode: 'pots', n: 'Light or dark?', s: 'One pot shut in a box', setup: o => potsSetup('light', o.id), steps: POT_STEPS },
   { id: 'nick', mode: 'pots', n: 'A nicked coat', s: 'Mesquite, nicked and not', setup: o => potsSetup('nick', o.id), steps: POT_STEPS },
-  { id: 'tilt', mode: 'tilt', n: 'Which way is down?', s: 'Tilt the phone, move the sun, look into the root tip', setup: () => tiltSetup(), steps: TILT_STEPS },
+  { id: 'tilt', mode: 'tilt', n: 'Which way is down?', s: 'Tilt the phone, move the sun, look into the root tip', setup: o => tiltSetup(o.id), steps: TILT_STEPS },
   { id: 'life', mode: 'life', n: 'Full circle', s: 'Grow it on to seed, and sow where one lands', setup: o => lifeSetup(o.id || lifeChoices()[0]), steps: LIFE_STEPS },
 ];
 const labDone = id => !!J.flags['lab' + id];
