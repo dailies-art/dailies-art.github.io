@@ -2460,6 +2460,7 @@ const GUIDE = { on: false, mode: 'show', list: [], i: 0, ok: false, t: 0, idle: 
 let FREE = false, FRIEND = null, FRIENDD = null;
 const curStep = () => GUIDE.on ? STEPS[GUIDE.list[GUIDE.i]] : null;
 function guideStart(mode = 'show') {
+  if (EMBED) return; if (typeof labView === 'function' && LAB.view) labView(''); TL.on = 0;   // a lab's own view (Inside, the young) left open would take every touch on the pool
   if (EMBED) return; closeCard(); glClose(); sheetToggle(false); chipsOff(); pillOff(); FREE = false; TGO.on = 0; WD.on = false; DES.on = false;
   GUIDE.on = true; GUIDE.mode = mode; GUIDE.list = RUNS[mode]; LES.on = true;
   RUNR = { s: SH.id, t: 0, m: 0, k: 'soonest', dark: false, n: 0, of: 0, met: new Set(), sp: 0, oc: '', add: '', who: '', f: '', fs: 0 };
@@ -2657,7 +2658,7 @@ const DOORS = () => [
   { t: 'Another shore', s: 'Pick a shore and a real low tide, move the octopus, add to the pool, bring the sea back: five steps.', fn: () => guideStart('again') },
   { t: 'Labs: go further in', s: 'Why the tide, inside three animals, fair tests with a notebook, tip the pool, and the next generation.', fn: () => glOpen('labs') },
   { t: 'Design your pool', s: 'Choose what goes in, three things at a time, then run the tide and watch who settles where.', fn: () => desStart(FRIENDD) },
-  { t: 'Free play', s: 'The real tide runs by itself, sped up. Drag it, tap anyone, move the octopus.', fn: () => { glClose(); FREE = true; if (MODE !== 'flow') setMode('flow'); freeBox(); } },
+  { t: 'Free play', s: 'The real tide runs by itself, sped up. Drag it, tap anyone, move the octopus.', fn: () => { leaveGuide(); glClose(); FREE = true; if (MODE !== 'flow') setMode('flow'); freeBox(); } },
 ];
 function glOpen(m, refresh) {
   if (EMBED) return; if (refresh && GLM !== m) return; if (!refresh) { closeCard(); sheetToggle(false); closeMenus(); }
@@ -3620,7 +3621,7 @@ function skyIn() { if (LAB.view !== 'space') return; LAB.real = realSpring(); la
 
 // ───────────────────────────────────────────── fingers in a lab view: one finger acts (taps, drags the water, drags the Moon); two fingers turn the Moon
 const LP = new Map(); let LPA = null;
-const labOwns = e => e.target === canvas && (LAB.view || (lab() && GUIDE.mode === 'tilt'));
+const labOwns = e => e.target === canvas && lab() && (LAB.view || GUIDE.mode === 'tilt');   // only inside a lab: a view left over never takes the pool's touches
 const cpos = e => { const r = frameEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 addEventListener('pointerdown', e => {
   if (e.target !== canvas) return;
