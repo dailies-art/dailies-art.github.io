@@ -4183,21 +4183,14 @@ function labBG(tint) {
 // a small garden spider, shaded and jointed (heading +x), for the labs' small scenes
 function labSpider(x, y, ang, s, o = {}) {
   if (DOT) { const g = ctx.createRadialGradient(x, y, 0, x, y, s * .8); g.addColorStop(0, 'rgba(255,226,150,.95)'); g.addColorStop(.3, 'rgba(255,200,110,.55)'); g.addColorStop(1, 'rgba(255,190,100,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s * .8, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff3d2'; ctx.beginPath(); ctx.arc(x, y, Math.max(1.6, s * .1), 0, TAU); ctx.fill(); return; }
-  const A = o.A || SPEC.garden.A, C = o.C || SPEC.garden.C, wk = o.walk ? Math.sin(T * 14) : 0, up = o.up || 0;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
-    const a = (.5 + i * .62) * sd + (i % 2 ? wk : -wk) * .12 * sd, r = i === 0 ? 1.0 : i === 3 ? .92 : .78, hx = .14, hy = sd * .05;
-    const kx = hx + Math.cos(a) * r * .5, ky = hy + Math.sin(a) * r * .5 + sd * .1, fx = hx + Math.cos(a) * r, fy = hy + Math.sin(a) * r;
-    ctx.strokeStyle = 'rgba(46,28,14,.95)'; ctx.lineWidth = .075; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
-    ctx.strokeStyle = 'rgba(214,176,124,.4)'; ctx.lineWidth = .03; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(10,8,6,.25)'; ctx.beginPath(); ctx.ellipse(-.36, .05, .46, .36, 0, 0, TAU); ctx.fill();
-  let g = ctx.createRadialGradient(-.34 - up * .1, -.12, .03, -.42, 0, .46); g.addColorStop(0, A[0]); g.addColorStop(.4, A[1]); g.addColorStop(.85, A[2]); g.addColorStop(1, A[3]);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-.42 - up * .06, 0, .42 - up * .05, .33, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(244,228,196,.42)'; for (const [px, py, r] of [[-.24, 0, .035], [-.36, 0, .04], [-.5, 0, .035], [-.36, -.11, .03], [-.36, .11, .03], [-.62, 0, .025]]) { ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); }
-  g = ctx.createRadialGradient(.12, -.06, .02, .15, 0, .23); g.addColorStop(0, C[0]); g.addColorStop(.6, C[1]); g.addColorStop(1, C[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(.15, 0, .21, .17, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(255,244,220,.28)'; ctx.beginPath(); ctx.ellipse(-.5, -.13, .13, .06, -.4, 0, TAU); ctx.fill();
-  ctx.restore();
+  scrSpider(x, y, ang, s * .85, o);
+}
+// her, as on the web (drawSpiderAt): the camera set for a moment so one unit is k pixels, centred on (x, y)
+function scrSpider(x, y, ang, k, o = {}) {
+  const spec = o.spec || SPEC.garden, L0 = spec.legs0 || LEGS0, sv = [M00, M01, M02, M10, M11, M12, M20, M21, M22, K0, OX, OY], wk = o.walk ? T * 9 : 0, feet = [];
+  for (let q = 0; q < 8; q++) { const side = q < 4 ? -1 : 1, L = L0[q % 4], st = o.walk ? Math.sin(wk + q * 1.7 + (side > 0 ? Math.PI : 0)) * .1 : 0, a = ang + side * (L[0] * Math.PI / 180 + st), r = L[1] * spec.leg * (o.reach || 1); feet.push([Math.cos(a) * r, Math.sin(a) * r, 0]); }
+  M00 = 1; M01 = 0; M02 = 0; M10 = 0; M11 = 1; M12 = 0; M20 = 0; M21 = 0; M22 = 1; K0 = k; OX = x; OY = y;
+  const al = ctx.globalAlpha; try { drawSpiderAt(0, 0, ang, -.15, feet, spec, 1, al); } finally { [M00, M01, M02, M10, M11, M12, M20, M21, M22, K0, OX, OY] = sv; ctx.globalAlpha = al; }
 }
 // an insect, from the page's own drawings (the house fly has its own)
 function labIns(kind, x, y, ang, s, flap = 0, tw = false) {
@@ -4221,11 +4214,11 @@ function labGauge(x, y, h, f, lbl, m) {
   ltxt('estimate', x + 7, y + h + 14, 10, LMUTE, 'center', 'sans');
 }
 // a bar chart, one row per outcome, a bar per web (or per thread)
-function labBars(x, y, w, rows, keys, cols, max) {
-  const lw = Math.min(118, w * .38), bw = w - lw - 30, rh = 34; let yy = y;
+function labBars(x, y, w, rows, keys, cols, max, rh = 34) {
+  const bh = clamp(rh * .3, 11, 15), fs = clamp(rh * .36, 13, 16); ctx.font = `400 ${fs}px Inter, system-ui, sans-serif`; const lw = Math.min(Math.max(...rows.map(r => ctx.measureText(r[0]).width)) + 12, w * .45), bw = w - lw - 30; let yy = y;
   for (const [lbl, vals] of rows) {
-    ltxt(lbl, x, yy + 15, 13, LINK, 'left', 'sans');
-    vals.forEach((v, j) => { const by = yy + 2 + j * 14, len = Math.max(2, bw * v / Math.max(1, max)); lrr(x + lw, by, len, 11, 4); ctx.fillStyle = cols[j]; ctx.fill(); ltxt(String(v), x + lw + len + 6, by + 10.5, 14, cols[j], 'left'); });
+    ltxt(lbl, x, yy + bh + 4, fs, LINK, 'left', 'sans');
+    vals.forEach((v, j) => { const by = yy + 2 + j * (bh + 3), len = Math.max(2, bw * v / Math.max(1, max)); lrr(x + lw, by, len, bh, 4); ctx.fillStyle = cols[j]; ctx.fill(); ltxt(String(v), x + lw + len + 6, by + bh - .5, fs + 1, cols[j], 'left'); });
     yy += rh;
   }
   keys.forEach((k, j) => { const kx = x + lw + j * 92; lrr(kx, yy + 2, 10, 10, 3); ctx.fillStyle = cols[j]; ctx.fill(); ltxt(k, kx + 15, yy + 11, 12, LMUTE, 'left', 'sans'); });
@@ -4242,10 +4235,11 @@ const GLD = {
   ag: { n: 'Aggregate glands', w: 'the glue, laid on the spiral as beads', c: '#f0a070', d: '#7e3c1c', lobes: [[-.57, .17, .068], [-.65, .24, .072], [-.72, .15, .06], [-.63, .1, .055], [-.53, .25, .05], [-.75, .24, .045], [-.59, .3, .045]], duct: [[-.74, .14], [-.85, .11], [-.94, .07]], at: [-.64, .2] }
 };
 const ORDER_G = ['ma', 'fl', 'ag'];
+const hh_ = b => b.y1 - b.y0;
 function inGeo(S) {      // where she is drawn: her whole body, or (opened) the abdomen filling the space
   const b = lbox(), aw = SPEC.garden.abd[1], ah = SPEC.garden.abd[2], ax0 = SPEC.garden.abd[0], mid = (b.y0 + b.y1) / 2, hh = b.y1 - b.y0;
   const w0 = unproject(W / 2, mid); if (!w0) return null; proj(w0[0], w0[1], 0); const k0 = PO[3];
-  const span = LEGS0[0][1] * 2 + 1.3, sc0 = Math.min(W * .86, hh * .9) / (span * k0), kb1 = Math.min((W - 110) / (2 * ah), hh * .9 / (2 * aw)), sc1 = kb1 / k0;
+  const sc0 = Math.min(W * 1.04 / 3.3, hh * .9 / 3.1) / k0, kb1 = Math.min((W - 110) / (2 * ah), hh * .9 / (2 * aw)), sc1 = kb1 / k0;
   const z = sstep(0, 1, S.zoom), sc = lerp(sc0, sc1, z), kb = sc * k0, cy = lerp(mid - .05 * hh, mid - (-ax0) * kb, z), cx = W / 2 - z * 20;
   const w = unproject(cx, cy); return { w, sc, kb, x: cx, y: cy, k0 };
 }
@@ -4355,6 +4349,10 @@ LAB_DEF.inside = {
     labBG(); const b = lbox(), G = inGeo(S); if (!G) return;
     const aA = 1 - Math.max(S.tv, S.wv);
     if (aA > .01 && G.w) {
+      // before the cut: her on the hub of her web, in a warm light from above left
+      const pre = aA * (1 - sstep(0, .8, S.open));
+      if (pre > .01) { const L = ctx.createRadialGradient(G.x - W * .12, G.y - hh_(b) * .18, 10, G.x, G.y, Math.max(W, hh_(b)) * .62); L.addColorStop(0, `rgba(255,214,150,${(.2 * pre).toFixed(3)})`); L.addColorStop(.5, `rgba(255,190,120,${(.07 * pre).toFixed(3)})`); L.addColorStop(1, 'rgba(255,190,120,0)'); ctx.fillStyle = L; ctx.fillRect(0, 0, W, H);
+        smallWeb(G.x, G.y, Math.max(W, hh_(b)) * .62, { nr: 28, nt: 32 }, null, 1, .42 * pre); }
       ctx.globalAlpha = aA; const spec = SPEC.garden, ang = -Math.PI / 2, feet = [];
       for (let q = 0; q < 8; q++) { const side = q < 4 ? -1 : 1, L = LEGS0[q % 4], a = ang + side * L[0] * Math.PI / 180, r = L[1] * spec.leg * G.sc, br = Math.sin(t * 1.3 + q) * .02 * G.sc; feet.push([G.w[0] + Math.cos(a) * (r + br), G.w[1] + Math.sin(a) * (r + br), 0]); }
       if (!DOT) drawSpiderAt(G.w[0], G.w[1], ang, -.15 * G.sc, feet, spec, G.sc, aA);
@@ -4379,7 +4377,6 @@ LAB_DEF.inside = {
         }
       }
       ctx.restore(); ctx.globalAlpha = 1;
-      if (LAB.i >= 1 && LAB.i <= 5) labGauge(b.x1 - 22, b.y0 + 40, Math.min(150, (b.y1 - b.y0) * .4), S.store, 'Silk', SILKM.toFixed(1) + ' m');
     }
     if (S.tv > .01) drawThreads(S, S.tv);
     if (S.wv > .01) {
@@ -4447,9 +4444,11 @@ function ftOutcome(ins, w) {        // the same rules as eight hours on your web
 }
 function ftGeo() {
   const b = lbox(), wide = !portrait && W > H * 1.15, hh = b.y1 - b.y0;
-  const r = wide ? Math.min((b.x1 - b.x0) * .58 / 4.5, hh * .36) : Math.min((b.x1 - b.x0 - 40) / 4.6, hh * .2);
-  const cy = b.y0 + 24 + r * 1.12, cx = wide ? [b.x0 + r * 1.3, b.x0 + r * 3.7] : [W / 2 - r * 1.22, W / 2 + r * 1.22];
-  return { b, r, cy, cx, chart: wide ? { x: b.x0 + r * 5.1, y: b.y0 + 8, w: b.x1 - b.x0 - r * 5.1 - 4 } : { x: b.x0 + 4, y: cy + r * 1.3 + 22, w: b.x1 - b.x0 - 8 } };
+  const r = wide ? Math.min((b.x1 - b.x0) * .58 / 4.5, hh * .38) : Math.min((W - 18) / 4.25, hh * .25, 150);
+  const cy = b.y0 + 30 + r * 1.12, cx = wide ? [b.x0 + r * 1.3, b.x0 + r * 3.7] : [W / 2 - r * 1.1, W / 2 + r * 1.1];
+  if (wide) return { b, r, cy, cx, chart: { x: b.x0 + r * 5.1, y: b.y0 + 8, w: b.x1 - b.x0 - r * 5.1 - 4, h: hh - 16 } };
+  const cyc = cy + r * 1.2 + 26, ch = b.y1 - cyc - 6, cw = Math.min(b.x1 - b.x0 - 8, 520);
+  return { b, r, cy, cx, chart: { x: (W - cw) / 2, y: cyc, w: cw, h: ch } };
 }
 function ftLeaf(cx, cy, r) { return [cx - r * 1.05, cy - r * 1.12]; }
 LAB_DEF.fair = {
@@ -4476,8 +4475,8 @@ LAB_DEF.fair = {
     ws.forEach((w, j) => { const sp = S.sp[j] || ftHome(S, j); labSpider(sp.x, sp.y, sp.ang != null ? sp.ang : -Math.PI / 2, Math.max(10, r * .14), { walk: sp.moving ? 1 : 0 }); });
     // the chart: live while it runs, kept after
     const c = g.chart, R0 = S.res || { A: {}, B: {} }, rows = FTCAT.map(([k, l]) => [l, [R0.A[k] || 0, R0.B[k] || 0]]);
-    if (S.run || S.res) { ltxt(S.run ? `Insect ${Math.min(8, S.sent || 0)} of 8` : 'What happened', c.x, c.y + 4, 11.5, LMUTE, 'left', 'fell'); labBars(c.x, c.y + 14, c.w, rows, ['Web A', 'Web B'], [LGOLD, LBLUE], 8); }
-    else { ltxt('The same eight insects will fly at both', c.x, c.y + 14, 15, LMUTE, 'left'); let x = c.x, y = c.y + 52; for (const k of FT_INS) { const s = clamp(INS[k].cm * 22, 16, 34); if (x + 42 > c.x + c.w) { x = c.x; y += 50; } labIns(k, x + 20, y, -Math.PI / 2, s, 0); x += 44; } }
+    if (S.run || S.res) { ltxt(S.run ? `Insect ${Math.min(8, S.sent || 0)} of 8` : 'What happened', c.x, c.y + 4, 11.5, LMUTE, 'left', 'fell'); labBars(c.x, c.y + 16, c.w, rows, ['Web A', 'Web B'], [LGOLD, LBLUE], 8, clamp((c.h - 60) / 4, 34, 56)); }
+    else { ltxt('The same eight insects will fly at both', c.x, c.y + 14, 16, LMUTE, 'left'); const cs = clamp(c.w / 4, 44, 76), per = Math.max(1, Math.floor(c.w / cs)); FT_INS.forEach((k, i) => { const s = clamp(INS[k].cm * cs * .62, 18, cs * .62), x = c.x + (i % per + .5) * (c.w / per), y = c.y + 34 + cs * .6 + Math.floor(i / per) * cs * 1.1; labIns(k, x, y, -Math.PI / 2, s, 0); }); }
   },
   steps: [
     { h: 'Choose one thing to change, then tap Set up', b: 'Set up', p: 'A fair test changes one thing and keeps everything else the same: the same spider, the same silk, the same insects at the same spots and times. Then any difference comes from the change.',
@@ -4656,12 +4655,16 @@ function feelRounds() {
 LAB_DEF.feel = {
   init() {
     if (!(PLACE.id === 'garden' && !DSG.active)) setPlace('garden');
+    // morning light, whatever the hour: the Sun 5 degrees up, dew on the threads, so web and spider read clearly
+    const clk0 = CLK.ms, p0 = performance.now(); CLK.to = null; CLK.ms = sunCross(CLK.ms - 864e5, 5, true); SKY.k = -1e15; skyUpd();
     prepare('free'); go('free'); chipsOff(); NOPLUCK = true; clearScene('free'); flies.length = 0; leaves.length = 0; PREY = null; spiderHome();
     const o = ['fly', 'wasp', 'wind', 'twig', 'male']; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
     $('#trace').hidden = CLEAN; cornerH();
-    return { order: o, r: 0, right: 0, miss: [], tally: [], kind: '', src: null, trace: new Float32Array(160), sway: new Float32Array(160), ti: 0, w0: WX.wind };
+    NIGHT = SKY.n; dewStart(); DEWN = 1;
+    const c0 = { zoom: cam.zoom, px: cam.px, py: cam.py }; camT.on = false; cam.zoom = portrait ? 1.3 : 1.12; cam.py = portrait ? H * .06 : 0; cam.px = 0;      // a little closer, so she reads on a phone
+    return { c0, clk0, p0, order: o, r: 0, right: 0, miss: [], tally: [], kind: '', src: null, trace: new Float32Array(160), sway: new Float32Array(160), ti: 0, w0: WX.wind };
   },
-  leave(S) { feelClear(S); NOPLUCK = false; FREE.t = 6; $('#trace').hidden = true; },
+  leave(S) { feelClear(S); NOPLUCK = false; FREE.t = 6; $('#trace').hidden = true; Object.assign(cam, S.c0); CLK.to = null; CLK.ms = S.clk0 + (performance.now() - S.p0); SKY.k = -1e15; skyUpd(); if (PLACE.kind === 'orb') NIGHT = SKY.n; dewStart(); },
   upd(S, dt) {
     FREE.t = 1e9;
     // the wind: the whole web pushed and let go, slowly
@@ -4676,8 +4679,8 @@ LAB_DEF.feel = {
     // the wind under a resting finger: no sharp pulses, a slow soft sway (felt as a low hum, heard and drawn)
     if (S.wind && FING.down && !WATCH.on) { const w = .18 + .12 * Math.sin(T * 1.25); HX.cont(w, .05); sound.humSet(w, .05, Math.sin(T * .7) * .35); S.wt = (S.wt || 0) - dt; if (S.wt <= 0 && HP.can === 'buzz') { S.wt = .9; HX.pulse(.2, .1, [[0, .2, .1]]); } }
     // the trace: what the finger feels (gold), and the slow sway of the web around it (pale)
-    let md = 0; for (let i = 0; i < NN; i++) { const d = (X[i] - X0[i]) ** 2 + (Y[i] - Y0[i]) ** 2 + Z[i] * Z[i]; if (d > md) md = d; } md = Math.sqrt(md); if (S.base == null || LAB.i % 4 === 0) S.base = S.base == null ? md : lerp(S.base, md, .05); const sw = (md - S.base) / 4;
-    S.ti = (S.ti + 1) % S.trace.length; S.trace[S.ti] = FING.down ? clamp(Math.log2(Math.max(LS.fast, 1e-3) / (TH * .35)) / 6, 0, 1) : 0; S.sway[S.ti] = FING.down ? clamp(sw, 0, 1) : 0;
+    let md = 0; for (let i = 0; i < NN; i++) { const d = (X[i] - X0[i]) ** 2 + (Y[i] - Y0[i]) ** 2 + Z[i] * Z[i]; if (d > md) md = d; } md = Math.sqrt(md); S.base = S.base == null ? md : lerp(S.base, md, 1 - Math.exp(-dt / 1.2)); const sw = Math.tanh(Math.abs(md - S.base) / SWK);
+    S.ti = (S.ti + 1) % S.trace.length; S.trace[S.ti] = FING.down ? Math.tanh(Math.max(0, Math.log2(Math.max(LS.fast, 1e-3) / (TH * .35))) / TPK) : 0; S.sway[S.ti] = FING.down ? clamp(sw, 0, 1) : 0;
     traceDraw(S);
   },
   forces(S, h) {
@@ -4689,7 +4692,11 @@ LAB_DEF.feel = {
     }
     const tw = S.src && S.src.twig && S.src.st === 'stuck' ? S.src : null;      // a twig lands with a knock: stiff wood, then its weight
     if (tw) { tw.kn = (tw.kn || 0) + h; if (tw.kn < .04) { const f = Math.sin(Math.PI * tw.kn / .04) * 9000; EY[tw.a] += f * (1 - tw.u); EY[tw.b] += f * tw.u; EZ[tw.a] += f * .2 * (1 - tw.u); EZ[tw.b] += f * .2 * tw.u; } }
-    if (S.wind && RADS.length) { const k = Math.sin(SIMT * 1.1) * 6 + Math.sin(SIMT * 2.3 + 1) * 2.5; for (const r of RADS) { const n = r.nodes[r.nodes.length - 1]; EX[n] += k; EY[n] += k * .3; } }
+    if (S.wind && RADS.length) {      // a slow sway, and every second or two a gust: a quick, ragged push that the legs feel as soft taps
+      S.gT = (S.gT == null ? .6 : S.gT) - h; if (S.gT <= 0) { S.gT = 1.1 + Math.random() * .9; S.gU = 0; S.gS = Math.random() * TAU; S.gA = .6 + Math.random() * .4; } S.gU = (S.gU == null ? 9 : S.gU) + h; const gs = S.gS || 0;
+      const k = Math.sin(SIMT * 1.1) * 6 + Math.sin(SIMT * 2.3 + 1) * 2.5, ge = S.gU < .3 ? Math.sin(Math.PI * S.gU / .3) * (S.gA || 1) * GUST : 0;
+      for (const r of RADS) { const n = r.nodes[r.nodes.length - 1], j = Math.sin(SIMT * 37 + r.a * 5 + gs); EX[n] += k + ge * j; EY[n] += k * .3 + ge * .6 * Math.cos(SIMT * 29 + r.a * 3 + gs); EZ[n] += ge * .5 * j; }
+    }
   },
   over(S) {       // his mating thread, from him to the edge of her web
     const m = MINIS.find(x => x.lab); if (!m || !S.male) return; proj(m.x, m.y, 0); const x0 = PO[0], y0 = PO[1]; proj(DXw[S.male.n], DYw[S.male.n], DZw[S.male.n]);
@@ -4698,6 +4705,7 @@ LAB_DEF.feel = {
   draw() {},
   steps: feelRounds()
 };
+let GUST = 165, SWK = 4, TPK = 3;
 function traceDraw(S) {
   const cv = $('#trace'); if (cv.hidden) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const d = Math.min(2, devicePixelRatio || 1);
   if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
@@ -4713,10 +4721,13 @@ function traceDraw(S) {
 // in still air an electric field like the open air's can lift small spiders (Morley & Robert 2018); the wind carries them too,
 // a few metres to hundreds of kilometres (Wikipedia, Ballooning); where she lands, her first web begins.
 const MONTHS = ['October', 'November', 'December', 'January', 'February', 'March', 'April', 'May'];
+function lfZ(S) { const g = lfGeo(), i = LAB.i, tk = S.climb > 0 || S.fly > 0 ? 1 : i === 2 ? 1.7 : i === 3 ? 2.5 : 1, tf = i === 3 ? g.cl : g.sac; return { k: S.zk || 1, f: S.zf || tf, tk, tf }; }
+function lfScr(S, p) { const z = lfZ(S); return [z.f[0] + (p[0] - z.f[0]) * z.k, z.f[1] + (p[1] - z.f[1]) * z.k]; }
 function lfGeo() { const b = lbox(), hh = b.y1 - b.y0, z = clamp(Math.min(W * .9, hh * .62) / 200, 1.2, 2.6), sx = portrait ? W * .56 : W * .55, top = b.y0 + hh * .06, base = b.y1 + 30, ly = top + hh * .3; return { b, z, sx, top, base, leaf: [sx + 3 * z, ly], sac: [sx + 22 * z, ly + 28 * z], cl: [sx + 26 * z, ly + 62 * z], tip: [sx - 2, top] }; }
 LAB_DEF.life = {
   init: () => { const lings = []; const r = mulberry32(77); for (let i = 0; i < 60; i++) { const a = r() * TAU, d = Math.sqrt(r()); lings.push({ a, d, ph: r() * TAU }); } return { season: 0, sac: 0, hatch: 0, she: 1, climb: 0, lift: 0, field: 0, fly: 0, dist: 0, lings, pred: null, sacT: 0 }; },
   upd(S, dt) {
+    { const z = lfZ(S), e = 1 - Math.exp(-dt * 2.4); S.zk = lerp(S.zk || 1, z.tk, e); S.zf = S.zf ? [lerp(S.zf[0], z.tf[0], e), lerp(S.zf[1], z.tf[1], e)] : z.tf.slice(); }
     if (S.sacking) { S.sac = clamp(S.sac + dt / 3.2, 0, 1); if (S.sac >= 1) { S.sacking = 0; S.she = 1; setTimeout(() => { if (LAB.on && LAB.k === 'life' && LAB.i === 0) labNext(); }, 600); } }
     if (LAB.i >= 1) S.she = Math.max(0, S.she - dt / 2.5);
     if (S.hatching) { S.hatch = clamp(S.hatch + dt / 1.6, 0, 1); if (S.hatch >= 1) { S.hatching = 0; labNext(); } }
@@ -4731,40 +4742,40 @@ LAB_DEF.life = {
     const sk = ctx.createLinearGradient(0, 0, 0, H); const mix = (a, w, sp) => a.map((v, i) => Math.round(v * autumn + w[i] * Math.max(0, winter) + sp[i] * spring));
     const top = mix([58, 40, 30], [40, 48, 60], [70, 96, 120]), bot = mix([140, 84, 46], [96, 108, 118], [150, 170, 120]);
     sk.addColorStop(0, `rgba(${top},.86)`); sk.addColorStop(1, `rgba(${bot},.8)`); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H);
-    const rise = sstep(0, 1, S.fly) * (H * .9);
-    ctx.save(); ctx.translate(0, rise);
+    const rise = sstep(0, 1, S.fly) * (H * .9), Z = lfZ(S);
+    ctx.save(); ctx.translate(0, rise); ctx.translate(Z.f[0], Z.f[1]); ctx.scale(Z.k, Z.k); ctx.translate(-Z.f[0], -Z.f[1]);
     // ground and grass
     ctx.fillStyle = `rgba(${mix([60, 40, 20], [70, 74, 80], [46, 70, 30])},.9)`; ctx.fillRect(0, b.y1 + 10, W, H);
-    for (let q = 0; q < 26; q++) { const r = mulberry32(q * 11 + 5), x = r() * W, hgt = (40 + r() * 120) * (.6 + .4 * g.z), lean = (r() - .5) * 50 + Math.sin(t * .6 + q) * 3, gc = mix([118, 86, 44], [96, 100, 96], [84, 128, 58]);
-      ctx.strokeStyle = `rgba(${gc.map(v => Math.round(v * (.7 + .5 * r())))},.85)`; ctx.lineWidth = 1.5 + r() * 2; ctx.beginPath(); ctx.moveTo(x, b.y1 + 14); ctx.quadraticCurveTo(x + lean * .3, b.y1 + 14 - hgt * .6, x + lean, b.y1 + 14 - hgt); ctx.stroke(); }
+    for (let q = 0; q < 30; q++) { const r = mulberry32(q * 11 + 5), x = r() * W, hgt = (40 + r() * 130) * (.6 + .4 * g.z), lean = (r() - .5) * 50 + Math.sin(t * .6 + q) * 3, gc = mix([118, 86, 44], [96, 100, 96], [84, 128, 58]), sh = .7 + .5 * r(), bw = (2 + r() * 2.5) * (.7 + .3 * g.z), y0 = b.y1 + 14;
+      blade(x, y0, x + lean * .3, y0 - hgt * .6, x + lean, y0 - hgt, bw, gc.map(v => Math.round(v * sh * .55)), gc.map(v => Math.min(255, Math.round(v * sh * 1.15)))); }
     // the stem and its leaf
-    ctx.strokeStyle = `rgb(${mix([96, 70, 40], [80, 74, 66], [70, 110, 50])})`; ctx.lineWidth = 2.5 + 1.6 * g.z; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(g.sx + 10, g.base); ctx.quadraticCurveTo(g.sx - 8, (g.base + g.top) / 2, g.tip[0], g.tip[1]); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,240,210,.18)'; ctx.lineWidth = 1.2; ctx.stroke();
-    if (autumn + spring > .05) { ctx.save(); ctx.translate(g.leaf[0], g.leaf[1]); ctx.rotate(.35); ctx.scale(g.z, g.z); const lc = autumn > spring ? ['#b8842e', '#7a4a1a'] : ['#8ab45a', '#4a6a2a']; const lg = ctx.createLinearGradient(0, -12, 0, 14); lg.addColorStop(0, lc[0]); lg.addColorStop(1, lc[1]); ctx.globalAlpha = Math.max(autumn, spring); ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.quadraticCurveTo(24, -18, 52, 2); ctx.quadraticCurveTo(26, 14, -2, 0); ctx.fill(); ctx.strokeStyle = 'rgba(40,30,10,.4)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(48, 2); ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
+    { const sc = mix([96, 70, 40], [80, 74, 66], [70, 110, 50]), sw = 2.5 + 1.6 * g.z; ctx.lineCap = 'round';
+      for (const [dx, w, c] of [[0, sw, sc.map(v => Math.round(v * .55))], [-sw * .12, sw * .7, sc], [-sw * .28, sw * .22, sc.map(v => Math.min(255, Math.round(v * 1.5 + 30)))]]) { ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(g.sx + 10 + dx, g.base); ctx.quadraticCurveTo(g.sx - 8 + dx, (g.base + g.top) / 2, g.tip[0] + dx, g.tip[1]); ctx.stroke(); } }
+    if (autumn + spring > .05) { ctx.globalAlpha = Math.max(autumn, spring); lfLeaf(g.leaf[0], g.leaf[1], .35, g.z, autumn > spring); ctx.globalAlpha = 1; }
     // frost in winter
     if (winter > .05) { ctx.fillStyle = `rgba(240,248,255,${.8 * winter})`; for (let q = 0; q < 70; q++) { const r = mulberry32(q * 5 + 1); const x = r() * W, y = b.y0 + r() * (b.y1 - b.y0 + 20); ctx.beginPath(); ctx.arc(x, y + Math.sin(t + q) * 2, .8 + r() * 1.2, 0, TAU); ctx.fill(); } }
     // the egg sac: tough, fluffy silk, pale yellow
-    if (S.sac > 0) { const [x, y] = g.sac, r = 14 * g.z * sstep(0, 1, S.sac); ctx.strokeStyle = 'rgba(240,230,200,.6)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(g.leaf[0] + 18 * g.z, g.leaf[1] + 6 * g.z); ctx.moveTo(x - r * .7, y - r * .6); ctx.lineTo(g.leaf[0] + 8 * g.z, g.leaf[1] + 3 * g.z); ctx.stroke();
-      const sg = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r * 1.1); sg.addColorStop(0, '#fff8dc'); sg.addColorStop(.55, '#e8d28a'); sg.addColorStop(1, '#a8904a'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x, y, r * 1.05, r, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,250,230,.45)'; ctx.lineWidth = .6; for (let q = 0; q < 16; q++) { const a = q * 2.4; ctx.beginPath(); ctx.arc(x, y, r * (.4 + (q % 5) * .13), a, a + 1.2); ctx.stroke(); }
-      if (winter > .05) { ctx.fillStyle = `rgba(245,250,255,${.5 * winter})`; ctx.beginPath(); ctx.ellipse(x, y - r * .5, r * .8, r * .35, 0, 0, TAU); ctx.fill(); } }
+    if (S.sac > 0) { const [x, y] = g.sac, r = 14 * g.z * sstep(0, 1, S.sac);
+      ctx.strokeStyle = 'rgba(245,236,210,.55)'; ctx.lineWidth = .6; ctx.beginPath(); for (const [ax, ay, ox] of [[18, 6, .2], [8, 3, -.6], [30, 10, .7], [24, 8, -.1]]) { ctx.moveTo(x + r * ox, y - r * .8); ctx.lineTo(g.leaf[0] + ax * g.z, g.leaf[1] + ay * g.z); } ctx.stroke();
+      if (r > 1) { const im = sacImg(Math.round(14 * g.z * Math.max(1, Z.k))), k = r / (14 * g.z) / Math.max(1, Z.k); ctx.drawImage(im, x - im.width / im.dpr * k / 2, y - im.height / im.dpr * k / 2, im.width / im.dpr * k, im.height / im.dpr * k); }
+      if (winter > .05) { ctx.fillStyle = `rgba(245,250,255,${.45 * winter})`; for (let q = 0; q < 26; q++) { const a = -Math.PI * (.15 + .7 * (q / 26)), rr = r * (.82 + .1 * Math.sin(q * 3.1)); ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, .9 + (q % 3) * .5, 0, TAU); ctx.fill(); } } }
     // her, spinning it (autumn), until she is gone with the year
     if (S.she > .01 && LAB.i <= 1) { const [x, y] = g.sac, a = S.sacking ? Math.sin(t * 3) * .5 : 0; ctx.globalAlpha = S.she; labSpider(x - 30 * g.z + (S.sacking ? Math.cos(t * 2) * 8 * g.z : 0), y + (S.sacking ? Math.sin(t * 2) * 6 * g.z : -12 * g.z), a - Math.PI * .1, 21 * g.z, { walk: S.sacking ? 1 : 0 }); ctx.globalAlpha = 1; }
     // the spiderlings: a cluster on fine silk beside the sac
-    if (S.hatch > 0) { const [x, y] = g.sac, [cxl, cyl] = g.cl, z = g.z; ctx.strokeStyle = 'rgba(240,235,220,.35)'; ctx.lineWidth = .5; for (let q = 0; q < 14; q++) { ctx.beginPath(); ctx.moveTo(cxl + Math.cos(q) * 22 * z, cyl + Math.sin(q * 1.7) * 16 * z); ctx.lineTo(cxl + Math.cos(q + 2) * 22 * z, cyl + Math.sin(q * 1.7 + 2) * 16 * z); ctx.stroke(); }
-      S.lings.forEach((l, i) => { if (i === 0 && S.climb > 0) return; const u = clamp(S.hatch * 1.4 - l.d * .4, 0, 1); if (u <= 0) return; const px = lerp(x, cxl + Math.cos(l.a) * l.d * 19 * z, u) + Math.sin(t * 2 + l.ph) * .6, py = lerp(y, cyl + Math.sin(l.a) * l.d * 14 * z, u); ling(px, py, l.a + t * .2, 2.6 * z); }); }
+    if (S.hatch > 0) { const [x, y] = g.sac, [cxl, cyl] = g.cl, z = g.z; ctx.strokeStyle = 'rgba(240,235,220,.28)'; ctx.lineWidth = .4; for (let q = 0; q < 22; q++) { ctx.beginPath(); ctx.moveTo(cxl + Math.cos(q) * 22 * z, cyl + Math.sin(q * 1.7) * 16 * z); ctx.lineTo(cxl + Math.cos(q + 2) * 22 * z, cyl + Math.sin(q * 1.7 + 2) * 16 * z); ctx.stroke(); }
+      S.lings.forEach((l, i) => { if (i === 0 && S.climb > 0) return; const u = clamp(S.hatch * 1.4 - l.d * .4, 0, 1); if (u <= 0) return; const px = lerp(x, cxl + Math.cos(l.a) * l.d * 19 * z, u) + Math.sin(t * 2 + l.ph) * .6, py = lerp(y, cyl + Math.sin(l.a) * l.d * 14 * z, u); ling(px, py, l.a + Math.sin(t * .4 + l.ph) * .3, 2.7 * z); }); }
     // the one that climbs, tiptoes, lets out silk and rises
     if (S.climb > 0 && S.fly === 0) { const from = g.cl, c = sstep(0, 1, S.climb), px = lerp(from[0], g.tip[0], c) + Math.sin(c * 9) * 3, py = lerp(from[1], g.tip[1], c), ly = py - S.lift * (b.y1 - b.y0) * .55, lx = px + S.lift * 30;
-      if (LAB.i >= 4 || S.lift > 0) { const n = 5, len = (30 + 60 * Math.max(S.field, .3)) * (.6 + .4 * g.z); for (let q = 0; q < n; q++) { const a = -Math.PI / 2 + (q - 2) * .14; ctx.strokeStyle = 'rgba(250,245,230,.55)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.quadraticCurveTo(lx + Math.cos(a) * len * .5 + Math.sin(t * 2 + q) * 4, ly + Math.sin(a) * len * .5, lx + Math.cos(a) * len, ly + Math.sin(a) * len); ctx.stroke(); } }
-      ling(lx, ly, -Math.PI / 2 + (LAB.i >= 4 ? .4 : 0), 4 * g.z, true); }
+      if (LAB.i >= 4 || S.lift > 0) silkLines(lx, ly, -Math.PI / 2, (40 + 80 * Math.max(S.field, .3)) * (.6 + .4 * g.z), t, 0);
+      ling(lx, ly, -Math.PI / 2 + (LAB.i >= 4 && S.lift === 0 ? .25 : 0), 5 * g.z, true, LAB.i >= 4 && S.lift === 0); }
     ctx.restore();
     // the field: faint lines straight up, the air's own electric field (lab strength, drawn, not to scale)
     if (S.field > 0 && S.fly < 1) { ctx.strokeStyle = `rgba(190,215,255,${.18 * S.field * (1 - S.fly)})`; ctx.lineWidth = 1; ctx.setLineDash([3, 7]); ctx.lineDashOffset = -t * 12; for (let x = 18; x < W; x += 34) { ctx.beginPath(); ctx.moveTo(x, b.y1); ctx.lineTo(x, b.y0); ctx.stroke(); } ctx.setLineDash([]); }
     // in the air: her, and how far she has come
     if (S.fly > 0) { const x = lerp(g.tip[0], W * .5, sstep(0, 1, S.fly)) + Math.sin(t * .8) * 18, y = lerp(g.tip[1] + rise, (b.y0 + b.y1) * .45, sstep(0, .4, S.fly)) + Math.sin(t * 1.1) * 6;
-      for (let q = 0; q < 5; q++) { const a = -Math.PI / 2 + (q - 2) * .14 - .3; ctx.strokeStyle = 'rgba(250,245,230,.6)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * 90, y + Math.sin(a) * 90); ctx.stroke(); }
-      ling(x, y, Math.PI / 2, 4 * g.z, true); ltxt(`${S.dist} m`, W / 2, b.y0 + 30, 30, LINK, 'center'); ltxt('from where she hatched (an example)', W / 2, b.y0 + 48, 11.5, LMUTE, 'center', 'sans');
-      if (S.fly > .92) { const u = (S.fly - .92) / .08, gx = W * .5, gy = b.y1 - 6; ctx.globalAlpha = u; ctx.strokeStyle = '#5a7a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(gx - 40, gy); ctx.quadraticCurveTo(gx - 30, gy - 60, gx - 20, gy - 110); ctx.moveTo(gx + 40, gy); ctx.quadraticCurveTo(gx + 36, gy - 60, gx + 30, gy - 100); ctx.stroke(); ctx.globalAlpha = 1; } }
+      silkLines(x, y, -Math.PI / 2 - .3, 120 + 40 * g.z, t, 1);
+      ling(x, y, Math.PI / 2 + Math.sin(t * .9) * .2, 6.5 * g.z, true); ltxt(`${S.dist} m`, W / 2, b.y0 + 30, 30, LINK, 'center'); ltxt('from where she hatched (an example)', W / 2, b.y0 + 48, 11.5, LMUTE, 'center', 'sans');
+      if (S.fly > .92) { const u = (S.fly - .92) / .08, gx = W * .5, gy = b.y1 - 6; ctx.globalAlpha = u; blade(gx - 40, gy, gx - 30, gy - 60, gx - 20, gy - 120, 5, [52, 76, 30], [120, 160, 80]); blade(gx + 40, gy, gx + 36, gy - 60, gx + 30, gy - 108, 5, [52, 76, 30], [120, 160, 80]); ctx.globalAlpha = 1; } }
     // the month
     if (LAB.i >= 1 && LAB.i <= 2 && S.fly === 0) ltxt(MONTHS[Math.min(7, Math.floor(s * 7.99))], b.x0 + 4, b.y0 + 24, 26, LINK, 'left');
   },
@@ -4774,10 +4785,10 @@ LAB_DEF.life = {
     { h: 'Drag across the screen to pass the winter', p: 'The eggs wait out the winter inside the sac, and the young come out in spring (Animal Diversity Web).', sw: S => { const b = lbox(); return lnP([b.x0 + 30, (b.y0 + b.y1) / 2], [b.x1 - 30, (b.y0 + b.y1) / 2]); },
       move(S, x, y, dx) { const was = S.season; S.season = clamp(S.season + Math.abs(dx) / (W * 1.05), 0, 1); if (Math.floor(was * 7.99) !== Math.floor(S.season * 7.99)) sound.slide(0, .9); if (S.season >= 1 && !S.sd) { S.sd = 1; labNext(); } },
       act: S => { const b = lbox(); for (let q = 0; q < 2; q++) ldrag(() => [b.x0 + 30, (b.y0 + b.y1) / 2], () => [b.x1 - 30, (b.y0 + b.y1) / 2 + 10], 1.4); } },
-    { h: 'Tap the egg sac: spring, and they hatch', p: 'They hatch in spring and stay together until their first moult (UWM Field Station).', ring: S => { const g = lfGeo(); return [[...g.sac, 16 * g.z + 8]]; },
-      tap(S, x, y) { const [sx, sy] = lfGeo().sac; if (Math.hypot(x - sx, y - sy) < 24 * lfGeo().z + 26) { S.hatching = 1; sound.ping(520, 0, .05); feel('good'); } else pillTip('Tap the pale yellow sac under the leaf.'); }, act: S => ltap(() => lfGeo().sac), busy: S => !!S.hatching },
-    { h: 'Tap one spiderling to send her up the stem', p: 'Young garden spiders leave by letting out silk threads that the air carries off, which is called ballooning (Animal Diversity Web).', ring: S => { const g = lfGeo(); return [[...g.cl, 18 * g.z + 8]]; },
-      tap(S, x, y) { const g = lfGeo(); if (Math.hypot(x - g.cl[0], y - g.cl[1]) < 24 * g.z + 30) { S.climbing = 1; feel('tap'); sound.tick(600, .02); } else pillTip('Tap the little cluster under the sac.'); }, act: S => ltap(() => lfGeo().cl), busy: S => !!S.climbing },
+    { h: 'Tap the egg sac: spring, and they hatch', p: 'They hatch in spring and stay together until their first moult (UWM Field Station).', ring: S => { const g = lfGeo(), k = S.zk || 1; return [[...lfScr(S, g.sac), (16 * g.z + 8) * k]]; },
+      tap(S, x, y) { const [sx, sy] = lfScr(S, lfGeo().sac); if (Math.hypot(x - sx, y - sy) < (24 * lfGeo().z) * (S.zk || 1) + 26) { S.hatching = 1; sound.ping(520, 0, .05); feel('good'); } else pillTip('Tap the pale yellow sac under the leaf.'); }, act: S => ltap(() => lfScr(S, lfGeo().sac)), busy: S => !!S.hatching },
+    { h: 'Tap one spiderling to send her up the stem', p: 'Young garden spiders leave by letting out silk threads that the air carries off, which is called ballooning (Animal Diversity Web).', ring: S => { const g = lfGeo(), k = S.zk || 1; return [[...lfScr(S, g.cl), (18 * g.z + 8) * k]]; },
+      tap(S, x, y) { const g = lfGeo(), c = lfScr(S, g.cl); if (Math.hypot(x - c[0], y - c[1]) < 24 * g.z * (S.zk || 1) + 30) { S.climbing = 1; feel('tap'); sound.tick(600, .02); } else pillTip('Tap the little cluster under the sac.'); }, act: S => ltap(() => lfScr(S, lfGeo().cl)), busy: S => !!S.climbing },
     { h: 'Predict: can she take off with no wind at all?', ask: 1, p: 'At the top she stands on tiptoe, raises her body and lets out fine silk lines.', go: S => labAsk(S, [['yes', 'Yes'], ['no', 'No']]) },
     { h: 'Tap Still air and watch', b: S => S.lifting || S.lift >= 1 ? '' : 'Still air', p: 'In a lab with no air moving at all, a vertical electric field, like the ones in the open air, made small spiders tiptoe, let out silk and take off (Morley & Robert 2018). Outdoors the wind carries them too.',
       btn: S => { if (!S.lifting && S.lift < 1) { S.lifting = 1; feel('tap'); labSay(); pillSet(`${S.pred ? (S.pred === 'yes' ? 'You guessed yes. ' : 'You guessed no. ') : ''}<b>Yes:</b> the field alone can lift a small spider on her silk.`); } }, busy: S => !!S.lifting },
@@ -4790,13 +4801,78 @@ LAB_DEF.life = {
       act: S => labBtn() }
   ]
 };
-function ling(x, y, ang, s, one) {     // a spiderling: a tiny pale body, dark legs
+function ling(x, y, ang, s, one, toe) {     // a spiderling: yellow with a dark patch at the rear, jointed legs (heading +x)
   if (DOT) { ctx.fillStyle = 'rgba(255,226,150,.85)'; ctx.beginPath(); ctx.arc(x, y, s * .35, 0, TAU); ctx.fill(); return; }
-  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.strokeStyle = 'rgba(40,26,12,.85)'; ctx.lineWidth = .09; ctx.beginPath();
-  for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) { const a = (.5 + i * .6) * sd; ctx.moveTo(.1, 0); ctx.lineTo(.1 + Math.cos(a) * .75, Math.sin(a) * .75); } ctx.stroke();
-  const g = ctx.createRadialGradient(-.3, -.08, .02, -.3, 0, .35); g.addColorStop(0, '#fff4b0'); g.addColorStop(.6, '#e8c84a'); g.addColorStop(1, '#8a6a18'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-.3, 0, .32, .26, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = 'rgba(40,26,12,.8)'; ctx.beginPath(); ctx.ellipse(-.38, 0, .12, .1, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#6a4a1e'; ctx.beginPath(); ctx.ellipse(.12, 0, .16, .13, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const px = 1 / s;      // one screen pixel
+  for (let i = 0; i < 4; i++) for (const sd of [-1, 1]) {
+    const a = (.42 + i * .64) * sd, r = i === 0 ? .82 : i === 3 ? .78 : .66, up = toe ? .12 : 0, hx = .1, hy = sd * .05;
+    const fx = hx + Math.cos(a) * r, fy = hy + Math.sin(a) * r, kx = hx + Math.cos(a - sd * .32) * r * .55, ky = hy + Math.sin(a - sd * .32) * r * .55 - up;
+    ctx.strokeStyle = 'rgba(96,66,26,.9)'; ctx.lineWidth = Math.max(.045, .7 * px); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    if (s > 5) { ctx.strokeStyle = 'rgba(236,206,140,.55)'; ctx.lineWidth = Math.max(.025, .45 * px); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.stroke(); ctx.fillStyle = 'rgba(244,224,170,.7)'; ctx.beginPath(); ctx.arc(kx, ky, Math.max(.035, .7 * px), 0, TAU); ctx.fill(); }
+  }
+  let g = ctx.createRadialGradient(-.34, -.1, .02, -.3, 0, .36); g.addColorStop(0, '#fff6b8'); g.addColorStop(.45, '#f0d04a'); g.addColorStop(1, '#9c7614');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-.3, 0, .36, .3, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(-.3, 0, .36, .3, 0, 0, TAU); ctx.clip(); ctx.fillStyle = 'rgba(26,18,10,.88)'; ctx.beginPath(); ctx.moveTo(-.62, 0); ctx.quadraticCurveTo(-.4, -.22, -.24, -.02); ctx.quadraticCurveTo(-.4, .22, -.62, 0); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,240,.55)'; ctx.beginPath(); ctx.ellipse(-.22, -.1, .07, .04, -.3, 0, TAU); ctx.fill();
+  g = ctx.createRadialGradient(.1, -.05, .01, .12, 0, .17); g.addColorStop(0, '#d8a85a'); g.addColorStop(1, '#6a4416'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(.12, 0, .16, .13, 0, 0, TAU); ctx.fill();
+  if (s > 5) { ctx.fillStyle = '#140c06'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(.24, sd * .045, .028, 0, TAU); ctx.fill(); } }
   ctx.restore();
+}
+// fine silk lines let out on the air: fading with length, a glint running along each
+function silkLines(x, y, a0, len, t, drift) {
+  const n = 7; ctx.lineCap = 'round';
+  for (let q = 0; q < n; q++) {
+    const a = a0 + (q - 3) * .1 + Math.sin(t * .7 + q * 1.3) * .05, l = len * (.75 + .25 * Math.sin(q * 2.1 + 1)), ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l, mx = x + Math.cos(a) * l * .5 + Math.sin(t * 1.6 + q) * 5 * (1 + drift), my = y + Math.sin(a) * l * .5;
+    const lg = ctx.createLinearGradient(x, y, ex, ey); lg.addColorStop(0, 'rgba(255,250,236,.8)'); lg.addColorStop(1, 'rgba(255,250,236,0)'); ctx.strokeStyle = lg; ctx.lineWidth = .7;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(mx, my, ex, ey); ctx.stroke();
+    const u = (t * .35 + q * .19) % 1, gx = (1 - u) * (1 - u) * x + 2 * u * (1 - u) * mx + u * u * ex, gy = (1 - u) * (1 - u) * y + 2 * u * (1 - u) * my + u * u * ey;
+    ctx.fillStyle = `rgba(255,252,240,${(.85 * (1 - u)).toFixed(3)})`; ctx.beginPath(); ctx.arc(gx, gy, 1.3, 0, TAU); ctx.fill();
+  }
+}
+// a grass blade: tapered, darker at the root, a light edge
+function blade(x0, y0, cx, cy, x1, y1, w, dark, light) {
+  const nx = 1, g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgb(${dark})`); g.addColorStop(1, `rgb(${light})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - w * nx, y0); ctx.quadraticCurveTo(cx - w * .6, cy, x1, y1); ctx.quadraticCurveTo(cx + w * .6, cy, x0 + w * nx, y0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,250,220,.18)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x0 - w * .5, y0); ctx.quadraticCurveTo(cx - w * .35, cy, x1, y1); ctx.stroke();
+}
+// the leaf over the sac: shaded across its width, a midrib and side veins, a lit upper edge
+function lfLeaf(x, y, rot, z, autumn) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(z, z);
+  const c = autumn ? ['#d9a43e', '#a86e24', '#5e3810'] : ['#a8cc6a', '#6a9a3a', '#2e4a18'];
+  const shape = () => { ctx.beginPath(); ctx.moveTo(-2, 0); ctx.bezierCurveTo(10, -20, 40, -20, 60, 1); ctx.bezierCurveTo(40, 15, 12, 14, -2, 0); };
+  let g = ctx.createLinearGradient(0, -16, 0, 14); g.addColorStop(0, c[0]); g.addColorStop(.5, c[1]); g.addColorStop(1, c[2]); shape(); ctx.fillStyle = g; ctx.fill();
+  ctx.save(); shape(); ctx.clip();
+  g = ctx.createRadialGradient(22, -8, 1, 22, -6, 26); g.addColorStop(0, 'rgba(255,250,220,.32)'); g.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = g; ctx.fillRect(-4, -22, 68, 40);
+  if (autumn) { ctx.fillStyle = 'rgba(110,60,20,.25)'; for (let q = 0; q < 9; q++) { const r = mulberry32(q * 7 + 2); ctx.beginPath(); ctx.arc(6 + r() * 48, (r() - .5) * 16, .8 + r() * 2.2, 0, TAU); ctx.fill(); } }
+  ctx.strokeStyle = autumn ? 'rgba(255,226,160,.45)' : 'rgba(226,246,190,.45)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(30, -2, 58, 1); ctx.stroke();
+  ctx.lineWidth = .45; ctx.beginPath(); for (let q = 1; q < 7; q++) { const u = q * 8; ctx.moveTo(u, -.1 * u / 30); ctx.quadraticCurveTo(u + 5, -6, u + 9, -11 + q * .9); ctx.moveTo(u, .1); ctx.quadraticCurveTo(u + 5, 5, u + 9, 9 - q * .7); } ctx.stroke();
+  ctx.restore();
+  shape(); ctx.strokeStyle = 'rgba(30,20,8,.45)'; ctx.lineWidth = .6; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,248,220,.35)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.bezierCurveTo(10, -20, 40, -20, 60, 1); ctx.stroke();
+  ctx.restore();
+}
+// the egg sac, drawn once per size: a ball of fine, loose yellow silk, lit from above left, fluffy at the edge
+const SACS = {};
+function sacImg(r) {
+  r = Math.round(Math.pow(2, Math.ceil(Math.log2(Math.max(4, r)) * 4) / 4)); const d = Math.min(2, DPR || 1), key = r + '@' + d; if (SACS[key]) return SACS[key];
+  const S = Math.ceil(r * 2.8), c = document.createElement('canvas'); c.width = Math.ceil(S * d); c.height = Math.ceil(S * d); c.dpr = d; const x = c.getContext('2d'); x.scale(d, d);
+  const cx = S / 2, cy = S / 2, rnd = mulberry32(r * 31 + 7);
+  let g = x.createRadialGradient(cx - r * .38, cy - r * .42, r * .08, cx, cy, r * 1.08); g.addColorStop(0, '#fffbe6'); g.addColorStop(.35, '#f2e2a4'); g.addColorStop(.75, '#c8ac62'); g.addColorStop(1, '#8a7238');
+  x.fillStyle = g; x.beginPath(); x.ellipse(cx, cy, r * 1.04, r, 0, 0, TAU); x.fill();
+  x.save(); x.beginPath(); x.ellipse(cx, cy, r * 1.04, r, 0, 0, TAU); x.clip(); x.lineCap = 'round';
+  for (let q = 0; q < Math.round(60 + r * 9); q++) {        // loose fibres, wound round and round
+    const a = rnd() * TAU, rr = Math.sqrt(rnd()) * r, px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr, l = r * (.25 + rnd() * .5), b = rnd() * TAU, lit = (px - cx) * -.6 + (py - cy) * -.7 > 0;
+    x.strokeStyle = rnd() < .62 ? `rgba(255,252,236,${(lit ? .45 : .22).toFixed(2)})` : `rgba(110,86,36,${(lit ? .12 : .26).toFixed(2)})`; x.lineWidth = .35 + rnd() * .55;
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(b) * l * .6 + (rnd() - .5) * l * .5, py + Math.sin(b) * l * .6 + (rnd() - .5) * l * .5, px + Math.cos(b) * l, py + Math.sin(b) * l); x.stroke();
+  }
+  g = x.createRadialGradient(cx + r * .45, cy + r * .5, r * .1, cx + r * .3, cy + r * .35, r * 1.1); g.addColorStop(0, 'rgba(60,44,14,.32)'); g.addColorStop(1, 'rgba(60,44,14,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  x.restore();
+  x.lineCap = 'round'; for (let q = 0; q < Math.round(40 + r * 5); q++) {        // the fluffy edge
+    const a = rnd() * TAU, ex = cx + Math.cos(a) * r * 1.02, ey = cy + Math.sin(a) * r * .98, l = r * (.04 + rnd() * .1), lit = Math.cos(a) * -.6 + Math.sin(a) * -.7 > 0, b = a + (rnd() - .5) * 1.4;
+    x.strokeStyle = `rgba(255,248,222,${(lit ? .4 : .2).toFixed(2)})`; x.lineWidth = .3 + rnd() * .3; x.beginPath(); x.moveTo(ex - Math.cos(a) * l * .5, ey - Math.sin(a) * l * .5); x.quadraticCurveTo(ex + Math.cos(b) * l * .5, ey + Math.sin(b) * l * .5, ex + Math.cos(b) * l, ey + Math.sin(b) * l); x.stroke();
+  }
+  return SACS[key] = c;
 }
 // the Menu: Labs; the end of Show me offers it too
 $('#bLabs').addEventListener('click', () => glOpen('labs'));
@@ -4874,7 +4950,7 @@ function boot() {
     subject() { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const add = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }; if (webby()) for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.anchor) continue; add(SX[SA[s]], SY[SA[s]]); add(SX[SB[s]], SY[SB[s]]); } const p = herPt(), r = Math.max(14, 1.6 * BS * K0); add(p[0] - r, p[1] - r); add(p[0] + r, p[1] + r); return [a + FXo, b + FYo, c + FXo, d + FYo]; },
     rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
     nodeXY: i => [SX[i] + FXo, SY[i] + FYo], preyXY: () => { if (!PREY) return null; const p = flyScreen(PREY); return [p[0] + FXo, p[1] + FYo]; }, spokeEnd: i => { const r = RADS[i], e = r.nodes[r.nodes.length - 1]; return [SX[e] + FXo, SY[e] + FYo]; },
-    CH, RUN, GOALS, LAB, LABS, LAB_DEF, LACT, labStart, labLeave, labGo, labNext, labPtr, labPick, labBtn, labAct, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
+    CH, RUN, GOALS, LAB, LABS, LAB_DEF, LACT, labStart, labLeave, labGo, labNext, labPtr, labPick, labBtn, labAct, labTune(o) { if (o.GUST != null) GUST = o.GUST; if (o.SWK != null) SWK = o.SWK; if (o.TPK != null) TPK = o.TPK; return { GUST, SWK, TPK, n: SKY.n, sun: SKY.sunDeg }; }, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
     go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], herPt: () => { const p = herPt(); return [p[0] + FXo, p[1] + FYo]; }, dReal, dName, sheetOpen, sheetClose, scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
