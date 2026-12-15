@@ -32,6 +32,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 #ov text.big{font:400 20px var(--serif)}
 #ov .guess{fill:none;stroke:#fff;stroke-width:2}
 #ov .ans{stroke:#7fe0a0;stroke-width:2.4;fill:none;stroke-dasharray:6 4}
+#lab{position:fixed;display:none;pointer-events:none;border-radius:20px;box-shadow:0 10px 34px rgba(0,0,0,.45)}
+#gl button.door.lab:first-of-type{border-color:rgba(255,255,255,.16)}
 .ui{transition:opacity .7s ease}
 @media (hover:hover) and (pointer:fine){body.idle .ui.auto{opacity:0;pointer-events:none}}
 body.clean .ui{opacity:0!important;pointer-events:none!important}
@@ -268,6 +270,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
 </head>
 <body>
 <div id="frame"><canvas id="scene" role="img" aria-label="An observation hive: one comb of a honey bee colony behind glass, with the land around it drawn as a round map whose rim is the year. Tap a flower patch on the map to send foragers, tap a bee or a cell to learn about it, and in winter hold the cluster to keep the brood warm."></canvas></div>
+<canvas id="lab" aria-hidden="true"></canvas>
 <svg id="ov" aria-hidden="true"></svg>
 <div id="when" class="ui" aria-live="polite"><b></b><em></em><span></span></div>
 
@@ -296,6 +299,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <div class="lbl">Play</div>
     <button data-x id="bGoals" aria-label="Goals and paths"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="t">Goals and paths<kbd>L</kbd></span></button>
     <button data-x id="bWatch" aria-pressed="false" aria-label="Just watch: the year plays itself"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
+    <button data-x id="bLabs" aria-label="Labs: inside the hive, fair tests, your own dance, full circle"><svg viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5.2L5.2 18a1.8 1.8 0 0 0 1.6 2.6h10.4a1.8 1.8 0 0 0 1.6-2.6l-5.3-9.3V3.5"/><path d="M7.6 14.5h8.8"/></svg><span class="t">Labs<kbd>X</kbd></span></button>
     <button data-x id="bSpot" aria-label="The spotter’s list"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8.5l1.5 1.5L14 6.5"/></svg><span class="t">Spotter’s list<span class="badge" id="spotBadge"></span><kbd>C</kbd></span></button>
     <button data-x id="bMet" aria-label="Bees you have met"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="4" ry="5.5"/><path d="M8.3 12.5h7.4M8.3 15.5h7.4"/><path d="M12 8.5c-2-4-6.5-4-7.5-1.5S7 11 9 10.5M12 8.5c2-4 6.5-4 7.5-1.5S17 11 15 10.5"/></svg><span class="t">Bees you’ve met<kbd>B</kbd></span></button>
     <button data-x id="bName" aria-label="Name your colony"><svg viewBox="0 0 24 24"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M9 12.5l2 2 4-4.5"/></svg><span class="t">Your colonies<kbd>N</kbd></span></button>
@@ -368,6 +372,17 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <li><b>Cells.</b> Worker cells are 5.4 mm across and drone cells 6.6 mm (Smith, Napp &amp; Petersen 2021); their walls are about 0.07 mm thick.</li>
     <li><b>The flowers.</b> Each region's plants and months come from its beekeepers' calendars: the London Beekeepers' Association (UK), the Bavarian Institute for Viticulture and Horticulture (central Europe), Cornell's calendar for the Northeast (eastern US), Vansell &amp; Eckert 1941 (California), and Goodman 2014 and NSW DPI (south-east Australia). Pollen-load colours are from Hodges (1952) and Vansell &amp; Eckert. Where no source gave a month or a colour, the card says it is our estimate.</li>
   </ul>
+  <h3>Labs</h3>
+  <p>Labs, in the Menu, are guided paths of their own, each with its steps counted in the goal box and its (i) for why; Just watch plays them all. Every visit still starts at Step 1 of the year.</p>
+  <ul>
+    <li><b>One egg to a bee.</b> Open a cell and choose her food. The same fertilised egg becomes a queen if she floats on royal jelly in a queen cell all her life as a larva, and a worker if her food turns plainer after the first days; an unfertilised egg in a wider cell becomes a drone. Out of the cell on day 16 (queen), 21 (worker) or 24 (drone); capped about day 8, 9 and 10 (Winston 1987; Goodman 2014). Pollen and honey in a larva’s food carry p-coumaric acid, which in tests turned down genes for ovary growth (Mao, Schuler &amp; Berenbaum 2015). The cell is drawn cut in half along its length; the stages are drawn from descriptions, not from photographs of one larva.</li>
+    <li><b>Nectar to honey.</b> A forager carries about 30 µL of nectar in her honey stomach (Nicolson et al. 2013). Invertase from her head glands splits sucrose into glucose and fructose; house bees work the drop on their tongues and fan the open cells until it is ripe at about 17–18% water, then seal it. Our nectar is 70% water with its sugar mostly sucrose, an example: nectars differ by plant (Natural History Museum: 70–80%). The honey is the average of US honeys: water 17.2%, fructose 38.2%, glucose 31.3%, sucrose 1.3%, maltose 7.1%, other sugars 1.5%, the rest acids, proteins and minerals (White &amp; Doner 1980). The drop’s molecules are a picture of the proportions, not a count.</li>
+    <li><b>The colony’s year</b> runs the same small model as Your colony’s year, week by week: bees move toward the numbers for each season (about 10,000 in winter to 55,000 in the main flow; MAAREC, Cornell), honey comes in with the flowers and goes out over winter. Its weekly numbers are our estimates.</li>
+    <li><b>Fair tests</b> run two or three colonies through that model with one thing changed: how far the flowers are, how much honey you take, room or a crowded box or a split in swarm season, a normal or a hard winter. Guess first, then run the year. The trip numbers are the ones in Your colony’s year (Nicolson; Mitchell; Wenner; Baveco); a swarm takes about two-thirds of the workers (Seeley 2010). The split’s and the hard winter’s numbers (a hard winter here eats about 1.6 times the honey and runs about four weeks longer) are our estimates. Each result is written in the Lab notebook, on this device only.</li>
+    <li><b>You dance.</b> The angle of the waggle run from straight up is the angle of the flowers from the sun (von Frisch 1967); each second of waggling is about 700 m for the first kilometre (Kohl &amp; Rutschmann 2021). Up is gravity: on a phone, tap Use tilt and turn it, and “up” follows. When the phone lies flat there is no up; on a flat, sunlit surface real bees point the run straight at the food (von Frisch 1967). Recruits read a dance with some scatter, so they search round the place it points; here they find a patch within 25% of the distance, or 250 m (our estimate).</li>
+    <li><b>Full circle.</b> Apple, almond, cherry, raspberry and blackberry yields fall by 40–90% without animal pollinators (Klein et al. 2007). In a Kent orchard, Gala apples were 62 mm across when insects could reach the flowers and 57 mm when they were bagged out, with more fruit set and more seeds (Garratt et al. 2014). White clover set fewer than 3 seeds a head with bees kept out, and about 90 with them (Dunavan, via McGregor 1976).</li>
+    <li><b>The swarm’s new home.</b> Scouts check each site for about 40 minutes (Seeley 1977). Swarms prefer a cavity of about 40 L to 10 or 100 L, a small entrance (12.5 cm² over 75 cm²) and a nest about 5 m up over 1 m (Seeley &amp; Morse 1978). They decide by a quorum: when about 15 scouts are at one site at once, they pipe and the swarm lifts off (Seeley &amp; Visscher 2003, 2004). The four sites, their distances and the speed of the scouts’ build-up are our example. The next year there redraws the land round the new home, for this visit only.</li>
+  </ul>
   <h3>Kinds of bee</h3>
   <p>Each wild bee, with its size and the source of its card. Plant links and flight months follow each species' account and the region's flowers; where a source gave no month for a place, the months are our estimate, and some lengths are estimates from close relatives.</p>
   <ul id="wildSrc"></ul>
@@ -413,6 +428,14 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <li>Baveco J.M. et al. 2016. PeerJ (PubMed Central PMC4991850): flight costs after Seeley 1985–86, crop load after Winston 1987.</li>
     <li>Ratnieks F., Shackleton K. 2015, foraging range, University of Sussex.</li>
     <li>British Beekeepers Association, honey crop; USDA NASS, Honey, March 2026.</li>
+    <li>Winston M.L. 1987. <i>The Biology of the Honey Bee.</i> Harvard (development times, castes, crop load).</li>
+    <li>Mao W., Schuler M.A., Berenbaum M.R. 2015. A dietary phytochemical alters caste-associated gene expression in honey bees. Sci. Adv. 1:e1500795.</li>
+    <li>White J.W., Doner L.W. 1980. Honey composition and properties. In <i>Beekeeping in the United States</i>, USDA Agriculture Handbook 335.</li>
+    <li>Klein A.-M. et al. 2007. Importance of pollinators in changing landscapes for world crops. Proc. R. Soc. B 274:303–313.</li>
+    <li>Garratt M.P.D. et al. 2014. Avoiding a bad apple: insect pollination enhances fruit quality and economic value. Agric. Ecosyst. Environ. 184:34–40. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3990452/" target="_blank" rel="noopener">link</a></li>
+    <li>McGregor S.E. 1976. <i>Insect Pollination of Cultivated Crop Plants.</i> USDA Agriculture Handbook 496 (white clover, after Dunavan).</li>
+    <li>Seeley T.D., Morse R.A. 1978. Nest site selection by the honey bee. Insectes Sociaux 25:323–337; Seeley T.D. 1977. Behav. Ecol. Sociobiol. 2:201–227.</li>
+    <li>Seeley T.D., Visscher P.K. 2003. Behav. Ecol. Sociobiol. 54:511–520; 2004. Quorum sensing during nest-site selection by honeybee swarms. Behav. Ecol. Sociobiol. 56:594–601.</li>
     <li>Hodges D. 1952. <i>The Pollen Loads of the Honeybee</i>, via Wikipedia, Pollen source.</li>
   </ol>
   <h3>Keys</h3>
@@ -423,6 +446,8 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <dt><kbd>L</kbd> <kbd>C</kbd> <kbd>N</kbd> <kbd>B</kbd></dt><dd>Goals and paths · the spotter’s list · your colonies · bees you’ve met</dd>
     <dt><kbd>Y</kbd> <kbd>?</kbd></dt><dd>The year and the place · how to read a dance</dd>
     <dt><kbd>D</kbd></dt><dd>Watch a scout dance</dd>
+    <dt><kbd>X</kbd> <kbd>J</kbd></dt><dd>Labs · the Lab notebook</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>A</kbd> <kbd>D</kbd></dt><dd>In You dance: turn your run · hold to waggle · tilt the comb</dd>
     <dt><kbd>1</kbd>–<kbd>5</kbd> <kbd>[</kbd> <kbd>]</kbd></dt><dd>A season · a week back or on</dd>
     <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>An hour earlier or later</dd>
     <dt><kbd>T</kbd> <kbd>G</kbd></dt><dd>Today · where the hive is</dd>
@@ -1777,13 +1802,13 @@ function updEvict(b, dt) {
 }
 
 // ───────────────────────────────────────────── the land around the hive: a round map, and the year on its rim
-let PATCHES = [];
+let PATCHES = [], HOMEK = '';   // HOMEK: the swarm's new home (the lab round), which grows its own land
 const FOUND = new Set();
 const MAP = { x: 0, y: 0, R: 120, RL: 100, rim: 20, km: 3.2 };
 const mapCan = document.createElement('canvas'), mg = mapCan.getContext('2d');
 const landCache = new Map(); let landField = null, landSeeds = null, mapDirty = true;
 function makePatches() {
-  const P = plants();
+  const P = plants(); HOMEK = ''; HOME.n = 0; HOME.site = null;
   PATCHES = P.map(p => { const r = mulberry32(hash(LOC.region + ':' + p.id)), kind = kindOf(p.id);
     const dist = kind === 'garden' ? 300 + r() * 450 : kind === 'heath' ? 1900 + r() * 900 : kind === 'crop' || kind === 'orchard' ? 700 + r() * 1900 : 300 + r() * 2300;
     return { id: p.id, plant: p, name: p.name, pollen: p.pollen, flower: p.flower, gives: p.gives, kind, bearing: r() * 360, dist, seed: r() }; });
@@ -1808,7 +1833,7 @@ function seasonG(m) {                                                  // how gr
 }
 function bakeLand(px) {
   // fields round seeds, hedges where two fields meet, woods, a river and a village: grown once per region
-  const r = mulberry32(hash('fields' + LOC.region)), N = 74, sx = new Float32Array(N), sy = new Float32Array(N), ty = new Uint8Array(N);
+  const r = mulberry32(hash('fields' + LOC.region + HOMEK)), N = 74, sx = new Float32Array(N), sy = new Float32Array(N), ty = new Uint8Array(N);
   for (let i = 0; i < N; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 1.08; sx[i] = Math.cos(a) * d; sy[i] = Math.sin(a) * d; const q = r(); ty[i] = q < .42 ? 0 : q < .72 ? 1 : q < .82 ? 2 : 3; }  // pasture, arable, meadow, wood
   const vb = polar(MAP.village.bearing, MAP.village.dist), vx = vb[0] / 3200, vy = vb[1] / 3200;
   for (const p of PATCHES) { const [x, y] = polar(p.bearing, p.dist); const fx = x / 3200, fy = y / 3200; let bi = 0, bd = 9; for (let i = 0; i < N; i++) { const d = (sx[i] - fx) ** 2 + (sy[i] - fy) ** 2; if (d < bd) { bd = d; bi = i; } } if (p.kind === 'crop') { ty[bi] = 10 + PATCHES.indexOf(p); p.field = bi; } else if (p.kind === 'orchard') { ty[bi] = 60 + PATCHES.indexOf(p); p.field = bi; } else if (p.kind === 'heath') ty[bi] = 5; }
@@ -2063,6 +2088,7 @@ function buildInstances() {
     const al = f.out ? 1 - k : 1;
     n = pushInst(n, x, y, f.ph === 'at' ? now * 3 + f.w : dir, sz, f.b.kind === 1 ? FR.dFly : FR.wFly, al, 1, 0, 1.1, 1.05, 1, 0);
   }
+  n = labInst(n);   // the lab round: your recruits, the swarm, its scouts
   // wild bees on the flowers
   if (glOK) for (const v of WILDON) {
     if (!v.vis || WILDF[v.id] === undefined) continue; const fly = v.st === 'hop', [x, y] = wildXY(v), sz = v.px;
@@ -2224,7 +2250,7 @@ const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: nul
     const win = winterMode(), act = win ? .3 + .5 * WARM.heat : isNight() ? .45 : .6 + .3 * PR.nectar + Math.min(.25, FLY.length * .006);
     S.boost = Math.max(0, S.boost - dt * .12);
     const zoom = clamp(cam.s / home.s, 1, 4), near = .8 + .2 * zoom;
-    const dial = gest && (gest.type === 'year' || gest.type === 'sun'), touch = (ptrs.size > 0 && !dial) || GH.down || WARM.hold || FAN.hold;   // the hum only while a finger (or Just watch's) is on the hive; turning a dial only ticks
+    const dial = gest && (gest.type === 'year' || gest.type === 'sun' || gest.type === 'lab' && !LAB.hum), touch = (ptrs.size > 0 && !dial) || GH.down || WARM.hold || FAN.hold;   // the hum only while a finger (or Just watch's) is on the hive; turning a dial only ticks
     S.humG.gain.setTargetAtTime(touch ? (.075 + .075 * act + .08 * S.boost) * near : 0, t, touch ? .2 : .7);
     // each wing's level and pitch wander on their own, never on a cycle, so the hum never loops
     for (const v of S.drift) { v.t -= dt; if (v.t <= 0) { v.t = 1.2 + Math.random() * 3.4; v.g.setTargetAtTime(v.a * (1 - v.k + Math.random() * v.k * 2), t, .9 + Math.random() * 1.5); v.d.setTargetAtTime((Math.random() - .5) * 14, t, 2.5); } }
@@ -2547,7 +2573,7 @@ function drawOv() {
   if (SEL.qc) { const [cx, cy] = W2S(SEL.qc.x, SEL.qc.y); s += `<circle class="ring" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(9 * cam.s).toFixed(1)}"/>`; }
   if (SEL.patch) { const [px, py] = patchXY(SEL.patch); s += `<circle class="ring" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="${clamp(MAP.RL * .09, 10, 18).toFixed(1)}"/>`; }
   if (SEL.sun) s += `<circle class="ring" cx="${(MAP.sun[0] + FX).toFixed(1)}" cy="${(MAP.sun[1] + FY).toFixed(1)}" r="15"/>`;
-  s += waspOv();
+  s += waspOv() + labOv();
   if (s !== ovLast) { ov.innerHTML = s; ovLast = s; }
 }
 
@@ -2761,7 +2787,7 @@ const JOBLINE = { cleaner: 'She cleans and polishes empty cells, ready for the q
 const STEPH = {};
 const workerOK = b => b && b.kind === 0 && b.role !== 'cluster';
 function introBee() { return nearest(bees.filter(b => b.kind === 0 && !b.hide && ['walk', 'nurse'].includes(b.role) && beeDay(b) < 8 && Math.hypot(b.x - BC.x, b.y - BC.y) < 100)); }
-const STEPS = [
+const YEAR_STEPS = [
   { id: 'bee', name: 'One bee', mode: 'comb',
     enter() { unfollow(); resetView(); goMonth(phaseMonth('swarm', true) - .6, 10.5); GUIDE.bee = null; STEPH.b0 = null; },
     words: () => ['Tap the glowing bee to follow her'],
@@ -2835,6 +2861,8 @@ const STEPS = [
     busy: () => WARM.on,
     leave() { WARM.hold = false; } },
 ];
+let STEPS = YEAR_STEPS;   // the year's eight steps, or a lab's steps while a lab runs (the lab round, l-lab.js)
+const whyS = s => s.why ? (typeof s.why === 'function' ? s.why() : s.why) : whyOf(s.id);
 function guideQueen() {
   if (!queen) return; const c = nearCell(queen.x, queen.y, c => cellType(c) === 0 && !c.dr && c.y > 30 && c.y < CH - 30, 26) || nearCell(queen.x, queen.y, c => !c.dr && c.y > 30 && c.y < CH - 30, 14);
   if (!c) return; setCell(c, 0, 0, 0); headInto(queen, c); queen.cell = c; queen.st = 'toLay';
@@ -2844,6 +2872,7 @@ function wantPollen(p) { return isStep('send') && GUIDE.sub === 1 && p === CHOIC
 function onLanded(b) { if (isStep('send') && GUIDE.sub === 1 && !GUIDE.home && b.patch === CHOICE.forage) { GUIDE.home = b; b.glow = 1; } }
 function onPacked(b) {}
 function guideStart(at = 0) {
+  if (GUIDE.lab) labLeave(); STEPS = YEAR_STEPS;
   GUIDE.on = true; document.body.classList.add('guide'); document.body.classList.remove('free'); closeCard(); glClose(); if (READ.on) endRead(true); EGG.on = false; fanEnd(); FREE.btn = null;
   if (!at) yrReset(); guideGo(at);
 }
@@ -2855,20 +2884,20 @@ function guideGo(i) {
 }
 function guideNext() { if (!GUIDE.on) return; if (GUIDE.i + 1 < STEPS.length) guideGo(GUIDE.i + 1); else guideEnd(); }
 function guideEnd(early) {
-  if (!GUIDE.on) return; const s = STEPS[GUIDE.i]; if (s && s.leave) s.leave();
+  if (!GUIDE.on) return; const s = STEPS[GUIDE.i]; if (s && s.leave) s.leave(); if (GUIDE.lab) labLeave(); STEPS = YEAR_STEPS;
   GUIDE.on = false; GUIDE.i = -1; POPK = 1; document.body.classList.remove('guide'); watchOff(); WARM.dur = 45; chipsOff(); pillSet(''); setLayMode('map'); goalRefresh(); kickerFit();
 }
-const kick = i => `Step ${i + 1} of ${STEPS.length} · ${STEPS[i].name}${WATCH ? ' · Just watch' : ''}`;
+const kick = i => GUIDE.lab ? `${LABS[GUIDE.lab].name} · Step ${i + 1} of ${STEPS.length} · ${STEPS[i].name}${WATCH ? ' · Just watch' : ''}` : `${HOME.n ? `Year ${HOME.n + 1} · ` : ''}Step ${i + 1} of ${STEPS.length} · ${STEPS[i].name}${WATCH ? ' · Just watch' : ''}`;
 function guideTick(dt) {
   if (!GUIDE.on) return; const s = STEPS[GUIDE.i]; if (!s) return;
   if (s.update && !GUIDE.ok) s.update(dt);
   // a step keeps its season and hour: put them back after a swipe of the rim or the sun
-  if (!dragging && !YT.on && GUIDE.m !== null && !GUIDE.ok && Math.abs(angDiff(TM.m * 30, GUIDE.m * 30)) > 12) { setMonth(GUIDE.m); if (GUIDE.h !== null && GUIDE.h !== undefined) setHour(GUIDE.h); pillTip('The year moves on when this step is done.'); }
+  if (!dragging && !YT.on && GUIDE.m !== null && !GUIDE.ok && !s.free && Math.abs(angDiff(TM.m * 30, GUIDE.m * 30)) > 12) { setMonth(GUIDE.m); if (GUIDE.h !== null && GUIDE.h !== undefined) setHour(GUIDE.h); pillTip('The year moves on when this step is done.'); }
   if (!GUIDE.ok && !YT.on && s.check()) {
     GUIDE.ok = true; const [t, l] = s.done(); feel('good'); sound.chime(); chipsOff(); pillSet(l);
-    goalSet('✓ ' + kick(GUIDE.i), t, s.last ? ['Your colony', () => finishYear()] : ['Next', guideNext], whyOf(s.id), true); goalCheck(); return;
+    goalSet('✓ ' + kick(GUIDE.i), t, s.last ? (s.fin ? s.fin() : ['Your colony', () => finishYear()]) : ['Next', guideNext], whyS(s), true); goalCheck(); return;
   }
-  if (!GUIDE.ok) { const w = s.words(); goalSet(kick(GUIDE.i), w[0], w[1] || null, whyOf(s.id), false); }
+  if (!GUIDE.ok) { const w = s.words(); goalSet(kick(GUIDE.i), w[0], w[1] || null, whyS(s), false); }
 }
 function guideGlow() { const s = stepNow(); if (!s || GUIDE.ok || !started && s.id !== 'bee' || cardOpen || YT.on) return ''; return s.glow ? s.glow() : ''; }   // the first bee glows under the title card too
 
@@ -2994,11 +3023,14 @@ function down(e) {
   if (WATCH && ptrs.size === 1) { if (!WATCH.hold) watchHold(true); gest = { type: 'none' }; return; }       // a tap on the art pauses Just watch
   if (ptrs.size === 2) {
     if (gest && gest.type === 'hold') { WARM.hold = false; }
+    if (gest && gest.type === 'lab') labUp(0, 0, true);
     const [a, b] = [...ptrs.values()]; gest = { type: 'two', mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y), moved: false };
     document.body.classList.add('touch'); camT.on = false; return;
   }
   if (ptrs.size > 2) return;
   const h = hitMap(x, y), mouse = e.pointerType === 'mouse';
+  if (LAB.on && labDown(x, y, e)) { gest = { type: 'lab', x0: x, y0: y }; return; }   // the lab round: the lens, the board, your dance
+  if (LAB.on) { gest = { type: mouse && !h ? 'mouse' : 'tap', where: 'lab', x0: x, y0: y, t: performance.now(), lx: x, ly: y, moved: false }; return; }   // in a lab the step owns the finger
   if (h === 'rim') { gest = { type: 'year' }; dragging = true; setMonth(yearFrom(x, y)); SLID.y = Math.floor(TM.m * 4); feel('tap'); return; }
   if (h === 'sun') { gest = { type: 'sun', x0: x, y0: y, moved: false }; dragging = true; SLID.s = Math.floor(TM.hour * 2); return; }
   if (h === 'land') { gest = { type: 'tap', where: 'map', x0: x, y0: y, t: performance.now() }; return; }
@@ -3017,6 +3049,7 @@ function move(e) {
     const [wx, wy] = S2W(gest.mx, gest.my); cam.s *= d / Math.max(1, gest.d); clampCam(); cam.x = wx - (mx - VC.x) / cam.s; cam.y = wy - (my - VC.y) / cam.s; clampCam();
     gest.mx = mx; gest.my = my; gest.d = d; gest.moved = true; moved(); return;
   }
+  if (gest.type === 'lab') { labMove(x, y); return; }
   if (gest.type === 'year') { setMonth(yearFrom(x, y)); slide('y', TM.m * 4, (x / innerWidth - .5) * 1.2); return; }
   if (gest.type === 'sun') { const az = (Math.atan2(x - MAP.x, -(y - MAP.y)) / RAD + 360) % 360; setHour(hourFromAz(az)); slide('s', TM.hour * 2, (x / innerWidth - .5) * 1.2); gest.moved = true; return; }
   if (gest.type === 'mouse') { if (!gest.moved && Math.hypot(x - gest.x0, y - gest.y0) > 4) gest.moved = true; if (gest.moved) { cam.x -= (x - gest.lx) / cam.s; cam.y -= (y - gest.ly) / cam.s; clampCam(); camT.on = false; moved(); view.style.cursor = 'grabbing'; } gest.lx = x; gest.ly = y; return; }
@@ -3028,6 +3061,7 @@ function up(e) {
   if (gest && gest.type === 'two') { if (ptrs.size === 0) { gest = null; document.body.classList.remove('touch'); } return; }
   if (!gest) return;
   const g = gest; gest = null; dragging = YT.on;
+  if (g.type === 'lab') { labUp(p.x, p.y); return; }
   if (g.type === 'egg') { EGG.hold = false; return; }
   if (g.type === 'weeks') { FB.fast = false; return; }
   if (g.type === 'fan') { FAN.hold = false; return; }
@@ -3038,13 +3072,14 @@ function up(e) {
   const dist = Math.hypot(p.x - g.x0, p.y - g.y0), quick = performance.now() - g.t < 600;
   if ((g.type === 'tap' || (g.type === 'mouse' && !g.moved)) && dist < 12 && quick) {
     const t = performance.now();
+    if (g.where === 'lab') { if (t - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { resetView(); lastTap.t = 0; } else { lastTap = { t, x: p.x, y: p.y }; labMiss(); } return; }
     if (g.where === 'comb' && t - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { closeCard(); resetView(); unfollow(); lastTap.t = 0; return; }
     lastTap = { t, x: p.x, y: p.y };
     if (g.where === 'map') tapMap(p.x, p.y); else tapComb(p.x, p.y);
   }
   if (g.type === 'mouse') view.style.cursor = 'default';
 }
-function cancel(e) { ptrs.delete(e.pointerId); if (!ptrs.size) { gest = null; dragging = YT.on; FB.fast = false; WARM.hold = false; FAN.hold = false; EGG.hold = false; document.body.classList.remove('touch'); } }
+function cancel(e) { ptrs.delete(e.pointerId); if (!ptrs.size) { if (gest && gest.type === 'lab') labUp(0, 0, true); gest = null; dragging = YT.on; FB.fast = false; WARM.hold = false; FAN.hold = false; EGG.hold = false; document.body.classList.remove('touch'); } }
 function wheel(e) { e.preventDefault(); wake(); const x = e.clientX - FX, y = e.clientY - FY; if (hitMap(x, y)) { if (hitMap(x, y) === 'rim') setMonth(TM.m + Math.sign(e.deltaY) * .08); return; } zoomAt(x, y, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018))); }
 
 // ───────────────────────────────────────────── photo and clip
@@ -3052,8 +3087,8 @@ let rec = null;
 const stamp = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; };
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 function photo() {
-  render();
-  view.toBlob(b => { if (b) { download(b, `dailies-032-hive-${stamp()}.png`); toastMsg('Photo saved'); } }, 'image/png');
+  render(); const src = labPhoto() || view;   // with a lab's lens or board on, the photo has it too
+  src.toBlob(b => { if (b) { download(b, `dailies-032-hive-${stamp()}.png`); toastMsg('Photo saved'); } }, 'image/png');
   feel('tap'); flash();
 }
 function flash() { const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:.5;pointer-events:none;z-index:9;transition:opacity .45s'; document.body.appendChild(f); requestAnimationFrame(() => { f.style.opacity = 0; }); setTimeout(() => f.remove(), 600); }
@@ -3089,6 +3124,7 @@ $('#bMenu').addEventListener('click', e => { e.stopPropagation(); toggleMenu('#c
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.cor')) closeMenus(); }, true);
 document.querySelectorAll('.cor [data-x]').forEach(b => b.addEventListener('click', () => setTimeout(closeMenus, 60)));
 $('#bGoals').addEventListener('click', () => { start(); glOpen('goals'); });
+$('#bLabs').addEventListener('click', () => { start(); glOpen('labs'); });
 $('#bSpot').addEventListener('click', () => { start(); glOpen('spot'); });
 $('#bName').addEventListener('click', () => { start(); glOpen(YR.left || YR.done ? 'name' : 'cols'); });
 $('#bYear').addEventListener('click', () => { start(); glOpen('year'); });
@@ -3110,11 +3146,13 @@ addEventListener('keydown', e => {
   const k = e.key; wake();
   if (k === 'Escape') { if (infoEl.classList.contains('open')) closeInfo(); else if (glEl.classList.contains('open')) glClose(); else if (sheetOpen()) sheetToggle(false); else if (cardOpen) closeCard(); else if (READ.on && !GUIDE.on) endRead(); else closeMenus(); return; }
   if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (LAB.on && !WATCH && labKey(e, true)) return;
   if (k === ' ' && WATCH) { e.preventDefault(); watchHold(); return; }
   if (lk0(k) === 'w') { if (WATCH) watchOff(); else watchOn(); return; }
   if (lk0(k) === 'n' && WATCH) { watchNext(); return; }
   if (k === 'Enter' && !sayBtn.hidden && SAY.fn && !e.target.closest('button')) { e.preventDefault(); sayBtn.click(); return; }
   if (GUIDE.on && /^[1-5tgd\[\]]$/i.test(k)) guideEnd(true);
+  if (k === ' ' && LAB.on) { e.preventDefault(); start(); sound.unlock(); if (!spaceHeld) { spaceHeld = true; labSpace(true); } return; }
   if (k === ' ' && GUIDE.on) { e.preventDefault(); start(); sound.unlock(); if (spaceHeld) return; spaceHeld = true; if (isStep('winter')) { WARM.hold = true; if (!WARM.on) startWarm(); } else if (isStep('honey') && FAN.on) FAN.hold = true; else if (isStep('weeks')) FB.fast = true; return; }
   if (k === ' ') { e.preventDefault(); start(); sound.unlock(); if (spaceHeld) return; spaceHeld = true; if (winterMode()) { WARM.hold = true; if (!WARM.on) startWarm(); } else { const p = bloomingNow().sort((a, b) => a.dist - b.dist)[0]; if (p && sendForagers(p, 8)) sentSay(p); } return; }
   start();
@@ -3129,8 +3167,9 @@ addEventListener('keydown', e => {
   else if (lk === 's') sound.toggle(); else if (lk === 'h') document.body.classList.toggle('clean');
   else if (lk === 'p') photo(); else if (lk === 'r') startRec(); else if (lk === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (lk === 'f') fullscreen(); else if (k === '?') openHow(); else if (lk === 'b') openMet();
+  else if (lk === 'x') glOpen('labs'); else if (lk === 'j') glOpen('nb');
 });
-addEventListener('keyup', e => { if (e.key === ' ') { spaceHeld = false; if (!WATCH) { WARM.hold = false; FAN.hold = false; EGG.hold = false; FB.fast = false; } } });
+addEventListener('keyup', e => { if (LAB.on) { labKey(e, false); if (e.key === ' ') labSpace(false); } if (e.key === ' ') { spaceHeld = false; if (!WATCH) { WARM.hold = false; FAN.hold = false; EGG.hold = false; FB.fast = false; } } });
 function lk0(k) { return k.length === 1 ? k.toLowerCase() : ''; }
 
 // ───────────────────────────────────────────── the loop
@@ -3157,13 +3196,1104 @@ function frame(t) {
   updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt);
   guideTick(dt); watchTick(dt);
   playTick(dt);   // follow one bee, the wasp at the door, a drone fed (the play block)
+  labTick(dt);    // the lab round
   HEATVIEW = winterMode() ? .32 : 0;
   sound.tick(dt);
-  render(); drawOv(); updGauge();
+  render(); labDraw(); drawOv(); updGauge();
   if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
   if (params.has('perf') && Math.floor(now * 2) !== Math.floor((now - dt) * 2)) toastMsg(`${perf.fps.toFixed(0)} fps · ${perf.r.toFixed(1)} ms · ${bees.length} bees · DPR ${DPR.toFixed(2)}`, true);
 }
 
+// ───────────────────────────────────────────── the lab round (15 December 2026): Inside, Fair tests, You dance, Full circle
+// Each lab is a guided path of its own, run by the year's own machinery (STEPS swaps to the lab's steps): the goal box, the
+// glowing next thing, the (i) and Just watch all work the same. Labs open from the Menu (Labs) and from Goals. Every load still
+// starts at Step 1 of the year. Pictures of the inside sit in a lens over the map; the fair tests on a board over the land and comb.
+// Numbers: sourced in About, under Labs; "our estimate" where they are ours.
+const labCan = $('#lab'), lg = labCan.getContext('2d');
+const LAB = { on: false, id: '', mode: '', R: { x: 0, y: 0, w: 0, h: 0 }, hum: false, hold: false, t: 0, drawn: '' };
+const HOME = { n: 0, site: null, old: null };                       // the swarm's new home: the next year starts there (this visit only)
+const NB_MAX = 40;
+const LAB_ORDER = ['egg', 'nectar', 'year', 't-dist', 't-take', 't-swarm', 't-winter', 'dance', 'circle'];
+// ── the Lab notebook: every test run, kept on this device (in the piece's own store, dailies.hive.v2)
+function nbClean(o) { return { d: typeof o.d === 'string' ? o.d.slice(0, 10) : '', k: typeof o.k === 'string' ? o.k.slice(0, 12) : '', t: String(o.t).slice(0, 220), ok: o.ok === 1 ? 1 : o.ok === 0 ? 0 : -1 }; }
+function nbAdd(k, t, ok) { if (EMBED) return; J.nb = [nbClean({ d: ymdNow(), k, t, ok: ok === true ? 1 : ok === false ? 0 : -1 })].concat(J.nb || []).slice(0, NB_MAX); saveJ(); }
+const labFlag = k => { if (!J.g[k]) { J.g[k] = 1; saveJ(); } goalCheck(); };
+const nTests = () => ['t-dist', 't-take', 't-swarm', 't-winter'].filter(k => J.g[k]).length;
+const nRaised = () => ['rw', 'rq', 'rd'].filter(k => J.g[k]).length;
+const LAB_GOALS = [
+  { id: 'lab-egg', h: () => `Raise a worker, a queen and a drone (${nRaised()} of 3)`, hint: 'Labs, One egg to a bee: open a cell, choose her food, and hold to run her days.', btn: 'Start', go: () => labStart('egg'), done: () => nRaised() >= 3 },
+  { id: 'lab-nectar', h: 'Turn nectar into honey', hint: 'Labs, Nectar to honey: open a forager’s honey stomach and follow the drop to a sealed cell.', btn: 'Start', go: () => labStart('nectar'), done: () => !!J.g.honeylab },
+  { id: 'lab-tests', h: () => `Run all four fair tests (${nTests()} of 4)`, hint: 'Labs: two colonies side by side, one thing changed. Guess first, then run the year.', btn: 'Start', go: () => labStart(['t-dist', 't-take', 't-swarm', 't-winter'].find(k => !J.g[k]) || 't-dist'), done: () => nTests() >= 4 },
+  { id: 'lab-dance', h: 'Dance the foragers to their flowers', hint: 'Labs, You dance: drag a waggle run on the comb, and the recruits fly where it says.', btn: 'Start', go: () => labStart('dance'), done: () => !!J.g.dancefound },
+  { id: 'lab-circle', h: 'Follow a swarm to its new home', hint: 'Labs, Full circle: pollen to fruit, then the swarm, the scouts’ choice and a new year there.', btn: 'Start', go: () => labStart('circle'), done: () => !!J.g.newhome },
+];
+
+// ── where the lens and the board sit: over the map (the lens) or over the land and the comb (the board), never over the controls
+function labMode(m) { LAB.mode = m || ''; LAB.lk = ''; labLayout(); }
+function labLayout() {
+  if (!LAB.on || !LAB.mode || CLEAN && !FRAME) { labCan.style.display = 'none'; return; }
+  let r;
+  if (LAB.mode === 'board') {
+    if (portrait) { const top = Math.max(56, MAP.y - MAP.R - 4); r = { x: 10, y: top, w: W - 20, h: H - bandH() - top - 12 }; }
+    else r = { x: 16, y: 64, w: W - 32, h: H - bandH() - 76 };
+  } else if (portrait) r = { x: 10, y: MAP.y - MAP.R - 4, w: W - 20, h: MAP.R * 2 + 8 };
+  else { const s = MAP.R * 2 + 12; r = { x: MAP.x - MAP.R - 6, y: MAP.y - MAP.R - 6, w: s, h: s }; }
+  r.h = Math.max(120, r.h); LAB.R = r;
+  const d = Math.min(2, DPR || 1), st = labCan.style;
+  st.display = 'block'; st.left = FX + r.x + 'px'; st.top = FY + r.y + 'px'; st.width = r.w + 'px'; st.height = r.h + 'px';
+  const pw = Math.round(r.w * d), ph = Math.round(r.h * d); if (labCan.width !== pw || labCan.height !== ph) { labCan.width = pw; labCan.height = ph; }
+  LAB.dpr = d;
+}
+const inLens = (x, y) => LAB.mode && x >= LAB.R.x && x <= LAB.R.x + LAB.R.w && y >= LAB.R.y && y <= LAB.R.y + LAB.R.h;
+const lensRing = () => { const r = LAB.R; return `<rect class="ring p" x="${(r.x + FX + 3).toFixed(1)}" y="${(r.y + FY + 3).toFixed(1)}" width="${(r.w - 6).toFixed(1)}" height="${(r.h - 6).toFixed(1)}" rx="18"/>`; };
+
+// ── start and leave a lab
+function labStart(id, watch) {
+  const L = LABS[id]; if (!L) return;
+  start(); sound.unlock(); closeMenus(); closeInfo(); glClose(); closeCard();
+  if (GUIDE.on) { const s = STEPS[GUIDE.i]; if (s && s.leave) s.leave(); if (GUIDE.lab) labLeave(true); }
+  if (READ.on) endRead(true); if (WARM.on) WARM.on = false; EGG.on = false; fanEnd(); unfollow(); FREE.btn = null; FREE.pend = '';
+  Object.assign(LAB, { on: true, id, mode: '', hum: false, hold: false, t: 0, logged: 0, logged2: 0, logged3: 0, done1: 0, born: null }); L.init && L.init();
+  STEPS = L.steps; GUIDE.on = true; GUIDE.lab = id; GUIDE.m = null; GUIDE.h = null; GUIDE.i = -1;
+  document.body.classList.add('guide', 'lab'); document.body.classList.remove('free');
+  guideGo(0); sayEl.classList.add('on');
+  if (watch && !WATCH) watchOn(); else if (WATCH) { WATCH.k = ''; }
+  window.dispatchEvent(new CustomEvent('hive:event', { detail: { kind: 'lab', id } }));
+}
+function labLeave(quiet) {   // the lab's own things put away; the year's machinery is restored by the caller
+  const L = LABS[GUIDE.lab]; if (L && L.clean) L.clean();
+  LAB.on = false; LAB.mode = ''; LAB.hold = false; LAB.hum = false; LFLY.length = 0; GUIDE.lab = null; GUIDE.m = null;
+  document.body.classList.remove('lab'); labLayout(); chipsOff(); pillSet(''); if (!quiet) resetView();
+}
+function labNext() {   // after a lab, the next one (Just watch goes through them all), else the Labs panel
+  const i = LAB_ORDER.indexOf(LAB.id), nx = LAB_ORDER[i + 1];
+  if (WATCH) { if (nx) labStart(nx); else { guideEnd(); glOpen('nb'); } return; }
+  guideEnd(true); goalRefresh(); glOpen('labs');
+}
+const finNext = () => [WATCH ? 'Next lab' : 'Labs', labNext];
+
+// ── each frame
+function labTick(dt) {
+  if (!LAB.on) return; LAB.t += dt; const L = LABS[LAB.id]; if (L && L.tick) L.tick(dt);
+  updLFly(dt); TILT.a = lerpA(TILT.a, TILT.want, 1 - Math.exp(-dt * 8));
+}
+function labDraw() {
+  if (LAB.on && LAB.mode) { const k = `${W}|${H}|${MAP.x}|${MAP.y}|${MAP.R}|${FX}|${FY}|${LAB.mode}|${portrait}`; if (k !== LAB.lk) { LAB.lk = k; labLayout(); } }   // follows a turn of the phone or a resize
+  if (!LAB.on || !LAB.mode || labCan.style.display === 'none') return;
+  const L = LABS[LAB.id], g = lg, r = LAB.R, d = LAB.dpr || 1;
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.w, r.h);
+  panelBG(g, r.w, r.h);
+  if (L && L.draw) { g.save(); L.draw(g, r.w, r.h); g.restore(); }
+}
+function labPhoto() {
+  if (!LAB.on || !LAB.mode || labCan.style.display === 'none') return null; labDraw();
+  const c = document.createElement('canvas'); c.width = view.width; c.height = view.height; const g = c.getContext('2d'), k = view.width / Math.max(1, view.clientWidth || W);
+  g.drawImage(view, 0, 0); g.drawImage(labCan, LAB.R.x * k, LAB.R.y * k, LAB.R.w * k, LAB.R.h * k); return c;
+}
+function labOv() {
+  if (!LAB.on || document.body.classList.contains('clean')) return HOME.site && !LAB.on ? oldHomeOv() : '';
+  const L = LABS[LAB.id]; return (L && L.ov ? L.ov() : '') + (HOME.site ? oldHomeOv() : '');
+}
+function labDown(x, y, e) { const L = LABS[LAB.id], s = stepNow(); if (!L || GUIDE.ok && !(s && s.tapOk)) return false; return L.down ? !!L.down(x, y, e) : false; }
+function labMove(x, y) { const L = LABS[LAB.id]; if (L && L.move) L.move(x, y); }
+function labUp(x, y, cancel) { const L = LABS[LAB.id]; LAB.hold = false; LAB.hum = false; if (L && L.up) L.up(x, y, cancel); }
+function labMiss() { const s = stepNow(); if (s && !GUIDE.ok && !WATCH) pillTip(`<b>${esc((s.words() || [''])[0])}.</b> It glows.`, 2400); }
+function labSpace(down) {   // Space holds the step's hold, as a finger would
+  const s = stepNow(); if (!s || GUIDE.ok || !s.busy || s.id === 'l-scrub' || s.id === 'l-dance') return;
+  LAB.hold = down; LAB.hum = down && ['l-grow', 'l-fan', 'l-visit'].includes(s.id); if (down) feel('hold');
+}
+function labKey(e, down) { const L = LABS[LAB.id]; return L && L.key ? !!L.key(e, down) : false; }
+
+// ── drawing helpers: a warm dark glass panel; text in the house fonts
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function panelBG(g, w, h) {
+  g.save(); rr(g, 0, 0, w, h, 20); g.clip();
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a1b0e'); bg.addColorStop(1, '#170e07'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  const v = g.createRadialGradient(w * .5, h * .42, Math.min(w, h) * .1, w * .5, h * .5, Math.max(w, h) * .75); v.addColorStop(0, 'rgba(255,214,150,.07)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  g.restore(); rr(g, .75, .75, w - 1.5, h - 1.5, 20); g.strokeStyle = 'rgba(255,236,200,.22)'; g.lineWidth = 1.5; g.stroke();
+}
+const FONT = { serif: "'Instrument Serif', Georgia, serif", fell: "'IM Fell English SC', Georgia, serif", sans: 'Inter, system-ui, sans-serif' };
+function txt(g, s, x, y, o = {}) {
+  g.font = `${o.w || 400} ${o.size || 12}px ${FONT[o.f || 'sans']}`; g.textAlign = o.al || 'left'; g.textBaseline = o.bl || 'alphabetic';
+  if (o.sh !== false) { g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 4; }
+  g.fillStyle = o.c || 'rgba(245,238,226,.92)'; g.fillText(s, x, y); if (o.sh !== false) g.restore();
+}
+const lerpA = (a, b, k) => a + (((b - a + 540) % 360) - 180) * k;
+function gauge(g, x, y, w, label, v, max, col, fmtV) {   // a bar with its number: a real quantity as it changes
+  txt(g, label, x, y, { size: 10.5, c: 'rgba(245,238,226,.7)' }); txt(g, fmtV, x + w, y, { size: 15, f: 'serif', al: 'right' });
+  rr(g, x, y + 5, w, 6, 3); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+  const k = clamp(v / max, 0, 1); if (k > .002) { rr(g, x, y + 5, Math.max(6, w * k), 6, 3); const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.fill(); }
+}
+
+// ───────────────────────────────────────────── a colony's year, week by week (used by the gauge and the fair tests)
+// Built on the same numbers as Your colony's year (WINTER, tripMath, the room choice), so a test and a guided year agree.
+// o: { dist, gives, take, room: super|crowd|split, swarm, winter: normal|hard }. Starts as spring build-up begins.
+const HARD = 1.6;   // a long hard winter: the cluster eats about this much more (our estimate), and spring comes 4 weeks later
+function simYear(o = {}) {
+  const r = o.region || LOC.region, Y = YEAR[r], w = WINTER[r];
+  let s0 = 0; for (let i = 0; i < 12; i++) if (Y[i][0] === 'buildup' && Y[(i + 11) % 12][0] !== 'buildup') { s0 = i; break; }
+  const hard = o.winter === 'hard', N = 52 + (hard ? 4 : 0), room = o.room || 'super', sw = room === 'crowd' && o.swarm !== false, split = room === 'split';
+  const rk = sw ? .45 : split ? .6 : room === 'crowd' ? .85 : 1, bk = sw ? .8 : split ? .7 : 1, gk = o.gives === 'p' ? 1.1 : 1;
+  const kd = tripMath({ dist: o.dist || 1200, gives: o.gives || 'b' }).kgDay;
+  const ph = wk => Y[Math.floor((s0 + Math.min(wk, 51.9) * 12 / 52) % 12)][0];
+  const P = []; for (let k = 0; k < N; k++) P.push(k >= 52 ? 'winter' : ph(k + .5));
+  const takeW = P.indexOf('autumn') >= 0 ? P.indexOf('autumn') : 30, flowW = P.map((p, k) => p === 'flow' && k < takeW ? 1 : 0), swarmW = P.indexOf('swarm');
+  const baseW = P.map((p, k) => k < takeW ? PROF[p].nectar + .04 : 0), sb = baseW.reduce((a, b) => a + b, 0) || 1, sf = flowW.reduce((a, b) => a + b, 0) || 1;
+  const baseI = w.base * bk * gk, flowI = kd * w.days * rk, S0 = Math.max(4, Math.round(w.use * .35)), bw = Math.max(1, P.findIndex(p => p !== 'buildup'));
+  const use = w.use * (hard ? HARD : 1), useW = P.map((p, k) => k >= takeW ? (p === 'autumn' ? .45 : 1) : 0), su = useW.reduce((a, b) => a + b, 0) || 1;
+  let honey = S0, bees = 10, out = -1, inc = 0; const H = [], B = [], ev = [];
+  for (let k = 0; k < N; k++) {
+    inc += baseI * baseW[k] / sb + flowI * flowW[k] / sf;
+    if (k < takeW) honey = S0 * Math.max(0, 1 - (k + 1) / bw) + inc;
+    if (k === takeW) { ev.push({ w: k, t: o.take ? `${o.take} kg taken` : 'none taken' }); honey = Math.max(0, honey - (o.take || 0)); }
+    if (k >= takeW && out < 0) { honey -= use * useW[k] / su; if (honey <= 0) { honey = 0; out = k; ev.push({ w: k, t: 'ran out' }); } }
+    let tgt = PROF[P[k]].colony / 1000;
+    if (sw && k >= swarmW + 2 && swarmW >= 0 && P[k] !== 'winter') tgt *= .75; if (split && k >= swarmW && swarmW >= 0 && P[k] !== 'winter') tgt *= .62;
+    if (P[k] === 'winter' && hard) tgt *= .8;
+    if (sw && k === swarmW + 2) { bees *= .35; ev.push({ w: k, t: 'swarmed' }); }
+    if (split && k === swarmW) { bees *= .5; ev.push({ w: k, t: 'split' }); }
+    bees = out >= 0 ? bees * .5 : bees + (tgt - bees) * .3;
+    H.push(+honey.toFixed(2)); B.push(+bees.toFixed(2));
+  }
+  const stores = Math.round(Math.max(0, inc)), left = Math.max(0, stores - (o.take || 0));
+  return { N, s0, H, B, ev, stores, left, survived: out < 0, out, peak: Math.max(...B), peakW: B.indexOf(Math.max(...B)), low: Math.min(...H.slice(4)), lowW: 4 + H.slice(4).indexOf(Math.min(...H.slice(4))), takeW, use: Math.round(use), kd, hard };
+}
+const simMonth = (S, k) => (S.s0 + Math.min(k, 51.99) * 12 / 52) % 12;
+const monthName = m => MONTH_NAMES[Math.floor(((m % 12) + 12) % 12)];
+
+// a chart of one or more lines through the year: honey in kg, or bees in thousands
+function chart(g, x, y, w, h, S0, series, o = {}) {
+  const N = S0.N, mx = o.max || Math.max(1, ...series.flatMap(s => s.v)) * 1.12, X = k => x + k / (N - 1) * w, Yv = v => y + h - v / mx * h;
+  g.save();
+  rr(g, x - 6, y - 6, w + 12, h + 22, 10); g.fillStyle = 'rgba(0,0,0,.18)'; g.fill();
+  g.strokeStyle = 'rgba(255,236,200,.1)'; g.lineWidth = 1;
+  for (let m = 0; m <= 12; m++) { const k = m * 52 / 12; if (k > N - 1) break; g.beginPath(); g.moveTo(X(k), y); g.lineTo(X(k), y + h); g.stroke(); if (m < 12 && X(k + 2.2) < x + w) txt(g, MSHORT[(S0.s0 + m) % 12][0], X(k + 2.17), y + h + 12, { size: 9.5, al: 'center', c: 'rgba(245,238,226,.55)', sh: false }); }
+  const step = mx > 40 ? 20 : mx > 16 ? 10 : 5;
+  for (let v = step; v < mx; v += step) { g.beginPath(); g.moveTo(x, Yv(v)); g.lineTo(x + w, Yv(v)); g.stroke(); txt(g, String(v), x + w - 2, Yv(v) - 2, { size: 9, al: 'right', c: 'rgba(245,238,226,.45)', sh: false }); }
+  txt(g, o.unit || '', x + w, y - 4, { size: 10, al: 'right', c: 'rgba(245,238,226,.6)', f: 'fell', sh: false });
+  if (o.need) { g.setLineDash([3, 4]); g.strokeStyle = 'rgba(156,200,255,.45)'; g.beginPath(); g.moveTo(x, Yv(o.need)); g.lineTo(x + w, Yv(o.need)); g.stroke(); g.setLineDash([]); }
+  const upto = o.upto === undefined ? N - 1 : o.upto;
+  for (const s of series) {
+    const n = Math.min(s.v.length - 1, Math.floor(upto)); if (n < 1) continue;
+    g.beginPath(); g.moveTo(X(0), Yv(s.v[0])); for (let k = 1; k <= n; k++) g.lineTo(X(k), Yv(s.v[k]));
+    if (s.fill) { g.save(); g.lineTo(X(n), y + h); g.lineTo(X(0), y + h); g.closePath(); const f = g.createLinearGradient(0, y, 0, y + h); f.addColorStop(0, s.c + '55'); f.addColorStop(1, s.c + '05'); g.fillStyle = f; g.fill(); g.restore();
+      g.beginPath(); g.moveTo(X(0), Yv(s.v[0])); for (let k = 1; k <= n; k++) g.lineTo(X(k), Yv(s.v[k])); }
+    g.strokeStyle = s.c; g.lineWidth = s.lw || 2.2; g.lineJoin = 'round'; g.stroke();
+    if (s.dash) { g.setLineDash([]); }
+    g.beginPath(); g.arc(X(n), Yv(s.v[n]), 3, 0, TAU); g.fillStyle = s.c; g.fill();
+  }
+  if (o.cursor !== undefined) { const cx = X(clamp(o.cursor, 0, N - 1)); g.strokeStyle = 'rgba(255,248,232,.85)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(cx, y - 2); g.lineTo(cx, y + h); g.stroke(); }
+  g.restore();
+  return { X, Yv };
+}
+
+// ───────────────────────────────────────────── Inside 1: one egg to a bee (Winston 1987; Goodman 2014)
+// Days from the egg: worker capped about day 9, out on day 21; queen capped about day 8, out on 16; drone capped about day 10, out on 24.
+const DEV = { worker: { cap: 9, pupa: 11, out: 21, n: 'worker' }, queen: { cap: 8, pupa: 9.5, out: 16, n: 'queen' }, drone: { cap: 10, pupa: 12, out: 24, n: 'drone' } };
+const KINDS = {
+  worker: ['Worker jelly', 'a worker, 21 days', '<b>Worker jelly.</b> Rich food from the nurses’ head glands for her first days as a larva, then plainer food with pollen and honey in it: she becomes a worker (Winston 1987).'],
+  queen: ['Royal jelly', 'a queen, 16 days', '<b>Royal jelly, all the way.</b> The same kind of egg, in a queen cell, floating on royal jelly the whole time she is a larva: she becomes a queen (Winston 1987).'],
+  drone: ['Drone cell', 'unfertilised egg, 24 days', '<b>An egg that is not fertilised.</b> The queen lays these in the wider drone cells, 6.6 mm across: he will be a male, a drone (Winston 1987).'],
+};
+function stageOf(kind, d) {
+  const D = DEV[kind];
+  if (d < 3) return ['an egg', 'It stands on end on the floor of the cell, leans over, and on day 3 lies down and hatches.'];
+  if (d < D.cap) return ['a larva', kind === 'queen' ? 'She floats on a pool of royal jelly; the nurses keep it brimming.' : kind === 'drone' ? 'Drone larvae are fed for longer, and grow bigger, than workers.' : d < 6 ? 'Nurses feed her many times an hour, from glands in their heads.' : 'Now her food has pollen and honey in it: this is what keeps her a worker.'];
+  if (d < D.pupa) return ['sealed in', 'The nurses cap her cell with wax. Inside, she stretches out and spins a cocoon.'];
+  if (d < D.out) return ['a pupa', d < (D.pupa + D.out) / 2 ? 'Legs, wings and eyes form. Her eyes turn pink, then purple.' : 'Her eyes darken and her body colours in, ready to come out.'];
+  return [kind === 'queen' ? 'a new queen' : kind === 'drone' ? 'a new drone' : 'a new worker', 'She chews through the cap and climbs out.'];
+}
+function eggCell() {
+  const c = CELLS.filter(c => !c.dr && Math.hypot((c.x - BC.x) / 60, (c.y - BC.y) / 40) < 1 && cellType(c) !== 6).sort((a, b) => Math.hypot(a.x - BC.x + 20, a.y - BC.y + 10) - Math.hypot(b.x - BC.x + 20, b.y - BC.y + 10));
+  return c[0] || CELLS[0];
+}
+function droneCell() { const c = CELLS.filter(c => c.dr).sort((a, b) => Math.hypot(a.x - BC.x, a.y - BC.y) - Math.hypot(b.x - BC.x, b.y - BC.y)); return c[0] || null; }
+function eggSetKind(k) {
+  LAB.kind = k; swarm.cells = swarm.cells.filter(c => !c.lab);
+  if (LAB.cell0 && LAB.cell) { const o = LAB.cell0; if (LAB.cell !== o) { setCell(LAB.cell, LAB.cellT[0], LAB.cellT[1] / 255, LAB.cellT[2]); } }
+  if (k === 'drone') { const c = droneCell(); if (c) { LAB.cellT = [STATE[c.i * 4], STATE[c.i * 4 + 1], STATE[c.i * 4 + 2]]; LAB.cell = c; setCell(c, 1, 0, 0); } }
+  else LAB.cell = LAB.cell0;
+  if (k === 'queen') { LAB.qc = { x: clamp(LAB.cell0.x, 40, CW - 40), y: CH - 11, open: 0, lab: 1 }; swarm.cells.push(LAB.qc); } else LAB.qc = null;
+  const t = LAB.qc || LAB.cell; camTo(clamp(t.x, 30, CW - 30), clamp(t.y, 20, CH - 20), home.s * 2.6); camMovedByUser = true;
+  pillSet(KINDS[k][2]);
+}
+function eggOpen(c) {
+  LAB.cell0 = LAB.cell = c; LAB.cellT = null; LAB.day = .3; setCell(c, 1, .1, 0); labMode('lens');
+  camTo(clamp(c.x, 30, CW - 30), clamp(c.y, 20, CH - 20), home.s * 2.6); camMovedByUser = true; feel('tap'); sound.tap();
+}
+function eggGrowCell() {   // the comb's own cell follows her days
+  const d = LAB.day, D = DEV[LAB.kind];
+  if (LAB.kind === 'queen') { if (LAB.qc) LAB.qc.open = d >= D.out ? 1 : 0; return; }
+  const c = LAB.cell; if (!c) return;
+  if (d < 3) setCellSoft(c, 1, d / 3); else if (d < D.cap) setCellSoft(c, 2, (d - 3) / (D.cap - 3)); else if (d < D.out) setCellSoft(c, LAB.kind === 'drone' ? 4 : 3, 0); else setCellSoft(c, 0, 0);
+}
+const eggTarget = () => { const t = LAB.qc || LAB.cell || LAB.c0; return t; };
+const LABS = {};
+LABS.egg = {
+  name: 'One egg to a bee', group: 'Inside', sub: 'Open a cell and follow one egg: royal jelly decides a queen',
+  init() { Object.assign(LAB, { c0: null, cell: null, cell0: null, kind: 'worker', day: 0, started: false, qc: null, born: null }); },
+  clean() { swarm.cells = swarm.cells.filter(c => !c.lab); if (LAB.cellT && LAB.cell && LAB.cell !== LAB.cell0) setCell(LAB.cell, LAB.cellT[0], LAB.cellT[1] / 255, LAB.cellT[2]); },
+  steps: [
+    { id: 'l-cell', name: 'Open a cell', mode: 'map',
+      enter() { closeCard(); resetView(); labMode(''); goMonth(phaseMonth('swarm', true) - .35, 11); LAB.c0 = null; LAB.cell = null; },
+      words: () => ['Tap the glowing cell to open it'],
+      update() { if (!LAB.c0 && !needComb && !YT.on) LAB.c0 = eggCell(); },
+      glow() { const c = LAB.c0; return c ? RING(...W2S(c.x, c.y), Math.max(9, 4.5 * cam.s)) : ''; },
+      check: () => !!LAB.cell,
+      done: () => ['An egg, at the bottom of the cell', '<b>Day 1.</b> Laid by the queen, about 1.5 mm long. Now choose what she is fed.'],
+      auto(dt, go) { const c = LAB.c0; if (!c) return null; if (go) eggOpen(c); return { at: W2S(c.x, c.y), down: go }; } },
+    { id: 'l-food', name: 'Her food', mode: 'map', act: true,
+      enter() { if (!LAB.cell && LAB.c0) eggOpen(LAB.c0); LAB.started = false; LAB.day = .3; if (LAB.cell0) setCell(LAB.cell0, 1, .1, 0); LAB.born = null;
+        chipsSet(Object.entries(KINDS).map(([v, k]) => ({ v, t: k[0], s: k[1] })), LAB.kind, v => { eggSetKind(v); chipsMark(v); SAY.key = ''; }); eggSetKind(LAB.kind); },
+      words: () => ['Choose what the nurses feed her, then tap Start', ['Start', () => { LAB.started = true; feel('tap'); sound.tap(); }]],
+      check: () => LAB.started,
+      done: () => [`She will be ${LAB.kind === 'queen' ? 'a queen' : LAB.kind === 'drone' ? 'a drone' : 'a worker'}`, KINDS[LAB.kind][2]],
+      auto(dt, go) { const r = elRing('#sayB'); if (go) { if (WATCH && LAB.kind === 'worker' && !J.g.rq) { eggSetKind('queen'); chipsMark('queen'); } LAB.started = true; } return r ? { at: [r.x - FX, r.y - FY], down: go } : null; },
+      leave() { chipsOff(); } },
+    { id: 'l-grow', name: 'Her days', mode: 'map',
+      enter() { LAB.day = Math.max(.3, LAB.day); },
+      words: () => [LAB.kind === 'queen' ? 'Hold the queen cell to run her days' : 'Hold the cell to run her days'],
+      update() { const D = DEV[LAB.kind], st = stageOf(LAB.kind, LAB.day); pillSet(`<b>Day ${Math.max(1, Math.ceil(LAB.day))} of ${D.out} · ${st[0]}.</b> ${st[1]}`); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.day >= DEV[LAB.kind].out + .8,
+      done: () => { const k = LAB.kind, D = DEV[k];
+        return k === 'queen' ? [`A queen, ${D.out} days after the egg`, '<b>Royal jelly made her:</b> a longer body, working ovaries, and a life of years, not weeks.']
+          : k === 'drone' ? [`A drone, ${D.out} days after the egg`, '<b>The slowest to grow, and the biggest:</b> broad, with eyes that meet on top of his head.']
+          : [`A worker, ${D.out} days after the egg`, '<b>She chews through her cap</b> and goes straight to work, cleaning cells.']; },
+      last: true, fin: () => [WATCH ? 'Next lab' : 'Raise another', () => { if (WATCH && nRaised() >= 2) labNext(); else { const nx = ['worker', 'queen', 'drone'].find(k => !J.g[{ worker: 'rw', queen: 'rq', drone: 'rd' }[k]] && k !== LAB.kind) || (LAB.kind === 'queen' ? 'drone' : 'queen'); LAB.kind = nx; guideGo(1); } }],
+      auto(dt, go) { const r = LAB.R; LAB.hold = !!go; LAB.hum = !!go; return { at: [r.x + r.w / 2, r.y + r.h * .45], down: go }; },
+      busy: () => LAB.hold && LAB.day < DEV[LAB.kind].out + .8,
+      leave() { LAB.hold = false; } },
+  ],
+  tick(dt) {
+    if (!isStep('l-grow') || GUIDE.ok) { if (LAB.born && LAB.day < 99) LAB.day += dt * .5; return; }
+    const D = DEV[LAB.kind];
+    if (LAB.hold) LAB.day = Math.min(D.out + 1, LAB.day + dt * 1.6);
+    eggGrowCell();
+    if (LAB.day >= D.out && !LAB.born) {
+      LAB.born = 1; feel('good');
+      const k = LAB.kind, f = { worker: 'rw', queen: 'rq', drone: 'rd' }[k];
+      if (k !== 'queen' && LAB.cell) { const b = newBee(k === 'drone' ? 1 : 0, k === 'drone' ? 'drone' : 'walk', LAB.cell.x, LAB.cell.y + 1); b.newborn = 1; b.glow = 1.5; b.st = 'rest'; b.t = 5; b.a = 0; b.age = 0; bees.push(b); }
+      nbAdd('egg', `One egg to a bee: ${KINDS[k][0].toLowerCase()} gave ${k === 'queen' ? 'a queen' : k === 'drone' ? 'a drone' : 'a worker'}, out on day ${D.out}.`, null); labFlag(f);
+    }
+  },
+  down(x, y) {
+    if (isStep('l-cell') && LAB.c0) { const [cx, cy] = W2S(LAB.c0.x, LAB.c0.y); if (Math.hypot(x - cx, y - cy) < Math.max(22, 7 * cam.s)) { eggOpen(LAB.c0); return true; } return false; }
+    if (isStep('l-grow') && !GUIDE.ok) { const t = eggTarget(); const [cx, cy] = t ? W2S(t.x, t.y) : [-99, -99]; if (inLens(x, y) || Math.hypot(x - cx, y - cy) < Math.max(28, 8 * cam.s)) { LAB.hold = true; LAB.hum = true; feel('hold'); return true; } }
+    return inLens(x, y);
+  },
+  ov() { const t = eggTarget(); if (!LAB.mode || !t || !LAB.cell) return ''; const [x, y] = W2S(t.x, t.y), r = LAB.R; return thread(x + FX, y + FY, r.x + r.w / 2 + FX, r.y + r.h + FY - 2); },
+  draw(g, w, h) { drawCellLens(g, w, h, LAB.kind, LAB.started || isStep('l-grow') ? LAB.day : .3); },
+};
+function thread(x0, y0, x1, y1) { const my = (y0 + y1) / 2; return `<path d="M${x0.toFixed(1)},${y0.toFixed(1)} C${x0.toFixed(1)},${my.toFixed(1)} ${x1.toFixed(1)},${my.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="#f2b544" stroke-width="1.6" stroke-dasharray="3 4" opacity=".85"/><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="#f2b544"/>`; }
+
+// the inside of the cell, cut in half along its length: wax walls, the floor, and what lies in it on this day.
+// The bees in it are the piece's own sculpted bees (the same baked pictures as on the comb), seen from above as the cut shows them;
+// a pupa is the same bee with its colour taken out, and her eyes colour first, pink, then purple, then dark (Winston 1987).
+const PALE = {};
+function palePic(k) {   // the baked bee with its colour gone and its shading kept: a white pupa
+  if (PALE[k]) return PALE[k]; const p = beePic(k); if (!p) return null;
+  const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; const g = c.getContext('2d'); g.drawImage(p, 0, 0);
+  try { const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const L = (d[i] * .3 + d[i + 1] * .55 + d[i + 2] * .15) / 255, s = .58 + Math.sqrt(L) * .62; d[i] = Math.min(255, 250 * s); d[i + 1] = Math.min(255, 242 * s); d[i + 2] = Math.min(255, 224 * s); }
+    g.putImageData(im, 0, 0); } catch (e) {}
+  return (PALE[k] = c);
+}
+// where each baked bee lies in its square picture: head (top) to tail, and her eyes
+const BODY = { worker: { a: .19, b: .86, eye: [.415, .215, .034, .05] }, drone: { a: .21, b: .85, eye: [.43, .22, .055, .058] }, queen: { a: .14, b: .89, eye: [.44, .2, .03, .044] } };
+function drawBeeIn(g, kind, x, y, len, ang, col, eyeK) {   // centred on her body, head towards ang; col 0 white .. 1 coloured; eyeK 0 white .. 1 dark
+  const B = BODY[kind], F = len / (B.b - B.a), P = beePic(kind), Q = palePic(kind); if (!P) return false;
+  g.save(); g.translate(x, y); g.rotate(ang + Math.PI / 2); const ox = -F / 2, oy = -(B.a + B.b) / 2 * F;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = F * .04; g.shadowOffsetY = F * .015;
+  if (col < 1 && Q) g.drawImage(Q, ox, oy, F, F); g.restore();
+  if (col > 0) { g.globalAlpha = col; g.drawImage(P, ox, oy, F, F); g.globalAlpha = 1; }
+  if (eyeK !== undefined && col < .95) {
+    const e = B.eye, c = eyeK < .2 ? null : eyeK < .45 ? [226, 128, 150] : eyeK < .7 ? [132, 62, 118] : [62, 36, 30];
+    if (c) { g.globalAlpha = 1 - col; for (const sx of [-1, 1]) { const ex = ox + (.5 + sx * (.5 - e[0])) * F, ey = oy + e[1] * F; const gr = g.createRadialGradient(ex - e[2] * F * .3, ey - e[3] * F * .3, 1, ex, ey, e[3] * F); gr.addColorStop(0, `rgb(${c.map(v => Math.min(255, v + 60))})`); gr.addColorStop(1, `rgb(${c})`); g.beginPath(); g.ellipse(ex, ey, e[2] * F, e[3] * F, 0, 0, TAU); g.fillStyle = gr; g.fill(); } g.globalAlpha = 1; }
+  }
+  g.restore(); return true;
+}
+const WAXC = new Map();
+function waxFace(g, x, y, w, h) {   // painted once per size, then reused each frame
+  const d = LAB.dpr || 1, k = Math.round(w) + 'x' + Math.round(h) + 'x' + d; let c = WAXC.get(k);
+  if (!c) { if (WAXC.size > 8) WAXC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d)); const q = c.getContext('2d'); q.scale(d, d); waxPaint(q, 0, 0, w, h); WAXC.set(k, c); }
+  g.drawImage(c, x, y, w, h);
+}
+function waxPaint(g, x, y, w, h) {   // the cut face of beeswax: warm, faintly grained, catching the light
+  const gr = g.createLinearGradient(x, y, x + w * .3, y + h); gr.addColorStop(0, '#e2bd73'); gr.addColorStop(.5, '#cfa45a'); gr.addColorStop(1, '#a87a38'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  const r = mulberry32(17); g.fillStyle = 'rgba(255,240,200,.08)'; for (let i = 0; i < 160; i++) { g.beginPath(); g.ellipse(x + r() * w, y + r() * h, 1 + r() * 6, .6 + r() * 1.2, r() * 3, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(90,55,20,.07)'; for (let i = 0; i < 120; i++) { g.beginPath(); g.arc(x + r() * w, y + r() * h, .5 + r() * 1.6, 0, TAU); g.fill(); }
+}
+function cellTube(g, x0, yc, L, D) {   // the open inside of one cell, its floor at x0 (the three-sided pit of the floor, seen side on), its mouth at x0 + L
+  const t = D / 2, b = D * .3; g.beginPath(); g.moveTo(x0 + b, yc - t); g.lineTo(x0 + L, yc - t); g.lineTo(x0 + L, yc + t); g.lineTo(x0 + b, yc + t); g.quadraticCurveTo(x0 - b * .1, yc + t * .2, x0, yc); g.quadraticCurveTo(x0 - b * .1, yc - t * .2, x0 + b, yc - t); g.closePath();
+}
+function cellInside(g, x0, yc, L, D) {
+  cellTube(g, x0, yc, L, D); const gr = g.createLinearGradient(0, yc - D / 2, 0, yc + D / 2); gr.addColorStop(0, '#2c190a'); gr.addColorStop(.18, '#5a3a1a'); gr.addColorStop(.5, '#7a5328'); gr.addColorStop(.82, '#4e3216'); gr.addColorStop(1, '#24140a'); g.fillStyle = gr; g.fill();
+  g.save(); cellTube(g, x0, yc, L, D); g.clip();
+  g.strokeStyle = 'rgba(255,214,150,.13)'; g.lineWidth = 1; for (const f of [-.25, .25]) { g.beginPath(); g.moveTo(x0 + D * .28, yc + f * D); g.lineTo(x0 + L, yc + f * D); g.stroke(); }   // the far wall's two corners: a hexagon, seen from inside
+  const sh = g.createLinearGradient(x0, 0, x0 + L, 0); sh.addColorStop(0, 'rgba(0,0,0,.4)'); sh.addColorStop(.35, 'rgba(0,0,0,0)'); sh.addColorStop(.9, 'rgba(255,220,160,0)'); sh.addColorStop(1, 'rgba(255,220,160,.12)'); g.fillStyle = sh; g.fillRect(x0 - D, yc - D, L + 2 * D, D * 2);
+  g.restore();
+  // the cut edges of the walls catch the light; the mouth has its thickened rim
+  g.strokeStyle = 'rgba(255,240,200,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 + D * .3, yc - D / 2 - .5); g.lineTo(x0 + L, yc - D / 2 - .5); g.stroke();
+  g.strokeStyle = 'rgba(60,32,10,.5)'; g.beginPath(); g.moveTo(x0 + D * .3, yc + D / 2 + .5); g.lineTo(x0 + L, yc + D / 2 + .5); g.stroke();
+  for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x0 + L, yc + s * D / 2, D * .06, D * .09, 0, 0, TAU); g.fillStyle = '#e6c682'; g.fill(); }
+}
+function honeyIn(g, x0, yc, L, D, k = .92) {
+  g.save(); cellTube(g, x0, yc, L * k, D); g.clip();
+  const gr = g.createLinearGradient(0, yc - D / 2, 0, yc + D / 2); gr.addColorStop(0, '#f6c55a'); gr.addColorStop(.45, '#d98d22'); gr.addColorStop(1, '#8a4c0e'); g.fillStyle = gr; g.fillRect(x0 - D, yc - D, L + D, D * 2);
+  const gl = g.createRadialGradient(x0 + L * k * .45, yc - D * .2, 1, x0 + L * k * .45, yc - D * .2, L * .5); gl.addColorStop(0, 'rgba(255,240,180,.35)'); gl.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = gl; g.fillRect(x0 - D, yc - D, L + D, D * 2);
+  g.fillStyle = 'rgba(255,255,235,.55)'; rr(g, x0 + D * .4, yc - D * .36, Math.max(4, L * k - D * .7), D * .07, D * .035); g.fill();
+  g.restore();
+  g.beginPath(); g.ellipse(x0 + L * k, yc, D * .07, D / 2 - 1, 0, 0, TAU); g.fillStyle = 'rgba(255,214,120,.55)'; g.fill();   // the surface, curved at the walls
+}
+function pollenIn(g, x0, yc, L, D, k = .55) {   // bee bread: loads packed in layers, each plant its own colour, its surface glazed with honey
+  g.save(); cellTube(g, x0, yc, L * k, D); g.clip(); const cols = ['#e8892a', '#e4cc3a', '#bdb46a', '#b2502e', '#e8a03a', '#d8c45a'], r = mulberry32(23), n = 6;
+  for (let i = 0; i < n; i++) { const xa = x0 - D * .3 + i * (L * k + D * .3) / n, xw = (L * k + D * .3) / n + 1; const gr = g.createLinearGradient(0, yc - D / 2, 0, yc + D / 2); gr.addColorStop(0, cols[i % 6]); gr.addColorStop(1, 'rgba(60,30,10,1)'); g.fillStyle = gr; g.globalAlpha = 1; g.fillRect(xa, yc - D, xw, D * 2); g.globalAlpha = .55; g.fillStyle = cols[i % 6]; g.fillRect(xa, yc - D, xw, D * 1.2);
+    g.globalAlpha = 1; for (let j = 0; j < 40; j++) { g.fillStyle = r() < .5 ? 'rgba(255,240,190,.25)' : 'rgba(70,35,10,.25)'; g.beginPath(); g.arc(xa + r() * xw, yc - D / 2 + r() * D, .6 + r() * 1.3, 0, TAU); g.fill(); } }
+  g.restore(); g.globalAlpha = 1;
+}
+function capAt(g, x, yc, D, kind) {
+  const t = D / 2; g.beginPath();
+  if (kind === 'drone') { g.moveTo(x - 2, yc - t); g.bezierCurveTo(x + D * .5, yc - t * .9, x + D * .5, yc + t * .9, x - 2, yc + t); }   // drone caps are domed, like a bullet
+  else if (kind === 'honey') { g.moveTo(x - 3, yc - t); g.quadraticCurveTo(x + 2, yc, x - 3, yc + t); g.lineTo(x + 1.5, yc + t); g.quadraticCurveTo(x + 6, yc, x + 1.5, yc - t); }
+  else { g.moveTo(x - 2, yc - t); g.quadraticCurveTo(x + D * .2, yc, x - 2, yc + t); }
+  g.closePath(); const gr = g.createLinearGradient(x - 2, yc - t, x + D * .35, yc + t);
+  if (kind === 'honey') { gr.addColorStop(0, '#fbf3de'); gr.addColorStop(1, '#d6c59e'); } else { gr.addColorStop(0, '#e0b878'); gr.addColorStop(.6, '#b2844a'); gr.addColorStop(1, '#7e5626'); }
+  g.fillStyle = gr; g.fill();
+  if (kind !== 'honey') { g.save(); g.clip(); const r = mulberry32(31); for (let i = 0; i < 40; i++) { g.fillStyle = r() < .5 ? 'rgba(70,40,15,.3)' : 'rgba(255,230,180,.25)'; g.beginPath(); g.arc(x - 2 + r() * D * .5, yc - t + r() * D, .5 + r() * 1.2, 0, TAU); g.fill(); } g.restore(); }   // brood caps are wax mixed with fibre: porous
+}
+function pearly(g, x0, y0, x1, y1) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#fffdf6'); gr.addColorStop(.55, '#efe6d2'); gr.addColorStop(1, '#c9b994'); return gr; }
+function drawEgg(g, x, y, len, ang) {   // about 1.5 mm, slightly curved, glued by one end to the floor
+  g.save(); g.translate(x, y); g.rotate(ang); const t = len * .16;
+  g.beginPath(); g.ellipse(len / 2 + 1, 2, len / 2, t, 0, 0, TAU); g.fillStyle = 'rgba(0,0,0,.3)'; g.fill();
+  g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(len * .1, -t * 1.2, len * .9, -t * 1.5, len, -t * .2); g.bezierCurveTo(len * 1.04, t * .9, len * .15, t * 1.3, 0, 0); g.fillStyle = pearly(g, 0, -t, 0, t); g.fill();
+  g.beginPath(); g.ellipse(len * .55, -t * .55, len * .3, t * .22, -.05, 0, TAU); g.fillStyle = 'rgba(255,255,255,.8)'; g.fill(); g.restore();
+}
+function drawLarva(g, cx, cy, r, ang) {   // a C of glossy segments, curled on its side in its food
+  g.save(); g.translate(cx, cy); g.rotate(ang); const n = 13, a0 = .55, a1 = TAU - .75, th = r * .5, rm = r - th / 2;
+  g.beginPath(); g.ellipse(r * .08, r * .14, r * 1.08, r * .98, 0, 0, TAU); g.fillStyle = 'rgba(40,24,8,.28)'; g.fill();
+  for (let i = n - 1; i >= 0; i--) {
+    const t = i / (n - 1), a = a0 + (a1 - a0) * t, tw = th * .5 * (.62 + .38 * Math.sin(Math.PI * clamp(t * 1.1 + .05, 0, 1))) * 1.08, x = Math.cos(a) * rm, y = Math.sin(a) * rm;
+    const gr = g.createRadialGradient(x - tw * .35, y - tw * .45, tw * .1, x, y, tw * 1.05); gr.addColorStop(0, '#fffef9'); gr.addColorStop(.55, '#f1e8d2'); gr.addColorStop(.9, '#cdbd98'); gr.addColorStop(1, '#a8966e');
+    g.beginPath(); g.arc(x, y, tw, 0, TAU); g.fillStyle = gr; g.fill();
+    g.beginPath(); g.arc(x - tw * .28, y - tw * .38, tw * .22, 0, TAU); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill();   // the wet shine on each segment
+  }
+  const ha = a0 - .05, hx = Math.cos(ha) * rm, hy = Math.sin(ha) * rm; g.beginPath(); g.arc(hx, hy, th * .2, 0, TAU); g.fillStyle = '#efe2c4'; g.fill(); g.beginPath(); g.arc(hx + th * .1, hy + th * .02, th * .05, 0, TAU); g.fillStyle = 'rgba(150,110,60,.7)'; g.fill();   // her head and mouthparts
+  g.strokeStyle = 'rgba(210,150,110,.35)'; g.lineWidth = Math.max(.8, th * .06); g.beginPath(); g.arc(0, 0, rm + th * .05, a0 + .3, a1 - .2); g.stroke();   // her gut shows through her skin
+  g.restore();
+}
+function drawGrub(g, x0, yc, L, D) {   // a prepupa: stretched out along the cell, spinning her cocoon
+  const n = 12; for (let i = 0; i < n; i++) { const t = i / (n - 1), x = x0 + L * (.08 + t * .82), tw = D * .27 * (.7 + .3 * Math.sin(Math.PI * t)); const gr = g.createRadialGradient(x - tw * .3, yc - tw * .4, 1, x, yc, tw); gr.addColorStop(0, '#fffef8'); gr.addColorStop(.7, '#eee4cc'); gr.addColorStop(1, '#bcab86'); g.beginPath(); g.ellipse(x, yc, tw * .7, tw, 0, 0, TAU); g.fillStyle = gr; g.fill(); }
+}
+function cocoon(g, x0, yc, L, D, a) { g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(255,250,235,.5)'; g.lineWidth = .7; const r = mulberry32(41); for (let i = 0; i < 26; i++) { g.beginPath(); const y = yc + (r() - .5) * D * .9; g.moveTo(x0 + L * .05, y); g.bezierCurveTo(x0 + L * .35, y + (r() - .5) * 8, x0 + L * .65, y + (r() - .5) * 8, x0 + L * .97, yc + (r() - .5) * D * .9); g.stroke(); } g.restore(); }
+function drawCellLens(g, w, h, kind, day) {
+  const D = DEV[kind], d = Math.min(day, D.out + 1), stage = d < 3 ? 'egg' : d < D.cap ? 'larva' : d < D.pupa ? 'pre' : d < D.out ? 'pupa' : 'out';
+  if (kind === 'queen') { drawQueenCellLens(g, w, h, d, stage); return lensCaption(g, w, h, kind, day); }
+  const top = 34, bot = h - 40, dr = kind === 'drone', Dc = dr ? 6.6 : 5.4, Lmm = dr ? 12.5 : 11;
+  const mm = Math.min((w - 70) / (Lmm + 2.4), (bot - top) / (Dc + 5.4 * .8 + .8)), L = Lmm * mm, Dw = Dc * mm, Dn = 5.4 * mm, wall = .4 * mm;
+  const x0 = (w - L) / 2 + mm * 1.1, yc = (top + bot) / 2;
+  g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
+  waxFace(g, 0, 0, w, h);
+  const ya = yc - Dw / 2 - wall - Dn / 2, yb = yc + Dw / 2 + wall + Dn / 2;
+  // the cells of the comb's other side, beyond the midrib (left), offset half a cell as they are
+  for (const yy of [yc - (Dw + Dn) / 4 - wall, yc + (Dw + Dn) / 4 + wall]) { g.save(); g.translate(x0 - mm * .45, 0); g.scale(-1, 1); cellInside(g, 0, yy, L, Dn); g.restore(); }
+  cellInside(g, x0, ya, L, Dn); honeyIn(g, x0, ya, L, Dn, .9); capAt(g, x0 + L * .93, ya, Dn, 'honey');
+  cellInside(g, x0, yb, L, Dn); pollenIn(g, x0, yb, L, Dn, .5);
+  cellInside(g, x0, yc, L, Dw);
+  const fl = x0 + Dw * .32;
+  g.save(); cellTube(g, x0, yc, L, Dw); g.clip();
+  if (stage === 'egg') { const a = d < 1 ? -.05 : d < 2 ? (d - 1) * .7 : .7 + (d - 2) * .75; drawEgg(g, x0 + Dw * .12, yc + Math.sin(a) * mm * .1, 1.5 * mm, a * .9); }   // upright on the floor, then leaning, then lying down to hatch
+  else if (stage === 'larva') {
+    const k = clamp((d - 3) / (D.cap - 3), 0, 1), r = lerp(.5, Dc * .42, Math.pow(k, .75)) * mm;
+    g.beginPath(); g.ellipse(fl + r * .45, yc + Dw * .05, r * 1.2 + mm * .5, Dw * (.18 + .25 * k), 0, 0, TAU); const jg = g.createRadialGradient(fl, yc, 1, fl + r * .45, yc, r * 1.4 + mm); jg.addColorStop(0, 'rgba(252,246,226,.92)'); jg.addColorStop(1, 'rgba(236,224,190,.55)'); g.fillStyle = jg; g.fill();   // the food she lies in
+    drawLarva(g, fl + r * .75, yc, r, -.5 + Math.sin(LAB.t * .7) * .05);
+  } else {
+    const q = stage === 'pre' ? 0 : clamp((d - D.pupa) / (D.out - D.pupa), 0, 1), outK = stage === 'out' ? clamp(d - D.out, 0, 1) : 0;
+    if (stage === 'pre') drawGrub(g, x0, yc, L, Dw);
+    else drawBeeIn(g, kind, x0 + L * .5 + outK * L * .45, yc, L * .86, 0, clamp((q - .62) / .38, 0, 1), q);
+    if (outK < .1) cocoon(g, x0, yc, L, Dw, stage === 'pre' ? clamp((d - D.cap) / (D.pupa - D.cap), 0, 1) : 1);
+  }
+  g.restore();
+  if (stage === 'pre' || stage === 'pupa' || stage === 'out' && d < D.out + .25) capAt(g, x0 + L, yc, Dw, dr ? 'drone' : 'brood');
+  else if (stage === 'out') { g.fillStyle = '#9c6e34'; g.fillRect(x0 + L - 2, yc - Dw / 2, 3, Dw * .14); g.fillRect(x0 + L - 2, yc + Dw * .36, 3, Dw * .14); }   // the cap chewed open
+  // a vignette, as under a lens
+  const vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,2,.55)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  g.restore();
+  // a scale bar
+  const sx = w - 22 - 5 * mm, sy = 26; g.strokeStyle = 'rgba(255,248,232,.85)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + 5 * mm, sy); g.moveTo(sx, sy - 3); g.lineTo(sx, sy + 3); g.moveTo(sx + 5 * mm, sy - 3); g.lineTo(sx + 5 * mm, sy + 3); g.stroke();
+  txt(g, '5 mm', sx + 2.5 * mm, sy - 6, { size: 10, al: 'center' });
+  txt(g, dr ? 'Drone cell, 6.6 mm across' : 'Worker cell, 5.4 mm across', 16, 24, { f: 'fell', size: 11, c: '#ffe2a6' });
+  lensCaption(g, w, h, kind, day);
+}
+function drawQueenCellLens(g, w, h, day, stage) {
+  const cx = w / 2, top = 14, H2 = h - 64, Wd = Math.min(w * .36, H2 * .46), q = stage === 'pupa' ? clamp((day - DEV.queen.pupa) / (DEV.queen.out - DEV.queen.pupa), 0, 1) : stage === 'out' ? 1 : 0;
+  g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
+  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a1a0c'); bg.addColorStop(1, '#120a04'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  waxFace(g, 0, 0, w, top + 16); for (let i = 0; i < w / 18 + 1; i++) { g.beginPath(); g.ellipse(i * 18 + 9, top + 6, 7, 6, 0, 0, TAU); g.fillStyle = 'rgba(60,35,12,.55)'; g.fill(); }   // the comb's bottom edge, its cells end on
+  // the peanut: a queen cell hangs down from the comb, its wax pitted like a peanut shell; this one is cut open down its length
+  const shape = () => { g.beginPath(); g.moveTo(cx - Wd * .3, top + 10); g.bezierCurveTo(cx - Wd * .6, top + H2 * .35, cx - Wd * .52, top + H2 * .86, cx - Wd * .2, top + H2); g.quadraticCurveTo(cx, top + H2 + Wd * .1, cx + Wd * .2, top + H2); g.bezierCurveTo(cx + Wd * .52, top + H2 * .86, cx + Wd * .6, top + H2 * .35, cx + Wd * .3, top + 10); g.closePath(); };
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 14; g.shadowOffsetY = 6; shape(); const gr = g.createLinearGradient(cx - Wd / 2, 0, cx + Wd / 2, 0); gr.addColorStop(0, '#7e5626'); gr.addColorStop(.35, '#dcb46c'); gr.addColorStop(.6, '#c4964e'); gr.addColorStop(1, '#6a4620'); g.fillStyle = gr; g.fill(); g.restore();
+  g.save(); shape(); g.clip(); const r = mulberry32(9); for (let i = 0; i < 140; i++) { const yy = top + 10 + r() * H2, xx = cx + (r() - .5) * Wd * 1.1; g.beginPath(); g.ellipse(xx, yy, 2 + r() * 2.4, 1.6 + r() * 1.6, 0, 0, TAU); g.fillStyle = 'rgba(70,40,14,.32)'; g.fill(); g.beginPath(); g.ellipse(xx - .8, yy - .8, 1.4, 1, 0, 0, TAU); g.fillStyle = 'rgba(255,230,170,.18)'; g.fill(); }
+  const ix = cx - Wd * .22, iw = Wd * .44, iy = top + 20, ih = H2 - 30;
+  rr(g, ix, iy, iw, ih, iw / 2); const ig = g.createLinearGradient(ix, 0, ix + iw, 0); ig.addColorStop(0, '#24140a'); ig.addColorStop(.5, '#6a4420'); ig.addColorStop(1, '#24140a'); g.fillStyle = ig; g.fill();
+  g.save(); rr(g, ix, iy, iw, ih, iw / 2); g.clip();
+  const outK = stage === 'out' ? clamp(day - DEV.queen.out, 0, 1) : 0;
+  if (stage === 'egg') drawEgg(g, cx - 3, iy + 4, 1.5 * ih / 22, Math.PI / 2 - Math.min(1.3, day * .45));   // laid at the top, hanging, as the queen lays it in a queen cup
+  if (stage === 'larva') { const k = clamp((day - 3) / (DEV.queen.cap - 3), 0, 1), r = lerp(.06, .2, Math.pow(k, .7)) * ih, jh = lerp(ih * .1, ih * .42, k);
+    rr(g, ix, iy, iw, jh, iw / 2); const jg = g.createLinearGradient(0, iy, 0, iy + jh); jg.addColorStop(0, 'rgba(255,250,232,.95)'); jg.addColorStop(1, 'rgba(240,228,196,.85)'); g.fillStyle = jg; g.fill();   // royal jelly, brimming
+    drawLarva(g, cx, iy + jh - r * .35, r, 1.1); }
+  if (stage === 'pre') { g.save(); g.translate(cx, iy + ih / 2); g.rotate(Math.PI / 2); g.translate(-cx, -(iy + ih / 2)); drawGrub(g, cx - ih * .45, iy + ih / 2, ih * .9, iw); g.restore(); }
+  if (stage === 'pupa' || stage === 'out') drawBeeIn(g, 'queen', cx, iy + ih * .5 + outK * ih * .55, ih * .92, Math.PI / 2, clamp((q - .62) / .38, 0, 1), q);
+  g.restore(); g.restore(); g.restore();
+  if (stage !== 'egg' && stage !== 'larva' && outK < .25) { g.beginPath(); g.ellipse(cx, top + H2 - 1, Wd * .2, Wd * .07, 0, 0, TAU); g.fillStyle = '#9c6e34'; g.fill(); }   // sealed at its tip
+  if (outK >= .25) { g.save(); g.translate(cx + Wd * .2, top + H2 - 1); g.rotate(.9); g.beginPath(); g.ellipse(0, 0, Wd * .2, Wd * .06, 0, 0, TAU); g.fillStyle = '#9c6e34'; g.fill(); g.restore(); }   // the lid she cut, still on its hinge
+  txt(g, 'Queen cell, about 25 mm long', 16, 44, { f: 'fell', size: 11, c: '#ffe2a6' });
+}
+function lensCaption(g, w, h, kind, day) {   // her days along the bottom: egg, larva, sealed in; where she is now
+  const D = DEV[kind], x = 18, y = h - 16, bw = w - 36, d = clamp(day, 0, D.out);
+  g.fillStyle = 'rgba(18,10,4,.72)'; rr(g, 8, h - 40, w - 16, 32, 10); g.fill();
+  const seg = [[0, 3, '#f4ede0', 'egg'], [3, D.cap, '#e9c27a', 'larva'], [D.cap, D.out, '#c98d3e', 'sealed in']];
+  for (const [a, b, c, n] of seg) { rr(g, x + a / D.out * bw + 1, y - 7, (b - a) / D.out * bw - 2, 6, 3); g.fillStyle = c; g.globalAlpha = .85; g.fill(); g.globalAlpha = 1; txt(g, n, x + (a + b) / 2 / D.out * bw, y + 9, { size: 9.5, al: 'center', c: 'rgba(245,238,226,.7)', sh: false }); }
+  const px = x + d / D.out * bw; g.fillStyle = '#fff'; g.fillRect(px - 1, y - 11, 2, 12);
+  txt(g, `day ${Math.max(1, Math.min(D.out, Math.ceil(day)))}`, clamp(px, x + 18, x + bw - 18), y - 13, { size: 14, f: 'serif', al: 'center' });
+}
+
+// ───────────────────────────────────────────── Inside 2: nectar to honey, in her honey stomach and in the cell
+// Nectar here: 70% water, its sugar mostly sucrose (our example; nectars differ by plant). Honey: 17.2% water, 38.2% fructose, 31.3% glucose,
+// 1.3% sucrose, the rest other sugars, acids and minerals (White & Doner 1980, the average of US honeys).
+const NEC = { w0: 70, dry0: { suc: .9, glu: .05, fru: .05, oth: 0 }, dry1: { suc: 1.3 / 82.8, glu: 31.3 / 82.8, fru: 38.2 / 82.8, oth: 12 / 82.8 } };
+function necNow() { const k = LAB.inv, w = LAB.water, d = {}; for (const s of ['suc', 'glu', 'fru', 'oth']) d[s] = lerp(NEC.dry0[s], NEC.dry1[s], k) * (100 - w); return { w, ...d }; }
+function foragerBee() { const c = bees.filter(b => b.kind === 0 && !b.hide && b.role === 'walk' && b.x < 120 && Math.abs(b.y - ENY) < 50).sort((a, b) => a.x - b.x); return c[0] || bees.find(b => b.kind === 0 && !b.hide && b.role === 'walk') || null; }
+LABS.nectar = {
+  name: 'Nectar to honey', group: 'Inside', sub: 'Open a forager’s honey stomach: enzymes, then fanning, to 18% water',
+  init() { Object.assign(LAB, { fb: null, rb: null, inv: 0, water: 70, opened: false, passed: false, mol: null }); },
+  clean() { for (const b of [LAB.fb, LAB.rb]) if (b && bees.includes(b)) { b.role = 'walk'; b.st = 'rest'; b.t = 1; b.head = 0; b.fan = 0; } },
+  steps: [
+    { id: 'l-open', name: 'Her honey stomach', mode: 'map',
+      enter() { closeCard(); resetView(); labMode(''); goMonth(phaseMonth('flow', true) + .2, 11); LAB.fb = null; LAB.opened = false; },
+      words: () => ['Tap the glowing forager to open her honey stomach'],
+      update() { const b = LAB.fb; if ((!b || !bees.includes(b) || b.hide) && !needPop && !YT.on) { LAB.fb = foragerBee(); if (LAB.fb) { LAB.fb.st = 'rest'; LAB.fb.t = 99; } } if (LAB.fb) LAB.fb.glow = Math.max(LAB.fb.glow, .5); },
+      glow() { const b = LAB.fb; return b ? RING(...W2S(b.x, b.y), 11 * cam.s) : ''; },
+      check: () => LAB.opened,
+      done: () => ['Her honey stomach, full of nectar', '<b>About 30 µL of nectar</b> (Nicolson et al. 2013), 70% water. Its sugar is mostly sucrose.'],
+      auto(dt, go) { const b = LAB.fb; if (!b) return null; if (go) nectarOpen(); return { at: W2S(b.x, b.y), down: go }; } },
+    { id: 'l-inv', name: 'The enzyme', mode: 'map',
+      words: () => ['Hold her honey stomach to let the enzyme work'],
+      update() { pillSet(`<b>Invertase</b>, from glands in her head, cuts each sucrose in two: glucose and fructose. ${Math.round(LAB.inv / .4 * 100)}% of the way.`); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.inv >= .4,
+      done: () => ['Sucrose split into glucose and fructose', '<b>Invertase</b> keeps working in the cell; the honey ends with almost no sucrose left (White &amp; Doner 1980).'],
+      auto(dt, go) { const r = LAB.R; LAB.hold = !!go; return { at: [r.x + r.w * .35, r.y + r.h * .5], down: go }; }, busy: () => LAB.hold && LAB.inv < .4, leave() { LAB.hold = false; } },
+    { id: 'l-pass', name: 'Pass it on', mode: 'map',
+      enter() { const f = LAB.fb, r = bees.filter(b => b.kind === 0 && !b.hide && b.role === 'walk' && b !== f).sort((a, b) => Math.hypot(a.x - f.x, a.y - f.y) - Math.hypot(b.x - f.x, b.y - f.y))[0]; LAB.rb = r || null; LAB.passed = false; if (r) { r.role = 'receiver'; r.from = f; r.st = 'come'; } camTo(clamp(f.x + 10, 30, CW - 30), clamp(f.y - 10, 20, CH - 20), home.s * 2.6); camMovedByUser = true; },
+      words: () => ['Tap the glowing receiver to pass the nectar on'],
+      update() { const r = LAB.rb; if (r && bees.includes(r)) { r.glow = Math.max(r.glow, .5); if (r.st === 'take' || r.st === 'store') { r.st = 'take'; r.t = 9; } } },
+      glow() { const r = LAB.rb; return r && r.st === 'take' ? RING(...W2S(r.x, r.y), 11 * cam.s) : ''; },
+      check: () => LAB.passed,
+      done: () => ['Mouth to mouth, to a house bee', '<b>She works the drop on her tongue</b> again and again, adding more enzyme as water begins to leave it.'],
+      auto(dt, go) { const r = LAB.rb; if (!r || r.st !== 'take') return null; if (go) nectarPass(); return { at: W2S(r.x, r.y), down: go }; } },
+    { id: 'l-fan', name: 'Ripe honey', mode: 'map',
+      enter() { LAB.inv = Math.max(LAB.inv, .55); LAB.water = Math.min(LAB.water, 62); const c = nearCell(BC.x + 30, 50, c => cellType(c) === 0 || cellType(c) === 5, 60); LAB.cellN = c; if (c) { setCell(c, 5, .8, 2); camTo(clamp(c.x, 30, CW - 30), clamp(c.y, 20, CH - 20), home.s * 2.6); camMovedByUser = true; } },
+      words: () => ['Hold the cell to fan it into honey'],
+      update() { const n = necNow(); pillSet(`<b>${n.w.toFixed(0)}% water.</b> Fanning wings carry the water away; ripe at about 18%, then they seal it.`); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.water <= 18.01,
+      done: () => ['Honey: 17% water, sealed in wax', '<b>Fructose 38%, glucose 31%, sucrose 1%</b>, water 17%: the average honey (White &amp; Doner 1980). It keeps for years.'],
+      last: true, fin: finNext,
+      auto(dt, go) { const r = LAB.R; LAB.hold = !!go; LAB.hum = !!go; return { at: [r.x + r.w * .4, r.y + r.h * .5], down: go }; }, busy: () => LAB.hold && LAB.water > 18.01, leave() { LAB.hold = false; } },
+  ],
+  tick(dt) {
+    if (GUIDE.ok) return;
+    if (isStep('l-inv') && LAB.hold) LAB.inv = Math.min(.4, LAB.inv + dt * .06);
+    if (isStep('l-fan') && LAB.hold) { LAB.water = Math.max(18, LAB.water - dt * 4.2); LAB.inv = Math.min(1, LAB.inv + dt * .045); if (LAB.water <= 18.01) LAB.inv = 1; if (LAB.cellN && LAB.water <= 18.01) setCell(LAB.cellN, 6, .9, 2); }
+    if (isStep('l-fan') && LAB.water <= 18.01 && !LAB.done1) { LAB.done1 = 1; labFlag('honeylab'); nbAdd('nectar', 'Nectar to honey: 70% water to 17%, its sucrose split by invertase into glucose and fructose.', null); }
+    for (const b of bees) if (b.fanSel) b.fan = isStep('l-fan') && LAB.hold ? 1 : 0;
+  },
+  down(x, y) {
+    if (isStep('l-open') && LAB.fb) { const [bx, by] = W2S(LAB.fb.x, LAB.fb.y); if (Math.hypot(x - bx, y - by) < Math.max(26, 10 * cam.s)) { nectarOpen(); return true; } return false; }
+    if (isStep('l-pass') && LAB.rb) { const [bx, by] = W2S(LAB.rb.x, LAB.rb.y); if (Math.hypot(x - bx, y - by) < Math.max(26, 10 * cam.s) && LAB.rb.st === 'take') { nectarPass(); return true; } return inLens(x, y); }
+    if ((isStep('l-inv') || isStep('l-fan')) && !GUIDE.ok) { const c = LAB.cellN, [cx, cy] = c ? W2S(c.x, c.y) : [-99, -99]; if (inLens(x, y) || Math.hypot(x - cx, y - cy) < 30) { LAB.hold = true; LAB.hum = isStep('l-fan'); feel('hold'); return true; } }
+    return inLens(x, y);
+  },
+  ov() { const b = isStep('l-fan') ? LAB.cellN : LAB.fb; if (!LAB.mode || !b) return ''; const [x, y] = W2S(b.x, b.y), r = LAB.R; return thread(x + FX, y + FY, r.x + r.w / 2 + FX, r.y + r.h + FY - 2); },
+  draw(g, w, h) { drawNectarLens(g, w, h); },
+};
+function nectarOpen() { LAB.opened = true; labMode('lens'); feel('tap'); sound.tap(); const b = LAB.fb; if (b) { camTo(clamp(b.x, 30, CW - 30), clamp(b.y, 20, CH - 20), home.s * 2.6); camMovedByUser = true; } }
+function nectarPass() { LAB.passed = true; LAB.inv = Math.max(LAB.inv, .5); LAB.water = Math.min(LAB.water, 64); feel('good'); sound.tap(); const r = LAB.rb; if (r) { r.st = 'take'; r.t = 2.2; } }
+// a drop of it, magnified: water and sugars as they are at this moment
+function molecules(g, cx, cy, R, n) {   // a drop, magnified: its water and sugars in their proportions at this moment (a picture of them, not a count)
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.clip();
+  const ripe = clamp((70 - n.w) / 52, 0, 1), bg = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
+  bg.addColorStop(0, `rgb(${Math.round(lerp(84, 196, ripe))},${Math.round(lerp(74, 128, ripe))},${Math.round(lerp(48, 30, ripe))})`); bg.addColorStop(1, `rgb(${Math.round(lerp(34, 92, ripe))},${Math.round(lerp(28, 50, ripe))},${Math.round(lerp(18, 10, ripe))})`); g.fillStyle = bg; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  const T = LAB.t, s = Math.max(3.6, R * .065), area = R * R / (s * s);
+  const nw = Math.round(area * .55 * n.w / 70), ns = Math.round(area * .06 * n.suc / 27), nh = Math.round(area * .06 * (n.glu + n.fru) / 27);
+  const r0 = mulberry32(7); g.fillStyle = 'rgba(170,210,255,.8)';
+  for (let i = 0; i < nw; i++) { const x = cx + (r0() - .5) * R * 2 + Math.sin(T * 1.3 + i) * 2, y = cy + (r0() - .5) * R * 2 + Math.cos(T * 1.1 + i * 2) * 2; g.beginPath(); g.arc(x, y, s * .36, 0, TAU); g.fill(); }
+  const ring = (x, y, sz, k, c, a) => { g.beginPath(); for (let j = 0; j < k; j++) { const t = a + j / k * TAU; g.lineTo(x + Math.cos(t) * sz, y + Math.sin(t) * sz); } g.closePath(); const gr = g.createRadialGradient(x - sz * .3, y - sz * .3, 1, x, y, sz * 1.1); gr.addColorStop(0, '#fff'); gr.addColorStop(1, c); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(40,20,0,.45)'; g.lineWidth = .8; g.stroke(); };
+  const hex = (x, y, a) => ring(x, y, s, 6, '#e8dcc0', a), pent = (x, y, a) => ring(x, y, s * .92, 5, '#f0b838', a);
+  const r1 = mulberry32(11);
+  for (let i = 0; i < ns; i++) { const x = cx + (r1() - .5) * R * 1.5 + Math.sin(T * .7 + i) * 1.5, y = cy + (r1() - .5) * R * 1.5, a = r1() * TAU; hex(x - s * 1.02, y, a); pent(x + s * 1.02, y, a); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - s * .1, y); g.lineTo(x + s * .14, y); g.stroke(); }   // sucrose: a glucose and a fructose, joined
+  const r2 = mulberry32(19);
+  for (let i = 0; i < nh; i++) { const x = cx + (r2() - .5) * R * 1.6 + Math.cos(T * .9 + i) * 2, y = cy + (r2() - .5) * R * 1.6 + Math.sin(T * .8 + i) * 2, a = r2() * TAU; if (i % 2) pent(x, y, a); else hex(x, y, a); }
+  if (LAB.hold && isStep('l-inv')) for (let k = 0; k < 3; k++) { const a = T * 1.6 + k * 2.1, x = cx + Math.cos(a) * R * .45, y = cy + Math.sin(a * 1.3) * R * .4, sz = s * 1.6; g.beginPath(); for (let j = 0; j < 9; j++) { const t = j / 9 * TAU, rr2 = sz * (.8 + .2 * Math.sin(j * 2.3)); g.lineTo(x + Math.cos(t) * rr2, y + Math.sin(t) * rr2); } g.closePath(); g.fillStyle = 'rgba(196,132,226,.85)'; g.fill(); }   // invertase, an enzyme: a protein far bigger than the sugars it cuts
+  const sh = g.createRadialGradient(cx - R * .4, cy - R * .45, 1, cx - R * .4, cy - R * .45, R * .6); sh.addColorStop(0, 'rgba(255,255,255,.22)'); sh.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sh; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+  g.restore();
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.strokeStyle = 'rgba(255,236,200,.45)'; g.lineWidth = 1.5; g.stroke();
+}
+function cropBee(g, x, y, len, fill) {   // the forager from above, the baked bee, with a window cut in the front of her abdomen onto her honey stomach
+  if (!drawBeeIn(g, 'worker', x, y, len, -Math.PI / 2, 1)) return null;
+  const B = BODY.worker, F = len / (B.b - B.a), ox = x - F / 2, oy = y - (B.a + B.b) / 2 * F, cx = ox + .5 * F, cy = oy + .555 * F, rx = .072 * F, ry = .07 * F;
+  g.beginPath(); g.ellipse(cx, cy, rx * 1.12, ry * 1.12, 0, 0, TAU); g.fillStyle = 'rgba(30,16,6,.9)'; g.fill();
+  g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip();
+  const lv = cy + ry - fill * ry * 2; g.fillStyle = '#3a2410'; g.fillRect(cx - rx, cy - ry, rx * 2, ry * 2);
+  const gr = g.createRadialGradient(cx - rx * .3, lv + ry * .3, 1, cx, cy + ry * .3, ry * 1.6); gr.addColorStop(0, 'rgba(255,238,170,.95)'); gr.addColorStop(1, 'rgba(214,150,52,.95)'); g.fillStyle = gr; g.fillRect(cx - rx, lv, rx * 2, cy + ry - lv);
+  g.beginPath(); g.ellipse(cx - rx * .3, cy - ry * .45, rx * .35, ry * .14, -.3, 0, TAU); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill();   // the sac's thin wall catches the light
+  g.restore();
+  g.strokeStyle = 'rgba(255,236,190,.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + rx, cy); g.lineTo(cx + rx + 26, cy + 18); g.stroke();
+  txt(g, 'honey', cx + rx + 28, cy + 22, { size: 10.5 }); txt(g, 'stomach', cx + rx + 28, cy + 34, { size: 10.5 });
+  return [cx, cy];
+}
+function drawNectarLens(g, w, h) {
+  const n = necNow(), fanning = isStep('l-fan'), bw = w * .5, gy = h - 44;
+  g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
+  if (!fanning) {
+    const len = Math.min((gy - 40) * .92, bw * 1.25); cropBee(g, bw * .47, 30 + (gy - 30) / 2 + 4, len, LAB.passed ? .3 : .85);
+  } else {   // the cell, open, a film of nectar drying under the fanning wings
+    const top = 32, bot = gy - 10, mm = Math.min((bw - 30) / 11.8, (bot - top) / (5.4 * 2.1)), L = 11 * mm, Dw = 5.4 * mm, wall = .4 * mm, x0 = 14 + mm * .5, yc = (top + bot) / 2;
+    g.save(); rr(g, 8, top - 4, bw - 6, bot - top + 8, 12); g.clip(); waxFace(g, 8, top - 4, bw - 6, bot - top + 8);
+    for (const s2 of [-1, 1]) { const yy = yc + s2 * (Dw + wall); cellInside(g, x0, yy, L, Dw); honeyIn(g, x0, yy, L, Dw, s2 < 0 ? .9 : .6); if (s2 < 0) capAt(g, x0 + L * .93, yy, Dw, 'honey'); }   // the cells round it: sealed honey above, nectar still ripening below
+    cellInside(g, x0, yc, L, Dw); honeyIn(g, x0, yc, L, Dw, lerp(.42, .84, clamp((62 - n.w) / 44, 0, 1)));
+    const vg = g.createRadialGradient(bw / 2, yc, Dw * .6, bw / 2, yc, bw * .7); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,2,.5)'); g.fillStyle = vg; g.fillRect(0, 0, bw + 4, gy); g.restore();
+    if (n.w <= 18.01) capAt(g, x0 + L * .86, yc, Dw, 'honey');
+    if (LAB.hold) { g.strokeStyle = 'rgba(200,225,255,.5)'; g.lineWidth = 1.4; for (let i = 0; i < 5; i++) { const yy = yc - Dw * .8 + i * Dw * .4, ph = (LAB.t * 50 + i * 13) % 34; g.beginPath(); g.moveTo(x0 + L * .5 + ph, yy); g.quadraticCurveTo(x0 + L * .5 + 10 + ph, yy - 4, x0 + L * .5 + 20 + ph, yy); g.stroke(); } }   // moist air carried off
+  }
+  g.restore();
+  const R = Math.min((w - bw) / 2 - 10, (gy - 62) / 2), mx = bw + (w - bw) / 2 - 2, my = 34 + R;
+  molecules(g, mx, my, R, n); txt(g, 'a drop, magnified', mx, my + R + 13, { size: 10, al: 'center', c: 'rgba(245,238,226,.65)' });
+  const ly = my + R + 28, sw = (w - bw) / 3; let lx = bw + 4;
+  g.fillStyle = 'rgba(170,210,255,.9)'; g.beginPath(); g.arc(lx + 4, ly - 3, 3, 0, TAU); g.fill(); txt(g, 'water', lx + 10, ly, { size: 10 }); lx += sw;
+  g.fillStyle = '#e8dcc0'; g.fillRect(lx, ly - 7, 7, 7); txt(g, 'glucose', lx + 10, ly, { size: 10 }); lx += sw;
+  g.fillStyle = '#f0b838'; g.fillRect(lx, ly - 7, 7, 7); txt(g, 'fructose', lx + 10, ly, { size: 10 });
+  // three gauges, the real quantities changing: a label, the number, the bar
+  const gw = (w - 40) / 3;
+  const G3 = [['Water', n.w, 100, ['#5d8fd8', '#9cc8ff'], n.w.toFixed(0) + '%'], ['Sucrose', n.suc, 40, ['#b89a5a', '#f3ead2'], n.suc.toFixed(n.suc < 3 ? 1 : 0) + '%'], ['Glucose, fructose', n.glu + n.fru, 80, ['#c9902a', '#f2c24a'], (n.glu + n.fru).toFixed(0) + '%']];
+  G3.forEach(([lab, v, mx2, col, s], i) => { const x = 14 + i * (gw + 6); txt(g, lab, x, gy + 4, { size: 10, c: 'rgba(245,238,226,.72)' }); txt(g, s, x + gw, gy + 5, { size: 15, f: 'serif', al: 'right' }); rr(g, x, gy + 12, gw, 5, 2.5); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill(); const k = clamp(v / mx2, 0, 1); if (k > .003) { rr(g, x, gy + 12, Math.max(5, gw * k), 5, 2.5); const gr = g.createLinearGradient(x, 0, x + gw, 0); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.fill(); } });
+  txt(g, fanning ? 'In the cell' : LAB.passed ? 'Passed on' : 'Her honey stomach', 16, 24, { f: 'fell', size: 11, c: '#ffe2a6' });
+}
+
+// ───────────────────────────────────────────── Inside 3: the colony's year, as a gauge you drag along
+function yearOpts() { const f = YR.done && YR.forage; return YR.done ? { dist: f ? f.dist : 1200, gives: f ? f.gives : 'b', take: YR.take, room: YR.room || 'super', swarm: YR.swarmed } : { dist: 1200, take: 0, room: 'super' }; }
+LABS.year = {
+  name: 'The colony’s year', group: 'Inside', sub: 'A gauge of honey in kilograms and bees through the year',
+  init() { LAB.S = simYear(yearOpts()); LAB.cur = 0; LAB.seen = [0, 0]; },
+  steps: [
+    { id: 'l-scrub', name: 'Through the year', mode: 'map', free: true,
+      enter() { closeCard(); resetView(); labMode('lens'); LAB.S = simYear(yearOpts()); LAB.cur = 0; LAB.seen = [99, -1]; setMonth(simMonth(LAB.S, 0)); if (isNight()) setHour(11); },
+      words: () => ['Drag along the year to watch the colony'],
+      update() { yearPill(); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.seen[1] - LAB.seen[0] >= 26,
+      done: () => ['The colony grows, peaks and shrinks', '<b>The comb below follows you:</b> brood in spring, honey in summer, the cluster in winter.'],
+      auto(dt, go) { return yearAuto(go, LAB.cur + dt * 9); }, busy: () => LAB.hold },
+    { id: 'l-peak', name: 'The most bees', mode: 'map', free: true,
+      words: () => ['Find the month with the most bees'],
+      update() { yearPill(); },
+      check: () => Math.abs(LAB.cur - LAB.S.peakW) <= 2.5,
+      done: () => { const S = LAB.S; return [`${monthName(simMonth(S, S.peakW))}: about ${fmt(Math.round(S.peak) * 1000)} bees`, '<b>The most bees come with the main flow,</b> from the brood of the spring before it: 40,000 to 60,000 at the peak (Cornell; MAAREC).']; },
+      auto(dt, go) { return yearAuto(go, LAB.S.peakW); } },
+    { id: 'l-low', name: 'The least honey', mode: 'map', free: true,
+      words: () => ['Find when their honey is lowest'],
+      update() { yearPill(); },
+      check: () => Math.abs(LAB.cur - LAB.S.lowW) <= 2.5,
+      done: () => { const S = LAB.S; return [`${monthName(simMonth(S, S.lowW))}: ${S.low.toFixed(0)} kg left`, '<b>Just before the spring flowers:</b> they have eaten all winter and are raising brood again. In this model, that is the hungriest time.']; },
+      last: true, fin: finNext,
+      auto(dt, go) { return yearAuto(go, LAB.S.lowW); } },
+  ],
+  tick(dt) { if (LAB.wcur !== undefined && WATCH && !GUIDE.ok) { LAB.cur = lerp(LAB.cur, LAB.wcur, 1 - Math.exp(-dt * 4)); yearSet(LAB.cur, true); } },
+  down(x, y) { if (!inLens(x, y)) return false; if (GUIDE.ok) return true; LAB.hold = true; dragging = true; yearAt(x); return true; },
+  move(x) { if (LAB.hold) yearAt(x); },
+  up() { dragging = YT.on; },
+  draw(g, w, h) { drawYearLens(g, w, h); },
+};
+function yearGeo() { const w = LAB.R.w, h = LAB.R.h; return { x: 30, w: w - 48, y1: 46, h1: (h - 96) * .5, y2: 46 + (h - 96) * .5 + 26 }; }
+function yearAt(x) { const G = yearGeo(), k = clamp((x - LAB.R.x - G.x) / G.w, 0, 1) * (LAB.S.N - 1); yearSet(k); }
+function yearSet(k, quiet) { LAB.cur = k; LAB.seen[0] = Math.min(LAB.seen[0], k); LAB.seen[1] = Math.max(LAB.seen[1], k); const m = simMonth(LAB.S, k); if (Math.abs(angDiff(TM.m * 30, m * 30)) > 2) setMonth(m); if (isNight()) setHour(11); if (!quiet) { const n = Math.floor(k / 4.33); if (n !== LAB.tickN) { LAB.tickN = n; if (sound.on) houseTick(sound.ctx, sound.master, 0, 1.4); } } }
+function yearAuto(go, k) { const G = yearGeo(), r = LAB.R; if (go) { LAB.wcur = clamp(k, 0, LAB.S.N - 1); dragging = true; } else { dragging = YT.on; } const kk = LAB.wcur !== undefined ? LAB.cur : k; return { at: [r.x + G.x + kk / (LAB.S.N - 1) * G.w, r.y + G.y1 + G.h1 * .5], down: go }; }
+function yearPill() { const S = LAB.S, k = Math.round(clamp(LAB.cur, 0, S.N - 1)); pillSet(`<b>${monthName(simMonth(S, k))}: ${fmt(Math.round(S.B[k] * 1000 / 500) * 500)} bees, ${S.H[k].toFixed(0)} kg of honey.</b> ${YR.done ? 'Your colony’s year' : 'A colony with room, near flowers, nothing taken'} (our estimate).`); }
+function drawYearLens(g, w, h) {
+  const S = LAB.S, G = yearGeo(), k = Math.round(clamp(LAB.cur, 0, S.N - 1)), w2 = WINTER[LOC.region];
+  txt(g, 'The colony’s year', 16, 24, { f: 'fell', size: 11, c: '#f6cf86' });
+  txt(g, monthName(simMonth(S, k)), w - 16, 26, { f: 'serif', size: 20, al: 'right' });
+  chart(g, G.x, G.y1, G.w, G.h1, S, [{ v: S.H, c: '#f2b544', fill: 1 }], { unit: 'honey, kg', cursor: LAB.cur, need: w2.needKg });
+  chart(g, G.x, G.y2, G.w, G.h1, S, [{ v: S.B, c: '#e9dcc4', fill: 1 }], { unit: 'bees, thousands', cursor: LAB.cur, max: 64 });
+  txt(g, `${S.H[k].toFixed(0)} kg`, G.x + 8, G.y1 + 14, { f: 'serif', size: 17 }); txt(g, `${fmt(Math.round(S.B[k]) * 1000)}`, G.x + 8, G.y2 + 14, { f: 'serif', size: 17 });
+}
+
+// ───────────────────────────────────────────── Fair tests: two (or three) colonies side by side, one thing changed
+const TEST_BASE = () => ({ dist: 1200, gives: 'b', take: 0, room: 'super', winter: 'normal' });
+const TESTS = {
+  't-dist': { name: 'Near or far flowers', what: 'Only where the foragers fly changes.', q: 'Which colony makes more honey?',
+    cols: () => [{ t: 'Near', s: '0.5 km away', n: 'the colony near its flowers', o: { dist: 500 } }, { t: 'Far', s: '3 km away', n: 'the colony far from its flowers', o: { dist: 3000 } }],
+    metric: 'stores', ans: R => R[0].stores > R[1].stores + 1 ? 0 : R[1].stores > R[0].stores + 1 ? 1 : 'same',
+    why: R => { const a = tripMath({ dist: 500, gives: 'b' }), b = tripMath({ dist: 3000, gives: 'b' }); return `Near: about ${Math.round(a.trips)} trips a day each, burning ${a.cost.toFixed(1)} mg of sugar a trip; far: ${Math.round(b.trips)} trips, ${b.cost.toFixed(1)} mg. So ${R[0].stores} kg against ${R[1].stores} kg (our estimate).`; } },
+  't-take': { name: 'How much honey to take', what: 'Only the honey you take changes.', q: 'Which colony comes through the winter?',
+    cols: () => { const S = simYear(TEST_BASE()), x = Math.max(4, S.stores - Math.round(S.use * .6)); return [{ t: 'Take none', s: 'all of it stays', n: 'the colony you took none from', o: { take: 0 } }, { t: `Take ${x} kg`, s: `${S.stores - x} kg stays`, n: `the colony you took ${x} kg from`, o: { take: x } }]; },
+    metric: 'survived', ans: R => R[0].survived && R[1].survived ? 'both' : R[0].survived ? 0 : R[1].survived ? 1 : 'none',
+    why: R => `What you leave is all they eat until spring. ${R[1].left} kg was less than the ${R[1].use} kg a colony here eats by spring (our estimate); a colony here needs ${WINTER[LOC.region].need} (${WINTER[LOC.region].src}).` },
+  't-swarm': { name: 'Box, crowded or split', what: 'Only the room they have in swarm season changes.', q: 'Which colony makes the most honey?',
+    cols: () => [{ t: 'Add a box', s: 'room to store', n: 'the colony given a box', o: { room: 'super' } }, { t: 'Crowded', s: 'it swarms', n: 'the crowded colony', o: { room: 'crowd', swarm: true } }, { t: 'Split', s: 'two colonies', n: 'the split colony', o: { room: 'split' } }],
+    metric: 'stores', ans: R => { const m = Math.max(...R.map(r => r.stores)); return R.findIndex(r => r.stores === m); },
+    why: R => `The swarm took the old queen and about two-thirds of the workers (Seeley 2010) just before the flow, so ${R[1].stores} kg; the split shared its bees between two boxes, ${R[2].stores} kg in this one; with room, ${R[0].stores} kg (our estimates).` },
+  't-winter': { name: 'A normal or a hard winter', what: 'Only the winter changes. Both go into it with the same honey.', q: 'Which colony comes through to spring?',
+    cols: () => { const S = simYear(TEST_BASE()), left = Math.round(WINTER[LOC.region].use * 1.25), x = Math.max(0, S.stores - left); return [{ t: 'Normal winter', s: `${left} kg stored`, n: 'the colony in a normal winter', o: { take: x } }, { t: 'Hard winter', s: `${left} kg, longer, colder`, n: 'the colony in a hard winter', o: { take: x, winter: 'hard' } }]; },
+    metric: 'survived', ans: R => R[0].survived && R[1].survived ? 'both' : R[0].survived ? 0 : R[1].survived ? 1 : 'none',
+    why: R => `In the cold the cluster makes more heat, for longer, and burns honey to do it. Here the hard winter ate about ${R[1].use} kg against ${R[0].use} kg (our estimate): ${R[1].left} kg ran out before spring.` },
+};
+const COLC = ['#f2b544', '#9cc8ff', '#e98a6a'];
+function testLab(id) {
+  const T = TESTS[id];
+  return { name: T.name, group: 'Fair tests', sub: T.q,
+    init() { LAB.cols = T.cols(); LAB.R2 = LAB.cols.map(c => simYear({ ...TEST_BASE(), ...c.o })); LAB.pred = null; LAB.run = null; LAB.ans = T.ans(LAB.R2); },
+    steps: [
+      { id: 'l-pred', name: 'Your guess', mode: 'map', act: true,
+        enter() { closeCard(); resetView(); labMode('board'); LAB.pred = null; LAB.run = null; const o = LAB.cols.map((c, i) => ({ v: String(i), t: c.t, s: c.s })); if (LAB.cols.length === 2) o.push({ v: T.metric === 'survived' ? 'both' : 'same', t: T.metric === 'survived' ? 'Both' : 'The same', s: '' });
+          chipsSet(o, '', v => { LAB.pred = v; chipsMark(v); SAY.key = ''; }); pillSet(''); },
+        words: () => [`Tap your guess: ${T.q.charAt(0).toLowerCase() + T.q.slice(1)}`],
+        check: () => LAB.pred !== null,
+        done: () => [`You guessed: ${predName(LAB.pred)}`, `<b>${T.what}</b> Same place, same flowers, same start in spring.`],
+        auto(dt, go) { const want = String(LAB.cols.length === 3 ? 1 : 0), b = chipsEl.querySelector(`[data-v="${want}"]`); if (!b) return null; const r = b.getBoundingClientRect(); if (go) { LAB.pred = want; chipsMark(want); } return { at: [r.left + r.width / 2 - FX, r.top + r.height / 2 - FY], down: go }; },
+        leave() { chipsOff(); } },
+      { id: 'l-run', name: 'The year', mode: 'map',
+        enter() { LAB.run = null; LAB.logged = 0; },
+        words: () => LAB.run ? ['Watch the year play'] : ['Tap Run to play the year', ['Run the year', () => { LAB.run = { t: 0, dur: 16 }; feel('tap'); sound.tap(); }]],
+        update() { if (LAB.run) { const S = LAB.R2[0], k = Math.min(S.N - 1, LAB.run.t / LAB.run.dur * (S.N - 1)); pillSet(`<b>${monthName(simMonth(S, k))}.</b> ${LAB.cols.map((c, i) => `${c.t}: ${LAB.R2[i].H[Math.floor(k)].toFixed(0)} kg`).join(' · ')}`); } },
+        check: () => LAB.run && LAB.run.t >= LAB.run.dur,
+        done: () => testResult(id),
+        last: true, fin: () => { const ids = ['t-dist', 't-take', 't-swarm', 't-winter'], nx = ids[ids.indexOf(id) + 1]; return WATCH ? finNext() : nx ? ['Next test', () => labStart(nx)] : ['Notebook', () => { guideEnd(true); goalRefresh(); glOpen('nb'); }]; },
+        auto(dt, go) { if (LAB.run) return null; const r = elRing('#sayB'); if (go) { LAB.run = { t: 0, dur: 16 }; } return r ? { at: [r.x - FX, r.y - FY], down: go } : null; },
+        busy: () => !!LAB.run && LAB.run.t < LAB.run.dur },
+    ],
+    tick(dt) { if (LAB.run && LAB.run.t < LAB.run.dur) { LAB.run.t = Math.min(LAB.run.dur, LAB.run.t + dt); const S = LAB.R2[0], n = Math.floor(LAB.run.t / LAB.run.dur * 12); if (n !== LAB.tickN) { LAB.tickN = n; if (sound.on) houseTick(sound.ctx, sound.master, 0, 1.2); } } },
+    down(x, y) { return inLens(x, y); },
+    draw(g, w, h) { drawBoard(g, w, h, id); },
+  };
+}
+function predName(p) { if (p === 'same') return 'the same'; if (p === 'both') return 'both'; const c = LAB.cols[+p]; return c ? c.t.toLowerCase() : '—'; }
+function testResult(id) {
+  const T = TESTS[id], R = LAB.R2, a = LAB.ans, right = String(a) === String(LAB.pred);
+  const what = a === 'same' ? 'they made about the same' : a === 'both' ? 'both came through' : a === 'none' ? 'neither came through' : T.metric === 'survived' ? `only ${LAB.cols[a].n} came through` : `${LAB.cols[a].n} made the most`;
+  const nums = T.metric === 'survived' ? LAB.cols.map((c, i) => `${c.t.toLowerCase()} ${R[i].survived ? 'came through' : 'ran out in ' + monthName(simMonth(R[i], R[i].out))}`).join(', ') : LAB.cols.map((c, i) => `${c.t.toLowerCase()} ${R[i].stores} kg`).join(', ');
+  if (!LAB.logged) { LAB.logged = 1; nbAdd(id, `${T.name}: you guessed ${predName(LAB.pred)}; ${nums}.`, right); labFlag(id); }
+  return [`${right ? 'Right' : 'Not this time'}: ${what}`, T.why(R)];
+}
+for (const id of Object.keys(TESTS)) LABS[id] = testLab(id);
+// a hive, cut open at the front: its honey as a band of sealed comb, its bees on the comb, a tally under it
+let combPat = null;
+function hexPattern() {
+  if (combPat) return combPat; const c = document.createElement('canvas'), s = 9, h = s * SQ3; c.width = s * 3; c.height = Math.round(h); const g = c.getContext('2d');
+  g.strokeStyle = 'rgba(60,35,12,.55)'; g.lineWidth = 1;
+  for (const [ox, oy] of [[0, 0], [s * 1.5, h / 2], [s * 3, 0], [0, h], [s * 3, h], [s * 1.5, -h / 2]]) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; g.lineTo(ox + Math.cos(a) * s * .95, oy + Math.sin(a) * s * .95); } g.closePath(); g.stroke(); }
+  combPat = lg.createPattern(c, 'repeat'); return combPat;
+}
+function drawHive(g, x, y, w, h, honey, beesK, col, dead, winterK) {
+  const roof = h * .1, bx = x + w * .06, bw = w * .88, by = y + roof, bh = h - roof - 10;
+  // the roof and the box, wood with its grain
+  g.beginPath(); g.moveTo(x, by + 2); g.lineTo(x + w / 2, y); g.lineTo(x + w, by + 2); g.closePath(); const rg = g.createLinearGradient(0, y, 0, by); rg.addColorStop(0, '#6e6a62'); rg.addColorStop(1, '#3e3b36'); g.fillStyle = rg; g.fill();
+  const wg = g.createLinearGradient(bx, 0, bx + bw, 0); wg.addColorStop(0, '#6b4524'); wg.addColorStop(.5, '#9a6a3a'); wg.addColorStop(1, '#5a3a1e'); g.fillStyle = wg; g.fillRect(bx, by, bw, bh);
+  g.strokeStyle = 'rgba(40,24,10,.35)'; g.lineWidth = 1; for (let i = 1; i < 7; i++) { g.beginPath(); g.moveTo(bx + i * bw / 7, by); g.bezierCurveTo(bx + i * bw / 7 + 3, by + bh * .3, bx + i * bw / 7 - 3, by + bh * .7, bx + i * bw / 7, by + bh); g.stroke(); }
+  // the window onto one comb
+  const wx = bx + 7, wy = by + 7, ww = bw - 14, wh = bh - 22; g.fillStyle = '#1a0f07'; g.fillRect(wx, wy, ww, wh);
+  const cg = g.createLinearGradient(0, wy, 0, wy + wh); cg.addColorStop(0, '#7a5426'); cg.addColorStop(1, '#4e3216'); g.fillStyle = cg; g.fillRect(wx + 2, wy + 2, ww - 4, wh - 4);
+  const hk = clamp(honey / 45, 0, 1), hh = (wh - 4) * hk * .82;
+  if (hh > .5) { const hg = g.createLinearGradient(0, wy, 0, wy + hh); hg.addColorStop(0, '#f3e6c4'); hg.addColorStop(.25, '#efc56a'); hg.addColorStop(1, '#c9891f'); g.fillStyle = hg; g.fillRect(wx + 2, wy + 2, ww - 4, hh); }
+  if (!winterK && beesK > 14 && !dead) { g.fillStyle = 'rgba(208,160,92,.55)'; g.beginPath(); g.ellipse(wx + ww / 2, wy + 2 + hh + (wh - hh) * .5, ww * .32, Math.max(4, (wh - hh) * .32), 0, 0, TAU); g.fill(); }   // brood
+  g.save(); g.fillStyle = hexPattern(); g.globalAlpha = .55; g.fillRect(wx + 2, wy + 2, ww - 4, wh - 4); g.restore();
+  // bees: one for every thousand, on the comb; in winter, a cluster
+  const p = beePic('worker'), n = Math.round(clamp(beesK, 0, 64) * (winterK ? 1.1 : .55)), rnd = mulberry32(5 + Math.round(x));
+  for (let i = 0; i < n; i++) {
+    let px, py; if (winterK) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * Math.min(ww, wh) * .26; px = wx + ww / 2 + Math.cos(a) * r; py = wy + wh * .58 + Math.sin(a) * r * .8; } else { px = wx + 6 + rnd() * (ww - 12); py = wy + 6 + rnd() * (wh - 12); }
+    const s = Math.max(8, ww / 7.5); if (p) { g.save(); g.translate(px, py); g.rotate(rnd() * TAU); g.drawImage(p, -s / 2, -s / 2, s, s); g.restore(); } else { g.beginPath(); g.ellipse(px, py, 2, 3.4, rnd() * 3, 0, TAU); g.fillStyle = '#3a2410'; g.fill(); }
+  }
+  if (dead) { g.fillStyle = 'rgba(10,14,30,.45)'; g.fillRect(wx, wy, ww, wh); }
+  g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(wx, wy, ww, wh);
+  // the entrance and the landing board
+  g.fillStyle = '#120a04'; g.fillRect(bx + bw * .3, by + bh - 12, bw * .4, 5); g.fillStyle = '#7a5230'; g.fillRect(bx + bw * .22, by + bh - 7, bw * .56, 5);
+  g.fillStyle = col; g.fillRect(bx, by + bh - 2, bw, 3);
+}
+function drawBoard(g, w, h, id) {
+  const T = TESTS[id], C = LAB.cols, R = LAB.R2, n = C.length, run = LAB.run, S0 = R[0];
+  const k = run ? Math.min(S0.N - 1, run.t / run.dur * (S0.N - 1)) : 0, ki = Math.floor(k), ended = run && run.t >= run.dur;
+  const wide = w > h * 1.15, hx = 14, hy = 40, hw = wide ? w * .46 : w - 28, hh = wide ? h - 60 : Math.min(h * .44, 250);
+  txt(g, `Fair test · ${T.name}`, 16, 24, { f: 'fell', size: 11, c: '#f6cf86' });
+  txt(g, run ? monthName(simMonth(S0, k)) : 'Spring', w - 16, 26, { f: 'serif', size: 20, al: 'right' });
+  const cw = hw / n;
+  for (let i = 0; i < n; i++) {
+    const S = R[i], x = hx + i * cw, pw = Math.min(cw - 14, (hh - 50) * .85), px = x + (cw - pw) / 2, wint = YEAR[LOC.region][Math.floor(simMonth(S, ki)) % 12][0] === 'winter' || ki >= 52;
+    const dead = S.out >= 0 && ki >= S.out + 2;
+    drawHive(g, px, hy, pw, hh - 52, S.H[ki], S.B[ki], COLC[i], dead, wint ? 1 : 0);
+    txt(g, C[i].t, x + cw / 2, hy + hh - 30, { f: 'serif', size: 17, al: 'center' });
+    txt(g, `${S.H[ki].toFixed(0)} kg · ${fmt(Math.round(S.B[ki]) * 1000)} bees`, x + cw / 2, hy + hh - 14, { size: 11, al: 'center', c: 'rgba(245,238,226,.75)' });
+    if (LAB.pred === String(i)) txt(g, 'your guess', x + cw / 2, hy + hh, { size: 10, al: 'center', c: '#f2b544', f: 'fell' });
+    if (ended && (LAB.ans === i || (LAB.ans === 'both') || (T.metric === 'survived' && S.survived))) { g.beginPath(); g.arc(px + pw - 6, hy + 14, 10, 0, TAU); g.fillStyle = '#7fe0a0'; g.fill(); txt(g, '✓', px + pw - 6, hy + 18.5, { size: 13, al: 'center', c: '#14240f', sh: false, w: 600 }); }
+  }
+  // two charts: honey and bees, one line each colony
+  const cx = wide ? hx + hw + 30 : 34, cy = wide ? 54 : hy + hh + 20, cwid = wide ? w - cx - 20 : w - 52, ch = wide ? (h - 110) / 2 : Math.max(50, (h - cy - 56) / 2);
+  const up = run ? k : 0;
+  chart(g, cx, cy, cwid, ch, S0, R.map((S, i) => ({ v: S.H, c: COLC[i], lw: 2 })), { unit: 'honey, kg', upto: up, need: T.metric === 'survived' ? 0 : 0, max: Math.max(...R.flatMap(S => S.H)) * 1.1 + 2 });
+  chart(g, cx, cy + ch + 30, cwid, ch, S0, R.map((S, i) => ({ v: S.B, c: COLC[i], lw: 2 })), { unit: 'bees, thousands', upto: up, max: 64 });
+  if (!run) txt(g, 'Guess first: the year runs when you tap Run.', cx + cwid / 2, cy + ch / 2 + 4, { size: 12, al: 'center', c: 'rgba(245,238,226,.7)' });
+}
+
+// ───────────────────────────────────────────── You dance: your finger is the dancer, and "up" is gravity
+// The angle of the run from straight up is the angle of the flowers from the sun (von Frisch 1967); each second of waggling is about
+// 700 m for the first kilometre (Kohl & Rutschmann 2021). Tilt the phone and "up" moves with gravity, as it does for a bee on upright comb.
+const TILT = { on: false, a: 0, want: 0, flat: false, ok: typeof DeviceOrientationEvent !== 'undefined' && COARSE, keyed: false };
+function tiltAsk() {
+  const D = window.DeviceOrientationEvent; if (!D) { pillTip('Tilt isn’t available here.'); return; }
+  const go = () => { if (!TILT.on) addEventListener('deviceorientation', onTilt); TILT.on = true; pillTip('<b>Tilt on.</b> Turn the phone: “up” follows gravity, as it does on the comb.', 3600); SAY.key = ''; };
+  if (typeof D.requestPermission === 'function') D.requestPermission().then(r => { if (r === 'granted') go(); else pillTip('Tilt wasn’t allowed: up stays at the top of the screen.'); }).catch(() => pillTip('Tilt wasn’t allowed: up stays at the top of the screen.'));
+  else go();
+}
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return; const b = e.beta * RAD, gm = e.gamma * RAD;
+  const ux = -Math.cos(b) * Math.sin(gm), uy = -Math.sin(b), m = Math.hypot(ux, uy);   // gravity's "up" on the screen (y down), from the phone's tilt
+  TILT.flat = m < .35; if (TILT.flat) return;
+  const so = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0);
+  TILT.want = ((Math.atan2(ux, -uy) / RAD + so) % 360 + 540) % 360 - 180;
+}
+const upVec = () => [Math.sin(TILT.a * RAD), -Math.cos(TILT.a * RAD)];
+function runAngle(dx, dy) { const [ux, uy] = upVec(); return Math.atan2(ux * dy - uy * dx, ux * dx + uy * dy) / RAD; }   // degrees clockwise from up
+const sideW = a => Math.abs(a) < 4 ? 'straight up' : Math.abs(a) > 176 ? 'straight down' : `${Math.abs(Math.round(a))}° ${a > 0 ? 'right' : 'left'} of up`;
+const sunW = a => Math.abs(a) < 4 ? 'straight towards the sun' : Math.abs(a) > 176 ? 'straight away from the sun' : `${Math.abs(Math.round(a))}° ${a > 0 ? 'right' : 'left'} of the sun`;
+const LFLY = [];   // bees the labs fly over the map: your recruits, the swarm
+function updLFly(dt) {
+  for (const f of LFLY) {
+    f.t += dt;
+    if (f.ph === 'out') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e); f.y = lerp(f.y0, f.y1, e); if (k >= 1) { f.ph = 'search'; f.t = 0; } }
+    else if (f.ph === 'search') { f.x = f.x1 + Math.sin(f.t * 2.3 + f.w) * f.sr; f.y = f.y1 + Math.cos(f.t * 1.9 + f.w * 2) * f.sr; if (f.t > f.st) { f.ph = f.find ? 'to' : 'back'; f.t = 0; f.x0 = f.x; f.y0 = f.y; if (f.find) { [f.x1, f.y1] = polar(f.find.bearing, f.find.dist); } else { f.x1 = 0; f.y1 = 0; } f.dur = f.find ? .8 : Math.hypot(f.x, f.y) / 1000 * 1.1 + .6; } }
+    else if (f.ph === 'to') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e); f.y = lerp(f.y0, f.y1, e); if (k >= 1) { f.ph = 'at'; f.t = 0; } }
+    else if (f.ph === 'at') { f.x = f.x1 + Math.sin(f.t * 5 + f.w) * 40; f.y = f.y1 + Math.cos(f.t * 4 + f.w) * 40; if (f.t > 1.4) { f.ph = 'back'; f.t = 0; f.x0 = f.x; f.y0 = f.y; f.x1 = 0; f.y1 = 0; f.dur = Math.hypot(f.x, f.y) / 1000 * 1.1 + .6; f.load = !!f.find; } }
+    else if (f.ph === 'back') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e); f.y = lerp(f.y0, f.y1, e); if (k >= 1) f.ph = 'home'; }
+    else if (f.ph === 'go') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e) + Math.sin(f.t * 3 + f.w) * f.sr * (1 - e * .7); f.y = lerp(f.y0, f.y1, e) + Math.cos(f.t * 2.6 + f.w) * f.sr * (1 - e * .7); if (k >= 1) f.ph = 'there'; }
+    else if (f.ph === 'there' || f.ph === 'hang') { f.x = f.x1 + Math.sin(f.t * 2 + f.w) * f.sr * .25; f.y = f.y1 + Math.cos(f.t * 1.7 + f.w) * f.sr * .25; }
+  }
+}
+function labInst(n) {
+  if (!LFLY.length) return n; const s = MAP.RL / 3200;
+  for (const f of LFLY) {
+    if (f.ph === 'home') continue; const x = MAP.x + f.x * s, y = MAP.y + f.y * s; if (Math.hypot(x - MAP.x, y - MAP.y) > MAP.RL) continue;
+    const dir = Math.atan2(f.x - (f.px || 0), -(f.y - (f.py || 0))); f.px = f.x; f.py = f.y;
+    n = pushInst(n, x, y, f.ph === 'search' || f.ph === 'at' || f.ph === 'hang' || f.ph === 'there' ? now * 3 + f.w : dir, f.sz || 9.5, FR.wFly, 1, 1, 0, 1.1, 1.05, 1, f.glow || 0);
+  }
+  return n;
+}
+function danceFloorCam() { const f = { x: 70, y: ENY - 34 }; LAB.df = f; camTo(f.x + 20, f.y - 30, Math.max(home.s * 2.4, 2.2)); camMovedByUser = true; }
+function danceBee() { let b = LAB.db; if (!b || !bees.includes(b) || b.hide) { b = bees.filter(o => o.kind === 0 && !o.hide && o.role === 'walk').sort((a, c) => Math.hypot(a.x - 70, a.y - ENY + 34) - Math.hypot(c.x - 70, c.y - ENY + 34))[0] || null; LAB.db = b; } if (b) { b.role = 'dancer'; b.glow = .6; } return b; }
+LABS.dance = {
+  name: 'You dance', group: 'You dance', sub: 'Drag a waggle run; tilt the phone and “up” follows gravity',
+  init() { Object.assign(LAB, { target: null, dz: null, run: null, db: null, ka: 0, kw: false, sent: 0 }); },
+  clean() { const b = LAB.db; if (b && bees.includes(b)) { b.role = 'walk'; b.wag = 0; b.st = 'rest'; b.t = 1; } },
+  steps: [
+    { id: 'l-pick', name: 'Your flowers', mode: 'map',
+      enter() { closeCard(); resetView(); labMode(''); goMonth(phaseMonth('flow', true) + .15, 11); LAB.target = null; LAB.dz = null; },
+      words: () => ['Tap a flower patch on the map to dance for'],
+      glow() { if (YT.on) return ''; return bloomingNow().filter(p => bloomOf(p) > .2 && p.kind !== 'garden').map(p => { const [x, y] = patchXY(p); return RING(x, y, clamp(MAP.RL * .08, 9, 16), 'ring'); }).join(''); },
+      check: () => !!LAB.target,
+      done: () => { const p = LAB.target, a = HiveMath.danceAngle(p.bearing, SUN.az); return [`The ${p.name.toLowerCase()}: ${(p.dist / 1000).toFixed(1)} km, ${sunW(a)}`, '<b>Up the comb stands for the sun;</b> the map’s rings say how long to waggle: 1 km is about 1.4 s.']; },
+      auto(dt, go) { const c = bloomingNow().filter(p => bloomOf(p) > .3 && p.kind !== 'garden' && p.dist > 600).sort((a, b) => b.dist - a.dist)[0] || bloomingNow()[0]; if (!c) return null; const at = patchXY(c); if (go) LAB.target = c; return { at, down: go }; } },
+    { id: 'l-dance', name: 'Your dance', mode: 'map', act: true,
+      enter() { closeCard(); danceFloorCam(); danceBee(); LAB.dz = null; LAB.run = null; if (TILT.ok && !TILT.on) chipsSet([{ v: 'tilt', t: 'Use tilt', s: 'up follows gravity' }], '', () => { tiltAsk(); chipsOff(); }); else chipsOff(); },
+      words: () => [LAB.run ? 'Keep moving: the longer you waggle, the further' : 'Drag a waggle run on the comb'],
+      update() { if (!LAB.run) { const p = LAB.target, a = HiveMath.danceAngle(p.bearing, SUN.az); pillSet(`<b>The ${esc(p.name.toLowerCase())}: ${sunW(a)}, ${(p.dist / 1000).toFixed(1)} km.</b> ${COARSE ? (TILT.on ? (TILT.flat ? 'The phone is flat: there is no up.' : 'Up follows gravity: turn the phone and see.') : 'Drag from the glowing bee.') : 'Drag from the glowing bee, or ← → to turn and hold ↑ to waggle; A and D tilt the comb.'}`); }
+        else pillSet(`<b>${sideW(LAB.run.a)} · ${LAB.run.s.toFixed(1)} s.</b> That says ${(HiveMath.metresFrom(LAB.run.s) / 1000).toFixed(1)} km, ${sunW(LAB.run.a)}.`); },
+      glow() { const b = LAB.db; return b && !LAB.run ? RING(...W2S(b.x, b.y), 11 * cam.s) : ''; },
+      check: () => !!LAB.dz,
+      done: () => { const z = LAB.dz; return [`${sideW(z.a)}, waggling ${z.s.toFixed(1)} s`, `<b>That says:</b> ${(HiveMath.metresFrom(z.s) / 1000).toFixed(1)} km, ${sunW(z.a)}. Your recruits fly now.`]; },
+      auto(dt, go) { return danceAuto(dt, go); }, busy: () => !!LAB.run,
+      leave() { chipsOff(); const b = LAB.db; if (b) b.wag = 0; } },
+    { id: 'l-fly', name: 'Your recruits', mode: 'map',
+      enter() { resetView(); LAB.logged2 = 0; danceLaunch(); },
+      words: () => ['Watch your recruits fly where you danced'],
+      update() { const back = LFLY.filter(f => f.ph === 'home').length; pillSet(`<b>${LFLY.length - back} out, ${back} home.</b> They fly ${(LAB.dz.m / 1000).toFixed(1)} km, ${sunW(LAB.dz.a)}, and search there.`); },
+      glow() { const p = LAB.target; if (!p) return ''; const [x, y] = patchXY(p); return RING(x, y, clamp(MAP.RL * .09, 10, 18)); },
+      check: () => LFLY.length && LFLY.every(f => f.ph === 'home'),
+      done: () => danceResult(),
+      last: true, fin: () => WATCH ? finNext() : ['Dance again', () => guideGo(J.g.dancefound && LAB.found ? 0 : 1)] },
+  ],
+  tick(dt) {
+    const b = LAB.db, R = LAB.run;
+    if (isStep('l-dance') && b && bees.includes(b)) {
+      if (R) { R.s += dt * (R.moving ? 1 : 0); const w = Math.sin(LAB.t * TAU * 15), [ux, uy] = [Math.sin(R.ang), -Math.cos(R.ang)]; b.x = R.wx + ux * 0 + uy * -w * .5; b.y = R.wy + ux * w * .5; b.a = R.ang + w * .3; b.wag = 1;
+        if (R.moving) { sound.waggle(dt, 1); R.ft = (R.ft || 0) + dt; if (R.ft > .25) { R.ft = 0; feel('soft'); } }
+        if (R.s >= HiveMath.waggleSeconds(3100)) { LAB.kw = false; danceEnd(false); pillTip('<b>That is the edge of the map:</b> about 3 km. Real foragers can fly further.', 3600); } }
+      else { b.wag = 0; if (LAB.df && !LAB.dz) { b.x = lerp(b.x, LAB.df.x, 1 - Math.exp(-dt * 3)); b.y = lerp(b.y, LAB.df.y, 1 - Math.exp(-dt * 3)); } }
+      if (LAB.kw && R) { const [ux, uy] = upVec(), a = LAB.ka * RAD, ca = Math.cos(a), sa = Math.sin(a); const dx = ux * ca - uy * sa, dy = ux * sa + uy * ca, sp = 9 * dt; R.wx += dx * sp / cam.s * 3; R.wy += dy * sp / cam.s * 3; R.ang = Math.atan2(dx, -dy); R.a = LAB.ka; R.moving = true; }
+    }
+  },
+  down(x, y, e) {
+    if (isStep('l-pick')) { if (hitMap(x, y) !== 'land') return false; const p = patchAt(x, y); if (p && bloomOf(p) > .1) { LAB.target = p; feel('tap'); sound.tap(); } else pillTip('Tap a patch in flower: the glowing rings.'); return true; }
+    if (isStep('l-dance') && !GUIDE.ok) { if (hitMap(x, y)) return false; const [wx, wy] = S2W(x, y); if (wx < -10 || wx > CW + 10 || wy < -10 || wy > CH + 10) return false; danceBee(); LAB.run = { x0: x, y0: y, wx, wy, s: 0, a: 0, ang: 0, moving: false, len: 0 }; LAB.hum = true; feel('hold'); return true; }
+    if (isStep('l-fly')) return false;
+    return false;
+  },
+  move(x, y) { const R = LAB.run; if (!R) return; const dx = x - R.x0, dy = y - R.y0, d = Math.hypot(dx, dy); if (d > 10) { R.moving = true; R.a = runAngle(dx, dy); R.ang = Math.atan2(dx, -dy); const [wx, wy] = S2W(x, y); R.wx = wx; R.wy = wy; R.len = d; } },
+  up(x, y, cancel) { danceEnd(cancel); },
+  key(e, down) {
+    if (!isStep('l-dance') || GUIDE.ok) return false; const k = e.key;
+    if (k === 'a' || k === 'A' || k === 'd' || k === 'D') { if (down) { TILT.want = ((TILT.want + (k.toLowerCase() === 'a' ? -10 : 10)) + 540) % 360 - 180; TILT.keyed = true; } return true; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { if (down) { e.preventDefault(); LAB.ka = clamp(LAB.ka + (k === 'ArrowLeft' ? -5 : 5), -180, 180); pillTip(`<b>${sideW(LAB.ka)}.</b> Hold ↑ to waggle.`, 2400); } return true; }
+    if (k === 'ArrowUp' || k === ' ') { e.preventDefault(); if (down && !LAB.kw && !LAB.run) { const b = danceBee(); if (!b) return true; LAB.kw = true; LAB.run = { x0: 0, y0: 0, wx: b.x, wy: b.y, s: 0, a: LAB.ka, ang: 0, moving: true, len: 99 }; LAB.hum = true; } else if (!down && LAB.kw) { LAB.kw = false; danceEnd(false); LAB.hum = false; } return true; }
+    return false;
+  },
+  ov() {
+    let s = '';
+    if (isStep('l-dance') && !GUIDE.ok) {   // gravity's up, from where the dance starts, and your run so far
+      const b = LAB.db; if (!b) return ''; const R = LAB.run, [sx, sy] = R && !LAB.kw ? [R.x0, R.y0] : W2S(b.x, b.y), [ux, uy] = upVec(), L = 70, x0 = sx + FX, y0 = sy + FY;
+      s += `<path class="under" d="M${x0.toFixed(1)},${y0.toFixed(1)} l${(ux * L).toFixed(1)},${(uy * L).toFixed(1)}"/><path class="up" d="M${x0.toFixed(1)},${y0.toFixed(1)} l${(ux * L).toFixed(1)},${(uy * L).toFixed(1)}"/><text x="${(x0 + ux * (L + 12)).toFixed(1)}" y="${(y0 + uy * (L + 12) + 4).toFixed(1)}" text-anchor="middle">${TILT.on || TILT.keyed ? 'up (gravity) = the sun' : 'up = the sun'}</text>`;
+      if (R && R.moving) { const ex = LAB.kw ? W2S(R.wx, R.wy) : [R.x0 + Math.sin(R.ang) * R.len, R.y0 - Math.cos(R.ang) * R.len]; s += `<path class="arc" d="${arcPath(x0, y0, 30, TILT.a, TILT.a + R.a)}"/><path class="under" d="M${x0.toFixed(1)},${y0.toFixed(1)} L${(ex[0] + FX).toFixed(1)},${(ex[1] + FY).toFixed(1)}"/><path class="run" d="M${x0.toFixed(1)},${y0.toFixed(1)} L${(ex[0] + FX).toFixed(1)},${(ex[1] + FY).toFixed(1)}"/>`; }
+      else if (!R && !COARSE) { const a = (TILT.a + LAB.ka) * RAD; s += `<path class="ans" d="M${x0.toFixed(1)},${y0.toFixed(1)} l${(Math.sin(a) * 50).toFixed(1)},${(-Math.cos(a) * 50).toFixed(1)}"/>`; }
+    }
+    if ((isStep('l-fly') || isStep('l-dance') && GUIDE.ok) && LAB.dz) { const [px, py] = polar(LAB.dz.bearing, LAB.dz.m), s2 = MAP.RL / 3200, x = MAP.x + px * s2 + FX, y = MAP.y + py * s2 + FY; s += `<path class="ans" d="M${(MAP.x + FX).toFixed(1)},${(MAP.y + FY).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)}"/><circle class="guess" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(6, LAB.dz.rad * s2).toFixed(1)}" stroke-dasharray="3 3"/>`; }
+    return s;
+  },
+};
+function danceEnd(cancel) {
+  const R = LAB.run; LAB.run = null; const b = LAB.db; if (b) b.wag = 0; if (!R || cancel) return;
+  if (!R.moving || R.s < .25) { if (!GUIDE.ok) pillTip('<b>Keep your finger moving</b>, in a straight line: the longer you waggle, the further they fly.', 4200); return; }
+  const m = Math.min(3100, HiveMath.metresFrom(R.s)), bearing = HiveMath.bearingFrom(R.a, SUN.az);
+  LAB.dz = { a: R.a, s: R.s, m, bearing, rad: Math.max(250, m * .25) }; feel('good');
+}
+function danceLaunch() {
+  const z = LAB.dz; LFLY.length = 0; if (!z) return; const rnd = mulberry32(Math.round(z.m + z.a * 7));
+  const [tx, ty] = polar(z.bearing, z.m); let best = null, bd = 1e9;
+  for (const p of PATCHES) { if (!isKnown(p) || bloomOf(p) < .1) continue; const [px, py] = polar(p.bearing, p.dist), d = Math.hypot(px - tx, py - ty); if (d < bd) { bd = d; best = p; } }
+  LAB.found = bd < z.rad ? best : null;
+  for (let i = 0; i < 8; i++) { const br = z.bearing + (rnd() - .5) * 16, dm = z.m * (1 + (rnd() - .5) * .2), [x1, y1] = polar(br, dm);   // recruits read the dance with some scatter (our estimate)
+    LFLY.push({ ph: 'out', t: -i * .25, x0: 0, y0: 0, x: 0, y: 0, x1, y1, dur: .9 + dm / 1000 * 1.1, w: rnd() * TAU, sr: Math.max(60, z.rad * .5), st: 1.6 + rnd() * .6, find: LAB.found }); }
+  for (const f of LFLY) if (f.t < 0) { f.dur -= f.t; f.t = 0; }
+  sound.send(); sound.whirr(1);
+}
+function danceResult() {
+  const z = LAB.dz, p = LAB.target, f = LAB.found, ok = f === p, a = HiveMath.danceAngle(p.bearing, SUN.az), da = Math.round(angDiff(a, z.a)), dd = Math.round((z.m - p.dist) / 100) / 10;
+  if (!LAB.logged2) { LAB.logged2 = 1; nbAdd('dance', `You danced ${sideW(z.a)} for ${z.s.toFixed(1)} s (${(z.m / 1000).toFixed(1)} km): ${ok ? 'they found the ' + p.name.toLowerCase() : f ? 'they found the ' + f.name.toLowerCase() + ' instead' : 'they found nothing'}.`, ok); if (ok) labFlag('dancefound'); }
+  if (ok) return [`They found the ${p.name.toLowerCase()}`, `<b>Your dance was ${Math.abs(da)}° ${da >= 0 ? 'right' : 'left'} and ${Math.abs(dd).toFixed(1)} km ${dd >= 0 ? 'long' : 'short'}:</b> close enough. Each brought back pollen.`];
+  return [f ? `They found the ${f.name.toLowerCase()} instead` : 'They missed', `<b>${Math.abs(da)}° ${da >= 0 ? 'too far right' : 'too far left'}, ${Math.abs(dd).toFixed(1)} km ${dd >= 0 ? 'too far' : 'too short'}.</b> Up is the sun; 1 km is about 1.4 s of waggling.`];
+}
+function danceAuto(dt, go) {   // Just watch dances the right run: from the bee, at the right angle, for the right time
+  const b = LAB.db, p = LAB.target; if (!b || !p) return null; const R = LAB.run, a = HiveMath.danceAngle(p.bearing, SUN.az), secs = HiveMath.waggleSeconds(p.dist);
+  if (!R) { const at = W2S(b.x, b.y); if (go) { LAB.run = { x0: at[0], y0: at[1], wx: b.x, wy: b.y, s: 0, a: 0, ang: 0, moving: false, len: 0, auto: 1 }; } return { at, down: false }; }
+  const k = clamp(R.s / secs, 0, 1), L = 24 + k * 80, ang = (TILT.a + a) * RAD, x = R.x0 + Math.sin(ang) * L, y = R.y0 - Math.cos(ang) * L;
+  LABS.dance.move(x, y); if (R.s >= secs) { danceEnd(false); return { at: [x, y], down: false }; }
+  return { at: [x, y], down: true };
+}
+
+// ───────────────────────────────────────────── Full circle: pollen to fruit; then the colony itself reproduces, by swarming
+// Fruit: apple yields fall by 40–90% without animal pollinators (Klein et al. 2007); Gala apples were 62 mm across when insects could reach
+// them, 57 mm when kept out (Garratt et al. 2014). White clover: fewer than 3 seeds a head with bees kept out, about 90 with them (Dunavan,
+// via McGregor 1976). Nest sites (Seeley & Morse 1978): about 40 L over 10 or 100 L, a small door (12.5 cm² over 75), 5 m up over 1 m.
+// The scouts decide by a quorum: about 15 of them at one site at once (Seeley & Visscher 2003, 2004).
+const FRUIT = {
+  apple: { kind: 'pome', n: 'apples', line: '<b>Apple yields fall by 40–90% without bees and other pollinators</b> (Klein et al. 2007). In a Kent orchard, Gala apples grew to 62 mm across with insects, 57 mm with them bagged out (Garratt et al. 2014).' },
+  almond: { kind: 'drupe', n: 'almonds', line: '<b>Almond yields fall by 40–90% without bees and other pollinators</b> (Klein et al. 2007): almonds need pollen from another variety.' },
+  cherry: { kind: 'drupe', n: 'cherries', line: '<b>Cherry yields fall by 40–90% without bees and other pollinators</b> (Klein et al. 2007).' },
+  wclover: { kind: 'clover', n: 'seeds', line: '<b>With bees kept out, white clover set fewer than 3 seeds a head; with bees, about 90</b> (Dunavan, via McGregor 1976). Each pollinated floret bends down as its seed pod grows.' },
+  bramble: { kind: 'berry', n: 'blackberries', line: '<b>Each little bead of a blackberry is one pollinated pistil;</b> blackberry and raspberry yields fall by 40–90% without pollinators (Klein et al. 2007).' },
+  blackberry: { kind: 'berry', n: 'blackberries', line: '<b>Each little bead of a blackberry is one pollinated pistil;</b> blackberry yields fall by 40–90% without pollinators (Klein et al. 2007).' },
+  raspberry: { kind: 'berry', n: 'raspberries', line: '<b>Each little bead of a raspberry is one pollinated pistil;</b> raspberry yields fall by 40–90% without pollinators (Klein et al. 2007).' },
+};
+function fruitPatch() { for (const id of ['apple', 'almond', 'cherry', 'wclover', 'bramble', 'blackberry', 'raspberry']) { const p = PATCHES.find(q => q.id === id); if (p) return p; } return PATCHES[0]; }
+function peakMonth(pl) { let best = 0, bv = -1; for (let m = 0; m < 12; m += .1) { const b = HiveMath.bloom(pl, m); if (b > bv) { bv = b; best = m; } } return best; }
+const SITES = [   // where the scouts look: their real preferences (Seeley & Morse 1978); the places and their distances are our example
+  { id: 'oak', n: 'Hollow oak', L: 40, door: 15, up: 5, q: 1, s: '40 L, small door, 5 m up', da: 70, dm: 900 },
+  { id: 'box', n: 'Old hive box', L: 40, door: 15, up: 1, q: .78, s: '40 L, small door, 1 m up', da: 170, dm: 600 },
+  { id: 'wall', n: 'Gap in a wall', L: 10, door: 12, up: 3, q: .45, s: '10 L, small door, 3 m up', da: -60, dm: 1300 },
+  { id: 'chim', n: 'Old chimney', L: 100, door: 75, up: 6, q: .5, s: '100 L, wide opening, 6 m up', da: 250, dm: 1600 },
+];
+function siteXY(s) { const t = swarm.tree || { bearing: 40, dist: 180 }, [tx, ty] = polar(t.bearing, t.dist), [dx, dy] = polar(t.bearing + s.da, s.dm); return [tx + dx, ty + dy]; }
+function siteMap(s) { const [x, y] = siteXY(s), k = MAP.RL / 3200; return [MAP.x + x * k, MAP.y + y * k]; }
+LABS.circle = {
+  name: 'Full circle', group: 'Full circle', sub: 'Pollen sets fruit; a swarm, the scouts’ choice, and the next year there',
+  init() { Object.assign(LAB, { fp: null, sent: 0, fl: null, wk: 0, guess: null, sup: null, chosen: null, flew: 0 }); },
+  clean() { swarm.cells = swarm.cells.filter(c => !c.lab); },
+  steps: [
+    { id: 'l-bloom', name: 'The blossom', mode: 'map',
+      enter() { closeCard(); resetView(); labMode(''); LAB.fp = fruitPatch(); goMonth(peakMonth(LAB.fp.plant), 11); LAB.sent = 0; },
+      words: () => [`Tap the glowing ${LAB.fp ? LAB.fp.name.toLowerCase() : 'blossom'} to send foragers`],
+      glow() { const p = LAB.fp; if (!p || YT.on) return ''; const [x, y] = patchXY(p); return RING(x, y, clamp(MAP.RL * .09, 10, 18)); },
+      check: () => LAB.sent && now - LAB.sent > 2.6,
+      done: () => [`Foragers on the ${LAB.fp.name.toLowerCase()}`, '<b>Pollen sticks to their hairs</b> as they drink, and rubs off on the next flower they visit.'],
+      auto(dt, go) { const p = LAB.fp; if (!p) return null; const at = patchXY(p); if (go && !LAB.sent) circleSend(); return { at, down: go }; } },
+    { id: 'l-visit', name: 'Pollen', mode: 'map',
+      enter() { labMode('lens'); LAB.fl = makeFlowers(LAB.fp); LAB.wk = 0; LAB.bx = .1; LAB.by = .5; },
+      words: () => ['Hold the flowers to let her work them'],
+      update() { const F = LAB.fl, v = F.list.filter(f => !f.bag && f.v >= 1).length, n = F.list.filter(f => !f.bag).length; pillSet(`<b>${v} of ${n} flowers pollinated.</b> ${F.kind === 'clover' ? 'One head holds dozens of small flowers.' : 'One branch is bagged, as in the orchard trials: no bee can reach it.'}`); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.fl.list.every(f => f.bag || f.v >= 1),
+      done: () => ['Every flower she could reach is pollinated', '<b>The bagged ones had no visits:</b> that is the fair test.'],
+      auto(dt, go) { const r = LAB.R; LAB.hold = !!go; LAB.hum = !!go; return { at: [r.x + r.w * .45, r.y + r.h * .5], down: go }; }, busy: () => LAB.hold, leave() { LAB.hold = false; } },
+    { id: 'l-set', name: 'Fruit', mode: 'map',
+      words: () => ['Hold to run the weeks on'],
+      update() { pillSet(`<b>${Math.round(LAB.wk * 10)} weeks on.</b> ${LAB.wk < .3 ? 'The petals fall.' : 'The pollinated flowers swell; the bagged ones mostly drop.'}`); },
+      glow() { return LAB.hold ? '' : lensRing(); },
+      check: () => LAB.wk >= 1,
+      done: () => { const F = FRUIT[LAB.fp.id] || FRUIT.apple; return [LAB.fl.kind === 'clover' ? 'Seed heads, and a bagged head with almost none' : `${F.n[0].toUpperCase() + F.n.slice(1)} where the bees went`, F.line]; },
+      auto(dt, go) { const r = LAB.R; LAB.hold = !!go; return { at: [r.x + r.w * .5, r.y + r.h * .5], down: go }; }, busy: () => LAB.hold && LAB.wk < 1, leave() { LAB.hold = false; } },
+    { id: 'l-swarm', name: 'The swarm', mode: 'comb',
+      enter() { closeCard(); resetView(); labMode(''); goMonth(phaseMonth('swarm', true) + .25, 11.5); swarm.done = 0; LAB.t1 = now + 2; LFLY.length = 0; },
+      words: () => ['Watch the swarm leave'],
+      update() { if (!swarm.on && !swarm.done && !needPop && !YT.on && now > LAB.t1) { if (!swarm.cells.length) makeQueenCells(); if (!swarm.cells.length) swarm.cells.push({ x: 200, y: CH - 11, open: 0, lab: 1 }); startSwarm(); } if (swarm.done && queen) queen.glow = 1; },
+      glow() { if (swarm.cells[0] && !swarm.done) { const c = swarm.cells[0]; return RING(...W2S(c.x, c.y), 11 * cam.s); } return ''; },
+      check: () => !!swarm.done && (swarm.t > 21 || !swarm.on),
+      done: () => ['The swarm hangs on a branch', '<b>The old queen and about two-thirds of the workers</b> (Seeley 2010) wait in a cluster while a few hundred scouts look for a home. A new queen rules the old hive.'] },
+    { id: 'l-guess', name: 'Your guess', mode: 'map', act: true,
+      enter() { closeCard(); resetView(); labMode(''); LAB.guess = null; swarmHang(); chipsSet(SITES.map(s => ({ v: s.id, t: s.n, s: s.s })), '', v => { LAB.guess = v; chipsMark(v); SAY.key = ''; }); },
+      words: () => ['Tap where you think the scouts will choose'],
+      glow() { return SITES.map(s => { const [x, y] = siteMap(s); return RING(x, y, 9, LAB.guess === s.id ? 'ring p' : 'ring'); }).join(''); },
+      check: () => !!LAB.guess,
+      done: () => [`You guessed the ${SITES.find(s => s.id === LAB.guess).n.toLowerCase()}`, '<b>Scouts check each place for about 40 minutes</b> (Seeley 1977): its room, its door, its height.'],
+      auto(dt, go) { const b = chipsEl.querySelector('[data-v="box"]'); if (!b) return null; const r = b.getBoundingClientRect(); if (go) { LAB.guess = 'box'; chipsMark('box'); } return { at: [r.left + r.width / 2 - FX, r.top + r.height / 2 - FY], down: go }; },
+      leave() { chipsOff(); } },
+    { id: 'l-quorum', name: 'The scouts', mode: 'map',
+      enter() { LAB.sup = SITES.map(() => 0); LAB.chosen = null; LAB.flew = 0; LAB.qt = 0; swarmHang(); },
+      words: () => [LAB.chosen ? 'Watch the swarm fly to its new home' : 'Watch the scouts dance for each place'],
+      update() { const t = SITES.map((s, i) => `${s.n.split(' ').pop()} ${Math.round(LAB.sup[i])}`).join(' · '); pillSet(LAB.chosen ? `<b>A quorum at the ${LAB.chosen.n.toLowerCase()}.</b> The scouts pipe, the swarm warms up and lifts off.` : `<b>Scouts at each place:</b> ${t}. About 15 at one place at once decides it.`); },
+      check: () => LAB.flew && LFLY.length && LFLY.every(f => f.ph === 'there'),
+      done: () => { const c = LAB.chosen, ok = LAB.guess === c.id; if (!LAB.logged3) { LAB.logged3 = 1; nbAdd('swarm', `Full circle: you guessed the ${SITES.find(s => s.id === LAB.guess).n.toLowerCase()}; the scouts chose the ${c.n.toLowerCase()}.`, ok); labFlag('newhome'); }
+        return [`They chose the ${c.n.toLowerCase()}${ok ? ': as you guessed' : ''}`, `<b>${c.s}:</b> what swarms prefer (Seeley &amp; Morse 1978). The old box was as roomy, but low.`]; },
+      last: true, fin: () => [WATCH ? 'Next' : 'Next year there', () => { if (WATCH) { guideEnd(); glOpen('nb'); return; } moveHome(LAB.chosen); }] },
+  ],
+  tick(dt) {
+    if (isStep('l-visit') && LAB.hold && !GUIDE.ok) flowersWork(dt);
+    if (isStep('l-set') && LAB.hold) LAB.wk = Math.min(1, LAB.wk + dt * .14);
+    if (isStep('l-quorum') && LAB.chosen && !LAB.flew) { LAB.qt += dt; if (LAB.qt >= LAB.flyAt) swarmFly(LAB.chosen); }   // they pipe, warm up, then lift off
+    if (isStep('l-quorum') && !LAB.chosen) {
+      LAB.qt += dt; const S = LAB.sup;
+      SITES.forEach((s, i) => { S[i] = Math.max(0, S[i] + dt * (.25 + S[i] * s.q * s.q * .32 - S[i] * (1 - s.q) * .45)); });   // a model: recruits for good places grow, scouts for poor ones stop dancing
+      const i = S.findIndex(v => v >= 15); if (i >= 0) { LAB.chosen = SITES[i]; LAB.flyAt = LAB.qt + 1.8; sound.workerPipe(); feel('good'); }
+    }
+  },
+  down(x, y) {
+    if (isStep('l-bloom')) { if (hitMap(x, y) !== 'land') return false; const p = patchAt(x, y); if (p === LAB.fp) { circleSend(); return true; } pillTip(`Tap the glowing ${esc(LAB.fp.name.toLowerCase())}.`); return true; }
+    if ((isStep('l-visit') || isStep('l-set')) && inLens(x, y)) { if (!GUIDE.ok) { LAB.hold = true; LAB.hum = isStep('l-visit'); feel('hold'); } return true; }
+    if (isStep('l-guess') && hitMap(x, y)) { const s = SITES.find(s => { const [sx, sy] = siteMap(s); return Math.hypot(sx - x, sy - y) < 18; }); if (s) { LAB.guess = s.id; chipsMark(s.id); feel('tap'); sound.tap(); } return true; }
+    return inLens(x, y);
+  },
+  ov() {
+    if (!(isStep('l-guess') || isStep('l-quorum'))) return ''; let s = '';
+    for (const [i, st] of SITES.entries()) { const [x, y] = siteMap(st), n = isStep('l-quorum') ? LAB.sup[i] : 0; s += `<circle cx="${(x + FX).toFixed(1)}" cy="${(y + FY).toFixed(1)}" r="4.5" fill="#1c120a" stroke="#f2c46a" stroke-width="1.5"/><text x="${(x + FX).toFixed(1)}" y="${(y + FY - 9).toFixed(1)}" text-anchor="middle">${esc(st.n.split(' ').pop())}${isStep('l-quorum') ? ' ' + Math.round(n) : ''}</text>`; if (n > 0) s += `<rect x="${(x + FX - 12).toFixed(1)}" y="${(y + FY + 8).toFixed(1)}" width="${(Math.min(15, n) / 15 * 24).toFixed(1)}" height="3" rx="1.5" fill="#f2b544"/>`; }
+    const t = swarm.tree; if (t) { const [tx, ty] = polar(t.bearing, t.dist), k = MAP.RL / 3200; s += `<text x="${(MAP.x + tx * k + FX - 10).toFixed(1)}" y="${(MAP.y + ty * k + FY + 4).toFixed(1)}" text-anchor="end">the swarm</text>`; }
+    return s;
+  },
+  draw(g, w, h) { drawFlowerLens(g, w, h); },
+};
+function circleSend() { const p = LAB.fp; if (isNight()) setHour(11); if (sendForagers(p, 12)) { LAB.sent = now; feel('tap'); } else LAB.sent = now; }
+function swarmHang() { const t = swarm.tree || (swarm.tree = { bearing: 40, dist: 180 }); if (LFLY.some(f => f.sw)) return; LFLY.length = 0; const [x, y] = polar(t.bearing, t.dist), rnd = mulberry32(3);
+  for (let i = 0; i < 26; i++) LFLY.push({ ph: 'hang', t: rnd() * 9, x1: x, y1: y, x, y, w: rnd() * TAU, sr: 90, sz: 8.5, sw: 1, glow: .45 }); }
+function swarmFly(site) { const [x, y] = siteXY(site); LAB.flew = 1; for (const f of LFLY) { f.ph = 'go'; f.t = 0; f.x0 = f.x; f.y0 = f.y; f.x1 = x; f.y1 = y; f.dur = 3.4 + Math.random(); f.sr = 120; } sound.swarm(); }
+// the swarm's new home: the map is drawn round it now, and the next year starts there (this visit only; a reload starts at home)
+function moveHome(site) {
+  const [sx, sy] = siteXY(site), mv = p => { const [x, y] = polar(p.bearing, p.dist); let dx = x - sx, dy = y - sy, d = Math.hypot(dx, dy); if (d > 2950) { dx *= 2950 / d; dy *= 2950 / d; d = 2950; } if (d < 260) { const a = Math.atan2(dx, -dy); dx = Math.sin(a) * 260; dy = -Math.cos(a) * 260; d = 260; } p.dist = d; p.bearing = (Math.atan2(dx, -dy) / RAD + 360) % 360; };
+  for (const p of PATCHES) mv(p); mv(MAP.village);
+  const n = HOME.n + 1; HOMEK = ':' + site.id + n; HOME.n = n; HOME.site = site; const ob = (Math.atan2(-sx, sy) / RAD + 360) % 360, od = Math.min(2950, Math.hypot(sx, sy)); HOME.old = { bearing: ob, dist: od };
+  landCache.clear(); landField = null; mapDirty = true; FOUND.clear(); HIDDEN = hiddenPatch(); wildKey = ''; LFLY.length = 0;
+  guideEnd(true); guideStart(0); pillTip(`<b>Year ${n + 1}: the swarm’s new home,</b> the ${esc(site.n.toLowerCase())}. Its flowers are the same kinds; the land round it is new.`, 6000);
+}
+function oldHomeOv() { if (!HOME.old) return ''; const [x, y] = polar(HOME.old.bearing, HOME.old.dist), k = MAP.RL / 3200, X = MAP.x + x * k + FX, Y = MAP.y + y * k + FY; return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="4" fill="none" stroke="rgba(245,238,226,.8)" stroke-width="1.4"/><text x="${X.toFixed(1)}" y="${(Y - 8).toFixed(1)}" text-anchor="middle">first hive</text>`; }
+// the flowers in the lens: a branch of blossom (or a clover head), one part bagged; a bee works them while you hold
+function makeFlowers(p) {
+  const id = p.id, kind = (FRUIT[id] || FRUIT.apple).kind === 'clover' ? 'clover' : 'blossom', rnd = mulberry32(hash(id)), list = [];
+  if (kind === 'clover') { for (const [hx, bag] of [[.36, 0], [.8, 1]]) for (let i = 0; i < 36; i++) { const a = i * 2.4, r = Math.sqrt(i / 36); list.push({ hx, x: hx + Math.cos(a) * r * .11, y: .48 + Math.sin(a) * r * .2, a, r, v: 0, bag }); } }
+  else { const xs = [.16, .3, .42, .26, .5, .8]; xs.forEach((x, i) => list.push({ x, y: [.34, .52, .32, .74, .62, .5][i], v: 0, bag: i === 5 ? 1 : 0, s: .9 + rnd() * .2, rot: rnd() * TAU })); }
+  return { kind, list, col: p.flower, pol: p.pollen };
+}
+function flowersWork(dt) {
+  const F = LAB.fl, todo = F.list.filter(f => !f.bag && f.v < 1); if (!todo.length) return;
+  const t = todo[0], dx = t.x - LAB.bx, dy = t.y - LAB.by, d = Math.hypot(dx, dy), sp = F.kind === 'clover' ? .5 : .32;
+  if (d > .01) { const m = Math.min(d, sp * dt); LAB.bx += dx / d * m; LAB.by += dy / d * m; LAB.ba = Math.atan2(dx, -dy); }
+  else { t.v = Math.min(1, t.v + dt * (F.kind === 'clover' ? 6 : 1.4)); if (t.v >= 1) { feel('soft'); if (sound.on) sound.tap(); } }
+}
+function leafAt(g, x, y, L, a, k = 1) {   // an ovate leaf, its edge finely toothed, a midrib and side veins
+  g.save(); g.translate(x, y); g.rotate(a); const W = L * .42;
+  g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 24; i++) { const t = i / 24, wd = Math.sin(Math.PI * Math.pow(t, .8)) * W * .5 * (1 + (i % 2) * .05); g.lineTo(t * L, -wd); } for (let i = 24; i >= 0; i--) { const t = i / 24, wd = Math.sin(Math.PI * Math.pow(t, .8)) * W * .5 * (1 + (i % 2) * .05); g.lineTo(t * L, wd); } g.closePath();
+  const gr = g.createLinearGradient(0, -W / 2, 0, W / 2); gr.addColorStop(0, k ? '#7fa64e' : '#a8a050'); gr.addColorStop(.5, k ? '#4f7a2e' : '#8a7a38'); gr.addColorStop(1, k ? '#2f5218' : '#5e4e20'); g.fillStyle = gr; g.fill();
+  g.strokeStyle = 'rgba(220,240,190,.4)'; g.lineWidth = Math.max(.7, L * .018); g.beginPath(); g.moveTo(0, 0); g.lineTo(L * .96, 0); g.stroke();
+  g.lineWidth = Math.max(.5, L * .01); for (let i = 1; i < 7; i++) { const t = i / 8; g.beginPath(); g.moveTo(t * L, 0); g.quadraticCurveTo((t + .06) * L, -W * .18, (t + .12) * L, -W * .36 * Math.sin(Math.PI * t)); g.moveTo(t * L, 0); g.quadraticCurveTo((t + .06) * L, W * .18, (t + .12) * L, W * .36 * Math.sin(Math.PI * t)); g.stroke(); }
+  g.restore();
+}
+function blossomAt(g, x, y, r, rot, col, pol, k, visited, petals) {   // five petals with a pink flush at their base, a ring of stamens, the styles in the middle
+  g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = petals;
+  for (let i = 0; i < 5; i++) { g.save(); g.rotate(i / 5 * TAU + Math.sin(i * 7.1) * .08); const pr = r * (.95 + Math.sin(i * 3.3) * .06);
+    g.beginPath(); g.moveTo(0, -r * .1); g.bezierCurveTo(-pr * .55, -pr * .3, -pr * .5, -pr * 1.02, 0, -pr * .98); g.bezierCurveTo(pr * .5, -pr * 1.02, pr * .55, -pr * .3, 0, -r * .1);
+    const gr = g.createLinearGradient(0, 0, 0, -pr); gr.addColorStop(0, '#e6a0b4'); gr.addColorStop(.35, col); gr.addColorStop(1, '#fffdfb'); g.fillStyle = gr; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = r * .12; g.fill(); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(200,160,170,.35)'; g.lineWidth = .6; for (const s of [-.25, 0, .25]) { g.beginPath(); g.moveTo(0, -r * .15); g.quadraticCurveTo(s * pr * .5, -pr * .5, s * pr * .7, -pr * .9); g.stroke(); }   // veins
+    g.restore(); }
+  g.globalAlpha = 1;
+  const n = 18; for (let i = 0; i < n; i++) { const a = i / n * TAU, l = r * (.3 + (i % 3) * .04); g.strokeStyle = 'rgba(240,236,210,.9)'; g.lineWidth = Math.max(.6, r * .025); g.beginPath(); g.moveTo(Math.cos(a) * r * .1, Math.sin(a) * r * .1); g.lineTo(Math.cos(a) * l, Math.sin(a) * l); g.stroke();
+    g.beginPath(); g.ellipse(Math.cos(a) * l, Math.sin(a) * l, r * .05, r * .035, a, 0, TAU); g.fillStyle = k > .5 ? '#c8a050' : '#eed06a'; g.fill(); }
+  g.beginPath(); g.arc(0, 0, r * .12, 0, TAU); g.fillStyle = visited ? pol : '#b6c47a'; g.fill();   // the stigmas: dusted with pollen once a bee has been
+  if (visited) for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i) * r * .07, Math.sin(i * 1.7) * r * .07, r * .025, 0, TAU); g.fillStyle = '#fff4c0'; g.fill(); }
+  g.restore();
+}
+function fruitAt(g, x, y, R, kind, ripe) {   // a fruit grown from one flower, its calyx (the dried flower end) still on it
+  const c = kind === 'berry' ? [[90, 30, 60], [24, 8, 20]] : kind === 'almond' ? [[168, 196, 112], [84, 116, 50]] : kind === 'drupe' ? [[230, 70, 60], [110, 16, 24]] : [[196, 214, 110], [104, 140, 50]];
+  const blush = kind === 'pome' ? ripe : 0, top = c[0].map((v, i) => lerp(v, [226, 84, 60][i], blush * .7)), bot = c[1].map((v, i) => lerp(v, [140, 30, 24][i], blush * .7));
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = R * .4; g.shadowOffsetY = R * .15;
+  g.beginPath(); if (kind === 'pome') { g.moveTo(x, y - R * .8); g.bezierCurveTo(x + R * 1.15, y - R * 1.1, x + R * 1.1, y + R, x, y + R * .95); g.bezierCurveTo(x - R * 1.1, y + R, x - R * 1.15, y - R * 1.1, x, y - R * .8); } else g.arc(x, y, R, 0, TAU);
+  const gr = g.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R * 1.1); gr.addColorStop(0, `rgb(${top.map(Math.round)})`); gr.addColorStop(1, `rgb(${bot.map(Math.round)})`); g.fillStyle = gr; g.fill(); g.restore();
+  if (kind === 'berry') for (let i = 0; i < 16; i++) { const a = i * 2.4, rr2 = Math.sqrt(i / 16) * R * .75; g.beginPath(); g.arc(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2, R * .24, 0, TAU); const bg = g.createRadialGradient(x + Math.cos(a) * rr2 - R * .08, y + Math.sin(a) * rr2 - R * .08, 1, x + Math.cos(a) * rr2, y + Math.sin(a) * rr2, R * .26); bg.addColorStop(0, '#6a3050'); bg.addColorStop(1, '#14060e'); g.fillStyle = bg; g.fill(); }   // drupelets: one for each pollinated pistil
+  g.beginPath(); g.ellipse(x - R * .35, y - R * .4, R * .28, R * .16, -.6, 0, TAU); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+  if (kind === 'pome') { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; g.beginPath(); g.moveTo(x, y + R * .82); g.lineTo(x + Math.cos(a) * R * .16, y + R * .82 + Math.sin(a) * R * .16); g.strokeStyle = '#5a3a1a'; g.lineWidth = Math.max(1, R * .05); g.stroke(); } }
+}
+function drawFlowerLens(g, w, h) {
+  const F = LAB.fl; if (!F) return; const wk = isStep('l-set') ? LAB.wk : 0, Sx = x => 12 + x * (w - 24), Sy = y => 30 + y * (h - 56), u = Math.min(w, h * 1.3);
+  g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
+  const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#3c4a2c'); sky.addColorStop(1, '#1a2212'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) leafAt(g, Sx(.1 + i * .17), Sy(.18 + (i % 2) * .7), u * .2, i * 1.9 + .4, 1);   // leaves behind, out of focus
+  g.fillStyle = 'rgba(20,30,12,.45)'; g.fillRect(0, 0, w, h);
+  const kind = F.kind === 'clover' ? 'clover' : (FRUIT[LAB.fp.id] || FRUIT.apple).kind === 'pome' ? 'pome' : LAB.fp.id === 'almond' ? 'almond' : (FRUIT[LAB.fp.id] || {}).kind;
+  if (F.kind === 'clover') {
+    for (const [hx, bag] of [[.33, 0], [.78, 1]]) { const cx = Sx(hx), cy = Sy(.5), rr2 = u * .15; g.strokeStyle = '#4a6a2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(cx + 10, h * .8, cx - 6, h); g.stroke(); g.beginPath(); g.arc(cx, cy, rr2 * .9, 0, TAU); g.fillStyle = 'rgba(30,40,18,.6)'; g.fill(); }
+    for (const f of F.list) {
+      const x = Sx(f.x), y = Sy(f.y), set = f.v >= 1 && !f.bag, bent = (set && wk > .15) || (wk > .6), brown = wk > .35;
+      g.save(); g.translate(x, y); g.rotate(f.a + (bent ? .5 : 0)); const fl = u * .045;
+      g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(fl * .3, -fl * .35, fl * .9, -fl * .3, fl, 0); g.bezierCurveTo(fl * .9, fl * .3, fl * .3, fl * .35, 0, 0);
+      const gr = g.createLinearGradient(0, 0, fl, 0); if (brown) { gr.addColorStop(0, set ? '#8a6a3c' : '#9a8a6a'); gr.addColorStop(1, set ? '#c49a5c' : '#b8a888'); } else { gr.addColorStop(0, '#d8e0b8'); gr.addColorStop(1, '#fbfaf2'); } g.fillStyle = gr; g.fill();
+      if (f.v > 0 && !brown) { g.beginPath(); g.arc(fl * .85, 0, fl * .1, 0, TAU); g.fillStyle = F.pol; g.fill(); }
+      if (wk >= .7 && set) { g.beginPath(); g.ellipse(fl * .6, 0, fl * .22, fl * .12, 0, 0, TAU); g.fillStyle = '#5a3a1e'; g.fill(); }   // the pod, with its seeds
+      g.restore();
+    }
+    if (wk >= .8) { txt(g, 'about 90 seeds', Sx(.33), h - 22, { size: 13, al: 'center', f: 'serif' }); txt(g, 'bees kept out: fewer than 3', Sx(.78), h - 22, { size: 13, al: 'center', f: 'serif' }); }
+  } else {
+    g.strokeStyle = '#5a3a22'; g.lineCap = 'round'; for (const [a, b, c, lw] of [[[-.05, .95], [.3, .62], [.62, .55], 7], [[.3, .62], [.25, .4], [.3, .3], 4], [[.62, .55], [.75, .45], [.85, .42], 4]]) { g.lineWidth = lw; g.beginPath(); g.moveTo(Sx(a[0]), Sy(a[1])); g.quadraticCurveTo(Sx(b[0]), Sy(b[1]), Sx(c[0]), Sy(c[1])); g.stroke(); g.strokeStyle = 'rgba(160,120,80,.4)'; g.lineWidth = lw * .3; g.stroke(); g.strokeStyle = '#5a3a22'; }   // the twig, with its bark
+    for (let i = 0; i < 5; i++) leafAt(g, Sx([.18, .4, .55, .7, .92][i]), Sy([.7, .42, .74, .3, .62][i]), u * .2, [-.6, 2.5, .5, -2.2, 2.9][i], wk < .9 ? 1 : 1);
+    for (const f of F.list) {
+      const x = Sx(f.x), y = Sy(f.y), r = u * .085 * f.s, petals = clamp(1 - wk * 3, 0, 1), set = f.v >= 1 && !f.bag;
+      g.strokeStyle = '#6a8a3a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(f.rot) * r * .9, y + r * 1.1); g.stroke();   // the flower stalk
+      if (petals > 0) blossomAt(g, x, y, r, f.rot, F.col, F.pol, wk, f.v > 0, petals);
+      if (wk > .25) { const gk = clamp((wk - .25) / .75, 0, 1); if (set) fruitAt(g, x, y + gk * r * .3, lerp(r * .14, r * .7, gk), kind, gk); else if (wk < .55) { g.beginPath(); g.arc(x, y, r * .1, 0, TAU); g.fillStyle = '#9a9a58'; g.fill(); } }   // unpollinated, it withers and drops
+      if (f.bag) { g.save(); g.beginPath(); g.ellipse(x, y, r * 1.5, r * 1.7, 0, 0, TAU); g.fillStyle = 'rgba(240,240,236,.2)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.stroke(); g.clip(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = .7; for (let i = -10; i <= 10; i++) { g.beginPath(); g.moveTo(x + i * 6 - 60, y - 60); g.lineTo(x + i * 6 + 60, y + 60); g.moveTo(x + i * 6 + 60, y - 60); g.lineTo(x + i * 6 - 60, y + 60); g.stroke(); } g.restore(); txt(g, 'bagged', x, y + r * 1.7 + 12, { size: 11, al: 'center', f: 'fell', c: '#ffe2a6' }); }
+    }
+    if (wk >= .8 && LAB.fp.id === 'apple') txt(g, 'Gala: 62 mm with bees, 57 mm without (Garratt et al. 2014)', w / 2, h - 14, { size: 11, al: 'center' });
+  }
+  if (isStep('l-visit')) drawBeeIn(g, 'worker', Sx(LAB.bx), Sy(LAB.by), u * .16, (LAB.ba || 0) - Math.PI / 2, 1);
+  g.restore();
+  txt(g, `${LAB.fp.name} · ${isStep('l-set') ? `${Math.round(wk * 10)} weeks on` : 'in flower'}`, 16, 24, { f: 'fell', size: 11, c: '#ffe2a6' });
+}
+
+for (const L of Object.values(LABS)) for (const s of L.steps) if (!s.enter) s.enter = () => {};   // the year's engine calls every step's enter
+
+// ───────────────────────────────────────────── the Labs panel and the notebook (in the moments-between panel, #gl)
+function labPanel(mode) {
+  if (mode === 'nb') {
+    const L = J.nb || [];
+    return `<div class="kk">On this device only</div><h2>Lab notebook</h2><div class="cnt"><b>${L.length}</b> ${L.length === 1 ? 'entry' : 'entries'}</div>` + (L.length ? '<ul>' + L.map(o => `<li class="${o.ok === 1 ? 'ok' : ''}"><i>${o.ok === 1 ? '✓' : o.ok === 0 ? '✗' : '·'}</i><span>${esc(o.t)} <small style="opacity:.6">${esc(o.d)}</small></span></li>`).join('') + '</ul>' : '<p>Run a fair test, dance, or raise a bee in the Labs: each one writes a line here.</p>') + `<div class="row"><button class="b go" data-a="labs">Labs</button></div><div class="src">A ✓ is a guess that matched what happened.</div>`;
+  }
+  const grp = {}; for (const id of LAB_ORDER) { const L = LABS[id]; (grp[L.group] = grp[L.group] || []).push(id); }
+  const done = id => id === 'egg' ? nRaised() >= 3 : id === 'nectar' ? !!J.g.honeylab : id === 'year' ? false : id === 'dance' ? !!J.g.dancefound : id === 'circle' ? !!J.g.newhome : !!J.g[id];
+  let h = `<div class="kk">Labs</div><h2>Labs</h2><p>Look inside, test one thing at a time, dance with your own finger, and follow the colony full circle.</p>`;
+  for (const [g, ids] of Object.entries(grp)) h += `<h3>${esc(g)}</h3>` + ids.map(id => `<button class="door lab" data-lab="${id}"><b>${done(id) ? '✓ ' : ''}${esc(LABS[id].name)}</b><small>${esc(LABS[id].sub)}</small></button>`).join('');
+  return h + `<div class="row"><button class="b go" data-lab="egg" data-w="1">Just watch them all</button><button class="b" data-a="nb">Lab notebook${(J.nb || []).length ? ' (' + J.nb.length + ')' : ''}</button></div>`;
+}
 // ───────────────────────────────────────────── the play (13 December 2026), after Silk: one goal at a time, real choices
 // The screen holds one goal box (bottom left) and Menu (bottom right). Above the goal box, only while a step needs them:
 // one row of choices (#chips), or one short sentence (#pill). The why waits behind the (i). Everything else lives in the Menu.
@@ -3207,12 +4337,13 @@ function cleanCol(c) {
   return { n: String(c.n).slice(0, 32), r: REGIONS[c.r] ? c.r : 'uk', room: ['super', 'crowd', 'split'].includes(c.room) ? c.room : 'super', sw: !!c.sw, take: clamp(n(c.take), 0, 99), left: clamp(n(c.left), 0, 99), held: !!c.held, f: typeof c.f === 'string' ? c.f.slice(0, 40) : '', d: typeof c.d === 'string' ? c.d.slice(0, 10) : '' };
 }
 function loadJ() {
-  const J = { v: 2, found: {}, td: null, g: {}, gd: {}, cols: [], yr: 0, menu: 0 }, d = readKey('dailies.hive.v2');
+  const J = { v: 2, found: {}, td: null, g: {}, gd: {}, cols: [], yr: 0, menu: 0, nb: [] }, d = readKey('dailies.hive.v2');
   if (isObj(d) && d.v === 2) {
     if (isObj(d.found)) for (const k of Object.keys(d.found)) if (FIND_IDS.has(k)) J.found[k] = 1;
     for (const f of ['g', 'gd']) if (isObj(d[f])) for (const k of Object.keys(d[f])) if (typeof k === 'string' && k.length < 20) J[f][k] = 1;
     if (Array.isArray(d.cols)) J.cols = d.cols.filter(c => isObj(c) && typeof c.n === 'string' && c.n).slice(0, 12).map(cleanCol);
     J.yr = clamp(Math.floor(+d.yr) || 0, 0, 999); J.menu = d.menu ? 1 : 0;
+    if (Array.isArray(d.nb)) J.nb = d.nb.filter(o => isObj(o) && typeof o.t === 'string' && o.t).slice(0, NB_MAX).map(nbClean);   // the Lab notebook (the lab round)
     if (isObj(d.td) && typeof d.td.d === 'string' && Array.isArray(d.td.ids)) J.td = { d: d.td.d.slice(0, 10), ids: d.td.ids.filter(x => typeof x === 'string').slice(0, 40) };
   } else {
     const o = readKey('dailies.hive.v1');
@@ -3220,7 +4351,7 @@ function loadJ() {
   }
   return J;
 }
-const J = EMBED ? { v: 2, found: {}, td: null, g: {}, gd: {}, cols: [], yr: 0, menu: 1 } : loadJ();
+const J = EMBED ? { v: 2, found: {}, td: null, g: {}, gd: {}, cols: [], yr: 0, menu: 1, nb: [] } : loadJ();
 function saveJ() { if (EMBED) return; try { localStorage.setItem('dailies.hive.v2', JSON.stringify(J)); } catch (e) {} }
 const isFound = id => !!J.found[id];
 function spotBadge() { const n = Object.keys(J.found).length; $('#spotBadge').textContent = n ? n : ''; }
@@ -3468,6 +4599,7 @@ const GOALS = [
   { id: 'swarmw', h: 'Watch a swarm leave', hint: 'Leave a colony crowded in a guided year, or tap Go: queen cells, then the swarm.', btn: 'Go', go: () => { setPhase('swarm'); FREE.pend = 'swarm'; }, done: () => !!J.g.swarmw },
   { id: 'laying', h: 'Spot the queen laying an egg', hint: 'She is the longest bee, with a ring of workers round her. Tap her as she backs into a cell.', btn: 'Go', go: () => { if (!PR.brood || winterMode()) goSeason('spring'); FREE.pend = 'queen'; }, done: () => isFound('spot:laying'), glow: () => queen && !queen.hide && ringW(queen.x, queen.y, 12) },
   { id: 'wasp', h: 'See a guard turn away a wasp', hint: 'Late summer and autumn: wasps come to the door. Tap the wasp as a guard meets it.', btn: 'Go', go: () => { if (!inM(7, 10.5) || winterMode()) goSeason('late'); if (isNight()) setHour(11); FREE.pend = 'wasp'; }, done: () => isFound('spot:wasp'), glow: () => WASP.on ? ringW(WASP.x, WASP.y, 10) : ringW(10, ENY, 16) },
+  ...LAB_GOALS,
   { id: 'wild', h: 'Meet a wild bee on the flowers', hint: 'Other bees, most living alone, use the same flowers. Tap one on the map.', btn: 'Go', go: () => { if (!wildTarget()) goSeason('summer'); if (isNight()) setHour(11); }, done: () => isFound('wild:bee'), glow: () => { const v = wildTarget(); if (!v) return null; const [x, y] = wildXY(v); return { x: x + FX, y: y + FY, r: 16 }; } },
 ];
 const gH = g => typeof g.h === 'function' ? g.h() : g.h;
@@ -3516,12 +4648,14 @@ function glOpen(mode) {
     h = `<div class="kk">Time and place</div><h2>The year</h2><p>Swipe round the rim of the map to turn the year, and drag the sun for the hour.${GUIDE.on ? ' Choosing here leaves Show me.' : ''}</p><h3>Seasons in ${esc(REGIONS[LOC.region].name)}</h3><div class="row">` + Object.entries(PHASE).map(([k, p]) => `<button class="b${PR.phase === k ? ' on' : ''}" data-ph="${k}">${esc(p.n.replace(/:.*$/, ''))}</button>`).join('') + `<button class="b" data-a="today">Today, now</button></div><h3>Where the hive is</h3><div class="row">` + REGION_ORDER.map(r => `<button class="b${LOC.region === r ? ' on' : ''}" data-r="${r}">${esc(REGIONS[r].short)}</button>`).join('') + `<button class="b" data-a="loc">Use my location</button></div><div class="src">Each place has its own flowers and its own year; the south runs six months on. Your position stays on this device.</div>`;
   } else if (mode === 'cols') {
     h = `<div class="kk">On this device only</div><h2>Your colonies</h2>` + (J.cols.length ? '<ul>' + J.cols.map(o => `<li class="ok"><i>⬡</i><span><b style="color:var(--ink);font-weight:400">${esc(o.n)}</b> · ${esc(REGIONS[o.r].short)}, ${o.sw ? 'swarmed' : 'stayed'}, took ${o.take} kg, kept ${o.left} kg: ${o.held ? 'the cluster held' : 'ran short'}</span></li>`).join('') + '</ul>' : '<p>Bring a colony through the year and name it: it is kept here.</p>') + `<div class="row"><button class="b go" data-a="showme">Show me a year</button></div>`;
+  } else if (mode === 'labs' || mode === 'nb') {
+    h = labPanel(mode);
   } else {
     h = `<div class="kk">Goals and paths</div><h2>Goals</h2><div class="cnt"><b>${c[0]}</b> of ${c[1]} done</div>`
       + (nx ? `<div class="nxt">Next: <b>${esc(gH(nx))}</b>. ${esc(nx.hint)}</div>` : '<div class="nxt">Every goal is done. Play freely.</div>')
       + '<ul>' + GOALS.map(g => `<li class="${g.done() ? 'ok' : g === nx ? 'nx' : ''}"><i>${g.done() ? '✓' : g === nx ? '›' : '·'}</i>${esc(gH(g))}</li>`).join('') + '</ul>'
-      + `<h3>Paths</h3><div class="row"><button class="b go" data-a="showme">Show me a year</button><button class="b" data-a="watch">Just watch</button>${J.g.year ? '<button class="b" data-a="free">Play freely</button>' : ''}</div>`
-      + `<h3>Jump to a step</h3><div class="row">${STEPS.map((s, i) => `<button class="b" data-step="${i}">${i + 1}. ${esc(s.name)}</button>`).join('')}</div>`;
+      + `<h3>Paths</h3><div class="row"><button class="b go" data-a="showme">Show me a year</button><button class="b" data-a="watch">Just watch</button><button class="b" data-a="labs">Labs</button>${J.g.year ? '<button class="b" data-a="free">Play freely</button>' : ''}</div>`
+      + `<h3>Jump to a step</h3><div class="row">${YEAR_STEPS.map((s, i) => `<button class="b" data-step="${i}">${i + 1}. ${esc(s.name)}</button>`).join('')}</div>`;
   }
   glEl.innerHTML = '<button class="x" aria-label="Close">×</button>' + h; glEl.classList.add('open'); glEl.removeAttribute('inert'); glEl.setAttribute('aria-hidden', 'false'); feel('tap');
 }
@@ -3561,12 +4695,14 @@ glEl.addEventListener('click', e => {
   if (a === 'save' || a === 'send') { const c = saveCol($('#glName').value); if (a === 'send') sendCol(c); else { feel('good'); glOpen('doors'); } return; }
   if (a === 'showme' || d === 'again') { glClose(); if (WATCH) watchOff(); guideStart(); return; }
   if (a === 'watch') { glClose(); watchOn(); return; }
+  if (a === 'labs' || a === 'nb') { glOpen(a); return; }
+  if (b.dataset.lab) { glClose(); if (WATCH && b.dataset.w !== '1') watchOff(); labStart(b.dataset.lab, b.dataset.w === '1'); return; }
   if (a === 'free' || d === 'free') { glClose(); if (GUIDE.on) guideEnd(true); goalRefresh(); return; }
   if (a === 'today') { glClose(); if (GUIDE.on) guideEnd(true); goToday(); return; }
   if (a === 'loc') { glClose(); if (GUIDE.on) guideEnd(true); useLocation(); return; }
   if (b.dataset.ph) { glClose(); if (GUIDE.on) guideEnd(true); setPhase(b.dataset.ph); return; }
   if (b.dataset.r) { glClose(); if (GUIDE.on) guideEnd(true); setRegion(b.dataset.r, b.dataset.r === GUESS.region); pillTip(`The hive is in ${REGIONS[b.dataset.r].name}.`, 2400); return; }
-  if (b.dataset.step) { glClose(); if (WATCH) watchOff(); const i = +b.dataset.step; if (!GUIDE.on) guideStart(i); else guideGo(i); return; }
+  if (b.dataset.step) { glClose(); if (WATCH) watchOff(); const i = +b.dataset.step; if (!GUIDE.on || GUIDE.lab) guideStart(i); else guideGo(i); return; }
   if (d && d.startsWith('goal:')) { glClose(); const g = GOALS.find(x => x.id === d.slice(5)); if (g) { FREE.pick = g; g.go(); } goalRefresh(); }
 });
 glEl.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'glName') { e.preventDefault(); glEl.querySelector('[data-a=save]').click(); } });
@@ -3612,7 +4748,7 @@ function boot() {
   layout(); genComb(); populate(); makeQueenCells(); uploadPal();
   updWhere(); updWhen(); readShare(); spotBadge(); $('#bMenu .dotn').hidden = !!J.menu || EMBED;
   // every load starts at the beginning: Step 1 of the guided year (Show me). Free play waits until a year is done, or in the Menu.
-  const guided = !EMBED && !CLEAN && !FRAME && !['free', 'month', 'day', 'hour', 'dance', 'warm', 'read', 'swarm'].some(k => params.has(k));
+  const guided = !EMBED && !CLEAN && !FRAME && !['free', 'month', 'day', 'hour', 'dance', 'warm', 'read', 'swarm', 'lab'].some(k => params.has(k));
   if (guided) guideStart(0); else { setLayMode('map'); goalRefresh(); }
   $('#hintT').textContent = guided ? 'Tap the glowing bee to begin' : winterMode() ? 'Hold the cluster to keep the brood warm' : isNight() ? 'Swipe the sun round the map to the morning' : 'Tap a flower patch on the map to send foragers';
   $('#bSee0').hidden = !guided;
@@ -3633,9 +4769,10 @@ function boot() {
   if (params.has('warm')) { if (!winterMode()) setPhase('winter'); populate(); start(); startWarm(); WARM.t = +params.get('warm') || 0; }
   if (params.has('read')) { start(); startRead(); for (let i = 0; i < 240; i++) { now += 1 / 60; updDance(1 / 60); } readyGuess(); }
   if (params.has('swarm')) { start(); setTimeout(() => { startSwarm(); }, 300); }
-  if (params.has('watch')) watchOn();
+  if (params.has('lab') && !EMBED) { start(); labStart(params.get('lab'), params.has('watch')); }
+  else if (params.has('watch')) watchOn();
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
+  window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); labTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, LAB, LABS, labStart, labSim: simYear, labTests: TESTS, nbAdd, get HOME() { return HOME; }, labDown, labMove, labUp, LFLY, TILT, isStep, beePic, labDraw, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
   window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 boot();
