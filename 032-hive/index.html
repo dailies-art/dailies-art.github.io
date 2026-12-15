@@ -223,7 +223,8 @@ body.clean #fb{display:none}
 .chips button.on{background:var(--gold);color:#2a1806;border-color:var(--gold)}.chips button.on small{color:rgba(42,24,6,.78)}
 .chips button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:400px){.chips button{font-size:13px;padding:7px 8px}.chips button small{font-size:10.5px}}
-.pill{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:7px 12px;border-radius:14px;background:rgba(22,14,8,.86);border:1px solid rgba(242,181,68,.35);font-size:13px;line-height:1.38;color:var(--ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pill{align-self:flex-start;max-width:100%;box-sizing:border-box;padding:7px 12px;border-radius:14px;background:rgba(22,14,8,.86);border:1px solid rgba(242,181,68,.35);font-size:13px;line-height:1.38;color:var(--ink);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-height:min(112px,calc(var(--bandH) - 84px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;pointer-events:auto;touch-action:pan-y}
+.pill.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}.pill.more.end{-webkit-mask-image:none;mask-image:none}   /* never cut a sentence: five lines, and past that it scrolls, with a fade while there is more below */
 .pill[hidden]{display:none}.pill b{font:400 15px/1 var(--serif);color:var(--gold)}
 body:not(.started) .pill,body:not(.started) .chips{display:none}
 #cL .row{display:none}
@@ -3502,22 +3503,98 @@ function palePic(k) {   // the baked bee with its colour gone and its shading ke
 // where each baked bee lies in its square picture: head (top) to tail, and her eyes
 const BODY = { worker: { a: .19, b: .86, eye: [.415, .215, .034, .05] }, drone: { a: .21, b: .85, eye: [.43, .22, .055, .058] }, queen: { a: .14, b: .89, eye: [.44, .2, .03, .044] } };
 function drawBeeIn(g, kind, x, y, len, ang, col, eyeK) {   // centred on her body, head towards ang; col 0 white .. 1 coloured; eyeK 0 white .. 1 dark
-  const B = BODY[kind], F = len / (B.b - B.a), P = beePic(kind), Q = palePic(kind); if (!P) return false;
+  const B = BODY[kind], F = len / (B.b - B.a), P = beePic(kind), Q = palePic(kind), A = g.globalAlpha; if (!P) return false;
   g.save(); g.translate(x, y); g.rotate(ang + Math.PI / 2); const ox = -F / 2, oy = -(B.a + B.b) / 2 * F;
   g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = F * .04; g.shadowOffsetY = F * .015;
   if (col < 1 && Q) g.drawImage(Q, ox, oy, F, F); g.restore();
-  if (col > 0) { g.globalAlpha = col; g.drawImage(P, ox, oy, F, F); g.globalAlpha = 1; }
+  if (col > 0) { g.globalAlpha = col * A; g.drawImage(P, ox, oy, F, F); g.globalAlpha = A; }
   if (eyeK !== undefined && col < .95) {
     const e = B.eye, c = eyeK < .2 ? null : eyeK < .45 ? [226, 128, 150] : eyeK < .7 ? [132, 62, 118] : [62, 36, 30];
-    if (c) { g.globalAlpha = 1 - col; for (const sx of [-1, 1]) { const ex = ox + (.5 + sx * (.5 - e[0])) * F, ey = oy + e[1] * F; const gr = g.createRadialGradient(ex - e[2] * F * .3, ey - e[3] * F * .3, 1, ex, ey, e[3] * F); gr.addColorStop(0, `rgb(${c.map(v => Math.min(255, v + 60))})`); gr.addColorStop(1, `rgb(${c})`); g.beginPath(); g.ellipse(ex, ey, e[2] * F, e[3] * F, 0, 0, TAU); g.fillStyle = gr; g.fill(); } g.globalAlpha = 1; }
+    if (c) { g.globalAlpha = (1 - col) * A; for (const sx of [-1, 1]) { const ex = ox + (.5 + sx * (.5 - e[0])) * F, ey = oy + e[1] * F; const gr = g.createRadialGradient(ex - e[2] * F * .3, ey - e[3] * F * .3, 1, ex, ey, e[3] * F); gr.addColorStop(0, `rgb(${c.map(v => Math.min(255, v + 60))})`); gr.addColorStop(1, `rgb(${c})`); g.beginPath(); g.ellipse(ex, ey, e[2] * F, e[3] * F, 0, 0, TAU); g.fillStyle = gr; g.fill(); } g.globalAlpha = A; }
   }
   g.restore(); return true;
+}
+// a pupa as she lies in her cell: her legs folded in pairs along her underside, the wing pads flat at her sides, the antennae down her face
+// and the tongue folded back between them (Snodgrass 1956; Winston 1987). Drawn in her own frame, head towards +x; she colours as she nears the end.
+const PUPA = { worker: { h: .2, t: .3, a: .5, wh: .3, wt: .33, wa: .37, ex: .6, ey: .3, n: 6 }, drone: { h: .21, t: .31, a: .48, wh: .36, wt: .38, wa: .39, ex: .85, ey: .42, n: 7 }, queen: { h: .15, t: .24, a: .61, wh: .23, wt: .26, wa: .27, ex: .55, ey: .3, n: 6 } };
+const PC0 = [[255, 251, 241], [238, 227, 202], [184, 162, 122]];
+const PCT = [[128, 98, 66], [72, 50, 31], [30, 19, 10]], PCA = { worker: [[222, 160, 78], [168, 104, 40], [80, 46, 16]], queen: [[214, 146, 66], [150, 90, 34], [70, 40, 14]], drone: [[110, 82, 52], [62, 42, 24], [28, 18, 10]] };
+const mixC = (a, b, t, al = 1) => `rgba(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')},${al})`;
+function pupaWidth(kind, len) { return PUPA[kind].wa * len * 1.08; }
+function drawPupa(g, kind, x, y, len, ang, col, eyeK) {
+  const P = PUPA[kind], L = len, tg = clamp(col * 1.5, 0, 1), ta = clamp(col * 1.5 - .4, 0, 1), tl = clamp(col * 1.3 - .2, 0, 1);
+  const ra = P.a * L / 2, xa = -L / 2 + ra, rya = P.wa * L / 2, rt = P.t * L / 2, xt = -L / 2 + P.a * L + rt - L * .02, ryt = P.wt * L / 2, rh = P.h * L / 2, xh = L / 2 - rh, ryh = P.wh * L / 2;
+  const blob = (cx, cy, rx, ry, pal, t, rot = 0) => { const gr = g.createRadialGradient(cx - rx * .25, cy - ry * .4, Math.min(rx, ry) * .08, cx, cy, Math.max(rx, ry) * 1.04); gr.addColorStop(0, mixC(PC0[0], pal[0], t)); gr.addColorStop(.62, mixC(PC0[1], pal[1], t)); gr.addColorStop(1, mixC(PC0[2], pal[2], t)); g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, 0, TAU); g.fillStyle = gr; g.fill(); };
+  const tube = (pts, w, t) => {   // a folded leg or an antenna: a shaded tube through its joints
+    const path = () => { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    path(); g.strokeStyle = mixC(PC0[2], PCT[2], t, .9); g.lineWidth = w + 1.3; g.stroke();
+    path(); g.strokeStyle = mixC(PC0[1], PCT[1], t); g.lineWidth = w; g.stroke();
+    g.save(); g.translate(-w * .14, -w * .2); path(); g.strokeStyle = mixC(PC0[0], PCT[0], t, .85); g.lineWidth = w * .38; g.stroke(); g.restore();
+    for (let i = 1; i < pts.length - 1; i++) { g.beginPath(); g.arc(pts[i][0], pts[i][1], w * .62, 0, TAU); g.fillStyle = mixC(PC0[1], PCT[1], t); g.fill(); }   // the joints, a little swollen
+  };
+  g.save(); g.translate(x, y); g.rotate(ang);
+  g.beginPath(); g.ellipse(L * .02, L * .05, L * .52, rya * 1.08, 0, 0, TAU); g.fillStyle = 'rgba(30,16,4,.35)'; g.fill();   // her shadow in the cell
+  // abdomen, its plates overlapping towards the tail
+  blob(xa, 0, ra, rya, PCA[kind], ta);
+  for (let i = 1; i < P.n; i++) {
+    const bx = xa + ra - i * (2 * ra * .92) / P.n, f = (bx - xa) / ra, hh = rya * Math.sqrt(Math.max(0, 1 - f * f)) * .97; if (hh < 2) continue;
+    g.beginPath(); g.ellipse(bx, 0, ra * .13, hh, 0, Math.PI / 2, Math.PI * 1.5); g.strokeStyle = mixC(PC0[2], PCA[kind][2], ta, .75); g.lineWidth = Math.max(.8, L * .009); g.stroke();
+    g.beginPath(); g.ellipse(bx + L * .012, 0, ra * .12, hh * .9, 0, Math.PI / 2 + .25, Math.PI * 1.5 - .25); g.strokeStyle = mixC(PC0[0], PCA[kind][0], ta, .5); g.lineWidth = Math.max(.6, L * .006); g.stroke();
+  }
+  blob(xa + ra * .97, 0, L * .03, ryt * .3, PCT, tg);   // her waist
+  blob(xt, 0, rt, ryt, PCT, tg);
+  blob(xh, 0, rh, ryh, PCT, tg);
+  // her compound eyes, at the sides of her head: white, then pink, purple, dark (Winston 1987)
+  const ec = eyeK < .2 ? PC0[1] : eyeK < .45 ? [226, 128, 150] : eyeK < .7 ? [132, 62, 118] : [52, 30, 24];
+  for (const sy of [-1, 1]) { const ex = xh + rh * .02, ey = sy * ryh * (kind === 'drone' ? .5 : .6), gr = g.createRadialGradient(ex - rh * .1, ey - ryh * .12, 1, ex, ey, rh * P.ex); gr.addColorStop(0, `rgb(${ec.map(v => Math.min(255, v + 50))})`); gr.addColorStop(1, `rgb(${ec.map(v => v * .8 | 0)})`); g.beginPath(); g.ellipse(ex, ey, rh * P.ex, ryh * P.ey, -sy * .15, 0, TAU); g.fillStyle = gr; g.fill(); }
+  // wing pads: fore and hind wings folded flat, lying back along her sides over the first plates
+  for (const sy of [-1, 1]) {
+    const x0 = xt + rt * .35, y0 = sy * ryt * .78, x1 = xa + ra * (kind === 'queen' ? .55 : .3), y1 = sy * rya * .9, wv = L * .05;
+    g.beginPath(); g.moveTo(x0, y0 - sy * wv * .5); g.bezierCurveTo(x0 - rt * .5, y0 + sy * wv * 1.3, x1 + ra * .3, y1 + sy * wv * .5, x1, y1); g.bezierCurveTo(x1 + ra * .15, y1 - sy * wv * .9, x0 - rt * .4, y0 - sy * wv * .1, x0, y0 - sy * wv * .5); g.closePath();
+    g.fillStyle = mixC([236, 232, 222], [150, 142, 130], tl, .95); g.fill(); g.strokeStyle = mixC([160, 142, 110], [80, 70, 58], tl, .85); g.lineWidth = .9; g.stroke();
+    g.beginPath(); g.moveTo(x0 - rt * .1, y0); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sy * wv * .55, x1 + ra * .08, y1); g.strokeStyle = mixC([170, 152, 120], [96, 86, 72], tl, .55); g.lineWidth = .7; g.stroke();   // the hind wing's edge under the fore wing
+  }
+  // the tongue, folded back along her midline, and the mandibles
+  g.beginPath(); g.ellipse(xt + rt * .45, 0, rt * .7 + rh * .35, L * .016, 0, 0, TAU); g.fillStyle = mixC(PC0[1], PCT[1], tl); g.fill(); g.strokeStyle = mixC(PC0[2], PCT[2], tl, .6); g.lineWidth = .6; g.stroke();
+  for (const sy of [-1, 1]) { g.beginPath(); g.ellipse(xh + rh * .72, sy * ryh * .18, rh * .2, ryh * .12, sy * .5, 0, TAU); g.fillStyle = mixC(PC0[1], PCT[1], tg); g.fill(); }
+  // legs, three pairs folded into nested chevrons: each thigh out to her side, then shin and foot back in towards her midline, pointing to her tail;
+  // the hind legs reach furthest, onto her abdomen. Antennae lie down her face, ending at the front legs.
+  const lw = L * (kind === 'drone' ? .046 : .044);   // pupal legs are plump, held close
+  for (const sy of [-1, 1]) {
+    tube([[xh + rh * .3, sy * ryh * .14], [xh - rh * .15, sy * ryh * .36], [xt + rt * .78, sy * ryt * .2]], lw * .45, tg);   // antenna
+    tube([[xt + rt * .6, sy * ryt * .16], [xt + rt * .46, sy * ryt * .7], [xt + rt * .05, sy * ryt * .26], [xt - rt * .1, sy * ryt * .14]], lw * .85, tl);   // front
+    tube([[xt + rt * .1, sy * ryt * .22], [xt - rt * .12, sy * ryt * .78], [xt - rt * .75, sy * ryt * .3], [xt - rt * .98, sy * ryt * .15]], lw * .95, tl);   // middle
+    tube([[xt - rt * .5, sy * ryt * .28], [xa + ra * .86, sy * rya * .78], [xa + ra * .22, sy * rya * .3], [xa - ra * (kind === 'queen' ? .05 : .18), sy * rya * .15]], lw * 1.1, tl);   // hind, its shin broad
+  }
+  g.restore();
 }
 const WAXC = new Map();
 function waxFace(g, x, y, w, h) {   // painted once per size, then reused each frame
   const d = LAB.dpr || 1, k = Math.round(w) + 'x' + Math.round(h) + 'x' + d; let c = WAXC.get(k);
   if (!c) { if (WAXC.size > 8) WAXC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d)); const q = c.getContext('2d'); q.scale(d, d); waxPaint(q, 0, 0, w, h); WAXC.set(k, c); }
   g.drawImage(c, x, y, w, h);
+}
+function combFace(g, x, y, w, h, cell, mix) {   // the face of the comb behind a close-up, painted once per size: hexagons with what each cell holds
+  const d = LAB.dpr || 1, k = ['comb', Math.round(w), Math.round(h), cell.toFixed(1), mix, d].join('x'); let c = WAXC.get(k);
+  if (!c) { if (WAXC.size > 8) WAXC.clear(); c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * d)); c.height = Math.max(1, Math.ceil(h * d)); const q = c.getContext('2d'); q.scale(d, d); combPaint(q, w, h, cell, mix); WAXC.set(k, c); }
+  g.drawImage(c, x, y, w, h);
+}
+function combPaint(g, w, h, cell, mix) {
+  const r = cell / Math.sqrt(3), rnd = mulberry32(mix === 'honey' ? 77 : 53), wall = Math.max(1, cell * .09);
+  const bg = g.createLinearGradient(0, 0, w * .3, h); bg.addColorStop(0, '#c79a52'); bg.addColorStop(1, '#8a6130'); g.fillStyle = bg; g.fillRect(0, 0, w, h);   // the wax walls
+  const hex = (cx, cy, rr) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); };
+  for (let row = -1, cy = -r; cy < h + r * 2; row++, cy += r * 1.5) for (let cx = (row & 1) ? cell / 2 - cell : -cell; cx < w + cell; cx += cell) {
+    const u = rnd(), rr = r - wall / 1.6;
+    const t = mix === 'honey' ? (u < .5 ? 'nectar' : u < .88 ? 'capped' : 'empty') : (cy < h * .2 ? (u < .7 ? 'capped' : 'nectar') : u < .78 ? 'brood' : u < .9 ? 'open' : 'pollen');
+    hex(cx, cy, rr);
+    if (t === 'nectar') { const gr = g.createRadialGradient(cx - rr * .25, cy - rr * .3, 1, cx, cy, rr); gr.addColorStop(0, '#f2bb4c'); gr.addColorStop(.6, '#b86e16'); gr.addColorStop(1, '#5a2e08'); g.fillStyle = gr; g.fill(); g.beginPath(); g.ellipse(cx - rr * .28, cy - rr * .32, rr * .26, rr * .1, -.5, 0, TAU); g.fillStyle = 'rgba(255,250,225,.55)'; g.fill(); }   // open, glistening
+    else if (t === 'capped') { const gr = g.createRadialGradient(cx - rr * .3, cy - rr * .35, 1, cx, cy, rr); gr.addColorStop(0, '#fbf4e0'); gr.addColorStop(.7, '#e4d3a8'); gr.addColorStop(1, '#b49a68'); g.fillStyle = gr; g.fill(); }   // sealed honey: white wax over an air gap
+    else if (t === 'brood') { const gr = g.createRadialGradient(cx - rr * .3, cy - rr * .35, 1, cx, cy, rr); gr.addColorStop(0, '#e2b878'); gr.addColorStop(.65, '#b88748'); gr.addColorStop(1, '#7a5222'); g.fillStyle = gr; g.fill(); g.save(); g.clip(); for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(cx + (rnd() - .5) * rr * 1.4, cy + (rnd() - .5) * rr * 1.4, .5 + rnd() * .9, 0, TAU); g.fillStyle = 'rgba(70,40,14,.35)'; g.fill(); } g.restore(); }   // capped brood: porous, darker
+    else if (t === 'pollen') { const cs = ['#e8892a', '#e4cc3a', '#b2502e', '#d8c45a'], gr = g.createRadialGradient(cx, cy, 1, cx, cy, rr); gr.addColorStop(0, cs[(rnd() * 4) | 0]); gr.addColorStop(1, '#4a2a0e'); g.fillStyle = gr; g.fill(); }
+    else { const gr = g.createRadialGradient(cx, cy, 1, cx, cy, rr); gr.addColorStop(0, t === 'open' ? '#5a3a1a' : '#3c240e'); gr.addColorStop(1, '#1c1006'); g.fillStyle = gr; g.fill(); if (t === 'open') { const a0 = rnd() * TAU; g.beginPath(); g.arc(cx, cy, rr * .36, a0, a0 + 4.7); g.strokeStyle = 'rgba(248,240,218,.85)'; g.lineWidth = rr * .26; g.lineCap = 'round'; g.stroke(); g.beginPath(); g.arc(cx - rr * .1, cy - rr * .1, rr * .36, a0 + .6, a0 + 2.2); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = rr * .07; g.stroke(); } }   // an open cell, a larva curled at its floor
+    hex(cx, cy, rr); g.strokeStyle = 'rgba(255,236,190,.28)'; g.lineWidth = .8; g.stroke();
+  }
 }
 function waxPaint(g, x, y, w, h) {   // the cut face of beeswax: warm, faintly grained, catching the light
   const gr = g.createLinearGradient(x, y, x + w * .3, y + h); gr.addColorStop(0, '#e2bd73'); gr.addColorStop(.5, '#cfa45a'); gr.addColorStop(1, '#a87a38'); g.fillStyle = gr; g.fillRect(x, y, w, h);
@@ -3585,7 +3662,7 @@ function drawLarva(g, cx, cy, r, ang) {   // a C of glossy segments, curled on i
 function drawGrub(g, x0, yc, L, D) {   // a prepupa: stretched out along the cell, spinning her cocoon
   const n = 12; for (let i = 0; i < n; i++) { const t = i / (n - 1), x = x0 + L * (.08 + t * .82), tw = D * .27 * (.7 + .3 * Math.sin(Math.PI * t)); const gr = g.createRadialGradient(x - tw * .3, yc - tw * .4, 1, x, yc, tw); gr.addColorStop(0, '#fffef8'); gr.addColorStop(.7, '#eee4cc'); gr.addColorStop(1, '#bcab86'); g.beginPath(); g.ellipse(x, yc, tw * .7, tw, 0, 0, TAU); g.fillStyle = gr; g.fill(); }
 }
-function cocoon(g, x0, yc, L, D, a) { g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(255,250,235,.5)'; g.lineWidth = .7; const r = mulberry32(41); for (let i = 0; i < 26; i++) { g.beginPath(); const y = yc + (r() - .5) * D * .9; g.moveTo(x0 + L * .05, y); g.bezierCurveTo(x0 + L * .35, y + (r() - .5) * 8, x0 + L * .65, y + (r() - .5) * 8, x0 + L * .97, yc + (r() - .5) * D * .9); g.stroke(); } g.restore(); }
+function cocoon(g, x0, yc, L, D, a) { g.save(); g.globalAlpha = a; g.strokeStyle = 'rgba(255,250,235,.26)'; g.lineWidth = .6; const r = mulberry32(41); for (let i = 0; i < 26; i++) { g.beginPath(); const y = yc + (r() - .5) * D * .9; g.moveTo(x0 + L * .05, y); g.bezierCurveTo(x0 + L * .35, y + (r() - .5) * 8, x0 + L * .65, y + (r() - .5) * 8, x0 + L * .97, yc + (r() - .5) * D * .9); g.stroke(); } g.restore(); }
 function drawCellLens(g, w, h, kind, day) {
   const D = DEV[kind], d = Math.min(day, D.out + 1), stage = d < 3 ? 'egg' : d < D.cap ? 'larva' : d < D.pupa ? 'pre' : d < D.out ? 'pupa' : 'out';
   if (kind === 'queen') { drawQueenCellLens(g, w, h, d, stage); return lensCaption(g, w, h, kind, day); }
@@ -3610,7 +3687,8 @@ function drawCellLens(g, w, h, kind, day) {
   } else {
     const q = stage === 'pre' ? 0 : clamp((d - D.pupa) / (D.out - D.pupa), 0, 1), outK = stage === 'out' ? clamp(d - D.out, 0, 1) : 0;
     if (stage === 'pre') drawGrub(g, x0, yc, L, Dw);
-    else drawBeeIn(g, kind, x0 + L * .5 + outK * L * .45, yc, L * .86, 0, clamp((q - .62) / .38, 0, 1), q);
+    else if (stage === 'pupa') drawPupa(g, kind, x0 + L * .5, yc, Math.min(L * .86, Dw * .92 / (PUPA[kind].wa * 1.08)), 0, clamp((q - .55) / .45, 0, 1), q);
+    else { const f = clamp(outK / .18, 0, 1); if (f < 1) { g.globalAlpha = 1 - f; drawPupa(g, kind, x0 + L * .5, yc, Math.min(L * .86, Dw * .92 / (PUPA[kind].wa * 1.08)), 0, 1, 1); } g.globalAlpha = f; drawBeeIn(g, kind, x0 + L * .5 + outK * L * .45, yc, L * .86, 0, 1, 1); g.globalAlpha = 1; }
     if (outK < .1) cocoon(g, x0, yc, L, Dw, stage === 'pre' ? clamp((d - D.cap) / (D.pupa - D.cap), 0, 1) : 1);
   }
   g.restore();
@@ -3628,8 +3706,8 @@ function drawCellLens(g, w, h, kind, day) {
 function drawQueenCellLens(g, w, h, day, stage) {
   const cx = w / 2, top = 14, H2 = h - 64, Wd = Math.min(w * .36, H2 * .46), q = stage === 'pupa' ? clamp((day - DEV.queen.pupa) / (DEV.queen.out - DEV.queen.pupa), 0, 1) : stage === 'out' ? 1 : 0;
   g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
-  const bg = g.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#2a1a0c'); bg.addColorStop(1, '#120a04'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  waxFace(g, 0, 0, w, top + 16); for (let i = 0; i < w / 18 + 1; i++) { g.beginPath(); g.ellipse(i * 18 + 9, top + 6, 7, 6, 0, 0, TAU); g.fillStyle = 'rgba(60,35,12,.55)'; g.fill(); }   // the comb's bottom edge, its cells end on
+  combFace(g, 0, 0, w, h, Math.max(9, H2 / 25 * 5.4), 'brood');   // the comb's face behind it: capped brood, a few open cells, honey along the top
+  const dim = g.createRadialGradient(cx, h * .5, Wd * .4, cx, h * .5, Math.max(w, h) * .7); dim.addColorStop(0, 'rgba(18,10,4,.38)'); dim.addColorStop(1, 'rgba(14,8,3,.7)'); g.fillStyle = dim; g.fillRect(0, 0, w, h);
   // the peanut: a queen cell hangs down from the comb, its wax pitted like a peanut shell; this one is cut open down its length
   const shape = () => { g.beginPath(); g.moveTo(cx - Wd * .3, top + 10); g.bezierCurveTo(cx - Wd * .6, top + H2 * .35, cx - Wd * .52, top + H2 * .86, cx - Wd * .2, top + H2); g.quadraticCurveTo(cx, top + H2 + Wd * .1, cx + Wd * .2, top + H2); g.bezierCurveTo(cx + Wd * .52, top + H2 * .86, cx + Wd * .6, top + H2 * .35, cx + Wd * .3, top + 10); g.closePath(); };
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 14; g.shadowOffsetY = 6; shape(); const gr = g.createLinearGradient(cx - Wd / 2, 0, cx + Wd / 2, 0); gr.addColorStop(0, '#7e5626'); gr.addColorStop(.35, '#dcb46c'); gr.addColorStop(.6, '#c4964e'); gr.addColorStop(1, '#6a4620'); g.fillStyle = gr; g.fill(); g.restore();
@@ -3643,7 +3721,9 @@ function drawQueenCellLens(g, w, h, day, stage) {
     rr(g, ix, iy, iw, jh, iw / 2); const jg = g.createLinearGradient(0, iy, 0, iy + jh); jg.addColorStop(0, 'rgba(255,250,232,.95)'); jg.addColorStop(1, 'rgba(240,228,196,.85)'); g.fillStyle = jg; g.fill();   // royal jelly, brimming
     drawLarva(g, cx, iy + jh - r * .35, r, 1.1); }
   if (stage === 'pre') { g.save(); g.translate(cx, iy + ih / 2); g.rotate(Math.PI / 2); g.translate(-cx, -(iy + ih / 2)); drawGrub(g, cx - ih * .45, iy + ih / 2, ih * .9, iw); g.restore(); }
-  if (stage === 'pupa' || stage === 'out') drawBeeIn(g, 'queen', cx, iy + ih * .5 + outK * ih * .55, ih * .92, Math.PI / 2, clamp((q - .62) / .38, 0, 1), q);
+  const qlen = Math.min(ih * .92, iw * .94 / (PUPA.queen.wa * 1.08));
+  if (stage === 'pupa') drawPupa(g, 'queen', cx, iy + ih * .5, qlen, Math.PI / 2, clamp((q - .55) / .45, 0, 1), q);
+  if (stage === 'out') { const f = clamp(outK / .18, 0, 1); if (f < 1) { g.globalAlpha = 1 - f; drawPupa(g, 'queen', cx, iy + ih * .5, qlen, Math.PI / 2, 1, 1); } g.globalAlpha = f; drawBeeIn(g, 'queen', cx, iy + ih * .5 + outK * ih * .55, ih * .92, Math.PI / 2, 1, 1); g.globalAlpha = 1; }
   g.restore(); g.restore(); g.restore();
   if (stage !== 'egg' && stage !== 'larva' && outK < .25) { g.beginPath(); g.ellipse(cx, top + H2 - 1, Wd * .2, Wd * .07, 0, 0, TAU); g.fillStyle = '#9c6e34'; g.fill(); }   // sealed at its tip
   if (outK >= .25) { g.save(); g.translate(cx + Wd * .2, top + H2 - 1); g.rotate(.9); g.beginPath(); g.ellipse(0, 0, Wd * .2, Wd * .06, 0, 0, TAU); g.fillStyle = '#9c6e34'; g.fill(); g.restore(); }   // the lid she cut, still on its hinge
@@ -3758,7 +3838,9 @@ function drawNectarLens(g, w, h) {
   g.save(); rr(g, 2, 2, w - 4, h - 4, 18); g.clip();
   if (!fanning) {
     const len = Math.min((gy - 40) * .92, bw * 1.25); cropBee(g, bw * .47, 30 + (gy - 30) / 2 + 4, len, LAB.passed ? .3 : .85);
-  } else {   // the cell, open, a film of nectar drying under the fanning wings
+  } else {   // the cell, open, a film of nectar drying under the fanning wings, on a comb of open nectar and sealed honey
+    combFace(g, 2, 2, w - 4, h - 4, Math.max(10, Math.min((bw - 30) / 11.8, (gy - 42) / (5.4 * 2.1)) * 5.4 * .62), 'honey');
+    const dim = g.createLinearGradient(0, 0, 0, h); dim.addColorStop(0, 'rgba(18,10,4,.5)'); dim.addColorStop(.7, 'rgba(18,10,4,.55)'); dim.addColorStop(1, 'rgba(14,8,3,.86)'); g.fillStyle = dim; g.fillRect(0, 0, w, h);
     const top = 32, bot = gy - 10, mm = Math.min((bw - 30) / 11.8, (bot - top) / (5.4 * 2.1)), L = 11 * mm, Dw = 5.4 * mm, wall = .4 * mm, x0 = 14 + mm * .5, yc = (top + bot) / 2;
     g.save(); rr(g, 8, top - 4, bw - 6, bot - top + 8, 12); g.clip(); waxFace(g, 8, top - 4, bw - 6, bot - top + 8);
     for (const s2 of [-1, 1]) { const yy = yc + s2 * (Dw + wall); cellInside(g, x0, yy, L, Dw); honeyIn(g, x0, yy, L, Dw, s2 < 0 ? .9 : .6); if (s2 < 0) capAt(g, x0 + L * .93, yy, Dw, 'honey'); }   // the cells round it: sealed honey above, nectar still ripening below
@@ -3974,6 +4056,11 @@ function updLFly(dt) {
     else if (f.ph === 'to') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e); f.y = lerp(f.y0, f.y1, e); if (k >= 1) { f.ph = 'at'; f.t = 0; } }
     else if (f.ph === 'at') { f.x = f.x1 + Math.sin(f.t * 5 + f.w) * 40; f.y = f.y1 + Math.cos(f.t * 4 + f.w) * 40; if (f.t > 1.4) { f.ph = 'back'; f.t = 0; f.x0 = f.x; f.y0 = f.y; f.x1 = 0; f.y1 = 0; f.dur = Math.hypot(f.x, f.y) / 1000 * 1.1 + .6; f.load = !!f.find; } }
     else if (f.ph === 'back') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e); f.y = lerp(f.y0, f.y1, e); if (k >= 1) f.ph = 'home'; }
+    else if (f.sw) {   // the swarm: a cluster you can see at phone size (its spread is drawn in screen pixels, not to scale), then a cloud in flight
+      const px = 3200 / Math.max(60, MAP.RL); let cx = f.x1, cy = f.y1, sp = 7.5, wob = 1.1;
+      if (f.ph === 'go') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); cx = lerp(f.cx0, f.x1, e); cy = lerp(f.cy0, f.y1, e); sp = lerp(7.5, 17, Math.sin(Math.PI * Math.min(1, k * 1.15))) + 7.5 * Math.min(1, k * 4) * (1 - k); wob = 3; if (k >= 1) f.ph = 'there'; }
+      f.x = cx + (f.ox * sp + Math.sin(f.t * 2.4 + f.w) * wob) * px; f.y = cy + (f.oy * sp + Math.cos(f.t * 2 + f.w) * wob) * px;
+    }
     else if (f.ph === 'go') { const k = Math.min(1, f.t / f.dur), e = k * k * (3 - 2 * k); f.x = lerp(f.x0, f.x1, e) + Math.sin(f.t * 3 + f.w) * f.sr * (1 - e * .7); f.y = lerp(f.y0, f.y1, e) + Math.cos(f.t * 2.6 + f.w) * f.sr * (1 - e * .7); if (k >= 1) f.ph = 'there'; }
     else if (f.ph === 'there' || f.ph === 'hang') { f.x = f.x1 + Math.sin(f.t * 2 + f.w) * f.sr * .25; f.y = f.y1 + Math.cos(f.t * 1.7 + f.w) * f.sr * .25; }
   }
@@ -4181,15 +4268,15 @@ LABS.circle = {
   ov() {
     if (!(isStep('l-guess') || isStep('l-quorum'))) return ''; let s = '';
     for (const [i, st] of SITES.entries()) { const [x, y] = siteMap(st), n = isStep('l-quorum') ? LAB.sup[i] : 0; s += `<circle cx="${(x + FX).toFixed(1)}" cy="${(y + FY).toFixed(1)}" r="4.5" fill="#1c120a" stroke="#f2c46a" stroke-width="1.5"/><text x="${(x + FX).toFixed(1)}" y="${(y + FY - 9).toFixed(1)}" text-anchor="middle">${esc(st.n.split(' ').pop())}${isStep('l-quorum') ? ' ' + Math.round(n) : ''}</text>`; if (n > 0) s += `<rect x="${(x + FX - 12).toFixed(1)}" y="${(y + FY + 8).toFixed(1)}" width="${(Math.min(15, n) / 15 * 24).toFixed(1)}" height="3" rx="1.5" fill="#f2b544"/>`; }
-    const t = swarm.tree; if (t) { const [tx, ty] = polar(t.bearing, t.dist), k = MAP.RL / 3200; s += `<text x="${(MAP.x + tx * k + FX - 10).toFixed(1)}" y="${(MAP.y + ty * k + FY + 4).toFixed(1)}" text-anchor="end">the swarm</text>`; }
+    s += swarmOv();
     return s;
   },
   draw(g, w, h) { drawFlowerLens(g, w, h); },
 };
 function circleSend() { const p = LAB.fp; if (isNight()) setHour(11); if (sendForagers(p, 12)) { LAB.sent = now; feel('tap'); } else LAB.sent = now; }
 function swarmHang() { const t = swarm.tree || (swarm.tree = { bearing: 40, dist: 180 }); if (LFLY.some(f => f.sw)) return; LFLY.length = 0; const [x, y] = polar(t.bearing, t.dist), rnd = mulberry32(3);
-  for (let i = 0; i < 26; i++) LFLY.push({ ph: 'hang', t: rnd() * 9, x1: x, y1: y, x, y, w: rnd() * TAU, sr: 90, sz: 8.5, sw: 1, glow: .45 }); }
-function swarmFly(site) { const [x, y] = siteXY(site); LAB.flew = 1; for (const f of LFLY) { f.ph = 'go'; f.t = 0; f.x0 = f.x; f.y0 = f.y; f.x1 = x; f.y1 = y; f.dur = 3.4 + Math.random(); f.sr = 120; } sound.swarm(); }
+  for (let i = 0; i < 30; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()); LFLY.push({ ph: 'hang', t: rnd() * 9, x1: x, y1: y, x, y, ox: Math.cos(a) * r, oy: Math.sin(a) * r * .8, w: rnd() * TAU, sz: 11.5, sw: 1, glow: .5 }); } }
+function swarmFly(site) { const [x, y] = siteXY(site); LAB.flew = 1; const d = 3.8 + Math.random() * .4; for (const f of LFLY) { f.ph = 'go'; f.t = 0; f.cx0 = f.x1; f.cy0 = f.y1; f.x1 = x; f.y1 = y; f.dur = d * (.94 + Math.random() * .12); } sound.swarm(); }
 // the swarm's new home: the map is drawn round it now, and the next year starts there (this visit only; a reload starts at home)
 function moveHome(site) {
   const [sx, sy] = siteXY(site), mv = p => { const [x, y] = polar(p.bearing, p.dist); let dx = x - sx, dy = y - sy, d = Math.hypot(dx, dy); if (d > 2950) { dx *= 2950 / d; dy *= 2950 / d; d = 2950; } if (d < 260) { const a = Math.atan2(dx, -dy); dx = Math.sin(a) * 260; dy = -Math.cos(a) * 260; d = 260; } p.dist = d; p.bearing = (Math.atan2(dx, -dy) / RAD + 360) % 360; };
@@ -4197,6 +4284,14 @@ function moveHome(site) {
   const n = HOME.n + 1; HOMEK = ':' + site.id + n; HOME.n = n; HOME.site = site; const ob = (Math.atan2(-sx, sy) / RAD + 360) % 360, od = Math.min(2950, Math.hypot(sx, sy)); HOME.old = { bearing: ob, dist: od };
   landCache.clear(); landField = null; mapDirty = true; FOUND.clear(); HIDDEN = hiddenPatch(); wildKey = ''; LFLY.length = 0;
   guideEnd(true); guideStart(0); pillTip(`<b>Year ${n + 1}: the swarm’s new home,</b> the ${esc(site.n.toLowerCase())}. Its flowers are the same kinds; the land round it is new.`, 6000);
+}
+function swarmOv() {   // a ring round the swarm and its name, so the cluster and the cloud read on a phone; in flight a dashed line to where they go
+  const F = LFLY.filter(f => f.sw); if (!F.length) return ''; const k = MAP.RL / 3200; let x = 0, y = 0; for (const f of F) { x += f.x; y += f.y; } x = MAP.x + x / F.length * k + FX; y = MAP.y + y / F.length * k + FY;
+  const fly = F.some(f => f.ph === 'go'), r = fly ? 24 : 14, d = F[0], tx = MAP.x + d.x1 * k + FX, ty = MAP.y + d.y1 * k + FY; let s = '';
+  if (fly && Math.hypot(tx - x, ty - y) > r + 6) s += `<path d="M${x.toFixed(1)},${y.toFixed(1)} L${tx.toFixed(1)},${ty.toFixed(1)}" stroke="rgba(242,196,106,.75)" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>`;
+  s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="none" stroke="rgba(242,196,106,.85)" stroke-width="1.4" stroke-dasharray="${fly ? '4 3' : 'none'}"/>`;
+  const right = x < MAP.x + FX; s += `<text x="${(x + (right ? r + 5 : -r - 5)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${right ? 'start' : 'end'}">the swarm</text>`;
+  return s;
 }
 function oldHomeOv() { if (!HOME.old) return ''; const [x, y] = polar(HOME.old.bearing, HOME.old.dist), k = MAP.RL / 3200, X = MAP.x + x * k + FX, Y = MAP.y + y * k + FY; return `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="4" fill="none" stroke="rgba(245,238,226,.8)" stroke-width="1.4"/><text x="${X.toFixed(1)}" y="${(Y - 8).toFixed(1)}" text-anchor="middle">first hive</text>`; }
 // the flowers in the lens: a branch of blossom (or a clover head), one part bagged; a bee works them while you hold
@@ -4309,7 +4404,9 @@ const inM = (a, b) => { const m = smon(); return a <= b ? m >= a && m < b : m >=
 // ── the one sentence and the row of choices
 const pillEl = $('#pill'), chipsEl = $('#chips'), glEl = $('#gl');
 const PILL = { base: '', tip: '', tm: 0 };
-function pillShow() { const t = PILL.tip || PILL.base; if (pillEl.innerHTML !== t) pillEl.innerHTML = t; pillEl.hidden = !t || CLEAN || !chipsEl.hidden; }   // one extra row at most: while there is a choice, the choice is the row
+function pillShow() { const t = PILL.tip || PILL.base, nw = pillEl.innerHTML !== t; if (nw) pillEl.innerHTML = t; pillEl.hidden = !t || CLEAN || !chipsEl.hidden; if (nw) { pillEl.scrollTop = 0; pillMore(); } }
+function pillMore() { const m = pillEl.scrollHeight > pillEl.clientHeight + 2; pillEl.classList.toggle('more', m); pillEl.classList.toggle('end', m && pillEl.scrollTop + pillEl.clientHeight >= pillEl.scrollHeight - 2); }
+pillEl.addEventListener('scroll', pillMore, { passive: true }); ['pointerdown', 'pointerup'].forEach(t => pillEl.addEventListener(t, e => e.stopPropagation()));   // one extra row at most: while there is a choice, the choice is the row
 function pillSet(html) { if (PILL.base === (html || '') && !PILL.tip) return; PILL.base = html || ''; PILL.tip = ''; clearTimeout(PILL.tm); pillShow(); }
 function pillTip(html, ms = 4200) { PILL.tip = html; clearTimeout(PILL.tm); PILL.tm = setTimeout(() => { PILL.tip = ''; pillShow(); }, ms); pillShow(); }
 function chipsSet(list, sel, onPick) {
