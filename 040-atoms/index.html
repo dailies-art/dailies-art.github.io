@@ -41,6 +41,7 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #title h1{font-family:var(--serif);font-weight:400;font-size:clamp(76px,12vw,156px);line-height:.88;letter-spacing:-.01em;margin:.14em 0 .16em}
 #title p{font-size:15px;color:var(--mute);max-width:36ch;line-height:1.55}
 #title .hint{margin-top:16px;display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
+#title .hint .mo{display:none}@media (hover:hover) and (pointer:fine){#title .hint .mo{display:inline}#title .hint .tc{display:none}}
 #title .hint i{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 body.started #title{opacity:0;transform:translateY(12px)}body.started #title *{pointer-events:none!important}
@@ -88,9 +89,11 @@ body.watching .cor .row button.pt,body.watching #bHold{opacity:.4;pointer-events
 #table.open,#join.open{opacity:1;transform:none;pointer-events:auto}
 #table .k,#join .k{font:400 11px/1.2 var(--fell);letter-spacing:.18em;color:rgba(255,255,255,.62)}#table h2,#join h2{font:400 26px/1 var(--serif);margin:3px 30px 3px 0}#table .lead,#join .lead{font-size:13px;line-height:1.4;color:rgba(255,255,255,.8);margin-bottom:8px}
 #table .x,#join .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px}
-.ptab{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
-.ptab button{all:unset;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;align-content:center;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font:400 clamp(12px,3.6vw,17px)/1 var(--serif);color:rgba(255,255,255,.55);position:relative;min-width:0}
-.ptab button small{font:500 7.5px/1 var(--sans);opacity:.6;margin-bottom:1px}
+.ptab{display:grid;grid-template-columns:repeat(8,minmax(36px,1fr));gap:4px;max-width:420px}
+.ptab .fold{display:grid;place-items:center;font:400 10.5px/1.1 var(--fell);letter-spacing:.12em;color:rgba(255,255,255,.4);border:1px dashed rgba(255,255,255,.14);border-radius:6px}
+.ptab button::before{content:'';position:absolute;inset:-4px}
+.ptab button{all:unset;cursor:pointer;aspect-ratio:1;display:grid;place-items:center;align-content:center;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font:400 clamp(16px,4.6vw,20px)/1 var(--serif);color:rgba(255,255,255,.55);position:relative;min-width:0}
+.ptab button small{font:500 9px/1 var(--sans);opacity:.6;margin-bottom:1px}
 .ptab button.b{background:color-mix(in srgb,var(--c) 26%,rgba(12,18,34,.9));border-color:var(--c);color:#fff}
 .ptab button.cur{box-shadow:0 0 0 2px #f2c46c}.ptab button.off{opacity:.35;pointer-events:none}.ptab button.today::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#f2c46c;box-shadow:0 0 6px #f2c46c}
 #table .tdy{font-size:12.5px;color:rgba(255,255,255,.78);margin-top:10px;line-height:1.4}#table .tdy b{color:#f2c46c;font-weight:500}
@@ -156,7 +159,7 @@ body.watching .cor .row button.pt,body.watching #bHold{opacity:.4;pointer-events
   <div class="dater thump" aria-label="No. 040, 13 January 2027"><small>No.</small><b>040</b><small>13 Jan 2027</small></div>
   <h1>Atoms</h1>
   <p>Build the atoms that make you: hydrogen, carbon, nitrogen and oxygen. Join them into water, make light, and find where they came from.</p>
-  <div class="hint"><i></i>Pinch into the drop of water</div>
+  <div class="hint"><i></i><span class="tc">Pinch out on the drop to go in</span><span class="mo">Scroll or pinch out on the drop to go in</span></div>
 </section>
 <div id="cL" class="cor ui auto">
   <nav id="tools" class="pan" aria-label="The atom">
@@ -203,7 +206,7 @@ body.watching .cor .row button.pt,body.watching #bHold{opacity:.4;pointer-events
   <button class="x" aria-label="Close">×</button>
   <div class="k">Dailies · No. 040 · 13 January 2027</div>
   <h2>Atoms</h2>
-  <p>Four kinds of atom make about 96% of your body by mass: oxygen, carbon, hydrogen and nitrogen. Here you go down from a drop of water to one atom, build atoms proton by proton, join them, make light with them, and follow them from the stars to you.</p>
+  <p>Four kinds of atom make about 95% of your body by mass: oxygen, carbon, hydrogen and nitrogen. Here you go down from a drop of water to one atom, build atoms proton by proton, join them, make light with them, and follow them from the stars to you.</p>
   <h3>How to play</h3>
   <ul>
     <li><b>Go down:</b> pinch outwards (or scroll) on the drop, past a cell and its water, to one water molecule, then one of its hydrogen atoms. The ruler on the right counts the powers of ten.</li>
@@ -1069,8 +1072,14 @@ const bestN = Z => { const L = stableNs(Z); if (!L.length) return Math.round(Z *
 
 // ── the nucleus: protons and neutrons close-packed (a short relaxation: they push apart, a pull holds them together), each with its own small jostle
 const NUC = { list: [], seed: 1 };
+// two to four nucleons always sit as a 3D shape (a tilted pair, triangle or tetrahedron), never a line; touching spheres 1.92 apart
+const NUC_SMALL = (() => { const t = (v, ax, ay) => { let [x, y, z] = v; [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)]; [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)]; return [x, y, z]; };
+  const tri = [0, 1, 2].map(i => [Math.cos(i * 2.0944 + .5) * 1.1085, Math.sin(i * 2.0944 + .5) * 1.1085, 0]), k = 1.92 / (2 * Math.SQRT2), tet = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map(v => v.map(c => c * k));
+  return { 2: [[.96, 0, 0], [-.96, 0, 0]].map(v => t(v, .5, .7)), 3: tri.map(v => t(v, .75, .4)), 4: tet.map(v => t(v, .3, .25)) }; })();
 function nucRelax(L, it = 80) {
   const n = L.length; if (n < 2) { if (n) { L[0].x = L[0].y = L[0].z = 0; } return; }
+  if (NUC_SMALL[n]) { L.forEach((a, i) => { [a.x, a.y, a.z] = NUC_SMALL[n][i]; }); return; }
+  for (const a of L) { a.x += (Math.random() - .5) * .04; a.y += (Math.random() - .5) * .04; a.z += (Math.random() - .5) * .04; }   // a nudge, so a flat start never stays flat
   for (let k = 0; k < it; k++) {
     let cx = 0, cy = 0, cz = 0; for (const a of L) { cx += a.x; cy += a.y; cz += a.z; } cx /= n; cy /= n; cz /= n;
     for (const a of L) { a.x -= cx; a.y -= cy; a.z -= cz; const d = Math.hypot(a.x, a.y, a.z) || 1, f = .06 * Math.min(1, d); a.x -= a.x / d * f; a.y -= a.y / d * f; a.z -= a.z / d * f; }
@@ -1701,7 +1710,7 @@ for (const [sel, kind] of [['#bP', 'p'], ['#bN', 'n'], ['#bE', 'e']]) {
   b.addEventListener('pointermove', e => { if (!BTN || BTN.pid !== e.pointerId) return; const dx = e.clientX - BTN.x0, dy = e.clientY - BTN.y0; if (!BTN.moved && Math.hypot(dx, dy) > 10) BTN.moved = true; if (BTN.moved) ST.ghost = { kind, x: e.clientX - FXo, y: e.clientY - FYo - (e.pointerType === 'touch' ? 34 : 0), from: 'btn' }; });
   const up = e => { const B = BTN; if (!B || B.pid !== e.pointerId) return; BTN = null; noClick = performance.now(); const g = ST.ghost; ST.ghost = null;
     if (e.type === 'pointercancel') return;
-    if (ST.mode !== 'atom' || ST.meas.on) { flash(ST.mode === 'scale' ? 'Pinch into the drop first, down to one atom' : 'Finish this first, then build'); return; }
+    if (ST.mode !== 'atom' || ST.meas.on) { flash(ST.mode === 'scale' ? 'Pinch out on the drop first, down to one atom' : 'Finish this first, then build'); return; }
     if (!B.moved) { flyIn(kind); return; }
     const c = proj([0, 0, 0]); if (g && c && Math.hypot(g.x - c[0], g.y - c[1]) < Math.max(90, atomPx() * 1.05)) { addParticle(kind, B.id, [g.x - c[0], c[1] - g.y, .4]); } else { flash('Drop it in the middle of the atom'); } };
   b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
@@ -1775,10 +1784,12 @@ const STATS = { cards: new Set() };
 
 // ── the periodic table (fills in as you build) and the joins
 const TABLE = { open: false }, tableEl = $('#table');
+// the panel's table: only what the piece uses, 8 columns (groups 1, 2 and 13 to 18); row 4 is K, Ca, a folded Sc to Mn, then Fe
+const PT8 = z => z === 1 ? [0, 0] : z === 2 ? [0, 7] : z <= 10 ? [1, z - 3] : z <= 18 ? [2, z - 11] : z <= 20 ? [3, z - 19] : z === 26 ? [3, 5] : null;
 function tableRender() {
   const T = todayEl();
   let h = `<button class="x" aria-label="Close">×</button><div class="k">The table · ${[...FREE].filter(z => ST.built.has(z) || (NX && NX.isFound('el' + z))).length} of ${FREE.length} built</div><h2>Your periodic table</h2><p class="lead">Each atom you build fills its place. Tap a built one to bring it back; tap an empty one to build it.</p><div class="ptab">`;
-  for (let z = 1; z <= 26; z++) { const [r, k] = PT(z), E = ELEMENTS[z], b = ST.built.has(z) || (NX && NX.isFound('el' + z)), inFree = FREE.includes(z);
+  for (let z = 1; z <= 26; z++) { if (!PT8(z)) { if (z === 21) h += `<span class="fold" style="grid-row:4;grid-column:3 / 6" aria-hidden="true">Sc to Mn</span>`; continue; } const [r, k] = PT8(z), E = ELEMENTS[z], b = ST.built.has(z) || (NX && NX.isFound('el' + z)), inFree = FREE.includes(z);
     h += `<button data-z="${z}" style="grid-row:${r + 1};grid-column:${k + 1};--c:${E.c}" class="${b ? 'b' : ''}${z === ST.Z && ST.mode === 'atom' ? ' cur' : ''}${inFree ? '' : ' off'}${z === T.z ? ' today' : ''}" aria-label="${E.n}, ${z}${b ? ', built' : ''}"><small>${z}</small>${E.s}</button>`; }
   h += `</div><p class="tdy">Today: <b>${esc(T.name)}</b>, number ${T.z}. ${esc(T.why)}</p>`;
   tableEl.innerHTML = h; tableEl.querySelector('.x').onclick = e => { e.stopPropagation(); tableOpen(false); };
@@ -1936,10 +1947,10 @@ const molMove = () => { const m = ST.mol, s = molAt(), c = atC(); if (!m || !s |
 const colourName = nm => nm < 380 ? 'ultraviolet, too blue to see' : nm < 420 ? 'violet' : nm < 450 ? 'blue-violet' : nm < 495 ? 'blue-green' : nm < 570 ? 'green' : nm < 590 ? 'yellow' : nm < 620 ? 'orange' : 'red';
 
 const STEPS = [
-  { h: COARSE ? 'Pinch outwards on the drop of water to go in' : 'Scroll or pinch on the drop of water to go in', s: 'Down past a cell and the water inside it, to one water molecule and one of its atoms.',
+  { h: COARSE ? 'Pinch out on the drop to go in' : 'Scroll or pinch out on the drop to go in', s: 'Down past a cell and the water inside it, to one water molecule and one of its atoms.',
     enter: () => { if (ST.mode !== 'scale') toScale(-2.55); }, at: () => ST.mode === 'scale' ? { x: VW / 2 + FXo, y: CY + FYo, r: 46 } : null, move: 'tap',
     done: () => ST.arrived && ST.mode !== 'scale', doIt: () => autoZoom(),
-    tell: () => 'A drop 1 mm across holds about 3 million water molecules side by side. Each is 0.28 nm across: two hydrogens and an oxygen.' },
+    tell: () => 'A drop 1 mm across holds about 3.5 million water molecules side by side. Each is 0.28 nm across: two hydrogens and an oxygen.' },
   { get h() { return `Tap to find the electron: ${Math.min(20, ST.meas.count)} of 20 found`; }, s: 'Each tap measures where hydrogen’s electron is, and leaves a dot.', move: 'tap',
     enter: () => { if (ST.mode !== 'atom' || ST.Z !== 1) toAtom(1, 0, 1); measSet(1, 0, 0); ST.meas.on = true; setTools(); readout(); }, at: () => atC(60),
     done: () => ST.meas.count >= 20, doIt: () => { if (!ST.meas.on) { measSet(1, 0, 0); ST.meas.on = true; setTools(); } AUTO.meas = Math.max(AUTO.meas, 20 - ST.meas.count); },
@@ -1962,7 +1973,7 @@ const STEPS = [
     enter: () => { ensureAtom(); },
     done: () => ST.built.has(6) && ST.built.has(7) && ST.built.has(8), doIt: () => { const z = four(); if (z) { ensureAtom(); autoBuild(z); } },
     leave: () => NX.status(''),
-    tell: () => 'With hydrogen, these make about 96% of you by mass: oxygen 65%, carbon 18.5%, hydrogen 9.5% and nitrogen 2.6%.' },
+    tell: () => 'With hydrogen, these make about 95% of you by mass: oxygen 65%, carbon 18.5%, hydrogen 9.5% and nitrogen 2.6%.' },
   { h: 'Drag two hydrogens to the oxygen', s: 'Drag each hydrogen in to the oxygen in the middle. Their clouds merge as they share electrons.', at: molAt, get move() { return molMove(); },
     enter: () => { if (!(ST.mode === 'mol' && ST.mol && ST.mol.id === 'water' && !ST.mol.done)) toMol('water', { midN: 8 }); },
     done: () => !!ST.made.water, doIt: () => { autoMol(); setTimeout(autoMol, 1100); },
@@ -1993,7 +2004,7 @@ const GOALS = [
   { id: 'quarks', group: 'The atom', name: 'Quarks', h: 'Inside the nucleus, tap a proton or a neutron', pts: 1, done: () => STATS.cards.has('proton') || STATS.cards.has('neutron') || STATS.cards.has('quarks'), hint: () => ({ at: () => atC(40), move: 'tap', doIt: () => { if (ST.mode !== 'inside') { ensureAtom(); toInside(); } openCard('quarks'); } }) },
   { id: 'm2s', group: 'The atom', name: 'The 2s cloud', h: 'Measure the 2s cloud: 50 taps, or hold', pts: 2, done: () => !!ST.measDone['2s'], hint: measHint(2, 0) },
   { id: 'm2p', group: 'The atom', name: 'The 2p cloud', h: 'Measure the 2p cloud: 50 taps, or hold', pts: 2, done: () => !!ST.measDone['2p'], hint: measHint(2, 1) },
-  ...[[1, 'Pinch into the drop, down to one hydrogen atom'], [6, null], [7, null], [8, null]].map(([z, h]) => ({ id: 'el' + z, group: 'Your four', name: ELEMENTS[z].n, get h() { return h || buildLine(z); }, pts: 2, done: () => ST.built.has(z), hint: () => z === 1 ? { at: () => ST.mode === 'scale' ? { x: VW / 2 + FXo, y: CY + FYo, r: 46 } : atC(), move: 'tap', doIt: () => { if (ST.mode === 'scale') autoZoom(); else { ensureAtom(); autoBuild(1); } } } : buildHint(z) })),
+  ...[[1, 'Pinch out on the drop, down to one hydrogen atom'], [6, null], [7, null], [8, null]].map(([z, h]) => ({ id: 'el' + z, group: 'Your four', name: ELEMENTS[z].n, get h() { return h || buildLine(z); }, pts: 2, done: () => ST.built.has(z), hint: () => z === 1 ? { at: () => ST.mode === 'scale' ? { x: VW / 2 + FXo, y: CY + FYo, r: 46 } : atC(), move: 'tap', doIt: () => { if (ST.mode === 'scale') autoZoom(); else { ensureAtom(); autoBuild(1); } } } : buildHint(z) })),
   ...['water', 'co2', 'ch4', 'nh3', 'o2', 'n2', 'h2', 'salt'].map(id => ({ id, group: 'Joining', name: MOLS[id].n, h: id === 'salt' ? 'Join sodium to chlorine: make salt' : `Join atoms into ${MOLS[id].n.toLowerCase()}, ${MOLS[id].f}`, pts: id === 'salt' || id === 'water' ? 2 : 1, done: () => !!ST.made[id], hint: molHint(id) })),
   ...[3, 4, 5, 6].map(n => ({ id: 'l' + n, group: 'Light', name: `${Math.round(BALMER[n])} nm, ${colourName(BALMER[n])}`, h: n === 3 ? 'In Light, hold a moment: give off red light' : `In Light, hold longer: give off ${Math.round(BALMER[n])} nm, ${colourName(BALMER[n])}`, pts: n === 6 ? 2 : 1, done: () => ST.light.seen.has(n), hint: lightHint(n) })),
   { id: 'flame', group: 'Labs', name: 'Flame test', h: 'Open Labs: guess a flame’s colour, then test it', pts: 3, done: () => (LAB.tested || new Set()).size >= 1, hint: () => ({ at: () => btnAt('#bLabs') || btnAt('#bMenu'), move: 'tap', doIt: () => labStart('flame') }) },
