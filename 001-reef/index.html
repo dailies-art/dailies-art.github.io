@@ -220,10 +220,34 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 @media (max-width:820px),(max-height:560px){body:has(#info.open) .cor{opacity:0;pointer-events:none}body:has(#info.open) .cor *{pointer-events:none}}
 #frame{transition:none}body.panned{background:#04202f}
 #fail{display:none}#loader.fail #fail{display:block}#loader.fail .lw>*:not(#fail){display:none}#fail button{all:unset;cursor:pointer;margin-top:18px;min-height:44px;padding:0 22px;display:inline-flex;align-items:center;border-radius:999px;background:#ffd88a;color:#03202a;font-weight:500}
+/* Keep the coral alive (D-028): the play kit's line, the heat strip, the lens overlay and the list's reef pages */
+:root{--nx-panel:rgba(5,20,30,.9);--nx-panel-solid:rgb(5,20,30)}
+#pathFx{position:absolute;left:0;top:0;pointer-events:none}
+body:has(#card.open) #nx,body:has(#quest.on) #nx,body:has(#foodbar.open) #nx,body:has(#dive.open) #nx,body:has(#where.open) #nx,body:has(#info.open) #nx{opacity:0}
+body:has(#card.open) #nx *,body:has(#quest.on) #nx *,body:has(#foodbar.open) #nx *,body:has(#dive.open) #nx *,body:has(#where.open) #nx *,body:has(#info.open) #nx *{pointer-events:none!important}
+body.reef-free .nx-n{display:none}
+.cor button.glow{border-color:#ffd88a!important;box-shadow:0 0 0 2px rgba(255,216,138,.55),0 0 18px rgba(255,216,138,.6)}
+.nx-stat:has(#pTemp){padding:8px 12px 8px;width:min(350px,100%)}.nx-stat:has(#pTemp.glow){border-color:#ffd88a;animation:nxg 1.6s infinite}
+#pTemp .pt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mute)}
+#pTemp .pt-h b{font:400 18px/1.1 var(--serif);color:var(--ink)}
+#pTemp input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:transparent;cursor:pointer}
+#pTemp input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#4fb6d8,#f0c070 45%,#e8704a)}
+#pTemp input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#4fb6d8,#f0c070 45%,#e8704a)}
+#pTemp input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:3px solid #ffd88a;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#pTemp input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #ffd88a}
+#pTemp .pt-w{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:0 13px 0 calc(13px + (100% - 26px) / 16)}
+#pTemp .pt-w i{height:9px;border-radius:2px;border:1px solid rgba(255,255,255,.35)}#pTemp .pt-w i.on{background:#f0a050;border-color:#f0a050}
+#pTemp .pt-s{font-size:11px;line-height:1.3;color:var(--mute);margin-top:5px}
+#nxList .cnt,#nxList .lock,#nxList>h3,#nxList>.row:has([data-door]){display:none}
+#nxList .rf h3{margin:16px 0 4px}#nxList .rf p{margin:0;font-size:13.5px;line-height:1.5;color:rgba(238,248,255,.86)}#nxList .rf p a,#nxSheet .psrc a{color:var(--mute);font-size:12px}
+#nxSheet .psrc{font-size:12px;color:var(--mute)}
+#nxList a.rdoor{display:grid;gap:2px;box-sizing:border-box;width:100%;margin-top:7px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:var(--ink);text-decoration:none;min-height:44px}
+#nxList a.rdoor b{font:400 19px/1.1 var(--serif)}#nxList a.rdoor b span{font:400 11px/1 'IM Fell English SC',var(--serif);letter-spacing:.14em;color:var(--mute);margin-left:6px}#nxList a.rdoor small{font-size:12.5px;color:rgba(238,248,255,.72)}
+#nxList .rf .row{margin-top:14px}
 </style>
 </head>
 <body>
-<div id="frame"><canvas id="scene" role="img" aria-label="An animated reef aquarium with tropical fish. Click or tap to feed them."></canvas></div>
+<div id="frame"><canvas id="scene" role="img" aria-label="An animated reef aquarium with tropical fish. Click or tap to feed them."></canvas><canvas id="pathFx" aria-hidden="true"></canvas></div>
 
 <div id="loader" class="on" aria-live="polite" aria-label="Loading">
   <div class="lw">
@@ -242,8 +266,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 <section id="title" class="ui">
   <div class="dater thump" aria-label="No. 001, 5 December 2026"><small>No.</small><b>001</b><small>5 Dec 2026</small></div>
   <h1>Reef</h1>
-  <p>A living aquarium, grown from code. Thirty-odd residents and the occasional visitor.</p>
-  <div class="hint"><i></i>Tap a creature or coral to meet it · tap the water to feed</div>
+  <p>Corals are animals that farm sunlight. Keep your reef alive.</p>
+  <div class="hint"><i></i>Tap the glowing coral to meet it</div>
 </section>
 
 <div id="cL" class="cor ui auto">
@@ -264,6 +288,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 <div id="cR" class="cor ui auto">
   <nav id="dock" class="pan" aria-label="Menu">
     <button id="bSound" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span class="t">Sound<kbd>S</kbd></span></button>
+    <button data-x id="bWatch" aria-label="Just watch: the coral path plays itself"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span class="t">Just watch<kbd>W</kbd></span></button>
+    <button id="bFeel" aria-pressed="true" aria-label="Touch feedback" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9v6M21 9v6"/></svg><span class="t">Touch feedback</span></button>
     <button data-x id="bPhoto" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Save a photo<kbd>P</kbd></span></button>
     <button data-x id="bRec" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
     <button data-x id="bInfo" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
@@ -347,6 +373,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Below about 20 m the surface, sun rays and dancing caustics fade out, and the dive light brings colour back wherever you point it. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
     <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and fish of the twilight zone join the cast: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
     <li><b>Feeding.</b> Five foods sink in different ways: flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favourites, so what you drop decides who comes.</li>
+    <li><b>Keep the coral alive.</b> A short path opens the piece: meet a coral, shade its sun, guess, warm the sea and cool it, say it back, and plant a piece. The lens draws one polyp with the algae living in it; they make its food while the light is on, leave when the water stays too warm, and drift back as it cools. The coral turns white through the same heat model as Depth and heat. Just watch (W) plays it hands-free.</li>
     <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and Spot it sets you questions to answer by tapping. A wrong tap gets a clue.</li>
     <li><b>Synthesised sound.</b> Slow water with a swell passing overhead, bubbles beside your ear, the tiny ticks of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song a long way off, all kept soft and generated live with the Web Audio API. Best with headphones. No recordings are used.</li>
     <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
@@ -355,6 +382,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <ul>
     <li>All the fish of a region swim in one small patch at once, and the day and night casts swap over in seconds.</li>
     <li>Heat stress, bleaching and recovery take weeks to years on a real reef. Here the years pass in seconds.</li>
+    <li>The polyp in the lens is drawn far larger than life: a real one is a few millimetres across, and its algae are far too small and too many to draw one by one.</li>
     <li>Feeding is an aquarium game. On a real reef, never feed the fish: it changes how they behave and what they eat.</li>
     <li>Card sizes are mostly the largest recorded. Most animals you meet are smaller.</li>
     <li>Spot it asks for one kind of answer; real animals have more exceptions than a quiz can hold.</li>
@@ -366,6 +394,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Flakes · pellets · mysis · nori · krill</dd>
     <dt><kbd>C</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Creature guide · flip through</dd>
     <dt><kbd>G</kbd></dt><dd>Spot it: a question to answer by tapping</dd>
+    <dt><kbd>W</kbd> <kbd>K</kbd></dt><dd>Just watch the coral path · why reefs matter and where next</dd>
     <dt><kbd>M</kbd></dt><dd>Choose your local reef</dd>
     <dt>Fast swipe</dt><dd>Startle the fish (watch the puffer)</dd>
     <dt>Hold still</dt><dd>Curious fish come and look</dd>
@@ -380,7 +409,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <p style="margin-top:14px">Photos are saved as postcards; press <kbd>H</kbd> first for a clean frame. Add <code>?frame=4x5</code> or <code>?frame=9x16</code> to the address for Instagram-shaped framing. If your device asks for reduced motion, everything moves more slowly.</p>
   <h3>Sources</h3>
   <p>Each card’s size, range and IUCN status follow the species’ FishBase or SeaLifeBase page and the IUCN Red List; a named study backs each surprising claim. The numbers in brackets on a card point here. Lines marked “not yet checked” have no source yet.</p>
-  <ol class="srcs" id="iSrc"><li><a href="https://www.iucnredlist.org/" target="_blank" rel="noopener">IUCN Red List of Threatened Species, version 2025-2: category and year of each assessment as shown on the species’ FishBase or SeaLifeBase page.</a></li><li><a href="https://doi.org/10.2305/IUCN.UK.2025-2.RLTS.T4615A285108125.en" target="_blank" rel="noopener">Wallace, B.P. &amp; Broderick, A.C. 2025. Chelonia mydas. The IUCN Red List of Threatened Species 2025: e.T4615A285108125.</a></li><li><a href="https://coralreefwatch.noaa.gov/product/5km/methodology.php" target="_blank" rel="noopener">NOAA Coral Reef Watch. Methodology, Product Description, and Data Availability of NOAA Coral Reef Watch's Version 3.1 Daily Global 5km Satellite Coral Bleaching Heat Stress Monitoring Products.</a></li><li><a href="https://doi.org/10.1371/journal.pbio.3000021" target="_blank" rel="noopener">Kohda, M., Hotta, T., Takeyama, T., Awata, S., Tanaka, H., Asai, J. &amp; Jordan, A.L. 2019. If a fish can pass the mark test, what are the implications for consciousness and self-awareness testing in animals? PLOS Biology 17(2): e3000021.</a></li><li><a href="https://doi.org/10.3354/meps130061" target="_blank" rel="noopener">Grutter, A.S. 1996. Parasite removal rates by the cleaner wrasse Labroides dimidiatus. Marine Ecology Progress Series 130:61-70.</a></li><li><a href="https://doi.org/10.1007/s00227-008-1014-z" target="_blank" rel="noopener">McMurray, S.E., Blum, J.E. &amp; Pawlik, J.R. 2008. Redwood of the reef: growth and age of the giant barrel sponge Xestospongia muta in the Florida Keys. Marine Biology 155:159-171.</a></li><li><a href="https://doi.org/10.1130/G36623.1" target="_blank" rel="noopener">Perry, C.T., Kench, P.S., O'Leary, M.J., Morgan, K.M. &amp; Januchowski-Hartley, F. 2015. Linking reef ecology to island building: Parrotfish identified as major producers of island-building sediment in the Maldives. Geology 43(6):503-506.</a></li><li><a href="https://doi.org/10.4319/lo.1985.30.1.0157" target="_blank" rel="noopener">Meyer, J.L. &amp; Schultz, E.T. 1985. Tissue condition and growth rate of corals associated with schooling fish. Limnology and Oceanography 30(1):157-166.</a></li><li><a href="https://doi.org/10.1126/science.aan8048" target="_blank" rel="noopener">Hughes, T.P., Anderson, K.D., Connolly, S.R., Heron, S.F., et al. 2018. Spatial and temporal patterns of mass bleaching of corals in the Anthropocene. Science 359(6371):80-83.</a></li><li><a href="https://blogs.ifas.ufl.edu/news/2016/07/20/finding-dory-ufifas-researchers-find-first-ever-method-to-farm-pacific-blue-tang/" target="_blank" rel="noopener">UF/IFAS News. Finding Dory: UF/IFAS researchers find first-ever method to farm Pacific Blue Tang. 19-20 July 2016.</a></li><li><a href="https://doi.org/10.1126/science.226.4672.335" target="_blank" rel="noopener">Lessios, H.A., Robertson, D.R. &amp; Cubit, J.D. 1984. Spread of Diadema mass mortality through the Caribbean. Science 226(4672):335-337.</a></li><li><a href="https://doi.org/10.1038/s41598-020-61238-1" target="_blank" rel="noopener">Lasker, H.R., Martínez-Quintana, Á., Bramanti, L. &amp; Edmunds, P.J. 2020. Resilience of octocoral forests to catastrophic storms. Scientific Reports 10:4286.</a></li><li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5215494/" target="_blank" rel="noopener">Riofrío-Lazo, M., Arreguín-Sánchez, F. &amp; Páez-Rosas, D. 2017. Population abundance of the endangered Galapagos sea lion Zalophus wollebaeki in the southeastern Galapagos archipelago. PLOS ONE 12(1):e0168829.</a></li><li><a href="https://en.wikipedia.org/wiki/Octopus_cyanea" target="_blank" rel="noopener">Wikipedia: Octopus cyanea (arms to at least 80 cm).</a></li><li><a href="https://iucn.org/node/45130" target="_blank" rel="noopener">IUCN. Green turtle recovers to Least Concern on the IUCN Red List. Press release, 10 October 2025.</a></li><li><a href="https://www.fisheries.noaa.gov/species/green-turtle" target="_blank" rel="noopener">NOAA Fisheries. Green turtle (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/staghorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Staghorn coral (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/elkhorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Elkhorn coral (species page).</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-ocellaris.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion ocellaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paracanthurus-hepatus.html" target="_blank" rel="noopener">FishBase: <i>Paracanthurus hepatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-flavescens.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma flavescens</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-viridis.html" target="_blank" rel="noopener">FishBase: <i>Chromis viridis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Heniochus-intermedius.html" target="_blank" rel="noopener">FishBase: <i>Heniochus intermedius</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zanclus-cornutus.html" target="_blank" rel="noopener">FishBase: <i>Zanclus cornutus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chelmon-rostratus.html" target="_blank" rel="noopener">FishBase: <i>Chelmon rostratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Diodon-holocanthus.html" target="_blank" rel="noopener">FishBase: <i>Diodon holocanthus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-loreto.html" target="_blank" rel="noopener">FishBase: <i>Gramma loreto</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Entacmaea-quadricolor.html" target="_blank" rel="noopener">SeaLifeBase: <i>Entacmaea quadricolor</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-melanopterus.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus melanopterus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Blacktip_reef_shark" target="_blank" rel="noopener">Wikipedia: Blacktip reef shark (gestation, citing Lyle 1987 and Porcher 2005).</a></li><li><a href="https://www.sealifebase.se/summary/Chelonia-mydas.html" target="_blank" rel="noopener">SeaLifeBase: <i>Chelonia mydas</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-narinari.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus narinari</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Aurelia-aurita.html" target="_blank" rel="noopener">SeaLifeBase: <i>Aurelia aurita</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pseudanthias-squamipinnis.html" target="_blank" rel="noopener">FishBase: <i>Pseudanthias squamipinnis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-bicinctus.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion bicinctus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-xanthurum.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma xanthurum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-semilarvatus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon semilarvatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-achilles.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus achilles</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-triostegus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus triostegus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-miliaris.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon miliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-ciliaris.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus ciliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-coeruleus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus coeruleus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-saxatilis.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf saxatilis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-troschelii.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf troschelii</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-capistratus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon capistratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-passer.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus passer</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Prionurus-punctatus.html" target="_blank" rel="noopener">FishBase: <i>Prionurus punctatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Johnrandallia-nigrirostris.html" target="_blank" rel="noopener">FishBase: <i>Johnrandallia nigrirostris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Triaenodon-obesus.html" target="_blank" rel="noopener">FishBase: <i>Triaenodon obesus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-perezi.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus perezi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-ocellatus.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus ocellatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-laticeps.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus laticeps</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Heteractis_magnifica" target="_blank" rel="noopener">Wikipedia: Heteractis magnifica.</a></li><li><a href="https://en.wikipedia.org/wiki/Condylactis_gigantea" target="_blank" rel="noopener">Wikipedia: Condylactis gigantea.</a></li><li><a href="https://www.fishbase.se/summary/Nemateleotris-helfrichi.html" target="_blank" rel="noopener">FishBase: <i>Nemateleotris helfrichi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-lamarck.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus lamarck</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-caudovittatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus caudovittatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-personatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus personatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Apolemichthys-arcuatus.html" target="_blank" rel="noopener">FishBase: <i>Apolemichthys arcuatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Liopropoma-carmabi.html" target="_blank" rel="noopener">FishBase: <i>Liopropoma carmabi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-melacara.html" target="_blank" rel="noopener">FishBase: <i>Gramma melacara</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Ogcocephalus-darwini.html" target="_blank" rel="noopener">FishBase: <i>Ogcocephalus darwini</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-dimidiatus.html" target="_blank" rel="noopener">FishBase: <i>Labroides dimidiatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-phthirophagus.html" target="_blank" rel="noopener">FishBase: <i>Labroides phthirophagus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Elacatinus-evelynae.html" target="_blank" rel="noopener">FishBase: <i>Elacatinus evelynae</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chlorurus-spilurus.html" target="_blank" rel="noopener">FishBase: <i>Chlorurus spilurus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Scarus-ferrugineus.html" target="_blank" rel="noopener">FishBase: <i>Scarus ferrugineus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sparisoma-viride.html" target="_blank" rel="noopener">FishBase: <i>Sparisoma viride</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-aculeatus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus aculeatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-assasi.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus assasi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-rectangulus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus rectangulus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-sohal.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus sohal</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-duperrey.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma duperrey</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Haemulon-flavolineatum.html" target="_blank" rel="noopener">FishBase: <i>Haemulon flavolineatum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-cyanea.html" target="_blank" rel="noopener">FishBase: <i>Chromis cyanea</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-lucasanum.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma lucasanum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Cirrhitus-rivulatus.html" target="_blank" rel="noopener">FishBase: <i>Cirrhitus rivulatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paranthias-colonus.html" target="_blank" rel="noopener">FishBase: <i>Paranthias colonus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Synchiropus-splendidus.html" target="_blank" rel="noopener">FishBase: <i>Synchiropus splendidus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sargocentron-diadema.html" target="_blank" rel="noopener">FishBase: <i>Sargocentron diadema</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Myripristis-murdjan.html" target="_blank" rel="noopener">FishBase: <i>Myripristis murdjan</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pristiapogon-kallopterus.html" target="_blank" rel="noopener">FishBase: <i>Pristiapogon kallopterus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gymnothorax-javanicus.html" target="_blank" rel="noopener">FishBase: <i>Gymnothorax javanicus</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Octopus-cyanea.html" target="_blank" rel="noopener">SeaLifeBase: <i>Octopus cyanea</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Panulirus-argus.html" target="_blank" rel="noopener">SeaLifeBase: <i>Panulirus argus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Galápagos_sea_lion" target="_blank" rel="noopener">Wikipedia: Galápagos sea lion.</a></li><li><a href="https://www.fishbase.se/summary/Sphyrna-lewini.html" target="_blank" rel="noopener">FishBase: <i>Sphyrna lewini</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora" target="_blank" rel="noopener">Wikipedia: Acropora.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora_hyacinthus" target="_blank" rel="noopener">Wikipedia: Acropora hyacinthus.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_lobata" target="_blank" rel="noopener">Wikipedia: Porites lobata.</a></li><li><a href="https://en.wikipedia.org/wiki/Platygyra" target="_blank" rel="noopener">Wikipedia: Platygyra.</a></li><li><a href="https://en.wikipedia.org/wiki/Montipora" target="_blank" rel="noopener">Wikipedia: Montipora.</a></li><li><a href="https://en.wikipedia.org/wiki/Sarcophyton_(coral)" target="_blank" rel="noopener">Wikipedia: Sarcophyton (coral).</a></li><li><a href="https://en.wikipedia.org/wiki/Gorgonia_ventalina" target="_blank" rel="noopener">Wikipedia: Gorgonia ventalina.</a></li><li><a href="https://en.wikipedia.org/wiki/Plexaura" target="_blank" rel="noopener">Wikipedia: Plexaura.</a></li><li><a href="https://www.sealifebase.se/summary/Xestospongia-muta.html" target="_blank" rel="noopener">SeaLifeBase: <i>Xestospongia muta</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Diadema_antillarum" target="_blank" rel="noopener">Wikipedia: Diadema antillarum.</a></li><li><a href="https://en.wikipedia.org/wiki/Pocillopora_meandrina" target="_blank" rel="noopener">Wikipedia: Pocillopora meandrina.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_compressa" target="_blank" rel="noopener">Wikipedia: Porites compressa.</a></li><li><a href="https://en.wikipedia.org/wiki/Tubastraea_coccinea" target="_blank" rel="noopener">Wikipedia: Tubastraea coccinea.</a></li></ol>
+  <ol class="srcs" id="iSrc"><li><a href="https://www.iucnredlist.org/" target="_blank" rel="noopener">IUCN Red List of Threatened Species, version 2025-2: category and year of each assessment as shown on the species’ FishBase or SeaLifeBase page.</a></li><li><a href="https://doi.org/10.2305/IUCN.UK.2025-2.RLTS.T4615A285108125.en" target="_blank" rel="noopener">Wallace, B.P. &amp; Broderick, A.C. 2025. Chelonia mydas. The IUCN Red List of Threatened Species 2025: e.T4615A285108125.</a></li><li><a href="https://coralreefwatch.noaa.gov/product/5km/methodology.php" target="_blank" rel="noopener">NOAA Coral Reef Watch. Methodology, Product Description, and Data Availability of NOAA Coral Reef Watch's Version 3.1 Daily Global 5km Satellite Coral Bleaching Heat Stress Monitoring Products.</a></li><li><a href="https://doi.org/10.1371/journal.pbio.3000021" target="_blank" rel="noopener">Kohda, M., Hotta, T., Takeyama, T., Awata, S., Tanaka, H., Asai, J. &amp; Jordan, A.L. 2019. If a fish can pass the mark test, what are the implications for consciousness and self-awareness testing in animals? PLOS Biology 17(2): e3000021.</a></li><li><a href="https://doi.org/10.3354/meps130061" target="_blank" rel="noopener">Grutter, A.S. 1996. Parasite removal rates by the cleaner wrasse Labroides dimidiatus. Marine Ecology Progress Series 130:61-70.</a></li><li><a href="https://doi.org/10.1007/s00227-008-1014-z" target="_blank" rel="noopener">McMurray, S.E., Blum, J.E. &amp; Pawlik, J.R. 2008. Redwood of the reef: growth and age of the giant barrel sponge Xestospongia muta in the Florida Keys. Marine Biology 155:159-171.</a></li><li><a href="https://doi.org/10.1130/G36623.1" target="_blank" rel="noopener">Perry, C.T., Kench, P.S., O'Leary, M.J., Morgan, K.M. &amp; Januchowski-Hartley, F. 2015. Linking reef ecology to island building: Parrotfish identified as major producers of island-building sediment in the Maldives. Geology 43(6):503-506.</a></li><li><a href="https://doi.org/10.4319/lo.1985.30.1.0157" target="_blank" rel="noopener">Meyer, J.L. &amp; Schultz, E.T. 1985. Tissue condition and growth rate of corals associated with schooling fish. Limnology and Oceanography 30(1):157-166.</a></li><li><a href="https://doi.org/10.1126/science.aan8048" target="_blank" rel="noopener">Hughes, T.P., Anderson, K.D., Connolly, S.R., Heron, S.F., et al. 2018. Spatial and temporal patterns of mass bleaching of corals in the Anthropocene. Science 359(6371):80-83.</a></li><li><a href="https://blogs.ifas.ufl.edu/news/2016/07/20/finding-dory-ufifas-researchers-find-first-ever-method-to-farm-pacific-blue-tang/" target="_blank" rel="noopener">UF/IFAS News. Finding Dory: UF/IFAS researchers find first-ever method to farm Pacific Blue Tang. 19-20 July 2016.</a></li><li><a href="https://doi.org/10.1126/science.226.4672.335" target="_blank" rel="noopener">Lessios, H.A., Robertson, D.R. &amp; Cubit, J.D. 1984. Spread of Diadema mass mortality through the Caribbean. Science 226(4672):335-337.</a></li><li><a href="https://doi.org/10.1038/s41598-020-61238-1" target="_blank" rel="noopener">Lasker, H.R., Martínez-Quintana, Á., Bramanti, L. &amp; Edmunds, P.J. 2020. Resilience of octocoral forests to catastrophic storms. Scientific Reports 10:4286.</a></li><li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5215494/" target="_blank" rel="noopener">Riofrío-Lazo, M., Arreguín-Sánchez, F. &amp; Páez-Rosas, D. 2017. Population abundance of the endangered Galapagos sea lion Zalophus wollebaeki in the southeastern Galapagos archipelago. PLOS ONE 12(1):e0168829.</a></li><li><a href="https://en.wikipedia.org/wiki/Octopus_cyanea" target="_blank" rel="noopener">Wikipedia: Octopus cyanea (arms to at least 80 cm).</a></li><li><a href="https://iucn.org/node/45130" target="_blank" rel="noopener">IUCN. Green turtle recovers to Least Concern on the IUCN Red List. Press release, 10 October 2025.</a></li><li><a href="https://www.fisheries.noaa.gov/species/green-turtle" target="_blank" rel="noopener">NOAA Fisheries. Green turtle (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/staghorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Staghorn coral (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/elkhorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Elkhorn coral (species page).</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-ocellaris.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion ocellaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paracanthurus-hepatus.html" target="_blank" rel="noopener">FishBase: <i>Paracanthurus hepatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-flavescens.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma flavescens</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-viridis.html" target="_blank" rel="noopener">FishBase: <i>Chromis viridis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Heniochus-intermedius.html" target="_blank" rel="noopener">FishBase: <i>Heniochus intermedius</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zanclus-cornutus.html" target="_blank" rel="noopener">FishBase: <i>Zanclus cornutus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chelmon-rostratus.html" target="_blank" rel="noopener">FishBase: <i>Chelmon rostratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Diodon-holocanthus.html" target="_blank" rel="noopener">FishBase: <i>Diodon holocanthus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-loreto.html" target="_blank" rel="noopener">FishBase: <i>Gramma loreto</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Entacmaea-quadricolor.html" target="_blank" rel="noopener">SeaLifeBase: <i>Entacmaea quadricolor</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-melanopterus.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus melanopterus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Blacktip_reef_shark" target="_blank" rel="noopener">Wikipedia: Blacktip reef shark (gestation, citing Lyle 1987 and Porcher 2005).</a></li><li><a href="https://www.sealifebase.se/summary/Chelonia-mydas.html" target="_blank" rel="noopener">SeaLifeBase: <i>Chelonia mydas</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-narinari.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus narinari</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Aurelia-aurita.html" target="_blank" rel="noopener">SeaLifeBase: <i>Aurelia aurita</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pseudanthias-squamipinnis.html" target="_blank" rel="noopener">FishBase: <i>Pseudanthias squamipinnis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-bicinctus.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion bicinctus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-xanthurum.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma xanthurum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-semilarvatus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon semilarvatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-achilles.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus achilles</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-triostegus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus triostegus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-miliaris.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon miliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-ciliaris.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus ciliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-coeruleus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus coeruleus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-saxatilis.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf saxatilis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-troschelii.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf troschelii</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-capistratus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon capistratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-passer.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus passer</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Prionurus-punctatus.html" target="_blank" rel="noopener">FishBase: <i>Prionurus punctatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Johnrandallia-nigrirostris.html" target="_blank" rel="noopener">FishBase: <i>Johnrandallia nigrirostris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Triaenodon-obesus.html" target="_blank" rel="noopener">FishBase: <i>Triaenodon obesus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-perezi.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus perezi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-ocellatus.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus ocellatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-laticeps.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus laticeps</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Heteractis_magnifica" target="_blank" rel="noopener">Wikipedia: Heteractis magnifica.</a></li><li><a href="https://en.wikipedia.org/wiki/Condylactis_gigantea" target="_blank" rel="noopener">Wikipedia: Condylactis gigantea.</a></li><li><a href="https://www.fishbase.se/summary/Nemateleotris-helfrichi.html" target="_blank" rel="noopener">FishBase: <i>Nemateleotris helfrichi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-lamarck.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus lamarck</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-caudovittatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus caudovittatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-personatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus personatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Apolemichthys-arcuatus.html" target="_blank" rel="noopener">FishBase: <i>Apolemichthys arcuatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Liopropoma-carmabi.html" target="_blank" rel="noopener">FishBase: <i>Liopropoma carmabi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-melacara.html" target="_blank" rel="noopener">FishBase: <i>Gramma melacara</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Ogcocephalus-darwini.html" target="_blank" rel="noopener">FishBase: <i>Ogcocephalus darwini</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-dimidiatus.html" target="_blank" rel="noopener">FishBase: <i>Labroides dimidiatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-phthirophagus.html" target="_blank" rel="noopener">FishBase: <i>Labroides phthirophagus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Elacatinus-evelynae.html" target="_blank" rel="noopener">FishBase: <i>Elacatinus evelynae</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chlorurus-spilurus.html" target="_blank" rel="noopener">FishBase: <i>Chlorurus spilurus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Scarus-ferrugineus.html" target="_blank" rel="noopener">FishBase: <i>Scarus ferrugineus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sparisoma-viride.html" target="_blank" rel="noopener">FishBase: <i>Sparisoma viride</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-aculeatus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus aculeatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-assasi.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus assasi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-rectangulus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus rectangulus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-sohal.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus sohal</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-duperrey.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma duperrey</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Haemulon-flavolineatum.html" target="_blank" rel="noopener">FishBase: <i>Haemulon flavolineatum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-cyanea.html" target="_blank" rel="noopener">FishBase: <i>Chromis cyanea</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-lucasanum.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma lucasanum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Cirrhitus-rivulatus.html" target="_blank" rel="noopener">FishBase: <i>Cirrhitus rivulatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paranthias-colonus.html" target="_blank" rel="noopener">FishBase: <i>Paranthias colonus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Synchiropus-splendidus.html" target="_blank" rel="noopener">FishBase: <i>Synchiropus splendidus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sargocentron-diadema.html" target="_blank" rel="noopener">FishBase: <i>Sargocentron diadema</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Myripristis-murdjan.html" target="_blank" rel="noopener">FishBase: <i>Myripristis murdjan</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pristiapogon-kallopterus.html" target="_blank" rel="noopener">FishBase: <i>Pristiapogon kallopterus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gymnothorax-javanicus.html" target="_blank" rel="noopener">FishBase: <i>Gymnothorax javanicus</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Octopus-cyanea.html" target="_blank" rel="noopener">SeaLifeBase: <i>Octopus cyanea</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Panulirus-argus.html" target="_blank" rel="noopener">SeaLifeBase: <i>Panulirus argus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Galápagos_sea_lion" target="_blank" rel="noopener">Wikipedia: Galápagos sea lion.</a></li><li><a href="https://www.fishbase.se/summary/Sphyrna-lewini.html" target="_blank" rel="noopener">FishBase: <i>Sphyrna lewini</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora" target="_blank" rel="noopener">Wikipedia: Acropora.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora_hyacinthus" target="_blank" rel="noopener">Wikipedia: Acropora hyacinthus.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_lobata" target="_blank" rel="noopener">Wikipedia: Porites lobata.</a></li><li><a href="https://en.wikipedia.org/wiki/Platygyra" target="_blank" rel="noopener">Wikipedia: Platygyra.</a></li><li><a href="https://en.wikipedia.org/wiki/Montipora" target="_blank" rel="noopener">Wikipedia: Montipora.</a></li><li><a href="https://en.wikipedia.org/wiki/Sarcophyton_(coral)" target="_blank" rel="noopener">Wikipedia: Sarcophyton (coral).</a></li><li><a href="https://en.wikipedia.org/wiki/Gorgonia_ventalina" target="_blank" rel="noopener">Wikipedia: Gorgonia ventalina.</a></li><li><a href="https://en.wikipedia.org/wiki/Plexaura" target="_blank" rel="noopener">Wikipedia: Plexaura.</a></li><li><a href="https://www.sealifebase.se/summary/Xestospongia-muta.html" target="_blank" rel="noopener">SeaLifeBase: <i>Xestospongia muta</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Diadema_antillarum" target="_blank" rel="noopener">Wikipedia: Diadema antillarum.</a></li><li><a href="https://en.wikipedia.org/wiki/Pocillopora_meandrina" target="_blank" rel="noopener">Wikipedia: Pocillopora meandrina.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_compressa" target="_blank" rel="noopener">Wikipedia: Porites compressa.</a></li><li><a href="https://en.wikipedia.org/wiki/Tubastraea_coccinea" target="_blank" rel="noopener">Wikipedia: Tubastraea coccinea.</a></li><li><a href="https://oceanservice.noaa.gov/facts/coral_bleach.html" target="_blank" rel="noopener">NOAA Ocean Service. What is coral bleaching? The algae in a coral’s tissue are its main food and give it its colour; too-warm water makes it expel them; a bleached coral is not dead, and corals can recover if the bleaching is not severe.</a></li><li><a href="https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php" target="_blank" rel="noopener">NOAA Coral Reef Watch. Current global bleaching: status update. From 1 January 2023 to 30 September 2025, bleaching-level heat stress reached about 84% of the world’s coral reef area.</a></li><li><a href="https://www.fisheries.noaa.gov/national/habitat-conservation/shallow-coral-reef-habitat" target="_blank" rel="noopener">NOAA Fisheries. Shallow coral reef habitat. Coral reefs cover less than 1% of the ocean floor and support about 25% of all marine creatures.</a></li><li><a href="https://doi.org/10.1038/ncomms4794" target="_blank" rel="noopener">Ferrario, F., Beck, M.W., Storlazzi, C.D., Micheli, F., Shepard, C.C. &amp; Airoldi, L. 2014. The effectiveness of coral reefs for coastal hazard risk reduction and adaptation. Nature Communications 5:3794 (reefs take up to 97% of wave energy).</a></li></ol>
   <div class="foot"><button id="iLink">Share this reef</button><button id="iSeed">Grow a new reef</button><a href="../">← All pieces</a><input id="iURL" readonly hidden aria-label="Link to this reef"></div>
 </aside>
 
@@ -407,6 +436,444 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 })();
 </script>
 <script>
+/*NEXT.JS*/
+/* Dailies play kit, next.js (plan 021, Work 1). Master copy: .claude/skills/web-art-piece/next/next.js (mirrored in ~/.claude/skills).
+   Each piece inlines this file at build time (see README.md). Nothing here is piece-specific: the piece hands in its steps, goals,
+   doors and today, and calls meet(id) when something is found.
+   The house layout (Matt, 12 December 2026: popups never cover the art; information only on demand):
+   - The goal line is the only thing always on screen: one line, bottom left above the play controls, verb first, with "n of N"
+     beside it, a small (i) when there is more to read, and Next when there is something to go on to. Nothing across the top.
+   - Explanations open only on demand (the (i), or a tap on a creature), as a compact bottom sheet: at most 34% of the screen
+     high, title, two lines and the numbers, with More to open the rest. A tap outside closes it. The piece names its subject
+     (subject()), and the kit pans the stage so the subject sits in the clear part of the screen above the sheet.
+   - Predict choices are compact chips just above the line; the answer is one short sentence, its numbers behind the (i).
+   - The doors, the list and the finish are full panels, the moments between plays, and each closes with ×.
+   - Stuck help is a pulse on the target and a small hand, then a small Show me chip; never a box.
+   Layers: Show me (six steps or fewer), Goals (the next one always named), Free play (opens after the first find). Nothing
+   moves the visitor on by a timer (Just watch aside, which the visitor chose). Progress is kept on the device only, under one
+   localStorage key; every load starts at the beginning, with Continue offered. window.__next is the hook for the walk-through
+   check (scripts/walkplay.sh), which fails any panel but the moments that covers more than 34% of the screen or the subject. */
+function DailiesNext(o) {
+  'use strict';
+  const $ = s => document.querySelector(s), now = () => performance.now(), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length, readT = s => clamp(words(s) / 3.1 + 1.5, 3.4, 15);
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const plain = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+  const first = h => { const t = plain(h); const m = t.match(/^.{12,}?[.!?](\s|$)/); const s = m ? m[0].trim() : t; return s.length > 120 ? s.slice(0, 117).replace(/\s+\S*$/, '') + '…' : s; };
+  const OFF = !!o.off, STEPS = o.steps || [], DOORS = o.doors || [], feel = o.feel || (() => {}), bell = o.bell || (() => {});
+  if (STEPS.length > 6) console.warn('next.js: Show me has ' + STEPS.length + ' steps; keep it to six or fewer');
+  const goals = () => (typeof o.goals === 'function' ? o.goals() : o.goals) || [];
+  const level = () => (o.level ? o.level() : null);
+  const hOf = g => (typeof g.h === 'function' ? g.h() : g.h), nameOf = g => g.name || hOf(g);
+  const SHEET = .34, BIG = .62;   // the sheet: at most 34% of the screen high; More opens it to 62%
+  // ── saving: one key per piece, on this device only
+  const load = () => { if (OFF) return null; try { const d = JSON.parse(localStorage.getItem(o.store) || 'null'); return d && d.v === 1 ? d : null; } catch (e) { return null; } };
+  const saved = load();
+  const D = { v: 1, found: {}, door: null, shown: 0, today: null, x: {} };   // x: the piece's own extras (cards filed, guesses), saved with the rest
+  const save = () => { if (OFF) return; try { localStorage.setItem(o.store, JSON.stringify(D)); } catch (e) {} };
+  const S = { layer: 'title', i: 0, ph: 'do', last: now(), stuck: 0, handSeen: {}, handT0: 0, handKey: '', watch: false, paused: false, wt: 0, ask: null, flashT: 0, open: false, prm: null, pk: 0, sActs: null, chipKey: null, done: false, offer: null, rInfo: '', info: '', said: '',
+    off: { x: 0, y: 0 }, offT: { x: 0, y: 0 }, ft: 0, cont: !!(saved && (Object.keys(saved.found || {}).length || saved.shown)) };
+
+  // ── the look: injected once; colours follow the piece through CSS variables
+  const css = `
+.nx,#nxList,#nxRing,#nxHand,.nx-sheet{--nxa:var(--nx-accent,#ffd88a);--nxp:var(--nx-panel,rgba(10,12,14,.84))}
+.nx{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:84px;width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;font-family:var(--sans,Inter,system-ui,sans-serif);color:var(--ink,#f1efe9);transition:opacity .4s}
+.nx>*{pointer-events:auto;max-width:100%}.nx [hidden],.nx-sheet [hidden]{display:none!important}body.clean .nx,body.clean #nxList,body.clean #nxRing,body.clean #nxHand,body.clean #nxSheet{display:none!important}
+.nx-line{box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;min-height:46px;padding:3px 5px 3px 4px;border-radius:16px;background:var(--nxp);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 26px rgba(0,0,0,.3)}
+.nx-lb{all:unset;flex:1;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:40px;padding:3px 4px 3px 8px;border-radius:12px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nx-lb:focus-visible,.nx button:focus-visible,#nxList button:focus-visible,.nx-sheet button:focus-visible{outline:2px solid var(--nxa);outline-offset:2px}
+.nx-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--nxa);box-shadow:0 0 10px var(--nxa);animation:nxp 1.6s ease-in-out infinite}.nx.free .nx-dot{animation:none;opacity:.6;box-shadow:none}
+.nx-h{flex:1;min-width:0;font:400 19px/1.15 var(--serif,'Instrument Serif',Georgia,serif);letter-spacing:.005em;text-wrap:balance}
+.nx-n{flex:none;font:400 15px/1 var(--serif,'Instrument Serif',Georgia,serif);color:rgba(255,255,255,.7);font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:4px}.nx-n b{font-weight:400;color:var(--nxa)}
+.nx-tag{flex:none;font:400 10.5px/1 var(--fell,'IM Fell English SC',serif);letter-spacing:.14em;color:rgba(255,255,255,.6)}
+.nx-i{all:unset;flex:none;box-sizing:border-box;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:italic 400 17px/1 var(--serif,'Instrument Serif',Georgia,serif);color:var(--nxa);border:1px solid rgba(255,216,138,.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nx-i.on{background:var(--nxa);color:#1b1407}.nx-i.new{animation:nxg 1.6s 3}
+.nx button.nx-go{all:unset;flex:none;box-sizing:border-box;cursor:pointer;min-height:36px;padding:8px 15px;border-radius:999px;background:var(--nxa);color:#1b1407;font:500 13px/1.2 var(--sans,Inter,system-ui,sans-serif);animation:nxg 1.6s infinite;touch-action:manipulation}
+.nx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.nx-say,.nx-stat,.nx-offer{box-sizing:border-box;padding:6px 12px;border-radius:14px;background:var(--nxp);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:13px;line-height:1.35}
+.nx-say{border-color:rgba(255,216,138,.4);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-stat{font-size:12px;color:rgba(255,255,255,.82)}.nx-stat b{font:400 15px/1.1 var(--serif,'Instrument Serif',Georgia,serif);font-weight:400;color:var(--ink,#f1efe9)}
+.nx-offer{display:flex;align-items:center;gap:8px;padding:3px 3px 3px 12px;border-radius:999px;font-size:12.5px}.nx-offer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx button.b,#nxList button.b{all:unset;box-sizing:border-box;cursor:pointer;min-height:36px;padding:8px 14px;border-radius:999px;font:500 13px/1.2 var(--sans,Inter,system-ui,sans-serif);background:var(--nxp);border:1px solid rgba(255,255,255,.2);color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nx .nx-offer button.b{min-height:32px;padding:6px 12px;background:var(--nxa);border-color:var(--nxa);color:#1b1407}
+.nx button.go,#nxList button.go{background:var(--nxa);border-color:var(--nxa);color:#1b1407;animation:nxg 1.6s infinite}
+#nxList button.door{display:grid;gap:2px;width:100%;border-radius:14px;padding:10px 14px;text-align:left;margin-top:7px;background:rgba(255,255,255,.06)}#nxList button.door b{font:400 18px/1.1 var(--serif,'Instrument Serif',Georgia,serif);font-weight:400}#nxList button.door small{font-size:12px;color:rgba(255,255,255,.72)}
+#nxList button.door:first-of-type{border-color:var(--nxa)}
+.nx button.ch{border-color:var(--nxa);animation:nxg 1.6s infinite}
+.nx button.help{background:var(--nxa);border-color:var(--nxa);color:#1b1407;animation:nxg 1.6s infinite}
+.nx-flash{padding:6px 12px;border-radius:999px;background:var(--nxp);border:1px solid rgba(255,216,138,.45);font-size:13px;line-height:1.3;opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nx-flash.on{opacity:1;transform:none}.nx-flash:not(.on){position:absolute;bottom:100%}.nx-flash b{font:400 15px/1 var(--serif,'Instrument Serif',Georgia,serif);color:var(--nxa)}
+@keyframes nxp{50%{opacity:.35}}@keyframes nxg{0%,100%{box-shadow:0 0 0 0 rgba(255,216,138,.55)}50%{box-shadow:0 0 0 8px rgba(255,216,138,0)}}
+#nxRing{position:fixed;z-index:5;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s;border:2px solid var(--nx-accent,#ffd88a);box-shadow:0 0 12px rgba(255,216,138,.7),inset 0 0 8px rgba(255,216,138,.35)}
+#nxRing.on{opacity:1;animation:nxr 1.5s ease-in-out infinite}#nxRing.hard{animation:nxr2 .9s ease-in-out infinite}
+@keyframes nxr{50%{transform:scale(1.14)}}@keyframes nxr2{0%{transform:scale(1);box-shadow:0 0 12px rgba(255,216,138,.7),0 0 0 0 rgba(255,216,138,.6)}70%{transform:scale(1.22);box-shadow:0 0 18px rgba(255,216,138,.9),0 0 0 16px rgba(255,216,138,0)}100%{transform:scale(1)}}
+#nxHand{position:fixed;z-index:8;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(circle,rgba(255,248,232,.95) 0 28%,rgba(255,216,138,.55) 52%,rgba(255,216,138,0) 72%);box-shadow:0 0 16px rgba(255,216,138,.45)}#nxHand.on{opacity:.9}
+.nx-sheet{position:fixed!important;z-index:7!important;left:var(--nxSL,12px)!important;right:auto!important;top:auto!important;bottom:var(--nxSB,140px)!important;width:var(--nxSW,calc(100vw - 24px))!important;max-width:none!important;max-height:var(--nxSMax,34vh)!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y;transition:opacity .3s,transform .3s,max-height .35s}
+.nx-sheet.nx-big{max-height:var(--nxSBig,62vh)!important}
+.nx-sheet .nx-x{display:none!important}.nx-sheet .nx-2{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nx-sheet h2{margin-top:2px!important}
+.nx-sheet button.nx-more{all:unset;box-sizing:border-box;display:table;position:sticky;bottom:0;margin:8px 0 0 auto;padding:6px 14px;border-radius:999px;background:var(--nx-panel-solid,rgb(16,18,20));border:1px solid rgba(255,255,255,.22);box-shadow:0 -6px 14px rgba(0,0,0,.35);font:500 12.5px/1.2 var(--sans,Inter,system-ui,sans-serif);color:var(--ink,#f1efe9);touch-action:manipulation}
+#nxSheet{padding:14px 16px 14px;border-radius:18px;background:var(--nx-panel-solid,rgba(10,12,14,.94));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--ink,#f1efe9);font-family:var(--sans,Inter,system-ui,sans-serif);opacity:0;transform:translateY(10px);pointer-events:none}
+#nxSheet.open{opacity:1;transform:none;pointer-events:auto}
+#nxSheet .x{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:21px}
+#nxSheet p{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.88);padding-right:6px}#nxSheet p+p{margin-top:6px}#nxSheet h4{margin:0 34px 6px 0;font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65)}#nxSheet h3{margin:0 34px 6px 0;font:400 22px/1.1 var(--serif,'Instrument Serif',Georgia,serif);font-weight:400}
+#nxList{position:fixed;z-index:9;top:calc(max(16px,env(safe-area-inset-top)) + 56px);left:max(16px,env(safe-area-inset-left));width:min(400px,calc(100vw - 24px));max-height:calc(100% - 190px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 18px 16px;border-radius:18px;background:var(--nx-panel-solid,rgba(10,12,14,.94));border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(0,0,0,.45);color:var(--ink,#f1efe9);font-family:var(--sans,Inter,system-ui,sans-serif);opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#nxList.open{opacity:1;transform:none;pointer-events:auto}
+#nxList .x{all:unset;cursor:pointer;position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+#nxList .k{font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65);padding-right:34px}
+#nxList h2{font:400 32px/1 var(--serif,'Instrument Serif',Georgia,serif);margin:4px 0 4px;padding-right:30px}
+#nxList .cnt{font:400 17px/1.3 var(--serif,'Instrument Serif',Georgia,serif);color:rgba(255,255,255,.8)}#nxList .cnt b{font-weight:400;color:var(--nx-accent,#ffd88a);font-size:22px}
+#nxList .nxt{margin:10px 0 4px;padding:9px 12px;border-radius:12px;background:rgba(255,216,138,.1);font-size:13.5px;line-height:1.4}#nxList .nxt b{font-weight:500}
+#nxList p.lead{margin:8px 0 2px;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85)}
+#nxList h3{margin:16px 0 6px;font:400 11px/1.2 var(--fell,'IM Fell English SC',serif);letter-spacing:.18em;color:rgba(255,255,255,.65)}
+#nxList ul{list-style:none;margin:0;padding:0}#nxList li{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13.5px;line-height:1.35;color:rgba(255,255,255,.62)}
+#nxList li i{flex:none;width:14px;text-align:center;font-style:normal;color:rgba(255,255,255,.35)}#nxList li.ok{color:var(--ink,#f1efe9)}#nxList li.ok i{color:var(--nx-accent,#ffd88a)}#nxList li.nx-next{color:var(--ink,#f1efe9)}#nxList li.nx-next i{color:var(--nx-accent,#ffd88a)}
+#nxList li em{margin-left:auto;flex:none;font:400 14px/1 var(--serif,'Instrument Serif',Georgia,serif);font-style:normal;color:rgba(255,255,255,.55)}
+#nxList .row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}#nxList .today{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.4}#nxList .today b{font:400 17px/1.2 var(--serif,'Instrument Serif',Georgia,serif);font-weight:400;display:block}
+#nxList .today.ok{border-color:rgba(255,216,138,.5)}#nxList .lock{font-size:12px;color:rgba(255,255,255,.55);align-self:center}
+@media (max-width:600px){.nx-h{font-size:17.5px}.nx{width:calc(100vw - 24px);left:12px}#nxList{left:12px;top:calc(max(12px,env(safe-area-inset-top)) + 50px);max-height:calc(100% - 170px)}}
+@media (max-height:700px){.nx-sheet h2{font-size:24px!important}.nx-sheet .nums b{font-size:20px!important}}
+@media (max-height:500px){.nx{width:min(380px,calc(100vw - 200px))}.nx-h{font-size:16.5px}.nx-line{min-height:40px}#nxList{top:max(10px,env(safe-area-inset-top));max-height:calc(100% - 20px);width:min(440px,calc(100vw - 24px))}}
+body:not(.started) .nx-chips,body:not(.started) .nx-say{display:none!important}
+@media (prefers-reduced-motion:reduce){.nx-dot,.nx button.go,.nx button.nx-go,.nx button.ch,.nx button.help,#nxRing.on,#nxRing.hard{animation:none}}
+@media (hover:hover) and (pointer:fine){.nx button.b:hover,#nxList button.b:hover{filter:brightness(1.15)}.nx-lb:hover{background:rgba(255,255,255,.05)}}`;
+  const HAND = '';   // a soft gold fingertip (CSS), shown once per step: Matt found the drawn hand ugly when it kept coming back
+
+  // ── the parts on the page
+  let box, lineEl, lineB, lineH, lineN, infoB, goB, chipsEl, sayEl, statEl, flashEl, ring, hand, list, sheetEl;
+  const SH = [];   // the sheets: the kit's own (i) sheet, and each piece card handed in with sheet()
+  function build() {
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    box = document.createElement('div'); box.className = 'nx ui'; box.id = 'nx'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'What to do next'); box.dataset.panel = 'line';
+    box.innerHTML = '<div class="nx-flash" role="status" aria-live="polite"></div><div class="nx-say" hidden title="Tap to hide"></div><div class="nx-chips" hidden></div><div class="nx-stat" aria-live="polite" hidden></div>'
+      + '<div class="nx-line"><button class="nx-lb" aria-live="polite"><i class="nx-dot"></i><span class="nx-h"></span><span class="nx-tag" hidden>Free play</span></button><button class="nx-i" hidden aria-label="Read more about this" aria-expanded="false">i</button><span class="nx-n"></span><button class="nx-go nx-glow" hidden>Next</button></div>';
+    document.body.appendChild(box);
+    [flashEl, sayEl, chipsEl, statEl, lineEl] = box.children; lineB = lineEl.querySelector('.nx-lb'); lineH = lineEl.querySelector('.nx-h'); lineN = lineEl.querySelector('.nx-n'); infoB = lineEl.querySelector('.nx-i'); goB = lineEl.querySelector('.nx-go');
+    ring = document.createElement('div'); ring.id = 'nxRing'; document.body.appendChild(ring);
+    hand = document.createElement('div'); hand.id = 'nxHand'; hand.innerHTML = HAND; document.body.appendChild(hand);
+    list = document.createElement('aside'); list.id = 'nxList'; list.setAttribute('role', 'dialog'); list.setAttribute('aria-label', o.title || 'Goals'); list.inert = true; list.dataset.panel = 'moment'; document.body.appendChild(list);
+    sheetEl = document.createElement('aside'); sheetEl.id = 'nxSheet'; sheetEl.setAttribute('role', 'dialog'); sheetEl.setAttribute('aria-label', 'More about this'); sheetEl.inert = true; document.body.appendChild(sheetEl);
+    sheet(sheetEl, { isOpen: () => sheetEl.classList.contains('open'), close: () => infoOpen(false), keep: '*', kit: true });
+    lineB.addEventListener('click', e => { e.stopPropagation(); feel('tap'); if (S.layer === 'title') return showMe(); toggleList(); });
+    infoB.addEventListener('click', e => { e.stopPropagation(); feel('tap'); infoOpen(!sheetEl.classList.contains('open')); });
+    goB.addEventListener('click', e => { e.stopPropagation(); feel('tap'); const f = S.goF; if (f) f(); });
+    sayEl.addEventListener('click', e => { e.stopPropagation(); if (S.info) infoOpen(true); else sayLine(''); });
+    for (const el of [box, list, sheetEl]) for (const ev of ['pointerdown', 'touchstart']) el.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+    addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      if (e.key.toLowerCase() === (o.listKey || 'g') && S.layer !== 'title') { toggleList(); e.preventDefault(); e.stopImmediatePropagation(); }
+      else if (e.key === 'Escape' && (S.open || anySheet())) { if (anySheet()) closeSheets(); else toggleList(false); }
+      else if (e.key === 'Enter' && S.goF && !(t && t.tagName === 'BUTTON')) { e.preventDefault(); S.goF(); }
+      else if (S.ask && /^[1-4]$/.test(e.key)) { const k = +e.key - 1; if (k < S.ask.o.length) { e.preventDefault(); e.stopImmediatePropagation(); answer(k); } }
+    }, true);
+    // a tap outside an open sheet closes it (a drag does not: it may be turning or moving the subject)
+    let down = null;
+    addEventListener('pointerdown', e => { down = null; if (!anySheet()) return; const t = e.target; if (t && t.closest && t.closest('.nx-sheet,#nx,#nxList,.cor,[data-keep-sheet]')) return; down = { x: e.clientX, y: e.clientY, t: now() }; }, true);
+    addEventListener('pointerup', e => { const d = down; down = null; if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && now() - d.t < 600) closeSheets(); }, true);
+    const cL = $(o.anchor || '#cL'); if (window.ResizeObserver) { const ro = new ResizeObserver(place); if (cL) ro.observe(cL); ro.observe(box); } addEventListener('resize', place); LARGE.addEventListener && LARGE.addEventListener('change', place); place();
+    if (S.cont && o.titleEl) { const t = $(o.titleEl); if (t) { const b = document.createElement('button'); b.className = 'nx-cont'; b.style.cssText = 'all:unset;display:inline-block;pointer-events:auto;cursor:pointer;margin-top:12px;padding:9px 16px;border-radius:999px;background:var(--nx-accent,#ffd88a);color:#1b1407;font:500 13px var(--sans,Inter,sans-serif)'; b.textContent = 'Continue · ' + countOf(saved.found) + ' of ' + goals().length + ' found'; b.onclick = e => { e.stopPropagation(); feel('tap'); cont(); }; t.appendChild(b); S.contB = b; } }
+  }
+  const LARGE = matchMedia('(min-width:821px) and (min-height:561px)');
+  const vis = el => { if (!el || !el.getClientRects().length) return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getBoundingClientRect().height > 0; };   // (offsetParent is null for every fixed element)
+  function place() {   // the line: just above what the visitor plays with, bottom left; on a large screen, beside them (and beside an open tools panel). The sheets: just above the line.
+    if (!box) return; const cL = $(o.anchor || '#cL'); let b = 84, l = null, w = null;
+    if (cL) { const r = cL.getBoundingClientRect(); if (r.height > 0) b = Math.max(10, innerHeight - r.top + 8);
+      const row = cL.querySelector('.row'); if (LARGE.matches && row) { const bs = [...row.children].map(e => e.getBoundingClientRect()).filter(q => q.width > 0); if (bs.length) { const pan = [...cL.children].filter(c => c !== row && vis(c) && +getComputedStyle(c).opacity > .1).map(c => c.getBoundingClientRect().right), right = Math.max(...bs.map(q => q.right), ...pan), bot = Math.max(...bs.map(q => q.bottom)); l = right + 14; b = innerHeight - bot; const cR = $('#cR'), rr = cR ? cR.getBoundingClientRect() : null; w = Math.min(440, (rr && rr.width ? rr.left : innerWidth) - l - 16); } } }
+    box.style.bottom = b + 'px'; box.style.left = l == null ? '' : l + 'px'; box.style.width = w == null ? '' : Math.max(280, w) + 'px';
+    const br = box.getBoundingClientRect(), lh = lineEl.getBoundingClientRect().height, R = document.documentElement.style;
+    R.setProperty('--nxB', b + 'px'); R.setProperty('--nxL', (l == null ? (innerWidth <= 600 ? 12 : 16) : l) + 'px'); R.setProperty('--nxW', (w == null ? Math.min(420, innerWidth - 24) : Math.max(280, w)) + 'px');   // where the line sits, for a piece that docks its own words there when the kit is away
+    R.setProperty('--nxH', Math.max(0, l == null ? Math.ceil(br.height + b - 64) : Math.ceil(br.height - lh)) + 'px');
+    let top = vis(box) && br.height ? br.top : innerHeight - b; if (o.above) document.querySelectorAll(o.above).forEach(e => { if (vis(e)) top = Math.min(top, e.getBoundingClientRect().top); });
+    R.setProperty('--nxSB', Math.round(innerHeight - top + 8) + 'px');
+    if (l != null) { R.setProperty('--nxSL', l + 'px'); R.setProperty('--nxSW', Math.max(320, w) + 'px'); }
+    else { const sw = Math.min(560, innerWidth - 24); R.setProperty('--nxSL', (innerWidth > 600 ? Math.max(12, br.left || 12) : Math.round((innerWidth - sw) / 2)) + 'px'); R.setProperty('--nxSW', (innerWidth > 600 ? Math.min(sw, 440) : sw) + 'px'); }
+    R.setProperty('--nxSMax', Math.max(120, Math.floor(Math.min(innerHeight * SHEET, top - 70))) + 'px'); R.setProperty('--nxSBig', Math.max(160, Math.floor(Math.min(innerHeight * BIG, top - 60))) + 'px');
+  }
+  const countOf = f => Object.keys(f || {}).filter(id => goals().some(g => g.id === id)).length;
+
+  // ── the goal line: one verb and one thing, twelve words at most; (i) and Next beside it
+  function setLine(h, n, opts = {}) {
+    if (!box) return; const key = h + '|' + n + '|' + S.layer; if (key === S.lineKey) return; S.lineKey = key; if (words(h) > 12) console.warn('next.js: goal line over 12 words: ' + h);
+    if (lineH.textContent !== h) { lineH.textContent = h; box.dataset.h = h; }
+    lineN.innerHTML = n || ''; box.classList.toggle('free', S.layer === 'free'); lineEl.querySelector('.nx-tag').hidden = S.layer !== 'free';
+    lineB.setAttribute('aria-label', h + (opts.label ? '. ' + opts.label : '') + (S.layer === 'title' ? '' : '. Tap for the list.'));
+    requestAnimationFrame(place);
+  }
+  function setGo(t, f) { S.goF = f || null; goB.hidden = !f; if (f) goB.textContent = t || 'Next'; requestAnimationFrame(place); }
+  function setInfo(html) {   // what the (i) opens; a new text makes it pulse three times
+    html = html || ''; if (html === S.info) return; S.info = html; infoB.hidden = !html;
+    if (html) { infoB.classList.remove('new'); void infoB.offsetWidth; infoB.classList.add('new'); }
+    if (sheetEl.classList.contains('open')) { if (html) fillInfo(); else infoOpen(false); }
+  }
+  function chips(acts) {   // compact choices just above the line
+    chipsEl.innerHTML = ''; const L = acts || [];
+    if (S.offer && !L.length) { const c = document.createElement('div'); c.className = 'nx-offer'; c.innerHTML = `<span>${S.offer.html}</span>`; const b = document.createElement('button'); b.className = 'b'; b.textContent = S.offer.btn; b.onclick = e => { e.stopPropagation(); feel('tap'); const f = S.offer.f; offer(null); f && f(); }; c.appendChild(b); chipsEl.appendChild(c); }
+    for (const a of L) { const b = document.createElement('button'); b.className = 'b ' + (a.cls || '') + (/\b(go|ch|help)\b/.test(a.cls || '') ? ' nx-glow' : ''); b.innerHTML = a.html || esc(a.t); if (a.label) b.setAttribute('aria-label', a.label); b.onclick = e => { e.stopPropagation(); feel('tap'); a.f(); }; chipsEl.appendChild(b); }
+    chipsEl.hidden = !chipsEl.children.length; S.chipsAt = L; requestAnimationFrame(place);
+  }
+  function sayLine(t) { t = t || ''; S.said = t; sayEl.hidden = !t; sayEl.textContent = t; requestAnimationFrame(place); }
+  function flash(html, ms = 2600) { if (!flashEl) return; flashEl.innerHTML = html; flashEl.classList.add('on'); clearTimeout(S.flashT); S.flashT = setTimeout(() => flashEl.classList.remove('on'), ms); }
+  function status(html) { if (!statEl) return; html = html || ''; if (statEl.innerHTML !== html) statEl.innerHTML = html; statEl.hidden = !html; requestAnimationFrame(place); }
+  function offer(html, btn, f) { S.offer = html ? { html, btn, f } : null; if (!S.ask && !S.prm && !(S.chipsAt && S.chipsAt.length)) chips([]); }
+
+  // ── the sheet: information on demand, never over the subject
+  const anySheet = () => SH.some(A => A.was);
+  function sheet(el, opt = {}) {   // hand in a piece's card: the kit places it, folds it to title, two lines and numbers, adds More, closes it on a tap outside
+    const A = Object.assign({ el, isOpen: () => el.classList.contains('open') || el.classList.contains('on'), close: () => {}, keep: '.x,.k,.loc,h2,.why,.now,.nums,.spot', more: false, was: false }, opt);
+    el.classList.add('nx-sheet'); el.dataset.panel = 'sheet'; SH.push(A);
+    let busy = false; const mo = new MutationObserver(() => { if (!busy) sync(A); }); A.mo = () => mo.observe(el, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }); A.mo();
+    A.fold = () => { busy = true; try { fold(A); } finally { mo.takeRecords(); busy = false; } };
+    return A;
+  }
+  function sync(A) {
+    const on = !!A.isOpen();
+    if (on && !A.was) { A.was = true; A.more = false; A.el.classList.remove('nx-big'); for (const B of SH) if (B !== A && B.was) { B.was = false; B.close(); } S.ft = 0; }
+    else if (!on && A.was) { A.was = false; A.more = false; A.el.classList.remove('nx-big'); if (A.kit) infoB.classList.remove('on'); S.ft = 0; }
+    if (on) A.fold();
+  }
+  function fold(A) {   // collapsed: the kept parts only, the first paragraph to two lines; More shows the rest
+    const el = A.el, root = (A.root && el.querySelector(A.root)) || el; let mb = el.querySelector(':scope > .nx-more');
+    const kids = [...root.children].filter(k => k !== mb), keep = A.keep === '*' ? null : A.keep;
+    const clampEl = keep ? (root.querySelector(':scope > .why') || kids.find(k => k.tagName === 'P')) : null; let hid = 0;
+    for (const k of kids) { const x = !A.more && keep && !k.matches(keep) && k !== clampEl; k.classList.toggle('nx-x', !!x); if (x) hid++; }
+    if (clampEl) clampEl.classList.toggle('nx-2', !A.more);
+    el.classList.toggle('nx-big', A.more);
+    const over = !A.more && el.scrollHeight > el.clientHeight + 4;
+    if (hid || A.more || over || (clampEl && clampEl.scrollHeight > clampEl.clientHeight + 2)) {
+      if (!mb) { mb = document.createElement('button'); mb.className = 'nx-more'; mb.onclick = e => { e.stopPropagation(); feel('tap'); A.more = !A.more; A.fold(); S.ft = 0; if (!A.more) el.scrollTop = 0; }; }
+      mb.textContent = A.more ? 'Less' : 'More'; mb.setAttribute('aria-expanded', A.more); el.appendChild(mb);
+    } else if (mb) mb.remove();
+  }
+  function fillInfo() { sheetEl.innerHTML = `<button class="x" aria-label="Close">×</button><div class="nx-sc">${S.info}</div>`; sheetEl.querySelector('.x').onclick = e => { e.stopPropagation(); feel('tap'); infoOpen(false); }; }
+  function infoOpen(on) {
+    if (!sheetEl) return; if (on && !S.info) return;
+    if (on) { fillInfo(); sheetEl.classList.add('open'); sheetEl.inert = false; infoB.classList.add('on'); infoB.classList.remove('new'); infoB.setAttribute('aria-expanded', 'true'); }
+    else { sheetEl.classList.remove('open'); sheetEl.inert = true; infoB.classList.remove('on'); infoB.setAttribute('aria-expanded', 'false'); }
+  }
+  function closeSheets() { for (const A of SH) if (A.was || A.isOpen()) { A.was = false; A.close(); } }
+
+  // ── keeping the subject clear: the stage pans so what is being looked at sits above the sheet and the line
+  const rectOf = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
+  function blocks() { const L = []; if (vis(box)) { for (const c of box.children) if (vis(c) && !c.classList.contains('nx-flash')) L.push(rectOf(c)); } for (const A of SH) if (A.was && vis(A.el)) L.push(rectOf(A.el)); return L; }
+  function subject() { if (!o.subject) return null; try { const r = o.subject(); return r && r.b > r.t ? r : null; } catch (e) { return null; } }
+  function frameTick(t) {
+    if (t - S.ft > 90) { S.ft = t; const sub = subject(), top = o.top ? o.top() : 64; let ty = 0;
+      if (sub && !document.body.classList.contains('clean')) {
+        let lim = innerHeight - 8; for (const b of blocks()) if (b.l < sub.r + 8 && b.r > sub.l - 8) lim = Math.min(lim, b.t - 16);   // a margin, so a creature on the move stays clear between looks
+        let dy = sub.b > lim ? lim - sub.b : Math.min(-S.off.y, lim - sub.b); if (sub.t + dy < top) dy = top - sub.t;   // too tall for the clear part: its top stays in view
+        ty = clamp(S.off.y + dy, -innerHeight * .62, 0);
+      }
+      if (Math.abs(ty - S.offT.y) > 4 || (ty === 0 && S.offT.y !== 0)) S.offT.y = ty;
+    }
+    const dt = Math.min(.05, (t - (S.fl || t)) / 1000); S.fl = t; const k = 1 - Math.exp(-dt * (S.offT.y < S.off.y ? 12 : 6)), ny = Math.abs(S.offT.y - S.off.y) < .5 ? S.offT.y : S.off.y + (S.offT.y - S.off.y) * k;
+    if (ny !== S.off.y) { S.off.y = ny; const y = Math.round(ny * 10) / 10; if (o.shift) o.shift(0, y); else document.querySelectorAll(o.stage || '#frame').forEach(e => { e.style.translate = y ? `0 ${y}px` : ''; }); }
+  }
+
+  // ── layer 1: Show me
+  function showMe(watch = false) {
+    if (OFF) return; closeList(); S.layer = 'show'; S.i = 0; S.ask = null; S.prm = null; o.onLayer && o.onLayer('show');
+    if (S.contB) S.contB.remove(); go(0); if (watch) setWatch(true);
+  }
+  function go(i) {
+    S.i = i; S.ph = 'do'; S.ask = null; S.sActs = null; S.rInfo = ''; progress(); const st = STEPS[i]; unglow(); sayLine('');
+    if (st.enter) st.enter(); if (st.el) { const e = $(st.el); if (e) e.classList.add('glow'); }
+    S.wt = readT(st.h + ' ' + (st.s || '')); render();
+  }
+  function stepDone() {   // the step is done: one sentence of what it means, the rest behind (i), and Next
+    if (S.layer !== 'show' || S.ph !== 'do') return; const st = STEPS[S.i]; unglow(); feel('good'); bell();
+    const t = st.tell && st.tell(); if (t) { S.ph = 'tell'; S.tellT = t; S.wt = readT(t); render(); return; } next();
+  }
+  function next() {
+    if (S.layer !== 'show') return; const st = STEPS[S.i]; if (st.leave) st.leave();
+    if (S.i + 1 < STEPS.length) return go(S.i + 1);
+    D.shown = 1; save(); setWatch(false); doors(true);
+  }
+  function render() {
+    if (S.layer !== 'show') return; const st = STEPS[S.i], n = `${S.i + 1} of ${STEPS.length}`;
+    const w = S.watch ? [{ t: S.paused ? 'Play' : 'Pause', f: () => { S.paused = !S.paused; render(); } }, { t: 'Play it myself', f: () => setWatch(false) }] : [];
+    if (S.ph === 'tell') { const t = S.tellT || st.tell(); setLine(st.next || 'Tap Next to go on', n); sayLine(st.short || first(t)); setInfo(`<p>${t}</p>`); setGo(S.i + 1 < STEPS.length ? 'Next' : 'Choose a path', next); chips(w); return; }
+    setGo(null); if (S.ask) return;   // a guess is on screen
+    const P = S.prm; setLine(st.h, n); setInfo((P && P.info) || (st.s ? `<p>${st.s}</p>` : '')); if (P && P.h && P.h !== st.h) sayLine(P.h);
+    const extra = [];
+    if (!S.watch && S.i === 0) { if (S.cont) extra.push({ t: 'Continue · ' + countOf(saved.found) + ' found', cls: 'go', f: cont }); if (o.watch !== false) extra.push({ t: 'Or just watch', f: () => setWatch(true) }); extra.push({ t: 'Skip', label: 'Skip the guided start', f: skip }); }   // on the first step only: after that the line stands alone
+    chips([...(P ? P.acts : []), ...(S.sActs ? S.sActs.L : []), ...extra, ...w, ...helpChip()]);
+  }
+  function skip() { D.shown = 1; save(); setWatch(false); unglow(); doors(true); }
+  function setWatch(on) {
+    S.watch = on; S.paused = false; document.body.classList.toggle('watching', on); o.onWatch && o.onWatch(on);
+    if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { S.lock = l; }).catch(() => {}); else if (!on && S.lock) { S.lock.release().catch(() => {}); S.lock = null; }
+    if (on && S.layer !== 'show') showMe(); else if (S.layer === 'show') render();
+  }
+
+  // ── a guess before the answer (Predict): the choices are chips above the line; nothing is marked wrong
+  function ask(q, opts, then, line = 'Guess: choose one below') {
+    closeSheets(); sayLine(''); S.ask = { q, o: opts, then }; setGo(null); setLine(line, S.layer === 'show' ? `${S.i + 1} of ${STEPS.length}` : count());
+    setInfo(`<h4>Predict</h4><p>${esc(q)}</p>`); chips(opts.map((t, k) => ({ t, cls: 'ch', label: (k + 1) + ': ' + t, f: () => answer(k) }))); progress();
+  }
+  function answer(k) { const A = S.ask; if (!A) return; S.ask = null; chips([]); feel('tap'); progress(); A.then(k, A.o[k]); if (S.layer === 'show') render(); else line(); }
+  function reveal(short, full) {   // what happened, in one sentence; the numbers wait behind (i)
+    S.rInfo = full || ''; sayLine(short || ''); setInfo(full || ''); if (S.layer === 'goals' || S.layer === 'free') line();
+  }
+  function prompt(h, acts, info) {   // the piece takes the line for a moment (a dance to read, a guess on the map); prompt(null) gives it back
+    const was = S.prm; S.prm = h || (acts && acts.length) ? { h: h || '', acts: acts || [], info: info || '', k: ++S.pk } : null; S.chipKey = null;
+    if (was && was.h && S.said === was.h && (!S.prm || S.prm.h !== was.h)) sayLine('');
+    if (S.layer === 'show') render(); else if (S.layer === 'goals' || S.layer === 'free') line();
+  }
+
+  // ── after the first run: two or three doors, each a different order through the same goals (a full panel: a moment between plays)
+  function doors(first) {
+    S.layer = 'door'; S.ask = null; S.prm = null; unglow(); closeSheets(); o.onLayer && o.onLayer('door'); setGo(null); sayLine(''); setInfo(''); chips([]);
+    setLine('Choose a path: tap one below', count()); S.doorsFirst = !!first; renderList(); openList();
+  }
+  function pick(id) { D.door = id; save(); if (S.layer !== 'free') S.layer = 'goals'; o.onLayer && o.onLayer(S.layer); progress(); line(); const d = DOORS.find(x => x.id === id); if (d && d.start) d.start(); }
+  const door = () => DOORS.find(d => d.id === D.door) || DOORS[0];
+  function order() { const G = goals(), d = door(); if (!d || !d.order) return G; const ids = d.order(G); const seen = new Set(ids); return [...ids.map(id => G.find(g => g.id === id)).filter(Boolean), ...G.filter(g => !seen.has(g.id))]; }
+  const isFound = id => !!D.found[id], anyFound = () => countOf(D.found) > 0;
+  function nextGoal() { const L = order(); const lv = level(); const here = L.find(g => !isFound(g.id) && (!door() || !door().levelFirst || g.level == null || g.level === lv)); return here || L.find(g => !isFound(g.id)) || null; }
+  function count() { const G = goals(), n = countOf(D.found), lv = level(); if (lv != null && G.some(g => g.level != null)) { const L = G.filter(g => g.level === lv); const m = L.filter(g => isFound(g.id)).length; return `<b>${m}</b> of ${L.length}`; } return `<b>${n}</b> of ${G.length}`; }
+  function line() {   // the goal line in the Goals and Free play layers: the next goal, named
+    if (S.layer !== 'goals' && S.layer !== 'free') return; if (S.ask) return;
+    const g = nextGoal(); if (!g) { if (!S.done && countOf(D.found)) return finish(); setLine(o.freeLine || 'Play freely: everything is found', count()); return; }
+    const P = S.prm, lv = level(); let h = P && P.h ? P.h : hOf(g); if (!P && g.level != null && lv != null && g.level !== lv && o.travel) h = o.travel(g.level, g);
+    setLine(h, count()); S.goal = g.id; setInfo((P && P.info) || S.rInfo || (g.s ? `<p>${esc(g.s)}</p>` : ''));
+    const key = (P ? P.k : '') + '|' + (S.sActs ? S.sActs.k : '') + '|' + (S.stuck >= 2); if (key !== S.chipKey) { S.chipKey = key; chips([...(P ? P.acts : []), ...(S.sActs ? S.sActs.L : []), ...helpChip()]); }
+  }
+
+  // ── finds
+  function meet(id, note) {
+    const g = goals().find(x => x.id === id); if (!g || isFound(id) || OFF) return false;
+    D.found[id] = { t: Date.now(), p: g.pts || 1 }; if (note) D.found[id].n = note; save(); bell(); feel('good'); progress();
+    const fst = countOf(D.found) === 1; S.rInfo = ''; S.sActs = null; S.chipKey = null; sayLine('');
+    flash(`${esc(o.foundWord || 'Found')}: ${esc(nameOf(g))}${g.pts > 1 ? ` <b>+${g.pts}</b>` : ''}${fst && S.layer !== 'show' ? ' · Free play is open' : ''}`);
+    o.onMeet && o.onMeet(g); if (S.open) renderList();
+    if ((S.layer === 'goals' || S.layer === 'free') && !nextGoal()) { S.ask = null; chips([]); finish(); } else if (S.layer === 'goals' || S.layer === 'free') line();
+    return true;
+  }
+  function checkToday() {
+    if (!o.today || OFF) return; const T = o.today(); if (!T) return; const d = T.date || new Date().toISOString().slice(0, 10);
+    if (T.done && !(D.today && D.today.d === d && D.today.done)) { D.today = { d, done: 1 }; save(); bell(); feel('good'); flash(`Today's goal done: ${esc(T.h)}`, 3600); if (S.open) renderList(); }
+  }
+
+  // ── the finish: what you did, what is still unfound, and the next door
+  function finish() {
+    if (S.layer === 'finish') return; S.layer = 'finish'; S.done = true; unglow(); closeSheets(); setGo(null); sayLine(''); chips([]); o.onLayer && o.onLayer('finish'); bell(); feel('good');
+    setLine('Choose another path in the list', count()); renderList(true); openList();
+  }
+
+  // ── the list, the doors and the finish screen: full panels, each with ×
+  function renderList(fin = S.layer === 'finish') {
+    const G = goals(), n = countOf(D.found), g = nextGoal(), pts = G.filter(x => isFound(x.id)).reduce((a, x) => a + (x.pts || 1), 0), any = G.some(x => (x.pts || 1) > 1);
+    let h = `<button class="x" aria-label="Close">×</button><div class="k">${esc(o.kicker || o.title || 'Goals')}</div>`;
+    if (S.layer === 'door') {
+      h += `<h2>${S.doorsFirst ? 'Where next?' : 'Another path'}</h2><p class="lead">${esc(o.doorsLine || 'Each path goes through the same finds in a different order.')}</p>`;
+      h += DOORS.map(d => `<button class="b door nx-glow" data-door="${d.id}" aria-label="${esc(d.name + ': ' + d.line)}"><b>${esc(d.name)}</b><small>${esc(d.line)}</small></button>`).join('');
+      list.innerHTML = h; list.querySelector('.x').onclick = e => { e.stopPropagation(); feel('tap'); toggleList(false); };
+      list.querySelectorAll('[data-door]').forEach(b => b.onclick = e => { e.stopPropagation(); feel('tap'); S.layer = 'goals'; toggleList(false); pick(b.dataset.door); }); return;
+    }
+    const T = o.today && o.today(), td = T && D.today && D.today.d === (T.date || '') && D.today.done;
+    const groups = []; for (const x of order()) { const k = x.group || ''; let gr = groups.find(q => q.k === k); if (!gr) groups.push(gr = { k, L: [] }); gr.L.push(x); }
+    const li = x => `<li class="${isFound(x.id) ? 'ok' : g && g.id === x.id ? 'nx-next' : ''}"><i>${isFound(x.id) ? '✓' : g && g.id === x.id ? '→' : '○'}</i><span>${esc(nameOf(x))}</span>${(x.pts || 1) > 1 ? `<em>${x.pts}</em>` : ''}</li>`;
+    const doneL = G.filter(x => isFound(x.id)), left = G.filter(x => !isFound(x.id));
+    h += `<h2>${fin ? esc(o.finishTitle || 'Well found') : esc(o.title || 'Goals')}</h2>`;
+    h += `<div class="cnt"><b>${n}</b> of ${G.length} ${esc(o.unit || 'found')}${any ? ` · ${pts} points` : ''}</div>`;
+    if (fin) {
+      h += `<div class="nxt">${doneL.length ? `You found ${esc(doneL.slice(-4).map(nameOf).join(', '))}${doneL.length > 4 ? ` and ${doneL.length - 4} more` : ''}.` : ''} ${left.length ? `Still unfound: ${left.length}.` : 'Everything is found.'}</div>`;
+      h += `<h3>Next path</h3><div class="row">${DOORS.filter(d => d.id !== D.door).map(d => `<button class="b go" data-door="${d.id}">${esc(d.name)}</button>`).join('')}</div>`;
+    } else if (g) h += `<div class="nxt">Next: <b>${esc(hOf(g))}</b>${g.s ? `<br>${esc(g.s)}` : ''}</div>`;
+    if (o.extraList) h += o.extraList();
+    if (T) h += `<div class="today${td ? ' ok' : ''}"><span class="k" style="padding:0">Today${T.date ? ', ' + esc(T.dateText || T.date) : ''}</span><b>${td ? '✓ ' : ''}${esc(T.h)}</b>${T.sub ? esc(T.sub) : ''}</div>`;
+    if (!fin) { h += `<h3>Path</h3><div class="row">${DOORS.map(d => `<button class="b${d.id === (door() && door().id) ? ' go' : ''}" data-door="${d.id}" aria-pressed="${d.id === (door() && door().id)}">${esc(d.name)}</button>`).join('')}</div>`;
+      h += `<div class="row">${anyFound() ? `<button class="b" data-free>${S.layer === 'free' ? 'Back to the goals' : 'Free play'}</button>` : `<span class="lock">Free play opens after your first find.</span>`}<button class="b" data-show>Show me again</button></div>`; }
+    if (fin) for (const gr of [{ k: 'Still unfound', L: left }]) if (gr.L.length) h += `<h3>${esc(gr.k)}</h3><ul>${gr.L.map(li).join('')}</ul>`;
+    for (const gr of groups) h += `<h3>${esc(gr.k || 'Goals')} <span style="letter-spacing:0">· ${gr.L.filter(x => isFound(x.id)).length} of ${gr.L.length}</span></h3><ul>${gr.L.map(li).join('')}</ul>`;
+    list.innerHTML = h;
+    list.querySelector('.x').onclick = e => { e.stopPropagation(); toggleList(false); };
+    list.querySelectorAll('[data-door]').forEach(b => b.onclick = e => { e.stopPropagation(); feel('tap'); toggleList(false); S.layer = S.layer === 'finish' ? 'goals' : S.layer; pick(b.dataset.door); });
+    const fb = list.querySelector('[data-free]'); if (fb) fb.onclick = e => { e.stopPropagation(); feel('tap'); S.layer = S.layer === 'free' ? 'goals' : 'free'; o.onLayer && o.onLayer(S.layer); unglow(); toggleList(false); line(); };
+    const sb = list.querySelector('[data-show]'); if (sb) sb.onclick = e => { e.stopPropagation(); toggleList(false); showMe(); };
+  }
+  function openList() { if (!list) return; closeSheets(); o.onList && o.onList(true); renderList(); S.open = true; list.classList.add('open'); list.inert = false; const x = list.querySelector('.x'); if (x) x.focus({ preventScroll: true }); }
+  function closeList() { if (!list || !S.open) return; S.open = false; list.classList.remove('open'); list.inert = true; o.onList && o.onList(false);
+    if (S.layer === 'finish') { S.layer = nextGoal() ? 'goals' : 'free'; o.onLayer && o.onLayer(S.layer); S.chipKey = null; line(); } else if (S.layer === 'door' && DOORS.length) pick(DOORS[0].id); }   // closing the doors takes the first path
+  function toggleList(on = !S.open) { on ? openList() : closeList(); }
+
+  // ── stuck help and the glow: the ring on the thing to touch, the hand that shows the movement, then a small Show me chip
+  const helpChip = () => S.stuck >= 2 ? [{ t: 'Show me', cls: 'help', label: 'Show me how', f: doNow }] : [];
+  function progress() { S.last = now(); const was = S.stuck; S.stuck = 0; if (hand) hand.classList.remove('on'); if (ring) ring.classList.remove('hard'); if (was >= 2) refreshChips(); }
+  function refreshChips() { if (S.layer === 'show' && S.ph === 'do' && !S.ask) render(); else if ((S.layer === 'goals' || S.layer === 'free') && !S.ask) { S.chipKey = null; line(); } }
+  function unglow() { document.querySelectorAll('.glow').forEach(e => { if (!e.closest('.nx')) e.classList.remove('glow'); }); if (ring) ring.classList.remove('on', 'hard'); if (hand) hand.classList.remove('on'); }
+  function cur() {   // what the visitor should touch now: { at(), move, doIt } from the step or the goal
+    if (S.layer === 'show' && S.ph === 'do' && !S.ask) return STEPS[S.i];
+    if (S.layer === 'goals') { const g = goals().find(x => x.id === S.goal); if (!g) return null; const lv = level(); if (g.level != null && lv != null && g.level !== lv && o.travelHint) return o.travelHint(g.level, g); return g.hint ? g.hint() : null; }
+    return null;
+  }
+  const atOf = c => { if (!c) return null; let p = c.at ? c.at() : null; if (!p && c.el) { const e = $(c.el); if (e) { const r = e.getBoundingClientRect(); if (r.width) p = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: Math.max(r.width, r.height) / 2 + 4, el: 1 }; } } return p; };
+  function tick() {
+    if (OFF || !box) return; const t = now(), c = cur(), busy = (o.busy && o.busy()) || anySheet();
+    // the glow: a ring on the canvas target (DOM targets carry the piece's own .glow)
+    const p = c && !busy ? atOf(c) : null, onScr = p && p.x > -4 && p.y > -4 && p.x < innerWidth + 4 && p.y < innerHeight + 4;
+    if (p && onScr && !p.el) { const r = Math.max(18, p.r || 22); ring.style.width = ring.style.height = 2 * r + 'px'; ring.style.margin = `${-r}px 0 0 ${-r}px`; ring.style.transform = ''; ring.style.left = p.x + 'px'; ring.style.top = p.y + 'px'; ring.classList.add('on'); }
+    else ring.classList.remove('on');
+    S.glowAt = p && onScr ? { x: Math.round(p.x), y: Math.round(p.y), el: !!p.el } : null;
+    // stuck: never in free play, never while the piece is busy (a card open, the tide moving by itself)
+    if (busy || S.layer === 'free' || S.watch || !c) { if (S.stuck) progress(); else S.last = Math.max(S.last, t - 2000); }
+    const idle = (t - S.last) / 1000;
+    if (c && !busy && !S.watch && S.layer !== 'free') {
+      if (idle > 8 && S.stuck < 1) { S.stuck = 1; ring.classList.add('hard'); o.onStuck && o.onStuck(1); }
+      if (idle > 20 && S.stuck < 2 && c.doIt) { S.stuck = 2; refreshChips(); o.onStuck && o.onStuck(2); }
+    }
+    const hk = S.layer + ':' + (S.layer === 'show' ? S.i : S.goal);
+    if (S.stuck >= 1 && p && onScr && !S.handSeen[hk]) { S.handSeen[hk] = 1; S.handKey = hk; S.handT0 = t; }
+    const handOn = S.handKey === hk && t - S.handT0 < HANDT && S.stuck >= 1 && p && onScr;
+    if (S.stuck >= 1 && p && onScr && p.el) { const e = $(c.el); if (e) e.classList.add('glow'); }
+    if (handOn) { handAt(p, c.move, t); hand.classList.add('on'); } else hand.classList.remove('on');
+    // Show me: is the step done? (polled, so a piece needs only a test)
+    if (S.layer === 'show' && S.ph === 'do' && !S.ask) { const st = STEPS[S.i]; if (st.done && st.done()) stepDone(); }
+    if (S.layer === 'goals' || S.layer === 'free') { for (const g of goals()) if (!isFound(g.id) && g.done && g.done()) meet(g.id); }
+    if ((S.layer === 'goals' || S.layer === 'free') && !S.ask) line();
+    checkToday();
+    // Just watch: the page does each step itself after its reading time
+    if (S.watch && S.layer === 'show' && !S.paused) { S.wt -= .25; if (S.wt <= 0) { S.wt = 4; if (S.ask) { const A = S.ask; S.ask = null; chips([]); A.then(-1, null); render(); } else if (S.ph === 'tell') next(); else if (STEPS[S.i].doIt) STEPS[S.i].doIt(true); } }
+  }
+  const HANDT = 2600;   // one pass of the movement, in ms
+  function handAt(p, move, t) {   // the fingertip shows the movement once: a tap, a drag, or a turn of a dial
+    const k = clamp((t - S.handT0) / HANDT, 0, 1); let x = p.x, y = p.y, s = 1;
+    if (!move || move === 'tap') { s = k < .3 ? 1 : k < .5 ? .72 : k < .7 ? 1.1 : 1; }
+    else if (move === 'turn') { const a = -Math.PI / 2 + k * Math.PI * 1.2, r = (p.r || 24) * .9; x += Math.cos(a) * r; y += Math.sin(a) * r; s = .92; }
+    else { const e = Math.min(1, k / .75), ee = e * e * (3 - 2 * e); x += (move.dx || 0) * ee; y += (move.dy || 0) * ee; s = k > .8 ? 1 : .9; }
+    hand.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  }
+  function doNow() { const c = cur(); if (c && c.doIt) { c.doIt(false); progress(); } }
+
+  // ── continue: the saved finds, the chosen door, straight to the goals
+  function cont() { if (!saved) return; Object.assign(D, saved, { x: saved.x || {} }); S.cont = false; if (S.contB) S.contB.remove(); setWatch(false); unglow(); closeList(); o.onContinue && o.onContinue(D.x);
+    if (D.door) { S.layer = 'goals'; chips([]); o.onLayer && o.onLayer('goals'); line(); progress(); } else doors(true); }
+
+  // ── what the walk-through check reads: every panel on screen, and the subject
+  function panels() {
+    const L = [], add = (el, kind, name) => { if (!vis(el)) return; let op = 1; for (let e = el; e && e.nodeType === 1; e = e.parentElement) op *= +getComputedStyle(e).opacity; if (op < .15) return; const r = rectOf(el); if (r.r - r.l < 2 || r.b - r.t < 2) return; L.push({ kind, name, l: Math.round(r.l), t: Math.round(r.t), r: Math.round(r.r), b: Math.round(r.b) }); };
+    if (box) for (const c of box.children) if (!c.classList.contains('nx-flash')) add(c, 'line', 'nx ' + c.className.split(' ')[0]);   // the flash is a passing note, never in the way of a touch
+    document.querySelectorAll('[data-panel]').forEach(el => { if (el === box) return; const k = el.dataset.panel; if (el === list && !S.open) return; add(el, k === 'moment' ? 'moment' : 'panel', el.id || el.className.split(' ')[0]); });
+    return L;
+  }
+
+  // ── start
+  if (!OFF) { build(); setLine(o.firstLine || (STEPS[0] && STEPS[0].h) || 'Tap to begin', ''); setInterval(tick, 250);
+    const loop = t => { requestAnimationFrame(loop); frameTick(t); if (hand && hand.classList.contains('on')) { const c = cur(), p = atOf(c); if (p) handAt(p, c.move, now()); } }; requestAnimationFrame(loop); }
+  const api = {
+    get layer() { return S.layer; }, get step() { return S.i; }, get phase() { return S.ph; }, get asking() { return !!S.ask; }, get watching() { return S.watch; },
+    get data() { return D.x; }, get found() { return D.found; }, get door() { return D.door; }, get free() { return S.layer === 'free'; },
+    showMe, next, skip, doors, pick, meet, ask, reveal, prompt, flash, status, offer, sheet, progress, save, setWatch, openList, closeList, toggleList, isFound, count: () => countOf(D.found), total: () => goals().length,
+    stepDone, line, say(html, acts) { if (S.ask) return; S.rInfo = html || ''; setInfo(html || ''); S.sActs = acts && acts.length ? { L: acts, k: ++S.pk } : null; S.chipKey = null; sayLine(html ? first(html) : ''); if (S.layer === 'show') render(); else if (S.layer === 'goals' || S.layer === 'free') line(); else chips(acts || []); },
+    refresh() { if (S.layer === 'show') render(); else line(); if (S.open) renderList(); }, nextGoal,
+    today: () => (o.today ? o.today() : null), doNow, ids: () => goals().map(g => g.id), levelIds: () => { const lv = level(); return goals().filter(g => lv == null || g.level == null || g.level === lv).map(g => g.id); },
+    info: infoOpen, closeSheets, get sheetOpen() { return anySheet(); }, subject, panels, probe: () => (o.probe ? o.probe() : false), place,
+    state() { const g = S.layer === 'goals' || S.layer === 'free' ? nextGoal() : null; const r = box && box.getBoundingClientRect();
+      return { layer: S.layer, i: S.i, n: STEPS.length, ph: S.ph, asking: !!S.ask, line: lineH ? lineH.textContent : '', lineBox: r ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } : null, glow: S.glowAt || null, stuck: S.stuck, goal: g && g.id, door: D.door, found: countOf(D.found), total: goals().length, finish: S.layer === 'finish', list: S.open, info: !!S.info, sheet: anySheet(), shift: Math.round(S.off.y) }; },
+  };
+  window.__next = api; window.dailiesToday = api.today;
+  return api;
+}
+/*END NEXT.JS*/
 // ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
 // Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
 (() => {
@@ -3815,7 +4282,7 @@ function wake() {
   document.body.classList.remove('idle'); clearTimeout(idleT);
   idleT = setTimeout(() => { if (!infoEl.classList.contains('open') && !document.querySelector('.cor:hover,.cor.open')) document.body.classList.add('idle'); }, 3200);
 }
-function start() { document.body.classList.add('started'); maybeAsk(); }
+function start() { document.body.classList.add('started'); if (!pathShow()) maybeAsk(); }   // the Local reef tip waits until the coral path is done
 setTimeout(start, 7000);
 function toPos(e) { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
 let lastMove = 0;
@@ -3823,7 +4290,10 @@ let lastMove = 0;
 canvas.addEventListener('pointerdown', e => {
   if (ptr.down && !e.isPrimary) return;
   const [x, y] = toPos(e); ptr.down = true; ptr.id = e.pointerId; ptr.speed = 0; lastMove = performance.now(); ptr.sx = x; ptr.sy = y; ptr.st = performance.now(); ptr.x = x; ptr.y = y; ptr.on = true; ptr.mouse = e.pointerType === 'mouse';
-  if (infoEl.classList.contains('open') || whereOpen()) { closeInfo(); closeWhere(); ptr.down = false; ptr.cancel = true; } else ptr.cancel = false;
+  ptr.own = false;
+  if (infoEl.classList.contains('open') || whereOpen()) { closeInfo(); closeWhere(); ptr.down = false; ptr.cancel = true; }
+  else if (pathDown(e, x, y)) ptr.cancel = ptr.own = true;   // the coral path holds this finger (shading the sun, carrying a coral piece)
+  else ptr.cancel = false;
   wake();
 });
 window.addEventListener('pointermove', e => {
@@ -3833,7 +4303,7 @@ window.addEventListener('pointermove', e => {
   ptr.speed = lerp(ptr.speed, Math.min(inst, 6000), .35);
   ptr.x = x; ptr.y = y; ptr.on = x >= 0 && y >= 0 && x <= W && y <= H; ptr.mouse = e.pointerType === 'mouse';
   if (inst > 70) ptr.still = 0;
-  if (ptr.on && ptr.speed > 1500 * U && time - ptr.lastStartle > .5 && (ptr.down || ptr.mouse)) { startleAt(x, y, 1); start(); }
+  if (ptr.on && !ptr.own && ptr.speed > 1500 * U && time - ptr.lastStartle > .5 && (ptr.down || ptr.mouse)) { startleAt(x, y, 1); start(); }
   if (ptr.on && NIGHT > .5 && inst > 120) for (let i = 0, n = 1 + Math.min(4, inst / 400 | 0); i < n; i++) spark(x + R(-16, 16) * U, y + R(-12, 12) * U, 20);
   if (e.pointerType === 'mouse') wake();
 });
@@ -3846,7 +4316,8 @@ window.addEventListener('pointerup', e => {
   if (Math.hypot(x - ptr.sx, y - ptr.sy) < 14 && performance.now() - ptr.st < 600) {
     if (audio.A) audio.A.resume();
     const hit = hitTest(x, y, e.pointerType === 'mouse' ? 4 : 16 * U) || reefHit(x, y, e.pointerType === 'mouse' ? 0 : 8 * U);
-    if (hit) { select(hit); if (!hit.reef) logFind(keyOf(hit)); checkQuest(keyOf(hit)); }
+    if (pathTap(x, y, hit)) start();                // during the coral path, steps own the finger
+    else if (hit) { select(hit); if (!hit.reef) logFind(keyOf(hit)); checkQuest(keyOf(hit)); }
     else { feed(x, y); start(); }                    // the water above an open sheet is still water
   }
   if (e.pointerType !== 'mouse') ptr.on = false;
@@ -3886,6 +4357,7 @@ $('#bFeed').onclick = () => { feedBtn(); openFood(); }; $('#bNight').onclick = t
   addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 }
 $('#bSound').onclick = () => toggleSound(!soundPref);
+$('#bFeel').onclick = () => hpToggle(); $('#bWatch').onclick = () => window.reefWatch();
 $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec; $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iSeed').onclick = newReef;
 $('#iLog').onclick = e => { if (e.target.id === 'iShare') shareLog(); };
@@ -3902,7 +4374,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); closeDive(); stopQuest(); closeFood(); }
   else if (k === 'c') guideBtn(); else if (k === 'm') whereOpen() ? closeWhere() : openWhere();
   else if (k === 'g') quest.on ? stopQuest() : nextQuest(); else if (k === 'l') $('#dLight').click();
-  else if (k === 'w' && typeof window.reefWatch === 'function') window.reefWatch();     // hook: Just watch (D-028)
+  else if (k === 'w') window.reefWatch();     // Just watch the coral path (D-028)
   else if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); cycle(k === 'arrowright' ? 1 : -1); }
   else return;
   start();
@@ -4308,7 +4780,14 @@ const SRC = [
   { id: 's97', t: 'Wikipedia: Pocillopora meandrina.', u: 'https://en.wikipedia.org/wiki/Pocillopora_meandrina' },
   { id: 's98', t: 'Wikipedia: Porites compressa.', u: 'https://en.wikipedia.org/wiki/Porites_compressa' },
   { id: 's99', t: 'Wikipedia: Tubastraea coccinea.', u: 'https://en.wikipedia.org/wiki/Tubastraea_coccinea' },
+  // the coral path and its "why reefs matter" pages (D-028)
+  { id: 'noaa-bleach', t: 'NOAA Ocean Service. What is coral bleaching? The algae in a coral’s tissue are its main food and give it its colour; too-warm water makes it expel them; a bleached coral is not dead, and corals can recover if the bleaching is not severe.', u: 'https://oceanservice.noaa.gov/facts/coral_bleach.html' },
+  { id: 'crw-gbe4', t: 'NOAA Coral Reef Watch. Current global bleaching: status update. From 1 January 2023 to 30 September 2025, bleaching-level heat stress reached about 84% of the world’s coral reef area.', u: 'https://coralreefwatch.noaa.gov/satellite/research/coral_bleaching_report.php' },
+  { id: 'noaa-reefhab', t: 'NOAA Fisheries. Shallow coral reef habitat. Coral reefs cover less than 1% of the ocean floor and support about 25% of all marine creatures.', u: 'https://www.fisheries.noaa.gov/national/habitat-conservation/shallow-coral-reef-habitat' },
+  { id: 'ferrario14', t: 'Ferrario, F., Beck, M.W., Storlazzi, C.D., Micheli, F., Shepard, C.C. & Airoldi, L. 2014. The effectiveness of coral reefs for coastal hazard risk reduction and adaptation. Nature Communications 5:3794 (reefs take up to 97% of wave energy).', u: 'https://doi.org/10.1038/ncomms4794' },
 ];
+// sources the coral path and its pages cite (build.mjs checks each exists, and counts them as used)
+const PATH_SRC = ['s87', 'noaa-bleach', 'crw', 'hughes18', 'noaa-stag', 'noaa-reefhab', 'ferrario14', 'crw-gbe4', 'iucn25'];
 // size or range lines no source has confirmed yet (shown as such on the card)
 const UNCHECKED = new Set(['reef-algae', 'reef-brain', 'reef-cauli', 'reef-branch', 'reef-leather', 'reef-plate', 'reef-rod', 'reef-soft', 'reef-table', 'reef-tube', 'soldier']);
 const FACTS = {
@@ -5100,7 +5579,7 @@ function deepen(list) {
 function updateDive(dt) {
   const h = DIVE.heat, tb = sstep(3, 8, h), tm = sstep(8, 14, h);
   // bleaching follows heat within weeks (seconds here); recovery is slow, regrowth after death slower still
-  DIVE.bleach += (tb - DIVE.bleach) * Math.min(1, dt * (tb > DIVE.bleach ? .5 : .07));
+  DIVE.bleach += (tb - DIVE.bleach) * Math.min(1, dt * (tb > DIVE.bleach ? .5 : pathFast() ? .3 : .07));   // on the coral path it recovers in seconds, so the step can be watched (its text says real reefs take weeks to months)
   DIVE.mort += (tm - DIVE.mort) * Math.min(1, dt * (tm > DIVE.mort ? .22 : .02));
   if (DIVE.bleach < .002) DIVE.bleach = 0; if (DIVE.mort < .002) DIVE.mort = 0;
   for (const f of fish) {
@@ -5307,6 +5786,425 @@ function renderMap() {
 }
 
 // ── accessibility: focus moves into a panel when it opens and back when it closes; closed panels are inert
+// ───────────────────────────────────────────── Keep the coral alive (D-028): the guided first path, on the house play kit
+// One idea: a coral is an animal that farms tiny algae for sunlight, and water that stays too warm makes it push them out and
+// turn white. Seven steps, each one action: meet the coral, shade its sun, guess, warm the sea, cool it, say it back, plant a
+// piece. Just watch plays them all. Then free play, as before, with "why reefs matter" and doors to Tide Pool, Seed and Atoms.
+// The coral bleaches with the existing heat model (DIVE); the lens, the sun, the nursery and the planted piece are drawn here.
+const PATH_OFF = EMBED || params.has('clean') || !!FRAME;
+const COARSE = matchMedia('(pointer: coarse)').matches;
+
+// ── touch you can feel (the house module, as in Silk and Atoms)
+// Android: navigator.vibrate. On an iPhone in Safari its own switch control ticks when a <label> tied to it gets a real tap, as the
+// finger lifts: so the canvas and the corner buttons are wrapped in such labels. Ticks are kept 75 ms apart or iOS drops them.
+const HP = { on: true, can: '', t: 0, sw: null, lb: null, nat: 0 };
+const BUZZ = { tap: 12, soft: 8, step: 5, good: [16, 70, 26], win: [18, 80, 18, 80, 42] };
+let WATCHING = false;
+function hpInit() {
+  const b = $('#bFeel'); if (!b) return; if (EMBED) { b.hidden = true; return; }
+  try { HP.on = localStorage.getItem('dailies-feel') !== 'off'; } catch (e) {}
+  const i = document.createElement('input'); i.type = 'checkbox'; HP.can = navigator.vibrate && COARSE ? 'buzz' : 'switch' in i && COARSE ? 'switch' : ''; b.hidden = !HP.can; if (!HP.can) return;
+  if (HP.can === 'switch') {
+    i.setAttribute('switch', ''); i.id = 'hpSw'; i.tabIndex = -1; i.setAttribute('aria-hidden', 'true'); i.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(i); HP.sw = i;
+    HP.lb = document.createElement('label'); HP.lb.htmlFor = 'hpSw'; HP.lb.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(HP.lb);
+    hpFeel(canvas); document.querySelectorAll('.cor button').forEach(hpFeel);
+    addEventListener('touchend', e => { if (e.target.closest && e.target.closest('label.feel')) HP.nat = performance.now(); }, { passive: true, capture: true });
+  }
+  hpUI();
+}
+function hpFeel(el) {
+  if (HP.can !== 'switch' || !el || el.dataset.felt) return; el.dataset.felt = 1; const l = document.createElement('label'); l.className = 'feel';
+  if (el.tagName === 'CANVAS') { el.parentNode.insertBefore(l, el); l.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'; l.appendChild(el); }
+  else { l.setAttribute('aria-hidden', 'true'); l.style.cssText = 'position:absolute;inset:0;border-radius:inherit;cursor:inherit'; if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.appendChild(l); }
+}
+function hpUI() { const b = $('#bFeel'); if (b) b.setAttribute('aria-pressed', HP.on); if (HP.sw) document.querySelectorAll('label.feel').forEach(l => { if (HP.on) l.htmlFor = 'hpSw'; else l.removeAttribute('for'); }); }
+function feel(k = 'tap') { if (!HP.can || !HP.on || document.hidden || WATCHING) return; const now = performance.now(); if (now - HP.t < 75 && k !== 'win') return; HP.t = now; if (HP.can === 'buzz') { try { navigator.vibrate(BUZZ[k] || 12); } catch (e) {} } else if (HP.lb && now - HP.nat > 150) HP.lb.click(); }
+function hpToggle() { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} if (!HP.on && HP.can === 'buzz') navigator.vibrate(0); hpUI(); feel('good'); toastMsg(HP.on ? 'Touch feedback on' : 'Touch feedback off'); }
+
+// ── the path's state
+const P = {
+  d: null, met: false, lensK: 0, L: 1, F: 1, shade: false, shaded: 0, sun: null, lens: null, guess: null, say: null,
+  auto: { shade: 0, heat: null, plant: null }, frag: null, drag: null, spot: null, planted: [], fin: false, told: 0, t: 0,
+  sugar: [], last: 0, wasNight: false, started: false,
+};
+function pathShow() { return !!(NX && NX.layer === 'show'); }
+function pathFast() { return pathShow(); }                    // on the path the coral takes its algae back in seconds (About says so)
+const GUESS = ['Grow faster', 'Turn white', 'Stay the same'];
+const SAY = ['Its algae left it', 'The sun burned it', 'The water got too cold'];
+
+// ── where things are: scene units (inside #frame) and the screen (for the kit's ring and hand)
+const fxCv = $('#pathFx'), fx = fxCv.getContext('2d');
+function scr() { const r = canvas.getBoundingClientRect(); return { l: r.left, t: r.top, k: (r.width || W) / W }; }
+const toScr = (x, y, r = 0) => { const s = scr(); return { x: s.l + x * s.k, y: s.t + y * s.k, r: r * s.k }; };
+function pickCoral() {
+  const s = scr(), top = (110 - s.t) / s.k, bot = (innerHeight - 170 - s.t) / s.k;
+  let best = null, bs = -1e9; const te = $('#title p') || $('#title'), tb = te ? te.getBoundingClientRect() : { bottom: 0, right: 0 };
+  const mg = Math.max(50, W * .14);   // clear of the corner controls
+  for (const d of coralDraws) {
+    if (!REEF_NAMES[d.ty] || NOBLEACH.has(d.ty) || d.fog > .6) continue;
+    const y = d.y - 18 * d.s, out = (y < top ? top - y : 0) + (y > bot ? y - bot : 0) + (d.x < mg ? mg - d.x : 0) + (d.x > W - mg ? d.x - W + mg : 0);
+    const tt = (y * s.k + s.t < tb.bottom + 30 && d.x * s.k + s.l < tb.right) ? 60 : 0;   // not under the title card's words
+    const sc = d.s * (d.h ? 1.6 : 1) * (1 - d.fog) * 100 - out * 3 - Math.abs(d.x - W * .6) * .05 - tt;
+    if (sc > bs) { bs = sc; best = d; }
+  }
+  return best;
+}
+function coralG() { if (!P.d) return null; const [x, y, r] = ringOf(reefObj(P.d)); return { x, y, r: clamp(r, 24, 78) }; }
+function placeAll() {   // the lens in open water on the far side from the coral, the sun above the coral
+  const c = coralG(); if (!c) return; const s = scr(), top = (Math.max(84, 70) - s.t) / s.k;
+  const lr = clamp(W * .16, 52, 80), left = c.x > W * .5;
+  P.lens = { x: left ? 16 + lr : W - 16 - lr, y: top + 22 + lr, r: lr };
+  let sx = clamp(c.x + (W * .5 - c.x) * .2, 46, W - 46); const sy = top + 30;
+  if (Math.abs(sx - P.lens.x) < lr + 70) sx = clamp(left ? P.lens.x + lr + 80 : P.lens.x - lr - 80, 46, W - 46);
+  P.sun = { x: sx, y: sy, r: 22 };
+}
+function sunScr() { if (!P.sun) placeAll(); return P.sun ? toScr(P.sun.x, P.sun.y, 40) : null; }
+function coralScr() { const c = coralG(); return c ? toScr(c.x, c.y, c.r + 6) : null; }
+
+// ── the heat strip: weeks too warm, in plain words, just above the goal line
+const TEMP_HTML = '<div id="pTemp"><div class="pt-h"><span>The sea</span><b id="pTempV">Normal summer</b></div><input id="pHeat" type="range" min="0" max="8" step="1" value="0" aria-label="Weeks the sea stays 1 °C warmer than its usual summer"><div class="pt-w" aria-hidden="true">' + '<i></i>'.repeat(8) + '</div><div class="pt-s">Each square: one week 1 °C warmer than its usual summer</div></div>';
+function setHeat(v, quiet) {
+  v = clamp(Math.round(v * 2) / 2, 0, 8); const was = DIVE.heat; DIVE.heat = v; const dh = $('#dHeat'); if (dh) dh.value = v; diveNote();
+  const i = $('#pHeat'); if (i && +i.value !== Math.round(v)) i.value = Math.round(v); tempUI();
+  if (!quiet && Math.round(was) !== Math.round(v)) feel('step');
+}
+function tempUI() {
+  const v = Math.round(DIVE.heat), b = $('#pTempV'); if (!b) return;
+  b.textContent = v ? `1 °C too warm for ${v} week${v === 1 ? '' : 's'}` : 'Normal summer';
+  const w = document.querySelectorAll('#pTemp .pt-w i'); w.forEach((e, k) => e.classList.toggle('on', k < v));
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'pHeat') { P.auto.heat = P.auto.at = null; setHeat(+e.target.value); if (NX) NX.progress(); } });
+function thumbScr() { const i = $('#pHeat'); if (!i) return null; const r = i.getBoundingClientRect(); if (!r.width) return null; const t = 26, f = +i.value / 8; return { x: r.left + t / 2 + f * (r.width - t), y: r.top + r.height / 2, r: 22 }; }
+
+// ── the nursery and the spot to plant (step 7)
+function nursery() {
+  if (!P.lens) placeAll(); const L = P.lens, c = coralG(); if (!L || !c) return;
+  const nx = L.x, ny = L.y + L.r + 120;
+  // a bare place on the rock near the coral: the nearest grazing spot that is not the coral itself
+  let sp = null, bd = 1e9; const s = scr(), bot = (innerHeight - 170 - s.t) / s.k;
+  for (const g of grazeSpots) { const d = Math.hypot(g.x - c.x, g.y - (c.y + c.r * .5)); if (d < 40 || d > 220 || g.y > bot || g.y < c.y - c.r * 2) continue; if (d < bd) { bd = d; sp = g; } }
+  if (!sp) sp = { x: clamp(c.x + (c.x > W / 2 ? -1 : 1) * (c.r + 40), 40, W - 40), y: Math.min(bot, c.y + c.r * .7), z: (P.d.fog || .3) * DEPTH };
+  P.spot = { x: sp.x, y: sp.y, z: sp.z || DEPTH * .4 };
+  const hangs = [[-26, -34], [24, -30], [-22, 8], [26, 12], [-4, 48]];
+  P.frag = { home: { x: nx + hangs[2][0], y: ny + hangs[2][1] }, x: nx + hangs[2][0], y: ny + hangs[2][1], nx, ny, hangs, back: 0, gone: false };
+}
+let FRAG = null;
+function stagBranch(g, x, y, a, len, w, d, rnd) {   // one branch and its forks
+  const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len, bend = (rnd() - .5) * len * .3;
+  g.strokeStyle = '#b07a3c'; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + bend, (y + y2) / 2, x2, y2); g.stroke();
+  if (d > 0) { const n = d > 1 ? 2 : 1 + (rnd() < .6); for (let k = 0; k < n; k++) stagBranch(g, x2, y2, a + (k ? .5 : -.45) + (rnd() - .5) * .3, len * (.72 + rnd() * .12), w * .74, d - 1, rnd); }
+  else { g.fillStyle = '#f3ead2'; g.beginPath(); g.arc(x2, y2, w * .62, 0, TAU); g.fill(); }   // the pale growing tip
+}
+function fragImg() {   // a staghorn piece, 64 x 72 scene units, its base at the bottom middle
+  if (FRAG) return FRAG; const w = 64, h = 72, D = 3, c = document.createElement('canvas'); c.width = w * D; c.height = h * D;
+  const g = c.getContext('2d'); g.scale(D, D); g.lineCap = 'round'; const rnd = mulberry32(21);
+  g.fillStyle = 'rgba(90,80,70,.9)'; g.beginPath(); g.ellipse(w / 2, h - 5, 9, 4, 0, 0, TAU); g.fill();   // a little plug of rock
+  stagBranch(g, w / 2, h - 6, -Math.PI / 2 - .35, 17, 5.2, 2, rnd); stagBranch(g, w / 2, h - 6, -Math.PI / 2 + .4, 15, 4.6, 2, rnd);
+  return (FRAG = { c, w, h, ax: w / 2, ay: h - 4 });
+}
+function plantAt(x, y) {
+  if (!P.spot || P.planted.some(p => p.path)) return;
+  const z = Math.max(0, P.spot.z - 4), o = { path: 1, x: P.spot.x, y: P.spot.y, z, g: 0, t: 0, draw() {
+    const I = fragImg(); this.t = Math.min(1, this.t + 1 / 60 / 4.5); const k = (.62 + .48 * (1 - Math.pow(1 - this.t, 3))) * clamp(U * 1.4, .9, 1.4);   // from the size it was carried at to a little colony
+    const glow = 1 - this.t; if (glow > .02) { const g = ctx.createRadialGradient(this.x, this.y - 14 * k, 0, this.x, this.y - 14 * k, 60 * k); g.addColorStop(0, `rgba(255,224,150,${.35 * glow})`); g.addColorStop(1, 'rgba(255,224,150,0)'); ctx.fillStyle = g; ctx.fillRect(this.x - 60 * k, this.y - 74 * k, 120 * k, 120 * k); }
+    ctx.drawImage(I.c, this.x - I.ax * k, this.y - I.ay * k, I.w * k, I.h * k);
+  } };
+  P.planted.push(o); scenery.push(o); P.frag.gone = true; P.drag = null;
+  sfxPlop(x); setTimeout(() => sfxBloop(.05, x), 220); feel('good'); for (let i = 0; i < 10; i++) spark(P.spot.x + R(-14, 14) * U, P.spot.y - R(0, 20) * U, 12);
+}
+function unplant() { for (const o of P.planted) { const i = scenery.indexOf(o); if (i >= 0) scenery.splice(i, 1); } P.planted.length = 0; }
+
+// ── the steps (the action is the title; one action each; the next thing glows straight away)
+const fragScr = () => P.frag && !P.frag.gone ? toScr(P.frag.x, P.frag.y, 30) : null;
+const spotScr = () => P.spot ? toScr(P.spot.x, P.spot.y - 8, 34) : null;
+const STEPS = [
+  { h: 'Tap the glowing coral to meet it', s: 'It stands on the reef, ringed in gold.', move: 'tap',
+    enter: () => { pathReset(); }, at: () => coralScr(),
+    done: () => P.met, doIt: () => { if (!P.met) meetCoral(); },
+    say: () => 'It is an animal: a colony of tiny polyps, and the brown dots inside are algae living in it.',
+    info: () => `<h4>Meet the coral</h4><p>A coral is a colony of tiny animals called polyps, each a few millimetres across, sharing one limestone skeleton. The lens shows one polyp, drawn far larger than life.</p><p>Tiny algae live inside its tissue. They are its partners: the coral gives them a safe, sunny home, and they make food from sunlight and share it.</p>${srcLine(['s87', 'noaa-bleach'])}` },
+  { h: 'Hold a finger on the sun to shade the coral', s: 'Keep your finger on the sun and watch the food gauge under the lens.', move: 'tap',
+    enter: () => { placeAll(); P.shaded = 0; }, at: () => sunScr(),
+    done: () => P.shaded > .35 && P.F < .45, doIt: () => { if (!P.shade) P.auto.shade = 2.6; },
+    say: () => 'In the shade its algae make less food, so the coral goes hungry: lift your finger to give the light back.',
+    info: () => `<h4>Food from sunlight</h4><p>The algae turn sunlight into sugar and pass most of it to the coral. They are its main source of food, and they give it its colour.</p><p>That is why reef-building corals live in clear, sunny water, and why corals deeper down spread out flat to catch what light is left.</p>${srcLine(['noaa-bleach'])}` },
+  { h: 'Guess: if the sea stays too warm, the coral will…', ask: true,
+    enter: () => { if (NX) NX.ask('If the sea stays too warm for weeks, what will the coral do?', GUESS, k => { P.guess = k; }, 'Guess: if the sea stays too warm, the coral will…'); },
+    done: () => P.guess !== null },
+  { h: 'Drag the sea warmer, to 8 weeks too warm', s: 'Drag the dot to the right. Each square is one week with the sea 1 °C warmer than its usual summer.',
+    el: '#pTemp', at: () => thumbScr(), get move() { return { dx: 120, dy: 0 }; },
+    enter: () => { if (NX) NX.status(TEMP_HTML); setHeat(DIVE.heat, true); },
+    done: () => DIVE.heat >= 7 && DIVE.bleach > .7, doIt: () => { P.auto.heat = 8; },
+    say: () => (P.guess === 1 ? 'You guessed right: ' : P.guess === 0 || P.guess === 2 ? `You guessed “${GUESS[P.guess].toLowerCase()}”, but ` : '') + 'the heat made it push its algae out, and it turned white.',
+    info: () => `<h4>Bleaching</h4><p>When the water stays too warm, a coral pushes out the algae that live in it. Without them it loses its colour and most of its food. A white coral is not dead yet, but it is starving.</p><p>Scientists count heat like the squares here: each week the sea stays 1 °C above its usual summer high adds one. NOAA Coral Reef Watch calls these degree heating weeks; at 4, reefs are likely to bleach, and from about 8 corals start to die.</p>${srcLine(['noaa-bleach', 'crw'])}` },
+  { h: 'Drag the sea back to a normal summer', s: 'Drag the dot all the way to the left.',
+    el: '#pTemp', at: () => thumbScr(), get move() { return { dx: -120, dy: 0 }; },
+    done: () => DIVE.heat <= 0 && DIVE.bleach < .55, doIt: () => { P.auto.heat = 0; },
+    leave: () => { if (NX) NX.status(''); },
+    say: () => 'The water cooled in time, so it takes its algae back and its colour returns.',
+    info: () => `<h4>Recovery</h4><p>Here it takes seconds. On a real reef it takes weeks to months, and only if the heat ends in time.</p><p>If the sea stays too warm for too long, the coral starves and dies. After a big die-off, even the fastest-growing corals need ten years or more to grow back.</p>${srcLine(['noaa-bleach', 'hughes18'])}` },
+  { h: 'Say it back: why did the coral turn white?', ask: true,
+    enter: () => { if (NX) NX.ask('Why did the coral turn white?', SAY, k => { P.say = k; }, 'Say it back: why did the coral turn white?'); },
+    done: () => P.say !== null,
+    say: () => (P.say === 0 ? 'Yes: ' : P.say > 0 ? 'Not quite: ' : '') + 'the warm water made it push out its algae, and with them its colour and its food.',
+    info: () => `<h4>The one idea</h4><p>A coral is an animal that farms tiny algae for sunlight. Water that stays too warm makes it push them out and turn white. If the water cools in time, it can take them back.</p>` },
+  { h: 'Drag a coral piece from the nursery to the glow', s: 'The pieces hang on a nursery tree in open water. Drag one down onto the glowing spot on the reef.',
+    enter: () => { nursery(); }, at: () => P.drag ? spotScr() : fragScr() || spotScr(),
+    get move() { const a = fragScr(), b = spotScr(); return a && b && !P.drag ? { dx: b.x - a.x, dy: b.y - a.y } : 'tap'; },
+    done: () => P.planted.some(p => p.path && p.t > .55), doIt: () => { if (!P.frag) nursery(); if (P.frag && !P.frag.gone && !P.auto.plant) P.auto.plant = { t: 0 }; },
+    leave: () => { P.fin = true; },
+    say: () => 'Coral gardeners do this for real: they grow broken pieces in nurseries, then plant them back on reefs.',
+    info: () => `<h4>Coral gardening</h4><p>A broken branch of staghorn coral can grow into a new colony. Gardeners hang pieces on underwater “trees” to grow, then plant them back on damaged reefs. Staghorn can grow up to 20 cm a year.</p>${srcLine(['noaa-stag'])}` },
+];
+// the kit shows a told step's first sentence on the line and the whole text behind (i): the step's fuller, sourced words go there
+// (hands-free, only the line: the kit times a tell by its words)
+for (const st of STEPS) if (st.say) { st.tell = () => WATCHING ? st.say() : st.say() + ' ' + (st.info ? st.info() : ''); Object.defineProperty(st, 'short', { get: () => st.say() }); }
+
+// ── sources: numbered as in About, Sources
+function srcLine(ids) {
+  const L = ids.map(id => { const i = SRC.findIndex(s => s.id === id); return i < 0 ? '' : `<a href="${SRC[i].u}" target="_blank" rel="noopener">[${i + 1}]</a>`; }).filter(Boolean);
+  return L.length ? `<p class="psrc">Sources ${L.join(' ')} (About, Sources)</p>` : '';
+}
+
+// ── why reefs matter, what is happening now, the good news, and where next (the list: tap the goal line, or K)
+function reefList() {
+  const door = (href, n, no, line) => `<a class="b door rdoor" href="../${href}/"><b>${n} <span>No. ${no}</span></b><small>${line}</small></a>`;
+  return `<div class="rf">
+  <h3>Why reefs matter</h3><p>Reefs cover less than 1% of the sea floor, yet about a quarter of all sea creatures live on them. A reef can take up to 97% of a wave’s energy before it reaches the shore. ${srcLine(['noaa-reefhab', 'ferrario14']).replace(/<\/?p[^>]*>/g, '')}</p>
+  <h3>What is happening now</h3><p>From January 2023 to September 2025, water warm enough to bleach corals reached about 84% of the world’s reef area, the most ever recorded. ${srcLine(['crw-gbe4']).replace(/<\/?p[^>]*>/g, '')}</p>
+  <h3>The good news</h3><p>A bleached coral is not dead yet, and it can recover if the water cools in time. Coral gardeners grow broken pieces in nurseries and plant them back. And green turtles have grown back enough to be listed as Least Concern since 2025. ${srcLine(['noaa-bleach', 'noaa-stag', 'iucn25']).replace(/<\/?p[^>]*>/g, '')}</p>
+  <h3>Where next</h3>
+  ${door('031-tide-pool', 'Tide Pool', '031', 'Find the anemone with algae living in its skin.')}
+  ${door('033-seed', 'Seed', '033', 'A leaf makes sugar from sunlight too.')}
+  ${door('040-atoms', 'Atoms', '040', 'A coral’s skeleton is calcium, carbon and oxygen.')}
+  <div class="row"><button class="b go" data-reef-free>Play freely here</button></div></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-reef-free]'); if (b && NX) { e.stopPropagation(); feel('tap'); NX.closeList(); } });
+
+// ── meeting the coral, and the path's start
+function meetCoral(d) {
+  if (d) P.d = d; if (!P.d) P.d = pickCoral(); if (!P.d) return;
+  P.met = true; placeAll(); const c = coralG(); sfxBloop(.07, c ? c.x : W / 2); feel('tap'); start();
+}
+function pathReset() {
+  unplant(); P.met = false; P.lensK = 0; P.L = 1; P.F = 1; P.shade = false; P.shaded = 0; P.guess = null; P.say = null; P.fin = false; P.frag = null; P.drag = null; P.spot = null;
+  P.auto = { shade: 0, heat: null, at: null, plant: null }; P.sugar.length = 0;
+  if (!P.d || !coralDraws.includes(P.d)) P.d = pickCoral(); placeAll();
+  closeCard(); closeDive(); closeWhere(); closeFood(); stopQuest(); setHeat(0, true);
+  if (nightTarget > .5) { P.wasNight = true; toggleNight(); }   // the path needs the sun
+}
+
+// ── the finger: n-ui.js asks the path first (steps own the finger)
+function pathDown(e, x, y) {
+  if (!pathShow() || NX.phase !== 'do' || NX.asking) return false;
+  const i = NX.step;
+  if (i === 1 && P.sun && Math.hypot(x - P.sun.x, y - P.sun.y) < 64) { P.shade = true; P.own = e.pointerId; feel('soft'); NX.progress(); return true; }
+  if (i === 6 && P.frag && !P.frag.gone && Math.hypot(x - P.frag.x, y - P.frag.y) < 52) { P.drag = { id: e.pointerId, dx: P.frag.x - x, dy: P.frag.y - y, min: 1e9 }; P.auto.plant = null; feel('tap'); NX.progress(); return true; }
+  return false;
+}
+addEventListener('pointermove', e => {
+  if (!P.drag || e.pointerId !== P.drag.id) return; const [x, y] = toPos(e);
+  P.frag.x = x + P.drag.dx; P.frag.y = y + P.drag.dy;
+  if (P.spot) P.drag.min = Math.min(P.drag.min, Math.hypot(P.frag.x - P.spot.x, P.frag.y - P.spot.y));
+});
+function pathLift(e) {
+  if (P.shade && e.pointerId === P.own) { P.shade = false; P.own = null; }
+  if (P.drag && e.pointerId === P.drag.id) {
+    const d = P.spot ? Math.hypot(P.frag.x - P.spot.x, P.frag.y - P.spot.y) : 1e9;
+    if (d < 70 * Math.max(1, U) || (P.drag.min < 44 && d < 140)) plantAt(P.frag.x, P.frag.y);   // the whole path of the finger counts: passing over the spot and letting go nearby plants it
+    else { P.drag = null; P.frag.back = 1; feel('soft'); }
+  }
+}
+addEventListener('pointerup', pathLift); addEventListener('pointercancel', pathLift);
+let pathNoted = 0;
+function pathTap(x, y, hit) {   // a tap during the path: the coral meets it; creature cards wait until after the path
+  if (!pathShow()) return false;
+  if (NX.step === 0 && NX.phase === 'do') {
+    const c = coralG(), near = c && Math.hypot(x - c.x, y - c.y) < c.r + 26 * Math.max(1, U);
+    if (near) { meetCoral(); return true; }
+    if (hit && hit.reef) { const d = coralDraws.find(q => q.obj === hit); if (d && !NOBLEACH.has(d.ty)) { meetCoral(d); return true; } NX.flash('Not that one: tap the glowing coral'); return true; }
+  }
+  if (hit) { if (!pathNoted++) NX.flash('Creature cards open after this short path'); return true; }
+  return false;
+}
+window.reefWatch = () => { if (!NX) return; start(); NX.setWatch(!NX.watching); };
+
+// ── the kit
+let NX = null;
+function pathBell() { sfxBloop(.06, W / 2); setTimeout(() => sfxBloop(.045, W / 2), 150); }
+function pathInit() {
+  hpInit();
+  if (PATH_OFF || typeof DailiesNext !== 'function') return;
+  try { localStorage.removeItem('dailies.reef.v1'); } catch (e) {}   // every load starts at the beginning; Skip is on the first step
+  NX = DailiesNext({
+    store: 'dailies.reef.v1', off: PATH_OFF, titleEl: '#title', anchor: '#cL', feel, bell: pathBell, kicker: 'Reef', title: 'Keep the coral alive', listKey: 'k',
+    steps: STEPS, goals: [], doors: [{ id: 'free', name: 'Play freely', line: 'Meet the fish, feed them, try night, other reefs and Spot it.' }],
+    freeLine: 'Play freely: tap a creature to meet it', firstLine: STEPS[0].h,
+    subject: pathSubject, busy: () => cardOpen(),
+    onWatch: on => { WATCHING = on; if (on) { closeCard(); closeDive(); } },
+    onLayer: L => {
+      document.body.classList.toggle('pathing', L === 'show'); document.body.classList.toggle('reef-free', L === 'goals' || L === 'free');
+      if (L === 'show') { P.started = true; }
+      if (L === 'door') { const fin = P.fin; setTimeout(() => { NX.closeList(); if (fin) NX.openList(); else maybeAsk(); }, 0); if (NX) NX.status(''); }
+    },
+    onList: on => { if (!on && P.fin) { P.fin = false; maybeAsk(); } },
+    extraList: reefList,
+  });
+}
+function pathSubject() {
+  if (!pathShow() || !P.d) return null; const c = coralScr(); if (!c) return null;
+  let r = { l: c.x - c.r, t: c.y - c.r * 1.5, r: c.x + c.r, b: c.y + c.r * .7 };
+  if (NX.step === 6 && P.spot) { const s = spotScr(); r = { l: Math.min(r.l, s.x - 40), t: Math.min(r.t, s.y - 50), r: Math.max(r.r, s.x + 40), b: Math.max(r.b, s.y + 20) }; }
+  return r;
+}
+
+// ── each frame: the model (light, food, the automatic moves of Just watch) and the drawing
+function pathFrame(now) {
+  requestAnimationFrame(pathFrame);
+  const dt = Math.min(.05, (now - (P.last || now)) / 1000); P.last = now; P.t += dt;
+  if (!NX) return;
+  // start the path once the reef is showing
+  if (!P.started && window.__reefOK && !loaderEl.classList.contains('on') && NX.layer === 'title') { P.started = true; NX.showMe(); }
+  if ((P.d && !coralDraws.includes(P.d)) || (!P.d && coralDraws.length && pathShow())) { P.d = pickCoral(); placeAll(); if (P.frag) nursery(); }
+  const show = pathShow(), i = show ? NX.step : -1;
+  // Just watch: hold the sun, move the heat, carry a piece
+  if (P.auto.shade > 0) { P.auto.shade -= dt; P.shade = P.auto.shade > 0; }
+  if (P.auto.heat != null) {   // the dot slides a week at a time (setHeat rounds to half weeks, so the slide keeps its own position)
+    const to = P.auto.heat, a = P.auto.at == null ? DIVE.heat : P.auto.at, h = a + Math.sign(to - a) * Math.min(Math.abs(to - a), dt * 3); P.auto.at = h; setHeat(h, true);
+    if (h === to) { P.auto.heat = null; P.auto.at = null; } }
+  if (P.auto.plant && P.frag && P.spot && !P.frag.gone) {
+    const A = P.auto.plant; A.t = Math.min(1, A.t + dt / 1.8); const e = A.t * A.t * (3 - 2 * A.t), h = P.frag.home;
+    P.frag.x = lerp(h.x, P.spot.x, e); P.frag.y = lerp(h.y, P.spot.y, e) - Math.sin(e * Math.PI) * 40 * U;
+    if (A.t >= 1) { P.auto.plant = null; plantAt(P.spot.x, P.spot.y); }
+  }
+  if (P.frag && P.frag.back && !P.drag) { P.frag.x = lerp(P.frag.x, P.frag.home.x, Math.min(1, dt * 6)); P.frag.y = lerp(P.frag.y, P.frag.home.y, Math.min(1, dt * 6)); if (Math.hypot(P.frag.x - P.frag.home.x, P.frag.y - P.frag.home.y) < 1) P.frag.back = 0; }
+  // light, algae, food
+  P.L += ((P.shade ? .12 : 1) - P.L) * Math.min(1, dt * 2.6);
+  const A = 1 - DIVE.bleach; P.F += (A * P.L - P.F) * Math.min(1, dt * 1.3);
+  if (P.shade && i === 1) P.shaded += dt;
+  // the lens shows from meeting the coral to the end of the path
+  const want = show && P.met ? 1 : 0; P.lensK += (want - P.lensK) * Math.min(1, dt * (want ? 4 : 2.5));
+  drawPath(dt, i);
+}
+
+// ── drawing, in scene units on the overlay inside #frame (so it moves with the reef)
+let fxW = 0, fxH = 0, fxD = 0, fxDirty = false;
+function drawPath(dt, i) {
+  const vis = P.lensK > .01 || P.shade || P.L < .98 || (i >= 1) || (i === 0 && P.d);
+  if (fxW !== W || fxH !== H || fxD !== DPR) { fxW = W; fxH = H; fxD = DPR; fxCv.width = Math.round(W * DPR); fxCv.height = Math.round(H * DPR); fxCv.style.width = W + 'px'; fxCv.style.height = H + 'px'; }
+  if (!vis || document.body.classList.contains('clean')) { if (fxDirty) { fx.setTransform(1, 0, 0, 1, 0, 0); fx.clearRect(0, 0, fxCv.width, fxCv.height); fxDirty = false; } return; }
+  fxDirty = true; const c = fx; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  const cg = coralG(), day = 1 - NIGHT;
+  // the shade: your finger takes the sun away
+  if (P.L < .99) { c.fillStyle = `rgba(2,14,26,${(.42 * (1 - P.L)).toFixed(3)})`; c.fillRect(0, 0, W, H); }
+  // the sun and its light falling on the coral (from step 2)
+  if (i >= 1 && P.sun && cg) {
+    const S = P.sun, a = day * P.L;
+    c.save(); c.globalCompositeOperation = 'screen';
+    const g = c.createLinearGradient(S.x, S.y, cg.x, cg.y); g.addColorStop(0, `rgba(255,236,170,${.3 * a})`); g.addColorStop(1, `rgba(255,236,170,${.1 * a})`);
+    c.fillStyle = g; c.beginPath(); c.moveTo(S.x - 8, S.y); c.lineTo(S.x + 8, S.y); c.lineTo(cg.x + cg.r * .9, cg.y); c.lineTo(cg.x - cg.r * .9, cg.y); c.closePath(); c.fill();
+    const hg = c.createRadialGradient(S.x, S.y, 0, S.x, S.y, S.r * 3.2); hg.addColorStop(0, `rgba(255,246,214,${.95 * (.35 + .65 * P.L)})`); hg.addColorStop(.3, `rgba(255,228,160,${.55 * (.3 + .7 * P.L)})`); hg.addColorStop(1, 'rgba(255,228,160,0)');
+    c.fillStyle = hg; c.fillRect(S.x - S.r * 3.2, S.y - S.r * 3.2, S.r * 6.4, S.r * 6.4); c.restore();
+    c.fillStyle = `rgba(255,250,232,${.75 + .25 * P.L})`; c.beginPath(); c.arc(S.x, S.y, S.r * .55, 0, TAU); c.fill();
+  }
+  // the nursery tree and the piece to plant (step 7)
+  if (i === 6 && P.frag) drawNursery(c);
+  if (P.lensK > .01 && P.lens && cg) drawLens(c, dt, cg);
+}
+function drawNursery(c) {
+  const F = P.frag, I = fragImg(), k = .62, x = F.nx, y = F.ny;
+  c.save(); c.globalAlpha = .9;
+  c.strokeStyle = 'rgba(236,244,248,.75)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y - 90); c.lineTo(x, y + 80); c.stroke();   // the tree's trunk, a rope to a float
+  c.fillStyle = 'rgba(240,200,120,.7)'; c.beginPath(); c.arc(x, y - 94, 6, 0, TAU); c.fill();
+  c.lineWidth = 1.6; for (const yy of [-44, 0, 40]) { c.beginPath(); c.moveTo(x - 34, y + yy); c.lineTo(x + 34, y + yy); c.stroke(); }
+  F.hangs.forEach(([hx, hy], j) => {
+    if (j === 2) return; const px = x + hx, py = y + hy;
+    c.strokeStyle = 'rgba(230,240,245,.4)'; c.lineWidth = 1; c.beginPath(); c.moveTo(px, py - 10); c.lineTo(px, py); c.stroke();
+    c.drawImage(I.c, px - I.ax * k, py, I.w * k, I.h * k);
+  });
+  if (!F.gone) {
+    const h = F.home; c.strokeStyle = 'rgba(230,240,245,.4)'; c.lineWidth = 1; if (!P.drag && !F.back && !P.auto.plant) { c.beginPath(); c.moveTo(h.x, h.y - 10); c.lineTo(h.x, h.y); c.stroke(); }
+    const kk = P.drag ? .8 : .62, g = c.createRadialGradient(F.x, F.y, 0, F.x, F.y, 40); g.addColorStop(0, 'rgba(255,224,150,.28)'); g.addColorStop(1, 'rgba(255,224,150,0)');
+    c.fillStyle = g; c.fillRect(F.x - 40, F.y - 40, 80, 80);
+    c.drawImage(I.c, F.x - I.ax * kk, F.y - I.h * kk * .5, I.w * kk, I.h * kk);
+  }
+  c.restore();
+  if (P.spot && !F.gone) {   // the glowing spot on the reef
+    const s = P.spot, p = .5 + .5 * Math.sin(P.t * 3); const g = c.createRadialGradient(s.x, s.y, 0, s.x, s.y, 26 + 6 * p);
+    g.addColorStop(0, `rgba(255,224,150,${.5 + .2 * p})`); g.addColorStop(1, 'rgba(255,224,150,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(s.x, s.y, 30 + 6 * p, 12 + 3 * p, 0, 0, TAU); c.fill();
+    c.strokeStyle = `rgba(255,216,138,${.75 + .25 * p})`; c.lineWidth = 2.5; c.setLineDash([6, 5]); c.lineDashOffset = -P.t * 12; c.beginPath(); c.ellipse(s.x, s.y, 24, 9, 0, 0, TAU); c.stroke(); c.setLineDash([]);
+    c.font = '500 12px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.shadowColor = 'rgba(0,15,30,.9)'; c.shadowBlur = 5; c.fillText('Plant here', s.x, s.y + 26); c.shadowBlur = 0;
+  }
+}
+// one polyp under the lens: tentacles, mouth, the algae inside it, and the sugar they pass to it while the light is on
+const ALG = (() => { const rnd = mulberry32(7), L = []; for (let i = 0; i < 46; i++) { const tent = i % 4 === 3; L.push(tent ? { tent: (i * 7) % 10, t: .25 + rnd() * .55, o: rnd() } : { u: (rnd() - .5) * .42, v: .02 + rnd() * .36, o: rnd() }); } return L.sort(() => rnd() - .5).map((a, k) => Object.assign(a, { k: k / 46, side: rnd() < .5 ? -1 : 1 })); })();
+function tentPt(j, t, tm) {   // a point along tentacle j (lens units: the oral disc at y = -0.02, radius 1 = the lens)
+  const th = (j / 10) * TAU, bx = Math.cos(th) * .27, by = -.04 + Math.sin(th) * .06, dir = Math.cos(th) * .9 + (j % 2 ? .12 : -.12);
+  const sw = Math.sin(tm * 1.3 + j * .9) * .06, tx = bx + dir * .42 + sw, ty = by - .48 - Math.abs(Math.sin(th)) * .08, mx = bx + dir * .16 + sw * .5, my = by - .32;
+  const u = 1 - t; return [u * u * bx + 2 * u * t * mx + t * t * tx, u * u * by + 2 * u * t * my + t * t * ty];
+}
+function drawLens(c, dt, cg) {
+  const Lz = P.lens, e = 1 - Math.pow(1 - P.lensK, 3), r = Lz.r * (.6 + .4 * e), x = Lz.x, y = Lz.y, A = 1 - DIVE.bleach, Lt = P.L, tm = P.t;
+  c.save(); c.globalAlpha = e;
+  // the thread from the lens to the coral
+  const ang = Math.atan2(cg.y - y, cg.x - x), x0 = x + Math.cos(ang) * r, y0 = y + Math.sin(ang) * r;
+  c.strokeStyle = 'rgba(255,236,190,.55)'; c.lineWidth = 1.2; c.setLineDash([3, 5]); c.lineDashOffset = -tm * 10; c.beginPath(); c.moveTo(x0, y0); c.lineTo(cg.x - Math.cos(ang) * cg.r * .7, cg.y - Math.sin(ang) * cg.r * .7); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = 'rgba(255,236,190,.5)'; c.beginPath(); c.arc(cg.x, cg.y, cg.r * .78, 0, TAU); c.stroke();
+  // the glass
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  const bg = c.createRadialGradient(x, y - r * .6, r * .1, x, y, r * 1.1), dk = .35 + .65 * Lt;
+  bg.addColorStop(0, `rgb(${110 * dk | 0},${196 * dk | 0},${224 * dk | 0})`); bg.addColorStop(1, `rgb(${18 * dk | 0},${86 * dk | 0},${128 * dk | 0})`); c.fillStyle = bg; c.fillRect(x - r, y - r, r * 2, r * 2);
+  // light from above
+  c.fillStyle = `rgba(255,240,190,${.16 * Lt})`; c.beginPath(); c.moveTo(x - r * .2, y - r); c.lineTo(x + r * .35, y - r); c.lineTo(x + r * .5, y + r); c.lineTo(x - r * .5, y + r); c.closePath(); c.fill();
+  const X = u => x + u * r, Y = v => y + v * r;
+  // the limestone cup the polyp sits in (white: it shows through when the algae leave)
+  c.fillStyle = '#efe8da'; c.beginPath(); c.moveTo(X(-.62), Y(1.05)); c.lineTo(X(-.4), Y(.34)); c.quadraticCurveTo(X(0), Y(.46), X(.4), Y(.34)); c.lineTo(X(.62), Y(1.05)); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(160,150,130,.5)'; c.lineWidth = 1; for (let k = -3; k <= 3; k++) { c.beginPath(); c.moveTo(X(k * .1), Y(.42)); c.lineTo(X(k * .16), Y(1)); c.stroke(); }
+  // the polyp's tissue: tan with algae, nearly clear without them
+  const tis = a => `rgba(${lerp(236, 170, A) | 0},${lerp(232, 128, A) | 0},${lerp(222, 78, A) | 0},${a * lerp(.45, .92, A)})`;
+  c.fillStyle = tis(1); c.beginPath(); c.moveTo(X(-.3), Y(.4)); c.quadraticCurveTo(X(-.34), Y(.12), X(-.28), Y(-.03)); c.lineTo(X(.28), Y(-.03)); c.quadraticCurveTo(X(.34), Y(.12), X(.3), Y(.4)); c.closePath(); c.fill();
+  c.lineCap = 'round'; c.strokeStyle = tis(1); c.lineWidth = r * .075;
+  for (let j = 0; j < 10; j++) { c.beginPath(); for (let k = 0; k <= 10; k++) { const [u, v] = tentPt(j, k / 10, tm); if (k) c.lineTo(X(u), Y(v)); else c.moveTo(X(u), Y(v)); } c.stroke(); const [u, v] = tentPt(j, 1, tm); c.fillStyle = tis(1); c.beginPath(); c.arc(X(u), Y(v), r * .05, 0, TAU); c.fill(); }
+  c.fillStyle = tis(1); c.beginPath(); c.ellipse(X(0), Y(-.03), r * .3, r * .08, 0, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(70,40,30,.75)'; c.beginPath(); c.ellipse(X(0), Y(-.035), r * .07, r * .025, 0, 0, TAU); c.fill();   // the mouth
+  // the algae: they leave one by one as the coral bleaches, and drift back as it recovers
+  const out = 1 - A, pts = [];
+  for (const a of ALG) {
+    let [u, v] = a.tent != null ? tentPt(a.tent, a.t, tm) : [a.u, a.v];
+    const lv = sstep(a.k * .85, a.k * .85 + .15, out);
+    if (lv > .98) continue;
+    u += a.side * lv * (.7 + a.o * .5) + Math.sin(tm * .7 + a.o * 9) * .03 * lv; v -= lv * (.5 + a.o * .4);
+    const rr = r * .034 * (1 - lv * .3); c.fillStyle = `rgba(122,86,22,${(1 - lv) * .95})`; c.beginPath(); c.arc(X(u), Y(v), rr, 0, TAU); c.fill();
+    c.fillStyle = `rgba(196,160,64,${(1 - lv) * .8 * (.5 + .5 * Lt)})`; c.beginPath(); c.arc(X(u) - rr * .3, Y(v) - rr * .3, rr * .45, 0, TAU); c.fill();
+    if (lv < .2) pts.push([u, v]);
+  }
+  // sugar: gold specks from the algae to the mouth, while there is light
+  const rate = 7 * A * Lt * Lt; if (pts.length && Math.random() < rate * dt) { const p = pick(pts); P.sugar.push({ u: p[0], v: p[1], t: 0 }); }
+  for (let k = P.sugar.length - 1; k >= 0; k--) {
+    const s = P.sugar[k]; s.t += dt / 1.1; if (s.t >= 1) { P.sugar.splice(k, 1); continue; }
+    const e2 = s.t * s.t, u = lerp(s.u, 0, e2), v = lerp(s.v, -.035, e2), g = c.createRadialGradient(X(u), Y(v), 0, X(u), Y(v), r * .07);
+    g.addColorStop(0, `rgba(255,232,150,${.95 * (1 - s.t * .5)})`); g.addColorStop(1, 'rgba(255,232,150,0)'); c.fillStyle = g; c.fillRect(X(u) - r * .07, Y(v) - r * .07, r * .14, r * .14);
+  }
+  c.restore();
+  // the rim, the caption and the food gauge
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.strokeStyle = 'rgba(0,10,20,.35)'; c.lineWidth = 5; c.beginPath(); c.arc(x, y, r + 3.5, 0, TAU); c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,15,30,.8)'; c.shadowBlur = 6;
+  c.fillStyle = 'rgba(238,248,255,.92)'; c.font = `400 ${Math.round(clamp(r * .2, 11, 14))}px 'IM Fell English SC', Georgia, serif`; const fit = t => clamp(x, c.measureText(t).width / 2 + 6, W - c.measureText(t).width / 2 - 6);
+  c.fillText('INSIDE ONE POLYP', fit('INSIDE ONE POLYP'), y - r - 9);
+  if (NX && pathShow() && NX.step <= 1) {   // name the parts while they are new
+    const [au, av] = [.16, .2]; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1; c.beginPath(); c.moveTo(X(au), Y(av)); c.lineTo(X(.62), Y(.14)); c.stroke();
+    c.font = `500 ${Math.round(clamp(r * .17, 10, 12))}px Inter, system-ui, sans-serif`; c.textAlign = 'left'; c.fillStyle = '#fff'; c.fillText('algae', X(.64), Y(.18)); c.textAlign = 'center';
+  }
+  const gw = r * 1.7, gy = y + r + 20; c.font = `500 ${Math.round(clamp(r * .17, 10.5, 12.5))}px Inter, system-ui, sans-serif`; c.fillStyle = 'rgba(238,248,255,.9)';
+  const ft = DIVE.bleach > .5 ? 'Food from sunlight: algae gone' : P.F < .45 ? 'Food from sunlight: in shade' : 'Food from sunlight'; c.fillText(ft, fit(ft), gy); c.shadowBlur = 0;
+  c.fillStyle = 'rgba(3,18,28,.8)'; c.beginPath(); c.roundRect ? c.roundRect(x - gw / 2, gy + 6, gw, 8, 4) : c.rect(x - gw / 2, gy + 6, gw, 8); c.fill();
+  c.fillStyle = P.F > .45 ? '#ffd88a' : '#e7a46a'; c.beginPath(); c.roundRect ? c.roundRect(x - gw / 2 + 1, gy + 7, Math.max(0, (gw - 2) * clamp(P.F, 0, 1)), 6, 3) : c.rect(x - gw / 2 + 1, gy + 7, (gw - 2) * clamp(P.F, 0, 1), 6); c.fill();
+  c.restore();
+}
+pathInit();
+requestAnimationFrame(pathFrame);
+window.__reefPath = { P, get NX() { return NX; }, coralScr, sunScr, thumbScr, fragScr, spotScr, setHeat, pathDown, pathTap };
 const PANELS = [infoEl, whereEl, diveEl, cardEl];
 let focusBack = null;
 const panelObs = new MutationObserver(ms => {
