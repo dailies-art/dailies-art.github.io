@@ -1009,7 +1009,7 @@ function bakeFloor() {
 
 // ───────────────────────────────────────────── sprites on the surface: lily pads, flowers, leaves, food
 const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 3072;
-const CELL = 256, SPR = { padA: [0, 0], padB: [1, 0], padC: [2, 0], lily: [3, 0], lilyW: [0, 1], mapleR: [1, 1], mapleO: [2, 1], mapleY: [3, 1], ginkgo: [0, 2], pellet: [1, 2], bud: [2, 2], flake: [3, 2], drop: [0, 3], petal: [1, 3], mapleG: [2, 3], mapleB: [3, 3], padW: [0, 4], dfly: [1, 4], bird: [2, 4], lotusL: [3, 4], lotusF: [0, 5], iris: [1, 5], irisF: [2, 5], duck: [3, 5], lanternF: [0, 6], glowW: [1, 6], glowF: [2, 6], needle: [3, 6], bamboo: [0, 7], ovalG: [1, 7], ovalO: [2, 7], frogS: [3, 7], frogF: [0, 8], frogSB: [1, 8], frogFB: [2, 8], turtA: [3, 8], turtB: [0, 9], rock: [1, 9], skater: [2, 9], dflyR: [3, 9], toro: [0, 10], glowR: [1, 10], boulder: [2, 10] };
+const CELL = 256, SPR = { padA: [0, 0], padB: [1, 0], padC: [2, 0], lily: [3, 0], lilyW: [0, 1], mapleR: [1, 1], mapleO: [2, 1], mapleY: [3, 1], ginkgo: [0, 2], pellet: [1, 2], bud: [2, 2], flake: [3, 2], drop: [0, 3], petal: [1, 3], mapleG: [2, 3], mapleB: [3, 3], padW: [0, 4], dfly: [1, 4], bird: [2, 4], lotusL: [3, 4], lotusF: [0, 5], iris: [1, 5], irisF: [2, 5], duck: [3, 5], lanternF: [0, 6], glowW: [1, 6], glowF: [2, 6], needle: [3, 6], bamboo: [0, 7], ovalG: [1, 7], ovalO: [2, 7], frogS: [3, 7], frogF: [0, 8], frogSB: [1, 8], frogFB: [2, 8], turtA: [3, 8], turtB: [0, 9], rock: [1, 9], skater: [2, 9], dflyR: [3, 9], toro: [0, 10], glowR: [1, 10], boulder: [2, 10], toroLit: [3, 10] };
 function drawMaple(g, x, y, r, rot, c1, c2, lobes = 7) {
   g.save(); g.translate(x, y); g.rotate(rot);
   const gr = g.createRadialGradient(0, r * .1, 0, 0, 0, r); gr.addColorStop(0, c2); gr.addColorStop(1, c1);
@@ -1396,8 +1396,23 @@ function bakePondAtlas(g, at, rng) {
     g.fillStyle = 'rgba(255,255,245,.5)'; g.beginPath(); g.ellipse(-R * .06, -R * .07, R * .045, R * .03, -.7, 0, TAU); g.fill();
     g.restore(); }
   { const [cx, cy] = at(SPR.glowR), gr = g.createRadialGradient(cx, cy, 0, cx, cy, CELL * .5);   // the lantern's light spilling out under the eaves: a ring, dark in the middle where the roof is
-    gr.addColorStop(0, 'rgba(255,190,110,0)'); gr.addColorStop(.32, 'rgba(255,190,110,0)'); gr.addColorStop(.42, 'rgba(255,196,120,.85)'); gr.addColorStop(.6, 'rgba(255,180,100,.3)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
+    gr.addColorStop(0, 'rgba(255,190,110,.1)'); gr.addColorStop(.3, 'rgba(255,190,110,.2)'); gr.addColorStop(.42, 'rgba(255,196,120,.55)'); gr.addColorStop(.62, 'rgba(255,180,100,.22)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
     g.fillStyle = gr; g.fillRect(cx - CELL / 2, cy - CELL / 2, CELL, CELL); }
+  { const [cx, cy] = at(SPR.toroLit), R = CELL * .36; g.save(); g.translate(cx, cy);   // the lantern lit, added on top at night: the firebox's windows glowing out past the roof's edge, and a warm rim along the roof
+    const N = 6, P = []; for (let i = 0; i < N; i++) { const a = .26 + i / N * TAU; P.push([Math.cos(a) * R * 1.06, Math.sin(a) * R * 1.06]); }
+    for (let i = 0; i < N; i++) {                                  // a window under each face: light fanning out from under the eave
+      const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % N], mx = (x0 + x1) / 2, my = (y0 + y1) / 2, a = Math.atan2(my, mx), d = Math.hypot(mx, my);
+      const wx = Math.cos(a) * d * 1.04, wy = Math.sin(a) * d * 1.04, wg = g.createRadialGradient(wx, wy, 0, wx, wy, R * .52);
+      wg.addColorStop(0, 'rgba(255,214,140,.95)'); wg.addColorStop(.3, 'rgba(255,170,80,.5)'); wg.addColorStop(1, 'rgba(255,140,60,0)');
+      g.save(); g.translate(wx, wy); g.rotate(a); g.scale(.62, 1.25); g.translate(-wx, -wy); g.fillStyle = wg; g.fillRect(wx - R * .6, wy - R * .6, R * 1.2, R * 1.2); g.restore();
+    }
+    g.lineJoin = 'round';
+    for (const [w, a] of [[CELL * .05, .12], [CELL * .022, .3], [CELL * .008, .55]]) {   // the rim: the roof's underside lit from below, seen at its edge
+      g.strokeStyle = `rgba(255,${180 + a * 50 | 0},${100 + a * 60 | 0},${a})`; g.lineWidth = w; g.beginPath();
+      for (let i = 0; i <= N; i++) { const [x0, y0] = P[i % N], [x1, y1] = P[(i + 1) % N]; if (!i) g.moveTo(x0, y0); if (i < N) g.quadraticCurveTo((x0 + x1) / 2 * .88, (y0 + y1) / 2 * .88, x1, y1); }
+      g.closePath(); g.stroke(); }
+    const jg = g.createRadialGradient(0, 0, 0, 0, 0, R * .2); jg.addColorStop(0, 'rgba(255,200,130,.22)'); jg.addColorStop(1, 'rgba(255,200,130,0)'); g.fillStyle = jg; g.fillRect(-R * .2, -R * .2, R * .4, R * .4);   // a little warmth on the jewel
+    g.restore(); }
   { const [cx, cy] = at(SPR.boulder), R = CELL * .4, r2 = mulberry32(31); g.save(); g.translate(cx, cy);   // a big rounded boulder, mossy on top, dark and wet at the waterline
     const pts = []; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU, k = 1 + .08 * Math.sin(a * 2 + .4) + .05 * Math.sin(a * 3 + 2) + .03 * Math.sin(a * 7); pts.push([Math.cos(a) * R * k, Math.sin(a) * R * k * .88]); }
     const path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
@@ -1972,6 +1987,7 @@ void main(){
   float sun = uSunI * (1. - leaf * .72) * (1. - min(sh, 1.) * .8) * (1. - .72 * csh);
   vec3 col = fl * (uAmb + sun * (.62 + .25 * pch + cs * .78 + focus * .4)) + vec3(1., .95, .8) * fl * sun * cs * .18;
   col = mix(col, uWat.rgb * (uAmb + sun * .45), uWat.a);          // the colour of the water itself
+  col += uNight * (vec3(.016, .03, .055) + fl * vec3(.1, .14, .2) * (.7 + .5 * pch + cs * .4));   // moonlight: a calm blue over the bottom, brighter where the light gathers
   vec2 ld = pf - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z));   // at night, a stone lantern by the water
   col += fl * vec3(1., .6, .26) * lan * (1.2 + cs * .6);
   vec3 lp = lamps(pf); col += fl * lp * (1.35 + cs * .5) + lp * uWat.rgb * .6;
@@ -2018,7 +2034,7 @@ vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l)
 void main(){
   vec4 t = texture(uTex, vT); if (uShadow > .5) { o = vec4(t.a * vC.x * .75); return; }
   if (vC.w < -.001) { o = vec4(t.rgb * -vC.w, t.a) * vC.x; return; }       // things that give their own light: lanterns, glows, fireflies
-  vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z)); if (vC.y > 2.) lan *= .12;   // the stone lantern's own roof stays dark: its light comes out from under it
+  vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z)); if (vC.y > 2.) lan *= .3;   // the stone lantern's own roof stays dark: its light comes out from under it
   vec3 c = mix(t.rgb, vec3(.93, .95, .98) * t.a, uSnow * .78 * vC.w);       // snow settling on the pads and leaves
   vec3 lit = c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + lamps(vP) * 1.2 + uFlash) * vC.z; if (t.a > .004) lit = grade(lit / t.a) * t.a;
   o = vec4(lit, t.a) * vC.x;
@@ -2206,14 +2222,14 @@ function buildSprites() {
   for (const l of leaves) { const fa = l.fall, hh = hAt(l.x, l.y), r = l.r * (1 + fa * .7) * (1 + hh * .04); pushSprite(l.s, l.x + fa * 30 * U, l.y - fa * 40 * U, r * (l.s === 'petal' ? 1 + fa : 1), l.rot, 1 - fa * fa, .55 + fa * 2.5, 1, r, fa > 0 ? 0 : .45); }
   for (const p of pads) { const hh = hAt(p.x, p.y), r = p.r * (1 + hh * .025); pushSprite(p.s, p.x, p.y, r, p.rot, 1, p.lift ?? (p.on ? 1.3 : 1), p.br ?? (p.on ? 1.05 : .95), r, p.sn ?? (p.on ? .5 : 1)); }
   if (rock.on) pushSprite('rock', rock.x, rock.y, rock.r, rock.rot, 1, 1.15, 1, rock.r, 1);
-  if (anchor.on && anchor.k !== 'lotus') pushSprite(anchor.k, anchor.x, anchor.y, anchor.r, anchor.rot, 1, anchor.k === 'toro' ? 2.4 : 1.2, 1, anchor.r, anchor.k === 'toro' ? .9 : .7);
+  if (anchor.on && anchor.k !== 'lotus') pushSprite(anchor.k, anchor.x, anchor.y, anchor.r, anchor.rot, 1, anchor.k === 'toro' ? 2.4 : 1.2, 1 + WX.v.night * .8, anchor.r, anchor.k === 'toro' ? .9 : .7);
   for (const c of critters) if (!underwater(c)) drawCritter(c);
   for (const l of lanterns) { const r = 27 * U * (1 + hAt(l.x, l.y) * .03); pushSprite('lanternF', l.x, l.y, r, l.rot, 1, .5, 1, r, -(.7 + .3 * glowK) * l.fl); }
   for (const m of melts) { const k = m.t / m.life; pushSprite('flake', m.x, m.y, m.r * 1.4 * (1 - k * .5), 0, (1 - k) * .85, 0, 1); }
   nSurf = nSprV;
   // light given off, added on top: the lanterns' halos and the fireflies
   for (const l of lanterns) pushSprite('glowW', l.x, l.y, 120 * U, 0, 1, 0, 1, 120 * U, -.75 * glowK * l.fl);
-  if (anchor.on && anchor.k === 'toro' && WX.v.night > .05) { const fl = .92 + .08 * Math.sin(now * 2.3) * Math.sin(now * 3.7); pushSprite('glowR', anchor.x, anchor.y, anchor.r * 1.5, 0, 1, 0, 1, anchor.r * 1.5, -.32 * WX.v.night * fl); }   // the lantern lit: light spilling from under its roof
+  if (anchor.on && anchor.k === 'toro' && WX.v.night > .05) { const fl = .92 + .08 * Math.sin(now * 2.3) * Math.sin(now * 3.7); pushSprite('glowR', anchor.x + anchor.r * .08, anchor.y + anchor.r * .12, anchor.r * 1.7, 0, 1, 0, 1, anchor.r * 1.7, -.4 * WX.v.night * fl); pushSprite('toroLit', anchor.x, anchor.y, anchor.r, anchor.rot, 1, 0, 1, anchor.r, -1.1 * WX.v.night * fl); }   // the lantern lit: light spilling from under its roof
   for (const f of flies) { const b = Math.pow(Math.max(0, Math.sin(now * f.w + f.ph)), 6) * .95 + .05, k = f.k * b * clamp((glowK - .3) * 3, 0, 1); if (k > .01) pushSprite('glowF', f.x, f.y, 20 * U, 0, 1, 0, 1, 20 * U, -1.3 * k); }
   nGlow = nSprV;
   // in the air: rain and snow falling toward you, in perspective from the middle of the view
@@ -2267,7 +2283,7 @@ function render() {
   gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uD, D); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
   gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, WX.cov);
   gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGlint, L.glint); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan);
-  gl.uniform4fv(u.uWat, WT.c); gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
+  { const k = WX.v.night * .75, c = WT.c, m = [.035, .07, .13, .3]; gl.uniform4fv(u.uWat, [0, 1, 2, 3].map(i => c[i] + (m[i] - c[i]) * k)); }   // murky water by day, dark blue under the moon gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 4 · lily pads, flowers, leaves and food, on top
   gl.enable(gl.BLEND); gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
