@@ -6328,10 +6328,10 @@ const STEPS = [
     done: () => P.met, doIt: () => { if (!P.met) meetCoral(); },
     say: () => 'It is an animal: a colony of tiny polyps, and the brown dots inside are algae living in it.',
     info: () => `<h4>Meet the coral</h4><p>A coral is a colony of tiny animals called polyps, each a few millimetres across, sharing one limestone skeleton. The lens shows one polyp, drawn far larger than life.</p><p>Tiny algae live inside its tissue. They are its partners: the coral gives them a safe, sunny home, and they make food from sunlight and share it.</p>${srcLine(['s87', 'noaa-bleach'])}` },
-  { h: 'Hold a finger on the sun to shade the coral', s: 'Keep your finger on the sun and watch the food gauge under the lens.', move: 'tap',
+  { h: 'Tap the sun to shade the coral', s: 'Tap the sun (or hold it) and watch the food gauge under the lens.', move: 'tap',
     enter: () => { placeAll(); P.shaded = 0; }, at: () => sunScr(),
-    done: () => P.shaded > .35 && P.F < .45, doIt: () => { if (!P.shade) P.auto.shade = 2.6; },
-    say: () => 'In the shade its algae make less food, so the coral goes hungry: lift your finger to give the light back.',
+    done: () => (P.shaded > .35 && P.F < .45) || P.shaded > 2.4, doIt: () => { if (!P.shade) P.auto.shade = 2.6; },
+    say: () => 'In the shade its algae make less food, so the coral goes hungry. When the shade passes, the light comes back.',
     info: () => `<h4>Food from sunlight</h4><p>The algae turn sunlight into sugar and pass most of it to the coral. They are its main source of food, and they give it its colour.</p><p>That is why reef-building corals live in clear, sunny water, and why corals deeper down spread out flat to catch what light is left.</p>${srcLine(['noaa-bleach'])}` },
   { h: 'Guess: if the sea stays too warm, the coral will…', ask: true,
     enter: () => { if (NX) NX.ask('If the sea stays too warm for weeks, what will the coral do?', GUESS, k => { P.guess = k; }, 'Guess: if the sea stays too warm, the coral will…'); },
@@ -6392,7 +6392,7 @@ function meetCoral(d) {
   P.met = true; placeAll(); const c = coralG(); sfxBloop(.07, c ? c.x : W / 2); feel('tap'); start();
 }
 function pathReset() {
-  unplant(); P.met = false; P.lensK = 0; P.L = 1; P.F = 1; P.shade = false; P.shaded = 0; P.guess = null; P.say = null; P.fin = false; P.frag = null; P.drag = null; P.spot = null;
+  unplant(); P.met = false; P.lensK = 0; P.L = 1; P.F = 1; P.shade = false; P.hold = false; P.shaded = 0; P.guess = null; P.say = null; P.fin = false; P.frag = null; P.drag = null; P.spot = null;
   P.auto = { shade: 0, heat: null, at: null, plant: null }; P.sugar.length = 0;
   if (!P.d || !coralDraws.includes(P.d)) P.d = pickCoral(); placeAll();
   closeCard(); closeDive(); closeWhere(); closeFood(); stopQuest(); setHeat(0, true);
@@ -6403,7 +6403,7 @@ function pathReset() {
 function pathDown(e, x, y) {
   if (!pathShow() || NX.phase !== 'do' || NX.asking) return false;
   const i = NX.step;
-  if (i === 1 && P.sun && Math.hypot(x - P.sun.x, y - P.sun.y) < 64) { P.shade = true; P.own = e.pointerId; feel('soft'); NX.progress(); return true; }
+  if (i === 1 && P.sun && Math.hypot(x - P.sun.x, y - P.sun.y) < 64 * Math.max(1, U)) { P.hold = true; P.auto.shade = Math.max(P.auto.shade, 3); P.shade = true; P.own = e.pointerId; feel('soft'); NX.progress(); return true; }
   if (i === 6 && P.frag && !P.frag.gone && Math.hypot(x - P.frag.x, y - P.frag.y) < 52) { P.drag = { id: e.pointerId, dx: P.frag.x - x, dy: P.frag.y - y, min: 1e9 }; P.auto.plant = null; feel('tap'); NX.progress(); return true; }
   return false;
 }
@@ -6413,7 +6413,7 @@ addEventListener('pointermove', e => {
   if (P.spot) P.drag.min = Math.min(P.drag.min, Math.hypot(P.frag.x - P.spot.x, P.frag.y - P.spot.y));
 });
 function pathLift(e) {
-  if (P.shade && e.pointerId === P.own) { P.shade = false; P.own = null; }
+  if (P.hold && e.pointerId === P.own) { P.hold = false; P.own = null; }   // the tap's shade lasts its few seconds
   if (P.drag && e.pointerId === P.drag.id) {
     const d = P.spot ? Math.hypot(P.frag.x - P.spot.x, P.frag.y - P.spot.y) : 1e9;
     if (d < 70 * Math.max(1, U) || (P.drag.min < 44 && d < 140)) plantAt(P.frag.x, P.frag.y);   // the whole path of the finger counts: passing over the spot and letting go nearby plants it
@@ -6473,7 +6473,8 @@ function pathFrame(now) {
   if ((P.d && !coralDraws.includes(P.d)) || (!P.d && coralDraws.length && pathShow())) { P.d = pickCoral(); placeAll(); if (P.frag) nursery(); }
   const show = pathShow(), i = show ? NX.step : -1;
   // Just watch: hold the sun, move the heat, carry a piece
-  if (P.auto.shade > 0) { P.auto.shade -= dt; P.shade = P.auto.shade > 0; }
+  if (P.auto.shade > 0) P.auto.shade = Math.max(0, P.auto.shade - dt);
+  P.shade = !!P.hold || P.auto.shade > 0;   // a tap shades for a few seconds, a held finger for as long as it stays
   if (P.auto.heat != null) {   // the dot slides a week at a time (setHeat rounds to half weeks, so the slide keeps its own position)
     const to = P.auto.heat, a = P.auto.at == null ? DIVE.heat : P.auto.at, h = a + Math.sign(to - a) * Math.min(Math.abs(to - a), dt * 3); P.auto.at = h; setHeat(h, true);
     if (h === to) { P.auto.heat = null; P.auto.at = null; } }
