@@ -12,8 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#04202f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%90%A0%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--ink:#eef8ff;--mute:rgba(238,248,255,.66);--glass:rgba(5,26,40,.44);--line:rgba(255,255,255,.16);--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,7 +31,7 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 :root{--dockH:56px}
 #bBlue[aria-pressed=true]{background:rgba(90,130,255,.45)!important}
 @media (max-width:560px){:root{--dockH:56px}}
-#foodbar{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 10px);transform:translate(-50%,8px);display:flex;gap:2px;padding:5px;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,10,20,.3);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+#foodbar{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 10px);transform:translate(-50%,8px);display:flex;gap:2px;padding:5px;border-radius:24px;background:rgba(5,20,30,.94);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,10,20,.3);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
 #foodbar.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #foodbar button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:56px;padding:7px 4px 6px;border-radius:18px;font-size:11px;color:var(--ink);transition:background .2s}
 #foodbar button:hover{background:rgba(255,255,255,.12)}#foodbar button[aria-pressed=true]{background:rgba(255,255,255,.22)}
@@ -48,21 +47,23 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 @keyframes thump{0%{opacity:0;transform:rotate(var(--tilt)) scale(1.9)}55%{opacity:1}100%{transform:rotate(var(--tilt)) scale(1)}}
 #title h1{font-family:var(--serif);font-weight:400;font-size:clamp(72px,12vw,156px);line-height:.88;letter-spacing:-.01em;margin:.14em 0 .16em}
 #title p{font-size:15px;color:var(--mute);max-width:32ch;line-height:1.55}
-#title .hint{margin-top:20px;display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
-#title .hint i{width:7px;height:7px;border-radius:50%;background:#7fe3d0;box-shadow:0 0 12px #7fe3d0;animation:pulse 1.6s ease-in-out infinite}
+#title .hint{margin-top:20px;max-width:calc(100vw - 44px);display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none}
+#title .hint i{flex:none;width:7px;height:7px;border-radius:50%;background:#ffd88a;box-shadow:0 0 12px #ffd88a;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-body.started #title{opacity:0;transform:translateY(12px)}
+body.started #title{opacity:0;transform:translateY(-10px);transition-duration:.45s}
+/* tall screens: the reef rises on the right, so the title floats in the open water at the top left */
+@media (max-aspect-ratio:10/11){#title{top:calc(max(18px,env(safe-area-inset-top)) + 62px);bottom:auto}#title h1{font-size:clamp(64px,17vw,120px)}#title::before{top:-14vh;bottom:-6vh}}
 #title::before{content:'';position:absolute;z-index:-1;left:-16vw;right:-22vw;top:-16vh;bottom:-10vh;background:radial-gradient(closest-side,rgba(2,16,28,.6),rgba(2,16,28,.32) 58%,rgba(2,16,28,0));pointer-events:none}
 @media (max-width:600px){#title::before{left:-30vw;right:-30vw;background:radial-gradient(closest-side,rgba(2,14,24,.8),rgba(2,14,24,.55) 55%,rgba(2,14,24,0))}#title p{color:rgba(238,248,255,.84)}}
 #tag{position:fixed;left:0;top:0;pointer-events:none;padding:6px 11px;border-radius:10px;background:rgba(3,18,28,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);font-size:12.5px;white-space:nowrap;opacity:0;transition:opacity .25s;transform:translate(-50%,-100%)}
 #tag i{font-family:var(--serif);font-size:15px;color:var(--mute);margin-left:7px}
 #tag.on{opacity:1}
-#toast{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 24px);z-index:8;padding:9px 16px;border-radius:999px;background:rgba(3,18,28,.8);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center}
+#toast{position:fixed;left:50%;top:calc(max(18px,env(safe-area-inset-top)) + 50px);transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 24px);z-index:8;padding:9px 16px;border-radius:999px;background:rgba(5,20,30,.95);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1s infinite}
-#info{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:rgba(3,17,27,.8);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
+#info{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;z-index:9;background:rgba(5,20,30,.97);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
 #info.open{transform:none}
-#info .close{all:unset;cursor:pointer;position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+#info .close{all:unset;cursor:pointer;position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #info .close:hover{background:rgba(255,255,255,.1)}
 #info .no{font-size:11px;letter-spacing:.28em;text-transform:uppercase}
 #info h2{font-family:var(--serif);font-weight:400;font-size:56px;line-height:1;color:var(--ink);margin:.15em 0 .3em}
@@ -72,70 +73,80 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #info ul{list-style:none}
 #info li{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
 #info li b{color:var(--ink);font-weight:500}
-#info .res li{display:flex;justify-content:space-between;gap:12px}
+#info .res li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+#foodbar button{min-height:48px}
 #info .res i{font-family:var(--serif);font-size:15px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px}
 #info dt{color:var(--ink)}
 #info kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
 #info a{color:var(--ink)}
 #info .foot{margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-#info .foot button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+#info .foot button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:44px;cursor:pointer}
+#info ol.srcs{padding-left:1.6em;font-size:12px;line-height:1.5}#info ol.srcs li{padding:4px 0}#info ol.srcs a{color:var(--mute)}
 #info .foot input{flex:1 1 100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 #info .foot button:hover{background:rgba(255,255,255,.16)}
 #info .close:focus-visible,#where .close:focus-visible,#dive .close:focus-visible,#card button:focus-visible,#info button:focus-visible,#where button:focus-visible,#dive button:focus-visible,#dive input:focus-visible,#quest button:focus-visible,#info a:focus-visible,#where [tabindex]:focus-visible{outline:2px solid #7fe3d0;outline-offset:2px}
 noscript{position:fixed;inset:0;display:grid;place-items:center}
-#card{position:fixed;left:22px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);width:min(370px,calc(100% - 44px));max-height:calc(100% - 150px);overflow-y:auto;border-radius:20px;background:rgba(3,18,29,.74);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;-webkit-user-select:text;user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#card{position:fixed;left:10px;right:10px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--dockH) + 8px);max-height:34vh;max-height:34dvh;overflow:hidden;border-radius:20px;background:rgba(5,20,30,.97);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,8,16,.5);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1),max-height .35s ease;touch-action:pan-y;-webkit-user-select:text;user-select:text;z-index:6}
 #card.open{opacity:1;transform:none;pointer-events:auto}
-#card .pic{position:relative;height:136px;background:radial-gradient(130% 110% at 50% 0%,rgba(110,200,235,.42),rgba(20,90,130,.18) 55%,rgba(3,18,29,0) 80%)}
+#card.big{max-height:62vh;max-height:62dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent}
+#card .top{display:flex;gap:10px;align-items:center;padding:10px 46px 0 10px;min-height:86px}
+#card .pic{flex:none;position:relative;width:112px;height:76px;border-radius:14px;background:radial-gradient(120% 110% at 50% 10%,rgba(110,200,235,.34),rgba(20,90,130,.16) 60%,rgba(5,20,30,0) 85%)}
 #card canvas{display:block;width:100%;height:100%}
-#card .bar{position:absolute;inset:12px 12px auto 16px;display:flex;justify-content:space-between;align-items:center}
-#card .role{font-size:10.5px;letter-spacing:.2em;white-space:nowrap;text-transform:uppercase;color:var(--mute)}
-#card .nav{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
-#card .nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink);font-size:18px;line-height:1}
-#card .nav button:hover{background:rgba(255,255,255,.12)}
-#card .nav span{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
-#card .body{padding:4px 20px 20px}
-#card h3{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1.02;color:var(--ink)}
-#card .latin{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#card .status{font-family:var(--sans);font-style:normal;font-size:10.5px;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid currentColor}
-#card .status[data-s=LC]{color:#86e0a8}#card .status[data-s=NT]{color:#d6e07a}#card .status[data-s=VU]{color:#f3c55a}#card .status[data-s=E]{color:#ff9a6a}
-#card .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
-#card .stats span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+#card .hd{flex:1;min-width:0}
+#card .role{display:block;font-family:'IM Fell English SC',var(--serif);font-size:12px;letter-spacing:.12em;white-space:nowrap;color:var(--mute)}
+#card h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.02;color:var(--ink);margin-top:2px}
+#card .latin{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+#card .status{font-family:var(--sans);font-style:normal;font-size:10.5px;letter-spacing:.04em;padding:2px 7px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+#card .status[data-s=LC]{color:#86e0a8}#card .status[data-s=NT]{color:#d6e07a}#card .status[data-s=VU]{color:#f3c55a}#card .status[data-s=E]{color:#ff9a6a}#card .status[data-s=DD]{color:var(--mute)}
+#card .x{all:unset;cursor:pointer;position:absolute;top:4px;right:4px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+#card .lead{padding:6px 16px 0;font-size:13.5px;line-height:1.45;color:rgba(238,248,255,.88);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#card.big .lead{display:block}
+#card .act{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px}
+#card .act .chips{flex:1;display:flex;gap:6px;min-width:0;overflow:hidden}
+#card .chips button,#card .act>button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12.5px;color:var(--ink);white-space:nowrap}
+#card .chips svg{width:22px;height:22px;flex:none}#card .chips button:hover,#card .act>button:hover{background:rgba(255,255,255,.17)}
+#card .act>button.nv{width:44px;padding:0;justify-content:center;font-size:20px;background:none;border-color:transparent}
+#card .act .idx{font:400 15px/1 var(--serif);color:var(--mute);min-width:40px;text-align:center;white-space:nowrap}
+#card #cMore{padding:0 14px;border-color:rgba(255,216,138,.6);color:#ffd88a}
+#card .more{display:none;padding:2px 16px 16px}#card.big .more{display:block}
+#card .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+#card .stats span{display:block;font-family:'IM Fell English SC',var(--serif);font-size:12px;letter-spacing:.1em;color:var(--mute);margin-bottom:3px}
 #card .stats b{font-weight:400;font-size:12px;line-height:1.4;color:var(--ink)}
-#card ul{list-style:none;margin-top:10px}
+#card ul{list-style:none;margin-top:8px}
 #card li{position:relative;padding:5px 0 5px 16px;font-size:13px;line-height:1.48;color:rgba(238,248,255,.86)}
 #card li::before{content:'';position:absolute;left:2px;top:14px;width:5px;height:5px;border-radius:50%;background:#7fe3d0}
 #card .feed{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(127,227,208,.07);border:1px solid rgba(127,227,208,.2);font-size:12.5px;line-height:1.5;color:rgba(238,248,255,.84)}
-#card .feed b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:3px}#card .feed p+b{margin-top:9px}
+#card .feed b,#card .here b,#card .src b{display:block;font-family:'IM Fell English SC',var(--serif);font-weight:400;font-size:13px;letter-spacing:.08em;color:var(--ink);margin-bottom:3px}#card .feed p+b{margin-top:9px}
 #card .feed .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-#card .feed .chips button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 6px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:12px;color:var(--ink)}
-#card .feed .chips button:hover{background:rgba(255,255,255,.17)}#card .feed .chips svg{width:20px;height:20px}
 #card .here{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:var(--mute)}
-#card .here b{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:3px}
+#card .src{margin-top:12px;font-size:11.5px;line-height:1.55;color:var(--mute)}#card .src a{color:var(--mute)}
+@media (min-width:821px) and (min-height:561px){#card{left:22px;right:auto;width:380px;bottom:22px}}
 #info .res li[data-k]{cursor:pointer;border-radius:6px}
 #info .res li.got b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fe3d0;box-shadow:0 0 8px #7fe3d0;margin:0 8px 2px 0}
 #iLog .lg{font-family:var(--serif);font-size:22px;color:var(--ink)}#iLog .lg b{font-weight:400;font-size:34px}
 #iLog .lb{height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}#iLog .lb i{display:block;height:100%;background:#7fe3d0}
-#iLog button{all:unset;cursor:pointer;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-top:4px}#iLog button:hover{background:rgba(255,255,255,.08)}
+#iLog button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;margin-top:4px}#iLog button:hover{background:rgba(255,255,255,.08)}
 #scene.hot{cursor:pointer}
-#where{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(420px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 20px 16px;border-radius:20px;background:rgba(3,18,29,.82);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;touch-action:pan-y}
+#where{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(420px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 20px 16px;border-radius:20px;background:rgba(5,20,30,.97);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,8,16,.45);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;touch-action:pan-y}
 #where.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#dive{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(400px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 22px 18px;border-radius:22px;background:rgba(3,18,28,.82);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
+#dive{position:fixed;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 14px);transform:translate(-50%,14px);width:min(400px,calc(100% - 20px));max-height:calc(100% - 140px);overflow-y:auto;padding:22px 22px 18px;border-radius:22px;background:rgba(5,20,30,.97);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border:1px solid var(--line);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:6}
 #dive.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #dive h3{font-family:var(--serif);font-weight:400;font-size:31px;line-height:1.05;margin-bottom:10px}
-#dive .close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+#dive .close{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px}
 #dive .close:hover{background:rgba(255,255,255,.12)}
 #dive .sl{display:block;margin-top:14px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 #dive .sl span{display:flex;justify-content:space-between}#dive .sl b{font-weight:500;color:var(--ink);letter-spacing:.05em;text-transform:none;font-size:13px}
 #dive input[type=range]{width:100%;margin:10px 0 4px;accent-color:#7fe3d0}
 #dive .n{font-size:13px;line-height:1.5;color:var(--mute);min-height:3em}
 #dive .src{font-size:11px;line-height:1.5;color:var(--mute);opacity:.75;margin:12px 0 10px}
-#dive .tg{all:unset;cursor:pointer;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-top:6px}#dive .tg:hover{background:rgba(255,255,255,.08)}
-#dive .tg[aria-pressed=true]{background:rgba(255,236,205,.18);border-color:rgba(255,236,205,.5)}#dive .tg.wide{display:block;text-align:center;background:#7fe3d0;color:#03202a;border-color:transparent}
-#quest{position:fixed;left:50%;top:calc(max(20px,env(safe-area-inset-top)) + 48px);transform:translate(-50%,-8px);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;border-radius:24px;background:rgba(3,18,28,.82);border:1px solid rgba(127,227,208,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:14px;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:7}
-#quest.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}body:has(#info.open,#where.open,#card.open) #quest{opacity:0;pointer-events:none}
-#quest span{white-space:nowrap;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7fe3d0}#quest i{color:var(--mute);font-style:normal}
-#quest button{all:unset;cursor:pointer;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none}#quest button:hover{background:rgba(255,255,255,.12)}
+#dive .tg{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;margin-top:6px}#dive .tg:hover{background:rgba(255,255,255,.08)}
+#dive .tg[aria-pressed=true]{background:rgba(255,236,205,.18);border-color:rgba(255,236,205,.5)}#dive .tg.wide{display:flex;justify-content:center;width:100%;text-align:center;background:#ffd88a;color:#03202a;border-color:transparent}
+#quest,#goal{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px);transform:translateY(8px);display:flex;align-items:center;gap:4px;width:max-content;max-width:min(520px,calc(100% - 24px));padding:4px 4px 4px 14px;border-radius:22px;background:rgba(5,20,30,.96);border:1px solid rgba(255,216,138,.55);font-size:14px;line-height:1.35;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:7}
+#quest.on,#goal.on{opacity:1;transform:none;pointer-events:auto}body:has(#info.open,#where.open,#card.open,#dive.open,.cor.open) #quest{opacity:0;pointer-events:none}
+#quest span{white-space:nowrap;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#ffd88a;margin-right:6px}#quest i{color:var(--mute);font-style:normal}#quest div{padding:6px 0}#quest .ok{color:#ffd88a}#quest .no{color:#ffb39a}
+#quest button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none}#quest button:hover{background:rgba(255,255,255,.12)}
+@media (min-width:821px) and (min-height:561px){#quest,#goal{bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,8px)}#quest.on,#goal.on{transform:translate(-50%,0)}}
 #card .web{margin-top:10px;font-size:13px;line-height:1.6;color:var(--mute)}#card .web b{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:2px}
 #card .web .e,#card .web .b{font-size:12px;color:var(--ink);margin-right:4px}#card .web .e::before,#card .web .b::before{content:'';display:inline-block;width:8px;height:2px;margin:0 6px 3px 0;background:#7fe3d0}#card .web .b::before{background:#ff8c78}
 #wMap .map{display:block;width:100%;height:auto;margin:4px 0 12px}#wMap polygon{fill:rgba(242,239,232,.16);stroke:none}
@@ -153,11 +164,11 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 #wList button.on{border-color:rgba(127,227,208,.55);background:rgba(127,227,208,.1)}
 #wList b{display:block;font-weight:500;font-size:14px;color:var(--ink)}
 #wList span{display:block;font-size:12px;color:var(--mute);margin-top:2px;line-height:1.4}
-#where .close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink)}
+#where .close{all:unset;cursor:pointer;position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--ink)}
 #where .close:hover{background:rgba(255,255,255,.12)}
 #info .region{display:inline-block;margin-top:6px;font-size:12px;color:#7fe3d0;letter-spacing:.04em}
 #info .res li[data-k]:hover b{color:#7fe3d0}
-@media (max-width:560px){#card{left:10px;right:10px;width:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--dockH) + 8px);max-height:calc(100% - var(--dockH) - 110px)}#card .pic{height:120px}#card h3{font-size:28px}#card .nav button{width:40px;height:40px;font-size:22px}#card .nav span{min-width:38px}#where,#dive{max-height:calc(100% - var(--dockH) - 90px)}}
+@media (max-width:560px){#where,#dive{max-height:calc(100% - var(--dockH) - 90px)}}
 #loader{position:fixed;inset:0;z-index:60;display:none;place-items:center;overflow:hidden;padding:max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom));background:radial-gradient(130% 90% at 50% -10%,#0d5a74 0%,#063049 45%,#020d15 100%);text-align:center;opacity:0;transition:opacity .8s ease}
 #loader.on,#loader.done{display:grid}
 #loader.on{opacity:1}
@@ -203,9 +214,12 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 @media (max-width:820px) and (max-height:700px){.cor .pan button{height:40px}}
 @media (max-height:500px){.cor{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}.cor.open .pan{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}}
 @media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
-@media (max-width:560px){body:has(#toast.on) #brand{opacity:0}}
 #bBlue[aria-pressed=true]{background:rgba(90,130,255,.45)!important}
-@media (min-width:821px) and (min-height:561px){body:has(#card.open) #cL{opacity:0;pointer-events:none}body:has(#card.open) #cL *{pointer-events:none}#card{bottom:22px}}
+@media (min-width:821px) and (min-height:561px){body:has(#card.open) #cL{opacity:0;pointer-events:none}body:has(#card.open) #cL *{pointer-events:none}}
+/* a full-height panel takes the corners away while it is open on a phone */
+@media (max-width:820px),(max-height:560px){body:has(#info.open) .cor{opacity:0;pointer-events:none}body:has(#info.open) .cor *{pointer-events:none}}
+#frame{transition:none}body.panned{background:#04202f}
+#fail{display:none}#loader.fail #fail{display:block}#loader.fail .lw>*:not(#fail){display:none}#fail button{all:unset;cursor:pointer;margin-top:18px;min-height:44px;padding:0 22px;display:inline-flex;align-items:center;border-radius:999px;background:#ffd88a;color:#03202a;font-weight:500}
 </style>
 </head>
 <body>
@@ -219,6 +233,7 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <div id="ldCast"></div>
     <div class="bar"><i></i></div>
     <div class="go">Tap to dive in</div>
+    <div id="fail" role="alert"><h2>The reef didn’t load</h2><p>Something went wrong while the tank was filling.</p><button id="failBtn">Tap to reload</button></div>
   </div>
 </div>
 
@@ -236,9 +251,10 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <button id="bNight" aria-pressed="false" aria-label="Toggle night"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span class="t">Night</span><kbd>N</kbd></button>
     <button id="bBlue" aria-pressed="false" aria-label="Blue light: make the corals fluoresce" hidden><svg viewBox="0 0 24 24"><path d="M8 3h8v4l-2 3v10h-4V10L8 7z"/><path d="M12 13v3"/><path d="M4 4l2 2M20 4l-2 2"/></svg><span class="t">Blue light</span><kbd>B</kbd></button>
     <button data-x id="bVisit" aria-label="Call a visitor"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17l.7 1.8 1.8.7-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="t">Call a visitor</span><kbd>V</kbd></button>
-    <button data-x id="bGuide" aria-label="Browse the creatures"><svg viewBox="0 0 24 24"><path d="M2.5 12c2.6-4 7.6-5.6 11.5-3.2L19.5 6v12L14 15.2C10.1 17.6 5.1 16 2.5 12z"/><circle cx="7.4" cy="11.2" r=".9" fill="currentColor"/></svg><span class="t">Creatures</span><kbd>G</kbd></button>
+    <button data-x id="bGuide" aria-label="Browse the creatures"><svg viewBox="0 0 24 24"><path d="M2.5 12c2.6-4 7.6-5.6 11.5-3.2L19.5 6v12L14 15.2C10.1 17.6 5.1 16 2.5 12z"/><circle cx="7.4" cy="11.2" r=".9" fill="currentColor"/></svg><span class="t">Creatures</span><kbd>C</kbd></button>
+    <button data-x id="bQuest" aria-label="Spot it: a question you answer by tapping"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg><span class="t">Spot it</span><kbd>G</kbd></button>
     <button data-x id="bDive" aria-pressed="false" aria-label="Dive conditions: depth and heat stress"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="t">Depth and heat</span><kbd>D</kbd></button>
-    <button data-x id="bWhere" aria-label="Choose your local reef"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="t">Local reef</span><kbd>L</kbd></button>
+    <button data-x id="bWhere" aria-label="Choose your local reef"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span class="t">Local reef</span><kbd>M</kbd></button>
   </nav>
   <div class="row">
     <button id="bTools" aria-expanded="false" aria-label="Open the reef tools"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c0-4-5-3-5-8M12 13c0-4 5-3 5-8M12 16c-4 0-7-1-7-5M12 16c4 0 7-1 7-5M12 8V3"/></svg><span class="t">Reef</span></button>
@@ -259,6 +275,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
 <div id="foodbar" class="ui" role="toolbar" aria-label="Choose a food" aria-hidden="true"></div>
 <div id="tag"></div>
 <div id="quest" aria-live="polite"></div>
+<!-- the goal line slot (D-028): the play kit anchors its line here, bottom left above the corner buttons -->
+<div id="goal" aria-live="polite"></div>
 <aside id="dive" class="ui" role="dialog" aria-hidden="true" aria-labelledby="dTitle">
   <button class="close" aria-label="Close">×</button>
   <h3 id="dTitle">Dive</h3>
@@ -267,8 +285,8 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <button class="tg" id="dLight" aria-pressed="false">Dive light</button>
   <label class="sl"><span>Heat stress <b id="dHeatV">0 °C-weeks</b></span><input id="dHeat" type="range" min="0" max="16" step="0.5" value="0" aria-describedby="dHeatN"></label>
   <p class="n" id="dHeatN"></p>
-  <p class="src">Heat stress uses NOAA Coral Reef Watch’s degree heating weeks. Water filtering follows how fast sea water absorbs each colour.</p>
-  <button class="tg wide" id="dQuest">Play spot-it</button>
+  <p class="src">Heat stress uses NOAA Coral Reef Watch’s degree heating weeks and its Warning and Alert levels; how often severe bleaching returns is from Hughes and others, 2018 (both in About, Sources). Water filtering follows how fast sea water absorbs each colour.</p>
+  
 </aside>
 <div id="toast"></div>
 
@@ -283,20 +301,21 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
   <div id="wList"></div>
 </aside>
 
-<aside id="card" class="ui" aria-hidden="true" aria-live="polite">
-  <div class="pic"><canvas id="cPortrait" aria-hidden="true"></canvas>
-    <div class="bar"><span class="role" id="cRole"></span>
-      <div class="nav"><button id="cPrev" aria-label="Previous creature">‹</button><span id="cIdx"></span><button id="cNext" aria-label="Next creature">›</button><button id="cClose" aria-label="Close">×</button></div>
-    </div>
+<aside id="card" class="ui" aria-hidden="true" aria-live="polite" aria-label="Field guide">
+  <div class="top">
+    <div class="pic"><canvas id="cPortrait" aria-hidden="true"></canvas></div>
+    <div class="hd"><span class="role" id="cRole"></span><h3 id="cName"></h3><div class="latin"><span id="cLatin"></span><span class="status" id="cStatus"></span></div></div>
+    <button class="x" id="cClose" aria-label="Close">×</button>
   </div>
-  <div class="body">
-    <h3 id="cName"></h3>
-    <div class="latin"><span id="cLatin"></span><span class="status" id="cStatus"></span></div>
+  <p class="lead" id="cLead"></p>
+  <div class="act"><div class="chips" id="cChip"></div><button class="nv" id="cPrev" aria-label="Previous creature">‹</button><span class="idx" id="cIdx"></span><button class="nv" id="cNext" aria-label="Next creature">›</button><button id="cMore" aria-expanded="false">More</button></div>
+  <div class="more">
     <div class="stats"><div><span>Size</span><b id="cSize"></b></div><div><span>Active</span><b id="cActive"></b></div><div><span>Lives</span><b id="cHome"></b></div></div>
     <ul id="cFacts"></ul>
     <div class="feed" id="cFeed"></div>
     <div class="here" id="cHere"></div>
     <div class="web" id="cWeb"></div>
+    <div class="src" id="cSrc"></div>
   </div>
 </aside>
 
@@ -328,33 +347,65 @@ noscript{position:fixed;inset:0;display:grid;place-items:center}
     <li><b>Depth and heat.</b> The depth slider takes light away colour by colour, reds first, as water does. Below about 20 m the surface, sun rays and dancing caustics fade out, and the dive light brings colour back wherever you point it. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch's alert levels: bleaching from about 4, corals dying from 8, and the fish leave as their reef goes.</li>
     <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and fish of the twilight zone join the cast: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
     <li><b>Feeding.</b> Five foods sink in different ways: flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favourites, so what you drop decides who comes.</li>
-    <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and spot-it sets you questions to answer by tapping.</li>
+    <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you've found on this device only, and Spot it sets you questions to answer by tapping. A wrong tap gets a clue.</li>
     <li><b>Synthesised sound.</b> Slow water with a swell passing overhead, bubbles beside your ear, the tiny ticks of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song a long way off, all kept soft and generated live with the Web Audio API. Best with headphones. No recordings are used.</li>
     <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
+  </ul>
+  <h3>What is made simpler</h3>
+  <ul>
+    <li>All the fish of a region swim in one small patch at once, and the day and night casts swap over in seconds.</li>
+    <li>Heat stress, bleaching and recovery take weeks to years on a real reef. Here the years pass in seconds.</li>
+    <li>Feeding is an aquarium game. On a real reef, never feed the fish: it changes how they behave and what they eat.</li>
+    <li>Card sizes are mostly the largest recorded. Most animals you meet are smaller.</li>
+    <li>Spot it asks for one kind of answer; real animals have more exceptions than a quiz can hold.</li>
   </ul>
   <h3>Controls</h3>
   <dl>
     <dt>Tap a creature or coral</dt><dd>Field-guide card, food web and a logbook entry</dd>
     <dt>Tap the water</dt><dd>Drop food</dd>
     <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Flakes · pellets · mysis · nori · krill</dd>
-    <dt><kbd>G</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Creature guide · flip through</dd>
-    <dt><kbd>L</kbd></dt><dd>Choose your local reef</dd>
+    <dt><kbd>C</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Creature guide · flip through</dd>
+    <dt><kbd>G</kbd></dt><dd>Spot it: a question to answer by tapping</dd>
+    <dt><kbd>M</kbd></dt><dd>Choose your local reef</dd>
     <dt>Fast swipe</dt><dd>Startle the fish (watch the puffer)</dd>
     <dt>Hold still</dt><dd>Curious fish come and look</dd>
     <dt>Hover</dt><dd>Name a fish</dd>
     <dt><kbd>N</kbd> <kbd>V</kbd> <kbd>S</kbd></dt><dd>Night · visitor · sound</dd>
     <dt><kbd>B</kbd></dt><dd>Blue light at night: corals fluoresce</dd>
-    <dt><kbd>D</kbd></dt><dd>Dive: depth, heat stress, dive light, spot-it</dd>
+    <dt><kbd>D</kbd> <kbd>L</kbd></dt><dd>Depth and heat · dive light</dd>
     <dt>Swipe at night</dt><dd>Stir up glowing plankton</dd>
     <dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>Photo · 15-second clip</dd>
     <dt><kbd>H</kbd> <kbd>F</kbd></dt><dd>Hide interface · fullscreen</dd>
   </dl>
   <p style="margin-top:14px">Photos are saved as postcards; press <kbd>H</kbd> first for a clean frame. Add <code>?frame=4x5</code> or <code>?frame=9x16</code> to the address for Instagram-shaped framing. If your device asks for reduced motion, everything moves more slowly.</p>
+  <h3>Sources</h3>
+  <p>Each card’s size, range and IUCN status follow the species’ FishBase or SeaLifeBase page and the IUCN Red List; a named study backs each surprising claim. The numbers in brackets on a card point here. Lines marked “not yet checked” have no source yet.</p>
+  <ol class="srcs" id="iSrc"><li><a href="https://www.iucnredlist.org/" target="_blank" rel="noopener">IUCN Red List of Threatened Species, version 2025-2: category and year of each assessment as shown on the species’ FishBase or SeaLifeBase page.</a></li><li><a href="https://doi.org/10.2305/IUCN.UK.2025-2.RLTS.T4615A285108125.en" target="_blank" rel="noopener">Wallace, B.P. &amp; Broderick, A.C. 2025. Chelonia mydas. The IUCN Red List of Threatened Species 2025: e.T4615A285108125.</a></li><li><a href="https://coralreefwatch.noaa.gov/product/5km/methodology.php" target="_blank" rel="noopener">NOAA Coral Reef Watch. Methodology, Product Description, and Data Availability of NOAA Coral Reef Watch's Version 3.1 Daily Global 5km Satellite Coral Bleaching Heat Stress Monitoring Products.</a></li><li><a href="https://doi.org/10.1371/journal.pbio.3000021" target="_blank" rel="noopener">Kohda, M., Hotta, T., Takeyama, T., Awata, S., Tanaka, H., Asai, J. &amp; Jordan, A.L. 2019. If a fish can pass the mark test, what are the implications for consciousness and self-awareness testing in animals? PLOS Biology 17(2): e3000021.</a></li><li><a href="https://doi.org/10.3354/meps130061" target="_blank" rel="noopener">Grutter, A.S. 1996. Parasite removal rates by the cleaner wrasse Labroides dimidiatus. Marine Ecology Progress Series 130:61-70.</a></li><li><a href="https://doi.org/10.1007/s00227-008-1014-z" target="_blank" rel="noopener">McMurray, S.E., Blum, J.E. &amp; Pawlik, J.R. 2008. Redwood of the reef: growth and age of the giant barrel sponge Xestospongia muta in the Florida Keys. Marine Biology 155:159-171.</a></li><li><a href="https://doi.org/10.1130/G36623.1" target="_blank" rel="noopener">Perry, C.T., Kench, P.S., O'Leary, M.J., Morgan, K.M. &amp; Januchowski-Hartley, F. 2015. Linking reef ecology to island building: Parrotfish identified as major producers of island-building sediment in the Maldives. Geology 43(6):503-506.</a></li><li><a href="https://doi.org/10.4319/lo.1985.30.1.0157" target="_blank" rel="noopener">Meyer, J.L. &amp; Schultz, E.T. 1985. Tissue condition and growth rate of corals associated with schooling fish. Limnology and Oceanography 30(1):157-166.</a></li><li><a href="https://doi.org/10.1126/science.aan8048" target="_blank" rel="noopener">Hughes, T.P., Anderson, K.D., Connolly, S.R., Heron, S.F., et al. 2018. Spatial and temporal patterns of mass bleaching of corals in the Anthropocene. Science 359(6371):80-83.</a></li><li><a href="https://blogs.ifas.ufl.edu/news/2016/07/20/finding-dory-ufifas-researchers-find-first-ever-method-to-farm-pacific-blue-tang/" target="_blank" rel="noopener">UF/IFAS News. Finding Dory: UF/IFAS researchers find first-ever method to farm Pacific Blue Tang. 19-20 July 2016.</a></li><li><a href="https://doi.org/10.1126/science.226.4672.335" target="_blank" rel="noopener">Lessios, H.A., Robertson, D.R. &amp; Cubit, J.D. 1984. Spread of Diadema mass mortality through the Caribbean. Science 226(4672):335-337.</a></li><li><a href="https://doi.org/10.1038/s41598-020-61238-1" target="_blank" rel="noopener">Lasker, H.R., Martínez-Quintana, Á., Bramanti, L. &amp; Edmunds, P.J. 2020. Resilience of octocoral forests to catastrophic storms. Scientific Reports 10:4286.</a></li><li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5215494/" target="_blank" rel="noopener">Riofrío-Lazo, M., Arreguín-Sánchez, F. &amp; Páez-Rosas, D. 2017. Population abundance of the endangered Galapagos sea lion Zalophus wollebaeki in the southeastern Galapagos archipelago. PLOS ONE 12(1):e0168829.</a></li><li><a href="https://en.wikipedia.org/wiki/Octopus_cyanea" target="_blank" rel="noopener">Wikipedia: Octopus cyanea (arms to at least 80 cm).</a></li><li><a href="https://iucn.org/node/45130" target="_blank" rel="noopener">IUCN. Green turtle recovers to Least Concern on the IUCN Red List. Press release, 10 October 2025.</a></li><li><a href="https://www.fisheries.noaa.gov/species/green-turtle" target="_blank" rel="noopener">NOAA Fisheries. Green turtle (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/staghorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Staghorn coral (species page).</a></li><li><a href="https://www.fisheries.noaa.gov/species/elkhorn-coral" target="_blank" rel="noopener">NOAA Fisheries. Elkhorn coral (species page).</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-ocellaris.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion ocellaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paracanthurus-hepatus.html" target="_blank" rel="noopener">FishBase: <i>Paracanthurus hepatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-flavescens.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma flavescens</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-viridis.html" target="_blank" rel="noopener">FishBase: <i>Chromis viridis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Heniochus-intermedius.html" target="_blank" rel="noopener">FishBase: <i>Heniochus intermedius</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zanclus-cornutus.html" target="_blank" rel="noopener">FishBase: <i>Zanclus cornutus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chelmon-rostratus.html" target="_blank" rel="noopener">FishBase: <i>Chelmon rostratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Diodon-holocanthus.html" target="_blank" rel="noopener">FishBase: <i>Diodon holocanthus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-loreto.html" target="_blank" rel="noopener">FishBase: <i>Gramma loreto</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Entacmaea-quadricolor.html" target="_blank" rel="noopener">SeaLifeBase: <i>Entacmaea quadricolor</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-melanopterus.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus melanopterus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Blacktip_reef_shark" target="_blank" rel="noopener">Wikipedia: Blacktip reef shark (gestation, citing Lyle 1987 and Porcher 2005).</a></li><li><a href="https://www.sealifebase.se/summary/Chelonia-mydas.html" target="_blank" rel="noopener">SeaLifeBase: <i>Chelonia mydas</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-narinari.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus narinari</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Aurelia-aurita.html" target="_blank" rel="noopener">SeaLifeBase: <i>Aurelia aurita</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pseudanthias-squamipinnis.html" target="_blank" rel="noopener">FishBase: <i>Pseudanthias squamipinnis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Amphiprion-bicinctus.html" target="_blank" rel="noopener">FishBase: <i>Amphiprion bicinctus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Zebrasoma-xanthurum.html" target="_blank" rel="noopener">FishBase: <i>Zebrasoma xanthurum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-semilarvatus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon semilarvatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-achilles.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus achilles</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-triostegus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus triostegus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-miliaris.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon miliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-ciliaris.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus ciliaris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-coeruleus.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus coeruleus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-saxatilis.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf saxatilis</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Abudefduf-troschelii.html" target="_blank" rel="noopener">FishBase: <i>Abudefduf troschelii</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chaetodon-capistratus.html" target="_blank" rel="noopener">FishBase: <i>Chaetodon capistratus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Holacanthus-passer.html" target="_blank" rel="noopener">FishBase: <i>Holacanthus passer</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Prionurus-punctatus.html" target="_blank" rel="noopener">FishBase: <i>Prionurus punctatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Johnrandallia-nigrirostris.html" target="_blank" rel="noopener">FishBase: <i>Johnrandallia nigrirostris</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Triaenodon-obesus.html" target="_blank" rel="noopener">FishBase: <i>Triaenodon obesus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Carcharhinus-perezi.html" target="_blank" rel="noopener">FishBase: <i>Carcharhinus perezi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-ocellatus.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus ocellatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Aetobatus-laticeps.html" target="_blank" rel="noopener">FishBase: <i>Aetobatus laticeps</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Heteractis_magnifica" target="_blank" rel="noopener">Wikipedia: Heteractis magnifica.</a></li><li><a href="https://en.wikipedia.org/wiki/Condylactis_gigantea" target="_blank" rel="noopener">Wikipedia: Condylactis gigantea.</a></li><li><a href="https://www.fishbase.se/summary/Nemateleotris-helfrichi.html" target="_blank" rel="noopener">FishBase: <i>Nemateleotris helfrichi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-lamarck.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus lamarck</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-caudovittatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus caudovittatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Genicanthus-personatus.html" target="_blank" rel="noopener">FishBase: <i>Genicanthus personatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Apolemichthys-arcuatus.html" target="_blank" rel="noopener">FishBase: <i>Apolemichthys arcuatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Liopropoma-carmabi.html" target="_blank" rel="noopener">FishBase: <i>Liopropoma carmabi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gramma-melacara.html" target="_blank" rel="noopener">FishBase: <i>Gramma melacara</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Ogcocephalus-darwini.html" target="_blank" rel="noopener">FishBase: <i>Ogcocephalus darwini</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-dimidiatus.html" target="_blank" rel="noopener">FishBase: <i>Labroides dimidiatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Labroides-phthirophagus.html" target="_blank" rel="noopener">FishBase: <i>Labroides phthirophagus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Elacatinus-evelynae.html" target="_blank" rel="noopener">FishBase: <i>Elacatinus evelynae</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chlorurus-spilurus.html" target="_blank" rel="noopener">FishBase: <i>Chlorurus spilurus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Scarus-ferrugineus.html" target="_blank" rel="noopener">FishBase: <i>Scarus ferrugineus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sparisoma-viride.html" target="_blank" rel="noopener">FishBase: <i>Sparisoma viride</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-aculeatus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus aculeatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-assasi.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus assasi</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Rhinecanthus-rectangulus.html" target="_blank" rel="noopener">FishBase: <i>Rhinecanthus rectangulus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Acanthurus-sohal.html" target="_blank" rel="noopener">FishBase: <i>Acanthurus sohal</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-duperrey.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma duperrey</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Haemulon-flavolineatum.html" target="_blank" rel="noopener">FishBase: <i>Haemulon flavolineatum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Chromis-cyanea.html" target="_blank" rel="noopener">FishBase: <i>Chromis cyanea</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Thalassoma-lucasanum.html" target="_blank" rel="noopener">FishBase: <i>Thalassoma lucasanum</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Cirrhitus-rivulatus.html" target="_blank" rel="noopener">FishBase: <i>Cirrhitus rivulatus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Paranthias-colonus.html" target="_blank" rel="noopener">FishBase: <i>Paranthias colonus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Synchiropus-splendidus.html" target="_blank" rel="noopener">FishBase: <i>Synchiropus splendidus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Sargocentron-diadema.html" target="_blank" rel="noopener">FishBase: <i>Sargocentron diadema</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Myripristis-murdjan.html" target="_blank" rel="noopener">FishBase: <i>Myripristis murdjan</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Pristiapogon-kallopterus.html" target="_blank" rel="noopener">FishBase: <i>Pristiapogon kallopterus</i>, species summary.</a></li><li><a href="https://www.fishbase.se/summary/Gymnothorax-javanicus.html" target="_blank" rel="noopener">FishBase: <i>Gymnothorax javanicus</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Octopus-cyanea.html" target="_blank" rel="noopener">SeaLifeBase: <i>Octopus cyanea</i>, species summary.</a></li><li><a href="https://www.sealifebase.se/summary/Panulirus-argus.html" target="_blank" rel="noopener">SeaLifeBase: <i>Panulirus argus</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Galápagos_sea_lion" target="_blank" rel="noopener">Wikipedia: Galápagos sea lion.</a></li><li><a href="https://www.fishbase.se/summary/Sphyrna-lewini.html" target="_blank" rel="noopener">FishBase: <i>Sphyrna lewini</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora" target="_blank" rel="noopener">Wikipedia: Acropora.</a></li><li><a href="https://en.wikipedia.org/wiki/Acropora_hyacinthus" target="_blank" rel="noopener">Wikipedia: Acropora hyacinthus.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_lobata" target="_blank" rel="noopener">Wikipedia: Porites lobata.</a></li><li><a href="https://en.wikipedia.org/wiki/Platygyra" target="_blank" rel="noopener">Wikipedia: Platygyra.</a></li><li><a href="https://en.wikipedia.org/wiki/Montipora" target="_blank" rel="noopener">Wikipedia: Montipora.</a></li><li><a href="https://en.wikipedia.org/wiki/Sarcophyton_(coral)" target="_blank" rel="noopener">Wikipedia: Sarcophyton (coral).</a></li><li><a href="https://en.wikipedia.org/wiki/Gorgonia_ventalina" target="_blank" rel="noopener">Wikipedia: Gorgonia ventalina.</a></li><li><a href="https://en.wikipedia.org/wiki/Plexaura" target="_blank" rel="noopener">Wikipedia: Plexaura.</a></li><li><a href="https://www.sealifebase.se/summary/Xestospongia-muta.html" target="_blank" rel="noopener">SeaLifeBase: <i>Xestospongia muta</i>, species summary.</a></li><li><a href="https://en.wikipedia.org/wiki/Diadema_antillarum" target="_blank" rel="noopener">Wikipedia: Diadema antillarum.</a></li><li><a href="https://en.wikipedia.org/wiki/Pocillopora_meandrina" target="_blank" rel="noopener">Wikipedia: Pocillopora meandrina.</a></li><li><a href="https://en.wikipedia.org/wiki/Porites_compressa" target="_blank" rel="noopener">Wikipedia: Porites compressa.</a></li><li><a href="https://en.wikipedia.org/wiki/Tubastraea_coccinea" target="_blank" rel="noopener">Wikipedia: Tubastraea coccinea.</a></li></ol>
   <div class="foot"><button id="iLink">Share this reef</button><button id="iSeed">Grow a new reef</button><a href="../">← All pieces</a><input id="iURL" readonly hidden aria-label="Link to this reef"></div>
 </aside>
 
 <noscript>This piece needs JavaScript.</noscript>
 
+<script>
+// boot watchdog: if the reef has not drawn its first frame after 8 s on screen, or an error stops it starting, offer a reload
+(function () {
+  let t = 0;
+  const arm = () => { clearTimeout(t); t = setTimeout(fail, 8000); };
+  function fail() {
+    if (window.__reefOK) return; if (document.hidden) return arm();
+    const l = document.getElementById('loader'), b = document.getElementById('failBtn'); if (!l || !b) return;
+    l.classList.add('on', 'fail'); l.setAttribute('aria-hidden', 'false');
+    b.onclick = () => {                     // a logbook saved in an old shape is the one thing we know can stop it: drop it if so
+      try { const o = JSON.parse(localStorage.getItem('reef.log') || '{}'); if (!o || typeof o !== 'object' || Array.isArray(o) || Object.values(o).some(v => !Array.isArray(v))) localStorage.removeItem('reef.log'); }
+      catch (e) { try { localStorage.removeItem('reef.log'); } catch (e2) {} }
+      location.reload();
+    };
+  }
+  arm(); document.addEventListener('visibilitychange', () => { if (!window.__reefOK && !document.hidden) arm(); });
+  addEventListener('error', () => { if (!window.__reefOK) setTimeout(fail, 400); });
+  window.__reefBoot = () => { window.__reefOK = true; clearTimeout(t); };
+})();
+</script>
 <script>
 // ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
 // Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
@@ -1209,10 +1260,10 @@ const REGIONS = {
     fish: { chromis: 34, clown: 2, bluetang: 3, anthias: 6, idol: 2, copperband: 1, puffer: 1, cleaner: 1, parrot: 2, picasso: 1, squirrel: 3, soldier: 4, cardinal: 5, moray: 1, mandarin: 1 }, school: 'chromis', anem: 'magnifica', shark: 'shark', ray: 'rayO', res: ['octopus'],
     reef: ['branch', 'stag', 'table', 'soft', 'massive', 'brain', 'leather', 'plate', 'soft', 'branch', 'massive', 'stag'],
     at: [[0, 125], [-8, 115], [10, 124], [-18, 147], [26, 128], [8, 100], [-17, -150], [-18, 178], [7, 134]] },
-  redsea: { name: 'Red Sea & W. Indian Ocean', sub: 'Clear water, glowing anthias and fish found nowhere else.',
+  redsea: { name: 'Red Sea & Arabia', sub: 'Clear water, glowing anthias and fish found nowhere else.',
     fish: { anthias: 32, anthiasM: 2, redclown: 2, purpletang: 3, masked: 2, bannerfish: 2, puffer: 1, cleaner: 1, rusty: 2, arabpicasso: 1, sohal: 1, squirrel: 3, soldier: 4, cardinal: 5, moray: 1 }, school: 'anthias', anem: 'anemone', shark: 'shark', ray: 'rayO', res: ['octopus'],
     reef: ['table', 'table', 'branch', 'soft', 'massive', 'fan', 'stag', 'leather', 'soft', 'massive', 'branch'],
-    at: [[22, 38], [27, 34], [12, 44], [-5, 40], [4, 73], [-20, 57], [-27, 33], [-12, 49]] },
+    at: [[22, 38], [27, 34], [12, 44]] },                // the Red Sea cast; the western Indian Ocean falls to the nearest other region
   hawaii: { name: 'Hawaiʻi', sub: 'Remote islands with many fish found nowhere else, and no clownfish at all.',
     fish: { convict: 24, yellowtang: 5, achilles: 2, milletseed: 5, idol: 1, puffer: 1, cleanerH: 1, parrot: 2, humu: 1, saddle: 3, squirrel: 3, soldier: 4, cardinal: 4, moray: 1 }, school: 'convict', anem: null, shark: 'whitetip', ray: 'rayO', res: ['octopus'],
     alias: { squirrel: ['Hawaiian squirrelfish', 'Sargocentron xantherythrum'], soldier: ['Epaulette soldierfish', 'Myripristis kuntee'], moray: ['Yellowmargin moray', 'Gymnothorax flavimarginatus'] },
@@ -1299,7 +1350,7 @@ let scalePat = null;
     g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = .9; g.beginPath(); g.arc(x, y + 1, 6, .2 * Math.PI, .8 * Math.PI); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = .6; g.beginPath(); g.arc(x, y - .4, 5, .3 * Math.PI, .7 * Math.PI); g.stroke();
   }
-  scalePat = ctx.createPattern(c, 'repeat');
+  try { scalePat = ctx.createPattern(c, 'repeat'); } catch (e) { scalePat = null; }   // some WebKit builds refuse a pattern this early: fish go without scales
 })();
 
 function drawFin(f, fin, L, amp, ph, k) {
@@ -1543,7 +1594,7 @@ class Fish {
     this.yaw = (Math.random() < .5 ? 0 : Math.PI) + R(-.4, .4); this.pitch = 0;
     this.speed = sp.cruise * U * .6; this.vx = this.vy = this.vz = 0;
     this.phase = R(0, TAU); this.beat = .5; this.bend = 0; this.yawRate = 0; this.pecPh = R(0, TAU);
-    this.size = R(.86, 1.12); this.wt = R(0, 3); this.tx = x; this.ty = y; this.tz = z; this.pace = 1;
+    this.size = R(.86, 1.12) * (Math.min(W, H) < 600 ? 1.33 : 1); this.wt = R(0, 3); this.tx = x; this.ty = y; this.tz = z; this.pace = 1;   // a third bigger on a phone
     this.startle = 0; this.fleeX = 0; this.fleeZ = 0; this.mouth = 0; this.ate = 0; this.full = 0;
     this.seed = R(0, 100); this.infl = 0; this.inflT = 0; this.sx = this.sy = this.sz = 0;
     this.off = [R(-70, 70), R(-35, 35), R(-90, 90)];
@@ -1676,6 +1727,7 @@ function updateFish(f, dt, foods) {
       const ddx = ptr.x - f.x, ddy = ptr.y - f.y;
       if (Math.hypot(ddx, ddy) < 340 * U) { f.tx = ptr.x - Math.sign(ddx || 1) * 46 * U; f.ty = ptr.y + 8 * U; f.tz = 22; f.pace = .7; f.wt = .4; }
     }
+    if (f === sel.obj && !f.hide) { const st = sheetTopScene(); if (st < H) f.ty = Math.min(f.ty, st - L * 1.3); }   // stay in view above the card
     let tx = f.tx - f.x, ty = f.ty - f.y, tz = f.tz - f.z;
     const td = Math.hypot(tx, ty, tz) || 1;
     let spd = sp.cruise * f.pace * U * (sp.nocturnal ? lerp(1, 1.5, NIGHT) : lerp(1, .5, NIGHT));
@@ -2404,7 +2456,7 @@ class Jelly {
     const s = depthScale(this.z) * U * this.size * 40, c = Math.pow(Math.max(0, Math.sin(this.ph)), 2);
     const rw = s * (1 - .2 * c), rh = s * .6 * (1 + .25 * c), o = 1 - FA * .7;
     ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.tilt);
-    const glow = NIGHT;
+    const glow = 0;                      // moon jellies make no light of their own: only the dive light shows them
     if (glow > .05) {
       ctx.globalCompositeOperation = 'lighter';
       const gg = ctx.createRadialGradient(0, -rh * .3, 0, 0, -rh * .3, s * 2.4);
@@ -2579,7 +2631,8 @@ class SeaLion {
   }
 }
 function spawnVisitor(kind) {
-  const big = visitors.some(v => v.kind !== 'jelly' && !v.resident) || fish.some(f => f.visitor);
+  const big = visitors.some(v => v.kind !== 'jelly' && !v.resident) || fish.some(f => f.visitor), jn = visitors.filter(v => v.kind === 'jelly').length;
+  if (big && jn >= 3) return null;                  // one visitor at a time, and one small bloom of jellies at most
   const opts = ['turtle', 'ray', 'shark', 'jellies', ...(REGION.extra || [])].filter(k => k !== lastVisit && !(big && k !== 'jellies'));
   if (!kind) kind = opts.length ? pick(opts) : 'jellies';
   if (big && kind !== 'jellies') kind = 'jellies';
@@ -2596,7 +2649,8 @@ function spawnVisitor(kind) {
       if (!i) shark = f; fish.push(f);
     }
   } else {
-    const n = 3 + (Math.random() * 3 | 0), fromLeft = Math.random() < .5;
+    const n = Math.min(3 + (Math.random() * 3 | 0), 6 - jn), fromLeft = Math.random() < .5;
+    if (n <= 0) return null;
     for (let i = 0; i < n; i++) {
       const j = new Jelly(fromLeft ? R(.05, .45) * W : R(.55, .95) * W, H + R(40, 260) * U, R(.05, .6) * DEPTH);
       j.vx = (fromLeft ? 1 : -1) * R(4, 14) * U; visitors.push(j);
@@ -2625,7 +2679,12 @@ function updateVisitors(dt) {
 
 // ───────────────────────────────────────────── reef generation (baked)
 const grazeSpots = [];
-const RC = document.createElement('canvas'), FGC = document.createElement('canvas'), FGN = document.createElement('canvas');
+const RC = document.createElement('canvas'), RCN = document.createElement('canvas'), FGC = document.createElement('canvas'), FGN = document.createElement('canvas');
+// the tall form in the middle distance (phones): its own layer, drawn in depth order so fish pass in front of it and behind it
+const RH = document.createElement('canvas'), RHN = document.createElement('canvas');
+const HERO = { on: false, z: 0, x0: 0, y0: 0, w: 1, h: 1, draw() { drawHero(); } };
+let RDPR = 1;   // the reef is baked at the screen's own resolution, up to 2×
+const HEROZ = .55;
 let ROCK = ['#7a6656', '#6e6058', '#85705c', '#5e5650', '#8a7462', '#71606a', '#6a6450', '#7d6a64'].map(hex);
 let TEX = ['#d0508c', '#b35aa8', '#8f3f8f', '#e07aa8', '#6f9a3a', '#4d7a2e', '#22181a', '#33241f', '#d8c0a0', '#a88a6c', '#f0709a', '#5a8a8a'].map(hex);
 let CORAL = {
@@ -2707,16 +2766,17 @@ function applyHabitat() {
 const LANDS = {
   // a fringing-reef wall that drops away on the left, open blue on the right
   wall: p => p ? [
-    { x: .08, z: 1, w: .52, h: .6, rows: 7, taper: .04, coral: 1.25 }, { x: .32, z: .92, w: .2, h: .26, rows: 3, taper: .15 },
-    { x: .86, z: 1, w: .28, h: .14 }, { x: .64, z: .86, w: .22, h: .05, rows: 1, coral: 1.6 },
+    { x: .1, z: 1, w: .4, h: .2, rows: 3, taper: .1, coral: 1.25 }, { x: .5, z: .92, w: .24, h: .08, rows: 2, taper: .15 },
+    { x: .9, z: 1, w: .3, h: .3, rows: 4, taper: .08, coral: 1.2 },
+    { x: .74, z: HEROZ, w: .4, h: .52, rows: 7, taper: .05, coral: 1.25, hero: true },
   ] : [
     { x: .07, z: 1, w: .34, h: .76, rows: 8, taper: .035, coral: 1.25 }, { x: .23, z: .93, w: .14, h: .42, rows: 4, taper: .12, coral: 1.2 },
     { x: .83, z: 1, w: .15, h: .2, coral: 1.2 }, { x: .6, z: .86, w: .16, h: .06, rows: 1, coral: 1.7 },
   ],
   // smooth basalt boulders and a lava arch, with only scattered coral
   lava: p => p ? [
-    { x: .24, z: 1, w: .56, h: .17, style: 'lava', coral: .4 }, { x: .76, z: 1, w: .5, h: .3, style: 'arch', coral: .35 },
-    { x: .58, z: .86, w: .3, h: .09, style: 'lava', coral: .4 },
+    { x: .24, z: 1, w: .56, h: .17, style: 'lava', coral: .4 }, { x: .42, z: .86, w: .26, h: .08, style: 'lava', coral: .4 },   // open water behind the arch
+    { x: .72, z: HEROZ, w: .54, h: .4, style: 'arch', coral: .45, hero: true },
   ] : [
     { x: .2, z: 1, w: .42, h: .3, style: 'lava', coral: .4 }, { x: .73, z: 1, w: .34, h: .5, style: 'arch', coral: .35 },
     { x: .47, z: .86, w: .22, h: .15, style: 'lava', coral: .4 }, { x: .97, z: .82, w: .14, h: .2, style: 'lava', coral: .3 },
@@ -2725,6 +2785,7 @@ const LANDS = {
   spur: p => p ? [
     { x: .18, z: 1, w: .6, h: .1, rows: 2, taper: .25, coral: 1.6 }, { x: .82, z: 1, w: .55, h: .09, rows: 2, taper: .25, coral: 1.6 },
     { x: .5, z: .9, w: .4, h: .05, rows: 1, coral: 1.8 },
+    { x: .74, z: HEROZ, w: .4, h: .46, rows: 6, taper: .1, coral: 1.6, hero: true },
   ] : [
     { x: .16, z: 1, w: .44, h: .17, rows: 2, taper: .2, coral: 1.6 }, { x: .76, z: 1, w: .5, h: .15, rows: 2, taper: .2, coral: 1.6 },
     { x: .47, z: .9, w: .3, h: .08, rows: 1, coral: 1.8 }, { x: .99, z: .84, w: .12, h: .12, rows: 2, coral: 1.4 },
@@ -2733,6 +2794,7 @@ const LANDS = {
   boulders: p => p ? [
     { x: .16, z: 1, w: .6, h: .24, style: 'boulder', coral: .6 }, { x: .84, z: 1, w: .55, h: .2, style: 'boulder', coral: .6 },
     { x: .5, z: .88, w: .34, h: .1, style: 'boulder', coral: .5 },
+    { x: .74, z: HEROZ, w: .44, h: .44, style: 'boulder', coral: .7, hero: true },
   ] : [
     { x: .14, z: 1, w: .4, h: .4, style: 'boulder', coral: .6 }, { x: .82, z: 1, w: .44, h: .34, style: 'boulder', coral: .6 },
     { x: .5, z: .88, w: .3, h: .18, style: 'boulder', coral: .5 }, { x: .32, z: .82, w: .14, h: .1, style: 'boulder', coral: .4 },
@@ -2766,12 +2828,27 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   g.addColorStop(0, bake(col, fog, yc, 1, 1.2 * dark)); g.addColorStop(.4, bake(col, fog, yc, 1, .85 * dark)); g.addColorStop(1, bake(col, fog, yc, 1, .3 * dark));
   c.fillStyle = g; c.fill(path);
   c.save(); c.clip(path);
-  const cnt = clamp(b.rx * b.ry / 28, 40, 1400) * (RSTYLE ? RSTYLE.tex : 1) * (HABN.texK || 1), ta = HABN.texK ? .7 : 1;
+  const cnt = clamp(b.rx * b.ry / 28, 40, 1400) * (RSTYLE ? RSTYLE.tex : 1) * (HABN.texK || 1) * .28, ta = HABN.texK ? .7 : 1;
   for (let i = 0; i < cnt; i++) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * 1.2, y = b.y + (rnd() * 2 - 1) * b.ry * 1.2, t = TEX[(rnd() * TEX.length) | 0];
     const shade = clamp(1.3 - (y - (b.y - b.ry)) / (2 * b.ry), .4, 1.3);
-    c.fillStyle = bake(t, fog, y, (.3 + rnd() * .45) * ta, shade * dark); c.beginPath(); c.arc(x, y, (.5 + rnd() * rnd() * 4) * s, 0, TAU); c.fill();
+    c.fillStyle = bake(t, fog, y, (.3 + rnd() * .45) * ta, shade * dark); c.beginPath(); c.arc(x, y, (1.2 + rnd() * rnd() * 4) * s, 0, TAU); c.fill();
   }
+  // form: rounded knobs lit from above left, each with its shade below right, so the rock reads as solid stone
+  const nl = clamp(b.rx * b.ry / (s * s * 240), 4, 46) | 0, lf = (1 - fog) * dark;
+  for (let i = 0; i < nl; i++) {
+    const u = rnd() * 2 - 1, v = rnd() * 1.7 - .95; if (u * u + v * v > .9) continue;
+    const x = b.x + u * b.rx, y = b.y + v * b.ry, r = (8 + rnd() * 18) * s * (RSTYLE && RSTYLE.shine ? 1.6 : 1), up = clamp(.6 - v * .5, .2, 1.1);
+    const sg = c.createRadialGradient(x + r * .35, y + r * .45, 0, x + r * .35, y + r * .45, r * 1.15);
+    sg.addColorStop(0, `rgba(0,8,14,${.3 * lf})`); sg.addColorStop(1, 'rgba(0,8,14,0)'); c.fillStyle = sg; c.fillRect(x - r, y - r, r * 2.6, r * 2.6);
+    const hg = c.createRadialGradient(x - r * .3, y - r * .35, 0, x - r * .3, y - r * .35, r * .95);
+    hg.addColorStop(0, `rgba(255,244,224,${.17 * lf * up})`); hg.addColorStop(1, 'rgba(255,244,224,0)'); c.fillStyle = hg; c.fillRect(x - r * 1.3, y - r * 1.3, r * 2, r * 2);
+  }
+  // the whole mass: light on the upper left shoulder, the underside in shade
+  { const sg = c.createRadialGradient(b.x - b.rx * .35, b.y - b.ry * .6, 0, b.x - b.rx * .35, b.y - b.ry * .6, b.rx * 1.2);
+    sg.addColorStop(0, `rgba(255,246,230,${.13 * lf})`); sg.addColorStop(1, 'rgba(255,246,230,0)'); c.fillStyle = sg; c.fillRect(b.x - b.rx * 1.4, b.y - b.ry * 1.4, b.rx * 2.8, b.ry * 2.8);
+    const dg = c.createLinearGradient(b.x - b.rx, 0, b.x + b.rx, 0); dg.addColorStop(0, 'rgba(0,8,14,0)'); dg.addColorStop(.55, 'rgba(0,8,14,0)'); dg.addColorStop(1, `rgba(0,8,14,${.26 * lf})`);
+    c.fillStyle = dg; c.fillRect(b.x - b.rx * 1.3, b.y - b.ry * 1.3, b.rx * 2.6, b.ry * 2.6); }
   for (let i = 0; i < 10; i++) {
     const x = b.x + (rnd() * 2 - 1) * b.rx * .8, y = b.y + (rnd() * 1.6 - 1) * b.ry * .8, r = (6 + rnd() * 20) * s;
     const pg = c.createRadialGradient(x, y, 0, x, y, r); const t = TEX[(rnd() * 4) | 0];
@@ -2805,11 +2882,11 @@ function rockBlob(c, b, base, fog, rnd, s, dark = 1) {
   return pts.filter(p => Math.sin(p[2]) < -.55 && p[1] < base - 4);
 }
 // every coral drawn into the reef is recorded, so it can be tapped and so the blue light can redraw it glowing
-let coralDraws = [], REC_CORAL = false;
+let coralDraws = [], REC_CORAL = false, HERO_REC = false;
 function coral(c, type, x, y, s, fog, rnd, dark = 1) {
   if (!REC_CORAL) return coralRaw(c, type, x, y, s, fog, rnd, dark);
   const sd = (rnd() * 4294967296) >>> 0;
-  coralDraws.push({ ty: type, x, y, s, fog, sd, dark });
+  coralDraws.push({ ty: type, x, y, s, fog, sd, dark, h: HERO_REC });
   coralRaw(c, type, x, y, s, fog, mulberry32(sd), dark);
 }
 function coralRaw(c, type, x, y, s, fog, rnd, dark = 1) {
@@ -2982,15 +3059,18 @@ function coralRaw(c, type, x, y, s, fog, rnd, dark = 1) {
 
 }
 function buildReef() {
-  RC.width = Math.max(1, Math.round(W)); RC.height = Math.max(1, Math.round(H));
-  const c = RC.getContext('2d'); c.clearRect(0, 0, W, H);
+  RDPR = Math.min(2, Math.max(1, DPR));
+  RC.width = Math.max(1, Math.round(W * RDPR)); RC.height = Math.max(1, Math.round(H * RDPR));
+  const c0 = RC.getContext('2d'); c0.setTransform(RDPR, 0, 0, RDPR, 0, 0); c0.clearRect(0, 0, W, H);
+  let c = c0; HERO.on = false; HERO_REC = false;
   coralDraws = []; REC_CORAL = true; flDirty = true; reefGen++;
   applyHabitat();
   const rnd = mulberry32(20261205 + (REGION_ID === 'aquarium' ? 0 : REGION_ORDER.indexOf(REGION_ID) * 101 + 7) + SEED * 7919);
   const portrait = H > W * 1.1;
   const forms = HABN.land ? LANDS[HABN.land](portrait) : portrait ? [
-    { x: .12, z: 1, w: .5, h: .2 }, { x: .88, z: 1, w: .55, h: .24 }, { x: .5, z: 1, w: .6, h: .07 },
-    { x: .05, z: .86, w: .3, h: .16 }, { x: .95, z: .84, w: .3, h: .19 },
+    { x: .12, z: 1, w: .5, h: .2 }, { x: .9, z: 1, w: .4, h: .2 }, { x: .5, z: 1, w: .6, h: .07 },
+    { x: .05, z: .86, w: .3, h: .16 },
+    { x: .74, z: HEROZ, w: .42, h: .46, rows: 6, taper: .1, coral: 1.35, hero: true },
   ] : [
     { x: .11, z: 1, w: .34, h: .3 }, { x: .9, z: 1, w: .36, h: .34 }, { x: .5, z: 1, w: .55, h: .09 },
     { x: .27, z: .9, w: .2, h: .15 }, { x: .73, z: .88, w: .22, h: .2 }, { x: .02, z: .82, w: .13, h: .24 }, { x: .99, z: .8, w: .14, h: .27 },
@@ -3011,10 +3091,13 @@ function buildReef() {
       rockBlob(c, { x, y: base - (8 + rnd() * 26) * s, rx: (50 + rnd() * 70) * s, ry: (16 + rnd() * 40) * s }, base, HABN.far, rnd, s, .8);
     } }
   const types = deepen(REGION.reef || ['branch', 'branch', 'fan', 'brain', 'tube', 'polyp', 'polyp', 'leather', 'branch']);
+  forms.sort((a, q) => q.z - a.z);
   for (const fm of forms) {
     const z = fm.z * DEPTH, s = depthScale(z) * U, base = floorY(z) + 6 * s, fog = fogOf(z) * .8;
     const cx = fm.x * W, fw = fm.w * W, fh = fm.h * H, rows = fm.rows || 3, taper = fm.taper === undefined ? .3 : fm.taper, blobs = [];
-    buildReef.z = fm.z * DEPTH;
+    const zs = fm.hero ? z - 6 : z;   // fish that shelter on the tall form hang just in front of it
+    buildReef.z = zs;
+    if (fm.hero) c = heroBegin(cx, fw, fh, base, s, z); else c = c0;
     RSTYLE = fm.style === 'boulder' ? { wob: .3, tex: .3, shine: 1 } : fm.style ? { wob: .55, tex: .8, shine: 0 } : null;
     if (fm.style === 'boulder' || fm.style === 'lava') {
       // a row of rounded boulders with smaller ones resting in the gaps above
@@ -3028,6 +3111,14 @@ function buildReef() {
       if (fh > 120 * s) for (const a of blobs.filter(b => b.row === 1)) if (rnd() < .5) {
         const r = a.rx * (.55 + rnd() * .2); blobs.push({ x: a.x + (rnd() - .5) * a.rx * .6, y: a.y - a.ry * .9, rx: r, ry: r * .78, row: 2 });
       }
+      if (fm.hero) {   // the tall form: keep piling smaller stones on the highest ones until it stands its full height
+        for (let row = 2, guard = 0; guard < 8; guard++) {
+          const top = blobs.reduce((m, b) => Math.min(m, b.y - b.ry), base); if (top < base - fh) break;
+          const high = blobs.filter(b => b.y - b.ry < top + fh * .12).sort((a, q) => (a.y - a.ry) - (q.y - q.ry)).slice(0, 2);
+          row++;
+          for (const a of high) { const r = Math.max(14 * s, a.rx * (.68 + rnd() * .14)); blobs.push({ x: a.x + (rnd() - .5) * a.rx * .5, y: a.y - a.ry * .85, rx: r, ry: r * .8, row }); }
+        }
+      }
     } else if (fm.style === 'arch') {
       // one continuous mass of lava bent over a ragged, off-centre hole, thicker on one side
       const hx = cx + (rnd() - .5) * fw * .1, hr = fw * .3, hh = fh * .6, lean = rnd() < .5 ? -1 : 1;
@@ -3037,7 +3128,10 @@ function buildReef() {
         const x = hx - side * (hr + r * .55) + (rnd() - .5) * fw * .03, y = base - Math.sin(th) * (hh + r * .45) - r * .25 * (1 - Math.sin(th));
         blobs.push({ x, y, rx: r * (1 + rnd() * .3), ry: r * (.8 + rnd() * .2), row: k % 3 === 0 ? 2 : 1 });
       }
-      for (let k = 0; k < 4; k++) blobs.push({ x: hx + (rnd() - .5) * fw * .5, y: base - hh - fh * (.28 + rnd() * .14), rx: fw * (.12 + rnd() * .07), ry: fh * (.1 + rnd() * .06), row: 2 });
+      for (const q of blobs) q.fixed = true;   // the arch's own ring holds itself up
+      // stones resting on the crown: each sits on one of the ring's upper blocks (they used to hang in the water above it)
+      const crown = blobs.slice(4, 13);
+      for (let k = 0; k < 4; k++) { const a = crown[(rnd() * crown.length) | 0], rx = Math.min(a.rx * 1.1, fw * (.12 + rnd() * .07)), ry = Math.min(rx * .8, fh * (.1 + rnd() * .06)); blobs.push({ x: a.x + (rnd() - .5) * a.rx * .5, y: a.y - a.ry * .75 - ry * .3, rx, ry, row: 2, fixed: true }); }
       blobs.push({ x: cx - fw * .6, y: base - fh * .08, rx: fw * .15, ry: fh * .13, row: 0 }, { x: cx + fw * .62, y: base - fh * .06, rx: fw * .11, ry: fh * .1, row: 0 });
     } else for (let r = 0; r < rows; r++) {
       const rowW = fw * (1 - r * taper), nIn = Math.max(1, Math.round(rowW / (110 * s)));
@@ -3047,10 +3141,11 @@ function buildReef() {
         blobs.push({ x: cx - rowW / 2 + t * rowW + (rnd() - .5) * 40 * s, y: base - r * fh / rows * .9 - ry * .55, rx: Math.max(rx, 20 * s), ry, row: r });
       }
     }
+    settle(blobs, base);
     blobs.sort((a, b) => b.row - a.row || rnd() - .5);
     for (const b of blobs) {
       const tops = rockBlob(c, b, base, fog, rnd, s);
-      if (fm.z <= .92) for (let i = 0; i < tops.length; i += 3) if (tops[i][0] > 50 && tops[i][0] < W - 50) grazeSpots.push({ x: tops[i][0], y: tops[i][1], z: fm.z * DEPTH });
+      if (fm.z <= .92) for (let i = 0; i < tops.length; i += 3) if (tops[i][0] > 50 && tops[i][0] < W - 50) grazeSpots.push({ x: tops[i][0], y: tops[i][1], z: zs });
       // colonies cover the rock: some crown the ridge, the rest grow out of the faces
       if (!tops.length) continue;
       const nc = Math.round(clamp(Math.round(b.rx * b.ry / (s * s * 700)), 3, 13) * (fm.coral || 1) * (HABN.coralK || 1)), spots = [];
@@ -3065,9 +3160,10 @@ function buildReef() {
       for (const [x, y, d] of spots) {
         const ty = types[(rnd() * types.length) | 0];
         coral(c, ty, x, y, s * (d === 1 ? 1.45 + rnd() * .9 : .95 + rnd() * .7), fog, rnd, d);
-        if (SHELTER_T.has(ty) && fm.z <= .95) shelterSpots.push({ x, y: y - 8 * s, z: fm.z * DEPTH });
+        if (SHELTER_T.has(ty) && fm.z <= .95) shelterSpots.push({ x, y: y - 8 * s, z: zs });
       }
     }
+    if (fm.hero) { heroEnd(); c = c0; }
   }
   RSTYLE = null; buildReef.z = undefined;
   // pebbles, rubble and shells on the sand
@@ -3097,6 +3193,7 @@ function buildReef() {
     let heroN = 0;
     xs.map(x => [x, DEPTH * (.42 + rnd() * .3)]).sort((a, q) => q[1] - a[1]).forEach(([fx, z]) => {
       if (Math.abs(fx - .5) < .12) return;
+      if (HERO.on && Math.abs(fx * W - (HERO.x0 + HERO.w / 2)) < HERO.w * .45) return;   // not in front of the tall form
       const s = depthScale(z) * U, y = floorY(z) + 2 * s, x = fx * W, fog = fogOf(z) * .9;
       const isHero = hero !== big && heroN++ < (portrait ? 2 : 3), ty = isHero ? hero[(heroN - 1) % hero.length] : big[(rnd() * big.length) | 0];
       c.fillStyle = `rgba(0,15,25,${.3 * (1 - fog)})`; c.beginPath(); c.ellipse(x, y + 2 * s, (isHero ? 60 : 34) * s, (isHero ? 10 : 7) * s, 0, 0, TAU); c.fill();
@@ -3105,8 +3202,51 @@ function buildReef() {
       if (rnd() < .6) coral(c, big[(rnd() * big.length) | 0], x + (rnd() - .5) * 50 * s, y + 3 * s, s * (.9 + rnd() * .4), fog, rnd, .85);
     }); }
   REC_CORAL = false;
-  if (glOK) uploadRock();
+  nightCopy(RC, RCN);
+  if (glOK) { uploadRock(); uploadHero(); }
   buildForeground();
+}
+// a blob that would float settles onto what is under it, or onto the sand (Hawaiʻi's arch had boulders hanging in the water)
+function settle(blobs, base) {
+  const order = blobs.filter(b => !b.fixed).sort((a, q) => (q.y + q.ry) - (a.y + a.ry));
+  for (const b of order) {
+    let top = base + b.ry * .1;                       // the sand
+    for (const a of blobs) {
+      if (a === b || a.y <= b.y) continue;
+      const dx = Math.abs(a.x - b.x) / a.rx; if (dx > .85) continue;
+      top = Math.min(top, a.y - a.ry * Math.sqrt(1 - dx * dx));
+    }
+    const lowest = top - b.ry * .55;                  // rest with the lower half sunk in
+    if (b.y < lowest) b.y = lowest;
+  }
+}
+// the tall form is baked into its own layer, cropped to its box
+function heroBegin(cx, fw, fh, base, s, z) {
+  const x0 = Math.max(0, cx - fw * .9), x1 = Math.min(W, cx + fw * .9), y0 = Math.max(0, base - fh * 1.35 - 90 * s), y1 = Math.min(H, base + 24 * s);
+  Object.assign(HERO, { on: true, z, x0, y0, w: x1 - x0, h: y1 - y0 });
+  RH.width = Math.max(1, Math.round(HERO.w * RDPR)); RH.height = Math.max(1, Math.round(HERO.h * RDPR));
+  const h = RH.getContext('2d'); h.setTransform(RDPR, 0, 0, RDPR, -x0 * RDPR, -y0 * RDPR); h.clearRect(x0, y0, HERO.w, HERO.h);
+  h.fillStyle = 'rgba(0,15,25,.28)'; h.beginPath(); h.ellipse(cx, base - 2 * s, fw * .55, 9 * s, 0, 0, TAU); h.fill();   // its shade on the sand
+  HERO_REC = true; return h;
+}
+function heroEnd() { HERO_REC = false; nightCopy(RH, RHN); }
+// moonlight: the same rock with the night's blue cast, cross-faded in by the scene
+function nightCopy(src, dst) {
+  dst.width = src.width; dst.height = src.height; const n = dst.getContext('2d');
+  n.drawImage(src, 0, 0); n.globalCompositeOperation = 'multiply'; n.fillStyle = 'rgb(56,82,140)'; n.fillRect(0, 0, dst.width, dst.height);
+  n.globalCompositeOperation = 'destination-in'; n.drawImage(src, 0, 0); n.globalCompositeOperation = 'source-over';
+}
+function drawRock() {
+  ctx.drawImage(fgImg(RC, 'rc'), 0, 0, W, H);
+  if (NIGHT > .01) { ctx.globalAlpha = NIGHT; ctx.drawImage(fgImg(RCN, 'rcn'), 0, 0, W, H); ctx.globalAlpha = 1; }
+}
+function drawHero() {
+  if (!HERO.on) return;
+  const { x0, y0, w, h } = HERO;
+  ctx.drawImage(fgImg(RH, 'rh'), x0, y0, w, h);
+  if (NIGHT > .01) { ctx.globalAlpha = NIGHT; ctx.drawImage(fgImg(RHN, 'rhn'), x0, y0, w, h); ctx.globalAlpha = 1; }
+  drawBleach(true);
+  if (glOK) drawGL(2, x0, y0, w, h);
 }
 function buildForeground() {
   FGC.width = Math.round(W * DPR); FGC.height = Math.round(H * DPR);
@@ -3141,11 +3281,12 @@ function buildForeground() {
 // ───────────────────────────────────────────── WebGL background
 const glc = document.createElement('canvas');
 const gl = glc.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
-let glOK = false, prog = null, uni = {}, rockTex = null, glScale = 1;
+let glOK = false, prog = null, uni = {}, rockTex = null, heroTex = null, glScale = 1, GW = 2, GH = 2;
+const GLN = 3;   // three stacked passes in one canvas: water and sand, light on the reef, light on the tall form
 const VS = `attribute vec2 p;varying vec2 vUv;void main(){vUv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;
 varying vec2 vUv;
-uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear,uWarm;uniform vec3 uWT,uWM,uWD,uSA,uSB,uTint,uLampC;uniform vec4 uLamp;uniform float uDeep;uniform sampler2D uRock;
+uniform vec2 uRes;uniform float uTime,uNight,uFB,uFF,uHz,uSurf,uSun,uClear,uWarm;uniform vec3 uWT,uWM,uWD,uSA,uSB,uTint,uLampC;uniform vec4 uLamp;uniform float uDeep,uPass;uniform sampler2D uRock,uHero;uniform vec4 uHB;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec2 hash2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
@@ -3165,6 +3306,16 @@ float clS(vec2 p,float t){float a=voro(p,t);float b=voro(p*1.7+vec2(3.1,7.7),t*1
  float la=exp(-a*a*46.),lb=exp(-b*b*34.);return la*.55+lb*.3+la*lb*1.7;}
 vec3 caustS(vec2 p,float t){vec2 w=vec2(noise(p*.6+t*.12),noise(p*.6-t*.1+5.2))-.5;p+=w*1.2;
  return vec3(clS(p,t));}
+// the reef itself is drawn sharp in 2D; these passes add only the moving light that falls on it (sun pool, caustics, lamp)
+vec3 rockLight(vec4 rk,vec2 uv,float asp,float t,float cone,float cloud,float LI,float sunK){
+ vec3 rc=rk.rgb;float lum=dot(rc,vec3(.35,.5,.15));
+ vec2 rp=vec2(uv.x*asp,uv.y)*24.;rp+=(vec2(noise(rp*.6+t*.12),noise(rp*.6-t*.1+5.2))-.5)*1.2;
+ float ca=cl(rp,t*.8);
+ vec3 o=rc*.32*cone*(1.-uNight)*sunK*uTint;
+ o+=vec3(1.,.97,.9)*ca*lum*(.07+.18*cone)*uClear*cloud*mix(1.,.15,uNight)*sunK*uTint;
+ o+=rc*.85*uLampC*LI;
+ return o*rk.a;
+}
 void main(){
  vec2 uv=vUv;float asp=uRes.x/uRes.y;float t=uTime;float y=uv.y;
  vec3 dT=uWT,dM=uWM,dD=uWD;
@@ -3178,6 +3329,12 @@ void main(){
  col*=mix(1.,.66+.5*cone,(1.-uNight*.6)*sunK);
  col*=1.-.22*uWarm;
  float cloud=.8+.2*smoothstep(.3,.72,fbm(vec2(uv.x*asp*1.1+t*.022,uv.y*1.4-t*.008)));
+ if(uPass>.5){
+  vec4 rk;
+  if(uPass<1.5)rk=texture2D(uRock,uv);
+  else{vec2 hv=(uv-uHB.xy)/uHB.zw;rk=(hv.x<0.||hv.y<0.||hv.x>1.||hv.y>1.)?vec4(0.):texture2D(uHero,hv);}
+  gl_FragColor=vec4(rk.a>.004?rockLight(rk,uv,asp,t,cone,cloud,LI,sunK):vec3(0.),1.);return;
+ }
  vec3 water=col;
  // god rays fan out from the sun above the surface
  vec2 dv=vec2((uv.x-uSun)*asp,y+.35);float ang=atan(dv.x,dv.y);
@@ -3210,25 +3367,6 @@ void main(){
   sand=mix(sand,water*.97,fog*.66+.1);
   col=mix(col,sand,smoothstep(uFB-.015,uFB+.025,y));
  }
- // baked reef + caustics on rock
- vec4 rk=texture2D(uRock,uv);
- if(rk.a>.002){
-  vec3 rc=rk.rgb;float lum=dot(rc,vec3(.35,.5,.15));
-  vec2 bp=vec2(uv.x*asp,uv.y)*55.;
-  float h0=fbm(bp),hx=fbm(bp+vec2(.12,0.)),hy=fbm(bp+vec2(0.,.12));
-  vec3 nr=normalize(vec3((h0-hx)*4.,(h0-hy)*4.,.3));
-  float df=clamp(dot(nr,normalize(vec3(-.2,-.7,.7))),0.,1.);
-  vec3 ralb=rc*(.5+.65*df);
-  float sat=max(rc.r,max(rc.g,rc.b))-min(rc.r,min(rc.g,rc.b)),bs=1.-.72*smoothstep(.07,.28,sat);
-  rc*=mix(.96,(.42+.9*df)*(.78+.38*smoothstep(.25,.7,h0)),bs);
-  rc*=mix(1.,.7+.5*cone,(1.-uNight)*sunK);
-  vec2 rp=vec2(uv.x*asp,uv.y)*24.;rp+=(vec2(noise(rp*.6+t*.12),noise(rp*.6-t*.1+5.2))-.5)*1.2;
-  float ca=cl(rp,t*.8);
-  rc+=vec3(1.,.97,.9)*ca*lum*(.06+.16*cone)*uClear*cloud*mix(1.,.15,uNight)*sunK;
-  rc*=mix(vec3(1.),vec3(.22,.32,.55),uNight);
-  rc=rc*uTint+ralb*uLampC*LI*.95;
-  col=mix(col,rc,rk.a);
- }
  // underside of the surface: the sky squeezed into a bright window overhead (Snell's window),
  // and beyond it a dim mirror of the water below (total internal reflection)
  if(y<uSurf+.08){
@@ -3255,28 +3393,43 @@ function initGL() {
   gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  for (const n of ['uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWarm', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock', 'uTint', 'uLampC', 'uLamp', 'uDeep']) uni[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uPass', 'uHero', 'uHB', 'uRes', 'uTime', 'uNight', 'uFB', 'uFF', 'uHz', 'uSurf', 'uSun', 'uClear', 'uWarm', 'uWT', 'uWM', 'uWD', 'uSA', 'uSB', 'uRock', 'uTint', 'uLampC', 'uLamp', 'uDeep']) uni[n] = gl.getUniformLocation(prog, n);
   rockTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, rockTex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.uniform1i(uni.uRock, 0);
+  heroTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, heroTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  gl.uniform1i(uni.uHero, 1); gl.activeTexture(gl.TEXTURE0);
   return true;
 }
-function uploadRock() { gl.bindTexture(gl.TEXTURE_2D, rockTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, RC); }
+function uploadRock() { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, RC); }
+function uploadHero() { if (!HERO.on) return; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, heroTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, RH); gl.activeTexture(gl.TEXTURE0); }
 function sizeGL() {
   glScale = Math.min(.8, Math.sqrt(6.5e5 / (W * H))) * glQuality;
-  glc.width = Math.max(2, Math.round(W * glScale)); glc.height = Math.max(2, Math.round(H * glScale));
+  GW = Math.max(2, Math.round(W * glScale)); GH = Math.max(2, Math.round(H * glScale));
+  glc.width = GW; glc.height = GH * GLN;
 }
 let glQuality = 1;
 function renderGL() {
-  gl.viewport(0, 0, glc.width, glc.height);
-  gl.uniform2f(uni.uRes, glc.width, glc.height); gl.uniform1f(uni.uTime, time); gl.uniform1f(uni.uNight, NIGHT);
+  gl.uniform2f(uni.uRes, GW, GH); gl.uniform1f(uni.uTime, time); gl.uniform1f(uni.uNight, NIGHT);
   gl.uniform1f(uni.uFB, floorBack / H); gl.uniform1f(uni.uFF, floorFront / H); gl.uniform1f(uni.uHz, horizonY / H); gl.uniform1f(uni.uSurf, surfaceY / H); gl.uniform1f(uni.uSun, SUN); gl.uniform1f(uni.uClear, CLEAR); gl.uniform1f(uni.uWarm, WARM * (1 - NIGHT));
   gl.uniform3fv(uni.uWT, GLH.wt); gl.uniform3fv(uni.uWM, GLH.wm); gl.uniform3fv(uni.uWD, GLH.wd); gl.uniform3fv(uni.uSA, GLH.sa); gl.uniform3fv(uni.uSB, GLH.sb);
   gl.uniform3fv(uni.uTint, DT); gl.uniform3fv(uni.uLampC, LAMP.c); gl.uniform1f(uni.uDeep, 1 - DSUN);
   gl.uniform4f(uni.uLamp, LAMP.x / W, LAMP.y / H, LAMP.r / H, LAMP.k);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, heroTex);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, rockTex);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.uniform4f(uni.uHB, HERO.x0 / W, HERO.y0 / H, HERO.w / W, HERO.h / H);
+  for (let p = 0; p < (HERO.on ? 3 : 2); p++) { gl.viewport(0, (GLN - 1 - p) * GH, GW, GH); gl.uniform1f(uni.uPass, p); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+}
+// pass 0 is the water and sand; passes 1 and 2 are light, added on top of the reef and of the tall form
+function drawGL(p, x = 0, y = 0, w = W, h = H) {
+  const k = GW / W;
+  if (p) ctx.globalCompositeOperation = 'lighter';
+  ctx.drawImage(glc, x * k, p * GH + y * k, w * k, h * k, x, y, w, h);
+  ctx.globalCompositeOperation = 'source-over';
 }
 function renderFallback() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -3284,7 +3437,7 @@ function renderFallback() {
   g.addColorStop(0, `rgb(${a.map(v => v | 0)})`); g.addColorStop(.6, `rgb(${b.map(v => v | 0)})`); g.addColorStop(1, `rgb(${d.map(v => v | 0)})`);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = `rgba(${lerp(GLH.sb[0] * 210, 40, NIGHT) | 0},${lerp(GLH.sb[1] * 210, 45, NIGHT) | 0},${lerp(GLH.sb[2] * 210, 70, NIGHT) | 0},1)`; ctx.fillRect(0, floorBack, W, H - floorBack);
-  ctx.globalAlpha = lerp(1, .35, NIGHT); ctx.drawImage(RC, 0, 0, W, H); ctx.globalAlpha = 1;
+  ctx.globalAlpha = lerp(1, .35, NIGHT); ctx.drawImage(RC, 0, 0, W, H); ctx.globalAlpha = 1;   // the tall form draws itself in the scene
   if (DT[0] < .97) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${DT.map(v => v * 255 | 0).join(',')})`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
 }
 
@@ -3418,8 +3571,7 @@ function update(dt) {
 }
 function render(dt) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (glOK) { renderGL(); ctx.drawImage(glc, 0, 0, W, H); } else renderFallback();
-  drawBleach();
+  if (glOK) { renderGL(); drawGL(0); drawRock(); drawBleach(); drawGL(1); } else { renderFallback(); drawBleach(); }
   // soft shadows on the sand
   for (const f of fish) if (f.hideA < .6 && !(f.goneA > .5)) shadow(f.x, f.y, f.z, f.sp.L * U * f.size * depthScale(f.z));
   for (const v of visitors) if (v.kind !== 'jelly' && !v.resident) shadow(v.x, v.y, v.z, v.r * 1.6);
@@ -3428,6 +3580,7 @@ function render(dt) {
   sceneList.length = 0;
   for (const s of scenery) sceneList.push(s);
   for (const s of streams) sceneList.push(s);
+  if (HERO.on) sceneList.push(HERO);
   for (const f of fish) sceneList.push(f);
   for (const v of visitors) sceneList.push(v);
   for (const fl of foods) sceneList.push(fl);
@@ -3694,8 +3847,7 @@ window.addEventListener('pointerup', e => {
     if (audio.A) audio.A.resume();
     const hit = hitTest(x, y, e.pointerType === 'mouse' ? 4 : 16 * U) || reefHit(x, y, e.pointerType === 'mouse' ? 0 : 8 * U);
     if (hit) { select(hit); if (!hit.reef) logFind(keyOf(hit)); checkQuest(keyOf(hit)); }
-    else if (cardOpen()) closeCard();
-    else { feed(x, y); start(); }
+    else { feed(x, y); start(); }                    // the water above an open sheet is still water
   }
   if (e.pointerType !== 'mouse') ptr.on = false;
 });
@@ -3721,7 +3873,7 @@ function newReef() {
 function openInfo() { closeWhere(); closeDive(); closeCard(); closeFood(); infoEl.classList.add('open'); infoEl.setAttribute('aria-hidden', 'false'); wake(); }
 function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('aria-hidden', 'true'); }
 function toggleNight() { closeWhere(); nightTarget = nightTarget > .5 ? 0 : 1; $('#bNight').setAttribute('aria-pressed', nightTarget > .5); $('#bBlue').hidden = nightTarget < .5; toastMsg(nightTarget > .5 ? 'Night · lights off' : 'Day · lights on'); }
-function visitorBtn() { closeWhere(); closeDive(); closeCard(); const k = spawnVisitor(); toastMsg(VMSG[k]); nextVisit = Math.max(nextVisit, 40); start(); }
+function visitorBtn() { closeWhere(); closeDive(); closeCard(); const k = spawnVisitor(); toastMsg(k ? VMSG[k] : 'A visitor is already here · wait for it to swim on'); nextVisit = Math.max(nextVisit, 40); start(); }
 function feedBtn() { feed(R(.25, .75) * W, surfaceY + R(30, 80) * U); start(); }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 $('#bDive').onclick = () => diveOpen() ? closeDive() : openDive();
@@ -3748,7 +3900,9 @@ window.addEventListener('keydown', e => {
   else if (k === 'n') toggleNight(); else if (k === 'b') toggleBlue(); else if (k === 'd') diveOpen() ? closeDive() : openDive(); else if (k === 'v') visitorBtn(); else if (k === 's') toggleSound(!soundPref);
   else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
   else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') { closeInfo(); closeCard(); closeWhere(); closeDive(); stopQuest(); closeFood(); }
-  else if (k === 'g') guideBtn(); else if (k === 'l') whereOpen() ? closeWhere() : openWhere();
+  else if (k === 'c') guideBtn(); else if (k === 'm') whereOpen() ? closeWhere() : openWhere();
+  else if (k === 'g') quest.on ? stopQuest() : nextQuest(); else if (k === 'l') $('#dLight').click();
+  else if (k === 'w' && typeof window.reefWatch === 'function') window.reefWatch();     // hook: Just watch (D-028)
   else if (k === 'arrowright' || k === 'arrowleft') { e.preventDefault(); cycle(k === 'arrowright' ? 1 : -1); }
   else return;
   start();
@@ -3838,7 +3992,9 @@ function feedHTML(k) {
   const F = FACTS[k], A = attractOf(k), d = F.diet.replace(/\s*\+\s*/g, ' and '), chips = A.foods.map(f => `<button data-f="${f}" aria-label="Drop ${FOODN[f]} near it">${FOODSVG[f]}Drop ${FOODN[f].toLowerCase()}</button>`).join('');
   return `<b>What it eats</b><p>${cap(d)}${/[.!?]$/.test(d) ? '' : '.'}</p>${A.text ? `<b>How to attract it</b><p>${A.text}</p>` : ''}${chips ? `<div class="chips">${chips}</div>` : ''}`;
 }
-$('#cFeed').onclick = e => {
+// the one food it likes best, on the sheet's own row
+function chipsHTML(k) { const f = attractOf(k).foods[0]; return f ? `<button data-f="${f}" aria-label="Drop ${FOODN[f]} near it">${FOODSVG[f]}Drop ${FOODN[f].toLowerCase()}</button>` : ''; }
+$('#cChip').onclick = $('#cFeed').onclick = e => {
   const b = e.target.closest('button[data-f]'); if (!b) return;
   setFood(b.dataset.f); const o = sel.obj && alive(sel.obj) && sel.obj.sp && !sel.obj.hide ? sel.obj : null;
   if (o) feed(clamp(o.x + Math.cos(o.yaw) * 70 * U, 40 * U, W - 40 * U), clamp(o.y - 40 * U, surfaceY + 40 * U, H * .85)); else feedBtn();
@@ -3846,78 +4002,6 @@ $('#cFeed').onclick = e => {
 };
 
 // ───────────────────────────────────────────── field guide: tap a creature
-const FACTS = {
-  clown: { status: '', size: 'Up to 11 cm', diet: 'Zooplankton, algae', home: 'E. Indian Ocean & W. Pacific reefs',
-    facts: ['A layer of mucus keeps its host anemone from stinging it, so it can live among tentacles that kill other small fish.',
-      'Every clownfish hatches male. The biggest fish in a group becomes the breeding female, and if she dies the top male changes sex to replace her.',
-      'Wild ocellaris live in magnificent, giant carpet and Mertens’ carpet anemones. In aquariums they often adopt a bubble-tip instead.'],
-    here: 'It stays close to the anemone and makes short trips out to feed.' },
-  bluetang: { status: 'LC', size: 'Up to 31 cm', diet: 'Plankton; algae as adults', home: 'Indo-Pacific reefs',
-    facts: ['Tangs are “surgeonfish” because of a scalpel-sharp spine on each side of the tail base, which they can flick out in defence.',
-      'When threatened it wedges itself into a crevice of branching coral and stays there.',
-      'It was first bred in captivity in 2016 at the University of Florida. Before that, every one sold came from the wild.'],
-    here: 'It cruises in wide loops around the middle of the tank.' },
-  yellowtang: { status: 'LC', size: 'Up to 20 cm', diet: 'Algae (a grazer)', home: 'Central Pacific, mostly Hawaiʻi',
-    facts: ['By grazing turf algae all day it stops algae from smothering corals.',
-      'At night it turns duller and browner and shows a pale stripe along its side. Turn the lights off to see it change.',
-      'The white mark near its tail is a sheath for its scalpel spine.'],
-    here: 'It visits the rock to graze, pecking at algae with short mouth movements.' },
-  chromis: { status: '', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Indo-Pacific reefs',
-    facts: ['It lives in shoals that hover over branching corals and drops into the branches when danger comes.',
-      'Males clear a patch of sand or rubble for a nest, mate with several females and guard the eggs.',
-      'During spawning the males turn yellowish.'],
-    here: 'The shoal follows boids rules. Each fish keeps its distance, matches its neighbours and stays with the group.' },
-  bannerfish: { status: 'LC', size: 'Up to 18 cm', diet: 'Plankton & small invertebrates', home: 'Red Sea & Gulf of Aden only',
-    facts: ['It lives only in the Red Sea and the Gulf of Aden, one of many reef fish found nowhere else.',
-      'It looks like a Moorish idol but is a butterflyfish, a separate family. Look for its shorter snout and yellow tail.',
-      'Pairs and small groups hover above the reef, picking plankton from the water.'],
-    here: 'It hovers mid-water with its white pennant trailing behind.' },
-  idol: { status: 'LC', size: 'Up to 23 cm', diet: 'Mostly sponges', home: 'Indo-Pacific & E. Pacific',
-    facts: ['It is the only living member of its family, Zanclidae.',
-      'Its larvae drift in open water for a long time, which explains why it is found from East Africa to Mexico.',
-      'It is notoriously hard to keep in aquariums because it is picky about food.'],
-    here: 'It swims slowly and trails its long white dorsal streamer.' },
-  copperband: { status: 'LC', size: 'Up to 20 cm', diet: 'Worms & small invertebrates', home: 'W. Pacific & E. Indian Ocean',
-    facts: ['Its long snout works like tweezers for picking prey out of narrow cracks in the rock.',
-      'The dark eyespot near its tail may make predators strike the wrong end.',
-      'Reef keepers prize it because it eats Aiptasia, a pest anemone.'],
-    here: 'It is curious. Hold the pointer still and it may come over to look.' },
-  puffer: { status: 'LC', size: 'Up to 50 cm', diet: 'Snails, crabs, urchins', home: 'Tropical seas worldwide',
-    facts: ['When threatened it gulps water and swells into a spiky ball that few predators can swallow.',
-      'Its teeth are fused into a beak strong enough to crack shells.',
-      'It is mostly nocturnal and hides in caves by day.'],
-    here: 'Swipe fast near it and it inflates. At night it becomes more active.' },
-  gramma: { status: 'LC', size: 'Up to 8 cm', diet: 'Plankton, parasites', home: 'Caribbean & W. Atlantic',
-    facts: ['It orients its belly toward the nearest surface, so under a ledge it swims upside down.',
-      'Males build nests in crevices from bits of algae.',
-      'Despite its colours it is shy and seldom moves far from its cave.'],
-    here: 'It stays low and near the rock.' },
-  anemone: { status: '', size: 'Disc up to ~40 cm', diet: 'Plankton + sugars from algae', home: 'Indo-Pacific reefs',
-    facts: ['Each tentacle carries thousands of nematocysts, tiny harpoons that fire venom on contact.',
-      'Algae living inside its tissues make sugars from sunlight, so it needs bright light to thrive.',
-      'Nobody is sure what makes the tips swell into bubbles. Lighting and clownfish are suspects.'],
-    here: 'Its tentacles are drawn as springy strands that sway in the current and with the clownfish.' },
-  shark: { status: 'VU', size: 'Usually ~1.6 m', diet: 'Small fish, squid, shrimp', home: 'Shallow Indo-Pacific reefs',
-    facts: ['In shallow lagoons its black-tipped dorsal fin often cuts through the surface.',
-      'It is timid and rarely dangerous to people. Bites usually happen when someone wades over one.',
-      'Females give birth to two to five live pups after a pregnancy of about a year.'],
-    here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
-  turtle: { status: 'EN', size: 'Shell up to 1.2 m', diet: 'Seagrass & algae', home: 'Tropical & subtropical oceans',
-    facts: ['It is named for the green colour of its body fat, which comes from its plant diet. The shell is olive-brown.',
-      'Females return to the beach where they hatched to lay their eggs, sometimes after crossing thousands of kilometres.',
-      'Sand temperature sets hatchling sex. Warmer nests produce more females.'],
-    here: 'It rows with its front flippers and steers with the rear ones.' },
-  ray: { status: 'EN', size: 'Wingspan up to 3 m', diet: 'Clams, snails, crabs', home: 'Tropical Atlantic',
-    facts: ['It digs prey out of the sand with its duck-bill snout and crushes shells with plate-like teeth.',
-      'It sometimes leaps clear of the water.',
-      'It has venomous barbed spines near the base of its long tail.'],
-    here: 'It glides with slow, travelling waves along its wings.' },
-  jelly: { status: '', size: 'Bell up to ~40 cm', diet: 'Plankton', home: 'Coastal seas worldwide',
-    facts: ['It has no brain, heart, blood or bones. It is about 95% water.',
-      'The four rings visible through the bell are its reproductive organs.',
-      'Plankton sticks to mucus on the bell, and tiny hairs sweep it to the mouth.'],
-    here: 'Each pulse pushes it upward, then it drifts on the current. At night it glows.' },
-};
 let ORDER = [];
 const isAnem = k => k === 'anemone' || k === 'condy' || k === 'magnifica', isRay = k => k.startsWith('ray');
 const isVisitor = k => k === 'turtle' || k === 'jelly' || k === 'sealion' || isRay(k) || !!(SPECIES[k] && SPECIES[k].isShark);
@@ -3963,16 +4047,22 @@ function showCard(k) {
   const F = FACTS[k], [nm, lat] = nameOf(k), note = REGION_NOTES[REGION_ID] && REGION_NOTES[REGION_ID][k];
   $('#cName').textContent = nm; $('#cLatin').textContent = lat;
   const st = $('#cStatus'), SL = { LC: 'Least Concern', NT: 'Near Threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically Endangered' };
-  st.style.display = F.status ? '' : 'none'; st.dataset.s = F.status === 'EN' || F.status === 'CR' ? 'E' : F.status; st.textContent = F.status ? 'IUCN · ' + SL[F.status] : '';
-  $('#cSize').textContent = F.size; $('#cActive').textContent = activeOf(k); $('#cHome').textContent = F.home;
-  $('#cFeed').innerHTML = feedHTML(k);
-  $('#cFacts').innerHTML = (note ? [...F.facts, note] : F.facts).map(t => `<li>${t}</li>`).join('');
+  SL.DD = 'Data Deficient';
+  st.style.display = F.status ? '' : 'none'; st.dataset.s = F.status === 'EN' || F.status === 'CR' ? 'E' : F.status; st.textContent = F.status ? `IUCN${F.sy ? ' ' + F.sy : ''} · ${SL[F.status]}` : '';
+  $('#cSize').innerHTML = F.size + (UNCHECKED.has(k) ? ' <i style="color:var(--mute)">(not yet checked)</i>' : ''); $('#cActive').textContent = activeOf(k); $('#cHome').textContent = F.home;
+  $('#cFeed').innerHTML = feedHTML(k); $('#cChip').innerHTML = chipsHTML(k);
+  const all = note ? [...F.facts, note] : F.facts;
+  $('#cLead').textContent = all[0];
+  $('#cFacts').innerHTML = all.slice(1).map(t => `<li>${t}</li>`).join('');
+  if (!SRC_N) { SRC_N = {}; SRC.forEach((s, i) => { SRC_N[s.id] = [i + 1, s]; }); }
+  const ss = (F.src || []).map(id => SRC_N[id]).filter(Boolean);
+  $('#cSrc').innerHTML = ss.length ? '<b>Sources</b>' + ss.map(([n, s]) => `<a href="${s.u}" target="_blank" rel="noopener">[${n}]</a> ${s.t}`).join('<br>') : '';
   $('#cHere').innerHTML = `<b>In this piece</b>${F.here}`;
   const wt = webText(k); $('#cWeb').innerHTML = wt; $('#cWeb').style.display = wt ? '' : 'none';
   const RK = isReef(k) ? reefKeys() : ORDER; $('#cIdx').textContent = `${RK.indexOf(k) + 1} / ${RK.length}`;
   updateRole();
   if (!cardOpen()) { cardEl.classList.add('open'); cardEl.setAttribute('aria-hidden', 'false'); sizePortrait(); }
-  cardEl.scrollTop = 0;
+  setBig(false); cardEl.scrollTop = 0;
 }
 function updateRole() {
   const k = sel.key; if (!k) return;
@@ -3992,7 +4082,25 @@ function cycle(d) {
   const k = L[(i + d + L.length) % L.length];
   select(liveOf(k), k);
 }
-function closeCard() { cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); sel.key = null; sel.obj = null; }
+function closeCard() { cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); setBig(false); sel.key = null; sel.obj = null; }
+// the sheet: a third of the screen at most, More opens the rest
+let SRC_N = null;   // source id → [number in About, source], made on first use (the data file comes later)
+function setBig(on) { cardEl.classList.toggle('big', on); $('#cMore').textContent = on ? 'Less' : 'More'; $('#cMore').setAttribute('aria-expanded', on); if (!on) cardEl.scrollTop = 0; }
+$('#cMore').onclick = () => setBig(!cardEl.classList.contains('big'));
+// keep what you tapped in view: the fish swims above the sheet, and the scene slides up for anything fixed to the reef
+let sheetTop = 1e9, pan = 0;
+const measureSheet = () => { sheetTop = cardOpen() ? cardEl.getBoundingClientRect().top : 1e9; };
+new ResizeObserver(measureSheet).observe(cardEl); cardEl.addEventListener('transitionend', measureSheet);
+function sheetTopScene() { if (!cardOpen() || W >= 821) return 1e9; const r = canvas.getBoundingClientRect(); return (sheetTop - r.top - pan) * H / r.height; }
+function cardPan(dt) {
+  let want = 0; const o = sel.obj;
+  if (o && cardOpen() && W < 821 && !rec && alive(o)) {
+    const r = canvas.getBoundingClientRect(), k = r.height / H, [, y, rr] = ringOf(o);
+    want = clamp((y + rr) * k + (r.top + pan) - (sheetTop - 14), 0, Math.min(innerHeight * .34, Math.max(0, innerHeight - sheetTop)));
+  }
+  const np = lerp(pan, want, 1 - Math.exp(-dt * 3.5));
+  if (Math.abs(np - pan) > .1 || (pan && !want && np < .5)) { pan = np < .5 && !want ? 0 : np; frameEl.style.transform = pan ? `translate(-50%,calc(-50% - ${pan.toFixed(1)}px))` : ''; document.body.classList.toggle('panned', pan > 0); }
+}
 function meet(k) {
   const o = liveOf(k);
   if (!o && isVisitor(k)) {
@@ -4014,6 +4122,7 @@ function ringOf(o) {
   return [o.x, o.y, o.r * (o.kind === 'ray' ? 1.25 : 1.05)];
 }
 function drawRing(dt) {
+  cardPan(dt);
   if (!sel.key) return;
   if (sel.obj && !alive(sel.obj)) { sel.obj = null; updateRole(); }
   if (!sel.obj && !isVisitor(sel.key)) { sel.obj = liveOf(sel.key); }
@@ -4096,280 +4205,459 @@ function drawPortrait(dt) {
   try { o.draw(); } finally { ctx = mainCtx; PORTRAIT = false; }
 }
 
+// ───────────────────────────────────────────── field-guide data: every card, where its facts come from, and the sources
+// SRC is listed in About by the build, which also checks that every card cites known sources.
+const SRC = [
+  { id: 'iucn', t: 'IUCN Red List of Threatened Species, version 2025-2: category and year of each assessment as shown on the species’ FishBase or SeaLifeBase page.', u: 'https://www.iucnredlist.org/' },
+  { id: 'wallace25', t: 'Wallace, B.P. & Broderick, A.C. 2025. Chelonia mydas. The IUCN Red List of Threatened Species 2025: e.T4615A285108125.', u: 'https://doi.org/10.2305/IUCN.UK.2025-2.RLTS.T4615A285108125.en' },
+  { id: 'crw', t: 'NOAA Coral Reef Watch. Methodology, Product Description, and Data Availability of NOAA Coral Reef Watch\'s Version 3.1 Daily Global 5km Satellite Coral Bleaching Heat Stress Monitoring Products.', u: 'https://coralreefwatch.noaa.gov/product/5km/methodology.php' },
+  { id: 'kohda19', t: 'Kohda, M., Hotta, T., Takeyama, T., Awata, S., Tanaka, H., Asai, J. & Jordan, A.L. 2019. If a fish can pass the mark test, what are the implications for consciousness and self-awareness testing in animals? PLOS Biology 17(2): e3000021.', u: 'https://doi.org/10.1371/journal.pbio.3000021' },
+  { id: 'grutter96', t: 'Grutter, A.S. 1996. Parasite removal rates by the cleaner wrasse Labroides dimidiatus. Marine Ecology Progress Series 130:61-70.', u: 'https://doi.org/10.3354/meps130061' },
+  { id: 'mcmurray08', t: 'McMurray, S.E., Blum, J.E. & Pawlik, J.R. 2008. Redwood of the reef: growth and age of the giant barrel sponge Xestospongia muta in the Florida Keys. Marine Biology 155:159-171.', u: 'https://doi.org/10.1007/s00227-008-1014-z' },
+  { id: 'perry15', t: 'Perry, C.T., Kench, P.S., O\'Leary, M.J., Morgan, K.M. & Januchowski-Hartley, F. 2015. Linking reef ecology to island building: Parrotfish identified as major producers of island-building sediment in the Maldives. Geology 43(6):503-506.', u: 'https://doi.org/10.1130/G36623.1' },
+  { id: 'meyer85', t: 'Meyer, J.L. & Schultz, E.T. 1985. Tissue condition and growth rate of corals associated with schooling fish. Limnology and Oceanography 30(1):157-166.', u: 'https://doi.org/10.4319/lo.1985.30.1.0157' },
+  { id: 'hughes18', t: 'Hughes, T.P., Anderson, K.D., Connolly, S.R., Heron, S.F., et al. 2018. Spatial and temporal patterns of mass bleaching of corals in the Anthropocene. Science 359(6371):80-83.', u: 'https://doi.org/10.1126/science.aan8048' },
+  { id: 'uf16', t: 'UF/IFAS News. Finding Dory: UF/IFAS researchers find first-ever method to farm Pacific Blue Tang. 19-20 July 2016.', u: 'https://blogs.ifas.ufl.edu/news/2016/07/20/finding-dory-ufifas-researchers-find-first-ever-method-to-farm-pacific-blue-tang/' },
+  { id: 'lessios84', t: 'Lessios, H.A., Robertson, D.R. & Cubit, J.D. 1984. Spread of Diadema mass mortality through the Caribbean. Science 226(4672):335-337.', u: 'https://doi.org/10.1126/science.226.4672.335' },
+  { id: 'lasker20', t: 'Lasker, H.R., Martínez-Quintana, Á., Bramanti, L. & Edmunds, P.J. 2020. Resilience of octocoral forests to catastrophic storms. Scientific Reports 10:4286.', u: 'https://doi.org/10.1038/s41598-020-61238-1' },
+  { id: 'riofrio17', t: 'Riofrío-Lazo, M., Arreguín-Sánchez, F. & Páez-Rosas, D. 2017. Population abundance of the endangered Galapagos sea lion Zalophus wollebaeki in the southeastern Galapagos archipelago. PLOS ONE 12(1):e0168829.', u: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5215494/' },
+  { id: 'wiki-octo', t: 'Wikipedia: Octopus cyanea (arms to at least 80 cm).', u: 'https://en.wikipedia.org/wiki/Octopus_cyanea' },
+  { id: 'iucn25', t: 'IUCN. Green turtle recovers to Least Concern on the IUCN Red List. Press release, 10 October 2025.', u: 'https://iucn.org/node/45130' },
+  { id: 'noaa-turtle', t: 'NOAA Fisheries. Green turtle (species page).', u: 'https://www.fisheries.noaa.gov/species/green-turtle' },
+  { id: 'noaa-stag', t: 'NOAA Fisheries. Staghorn coral (species page).', u: 'https://www.fisheries.noaa.gov/species/staghorn-coral' },
+  { id: 'noaa-elk', t: 'NOAA Fisheries. Elkhorn coral (species page).', u: 'https://www.fisheries.noaa.gov/species/elkhorn-coral' },
+  { id: 's18', t: 'FishBase: <i>Amphiprion ocellaris</i>, species summary.', u: 'https://www.fishbase.se/summary/Amphiprion-ocellaris.html' },
+  { id: 's19', t: 'FishBase: <i>Paracanthurus hepatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Paracanthurus-hepatus.html' },
+  { id: 's20', t: 'FishBase: <i>Zebrasoma flavescens</i>, species summary.', u: 'https://www.fishbase.se/summary/Zebrasoma-flavescens.html' },
+  { id: 's21', t: 'FishBase: <i>Chromis viridis</i>, species summary.', u: 'https://www.fishbase.se/summary/Chromis-viridis.html' },
+  { id: 's22', t: 'FishBase: <i>Heniochus intermedius</i>, species summary.', u: 'https://www.fishbase.se/summary/Heniochus-intermedius.html' },
+  { id: 's23', t: 'FishBase: <i>Zanclus cornutus</i>, species summary.', u: 'https://www.fishbase.se/summary/Zanclus-cornutus.html' },
+  { id: 's24', t: 'FishBase: <i>Chelmon rostratus</i>, species summary.', u: 'https://www.fishbase.se/summary/Chelmon-rostratus.html' },
+  { id: 's25', t: 'FishBase: <i>Diodon holocanthus</i>, species summary.', u: 'https://www.fishbase.se/summary/Diodon-holocanthus.html' },
+  { id: 's26', t: 'FishBase: <i>Gramma loreto</i>, species summary.', u: 'https://www.fishbase.se/summary/Gramma-loreto.html' },
+  { id: 's27', t: 'SeaLifeBase: <i>Entacmaea quadricolor</i>, species summary.', u: 'https://www.sealifebase.se/summary/Entacmaea-quadricolor.html' },
+  { id: 's28', t: 'FishBase: <i>Carcharhinus melanopterus</i>, species summary.', u: 'https://www.fishbase.se/summary/Carcharhinus-melanopterus.html' },
+  { id: 'wiki-blacktip', t: 'Wikipedia: Blacktip reef shark (gestation, citing Lyle 1987 and Porcher 2005).', u: 'https://en.wikipedia.org/wiki/Blacktip_reef_shark' },
+  { id: 's30', t: 'SeaLifeBase: <i>Chelonia mydas</i>, species summary.', u: 'https://www.sealifebase.se/summary/Chelonia-mydas.html' },
+  { id: 's31', t: 'FishBase: <i>Aetobatus narinari</i>, species summary.', u: 'https://www.fishbase.se/summary/Aetobatus-narinari.html' },
+  { id: 's32', t: 'SeaLifeBase: <i>Aurelia aurita</i>, species summary.', u: 'https://www.sealifebase.se/summary/Aurelia-aurita.html' },
+  { id: 's33', t: 'FishBase: <i>Pseudanthias squamipinnis</i>, species summary.', u: 'https://www.fishbase.se/summary/Pseudanthias-squamipinnis.html' },
+  { id: 's34', t: 'FishBase: <i>Amphiprion bicinctus</i>, species summary.', u: 'https://www.fishbase.se/summary/Amphiprion-bicinctus.html' },
+  { id: 's35', t: 'FishBase: <i>Zebrasoma xanthurum</i>, species summary.', u: 'https://www.fishbase.se/summary/Zebrasoma-xanthurum.html' },
+  { id: 's36', t: 'FishBase: <i>Chaetodon semilarvatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Chaetodon-semilarvatus.html' },
+  { id: 's37', t: 'FishBase: <i>Acanthurus achilles</i>, species summary.', u: 'https://www.fishbase.se/summary/Acanthurus-achilles.html' },
+  { id: 's38', t: 'FishBase: <i>Acanthurus triostegus</i>, species summary.', u: 'https://www.fishbase.se/summary/Acanthurus-triostegus.html' },
+  { id: 's39', t: 'FishBase: <i>Chaetodon miliaris</i>, species summary.', u: 'https://www.fishbase.se/summary/Chaetodon-miliaris.html' },
+  { id: 's40', t: 'FishBase: <i>Holacanthus ciliaris</i>, species summary.', u: 'https://www.fishbase.se/summary/Holacanthus-ciliaris.html' },
+  { id: 's41', t: 'FishBase: <i>Acanthurus coeruleus</i>, species summary.', u: 'https://www.fishbase.se/summary/Acanthurus-coeruleus.html' },
+  { id: 's42', t: 'FishBase: <i>Abudefduf saxatilis</i>, species summary.', u: 'https://www.fishbase.se/summary/Abudefduf-saxatilis.html' },
+  { id: 's43', t: 'FishBase: <i>Abudefduf troschelii</i>, species summary.', u: 'https://www.fishbase.se/summary/Abudefduf-troschelii.html' },
+  { id: 's44', t: 'FishBase: <i>Chaetodon capistratus</i>, species summary.', u: 'https://www.fishbase.se/summary/Chaetodon-capistratus.html' },
+  { id: 's45', t: 'FishBase: <i>Holacanthus passer</i>, species summary.', u: 'https://www.fishbase.se/summary/Holacanthus-passer.html' },
+  { id: 's46', t: 'FishBase: <i>Prionurus punctatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Prionurus-punctatus.html' },
+  { id: 's47', t: 'FishBase: <i>Johnrandallia nigrirostris</i>, species summary.', u: 'https://www.fishbase.se/summary/Johnrandallia-nigrirostris.html' },
+  { id: 's48', t: 'FishBase: <i>Triaenodon obesus</i>, species summary.', u: 'https://www.fishbase.se/summary/Triaenodon-obesus.html' },
+  { id: 's49', t: 'FishBase: <i>Carcharhinus perezi</i>, species summary.', u: 'https://www.fishbase.se/summary/Carcharhinus-perezi.html' },
+  { id: 's50', t: 'FishBase: <i>Aetobatus ocellatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Aetobatus-ocellatus.html' },
+  { id: 's51', t: 'FishBase: <i>Aetobatus laticeps</i>, species summary.', u: 'https://www.fishbase.se/summary/Aetobatus-laticeps.html' },
+  { id: 's52', t: 'Wikipedia: Heteractis magnifica.', u: 'https://en.wikipedia.org/wiki/Heteractis_magnifica' },
+  { id: 's53', t: 'Wikipedia: Condylactis gigantea.', u: 'https://en.wikipedia.org/wiki/Condylactis_gigantea' },
+  { id: 's54', t: 'FishBase: <i>Nemateleotris helfrichi</i>, species summary.', u: 'https://www.fishbase.se/summary/Nemateleotris-helfrichi.html' },
+  { id: 's55', t: 'FishBase: <i>Genicanthus lamarck</i>, species summary.', u: 'https://www.fishbase.se/summary/Genicanthus-lamarck.html' },
+  { id: 's56', t: 'FishBase: <i>Genicanthus caudovittatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Genicanthus-caudovittatus.html' },
+  { id: 's57', t: 'FishBase: <i>Genicanthus personatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Genicanthus-personatus.html' },
+  { id: 's58', t: 'FishBase: <i>Apolemichthys arcuatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Apolemichthys-arcuatus.html' },
+  { id: 's59', t: 'FishBase: <i>Liopropoma carmabi</i>, species summary.', u: 'https://www.fishbase.se/summary/Liopropoma-carmabi.html' },
+  { id: 's60', t: 'FishBase: <i>Gramma melacara</i>, species summary.', u: 'https://www.fishbase.se/summary/Gramma-melacara.html' },
+  { id: 's61', t: 'FishBase: <i>Ogcocephalus darwini</i>, species summary.', u: 'https://www.fishbase.se/summary/Ogcocephalus-darwini.html' },
+  { id: 's62', t: 'FishBase: <i>Labroides dimidiatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Labroides-dimidiatus.html' },
+  { id: 's63', t: 'FishBase: <i>Labroides phthirophagus</i>, species summary.', u: 'https://www.fishbase.se/summary/Labroides-phthirophagus.html' },
+  { id: 's64', t: 'FishBase: <i>Elacatinus evelynae</i>, species summary.', u: 'https://www.fishbase.se/summary/Elacatinus-evelynae.html' },
+  { id: 's65', t: 'FishBase: <i>Chlorurus spilurus</i>, species summary.', u: 'https://www.fishbase.se/summary/Chlorurus-spilurus.html' },
+  { id: 's66', t: 'FishBase: <i>Scarus ferrugineus</i>, species summary.', u: 'https://www.fishbase.se/summary/Scarus-ferrugineus.html' },
+  { id: 's67', t: 'FishBase: <i>Sparisoma viride</i>, species summary.', u: 'https://www.fishbase.se/summary/Sparisoma-viride.html' },
+  { id: 's68', t: 'FishBase: <i>Rhinecanthus aculeatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Rhinecanthus-aculeatus.html' },
+  { id: 's69', t: 'FishBase: <i>Rhinecanthus assasi</i>, species summary.', u: 'https://www.fishbase.se/summary/Rhinecanthus-assasi.html' },
+  { id: 's70', t: 'FishBase: <i>Rhinecanthus rectangulus</i>, species summary.', u: 'https://www.fishbase.se/summary/Rhinecanthus-rectangulus.html' },
+  { id: 's71', t: 'FishBase: <i>Acanthurus sohal</i>, species summary.', u: 'https://www.fishbase.se/summary/Acanthurus-sohal.html' },
+  { id: 's72', t: 'FishBase: <i>Thalassoma duperrey</i>, species summary.', u: 'https://www.fishbase.se/summary/Thalassoma-duperrey.html' },
+  { id: 's73', t: 'FishBase: <i>Haemulon flavolineatum</i>, species summary.', u: 'https://www.fishbase.se/summary/Haemulon-flavolineatum.html' },
+  { id: 's74', t: 'FishBase: <i>Chromis cyanea</i>, species summary.', u: 'https://www.fishbase.se/summary/Chromis-cyanea.html' },
+  { id: 's75', t: 'FishBase: <i>Thalassoma lucasanum</i>, species summary.', u: 'https://www.fishbase.se/summary/Thalassoma-lucasanum.html' },
+  { id: 's76', t: 'FishBase: <i>Cirrhitus rivulatus</i>, species summary.', u: 'https://www.fishbase.se/summary/Cirrhitus-rivulatus.html' },
+  { id: 's77', t: 'FishBase: <i>Paranthias colonus</i>, species summary.', u: 'https://www.fishbase.se/summary/Paranthias-colonus.html' },
+  { id: 's78', t: 'FishBase: <i>Synchiropus splendidus</i>, species summary.', u: 'https://www.fishbase.se/summary/Synchiropus-splendidus.html' },
+  { id: 's79', t: 'FishBase: <i>Sargocentron diadema</i>, species summary.', u: 'https://www.fishbase.se/summary/Sargocentron-diadema.html' },
+  { id: 's80', t: 'FishBase: <i>Myripristis murdjan</i>, species summary.', u: 'https://www.fishbase.se/summary/Myripristis-murdjan.html' },
+  { id: 's81', t: 'FishBase: <i>Pristiapogon kallopterus</i>, species summary.', u: 'https://www.fishbase.se/summary/Pristiapogon-kallopterus.html' },
+  { id: 's82', t: 'FishBase: <i>Gymnothorax javanicus</i>, species summary.', u: 'https://www.fishbase.se/summary/Gymnothorax-javanicus.html' },
+  { id: 's83', t: 'SeaLifeBase: <i>Octopus cyanea</i>, species summary.', u: 'https://www.sealifebase.se/summary/Octopus-cyanea.html' },
+  { id: 's84', t: 'SeaLifeBase: <i>Panulirus argus</i>, species summary.', u: 'https://www.sealifebase.se/summary/Panulirus-argus.html' },
+  { id: 's85', t: 'Wikipedia: Galápagos sea lion.', u: 'https://en.wikipedia.org/wiki/Galápagos_sea_lion' },
+  { id: 's86', t: 'FishBase: <i>Sphyrna lewini</i>, species summary.', u: 'https://www.fishbase.se/summary/Sphyrna-lewini.html' },
+  { id: 's87', t: 'Wikipedia: Acropora.', u: 'https://en.wikipedia.org/wiki/Acropora' },
+  { id: 's88', t: 'Wikipedia: Acropora hyacinthus.', u: 'https://en.wikipedia.org/wiki/Acropora_hyacinthus' },
+  { id: 's89', t: 'Wikipedia: Porites lobata.', u: 'https://en.wikipedia.org/wiki/Porites_lobata' },
+  { id: 's90', t: 'Wikipedia: Platygyra.', u: 'https://en.wikipedia.org/wiki/Platygyra' },
+  { id: 's91', t: 'Wikipedia: Montipora.', u: 'https://en.wikipedia.org/wiki/Montipora' },
+  { id: 's92', t: 'Wikipedia: Sarcophyton (coral).', u: 'https://en.wikipedia.org/wiki/Sarcophyton_(coral)' },
+  { id: 's93', t: 'Wikipedia: Gorgonia ventalina.', u: 'https://en.wikipedia.org/wiki/Gorgonia_ventalina' },
+  { id: 's94', t: 'Wikipedia: Plexaura.', u: 'https://en.wikipedia.org/wiki/Plexaura' },
+  { id: 's95', t: 'SeaLifeBase: <i>Xestospongia muta</i>, species summary.', u: 'https://www.sealifebase.se/summary/Xestospongia-muta.html' },
+  { id: 's96', t: 'Wikipedia: Diadema antillarum.', u: 'https://en.wikipedia.org/wiki/Diadema_antillarum' },
+  { id: 's97', t: 'Wikipedia: Pocillopora meandrina.', u: 'https://en.wikipedia.org/wiki/Pocillopora_meandrina' },
+  { id: 's98', t: 'Wikipedia: Porites compressa.', u: 'https://en.wikipedia.org/wiki/Porites_compressa' },
+  { id: 's99', t: 'Wikipedia: Tubastraea coccinea.', u: 'https://en.wikipedia.org/wiki/Tubastraea_coccinea' },
+];
+// size or range lines no source has confirmed yet (shown as such on the card)
+const UNCHECKED = new Set(['reef-algae', 'reef-brain', 'reef-cauli', 'reef-branch', 'reef-leather', 'reef-plate', 'reef-rod', 'reef-soft', 'reef-table', 'reef-tube', 'soldier']);
+const FACTS = {
+  clown: { sy: 2021, src: ['s18', 'iucn'], status: 'LC', size: 'Up to 11 cm', diet: 'Zooplankton, algae', home: 'E. Indian Ocean & W. Pacific reefs',
+    facts: ['A layer of mucus keeps its host anemone from stinging it, so it can live among tentacles that kill other small fish.',
+      'Every clownfish hatches male. The biggest fish in a group becomes the breeding female, and if she dies the top male changes sex to replace her.',
+      'Wild ocellaris live in magnificent, giant carpet and Mertens’ carpet anemones. In aquariums they often adopt a bubble-tip instead.'],
+    here: 'It stays close to the anemone and makes short trips out to feed.' },
+  bluetang: { sy: 2010, src: ['s19', 'iucn', 'uf16'], status: 'LC', size: 'Up to 31 cm', diet: 'Plankton; algae as adults', home: 'Indo-Pacific reefs',
+    facts: ['Tangs are “surgeonfish” because of a scalpel-sharp spine on each side of the tail base, which they can flick out in defence.',
+      'When threatened it wedges itself into a crevice of branching coral and stays there.',
+      'It was first bred in captivity in 2016, at the University of Florida.'],
+    here: 'It cruises in wide loops around the middle of the tank.' },
+  yellowtang: { sy: 2010, src: ['s20', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Algae (a grazer)', home: 'Pacific islands, mostly Hawaiʻi',
+    facts: ['By grazing turf algae all day it stops algae from smothering corals.',
+      'At night it turns duller and browner and shows a pale stripe along its side. Turn the lights off to see it change.',
+      'The white mark near its tail is a sheath for its scalpel spine.'],
+    here: 'It visits the rock to graze, pecking at algae with short mouth movements.' },
+  chromis: { sy: 2021, src: ['s21', 'iucn'], status: 'LC', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Indo-Pacific reefs',
+    facts: ['It lives in shoals that hover over branching corals and drops into the branches when danger comes.',
+      'Males clear a patch of sand or rubble for a nest, mate with several females and guard the eggs.',
+      'During spawning the males turn yellowish.'],
+    here: 'The shoal follows boids rules. Each fish keeps its distance, matches its neighbours and stays with the group.' },
+  bannerfish: { sy: 2009, src: ['s22', 'iucn'], status: 'LC', size: 'Up to 18 cm', diet: 'Plankton & small invertebrates', home: 'Red Sea & Gulf of Aden only',
+    facts: ['It lives only in the Red Sea and the Gulf of Aden, one of many reef fish found nowhere else.',
+      'It looks like a Moorish idol but is a butterflyfish, a separate family. Look for its shorter snout and yellow tail.',
+      'Pairs and small groups hover above the reef, picking plankton from the water.'],
+    here: 'It hovers mid-water with its white pennant trailing behind.' },
+  idol: { sy: 2015, src: ['s23', 'iucn'], status: 'LC', size: 'Up to 23 cm', diet: 'Mostly sponges', home: 'Indo-Pacific & E. Pacific',
+    facts: ['It is the only living member of its family, Zanclidae.',
+      'Its larvae drift in open water for a long time, which explains why it is found from East Africa to Mexico.',
+      'It is notoriously hard to keep in aquariums because it is picky about food.'],
+    here: 'It swims slowly and trails its long white dorsal streamer.' },
+  copperband: { sy: 2009, src: ['s24', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Worms & small invertebrates', home: 'W. Pacific & E. Indian Ocean',
+    facts: ['Its long snout works like tweezers for picking prey out of narrow cracks in the rock.',
+      'The dark eyespot near its tail may make predators strike the wrong end.',
+      'Reef keepers prize it because it eats Aiptasia, a pest anemone.'],
+    here: 'It is curious. Hold the pointer still and it may come over to look.' },
+  puffer: { sy: 2011, src: ['s25', 'iucn'], status: 'LC', size: 'Up to 50 cm', diet: 'Snails, crabs, urchins', home: 'Tropical seas worldwide',
+    facts: ['When threatened it gulps water and swells into a spiky ball that few predators can swallow.',
+      'Its teeth are fused into a beak strong enough to crack shells.',
+      'It is mostly nocturnal and hides in caves by day.'],
+    here: 'Swipe fast near it and it inflates. At night it becomes more active.' },
+  gramma: { sy: 2011, src: ['s26', 'iucn'], status: 'LC', size: 'Up to 8 cm', diet: 'Plankton, parasites', home: 'Caribbean & W. Atlantic',
+    facts: ['It orients its belly toward the nearest surface, so under a ledge it swims upside down.',
+      'Males build nests in crevices from bits of algae.',
+      'Despite its colours it is shy and seldom moves far from its cave.'],
+    here: 'It stays low and near the rock.' },
+  anemone: { src: ['s27'], status: '', size: 'Disc up to ~40 cm', diet: 'Plankton + sugars from algae', home: 'Indo-Pacific reefs',
+    facts: ['Each tentacle carries thousands of nematocysts, tiny harpoons that fire venom on contact.',
+      'Algae living inside its tissues make sugars from sunlight, so it needs bright light to thrive.',
+      'Nobody is sure what makes the tips swell into bubbles. Lighting and clownfish are suspects.'],
+    here: 'Its tentacles are drawn as springy strands that sway in the current and with the clownfish.' },
+  shark: { sy: 2020, src: ['s28', 'wiki-blacktip', 'iucn'], status: 'VU', size: 'Usually ~1.6 m', diet: 'Small fish, squid, shrimp', home: 'Shallow Indo-Pacific reefs',
+    facts: ['In shallow lagoons its black-tipped dorsal fin often cuts through the surface.',
+      'It is timid and rarely dangerous to people. Bites usually happen when someone wades over one.',
+      'Females give birth to two to five live pups after a pregnancy of between 7 and 16 months, depending on where they live.'],
+    here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
+  turtle: { sy: 2025, src: ['s30', 'wallace25', 'iucn25', 'noaa-turtle'], status: 'LC', size: 'Shell up to 1.2 m', diet: 'Seagrass & algae', home: 'Tropical & subtropical oceans',
+    facts: ['It is named for the green colour of its body fat, which comes from its plant diet. The shell is olive-brown.',
+      'Females return to the beach where they hatched to lay their eggs, sometimes after crossing thousands of kilometres.',
+      'Sand temperature sets hatchling sex. Warmer nests produce more females.',
+      'It had been listed as Endangered. In October 2025 the IUCN moved it to Least Concern, because protection let its numbers grow back.'],
+    here: 'It rows with its front flippers and steers with the rear ones.' },
+  ray: { sy: 2020, src: ['s31', 'iucn'], status: 'EN', size: 'Wingspan up to 2.3 m', diet: 'Clams, snails, crabs', home: 'Tropical Atlantic',
+    facts: ['It digs prey out of the sand with its duck-bill snout and crushes shells with plate-like teeth.',
+      'It sometimes leaps clear of the water.',
+      'It has venomous barbed spines near the base of its long tail.'],
+    here: 'It glides with slow, travelling waves along its wings.' },
+  jelly: { src: ['s32'], status: '', size: 'Bell usually 25–40 cm, up to 50 cm', diet: 'Plankton', home: 'Coastal seas worldwide',
+    facts: ['It has no brain, heart, blood or bones. It is about 95% water.',
+      'The four rings visible through the bell are its reproductive organs.',
+      'Plankton sticks to mucus on the bell, and tiny hairs sweep it to the mouth.'],
+    here: 'Each pulse pushes it upward, then it drifts on the current.' },
+};
 Object.assign(FACTS, {
-  anthias: { status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Red Sea & Indo-Pacific reefs',
+  anthias: { sy: 2015, src: ['s33', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Red Sea & Indo-Pacific reefs',
     facts: ['It lives in big groups made of one male and many females. If the male disappears, the top female changes sex and takes his place.',
       'Females are orange. Males turn magenta and carry a red spot on each pectoral fin.',
       'It hangs in the current above the reef to pick off plankton, then drops into the coral when danger comes.'],
     here: 'The orange females hover and swirl above the reef in a loose cloud.' },
-  redclown: { status: '', size: 'Up to 14 cm', diet: 'Zooplankton, algae', home: 'Red Sea & Chagos',
+  redclown: { sy: 2010, src: ['s34', 'iucn'], status: 'LC', size: 'Up to 14 cm', diet: 'Zooplankton, algae', home: 'Red Sea & Chagos',
     facts: ['It is the clownfish of the Red Sea, and it is easy to recognise by its two white bars.',
       'It lives in several kinds of anemone, including the bubble-tip.',
       'Like every clownfish it starts life male, and the largest fish in a group becomes the female.'],
     here: 'It stays close to the anemone and makes short trips out to feed.' },
-  purpletang: { status: 'LC', size: 'Up to 22 cm', diet: 'Algae (a grazer)', home: 'Red Sea, Gulf of Aden & Persian Gulf',
+  purpletang: { sy: 2010, src: ['s35', 'iucn'], status: 'LC', size: 'Up to 37 cm', diet: 'Algae (a grazer)', home: 'Red Sea, Gulf of Aden & Persian Gulf',
     facts: ['Its deep purple body and bright yellow tail make it one of the Red Sea’s most recognisable fish.',
       'It grazes filamentous algae off the rock for much of the day.',
       'Like all tangs it has a scalpel-sharp spine on each side of the tail base.'],
     here: 'It visits the rock to graze, pecking at algae.' },
-  masked: { status: 'LC', size: 'Up to 23 cm', diet: 'Coral polyps, small invertebrates', home: 'Red Sea & Gulf of Aden',
+  masked: { sy: 2009, src: ['s36', 'iucn'], status: 'LC', size: 'Up to 23 cm', diet: 'Coral polyps, small invertebrates', home: 'Red Sea & Gulf of Aden',
     facts: ['It is found almost nowhere outside the Red Sea and the Gulf of Aden.',
       'By day pairs often hang almost motionless in the shade of table corals.',
       'A blue-grey patch surrounds each eye like a mask.'],
     here: 'It drifts slowly and stops to pick at the rock.' },
-  achilles: { status: 'LC', size: 'Up to 24 cm', diet: 'Algae', home: 'Pacific islands, incl. Hawaiʻi',
+  achilles: { sy: 2010, src: ['s37', 'iucn'], status: 'LC', size: 'Up to 24 cm', diet: 'Algae', home: 'Pacific islands, incl. Hawaiʻi',
     facts: ['The orange teardrop on its tail marks where its scalpel spine sits.',
       'It lives in the surge zone, the shallow reef where waves break.',
       'It is notoriously hard to keep in aquariums.'],
     here: 'It patrols fast and high, and stops to graze.' },
-  convict: { status: 'LC', size: 'Up to 27 cm', diet: 'Algae', home: 'Indo-Pacific, incl. Hawaiʻi',
+  convict: { sy: 2010, src: ['s38', 'iucn'], status: 'LC', size: 'Up to 27 cm', diet: 'Algae', home: 'Indo-Pacific, incl. Hawaiʻi',
     facts: ['In Hawaiʻi it is called manini.',
       'It feeds in big schools that can swamp the algae gardens that territorial damselfish guard, because there are too many to chase off.',
       'Its black bars look like an old-fashioned prison uniform, which is where the name comes from.'],
     here: 'The school follows boids rules and sweeps low over the reef.' },
-  milletseed: { status: 'LC', size: 'Up to 13 cm', diet: 'Plankton & small invertebrates', home: 'Hawaiʻi & Johnston Atoll',
+  milletseed: { sy: 2009, src: ['s39', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Plankton & small invertebrates', home: 'Hawaiʻi & Johnston Atoll',
     facts: ['It is found only in Hawaiʻi and nearby Johnston Atoll.',
       'Unlike most butterflyfish it often feeds on plankton in large groups well above the reef.',
       'Its rows of dark spots look like millet seeds, which is where the name comes from.'],
     here: 'Small groups flit around the upper water.' },
-  queen: { status: 'LC', size: 'Up to 45 cm', diet: 'Mostly sponges', home: 'Caribbean & W. Atlantic',
+  queen: { sy: 2009, src: ['s40', 'iucn'], status: 'LC', size: 'Up to 45 cm', diet: 'Mostly sponges', home: 'Caribbean & W. Atlantic',
     facts: ['Sponges make up almost all of its diet, and few other fish can digest them.',
       'The blue-ringed dark spot on its forehead is its “crown”.',
       'Juveniles look completely different and set up cleaning stations to pick parasites off other fish.'],
     here: 'It cruises slowly and is curious about the glass.' },
-  atlblue: { status: 'LC', size: 'Up to 39 cm', diet: 'Algae', home: 'Caribbean & W. Atlantic',
+  atlblue: { sy: 2010, src: ['s41', 'iucn'], status: 'LC', size: 'Up to 39 cm', diet: 'Algae', home: 'Caribbean & W. Atlantic',
     facts: ['Juveniles are bright yellow and turn blue as they grow.',
       'It often grazes in large roving schools, sometimes mixed with other surgeonfish.',
       'Like all tangs it hides a scalpel-sharp spine near the tail.'],
     here: 'It visits the rock to graze.' },
-  sergeant: { status: 'LC', size: 'Up to 23 cm', diet: 'Plankton, algae, small invertebrates', home: 'Atlantic, both sides',
+  sergeant: { sy: 2010, src: ['s42', 'iucn'], status: 'LC', size: 'Up to 23 cm', diet: 'Plankton, algae, small invertebrates', home: 'Atlantic, both sides',
     facts: ['Its five black bars look like the stripes on a sergeant major’s sleeve, which is where the name comes from.',
       'Females lay purple-red egg patches on rock. The male guards them and turns bluish while he does.',
       'It is bold and often gathers around snorkellers.'],
     here: 'The school follows boids rules: separation, alignment and cohesion.' },
-  sergeantP: { status: 'LC', size: 'Up to 23 cm', diet: 'Plankton, algae', home: 'Eastern Pacific',
+  sergeantP: { sy: 2007, src: ['s43', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Plankton, algae', home: 'Eastern Pacific',
     facts: ['Its Atlantic twin, the sergeant major, became a separate species after the Isthmus of Panama closed about three million years ago.',
       'Males guard egg patches on rock and turn darker while they do.',
       'Big schools gather in mid-water to feed on plankton.'],
     here: 'The school follows boids rules: separation, alignment and cohesion.' },
-  foureye: { status: 'LC', size: 'Up to 15 cm', diet: 'Worms, coral polyps, small crustaceans', home: 'Caribbean & W. Atlantic',
+  foureye: { sy: 2009, src: ['s44', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Worms, coral polyps, small crustaceans', home: 'Caribbean & W. Atlantic',
     facts: ['The big false eye near its tail draws attacks away from its head, and a black bar hides its real eye.',
       'It is usually seen in pairs.',
       'It is one of the most common butterflyfish on Caribbean reefs.'],
     here: 'It picks at the rock between short glides.' },
-  king: { status: 'LC', size: 'Up to 36 cm', diet: 'Sponges, algae, invertebrates', home: 'Gulf of California to Peru & Galápagos',
+  king: { sy: 2009, src: ['s45', 'iucn'], status: 'LC', size: 'Up to 36 cm', diet: 'Sponges, algae, invertebrates', home: 'Gulf of California to Peru & Galápagos',
     facts: ['You can tell the sexes apart by their pelvic fins: they are white in males and yellow in females.',
       'Juveniles are orange and blue with bright bars and look nothing like adults.',
       'Adults are bold and defend their part of the reef.'],
     here: 'It cruises slowly and is curious about the glass.' },
-  yellowtail: { status: 'LC', size: 'Up to 60 cm', diet: 'Algae', home: 'Eastern Pacific',
+  yellowtail: { sy: 2010, src: ['s46', 'iucn'], status: 'LC', size: 'Up to 60 cm', diet: 'Algae', home: 'Eastern Pacific',
     facts: ['Instead of one scalpel spine it has a row of bony plates on the tail base. They are the black spots near its tail.',
       'It grazes in big schools that move across the rock together.',
       'Its bright yellow tail stands out even in murky water.'],
     here: 'Small groups graze the rock.' },
-  barber: { status: 'LC', size: 'Up to 20 cm', diet: 'Invertebrates & parasites', home: 'Eastern Pacific',
+  barber: { sy: 2009, src: ['s47', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Invertebrates & parasites', home: 'Eastern Pacific',
     facts: ['Its name comes from its job: it cleans parasites and dead skin off other fish.',
       'At islands like the Galápagos it even cleans scalloped hammerhead sharks.',
       'It often lives in small groups around a cleaning station.'],
     here: 'It is curious and comes to the glass when you hold still.' },
-  whitetip: { status: 'VU', size: 'Up to ~1.6 m', diet: 'Fish, octopus, crustaceans', home: 'Indo-Pacific & E. Pacific reefs',
+  whitetip: { sy: 2020, src: ['s48', 'iucn'], status: 'VU', size: 'Usually ~1.6 m, up to 2.1 m', diet: 'Fish, octopus, crustaceans', home: 'Indo-Pacific & E. Pacific reefs',
     facts: ['It spends the day resting in caves. Unlike many sharks, it can pump water over its gills while lying still.',
       'At night groups hunt together, wriggling deep into crevices after fish.',
       'The white tips on its dorsal fin and tail give it its name.'],
     here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
-  reefshark: { status: 'EN', size: 'Up to ~3 m', diet: 'Fish & rays', home: 'Caribbean & W. Atlantic',
+  reefshark: { sy: 2019, src: ['s49', 'iucn'], status: 'EN', size: 'Up to ~3 m', diet: 'Fish & rays', home: 'Caribbean & W. Atlantic',
     facts: ['It is the most common reef shark in the Caribbean.',
       'It is sometimes found lying still on the bottom or in caves, apparently resting.',
       'Females give birth to live pups.'],
     here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
-  rayO: { status: '', size: 'Wingspan up to 3 m', diet: 'Clams, snails, crabs', home: 'Indo-Pacific & Red Sea',
+  rayO: { sy: 2023, src: ['s50', 'iucn'], status: 'EN', size: 'Wingspan up to 3 m', diet: 'Clams, snails, crabs', home: 'Indo-Pacific & Red Sea',
     facts: ['It used to be counted as the same species as the Atlantic spotted eagle ray. Its spots often have pale rings.',
       'It digs prey out of the sand with its snout and crushes shells with plate-like teeth.',
       'It has venomous barbed spines near the base of its long tail.'],
     here: 'It glides with slow, travelling waves along its wings.' },
-  rayP: { status: '', size: 'Wingspan up to 3 m', diet: 'Clams, snails, crabs', home: 'Eastern Pacific',
+  rayP: { sy: 2019, src: ['s51', 'iucn'], status: 'VU', size: 'Wingspan up to 2.3 m', diet: 'Clams, snails, crabs', home: 'Eastern Pacific',
     facts: ['It used to be counted as the same species as the Atlantic spotted eagle ray.',
       'It digs prey out of the sand with its snout and crushes shells with plate-like teeth.',
       'Schools sometimes travel together close to the surface.'],
     here: 'It glides with slow, travelling waves along its wings.' },
-  magnifica: { status: '', size: 'Disc up to ~1 m', diet: 'Plankton, small animals + sugars from algae', home: 'Indo-Pacific reefs',
+  magnifica: { src: ['s52'], status: '', size: 'Disc up to ~1 m', diet: 'Plankton, small animals + sugars from algae', home: 'Indo-Pacific reefs',
     facts: ['This is where wild ocellaris clownfish live. It hosts more kinds of clownfish than almost any other anemone.',
       'It sits up on rock in bright, moving water, and its column can be purple, red, blue or green.',
       'When it closes, it pulls its tentacles in and becomes a coloured ball.'],
     here: 'Its finger-like tentacles sway in the current and part for the clownfish.' },
-  condy: { status: '', size: 'Up to ~30 cm across', diet: 'Plankton, small animals + sugars from algae', home: 'Caribbean & W. Atlantic',
+  condy: { src: ['s53'], status: '', size: 'Up to ~30 cm across', diet: 'Plankton, small animals + sugars from algae', home: 'Caribbean & W. Atlantic',
     facts: ['The Caribbean has no clownfish. Cleaner shrimps live among these tentacles instead.',
-      'Its tentacle tips can be pink, purple or green.',
+      'Its tentacle tips can be pink, purple or yellow.',
       'Algae living in its tissues feed it with sugars made from sunlight.'],
     here: 'Its long tentacles sway in the current.' },
 });
 Object.assign(FACTS, {
-  firefish: { status: 'LC', size: 'Up to 6 cm', diet: 'Zooplankton', home: 'W. & central Pacific, 25–70 m',
+  firefish: { sy: 2015, src: ['s54', 'iucn'], status: 'LC', size: 'Up to 6 cm', diet: 'Zooplankton', home: 'W. & central Pacific, mostly below 40 m',
     facts: ['It hovers just above its burrow, facing into the current, and dives in headfirst at the first sign of danger.',
       'It flicks its tall front dorsal fin up and down, probably as a signal to others of its kind.',
       'Divers rarely see it, because it lives below about 25 m on the steep outer slopes of the reef.'],
     here: 'Only on the deeper reef. It hovers low over the rubble and darts into cover when startled.' },
-  lamarck: { status: 'LC', size: 'Up to 23 cm', diet: 'Zooplankton', home: 'W. Pacific & E. Indian Ocean, 10–50 m',
+  lamarck: { sy: 2009, src: ['s55', 'iucn'], status: 'LC', size: 'Up to 25 cm', diet: 'Zooplankton', home: 'W. Pacific & E. Indian Ocean, 10–50 m',
     facts: ['Most angelfish graze sponges and algae on the bottom. Swallowtail angelfish like this one pick plankton from the open water above the reef.',
       'It lives in harems of one male and several females. All start life female, and the biggest can turn into a male.',
       'It is most often found on steep outer slopes, deeper than many divers go.'],
     here: 'Only on the deeper reef. A small group cruises in mid-water, picking plankton.' },
-  zebraangel: { status: 'LC', size: 'Up to 20 cm', diet: 'Zooplankton', home: 'Red Sea & W. Indian Ocean, 15–70 m',
+  zebraangel: { sy: 2009, src: ['s56', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Zooplankton', home: 'Red Sea & W. Indian Ocean, 15–70 m',
     facts: ['Only the males wear the thin black bars. Females are paler and plainer.',
       'Like other swallowtail angelfish, it feeds on plankton in the water above the reef instead of grazing the bottom.',
       'It lives in harems. If the male disappears, the largest female changes sex and takes his place.'],
     here: 'Only on the deeper reef. These are males, picking plankton out of the open water.' },
-  maskedangel: { status: 'LC', size: 'Up to 21 cm', diet: 'Zooplankton', home: 'Hawaiʻi only, mostly below 25 m',
+  maskedangel: { sy: 2009, src: ['s57', 'iucn'], status: 'LC', size: 'Up to 21 cm', diet: 'Zooplankton', home: 'Hawaiʻi only, mostly below 25 m',
     facts: ['It lives only in the Hawaiian Islands. Around the main islands it is rarely seen shallower than about 25 m.',
       'Males have a yellow-orange mask and females a black one. Both have white bodies.',
       'It is one of the most expensive fish in the aquarium trade, partly because it lives so deep.'],
     here: 'Only on the deeper reef. This is a male, with the orange mask.' },
-  bandit: { status: 'LC', size: 'Up to 18 cm', diet: 'Sponges, algae, small invertebrates', home: 'Hawaiʻi & Johnston Atoll, 10–180 m',
+  bandit: { sy: 2009, src: ['s58', 'iucn'], status: 'LC', size: 'Up to 18 cm', diet: 'Sponges, algae, small invertebrates', home: 'Hawaiʻi & Johnston Atoll, 10–180 m',
     facts: ['It lives only in Hawaiʻi and nearby Johnston Atoll.',
       'The black band from its eye to the tip of its dorsal fin, like a bandit’s mask, gives it its name.',
       'Around the main islands it is rare in shallow water. It is usually seen deep, under ledges and in caves.'],
     here: 'Only on the deeper reef. It browses along the rock, nibbling sponges.' },
-  candy: { status: 'LC', size: 'Up to 6 cm', diet: 'Small shrimp and crabs', home: 'Caribbean, Bahamas & Florida, 15–70 m',
+  candy: { sy: 2012, src: ['s59', 'iucn'], status: 'LC', size: 'Up to 6 cm', diet: 'Small shrimp and crabs', home: 'Caribbean, Bahamas & Florida, 15–70 m',
     facts: ['It is so secretive that few divers have seen one. It stays deep inside crevices on the outer reef.',
       'It hunts tiny shrimp and crabs in the dark of the reef’s cracks.',
       'Look for the black spots on its rear dorsal fin and tail.'],
     here: 'Only on the deeper reef. It keeps close to the rock and slips into cover at the slightest fright.' },
-  blackcap: { status: 'LC', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Caribbean, mostly below 30 m',
+  blackcap: { sy: 2011, src: ['s60', 'iucn'], status: 'LC', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Caribbean, mostly below 30 m',
     facts: ['It is a close relative of the royal gramma but lives deeper, usually on steep reef walls.',
       'Under ledges it often swims upside down, keeping its belly towards the nearest rock.',
       'A black “cap” runs from its snout over its head and along the front of its dorsal fin.'],
     here: 'Only on the deeper reef. It hangs near the rock and snaps up passing plankton.' },
-  batfish: { status: 'LC', size: 'Up to 25 cm', diet: 'Small fish, shrimp, crabs, snails', home: 'Galápagos & Peru, mostly below 30 m',
+  batfish: { sy: 2022, src: ['s61', 'iucn'], status: 'LC', size: 'Up to 22 cm', diet: 'Small fish, shrimp, crabs, snails', home: 'Galápagos & Peru, mostly 3–76 m',
     facts: ['It is a poor swimmer and “walks” across the sand on its stiff pectoral and pelvic fins.',
       'Like its anglerfish relatives, it has a short lure on its snout for drawing prey close.',
       'No one is sure what the bright red lips are for. One idea is that they help batfish recognise each other when spawning.'],
     here: 'Only on the deeper reef in the Eastern Pacific. It rests on the sand, then walks off slowly on its fins.' },
-  cleaner: { status: 'LC', size: 'Up to 14 cm', diet: 'Parasites, dead skin and mucus picked off other fish', home: 'Red Sea & Indo-Pacific reefs',
+  cleaner: { sy: 2008, src: ['s62', 'iucn', 'kohda19', 'grutter96'], status: 'LC', size: 'Up to 14 cm', diet: 'Parasites, dead skin and mucus picked off other fish', home: 'Red Sea & Indo-Pacific reefs',
     facts: ['It runs a cleaning station. Other fish queue up and hold still while it picks parasites off their skin, out of their gills and even from inside their mouths.',
       'A single cleaner can serve more than 2,000 clients in a day.',
-      'In experiments it passed the mirror test, scraping at a mark on its body that it could only see in a reflection.'],
+      'In experiments it seemed to pass the mirror test, scraping at a mark on its body that it could only see in a reflection. Scientists still argue about what that shows.'],
     here: 'It waits at its station and darts around any fish that stops to pose, head up and gills open.' },
-  cleanerH: { status: 'LC', size: 'Up to 10 cm', diet: 'Parasites and mucus picked off other fish', home: 'Hawaiʻi only',
-    facts: ['It is found only in Hawaiʻi, where it is the islands’ main cleaner fish.',
+  cleanerH: { sy: 2009, src: ['s63', 'iucn'], status: 'LC', size: 'Up to 12 cm', diet: 'Parasites and mucus picked off other fish', home: 'Hawaiʻi, Midway & Johnston Atoll',
+    facts: ['It lives only around Hawaiʻi and two nearby atolls, and it is the islands’ main cleaner fish.',
       'Its bright magenta, yellow and blue work like a shop sign that tells other fish a cleaner is open.',
       'Even predators hold still with their mouths open and let it work.'],
     here: 'It waits at its station and darts around any fish that stops to pose.' },
-  goby: { status: 'LC', size: 'Up to 4 cm', diet: 'Parasites picked off other fish', home: 'Caribbean reefs',
+  goby: { sy: 2011, src: ['s64', 'iucn'], status: 'LC', size: 'Up to 4 cm', diet: 'Parasites picked off other fish', home: 'Caribbean reefs',
     facts: ['Neon gobies like this one are the Caribbean’s cleaners. A few share a coral head and clean fish many times their size.',
       'Groupers and even moray eels let them swim into their mouths and gills.',
       'Its bright stripe from snout to tail advertises it as a cleaner, much like the stripe of the Indo-Pacific cleaner wrasse.'],
     here: 'It sits at the cleaning station and works over any fish that stops to pose.' },
-  parrot: { status: 'LC', size: 'Up to 40 cm', diet: 'Algae scraped off dead coral', home: 'Pacific reefs, including Hawaiʻi',
+  parrot: { sy: 2009, src: ['s65', 'iucn', 'perry15'], status: 'LC', size: 'Up to 49 cm', diet: 'Algae scraped off dead coral', home: 'Pacific reefs, including Hawaiʻi',
     facts: ['Its teeth are fused into a beak. It scrapes algae off dead coral and grinds the rock up with a second set of teeth in its throat.',
       'What it cannot digest comes out as fine white sand: parrotfish make much of the sand on tropical beaches.',
       'At night many parrotfish sleep inside a see-through cocoon of mucus that helps keep blood-sucking parasites off.'],
     here: 'It grazes the rock with an audible crunch, and sleeps in a mucus cocoon at night.' },
-  rusty: { status: 'LC', size: 'Up to 41 cm', diet: 'Algae scraped off dead coral', home: 'Red Sea & Arabian seas',
+  rusty: { sy: 2009, src: ['s66', 'iucn', 'perry15'], status: 'LC', size: 'Up to 41 cm', diet: 'Algae scraped off dead coral', home: 'Red Sea & Gulf of Aden',
     facts: ['These are the rusty-brown, yellow-tailed females. The biggest change sex and turn into green males.',
       'By scraping seaweed off the rock, parrotfish keep space open for young corals to settle and grow.',
       'Like other parrotfish it grinds coral rock in its throat and turns it into sand.'],
     here: 'It grazes the rock with an audible crunch, and sleeps in a mucus cocoon at night.' },
-  stoplight: { status: 'LC', size: 'Up to 64 cm', diet: 'Algae scraped off rock and coral', home: 'Caribbean & W. Atlantic',
+  stoplight: { sy: 2009, src: ['s67', 'iucn'], status: 'LC', size: 'Up to 64 cm', diet: 'Algae scraped off rock and coral', home: 'Caribbean & W. Atlantic',
     facts: ['It is named after the yellow spot on the gill cover of the big green males.',
       'It is one of the Caribbean’s most important grazers, keeping seaweed from smothering the reef.',
       'Young fish and females are mottled red and brown, and they can change into males later in life.'],
     here: 'It grazes the rock with an audible crunch, and sleeps in a mucus cocoon at night.' },
-  picasso: { status: '', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Indo-Pacific reefs',
+  picasso: { sy: 2022, src: ['s68', 'iucn'], status: 'LC', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Indo-Pacific reefs',
     facts: ['It swims by waving its soft dorsal and anal fins and keeps its body almost still.',
       'When threatened it wedges into a crevice and locks its first dorsal spine upright so it cannot be pulled out. A smaller second spine, the trigger, unlocks it.',
       'It grunts when alarmed and fiercely guards its nest of eggs.'],
     here: 'It sculls along on its fins, body held stiff.' },
-  arabpicasso: { status: '', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Red Sea & Arabian seas',
+  arabpicasso: { sy: 2022, src: ['s69', 'iucn'], status: 'LC', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Red Sea & Arabian seas',
     facts: ['It is the Red Sea’s cousin of the Picasso triggerfish.',
       'It swims by waving its soft dorsal and anal fins, so its body stays almost still.',
       'Its first dorsal spine locks upright to wedge it into a hole; a second spine, the trigger, releases the lock.'],
     here: 'It sculls along on its fins, body held stiff.' },
-  humu: { status: '', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Indo-Pacific, including Hawaiʻi',
+  humu: { sy: 2022, src: ['s70', 'iucn'], status: 'LC', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Indo-Pacific, including Hawaiʻi',
     facts: ['In Hawaiian it is the humuhumunukunukuāpuaʻa, often translated as “triggerfish with a snout like a pig”.',
       'It is Hawaiʻi’s official state fish.',
       'It swims by waving its dorsal and anal fins, and it can lock itself into a crevice with its trigger spine.'],
     here: 'It sculls along on its fins, body held stiff.' },
-  sohal: { status: 'LC', size: 'Up to 40 cm', diet: 'Algae (a grazer)', home: 'Red Sea & Arabian seas',
+  sohal: { sy: 2010, src: ['s71', 'iucn'], status: 'LC', size: 'Up to 40 cm', diet: 'Algae (a grazer)', home: 'Red Sea & Arabian seas',
     facts: ['Each one guards its own patch of algae on the shallow reef and chases other grazers away, even much bigger fish.',
       'The sharp spine on each side of its tail sits in a bright orange mark, a warning to anything that comes too close.',
       'It is found only in the Red Sea and the seas around Arabia.'],
     here: 'It patrols its own patch of turf and chases off other grazers.' },
-  saddle: { status: 'LC', size: 'Up to 25 cm', diet: 'Small invertebrates', home: 'Hawaiʻi only',
-    facts: ['It is found only in Hawaiʻi, where it is one of the most common reef fish. Its Hawaiian name is hīnālea lauwili.',
+  saddle: { sy: 2008, src: ['s72', 'iucn'], status: 'LC', size: 'Up to 28 cm', diet: 'Small invertebrates', home: 'Hawaiʻi & Johnston Atoll',
+    facts: ['It is found only in Hawaiʻi and nearby Johnston Atoll, where it is one of the most common reef fish. Its Hawaiian name is hīnālea lauwili.',
       'Like many wrasses it starts life as a female, and the biggest can become males.',
       'It rows along with its pectoral fins and only uses its tail for speed.'],
     here: 'It rows about the reef on its pectoral fins.' },
-  frgrunt: { status: 'LC', size: 'Up to 30 cm', diet: 'Shrimp, crabs and worms', home: 'Caribbean & W. Atlantic',
+  frgrunt: { sy: 2015, src: ['s73', 'iucn', 'meyer85'], status: 'LC', size: 'Up to 30 cm', diet: 'Shrimp, crabs and worms', home: 'Caribbean & W. Atlantic',
     facts: ['By day schools hang still over coral heads. At night they spread out over sand and seagrass to feed.',
       'Corals with a school resting over them grow faster, fertilised by the fish’s droppings.',
       'Grunts get their name from the sound they make by grinding the teeth in their throat.'],
     here: 'A second school, hanging low over the reef by day.' },
-  bluechromis: { status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Caribbean & W. Atlantic',
+  bluechromis: { sy: 2009, src: ['s74', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Caribbean & W. Atlantic',
     facts: ['Loose groups hover above the reef and pick plankton from the passing current.',
       'When danger comes they dive into the coral together.',
       'Males clear a patch of rock for the eggs and guard them until they hatch.'],
     here: 'A second school, feeding up in the water above the reef.' },
-  rainbow: { status: 'LC', size: 'Up to 15 cm', diet: 'Small invertebrates and plankton', home: 'Gulf of California to Peru & Galápagos',
+  rainbow: { sy: 2007, src: ['s75', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Small invertebrates and plankton', home: 'Gulf of California to Peru & Galápagos',
     facts: ['Big, fast schools sweep across rocky reefs, sometimes raiding damselfish nests together for their eggs.',
       'Most in a school are striped females and young males. Large males have blue heads.',
       'Like other wrasses it rows with its pectoral fins.'],
     here: 'A second school, racing low across the rocks.' },
-  hawkfish: { status: 'LC', size: 'Up to 60 cm', diet: 'Fish and crabs', home: 'Gulf of California to Peru & Galápagos',
+  hawkfish: { sy: 2007, src: ['s76', 'iucn'], status: 'LC', size: 'Up to 60 cm', diet: 'Fish and crabs', home: 'Gulf of California to Colombia & Galápagos',
     facts: ['It has no swim bladder, so it rests on rocks, propped on its thick pectoral fins, and waits to ambush prey.',
       'It is the largest of all hawkfishes.',
       'Small tufts at the tips of its dorsal spines give hawkfish their frilly look.'],
     here: 'It perches on the rock, then hops to a new lookout.' },
-  creole: { status: 'LC', size: 'Up to 36 cm', diet: 'Zooplankton', home: 'Gulf of California to Peru & Galápagos',
+  creole: { sy: 2016, src: ['s77', 'iucn'], status: 'LC', size: 'Up to 36 cm', diet: 'Zooplankton', home: 'Gulf of California to Peru & Galápagos',
     facts: ['It is a small grouper that lives like a chromis, in big schools picking plankton above the reef.',
       'A row of white spots runs along its back.',
       'Its Atlantic twin is the Atlantic creolefish, Paranthias furcifer.'],
     here: 'A second school, hanging in the current above the reef.' },
-  mandarin: { status: 'LC', size: 'Up to 7 cm', diet: 'Tiny crustaceans', home: 'Western Pacific reefs',
+  mandarin: { sy: 2018, src: ['s78', 'iucn'], status: 'LC', size: 'Up to 7 cm', diet: 'Tiny crustaceans', home: 'Western Pacific reefs',
     facts: ['Its blue comes from pigment cells called cyanophores. True blue pigment like this is very rare in animals; most blue is made by structure.',
       'It has no scales. A bitter, smelly slime protects it instead.',
       'Pairs rise from the rubble at dusk to spawn.'],
     here: 'It hides in rubble by day and comes out at night.' },
-  anthiasM: { status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Red Sea & Indo-Pacific reefs',
+  anthiasM: { sy: 2015, src: ['s33', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Zooplankton', home: 'Red Sea & Indo-Pacific reefs',
     facts: ['Males are magenta, with a long third dorsal spine and a red spot on each pectoral fin.',
       'Each male keeps a harem of females. If he dies, the largest female changes sex and takes his place.',
       'Males court by sprinting up and down through the group in a U-shaped display.'],
     here: 'Now and then a male shoots up and down in a U-shaped display.' },
-  squirrel: { status: '', size: 'Most 15–35 cm', diet: 'Crabs and shrimp', home: 'Tropical reefs worldwide',
+  squirrel: { sy: 2015, src: ['s79', 'iucn'], status: 'LC', size: 'Up to 17–61 cm, by species', diet: 'Crabs and shrimp', home: 'Tropical reefs worldwide',
     facts: ['Its huge eyes gather what little light there is at night, when it leaves its cave to hunt.',
       'Red is the first colour that water swallows, so in the dark a red fish is almost invisible.',
       'It clicks and grunts with its swim bladder to warn off rivals.'],
     here: 'It hides in a cave by day. Switch to night to see it hunt.' },
-  soldier: { status: '', size: 'Most 15–30 cm', diet: 'Large zooplankton', home: 'Tropical reefs worldwide',
+  soldier: { sy: 2015, src: ['s80', 'iucn'], status: 'LC', size: 'Most 15–30 cm', diet: 'Large zooplankton', home: 'Tropical reefs worldwide',
     facts: ['By day groups hang in the shade of caves and ledges.',
       'At night they rise into open water to feed on larger plankton, such as crab larvae.',
       'Like squirrelfish, its big eyes and red colour suit a life at night.'],
     here: 'It hides in a cave by day. Switch to night to see it out.' },
-  cardinal: { status: '', size: 'Most under 12 cm', diet: 'Zooplankton', home: 'Tropical reefs worldwide',
+  cardinal: { sy: 2021, src: ['s81', 'iucn'], status: 'LC', size: 'Up to 10–15 cm, by species', diet: 'Zooplankton', home: 'Tropical reefs worldwide',
     facts: ['The male carries the eggs in his mouth until they hatch, and goes without food while he does.',
       'By day many shelter among coral branches; at night they spread out to feed.',
       'There are more than 350 kinds of cardinalfish.'],
     here: 'It hides in the coral by day. Switch to night to see it feed.' },
-  moray: { status: '', size: 'Most 0.6–1.5 m', diet: 'Fish, octopus and crabs', home: 'Tropical reefs worldwide',
+  moray: { sy: 2011, src: ['s82', 'iucn'], status: 'LC', size: 'Up to 2–3 m, by species', diet: 'Fish, octopus and crabs', home: 'Tropical reefs worldwide',
     facts: ['A second set of jaws in its throat shoots forward to grab prey and pull it down.',
       'It opens and closes its mouth all the time to pump water over its gills. It is breathing, not threatening.',
       'Some morays hunt with groupers, which signal where prey is hiding.'],
     here: 'Its head shows in a cave by day, mouth pumping. At night it hunts in the open.' },
-  octopus: { status: '', size: 'Arms up to 1 m across', diet: 'Crabs, shrimp and fish', home: 'Tropical reefs',
+  octopus: { sy: 2014, src: ['s83', 'wiki-octo', 'iucn'], status: 'LC', size: 'Arms up to 80 cm long', diet: 'Crabs, shrimp and fish', home: 'Tropical reefs',
     facts: ['It changes colour and skin texture in a fraction of a second, using thousands of colour cells worked directly by its nerves.',
       'When startled it jets away and leaves a cloud of ink behind as a decoy.',
       'About two-thirds of its nerve cells are in its arms.'],
     here: 'It creeps over the reef matching the rock. Tap near it and it flashes pale, inks and jets away.' },
-  lobster: { status: '', size: 'Up to 60 cm', diet: 'Snails, clams, crabs and urchins', home: 'Caribbean & W. Atlantic',
+  lobster: { sy: 2009, src: ['s84', 'iucn'], status: 'DD', size: 'Up to 45 cm', diet: 'Snails, clams, crabs and urchins', home: 'Caribbean & W. Atlantic',
     facts: ['It has no claws. It defends itself with its spiny antennae and makes a loud rasp by rubbing their bases.',
       'In autumn, long lines of lobsters march single file to deeper water, each touching the one ahead.',
       'By day it hides in a crevice with only its antennae showing.'],
     here: 'By day only its antennae show from a crevice. At night it walks out over the sand.' },
-  sealion: { status: 'EN', size: 'Up to 2.5 m', diet: 'Sardines and other fish', home: 'Galápagos Islands',
+  sealion: { sy: 2015, src: ['s85', 'iucn', 'riofrio17'], status: 'EN', size: 'Up to 2.5 m', diet: 'Sardines and other fish', home: 'Galápagos Islands',
     facts: ['It lives almost only in the Galápagos.',
       'Underwater it flies with its long front flippers and is famously playful with divers.',
       'Numbers have fallen by about half since the 1970s, and El Niño years, when fish are scarce, hit it hardest.'],
     here: 'It swoops through, sometimes turning a playful loop.' },
-  hammer: { status: 'CR', size: 'Up to 4 m', diet: 'Fish and squid', home: 'Warm coasts worldwide',
+  hammer: { sy: 2018, src: ['s86', 'iucn'], status: 'CR', size: 'Up to 4 m', diet: 'Fish and squid', home: 'Warm coasts worldwide',
     facts: ['By day large schools gather around islands and seamounts such as the Galápagos. At night they split up to hunt alone.',
       'The wide head spreads out sensors that pick up the tiny electric fields of hidden prey.',
       'It is Critically Endangered, mostly because of fishing for its fins.'],
@@ -4379,12 +4667,8 @@ Object.assign(FACTS, {
 const REGION_NOTES = {
   hawaii: { turtle: 'In Hawaiʻi it is called honu, and it often hauls out to bask on beaches, which green turtles rarely do elsewhere.' },
 };
-
-// ───────────────────────────────────────────── your local reef: pick or locate
-const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-// ── reef life cards: tap a coral, sponge, sea fan or urchin
 const REEF_NAMES = {
-  branch: ['Branching coral', 'Acropora & Pocillopora'], stag: ['Staghorn coral', 'Acropora'], table: ['Table coral', 'Acropora hyacinthus'],
+  branch: ['Branching coral', 'Acropora & Pocillopora'], stag: ['Staghorn coral', 'Acropora'], table: ['Table coral', 'Acropora, table-forming'],
   elkhorn: ['Elkhorn coral', 'Acropora palmata'], massive: ['Boulder coral', 'Porites'], brain: ['Brain coral', 'Platygyra & Diploria'],
   plate: ['Plate coral', 'Montipora'], soft: ['Soft coral', 'Octocorallia'], leather: ['Leather coral', 'Sarcophyton'],
   fan: ['Sea fan', 'Gorgoniidae & kin'], rod: ['Sea rod', 'Plexaura & kin'], barrel: ['Giant barrel sponge', 'Xestospongia muta'],
@@ -4394,108 +4678,111 @@ const REEF_NAMES = {
 };
 const RB = 'Reef builder', RL = 'Reef life', ZOOX = 'Sugars from algae in its tissue; plankton at night';
 const REEF_FACTS = {
-  branch: { role: RB, size: 'Colonies to 2 m', diet: ZOOX, home: 'Tropical reefs',
+  branch: { src: ['s87'], role: RB, size: 'Colonies to 2 m', diet: ZOOX, home: 'Tropical reefs',
     facts: ['A coral is a colony of tiny animals called polyps, each a few millimetres across, all sharing one limestone skeleton.',
       'Algae called zooxanthellae live inside its tissue and make food from sunlight. They give the coral most of its energy and its colour.',
       'Branching corals grow fast, and their branches are a hiding place for small fish.'],
     here: 'Chromis and other small fish dive into the branches when you startle them.' },
-  stag: { role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Tropical reefs',
-    facts: ['It can grow 10–20 cm a year, one of the fastest of all corals.',
+  stag: { sy: 2008, src: ['noaa-stag', 'iucn'], role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Tropical reefs',
+    facts: ['It can grow up to 20 cm a year, one of the fastest of all corals.',
       'Broken branches can reattach and grow into new colonies. Coral gardeners use this to grow fragments in nurseries and replant damaged reefs.',
       'In the Caribbean, staghorn has lost most of its cover since the 1970s and is now Critically Endangered.'],
     here: 'Small fish shelter in its branches, and sleep there at night.' },
-  table: { role: RB, size: 'Up to 3 m across', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
+  table: { sy: 2024, src: ['s88', 'iucn'], role: RB, size: 'Up to 3 m across', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
     facts: ['Its flat top spreads wide to catch the light, and fish shelter in the shade underneath.',
       'It is among the first corals to bleach when the water gets too warm.',
       'Each table grows from a single short stalk.'],
     here: 'Fish hang in the shade under its plate.' },
-  elkhorn: { role: RB, status: 'CR', size: 'Colonies to 4 m across', diet: ZOOX, home: 'Caribbean & W. Atlantic',
+  elkhorn: { sy: 2021, src: ['noaa-elk', 'iucn'], role: RB, status: 'CR', size: 'Colonies to 4 m across', diet: ZOOX, home: 'Caribbean & W. Atlantic',
     facts: ['Its thick, flat branches once formed the shallow crest of most Caribbean reefs, breaking waves before they reached the shore.',
       'Disease, bleaching and storms have killed most of it since the 1980s. It is Critically Endangered.',
       'Its branches can grow 5–10 cm a year.'],
     here: 'It grows on the shallow reef, branches turned into the swell.' },
-  massive: { role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Tropical reefs',
+  massive: { src: ['s89'], role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Tropical reefs',
     facts: ['Boulder corals grow only about a centimetre a year, so a big one can be centuries old.',
       'Like tree rings, yearly bands in its skeleton record the sea temperatures of the past.',
       'Christmas tree worms often live in its surface.'],
     here: 'A slow-growing dome, pitted with polyps.' },
-  brain: { role: RB, size: 'Up to 2 m across', diet: ZOOX, home: 'Tropical reefs',
+  brain: { src: ['s90'], role: RB, size: 'Up to 2 m across', diet: ZOOX, home: 'Tropical reefs',
     facts: ['Its winding valleys are rows of polyps that share a long, continuous groove.',
       'At night tentacles reach out of the grooves to catch plankton.',
       'Brain corals grow slowly and can live for hundreds of years.'],
     here: 'Tap the water at night and its polyps are out feeding.' },
-  plate: { role: RB, size: 'Whorls several metres across', diet: ZOOX, home: 'Indo-Pacific reefs',
+  plate: { src: ['s91'], role: RB, size: 'Whorls several metres across', diet: ZOOX, home: 'Indo-Pacific reefs',
     facts: ['Corals in dimmer water often grow flat, like solar panels, to catch more light.',
       'Its plates overlap in whorls that can cover large areas of the slope.',
       'Its polyps are tiny, so the surface looks almost smooth.'],
     here: 'Thin plates layered like a stack of dishes.' },
-  soft: { role: RL, size: 'Up to 1 m', diet: 'Plankton; some also get sugars from algae', home: 'Tropical reefs',
+  soft: { src: [], role: RL, size: 'Up to 1 m', diet: 'Plankton; some also get sugars from algae', home: 'Tropical reefs',
     facts: ['Soft corals have no stony skeleton. Tiny limestone spikes called sclerites stiffen their tissue.',
       'Each polyp has eight feathery tentacles, which is why they are called octocorals.',
       'The bright red and purple soft corals of the Red Sea have no algae and feed only on what the current brings.'],
     here: 'It sways in the current with its polyps open.' },
-  leather: { role: RL, size: 'Up to 1 m', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
+  leather: { src: ['s92'], role: RL, size: 'Up to 1 m', diet: ZOOX, home: 'Indo-Pacific & Red Sea reefs',
     facts: ['When its polyps are pulled in, its cap looks as smooth as leather. When they open, it turns fuzzy.',
       'It keeps other corals at a distance with toxic chemicals.',
       'Like stony corals, it gets much of its food from algae living in its tissue.'],
     here: 'A fleshy mushroom cap among the stony corals.' },
-  fan: { role: RL, size: 'Over 1 m across', diet: 'Plankton', home: 'Tropical reefs',
+  fan: { src: ['s93'], role: RL, size: 'Over 1 m across', diet: 'Plankton', home: 'Tropical reefs',
     facts: ['A sea fan is a colony of polyps on a flexible mesh. It grows across the current so its polyps can catch passing plankton.',
-      'Its skeleton is made of a tough protein called gorgonin, not limestone.',
+      'Its skeleton is mostly a tough, bendy protein called gorgonin, not solid limestone.',
       'On some Indo-Pacific fans live pygmy seahorses, which match the fan’s colour and bumps.'],
     here: 'It stands across the current on the reef wall.' },
-  rod: { role: RL, size: 'Up to 2 m tall', diet: 'Plankton; sugars from algae', home: 'Caribbean & W. Atlantic',
+  rod: { src: ['s94', 'lasker20'], role: RL, size: 'Up to 2 m tall', diet: 'Plankton; sugars from algae', home: 'Caribbean & W. Atlantic',
     facts: ['Sea rods and sea plumes are soft corals that make Caribbean reefs look like underwater forests.',
       'They bend with the surge instead of resisting it.',
       'They have held up better than stony corals as Caribbean reefs have changed.'],
     here: 'Its branches sway in the surge.' },
-  barrel: { role: RL, size: 'Taller than a person', diet: 'Bacteria filtered from the water', home: 'Caribbean & W. Atlantic',
+  barrel: { src: ['s95', 'mcmurray08'], role: RL, size: 'Up to 1.8 m across', diet: 'Bacteria filtered from the water', home: 'Caribbean & W. Atlantic',
     facts: ['Sponges are animals, among the simplest there are. They have no organs, only cells that pump water through their bodies to filter food.',
       'Some giant barrel sponges are thought to be more than 2,000 years old, earning them the name redwoods of the reef.',
       'Water leaves through the big opening at the top.'],
     here: 'A huge barrel on the reef, quietly pumping water.' },
-  tube: { role: RL, size: 'Up to 1.5 m', diet: 'Bacteria filtered from the water', home: 'Tropical reefs',
+  tube: { src: [], role: RL, size: 'Up to 1.5 m', diet: 'Bacteria filtered from the water', home: 'Tropical reefs',
     facts: ['Sponges draw water in through tiny pores and push it out through the opening at the top, eating bacteria on the way.',
       'Many make chemicals that taste bad to fish, and some of these have been developed into medicines.',
       'Hawksbill turtles eat sponges, glassy spikes and all.'],
     here: 'Tubes of sponge rising from the reef.' },
-  urchin: { role: RL, size: 'Spines to 30 cm', diet: 'Algae', home: 'Reefs worldwide',
+  urchin: { src: ['s96', 'lessios84'], role: RL, size: 'Spines to 30 cm', diet: 'Algae', home: 'Reefs worldwide',
     facts: ['It scrapes algae off the rock with five teeth set in a ring, a mouth known as Aristotle’s lantern.',
       'By keeping seaweed down, urchins leave space for young corals to settle.',
       'In 1983 a disease killed almost all the long-spined urchins in the Caribbean, and seaweed took over many reefs.'],
     here: 'It grazes the rock among the corals.' },
-  lobe: { role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Pacific reefs',
-    facts: ['It is the main reef builder in Hawaiʻi, growing in big rounded lobes and boulders.',
+  lobe: { sy: 2023, src: ['s89', 'iucn'], status: 'LC', role: RB, size: 'Boulders several metres across', diet: ZOOX, home: 'Pacific reefs',
+    facts: ['It is the most common coral in Hawaiʻi, growing in big rounded lobes and boulders.',
       'It grows about a centimetre a year, so a large colony can be centuries old.',
       'Parrotfish bite it and leave pale scrape marks.'],
     here: 'Big rounded lobes of living rock.' },
-  cauli: { role: RB, size: 'Heads to 60 cm', diet: ZOOX, home: 'Indo-Pacific, including Hawaiʻi',
+  cauli: { sy: 2023, src: ['s97', 'iucn'], status: 'EN', role: RB, size: 'Heads to 60 cm', diet: ZOOX, home: 'Indo-Pacific, including Hawaiʻi',
     facts: ['It is one of the first corals to settle on new lava flows in Hawaiʻi.',
       'Small guard crabs live between its branches and fend off coral-eating sea stars.',
       'Hawkfish perch on its knobbly heads to watch for prey.'],
     here: 'Knobbly heads dotted over the reef.' },
-  pencil: { role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Hawaiʻi only',
+  pencil: { sy: 2023, src: ['s98', 'iucn'], status: 'LC', role: RB, size: 'Thickets many metres across', diet: ZOOX, home: 'Hawaiʻi',
     facts: ['It grows in dense thickets of finger-thick branches in calm Hawaiian bays.',
-      'It is found only in Hawaiʻi.',
       'Its thickets are a nursery for young fish.'],
     here: 'A thicket of finger-thick branches.' },
-  algae: { role: RL, size: 'Up to 1 m', diet: 'Sunlight and nutrients from the water', home: 'Reefs worldwide',
+  algae: { src: [], role: RL, size: 'Up to 1 m', diet: 'Sunlight and nutrients from the water', home: 'Reefs worldwide',
     facts: ['Seaweeds are algae. They have no roots and take their nutrients straight from the water.',
       'On the cool, nutrient-rich rocky reefs of the Eastern Pacific, seaweeds grow alongside the corals.',
       'Too much seaweed smothers corals, which is why grazers such as parrotfish, tangs and urchins matter so much.'],
     here: 'It sways on the rocks and is grazed by tangs and damselfish.' },
-  polyp: { role: RL, size: 'Cups about 1 cm across', diet: 'Plankton', home: 'Eastern Pacific & Indo-Pacific',
+  polyp: { src: ['s99'], role: RL, size: 'Cups about 1 cm across', diet: 'Plankton', home: 'Eastern Pacific & Indo-Pacific',
     facts: ['It has no algae in its tissue, so it can live in caves and on shaded walls where other corals cannot.',
       'At night its yellow tentacles open to catch plankton.',
       'Carried on ships and oil rigs, it has spread into the Atlantic, where it crowds out native corals.'],
     here: 'Clusters of orange cups on the rock.' },
 };
+
+// ───────────────────────────────────────────── your local reef: pick or locate
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+// ── reef life cards: tap a coral, sponge, sea fan or urchin
 for (const t in REEF_NAMES) { VNAMES['reef-' + t] = REEF_NAMES[t]; FACTS['reef-' + t] = Object.assign({ status: '' }, REEF_FACTS[t]); }
 const isReef = k => !!k && k.startsWith('reef-');
 const reefObj = d => d.obj || (d.obj = { reef: true, key: 'reef-' + d.ty, x: d.x, y: d.y, z: d.fog * DEPTH, s: d.s });
 function reefHit(x, y, pad = 0) {
-  for (let i = coralDraws.length - 1; i >= 0; i--) {
-    const d = coralDraws[i]; if (!REEF_NAMES[d.ty]) continue;
+  for (let pass = 0; pass < 2; pass++) for (let i = coralDraws.length - 1; i >= 0; i--) {   // the tall form's corals first: they stand in front
+    const d = coralDraws[i]; if (!REEF_NAMES[d.ty] || !!d.h !== !pass) continue;
     const wide = d.ty === 'table' || d.ty === 'plate' || d.ty === 'massive' || d.ty === 'lobe' || d.ty === 'elkhorn', tall = d.ty === 'fan' || d.ty === 'rod' || d.ty === 'algae' || d.ty === 'tube' || d.ty === 'barrel' || d.ty === 'soft';
     const w = (wide ? 44 : 26) * d.s + pad, h = (tall ? 80 : 44) * d.s + pad;
     if (Math.abs(x - d.x) < w && y < d.y + 6 * d.s + pad && y > d.y - h) return reefObj(d);
@@ -4510,7 +4797,9 @@ function reefLive(k) {
 }
 
 // ── field logbook: creatures you have found by tapping them in the tank, kept on this device
-let LOG = {}; try { LOG = JSON.parse(store.get('reef.log') || '{}') || {}; } catch (e) { LOG = {}; }
+// only a map of region → list of names is kept; anything else saved under the key (an older shape, a bad write) is dropped
+const LOG = {};
+try { const o = JSON.parse(store.get('reef.log') || '{}'); if (o && typeof o === 'object' && !Array.isArray(o)) for (const id in o) if (Array.isArray(o[id])) LOG[id] = o[id].filter(k => typeof k === 'string'); } catch (e) {}
 function orderOf(R) {
   const SCH = new Set([R.school, ...(R.schools || [])]);
   const fk = Object.keys(R.fish).filter(k => k !== R.school && !SPECIES[k].nightOnly), nk = Object.keys(R.fish).filter(k => SPECIES[k].nightOnly);
@@ -4783,21 +5072,22 @@ window.addEventListener('keydown', e => { if (loaderOn() && loaderEl.classList.c
 glOK = initGL();
 // if the GPU drops the context, paint with the 2D fallback and pick the shader back up when it returns
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
-glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) { sizeGL(); uploadRock(); } });
+glc.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) { sizeGL(); uploadRock(); uploadHero(); } });
 let resizeT = 0, lastW = 0, lastH = 0;
 // ── dive conditions: depth, heat stress and what they do to the reef
 const DIVE = { depth: 8, deep: false, light: false, heat: 0, bleach: 0, mort: 0 };
 if (params.has('depth')) { DIVE.depth = clamp(+params.get('depth') || 8, 5, 60); DIVE.deep = DIVE.depth >= 25; $('#dDepth').value = DIVE.depth; }   // ?depth=40 starts on the deep reef
 let TINT = null, reefGen = 0;
 const MASKS = {}, NOBLEACH = new Set(['urchin', 'algae', 'barrel', 'tube', 'rod', 'fan', 'polyp']);
-function maskOf(name, tint) {
-  let m = MASKS[name];
-  if (m && m.gen === reefGen && m.c.width === Math.round(W)) return m.c;
-  m = MASKS[name] = { gen: reefGen, c: m ? m.c : document.createElement('canvas') };
-  m.c.width = Math.max(1, Math.round(W)); m.c.height = Math.max(1, Math.round(H));
-  const c = m.c.getContext('2d'); c.clearRect(0, 0, W, H);
+function maskOf(name, tint, hero) {
+  const bx = hero ? [HERO.x0, HERO.y0, HERO.w, HERO.h] : [0, 0, W, H], cw = Math.max(1, Math.round(bx[2] * RDPR)), key = name + (hero ? 'h' : '');
+  let m = MASKS[key];
+  if (m && m.gen === reefGen && m.c.width === cw) return m.c;
+  m = MASKS[key] = { gen: reefGen, c: m ? m.c : document.createElement('canvas') };
+  m.c.width = cw; m.c.height = Math.max(1, Math.round(bx[3] * RDPR));
+  const c = m.c.getContext('2d'); c.setTransform(RDPR, 0, 0, RDPR, -bx[0] * RDPR, -bx[1] * RDPR); c.clearRect(bx[0], bx[1], bx[2], bx[3]);
   for (const d of coralDraws) {
-    if (NOBLEACH.has(d.ty)) continue;
+    if (NOBLEACH.has(d.ty) || !!d.h !== !!hero) continue;
     TINT = tint; try { coralRaw(c, d.ty, d.x, d.y, d.s, d.fog, mulberry32(d.sd), d.dark); } finally { TINT = null; }
   }
   return m.c;
@@ -4820,9 +5110,10 @@ function updateDive(dt) {
   }
   diveNote();
 }
-function drawBleach() {
-  if (DIVE.bleach > .01) { ctx.globalAlpha = DIVE.bleach * .88 * (1 - NIGHT * .6); ctx.drawImage(maskOf('w', [238, 238, 230]), 0, 0, W, H); }
-  if (DIVE.mort > .01) { ctx.globalAlpha = DIVE.mort * .92 * (1 - NIGHT * .5); ctx.drawImage(maskOf('d', [116, 108, 88]), 0, 0, W, H); }
+function drawBleach(hero) {
+  const b = hero ? [HERO.x0, HERO.y0, HERO.w, HERO.h] : [0, 0, W, H];
+  if (DIVE.bleach > .01) { ctx.globalAlpha = DIVE.bleach * .88 * (1 - NIGHT * .6); ctx.drawImage(maskOf('w', [238, 238, 230], hero), b[0], b[1], b[2], b[3]); }
+  if (DIVE.mort > .01) { ctx.globalAlpha = DIVE.mort * .92 * (1 - NIGHT * .5); ctx.drawImage(maskOf('d', [116, 108, 88], hero), b[0], b[1], b[2], b[3]); }
   ctx.globalAlpha = 1;
 }
 // water filters light: red is gone within the first few metres, then orange and yellow, leaving blue
@@ -4850,12 +5141,14 @@ function diveNote() {
     : d < 35 ? 'Orange and yellow are going too. Corals spread out flat to catch what light is left.'
     : 'Almost only blue and green reach this deep. Turn on the dive light to see true colours.';
   const rec = h < 4 && (DIVE.bleach > .05 || DIVE.mort > .05);
-  $('#dHeatN').textContent = rec ? (DIVE.mort > .05 ? 'Recovering. Real reefs need about 10 to 15 years to regrow after a die-off; here the years pass in seconds.' : 'Cooling down. Corals that bleached but survived take back their algae over weeks to months.')
-    : h < 1 ? 'Normal summer water. Heat stress counts every week the sea stays at least 1 °C above its usual summer maximum.'
-    : h < 4 ? `Bleaching watch. For example, ${(h / 4).toFixed(1).replace('.0', '')} °C too warm for 4 weeks.`
-    : h < 8 ? 'Alert level 1: significant bleaching likely. Corals expel the algae that feed and colour them, and turn white.'
-    : h < 12 ? 'Alert level 2: severe bleaching, and corals start to die. Algae grow over the dead skeletons and fish move away.'
-    : 'Alert level 3: reef-wide coral death likely. The reef goes quiet.';
+  // NOAA Coral Reef Watch: 1 °C above the usual summer maximum for one week is one degree heating week (°C-week)
+  $('#dHeatN').textContent = rec ? (DIVE.mort > .05 ? 'Recovering. A real reef needs many years to regrow after a die-off, and severe bleachings now come about every six years. Here the years pass in seconds.' : 'Cooling down. Corals that bleached but survived take back their algae over weeks to months.')
+    : h <= 0 ? 'Normal summer water. Heat stress counts every week the sea stays at least 1 °C above its usual summer maximum.'
+    : h < 4 ? `Bleaching warning: heat is building. That is like the sea staying 1 °C above its usual summer maximum for ${h} week${h === 1 ? '' : 's'}.`
+    : h < 8 ? 'Alert level 1: reef-wide bleaching likely. Corals expel the algae that feed and colour them, and turn white.'
+    : h < 12 ? 'Alert level 2: bleaching, and the most heat-sensitive corals die. Algae grow over the dead skeletons and fish move away.'
+    : h < 16 ? 'Alert level 3: many kinds of coral die. The reef goes quiet.'
+    : 'Alert level 4: most of the corals die.';
 }
 const diveEl = $('#dive'), diveOpen = () => diveEl.classList.contains('open');
 function openDive() { closeInfo(); closeWhere(); closeCard(); closeFood(); diveEl.classList.add('open'); diveEl.setAttribute('aria-hidden', 'false'); $('#bDive').setAttribute('aria-pressed', 'true'); diveNote(); wake(); }
@@ -4947,37 +5240,45 @@ function webText(k) {
 
 // ── spot-it challenges
 const QUESTS = [
-  { q: 'Find a fish that can change from female to male', a: ['anthias', 'anthiasM', 'parrot', 'rusty', 'stoplight', 'saddle', 'cleaner', 'cleanerH', 'rainbow', 'lamarck', 'zebraangel', 'maskedangel'] },
-  { q: 'Find a fish from the twilight zone, below 25 m', a: ['firefish', 'lamarck', 'zebraangel', 'maskedangel', 'bandit', 'candy', 'blackcap', 'batfish'], hint: 'open Dive (D) and go deeper' },
-  { q: 'Find a fish that changes from male to female', a: ['clown', 'redclown'] },
-  { q: 'Who cleans the other fish?', a: ['cleaner', 'cleanerH', 'goby', 'barber'] },
-  { q: 'Find a fish that sleeps in a bubble of mucus', a: ['parrot', 'rusty', 'stoplight'], hint: 'Try night mode' },
-  { q: 'Find an animal that is not a fish', a: ['turtle', 'octopus', 'lobster', 'sealion', 'jelly', 'anemone', 'magnifica', 'condy'] },
-  { q: 'Find a fish that swims with its fins, not its tail', a: ['picasso', 'arabpicasso', 'humu', 'puffer'] },
-  { q: 'Find a fish with no swim bladder', a: ['hawkfish', 'shark', 'whitetip', 'reefshark', 'hammer', 'ray', 'rayO', 'rayP'] },
-  { q: 'Find an animal with blue blood', a: ['octopus', 'lobster'] },
-  { q: 'Find Hawaiʻi’s state fish', a: ['humu'] },
-  { q: 'Find a fish that lives nowhere but Hawaiʻi', a: ['cleanerH', 'saddle', 'milletseed'] },
-  { q: 'Find a fish that lives inside an anemone', a: ['clown', 'redclown'] },
-  { q: 'Find a fish that hunts at night', a: ['squirrel', 'soldier', 'cardinal', 'moray', 'frgrunt'], hint: 'Switch to night' },
-  { q: 'Find something that builds the reef', a: ['reef-branch', 'reef-stag', 'reef-table', 'reef-elkhorn', 'reef-massive', 'reef-brain', 'reef-plate', 'reef-lobe', 'reef-cauli', 'reef-pencil'] },
-  { q: 'Find an animal that looks like a plant', a: ['reef-barrel', 'reef-tube', 'reef-fan', 'reef-rod', 'reef-soft', 'reef-leather', 'anemone', 'magnifica', 'condy'] },
+  { q: 'Find a fish that can change from female to male', a: ['anthias', 'anthiasM', 'parrot', 'rusty', 'stoplight', 'saddle', 'cleaner', 'cleanerH', 'rainbow', 'lamarck', 'zebraangel', 'maskedangel'], clue: 'Wrasses and parrotfish start life as females.' },
+  { q: 'Find a fish from the twilight zone, below 25 m', a: ['firefish', 'lamarck', 'zebraangel', 'maskedangel', 'bandit', 'candy', 'blackcap', 'batfish'], hint: 'open Depth and heat (D) and go deeper', clue: 'Open Depth and heat and dive below 25 m.' },
+  { q: 'Find a fish that changes from male to female', a: ['clown', 'redclown'], clue: 'It lives in the anemone.' },
+  { q: 'Who cleans the other fish?', a: ['cleaner', 'cleanerH', 'goby', 'barber'], clue: 'Look for a small fish picking at a bigger one.' },
+  { q: 'Find a fish that sleeps in a bubble of mucus', a: ['parrot', 'rusty', 'stoplight'], hint: 'try night', clue: 'Parrotfish do this.' },
+  { q: 'Find an animal that is not a fish', a: ['turtle', 'octopus', 'lobster', 'sealion', 'jelly', 'anemone', 'magnifica', 'condy', ...Object.keys(REEF_NAMES).filter(t => t !== 'algae').map(t => 'reef-' + t)], clue: 'Corals, sponges and urchins are animals too.' },
+  { q: 'Find a fish that swims by waving the fins on its back and belly', a: ['picasso', 'arabpicasso', 'humu', 'puffer'], clue: 'Look for a triggerfish: its body stays stiff while two fins ripple.' },
+  { q: 'Find a fish with no swim bladder', a: ['hawkfish', 'shark', 'whitetip', 'reefshark', 'hammer', 'ray', 'rayO', 'rayP'], clue: 'Sharks and rays have none, nor does the hawkfish that perches on coral.' },
+  { q: 'Find an animal with blue blood', a: ['octopus', 'lobster'], clue: 'It isn’t a fish. It has eight arms, or ten legs.' },
+  { q: 'Find Hawaiʻi’s state fish', a: ['humu'], clue: 'It is a triggerfish with a very long Hawaiian name.' },
+  { q: 'Find a fish found only around Hawaiʻi and a few nearby atolls', a: ['cleanerH', 'saddle', 'milletseed'], clue: 'Tap fish and read where each one lives.' },
+  { q: 'Find a fish that lives inside an anemone', a: ['clown', 'redclown'], clue: 'Look among the anemone’s tentacles.' },
+  { q: 'Find a fish that hunts at night', a: ['squirrel', 'soldier', 'cardinal', 'moray', 'frgrunt'], hint: 'switch to night', clue: 'Big-eyed red fish come out after dark.' },
+  { q: 'Find something that builds the reef', a: ['reef-branch', 'reef-stag', 'reef-table', 'reef-elkhorn', 'reef-massive', 'reef-brain', 'reef-plate', 'reef-lobe', 'reef-cauli', 'reef-pencil'], clue: 'Tap a hard, stony coral.' },
+  { q: 'Find an animal that looks like a plant', a: ['reef-barrel', 'reef-tube', 'reef-fan', 'reef-rod', 'reef-soft', 'reef-leather', 'anemone', 'magnifica', 'condy'], clue: 'Sponges, sea fans and soft corals are animals.' },
 ];
-const quest = { on: false, i: -1 }, questEl = $('#quest');
+// Spot it sits bottom left, in the goal-line place; a wrong tap gets a clue, never a buzzer
+const quest = { on: false, i: -1, miss: 0 }, questEl = $('#quest');
 function questPool() { const here = new Set([...ORDER, ...reefKeys()]); return QUESTS.map((q, i) => i).filter(i => QUESTS[i].a.some(k => here.has(k))); }
+function questHTML(extra) { const Q = QUESTS[quest.i]; return `<span>Spot it</span><div>${Q.q}${Q.hint ? ` <i>· ${Q.hint}</i>` : ''}${extra || ''}</div><button aria-label="Skip this one">›</button><button aria-label="Stop Spot it">×</button>`; }
+function questDraw(extra) {
+  questEl.innerHTML = questHTML(extra);
+  questEl.querySelectorAll('button')[0].onclick = nextQuest; questEl.querySelectorAll('button')[1].onclick = stopQuest;
+}
 function nextQuest() {
   const pool = questPool(); if (!pool.length) return stopQuest();
-  quest.on = true; quest.i = pool[(pool.indexOf(quest.i) + 1) % pool.length];
-  const Q = QUESTS[quest.i]; questEl.innerHTML = `<span>Spot it</span><div>${Q.q}${Q.hint ? ` <i>· ${Q.hint}</i>` : ''}</div><button aria-label="Skip">›</button><button aria-label="Stop">×</button>`;
-  questEl.classList.add('on');
-  questEl.querySelectorAll('button')[0].onclick = nextQuest; questEl.querySelectorAll('button')[1].onclick = stopQuest;
+  quest.on = true; quest.miss = 0; quest.i = pool[(pool.indexOf(quest.i) + 1) % pool.length];
+  questDraw(); questEl.classList.add('on'); document.body.classList.add('started');
 }
 function stopQuest() { quest.on = false; questEl.classList.remove('on'); }
 function checkQuest(k) {
   if (!quest.on || quest.i < 0) return;
-  if (QUESTS[quest.i].a.includes(k)) { toastMsg(`Spot on · ${(nameOf(k) || [k])[0]}`); sfxBloop(.07, W / 2); setTimeout(() => sfxBloop(.05, W / 2), 130); questEl.classList.remove('on'); setTimeout(nextQuest, 2200); }
+  const Q = QUESTS[quest.i], nm = (nameOf(k) || [k])[0];
+  if (Q.a.includes(k)) {
+    questDraw(`<br><b class="ok">Yes · ${nm}</b>`); sfxBloop(.07, W / 2); setTimeout(() => sfxBloop(.05, W / 2), 130);
+    const i = quest.i; setTimeout(() => { if (quest.on && quest.i === i) nextQuest(); }, 2600);
+  } else { quest.miss++; questDraw(`<br><b class="no">Not the ${nm.toLowerCase()}.</b> ${Q.clue}`); }
 }
-$('#dQuest').onclick = () => { closeDive(); nextQuest(); };
+$('#bQuest').onclick = () => { closeDive(); closeCard(); quest.on ? stopQuest() : nextQuest(); };
 
 // ── a small world map in the region chooser
 let userLL = null;
@@ -5051,7 +5352,7 @@ function boot() {
   rebuild(true);
   if (params.has('visitor')) setTimeout(() => spawnVisitor(params.get('visitor') || undefined), 600);
   wake();
-  requestAnimationFrame(t => { last = t; frame(t); });
+  requestAnimationFrame(t => { last = t; frame(t); if (window.__reefBoot) window.__reefBoot(); });
   if (useLoader) {
     const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
     Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]).then(() => loaderDone(2600));
