@@ -363,6 +363,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <li><b>The land</b> is grown from a seed: fields, hedges, woods, a river and a village, with each plant of the region in its own place, flowering in its own months. It is shaded as land looks from the air: the lie of the ground lit from the north-west, tree crowns in the woods and hedgerows with their shadows, drill rows and mown stripes at each field's own angle, and orchard trees in rows.</li>
     <li><b>The wild bees</b> are sculpted the same way as the honey bees, from each species' own shape, size, hair, bands, metal sheen and wing tint, and drawn at their true lengths against the honey bee.</li>
     <li><b>Sound</b> is made live with Web Audio, and nothing plays on its own. While your finger is on the hive you hear the colony's wingbeats, a warm low hum with soft upper partials between about 460 and 930 Hz whose levels and pitch wander on their own, so it never loops. Everything else is played once, when it happens: the whirr of wings when the foragers you sent leave and come home, the plain 200–300 Hz buzz of a waggle run when you look close, the rising hum while you hold the cluster, the fanning while you hold the nectar, the workers' piping before the swarm, the new queen's toot and the quacks that answer it, and a soft bell for each step done.</li>
+    <li><b>Touch.</b> On a phone you can feel the hum: while your finger stays on the hive it thrums softly, about five or six times a second, a little quicker when the colony is busy. Touch feedback, in the Menu, turns it off.</li>
   </ul>
   <h3>What's true here</h3>
   <ul>
@@ -2478,12 +2479,13 @@ const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: nul
   }
   S.unlock = () => { if (!S.want) return; init(); if (!S.ctx) return; if (S.ctx.state !== 'running') S.ctx.resume().catch(() => {}); if (!S.on) { S.on = true; note('the colony hum begins (the one bed)'); S.master.gain.setTargetAtTime(.9, S.ctx.currentTime, .6); uiSound(); } };
   S.toggle = () => { S.want = !S.want; try { localStorage.setItem('dailies-sound', S.want ? 'on' : 'off'); } catch (e) {} if (S.want) S.unlock(); else if (S.ctx) { S.on = false; S.master.gain.setTargetAtTime(0, S.ctx.currentTime, .15); } uiSound(); toastMsg(S.want ? 'Sound on' : 'Sound off', true); };
+  // how busy the colony sounds, and whether the hum is under a finger: the hum only while a finger (or Just watch's) is on the hive; turning a dial only ticks
   S.tick = dt => {
+    S.boost = Math.max(0, S.boost - dt * .12);   // the swarm's lift fades with sound off too: the thrum follows it
     if (!S.on || !S.ctx) return; const c = S.ctx, t = c.currentTime;
-    const win = winterMode(), act = win ? .3 + .5 * WARM.heat : isNight() ? .45 : .6 + .3 * PR.nectar + Math.min(.25, FLY.length * .006);
-    S.boost = Math.max(0, S.boost - dt * .12);
+    const win = winterMode(), act = humAct();
     const zoom = clamp(cam.s / home.s, 1, 4), near = .8 + .2 * zoom;
-    const dial = gest && (gest.type === 'year' || gest.type === 'sun' || gest.type === 'lab' && !LAB.hum), touch = (ptrs.size > 0 && !dial) || GH.down;   // the hum only while a finger (or Just watch's) is on the hive; turning a dial only ticks
+    const touch = humTouch(true);
     S.humG.gain.setTargetAtTime(touch ? (.075 + .075 * act + .08 * S.boost) * near : 0, t, touch ? .2 : .7);
     // each wing's level and pitch wander on their own, never on a cycle, so the hum never loops
     for (const v of S.drift) { v.t -= dt; if (v.t <= 0) { v.t = 1.2 + Math.random() * 3.4; v.g.setTargetAtTime(v.a * (1 - v.k + Math.random() * v.k * 2), t, .9 + Math.random() * 1.5); v.d.setTargetAtTime((Math.random() - .5) * 14, t, 2.5); } }
@@ -2513,6 +2515,8 @@ const S = { ctx: null, on: false, want: true, master: null, dest: null, hum: nul
   S.toot = () => { note('a new queen toots; quacks answer'); pipe(380, 440, 1, .03, 0); for (let i = 0; i < 4; i++) pipe(400, 440, .25, .026, 1.18 + i * .36); for (let i = 0; i < 3; i++) pipe(270, 300, .15, .016, 3 + i * .24); };
   return S;
 })();
+function humAct() { return winterMode() ? .3 + .5 * WARM.heat : isNight() ? .45 : .6 + .3 * PR.nectar + Math.min(.25, FLY.length * .006); }
+function humTouch(ghost) { const dial = gest && (gest.type === 'year' || gest.type === 'sun' || gest.type === 'lab' && !LAB.hum); return (ptrs.size > 0 && !dial) || !!(ghost && GH.down); }
 function uiSound() { const b = $('#bSound'); b.setAttribute('aria-pressed', sound.want); b.querySelector('.w').style.display = sound.want ? '' : 'none'; b.querySelector('.x').style.display = sound.want ? 'none' : ''; }
 
 // ───────────────────────────────────────────── touch you can feel: a soft tick on a tap
@@ -2527,6 +2531,30 @@ function hpInit() {
 }
 function hpUI() { const b = $('#bFeel'); if (b) b.setAttribute('aria-pressed', HP.on); }
 function feel(k = 'tap') { if (!HP.can || !HP.on || document.hidden) return; const t = performance.now(); if (t - HP.t < 55) return; HP.t = t; if (HP.can === 'buzz') { try { navigator.vibrate(BUZZ[k] || 10); } catch (e) {} } else if (HP.lb) HP.lb.click(); }
+// the hum you can feel: while the hum sounds under a real finger, a soft, even thrum, like a hive under your palm.
+// About 5–6 pulses a second at rest, a little quicker and firmer when the colony is busier (fanning, the dance, the swarm).
+// Driven by the frame loop, never a timer, so it stops on the first frame without a finger. After 20 s it eases to one a second.
+const TH = { on: false, t0: 0, next: 0, last: -1e9, n: 0, log: null, stale: false };
+function thrum() {
+  if (!ptrs.size) TH.stale = false;
+  const go = HP.can && HP.on && !document.hidden && !TH.stale && !WATCH && ptrs.size > 0 && humTouch(false);
+  if (!go) { if (TH.on) { TH.on = false; if (HP.can === 'buzz' && performance.now() - TH.last < 20 && HP.t < TH.last) try { navigator.vibrate(0); } catch (e) {} } return; }   // cut only a pulse of its own, never a tick for a tap
+  const t = performance.now();
+  if (!TH.on) { TH.on = true; TH.t0 = t; TH.next = t + 160; return; }   // a tap stays a tap: the thrum starts once the finger stays
+  if (t < TH.next) return;
+  const run = LAB.on && LAB.hum && isStep('l-dance'), fan = FAN.hold || LAB.on && LAB.hum && isStep('l-fan');
+  const busy = clamp((humAct() - .45) / .6, 0, 1) * .6 + Math.min(1, sound.boost) * .7 + (fan || run ? .5 : 0) + (WARM.hold ? .3 : 0);
+  let rate = 5.2 + 1.6 * Math.min(1, busy), ms = Math.round(7 + 6 * Math.min(1, busy));
+  const k = clamp((t - TH.t0 - 20000) / 3000, 0, 1); rate = lerp(rate, 1, k); ms = Math.round(lerp(ms, 6, k));   // battery and comfort: after 20 s, one a second
+  rate = Math.min(rate, HP.can === 'switch' ? 7 : 8);
+  const per = 1000 / rate * (.94 + Math.random() * .12);   // a little uneven, as a living hive is
+  TH.next = t - TH.next > 2 * per ? t + per : TH.next + per;   // after a stall, start again rather than catch up in a burst
+  if (t - HP.t < 70) return;   // a tick for a tap goes first
+  TH.n++; TH.last = t; if (TH.log) TH.log.push([Math.round(t), ms, +rate.toFixed(2)]);
+  if (HP.can === 'buzz') { try { navigator.vibrate(ms); } catch (e) {} } else if (HP.lb) HP.lb.click();
+}
+// hidden, it stops at once, and a finger left behind by the page going away never thrums again: only a fresh touch does
+for (const ev of ['visibilitychange', 'pagehide']) addEventListener(ev, () => { if (ev !== 'visibilitychange' || document.hidden) { if (ptrs.size) TH.stale = true; const h = HP.on; HP.on = false; thrum(); HP.on = h; } });
 function hpToggle() { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} if (!HP.on && HP.can === 'buzz') navigator.vibrate(0); hpUI(); feel('good'); toastMsg(HP.on ? 'Touch feedback on' : 'Touch feedback off', true); }
 
 // ───────────────────────────────────────────── layout: the comb, the map, and the words round them
@@ -3460,7 +3488,7 @@ function frame(t) {
   playTick(dt);   // follow one bee, the wasp at the door, a drone fed (the play block)
   labTick(dt);    // the lab round
   HEATVIEW = 0;
-  sound.tick(dt);
+  sound.tick(dt); thrum();
   render(); labDraw(); drawOv(); updGauge();
   if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
   if (params.has('perf') && Math.floor(now * 2) !== Math.floor((now - dt) * 2)) toastMsg(`${perf.fps.toFixed(0)} fps · ${perf.r.toFixed(1)} ms · ${bees.length} bees · DPR ${DPR.toFixed(2)}`, true);
@@ -5145,6 +5173,7 @@ function boot() {
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); labTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, LAB, LABS, labStart, labSim: simYear, labTests: TESTS, nbAdd, get HOME() { return HOME; }, labDown, labMove, labUp, LFLY, TILT, isStep, beePic, labDraw, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
   window.__hive.dev = () => ({ gl, P, BEE, LIGHT, fullQuad, FR, ATL, clamp, LENS, openCard, cam, home, STEPS, W2S, FX, FY, WARM, FAN, FB, READ, WATCH, get fx() { return FX; }, userCam(v) { userCam = v; }, get map() { return [MAP.R, BIGMAP, PHONE, LAYMODE, GUIDE.on, READ.on]; }, MOOD, LAB, stepNow, get queen() { return queen; }, camWant, get uc() { return [userCam, PHONE, camT.on, camT.s]; }, get fy() { return FY; }, get watch() { return WATCH; } });   // the graphics, for checks
+  window.__hive.feel = { HP, TH, hpToggle, humAct, humTouch, get ptrs() { return ptrs.size; }, get gest() { return gest && gest.type; }, get FX() { return FX; }, get FY() { return FY; } };   // touch you can feel, for checks
   window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 try { boot(); } catch (e) { console.error(e); }   // the watchdog below offers a reload if it never got going
