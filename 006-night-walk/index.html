@@ -12,8 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#030605">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23030605'/%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff4d6'/%3E%3Cstop offset='.5' stop-color='%23c8a65a' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='40' fill='url(%23g)'/%3E%3Ccircle cx='40' cy='50' r='5' fill='%23ffd23a'/%3E%3Ccircle cx='60' cy='50' r='5' fill='%23ffd23a'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--ink:#eef0e4;--mute:rgba(238,240,228,.64);--glass:rgba(6,10,8,.6);--line:rgba(255,255,255,.15);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC','Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--warm:#ffd88a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -100,7 +99,7 @@ body.clean #star p{display:none}
 #card{position:fixed;top:calc(max(16px,env(safe-area-inset-top)) + 92px);width:min(360px,calc(100vw - 24px));max-height:calc(100% - 206px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:20px 22px 20px;border-radius:18px;background:rgba(5,9,7,.84);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:4;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .4s,transform .45s cubic-bezier(.2,.8,.2,1);font-size:13.5px;line-height:1.55;color:var(--mute);-webkit-user-select:text;user-select:text}
 #card.L{left:22px}#card.R{right:22px}
 #card.open{opacity:1;pointer-events:auto;transform:none}
-#card .x{all:unset;cursor:pointer;position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink);touch-action:manipulation}
+#card .x{all:unset;cursor:pointer;position:absolute;top:6px;right:6px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink);touch-action:manipulation}
 #card .x:hover{background:rgba(255,255,255,.1)}
 #card .x:focus-visible{outline:2px solid var(--warm)}
 #card .por{display:block;width:100%;height:150px;margin:-4px 0 8px;border-radius:12px;background:radial-gradient(closest-side,rgba(255,236,190,.16),rgba(255,236,190,0))}
@@ -115,18 +114,27 @@ body.clean #star p{display:none}
 #card dd{margin:0}
 #card .fact{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-family:var(--serif);font-size:17px;line-height:1.38;color:var(--ink)}
 #card .btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-#card .btns button{all:unset;cursor:pointer;font-size:12px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink);touch-action:manipulation}
+#card .btns button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-size:13px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);touch-action:manipulation}#card .btns button.go{background:#ffd88a;color:#1b1407;border-color:#ffd88a;font-weight:500}
 #card .btns button:hover{background:rgba(255,255,255,.08)}
 #card .btns button:focus-visible{outline:2px solid var(--warm)}
+/* folded, the card shows the picture, the name, one line and the fact; More opens the rest */
+#card .hd{display:flex;gap:12px;align-items:center;padding-right:34px}#card .hd>div{min-width:0}
+#card .hd .por{flex:none;width:112px;height:84px;margin:0}
+#card .more{display:none}#card.full .more{display:block}#card.full .fact{-webkit-line-clamp:unset}
+#card .fact{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+#card .st{margin-top:12px;font-size:12px;color:var(--mute)}#card .st b{color:var(--ink);font-weight:500}
+#card sup.sr,#glSay sup.sr{font-size:10px;color:var(--mute);vertical-align:3px;letter-spacing:.02em}
 @media (max-width:600px){
-  #card{left:10px!important;right:10px!important;width:auto;top:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:min(54%,460px);padding:16px 18px 18px;border-radius:18px}
-  #card .por{height:110px}#card h2{font-size:32px}
-  body.carding .cor{opacity:0!important;pointer-events:none!important}
+  #card{left:10px!important;right:10px!important;width:auto;top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 64px);max-height:34%;padding:12px 14px 12px;border-radius:18px;background:rgb(6,10,8)}
+  #card.full{max-height:62%}
+  #card .hd .por{width:92px;height:68px}#card h2{font-size:25px;line-height:.98}#card .sci{font-size:15px}#card .stamp{margin-bottom:4px;font-size:10px}#card .new{font-size:10px}
+  #card .meta{margin:4px 0 0;font-size:11.5px}#card .fact{margin-top:8px;padding-top:8px;font-size:15.5px;-webkit-line-clamp:3}#card .btns{position:sticky;bottom:-12px;z-index:1;margin:8px -14px -12px;padding:6px 14px 12px;gap:6px;background:linear-gradient(rgba(6,10,8,0),rgb(6,10,8) 6px)}#card .btns button{min-height:44px;padding:0 14px}
+  #card .now{margin:8px 0 2px}
 }
 /* the field journal */
 #journal{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);padding:max(28px,env(safe-area-inset-top)) 26px 48px;background:rgba(5,9,7,.92);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;z-index:5;color:var(--mute);font-size:13px}
 #journal.open{transform:none}
-#journal .close{all:unset;cursor:pointer;position:absolute;top:20px;right:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink);touch-action:manipulation}
+#journal .close{all:unset;cursor:pointer;position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink);touch-action:manipulation}
 #journal .close:hover{background:rgba(255,255,255,.1)}
 #journal .kick{font:400 12px/1 var(--fell);letter-spacing:.22em}
 #journal h2{font:400 52px/1 var(--serif);color:var(--ink);margin:.12em 0 .1em}
@@ -153,7 +161,7 @@ body.clean #star p{display:none}
 /* about */
 #info{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:rgba(5,9,7,.9);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute);z-index:6}
 #info.open{transform:none}
-#info .close{all:unset;cursor:pointer;position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+#info .close{all:unset;cursor:pointer;position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #info .close:hover{background:rgba(255,255,255,.1)}
 #info .no{font-size:11px;letter-spacing:.28em;text-transform:uppercase}
 #info h2{font-family:var(--serif);font-weight:400;font-size:56px;line-height:1;color:var(--ink);margin:.15em 0 .3em}
@@ -168,6 +176,29 @@ body.clean #star p{display:none}
 #info kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink)}
 #info a{color:var(--ink)}
 #info .close:focus-visible,#info a:focus-visible,#journal .close:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+/* the goal line: bottom left, just above Journal and UV; a gold ring round what to find, and a fingertip once */
+#gl{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;transition:opacity .4s}
+#gl>*{pointer-events:auto;max-width:100%}#gl [hidden]{display:none!important}
+#gl.away,body:not(.started) #gl,body.clean #gl{opacity:0;pointer-events:none}#gl.away *,body:not(.started) #gl *,body.clean #gl *{pointer-events:none!important}
+.gl-line{box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:4px 5px 4px 13px;border-radius:16px;background:rgb(8,12,10);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 26px rgba(0,0,0,.3)}
+.gl-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ffd88a;box-shadow:0 0 10px #ffd88a;animation:pulse 1.6s ease-in-out infinite}#gl.free .gl-dot{animation:none;opacity:.5;box-shadow:none}
+#glH{flex:1;min-width:0;font:400 19px/1.15 var(--serif);text-wrap:balance;padding:5px 0;color:var(--ink)}
+#glN{flex:none;font:400 15px/1 var(--serif);color:rgba(255,255,255,.7);white-space:nowrap;padding-right:6px}#glN b{font-weight:400;color:#ffd88a}
+#glSay{box-sizing:border-box;padding:10px 14px;border-radius:14px;background:rgb(8,12,10);border:1px solid rgba(255,216,138,.4);font-size:13.5px;line-height:1.45;color:rgba(243,241,234,.92)}#glSay b{font:400 17px/1.2 var(--serif);color:var(--ink)}#glSay i{font-style:italic}
+#glSay a{color:var(--ink)}
+#qzChips{display:flex;flex-wrap:wrap;gap:6px}#qzChips:empty{display:none}
+#qzChips .qc{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:6px 16px;border-radius:22px;background:rgb(8,12,10);border:1px solid rgba(255,216,138,.55);font:400 17px/1.15 var(--serif);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent;max-width:100%}
+#qzChips .qc kbd{display:none;font:500 10px/1 var(--sans);opacity:.5}@media (hover:hover) and (pointer:fine){#qzChips .qc kbd{display:inline}#qzChips .qc:hover{background:rgb(24,32,28)}}
+#qzChips .qc.ok{background:#ffd88a;color:#1b1407;border-color:#ffd88a}#qzChips .qc.go{background:#ffd88a;color:#1b1407;font:500 14px/1 var(--sans)}#qzChips .qc.sm{font:500 14px/1 var(--sans)}
+.ring{position:fixed;left:0;top:0;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,216,138,.9);box-shadow:0 0 16px rgba(255,216,138,.6),inset 0 0 12px rgba(255,216,138,.3);pointer-events:none;opacity:0;transition:opacity .4s;z-index:2}
+.ring.on{opacity:1}#gRing.on{animation:gr 1.5s ease-in-out infinite}@keyframes gr{50%{border-color:rgba(255,216,138,.45);box-shadow:0 0 22px rgba(255,216,138,.75),inset 0 0 12px rgba(255,216,138,.2)}}body.clean .ring,body.clean #gTip{display:none}
+#gTip{position:fixed;z-index:8;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,248,232,.95) 0 28%,rgba(255,216,138,.55) 52%,rgba(255,216,138,0) 72%);box-shadow:0 0 16px rgba(255,216,138,.45)}
+#gTip.on.tap{animation:tipTap 1.7s ease both}
+@keyframes tipTap{0%{opacity:0;scale:1.5}25%{opacity:.95;scale:1}40%{scale:.78}55%{scale:1}80%{opacity:.9}100%{opacity:0}}
+#boot{position:fixed;inset:auto 0 40% 0;margin:auto;width:max-content;z-index:70;padding:12px 20px;min-height:44px;border-radius:999px;background:rgb(10,16,14);border:1px solid var(--line);color:var(--ink);font:500 14px/1 var(--sans);display:none}
+#info ol.srcs{padding-left:1.6em;font-size:12px;line-height:1.5}#info ol.srcs li{padding:4px 0;border:0}#info ol.srcs a{color:var(--mute)}
+#info a.door{display:grid;gap:3px;margin-top:8px;padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);text-decoration:none;color:var(--ink);min-height:44px;box-sizing:border-box}#info a.door b{font:400 20px/1.1 var(--serif)}#info a.door small{font-size:12.5px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#gTip.on.tap{animation:none;opacity:.9}#gRing.on{animation:none}}
 /* loader */
 #loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#020403;text-align:center;transition:opacity 1.1s ease;pointer-events:none}
 #loader.off{opacity:0}
@@ -188,7 +219,7 @@ body.clean #star p{display:none}
 .cor.open{z-index:7}body.touch .cor{opacity:.25;pointer-events:none;transition:opacity .35s .18s}body.touch .cor *{pointer-events:none}body.clean .cor *{pointer-events:none}
 @keyframes cor{from{opacity:0;transform:translateY(8px)}}
 /* small screens: each corner is a button, and opens upwards */
-@media (max-width:820px),(max-height:560px){body.idle .cor.ui.auto{opacity:.42}.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
+@media (max-width:820px),(max-height:560px){.cor .pan{display:none}.cor.open .pan{display:flex;animation:cor .22s ease both}}
 /* large screens: everything is out, the tools by name and the menu as icons */
 @media (min-width:821px) and (min-height:561px){body.idle .cor *{pointer-events:none}:root{--dockH:0px}.cor .row button[aria-expanded]{display:none}#cL .pan button{height:38px;font-size:13px}#cL .pan kbd{display:block}#cL .pan .badge:not(:empty)+kbd{margin-left:0;padding-left:4px}
  #cR .pan button{width:44px;padding:0;justify-content:center}#cR .pan{overflow:visible}#cR .pan button .t{position:absolute;right:54px;font-size:12px;padding:8px 10px;border-radius:8px;background:rgba(4,8,6,.94);opacity:0;pointer-events:none;transition:opacity .2s}#cR .pan button .t kbd{display:inline;margin:0;padding-left:8px}#cR .pan button:hover .t,#cR .pan button:focus-visible .t{opacity:1}}
@@ -241,6 +272,10 @@ body.clean #star p{display:none}
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="gl" class="ui" aria-live="polite"><div id="glSay" hidden></div><div id="qzChips" role="group" aria-label="Your answer"></div><div class="gl-line"><i class="gl-dot"></i><span id="glH"></span><span id="glN"></span></div></div>
+<div id="gRing" class="ring" aria-hidden="true"></div><div id="gTip" aria-hidden="true"></div>
+<button id="boot" onclick="location.reload()">The forest didn’t start · tap to reload</button>
+<script>window.__nwUp = 0; setTimeout(() => { if (!window.__nwUp) document.getElementById('boot').style.display = 'block'; }, 12000);</script>
 
 <aside id="journal" role="dialog" aria-label="Field journal" aria-hidden="true">
   <button class="close" aria-label="Close">×</button>
@@ -261,14 +296,14 @@ body.clean #star p{display:none}
   <h3>How to play</h3>
   <ul>
     <li><b>Look around.</b> Drag the forest (or scroll, or use the arrow keys) to look up into the canopy, down at the forest floor, and along to either side.</li>
-    <li><b>Shine the torch.</b> On a computer the light follows the mouse. On a phone, tap where you want it to point, or hold your finger still for a moment and then slide to sweep it. Dragging the forest moves it past the light.</li>
+    <li><b>Shine the torch.</b> On a phone, tap where you want the light, or hold a finger still and slide it to sweep the beam just above your finger. On a computer the light follows the mouse. Drag the forest (or scroll, or use the arrow keys) to look around.</li>
     <li><b>Look for eyes.</b> Many night animals have a mirror at the back of their eyes (the <i>tapetum lucidum</i>) that bounces light straight back at you, so eyes shine long before you can see the animal: red for a caiman, orange for a kinkajou or a potoo, green and gold for cats, and tiny sparkles like dew for spiders.</li>
-    <li><b>Find them.</b> Hold the light on an animal for a moment and it goes in your field journal, with a card on where it lives, what it eats and how it lives. Tap an animal you have found to read its card again.</li>
-    <li><b>Earn a star.</b> The count at the top right is how many kinds of animal are out here. Find them all and a star rises over the forest, and you walk on to somewhere new. If you've been looking for a while, a soft glow at the edge of the view, and a rustle, lead you to the nearest one you haven't met.</li>
-    <li><b>Listen.</b> With sound on, frogs, owls and insects call from where they are in the forest, so you can turn toward a call and look for its maker.</li>
+    <li><b>Find them.</b> The line at the bottom left says what to look for next. Keep the light on an animal for a moment and it goes in your field journal, with a card at the bottom of the screen; More opens the rest. Tap an animal you have found to read its card again.</li>
+    <li><b>Earn a star.</b> The count at the top right is how many kinds of animal are out here. Find them all and a star rises over the forest, and you walk on to somewhere new. If nothing turns up for a few seconds, the next one gives itself away: its eyes shine in the dark, or it glints, with a rustle; if it is off to one side, a glow at the edge points the way.</li>
+    <li><b>Listen.</b> With sound on, the forest answers your hand: footsteps in the leaf litter as you look around, leaves brushing past, the torch’s click, the journal’s pages. Listen on a card plays that animal’s call.</li>
     <li><b>Day and night.</b> Day, in the menu (T), brings the day. The same forest fills with light, the night animals go to sleep, and macaws, toucans, squirrel monkeys, hummingbirds and butterflies come out. By day there is no torch: just look, and rest your gaze on an animal to note it.</li>
     <li><b>Ultraviolet.</b> Switch the torch to ultraviolet (U) and scorpions, and the polka-dot tree frog, glow blue-green, the way biologists find them in the field.</li>
-    <li><b>Rarity.</b> Each of the 52 species turns up about as often as it would on a real walk. Leafcutter ants, moths, bats and cane toads are out most nights; a kinkajou on one night in four; an ocelot one in twenty; a jaguar perhaps one night in eighty. Some are only out by day, some only by night, a few at either. Every reload is a different patch of forest, by a stream, a river or in flooded forest, with different plants and animals.</li>
+    <li><b>Rarity.</b> Each of the 52 species turns up about as often as it might on a real walk, by our estimate: leafcutter ants, moths, bats and cane toads are out most nights; a kinkajou on one night in four; an ocelot one in twenty; a jaguar perhaps one night in eighty. Some are only out by day, some only by night, a few at either. Every reload is a different patch of forest, by a stream, a river or in flooded forest, with different plants and animals.</li>
   </ul>
   <h3>What's going on</h3>
   <ul>
@@ -278,9 +313,18 @@ body.clean #star p{display:none}
     <li><b>Eyeshine</b> is a reflection that sends light back toward its source, so each animal's eyes are added on top in their own colour, as bright as the light reaching them, visible even at the edge of the beam.</li>
     <li><b>Water</b> mirrors the forest above it, rippled, and the torch makes a glittering path across it.</li>
     <li><b>The animals</b> are sculpted by code. Those longer than about 60 cm are drawn true to size, against each other and against the plants; smaller ones are drawn larger than life so you can find them, but all on one smooth curve, so the order of sizes stays true (a katydid is smaller than a gecko, a gecko smaller than an owl). Each is modelled in three dimensions from dozens of soft, tapering volumes that melt into one another, then turned three-quarters toward you. Every pixel is lit from the shape of the surface, with shadow in the creases and a shine on wet skin, and patterned with its own markings: rosettes, scales, warts, bands. Then the coat goes on, hair by hair and feather by feather, each starting in the colour of the skin beneath it. Wings are painted separately and beaten as they fly. Each has its own behaviour: ants marching with leaf pieces, moths drawn to your light, bats crossing, a caiman sinking if you stare too long, a dolphin surfacing to breathe, shy cats and tapirs slipping away.</li>
-    <li><b>Rarity</b> comes from a per-night chance for each species, and another for the day, set from how often each is seen on guided walks in the Amazon (approximate).</li>
-    <li><b>Sound</b> is synthesised with Web Audio: crickets and katydids, tree frogs, milk frogs and cane toads, the common potoo's falling song, owls, distant howler monkeys, drips, leaves stirring in the canopy, running water, rain and far-off thunder; and by day the screaming piha, a tinamou's long pure notes, the musician wren's flute, doves, toucans and the hum of a hummingbird. They are placed left and right by where they are in the forest, in a reverb made for the forest. Close by, made to be heard on headphones and placed around your head (HRTF): your footsteps in the leaf litter, leaves brushing past, rain tapping the leaves beside you, the journal's pages and a pencil writing each new find.</li>
+    <li><b>Rarity</b> comes from a per-night chance for each species, and another for the day. These are our own estimates, from how often each is mentioned on guided walks in the Amazon, not measured counts: read them as an order (common, scarce, very rare), not as figures.</li>
+    <li><b>Sound</b> is synthesised with Web Audio and only follows what you do: close by, placed around your head for headphones (HRTF), your footsteps in the leaf litter, leaves brushing past, the torch, the journal’s pages and a pencil writing each new find. There is no background loop. An animal’s call plays only when you ask for it with Listen.</li>
   </ul>
+  <h3>Why it matters</h3>
+  <p>Two of the animals you can meet here, the Amazon river dolphin and the giant otter, are Endangered on the IUCN Red List. In September 2023, in a drought, the water of Lake Tefé in Brazil reached 40 °C and 154 river dolphins died there. <sup class="sr" title="Sources in About">[25, 72, 81]</sup></p>
+  <h3>Where next</h3>
+  <a class="door" href="../007-heartwood/"><b>Heartwood</b><small>The life of one tree in a rainforest, ring by ring</small></a>
+  <a class="door" href="../008-after-rain/"><b>After Rain</b><small>What grows on the forest floor when it rains</small></a>
+  <a class="door" href="../016-eye/"><b>Eye</b><small>How an eye catches light, and why some shine back</small></a>
+  <h3>Sources</h3>
+  <p style="font-size:12.5px">Each card names its sources by number, like this <sup>[1]</sup>. Conservation status is from the IUCN Red List, as given by each species’ Wikipedia article in December 2026.</p>
+  <ol class="srcs" id="iSrc"><li><a href="https://en.wikipedia.org/wiki/Kinkajou" target="_blank" rel="noopener">Wikipedia: Kinkajou (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Potos_flavus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Potos flavus.</a></li><li><a href="https://en.wikipedia.org/wiki/Black-headed_night_monkey" target="_blank" rel="noopener">Wikipedia: Black-headed night monkey (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Aotus_nigriceps/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Aotus nigriceps.</a></li><li><a href="https://en.wikipedia.org/wiki/Brown-throated_sloth" target="_blank" rel="noopener">Wikipedia: Brown-throated sloth (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Bradypus_variegatus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Bradypus variegatus.</a></li><li><a href="https://en.wikipedia.org/wiki/Common_opossum" target="_blank" rel="noopener">Wikipedia: Common opossum (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Didelphis_marsupialis/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Didelphis marsupialis.</a></li><li><a href="https://en.wikipedia.org/wiki/Nine-banded_armadillo" target="_blank" rel="noopener">Wikipedia: Nine-banded armadillo (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Dasypus_novemcinctus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Dasypus novemcinctus.</a></li><li><a href="https://en.wikipedia.org/wiki/Lowland_paca" target="_blank" rel="noopener">Wikipedia: Lowland paca (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Cuniculus_paca/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Cuniculus paca.</a></li><li><a href="https://en.wikipedia.org/wiki/Southern_tamandua" target="_blank" rel="noopener">Wikipedia: Southern tamandua (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Tamandua_tetradactyla/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Tamandua tetradactyla.</a></li><li><a href="https://en.wikipedia.org/wiki/Ocelot" target="_blank" rel="noopener">Wikipedia: Ocelot (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Leopardus_pardalis/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Leopardus pardalis.</a></li><li><a href="https://en.wikipedia.org/wiki/South_American_tapir" target="_blank" rel="noopener">Wikipedia: South American tapir (IUCN Red List: Vulnerable).</a></li><li><a href="https://animaldiversity.org/accounts/Tapirus_terrestris/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Tapirus terrestris.</a></li><li><a href="https://en.wikipedia.org/wiki/Jaguar" target="_blank" rel="noopener">Wikipedia: Jaguar (IUCN Red List: Near Threatened).</a></li><li><a href="https://animaldiversity.org/accounts/Panthera_onca/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Panthera onca.</a></li><li><a href="https://en.wikipedia.org/wiki/Seba%27s_short-tailed_bat" target="_blank" rel="noopener">Wikipedia: Seba's short-tailed bat (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Carollia_perspicillata/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Carollia perspicillata.</a></li><li><a href="https://en.wikipedia.org/wiki/Greater_bulldog_bat" target="_blank" rel="noopener">Wikipedia: Greater bulldog bat (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Noctilio_leporinus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Noctilio leporinus.</a></li><li><a href="https://en.wikipedia.org/wiki/Amazon_river_dolphin" target="_blank" rel="noopener">Wikipedia: Amazon river dolphin (IUCN Red List: Endangered).</a></li><li><a href="https://animaldiversity.org/accounts/Inia_geoffrensis/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Inia geoffrensis.</a></li><li><a href="https://en.wikipedia.org/wiki/Capybara" target="_blank" rel="noopener">Wikipedia: Capybara (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Hydrochoerus hydrochaeris.</a></li><li><a href="https://en.wikipedia.org/wiki/Common_potoo" target="_blank" rel="noopener">Wikipedia: Common potoo (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Spectacled_owl" target="_blank" rel="noopener">Wikipedia: Spectacled owl (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Pulsatrix_perspicillata/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Pulsatrix perspicillata.</a></li><li><a href="https://en.wikipedia.org/wiki/Spectacled_caiman" target="_blank" rel="noopener">Wikipedia: Spectacled caiman (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Caiman_crocodilus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Caiman crocodilus.</a></li><li><a href="https://en.wikipedia.org/wiki/Corallus_hortulana" target="_blank" rel="noopener">Wikipedia: Corallus hortulana (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Lachesis_muta" target="_blank" rel="noopener">Wikipedia: Lachesis muta (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Lachesis_muta/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Lachesis muta.</a></li><li><a href="https://en.wikipedia.org/wiki/Turnip-tailed_gecko" target="_blank" rel="noopener">Wikipedia: Turnip-tailed gecko (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Map_tree_frog" target="_blank" rel="noopener">Wikipedia: Map tree frog (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Polka-dot_tree_frog" target="_blank" rel="noopener">Wikipedia: Polka-dot tree frog (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Phyllomedusa_bicolor" target="_blank" rel="noopener">Wikipedia: Phyllomedusa bicolor (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Mission_golden-eyed_tree_frog" target="_blank" rel="noopener">Wikipedia: Mission golden-eyed tree frog (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Hyalinobatrachium_iaspidiense" target="_blank" rel="noopener">Wikipedia: Hyalinobatrachium iaspidiense (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Cane_toad" target="_blank" rel="noopener">Wikipedia: Cane toad (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Rhinella_marina/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Rhinella marina.</a></li><li><a href="https://en.wikipedia.org/wiki/Amazonian_poison_frog" target="_blank" rel="noopener">Wikipedia: Amazonian poison frog (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Atta_cephalotes" target="_blank" rel="noopener">Wikipedia: Atta cephalotes.</a></li><li><a href="https://en.wikipedia.org/wiki/Pterochroza" target="_blank" rel="noopener">Wikipedia: Pterochroza.</a></li><li><a href="https://en.wikipedia.org/wiki/Phoneutria_fera" target="_blank" rel="noopener">Wikipedia: Phoneutria fera.</a></li><li><a href="https://en.wikipedia.org/wiki/Goliath_birdeater" target="_blank" rel="noopener">Wikipedia: Goliath birdeater.</a></li><li><a href="https://en.wikipedia.org/wiki/Avicularia_avicularia" target="_blank" rel="noopener">Wikipedia: Avicularia avicularia.</a></li><li><a href="https://en.wikipedia.org/wiki/Amblypygi" target="_blank" rel="noopener">Wikipedia: Amblypygi.</a></li><li><a href="https://en.wikipedia.org/wiki/Tityus" target="_blank" rel="noopener">Wikipedia: Tityus.</a></li><li><a href="https://en.wikipedia.org/wiki/Scolopendra_gigantea" target="_blank" rel="noopener">Wikipedia: Scolopendra gigantea.</a></li><li><a href="https://animaldiversity.org/accounts/Scolopendra_gigantea/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Scolopendra gigantea.</a></li><li><a href="https://en.wikipedia.org/wiki/Phasmatodea" target="_blank" rel="noopener">Wikipedia: Phasmatodea.</a></li><li><a href="https://en.wikipedia.org/wiki/Fulgora_laternaria" target="_blank" rel="noopener">Wikipedia: Fulgora laternaria.</a></li><li><a href="https://en.wikipedia.org/wiki/Hercules_beetle" target="_blank" rel="noopener">Wikipedia: Hercules beetle.</a></li><li><a href="https://animaldiversity.org/accounts/Dynastes_hercules/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Dynastes hercules.</a></li><li><a href="https://en.wikipedia.org/wiki/Sphingidae" target="_blank" rel="noopener">Wikipedia: Sphingidae.</a></li><li><a href="https://en.wikipedia.org/wiki/Pyrophorus_(beetle)" target="_blank" rel="noopener">Wikipedia: Pyrophorus (beetle).</a></li><li><a href="https://en.wikipedia.org/wiki/Firefly" target="_blank" rel="noopener">Wikipedia: Firefly.</a></li><li><a href="https://en.wikipedia.org/wiki/Morpho_menelaus" target="_blank" rel="noopener">Wikipedia: Morpho menelaus.</a></li><li><a href="https://en.wikipedia.org/wiki/Scarlet_macaw" target="_blank" rel="noopener">Wikipedia: Scarlet macaw (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Ara_macao/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Ara macao.</a></li><li><a href="https://en.wikipedia.org/wiki/White-throated_toucan" target="_blank" rel="noopener">Wikipedia: White-throated toucan (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Hoatzin" target="_blank" rel="noopener">Wikipedia: Hoatzin (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Opisthocomus_hoazin/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Opisthocomus hoazin.</a></li><li><a href="https://en.wikipedia.org/wiki/Fork-tailed_woodnymph" target="_blank" rel="noopener">Wikipedia: Fork-tailed woodnymph (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Guianan_squirrel_monkey" target="_blank" rel="noopener">Wikipedia: Guianan squirrel monkey (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Saimiri_sciureus/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Saimiri sciureus.</a></li><li><a href="https://en.wikipedia.org/wiki/Red-rumped_agouti" target="_blank" rel="noopener">Wikipedia: Red-rumped agouti (IUCN Red List: Least Concern).</a></li><li><a href="https://en.wikipedia.org/wiki/Giant_otter" target="_blank" rel="noopener">Wikipedia: Giant otter (IUCN Red List: Endangered).</a></li><li><a href="https://animaldiversity.org/accounts/Pteronura_brasiliensis/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Pteronura brasiliensis.</a></li><li><a href="https://en.wikipedia.org/wiki/Green_iguana" target="_blank" rel="noopener">Wikipedia: Green iguana (IUCN Red List: Least Concern).</a></li><li><a href="https://animaldiversity.org/accounts/Iguana_iguana/" target="_blank" rel="noopener">Animal Diversity Web (University of Michigan): Iguana iguana.</a></li><li><a href="https://en.wikipedia.org/wiki/Yellow-spotted_river_turtle" target="_blank" rel="noopener">Wikipedia: Yellow-spotted river turtle (IUCN Red List: Vulnerable).</a></li><li><a href="https://en.wikipedia.org/wiki/Heliconius_melpomene" target="_blank" rel="noopener">Wikipedia: Heliconius melpomene.</a></li><li><a href="https://en.wikipedia.org/wiki/Xanthopan" target="_blank" rel="noopener">Wikipedia: Xanthopan (Darwin, 1862, from the spur of Angraecum sesquipedale, 20–35 cm; the moth described by Rothschild &amp; Jordan in 1903).</a></li><li><a href="https://en.wikipedia.org/wiki/Tapetum_lucidum" target="_blank" rel="noopener">Wikipedia: Tapetum lucidum (a mirror layer behind the retina that sends light back through it; eyeshine).</a></li><li><a href="https://doi.org/10.1111/j.1463-5224.2004.00318.x" target="_blank" rel="noopener">Ollivier, F.J. et al. 2004. Comparative morphology of the tapetum lucidum (among selected species). Veterinary Ophthalmology 7(1):11–22.</a></li><li><a href="https://news.mongabay.com/2024/01/11-countries-sign-global-pact-to-protect-endangered-river-dolphins/" target="_blank" rel="noopener">Arellano, A. 2024. 11 countries sign global pact to protect endangered river dolphins (154 dolphins died in Lake Tefé in September 2023, as the water reached 40 °C in a drought). Mongabay, 15 January 2024.</a></li><li><a href="https://en.wikipedia.org/wiki/Scorpion" target="_blank" rel="noopener">Wikipedia: Scorpion (scorpions fluoresce blue-green under ultraviolet light).</a></li></ol>
   <h3>Keys</h3>
   <dl>
     <dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Look around</dd>
@@ -529,7 +573,7 @@ const SPECIES = [
     lives: 'Everywhere in the forest.',
     diet: 'Nectar, sipped through a long tongue while hovering; caterpillars eat leaves.',
     habits: 'Fast, strong fliers that hover at flowers like hummingbirds, and are drawn to lights.',
-    fact: 'Darwin predicted a moth with a 30-centimetre tongue from an orchid’s long spur; it was found 41 years later.', now: 'Circling your torch.', call: null },
+    fact: 'Not here but in Madagascar, Darwin saw an orchid with its nectar at the bottom of a spur 20 to 35 cm deep, and in 1862 predicted a hawk moth with a tongue to match. One was found there 41 years later, in 1903.', now: 'Circling your torch.', call: null },
   { id: 'clickbeetle', n: 'Headlight click beetle', sci: 'Pyrophorus', g: 'I', p: .45, where: 'air', act: 'glowfly', sz: 16, eye: null, size: '3–4 cm', glow: '#a8ff5c',
     lives: 'Tropical America, including the Amazon; larvae live in rotting wood and termite mounds.',
     diet: 'The larvae hunt other insects; adults eat little.',
@@ -610,6 +654,125 @@ function rarity(p, day) {
 }
 for (const s of SPECIES) { if (s.p) s.r = rarity(s.p); if (s.d) s.rd = rarity(s.d, 1); for (const r of [s.r, s.rd]) if (r && s.hab) r.d += s.hab === 'stream' ? ' by a stream' : ' by water'; if (!s.r) s.r = s.rd; }
 
+// ───────────────────────────────────────────── where the facts come from (17 Dec 2026)
+// SRC is listed in About by the build, which also checks that every animal card, the guess and the "why it matters" line cite known sources.
+// STATUS is each species’ IUCN Red List category as its Wikipedia article gave it in December 2026; species with none there show none.
+const SRC = [
+  { id: 'w-kinkajou', t: 'Wikipedia: Kinkajou (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Kinkajou' },
+  { id: 'adw-kinkajou', t: 'Animal Diversity Web (University of Michigan): Potos flavus.', u: 'https://animaldiversity.org/accounts/Potos_flavus/' },
+  { id: 'w-nightmonkey', t: 'Wikipedia: Black-headed night monkey (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Black-headed_night_monkey' },
+  { id: 'adw-nightmonkey', t: 'Animal Diversity Web (University of Michigan): Aotus nigriceps.', u: 'https://animaldiversity.org/accounts/Aotus_nigriceps/' },
+  { id: 'w-sloth', t: 'Wikipedia: Brown-throated sloth (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Brown-throated_sloth' },
+  { id: 'adw-sloth', t: 'Animal Diversity Web (University of Michigan): Bradypus variegatus.', u: 'https://animaldiversity.org/accounts/Bradypus_variegatus/' },
+  { id: 'w-opossum', t: 'Wikipedia: Common opossum (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Common_opossum' },
+  { id: 'adw-opossum', t: 'Animal Diversity Web (University of Michigan): Didelphis marsupialis.', u: 'https://animaldiversity.org/accounts/Didelphis_marsupialis/' },
+  { id: 'w-armadillo', t: 'Wikipedia: Nine-banded armadillo (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Nine-banded_armadillo' },
+  { id: 'adw-armadillo', t: 'Animal Diversity Web (University of Michigan): Dasypus novemcinctus.', u: 'https://animaldiversity.org/accounts/Dasypus_novemcinctus/' },
+  { id: 'w-paca', t: 'Wikipedia: Lowland paca (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Lowland_paca' },
+  { id: 'adw-paca', t: 'Animal Diversity Web (University of Michigan): Cuniculus paca.', u: 'https://animaldiversity.org/accounts/Cuniculus_paca/' },
+  { id: 'w-tamandua', t: 'Wikipedia: Southern tamandua (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Southern_tamandua' },
+  { id: 'adw-tamandua', t: 'Animal Diversity Web (University of Michigan): Tamandua tetradactyla.', u: 'https://animaldiversity.org/accounts/Tamandua_tetradactyla/' },
+  { id: 'w-ocelot', t: 'Wikipedia: Ocelot (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Ocelot' },
+  { id: 'adw-ocelot', t: 'Animal Diversity Web (University of Michigan): Leopardus pardalis.', u: 'https://animaldiversity.org/accounts/Leopardus_pardalis/' },
+  { id: 'w-tapir', t: 'Wikipedia: South American tapir (IUCN Red List: Vulnerable).', u: 'https://en.wikipedia.org/wiki/South_American_tapir' },
+  { id: 'adw-tapir', t: 'Animal Diversity Web (University of Michigan): Tapirus terrestris.', u: 'https://animaldiversity.org/accounts/Tapirus_terrestris/' },
+  { id: 'w-jaguar', t: 'Wikipedia: Jaguar (IUCN Red List: Near Threatened).', u: 'https://en.wikipedia.org/wiki/Jaguar' },
+  { id: 'adw-jaguar', t: 'Animal Diversity Web (University of Michigan): Panthera onca.', u: 'https://animaldiversity.org/accounts/Panthera_onca/' },
+  { id: 'w-bat', t: 'Wikipedia: Seba\'s short-tailed bat (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Seba%27s_short-tailed_bat' },
+  { id: 'adw-bat', t: 'Animal Diversity Web (University of Michigan): Carollia perspicillata.', u: 'https://animaldiversity.org/accounts/Carollia_perspicillata/' },
+  { id: 'w-fishingbat', t: 'Wikipedia: Greater bulldog bat (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Greater_bulldog_bat' },
+  { id: 'adw-fishingbat', t: 'Animal Diversity Web (University of Michigan): Noctilio leporinus.', u: 'https://animaldiversity.org/accounts/Noctilio_leporinus/' },
+  { id: 'w-boto', t: 'Wikipedia: Amazon river dolphin (IUCN Red List: Endangered).', u: 'https://en.wikipedia.org/wiki/Amazon_river_dolphin' },
+  { id: 'adw-boto', t: 'Animal Diversity Web (University of Michigan): Inia geoffrensis.', u: 'https://animaldiversity.org/accounts/Inia_geoffrensis/' },
+  { id: 'w-capybara', t: 'Wikipedia: Capybara (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Capybara' },
+  { id: 'adw-capybara', t: 'Animal Diversity Web (University of Michigan): Hydrochoerus hydrochaeris.', u: 'https://animaldiversity.org/accounts/Hydrochoerus_hydrochaeris/' },
+  { id: 'w-potoo', t: 'Wikipedia: Common potoo (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Common_potoo' },
+  { id: 'w-owl', t: 'Wikipedia: Spectacled owl (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Spectacled_owl' },
+  { id: 'adw-owl', t: 'Animal Diversity Web (University of Michigan): Pulsatrix perspicillata.', u: 'https://animaldiversity.org/accounts/Pulsatrix_perspicillata/' },
+  { id: 'w-caiman', t: 'Wikipedia: Spectacled caiman (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Spectacled_caiman' },
+  { id: 'adw-caiman', t: 'Animal Diversity Web (University of Michigan): Caiman crocodilus.', u: 'https://animaldiversity.org/accounts/Caiman_crocodilus/' },
+  { id: 'w-treeboa', t: 'Wikipedia: Corallus hortulana (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Corallus_hortulana' },
+  { id: 'w-bushmaster', t: 'Wikipedia: Lachesis muta (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Lachesis_muta' },
+  { id: 'adw-bushmaster', t: 'Animal Diversity Web (University of Michigan): Lachesis muta.', u: 'https://animaldiversity.org/accounts/Lachesis_muta/' },
+  { id: 'w-gecko', t: 'Wikipedia: Turnip-tailed gecko (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Turnip-tailed_gecko' },
+  { id: 'w-maptree', t: 'Wikipedia: Map tree frog (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Map_tree_frog' },
+  { id: 'w-polkadot', t: 'Wikipedia: Polka-dot tree frog (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Polka-dot_tree_frog' },
+  { id: 'w-monkeyfrog', t: 'Wikipedia: Phyllomedusa bicolor (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Phyllomedusa_bicolor' },
+  { id: 'w-milkfrog', t: 'Wikipedia: Mission golden-eyed tree frog (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Mission_golden-eyed_tree_frog' },
+  { id: 'w-glassfrog', t: 'Wikipedia: Hyalinobatrachium iaspidiense (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Hyalinobatrachium_iaspidiense' },
+  { id: 'w-canetoad', t: 'Wikipedia: Cane toad (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Cane_toad' },
+  { id: 'adw-canetoad', t: 'Animal Diversity Web (University of Michigan): Rhinella marina.', u: 'https://animaldiversity.org/accounts/Rhinella_marina/' },
+  { id: 'w-poisonfrog', t: 'Wikipedia: Amazonian poison frog (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Amazonian_poison_frog' },
+  { id: 'w-leafcutter', t: 'Wikipedia: Atta cephalotes.', u: 'https://en.wikipedia.org/wiki/Atta_cephalotes' },
+  { id: 'w-katydid', t: 'Wikipedia: Pterochroza.', u: 'https://en.wikipedia.org/wiki/Pterochroza' },
+  { id: 'w-wanderer', t: 'Wikipedia: Phoneutria fera.', u: 'https://en.wikipedia.org/wiki/Phoneutria_fera' },
+  { id: 'w-goliath', t: 'Wikipedia: Goliath birdeater.', u: 'https://en.wikipedia.org/wiki/Goliath_birdeater' },
+  { id: 'w-pinktoe', t: 'Wikipedia: Avicularia avicularia.', u: 'https://en.wikipedia.org/wiki/Avicularia_avicularia' },
+  { id: 'w-whipspider', t: 'Wikipedia: Amblypygi.', u: 'https://en.wikipedia.org/wiki/Amblypygi' },
+  { id: 'w-scorpion', t: 'Wikipedia: Tityus.', u: 'https://en.wikipedia.org/wiki/Tityus' },
+  { id: 'w-centipede', t: 'Wikipedia: Scolopendra gigantea.', u: 'https://en.wikipedia.org/wiki/Scolopendra_gigantea' },
+  { id: 'adw-centipede', t: 'Animal Diversity Web (University of Michigan): Scolopendra gigantea.', u: 'https://animaldiversity.org/accounts/Scolopendra_gigantea/' },
+  { id: 'w-stick', t: 'Wikipedia: Phasmatodea.', u: 'https://en.wikipedia.org/wiki/Phasmatodea' },
+  { id: 'w-lanternbug', t: 'Wikipedia: Fulgora laternaria.', u: 'https://en.wikipedia.org/wiki/Fulgora_laternaria' },
+  { id: 'w-hercules', t: 'Wikipedia: Hercules beetle.', u: 'https://en.wikipedia.org/wiki/Hercules_beetle' },
+  { id: 'adw-hercules', t: 'Animal Diversity Web (University of Michigan): Dynastes hercules.', u: 'https://animaldiversity.org/accounts/Dynastes_hercules/' },
+  { id: 'w-moth', t: 'Wikipedia: Sphingidae.', u: 'https://en.wikipedia.org/wiki/Sphingidae' },
+  { id: 'w-clickbeetle', t: 'Wikipedia: Pyrophorus (beetle).', u: 'https://en.wikipedia.org/wiki/Pyrophorus_(beetle)' },
+  { id: 'w-fireflies', t: 'Wikipedia: Firefly.', u: 'https://en.wikipedia.org/wiki/Firefly' },
+  { id: 'w-morpho', t: 'Wikipedia: Morpho menelaus.', u: 'https://en.wikipedia.org/wiki/Morpho_menelaus' },
+  { id: 'w-macaw', t: 'Wikipedia: Scarlet macaw (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Scarlet_macaw' },
+  { id: 'adw-macaw', t: 'Animal Diversity Web (University of Michigan): Ara macao.', u: 'https://animaldiversity.org/accounts/Ara_macao/' },
+  { id: 'w-toucan', t: 'Wikipedia: White-throated toucan (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/White-throated_toucan' },
+  { id: 'w-hoatzin', t: 'Wikipedia: Hoatzin (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Hoatzin' },
+  { id: 'adw-hoatzin', t: 'Animal Diversity Web (University of Michigan): Opisthocomus hoazin.', u: 'https://animaldiversity.org/accounts/Opisthocomus_hoazin/' },
+  { id: 'w-hummingbird', t: 'Wikipedia: Fork-tailed woodnymph (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Fork-tailed_woodnymph' },
+  { id: 'w-squirrelmonkey', t: 'Wikipedia: Guianan squirrel monkey (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Guianan_squirrel_monkey' },
+  { id: 'adw-squirrelmonkey', t: 'Animal Diversity Web (University of Michigan): Saimiri sciureus.', u: 'https://animaldiversity.org/accounts/Saimiri_sciureus/' },
+  { id: 'w-agouti', t: 'Wikipedia: Red-rumped agouti (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Red-rumped_agouti' },
+  { id: 'w-giantotter', t: 'Wikipedia: Giant otter (IUCN Red List: Endangered).', u: 'https://en.wikipedia.org/wiki/Giant_otter' },
+  { id: 'adw-giantotter', t: 'Animal Diversity Web (University of Michigan): Pteronura brasiliensis.', u: 'https://animaldiversity.org/accounts/Pteronura_brasiliensis/' },
+  { id: 'w-iguana', t: 'Wikipedia: Green iguana (IUCN Red List: Least Concern).', u: 'https://en.wikipedia.org/wiki/Green_iguana' },
+  { id: 'adw-iguana', t: 'Animal Diversity Web (University of Michigan): Iguana iguana.', u: 'https://animaldiversity.org/accounts/Iguana_iguana/' },
+  { id: 'w-turtle', t: 'Wikipedia: Yellow-spotted river turtle (IUCN Red List: Vulnerable).', u: 'https://en.wikipedia.org/wiki/Yellow-spotted_river_turtle' },
+  { id: 'w-heliconius', t: 'Wikipedia: Heliconius melpomene.', u: 'https://en.wikipedia.org/wiki/Heliconius_melpomene' },
+  { id: 'xanthopan', t: 'Wikipedia: Xanthopan (Darwin, 1862, from the spur of Angraecum sesquipedale, 20–35 cm; the moth described by Rothschild & Jordan in 1903).', u: 'https://en.wikipedia.org/wiki/Xanthopan' },
+  { id: 'tapetum', t: 'Wikipedia: Tapetum lucidum (a mirror layer behind the retina that sends light back through it; eyeshine).', u: 'https://en.wikipedia.org/wiki/Tapetum_lucidum' },
+  { id: 'ollivier04', t: 'Ollivier, F.J. et al. 2004. Comparative morphology of the tapetum lucidum (among selected species). Veterinary Ophthalmology 7(1):11–22.', u: 'https://doi.org/10.1111/j.1463-5224.2004.00318.x' },
+  { id: 'tefe', t: 'Arellano, A. 2024. 11 countries sign global pact to protect endangered river dolphins (154 dolphins died in Lake Tefé in September 2023, as the water reached 40 °C in a drought). Mongabay, 15 January 2024.', u: 'https://news.mongabay.com/2024/01/11-countries-sign-global-pact-to-protect-endangered-river-dolphins/' },
+  { id: 'scorpion-uv', t: 'Wikipedia: Scorpion (scorpions fluoresce blue-green under ultraviolet light).', u: 'https://en.wikipedia.org/wiki/Scorpion' },
+];
+const CARD_SRC = {
+  'sp:kinkajou': ['w-kinkajou', 'adw-kinkajou'], 'sp:nightmonkey': ['w-nightmonkey', 'adw-nightmonkey'], 'sp:sloth': ['w-sloth', 'adw-sloth'], 'sp:opossum': ['w-opossum', 'adw-opossum'],
+  'sp:armadillo': ['w-armadillo', 'adw-armadillo'], 'sp:paca': ['w-paca', 'adw-paca'], 'sp:tamandua': ['w-tamandua', 'adw-tamandua'], 'sp:ocelot': ['w-ocelot', 'adw-ocelot'],
+  'sp:tapir': ['w-tapir', 'adw-tapir'], 'sp:jaguar': ['w-jaguar', 'adw-jaguar'], 'sp:bat': ['w-bat', 'adw-bat'], 'sp:fishingbat': ['w-fishingbat', 'adw-fishingbat'],
+  'sp:boto': ['w-boto', 'adw-boto'], 'sp:capybara': ['w-capybara', 'adw-capybara'], 'sp:potoo': ['w-potoo'], 'sp:owl': ['w-owl', 'adw-owl'],
+  'sp:caiman': ['w-caiman', 'adw-caiman'], 'sp:treeboa': ['w-treeboa'], 'sp:bushmaster': ['w-bushmaster', 'adw-bushmaster'], 'sp:gecko': ['w-gecko'],
+  'sp:maptree': ['w-maptree'], 'sp:polkadot': ['w-polkadot'], 'sp:monkeyfrog': ['w-monkeyfrog'], 'sp:milkfrog': ['w-milkfrog'],
+  'sp:glassfrog': ['w-glassfrog'], 'sp:canetoad': ['w-canetoad', 'adw-canetoad'], 'sp:poisonfrog': ['w-poisonfrog'], 'sp:leafcutter': ['w-leafcutter'],
+  'sp:katydid': ['w-katydid'], 'sp:wanderer': ['w-wanderer'], 'sp:goliath': ['w-goliath'], 'sp:pinktoe': ['w-pinktoe'],
+  'sp:whipspider': ['w-whipspider'], 'sp:scorpion': ['w-scorpion', 'scorpion-uv'], 'sp:centipede': ['w-centipede', 'adw-centipede'], 'sp:stick': ['w-stick'],
+  'sp:lanternbug': ['w-lanternbug'], 'sp:hercules': ['w-hercules', 'adw-hercules'], 'sp:moth': ['w-moth', 'xanthopan'], 'sp:clickbeetle': ['w-clickbeetle'],
+  'sp:fireflies': ['w-fireflies'], 'sp:morpho': ['w-morpho'], 'sp:macaw': ['w-macaw', 'adw-macaw'], 'sp:toucan': ['w-toucan'],
+  'sp:hoatzin': ['w-hoatzin', 'adw-hoatzin'], 'sp:hummingbird': ['w-hummingbird'], 'sp:squirrelmonkey': ['w-squirrelmonkey', 'adw-squirrelmonkey'], 'sp:agouti': ['w-agouti'],
+  'sp:giantotter': ['w-giantotter', 'adw-giantotter'], 'sp:iguana': ['w-iguana', 'adw-iguana'], 'sp:turtle': ['w-turtle'], 'sp:heliconius': ['w-heliconius'],
+  'guess': ['tapetum', 'ollivier04'], 'sowhat': ['tefe', 'w-boto', 'w-giantotter'],
+};
+const STATUS = { kinkajou: 'LC', nightmonkey: 'LC', sloth: 'LC', opossum: 'LC', armadillo: 'LC', paca: 'LC', tamandua: 'LC', ocelot: 'LC', tapir: 'VU', jaguar: 'NT', bat: 'LC', fishingbat: 'LC', boto: 'EN', capybara: 'LC', potoo: 'LC', owl: 'LC', caiman: 'LC', treeboa: 'LC', bushmaster: 'LC', gecko: 'LC', maptree: 'LC', polkadot: 'LC', monkeyfrog: 'LC', milkfrog: 'LC', glassfrog: 'LC', canetoad: 'LC', poisonfrog: 'LC', macaw: 'LC', toucan: 'LC', hoatzin: 'LC', hummingbird: 'LC', squirrelmonkey: 'LC', agouti: 'LC', giantotter: 'EN', iguana: 'LC', turtle: 'VU' };
+const STATUS_N = { LC: 'Least Concern', NT: 'Near Threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically Endangered', DD: 'Data Deficient' };
+// the source numbers for a card, as a small mark after its words: [3, 5]
+const SRC_N = {}; SRC.forEach((s, i) => { SRC_N[s.id] = i + 1; });
+function srcMark(...keys) {
+  const n = [...new Set(keys.flatMap(k => CARD_SRC[k] || []).map(id => SRC_N[id]).filter(Boolean))].sort((a, b) => a - b);
+  return n.length ? ` <sup class="sr" title="Sources in About">[${n.join(', ')}]</sup>` : '';
+}
+// why it matters, said as plain fact
+const SOWHAT = 'Two of the animals you can meet here, the Amazon river dolphin and the giant otter, are Endangered on the IUCN Red List. In September 2023, in a drought, the water of Lake Tefé in Brazil reached 40 °C and 154 river dolphins died there.';
+// the one guess: why do eyes shine in a torch?
+const GUESS = {
+  q: 'Why did its eyes shine in your torch?',
+  o: [{ k: 'glow', t: 'They make their own light' }, { k: 'mirror', t: 'A mirror behind the eye sends your light back', ok: 1 }, { k: 'wet', t: 'They are wet and shiny, like a puddle' }],
+  a: '<b>A mirror behind the eye.</b> Many night animals have a shiny layer behind the retina, the <i>tapetum lucidum</i>. Light that passes the retina bounces back for a second chance to be seen, so they see better in the dark, and some comes straight back out to your torch. Night monkeys lack the mirror, so theirs barely shine.',
+};
 // ───────────────────────────────────────────── the night: place, sky and weather
 const HABITATS = {
   terra: { n: 'Terra firme', d: 'Upland forest', water: 0 },
@@ -1586,7 +1749,8 @@ function spawnNight(day) {
   CRE.sort((a, b) => (a.sp.where === 'air') - (b.sp.where === 'air'));
 }
 function place(s, rnd, free) {
-  const c = { sp: s, x: 0, y: 0, dir: rnd() < .5 ? -1 : 1, s: (.88 + rnd() * .26) * (s.sz < 41 ? 1.4 : 1), t: rnd() * 100, ph: rnd() * TAU, seen: 0, found: false, lit: 0, eyes: [], vis: false, a: 1, seed: rnd() * 1e9 | 0, v: 0, pause: rnd() * 3, flee: 0, look: 0 };
+  const big = !PHONE() ? 1 : s.sz <= 80 ? lerp(1.9, 1.35, clamp((s.sz - 40) / 40, 0, 1)) : lerp(1.35, 1.1, clamp((s.sz - 80) / 120, 0, 1));   // on a phone the small ones (frogs, spiders) grow most, so every animal reads at arm's length
+  const c = { sp: s, x: 0, y: 0, dir: rnd() < .5 ? -1 : 1, s: (.88 + rnd() * .26) * (s.sz < 41 ? 1.4 : 1) * big, t: rnd() * 100, ph: rnd() * TAU, seen: 0, found: false, lit: 0, eyes: [], vis: false, a: 1, seed: rnd() * 1e9 | 0, v: 0, pause: rnd() * 3, flee: 0, look: 0 };
   const f = F, gy = f.gy;
   for (let tries = 0; tries < 30; tries++) {
     switch (s.where) {
@@ -1805,7 +1969,7 @@ function bodyOf(c) {
 // ───────────────────────────────────────────── rendering: four baked layers and the animals, lit per pixel by the torch
 const frameEl = $('#frame'), canvas = $('#scene');
 let W = 0, H = 0, DPR = 1, DPRC = 1, Z = 1, VW = 0, VH = 0, MAXTEX = 4096;
-const cam = { x: 0, y: 0, vx: 0, vy: 0, tx: null, ty: null };
+const cam = { x: 0, y: 0, vx: 0, vy: 0, tx: null, ty: null, over: 0 };   // over: how far a phone may look past the forest floor, so what is on the ground clears the buttons and the card
 const VIEW = { cx: 0, w: 0 };
 const CR = document.createElement('canvas'), cg = CR.getContext('2d');      // the animals, redrawn every frame
 const FL = document.createElement('canvas'), flg = FL.getContext('2d');     // what glows under ultraviolet
@@ -1826,7 +1990,7 @@ float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f)
 float fbm(vec2 p){ return .5 * vnoise(p) + .3 * vnoise(p * 2.1 + 3.1) + .2 * vnoise(p * 4.3 + 7.7); }
 float torch(vec2 p){ vec2 d = (p - uTorch.xy) / uTorch.z; float r2 = dot(d, d), r = sqrt(r2);
   return exp(-2.4 * r2) + .18 * exp(-.28 * r2) + .06 * exp(-pow((r - .93) / .09, 2.)); }
-vec4 tex(sampler2D t, vec4 o, vec2 p){ vec2 uv = (p + o.xy) / o.zw; if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return vec4(0.); return texture2D(t, uv); }
+vec4 tex(sampler2D t, vec4 o, vec2 p){ vec2 uv = (p + o.xy) / o.zw; if (uv.x < 0. || uv.y < 0. || uv.x > 1.) return vec4(0.); if (uv.y > 1.) { vec4 c = texture2D(t, vec2(uv.x, 1. - .5 / o.w)); return vec4(c.rgb * max(.2, 1. - (uv.y - 1.) * o.w / 160.), c.a); } return texture2D(t, uv); }   // below the forest floor: more of the floor, darkening
 float shade(sampler2D t, vec4 o, vec2 p, float k){             // a nearer layer in the way of the beam from your hand
   vec2 q = p - (p - uHand) * k;
   float a = tex(t, o, q).a * .4 + tex(t, o, q + vec2(4., 3.)).a * .3 + tex(t, o, q - vec2(3., 4.)).a * .3;
@@ -1965,8 +2129,8 @@ function layout() {
   DPRC = Math.min(DPR, HD ? 2 : 1.5);
   sizeCanvas();
   CR.width = FL.width = Math.round(W * DPRC); CR.height = FL.height = Math.round(H * DPRC);
-  Z = clamp(Math.sqrt(W * H) / 880, .66, 1.35) * clamp(+params.get('zoom') || 1, .5, 2.5); VW = W / Z; VH = H / Z;   // ?zoom= is for captures
-  TORCH.r = clamp(Math.min(W, H) * .2, 92, 180);
+  Z = clamp(Math.sqrt(W * H) / 880, .66, 1.35) * (PHONE() ? 1.3 : 1) * clamp(+params.get('zoom') || 1, .5, 2.5); VW = W / Z; VH = H / Z;   // a phone held upright looks closer in; ?zoom= is for captures
+  TORCH.r = clamp(Math.min(W, H) * (PHONE() ? .27 : .2), 92, 180);
   if (!TORCH.set) { TORCH.x = TORCH.tx = W * .5; TORCH.y = TORCH.ty = H * .55; }
   clampCam();
   if (changed && F) bake();
@@ -1977,7 +2141,9 @@ function bake() {
   if (glOK) { for (const [n, k] of [['tFar', 'far'], ['tBack', 'back'], ['tMain', 'main'], ['tFront', 'front']]) upload(n, L4[k].cv); }
   perf.bake = Math.round(ms);
 }
-function clampCam() { cam.x = clamp(cam.x, 0, Math.max(0, WW - VW)); cam.y = clamp(cam.y, 0, Math.max(0, WH - VH)); }
+function clampCam() { cam.x = clamp(cam.x, 0, Math.max(0, WW - VW)); cam.y = clamp(cam.y, 0, Math.max(0, WH - VH) + cam.over); }
+const overFor = open => !PHONE() || CLEAN ? 0 : (open ? H * .34 + 80 : 96) / Z;
+function PHONE() { return W < 600 && H > W * 1.1; }
 const toScreen = (x, y) => [(x - cam.x) * Z, (y - cam.y) * Z];
 
 // each frame: draw the animals that are in view, gather their eyes and lights
@@ -2010,13 +2176,15 @@ function drawAnimals(dt) {
     c.eyes = EYES;
     if (s.eye) {
       const ec = hexRGB(s.eye), strong = s.g === 'M' || s.id === 'caiman' || s.id === 'potoo' || s.id === 'owl' ? 1 : s.g === 'I' ? .9 : .45;
+      const hk = c === NUDGE && DAYK < .5 ? PLAY.hintK * (.6 + .25 * Math.sin(perf.t * 3.1)) * (1 - DAYK * 2) : 0;   // the one to find next shines even in the dark
       for (const [ex, ey, er] of EYES) {
-        const a = eyeAt(ex, ey) * strong * c.a * TORCH.on * (TORCH.uv ? .25 : 1); if (a < .01) continue;
+        const a = Math.max(eyeAt(ex, ey) * strong * c.a * TORCH.on * (TORCH.uv ? .25 : 1), hk * c.a); if (a < .01) continue;
         eyes.push([ex, ey, Math.max(1.2, er * (s.g === 'I' ? .9 : .8)), a, ec]);
         if (s.id === 'caiman') { const wy = (F.WY - cam.y) * Z; eyes.push([ex, wy + (wy - ey) + 2, er * .9, a * .45, ec]); }
       }
     }
   }
+  if (NUDGE && PLAY.hintK > 0 && NUDGE.vis && (!NUDGE.sp.eye || !(NUDGE.eyes || []).length) && DAYK < .5) { const b = bodyOf(NUDGE); if (b) glowPt(glows, b[0], b[1] - b[2] * .2, 9, PLAY.hintK * (.55 + .3 * Math.sin(perf.t * 3.1)), [255, 226, 160]); }   // no eyeshine: it glints instead
   for (const gp of F.GLOW) glowPt(glows, gp.x, gp.y, gp.r, gp.a * (.75 + .25 * Math.sin(perf.t * .7 + gp.x)), gp.c);
   eyes.sort((a, b) => b[3] - a[3]); glows.sort((a, b) => b[3] - a[3]);
   GL_EYES = eyes.slice(0, 16); GL_GLOWS = glows.slice(0, 16);
@@ -2136,9 +2304,7 @@ function startBeds() {                                              // what neve
     if (am) { const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = am; lg.gain.value = v * amd; l.connect(lg); lg.connect(g.gain); l.start(); }
     s.start(t, Math.random() * 2); return { s, fl, g, out };
   };
-  B.hum = bed(audio.brown, 'lowpass', 120, .7, .05);
-  B.wash = bed(audio.brown, 'lowpass', 260, .6, .14);
-  B.rain = bed(patter(A, 34, 420, 1700), 'lowpass', 2000, .4, .085);          // drops on leaves
+  // 17 Dec 2026: none at all. Sound only follows what you do (D-010): no looping bed, no hiss, no music, no calls nobody asked for
 }
 function bedLevels() {                                              // follow the night and where you are looking
   const A = audio.A; if (!A || !NIGHT) return; const t = A.currentTime, B = audio.beds, N = NIGHT, k = audio.on ? 1 : 0;
@@ -2272,24 +2438,8 @@ function buildCallers() {
   add('howlers', r() < .5 ? -2000 : WW + 2000, 200, 140, 320);
   CRICKETS = Array.from({ length: 6 }, () => ({ f: 2500 + r() * 900, p: 2 + (r() * 3 | 0), per: .45 + r() * .8, v: .008 + r() * .014, pan: (r() - .5) * 1.6, next: r() }));
 }
-function schedule() {
-  if (!snd() || paused) return; const now = audio.A.currentTime;
-  bedLevels();
-  for (const c of CALLERS) {
-    if ((c.next -= .09) > 0) continue;
-    c.next = c.min + Math.random() * (c.max - c.min);
-    const x = c.c ? c.c.x : c.x, y = c.c ? c.c.y : c.y;
-    if (c.c && c.c.a < .5) continue;
-    sfx.at(c.kind, x, y, c.kind === 'howlers' ? .8 : .55);
-  }
-  for (const k of CRICKETS) { if ((k.next -= .09) > 0) continue; k.next = k.per * (.9 + Math.random() * .2); if (Math.random() < .12) { k.next += 2 + Math.random() * 4; continue; } CALL.cricket(voice(null, null, .2, k.pan), now + .02, k); }
-  if (Math.random() < .09 * (NIGHT.rain ? 4 : 1)) sfx.at('drip', cam.x + Math.random() * VW, cam.y + Math.random() * VH, .45);
-  if (Math.random() < .025) sfx.close('drip', (Math.random() - .5) * 1.6, Math.random() * .6, -.5 - Math.random() * .5, .2);
-  if (NIGHT.rain && Math.random() < .55) { if (Math.random() < .15) sfx.close('leafdrop', (Math.random() - .5) * 1.8, Math.random() - .3, -.4 - Math.random() * .6, .1); else sfx.at('leafdrop', cam.x + Math.random() * VW, cam.y + Math.random() * VH, .3); }
-  if (!castDay && Math.random() < .035) sfx.at('katydid', cam.x + Math.random() * VW * 1.4 - VW * .2, cam.y + Math.random() * VH, .3);
-  if (NIGHT.hab === 'stream' && Math.random() < .42) sfx.at('brook', cam.x + Math.random() * VW, F.WY + 40, .3);
-  if ((NIGHT.hab === 'river' || NIGHT.hab === 'flooded') && Math.random() < .07) sfx.at(Math.random() < .5 ? 'brook' : 'bubble', cam.x + Math.random() * VW, F.WY + 40, .35);          // still water: now and then a ripple touches a root
-  if (Math.random() < .011) sfx.close('gust', Math.random() * 1.8 - .9, .5, -.9, .3);
+function schedule() {                                               // nothing plays by itself: the forest answers your hand (steps, brushes, the torch, the journal), and Listen plays a call
+  if (!snd() || paused) return; bedLevels();
 }
 function toggleSound(on, msg) {
   if (on && !audio.A && !initAudio()) return;
@@ -2302,7 +2452,17 @@ function toggleSound(on, msg) {
 
 // ───────────────────────────────────────────── the field journal (kept in this browser)
 const JKEY = 'dailies-006-journal';
-let J = (() => { try { const j = JSON.parse(localStorage.getItem(JKEY)); if (j && j.found) return j; } catch (e) {} return { found: {}, nights: 0 }; })();
+// saved journals are checked field by field: a wrong shape or junk never stops the forest starting, it just starts a fresh journal
+function cleanJ(j) {
+  const o = { found: {}, nights: 0, stars: [] }, num = (v, hi) => Math.max(0, Math.min(hi, Math.floor(+v) || 0)), obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  if (!obj(j)) return o;
+  if (obj(j.found)) for (const k of Object.keys(j.found)) { const v = j.found[k]; if (SP[k] && obj(v)) o.found[k] = { first: typeof v.first === 'string' ? v.first.slice(0, 10) : '', n: Math.max(1, num(v.n, 1e6)) }; }
+  o.nights = num(j.nights, 1e6);
+  if (Array.isArray(j.stars)) o.stars = j.stars.filter(obj).slice(-500).map(t => ({ d: typeof t.d === 'string' ? t.d.slice(0, 10) : '', h: HABITATS[t.h] ? t.h : 'terra', t: t.t === 'day' ? 'day' : 'night', n: num(t.n, 99) }));
+  if (obj(j.guess) && GUESS.o.some(q => q.k === j.guess.k)) o.guess = { k: j.guess.k, sure: !!j.guess.sure, d: typeof j.guess.d === 'string' ? j.guess.d.slice(0, 10) : '' };
+  return o;
+}
+let J = (() => { try { return cleanJ(JSON.parse(localStorage.getItem(JKEY))); } catch (e) { return cleanJ(null); } })();
 const saveJ = () => { if (EMBED) return; try { localStorage.setItem(JKEY, JSON.stringify(J)); } catch (e) {} };
 const STARSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.05 6.5 7.1.9-5.2 4.95 1.3 7.05L12 17.75 5.75 21.2l1.3-7.05-5.2-4.95 7.1-.9z"/></svg>';
 const tonight = new Set(), present = () => new Set(CRE.map(c => c.sp.id));
@@ -2316,8 +2476,8 @@ function found(c) {
   const isNew = !J.found[s.id];
   if (first) { const e = J.found[s.id] || (J.found[s.id] = { first: new Date().toISOString().slice(0, 10), n: 0 }); e.n++; saveJ(); }
   if (!first) return;
-  sfx.found(isNew); if (s.call && CALL[s.call]) setTimeout(() => sfx.at(s.call, c.x, c.y, .5), 700);
-  stuck = 0; NUDGE = null;
+  sfx.found(isNew);                                                 // no call of its own: sounds only follow what you do (Listen plays it)
+  stuck = 0; NUDGE = null; played(c);
   if (tonight.size === present().size) {                            // that's everyone: the star is yours, and it rises when you've finished reading
     (J.stars || (J.stars = [])).push({ d: new Date().toISOString().slice(0, 10), h: NIGHT.hab, t: castDay ? 'day' : 'night', n: tonight.size }); saveJ(); due = { c, t: 0 };
   }
@@ -2401,12 +2561,17 @@ function starTime(dt) {
   if (S.t > STARP.go + .9 && !S.left) { S.left = true; walkOn(); }
 }
 function clearStar() { STAR = due = NUDGE = null; stuck = 0; starEl.classList.remove('on', 'say'); nearEl.classList.remove('on'); }
-// if you've been looking a while, the edge of the view glows toward the nearest one you haven't met, and it rustles
+// the next one gives itself away: the first at once, later ones after a few seconds without a find. Its eyes shine in the dark (or it glints),
+// with one soft rustle; once it has glowed a while a gold ring marks it; if it is off to one side, the edge of the view glows toward it
 function nudge(dt) {
-  const left = present().size - tonight.size;
-  if (auto || EMBED || !left || due || STAR || !document.body.classList.contains('started')) { NUDGE = null; nearEl.classList.remove('on'); return; }
+  const left = present().size - tonight.size, off = () => { NUDGE = null; nearEl.classList.remove('on'); PLAY.hintK = Math.max(0, PLAY.hintK - dt * 2); };
+  if (EMBED || CLEAN) return off();
+  const firstOn = !tonight.size && PLAY.first && CRE.includes(PLAY.first) && !PLAY.first.found;
+  if (auto && firstOn) { NUDGE = PLAY.first; PLAY.hintK = Math.min(1, PLAY.hintK + dt); nearEl.classList.remove('on'); return; }   // before the first touch its eyes already shine
+  if (auto || !left || due || STAR || PLAY.guess || !document.body.classList.contains('started')) return off();
   if (busy()) { nearEl.classList.remove('on'); return; }
-  stuck += dt; if (stuck < (left <= 3 ? 12 : 35)) { NUDGE = null; nearEl.classList.remove('on'); return; }
+  stuck += dt;
+  if (!firstOn && stuck < PLAY.wait) return off();
   const cx = cam.x + VW / 2, cy = cam.y + VH / 2;
   const at = c => {
     if (c.sp.act === 'surface' && c.a < .5) return [clamp(cx, (NIGHT.hab === 'river' ? F.bankEnd : 60) + 100, WW - 120), F.WY];
@@ -2414,13 +2579,20 @@ function nudge(dt) {
     if (c.sp.act === 'trail') { let b = null, bd = 1e9; for (const a of c.ants) { const p = polyAt(F.TRAIL, a.s), d = Math.hypot(p.x - cx, p.y - cy); if (d < bd) { bd = d; b = [p.x, p.y]; } } return b; }
     return bodyOf(c);
   };
-  if (!NUDGE || NUDGE.found || !CRE.includes(NUDGE)) { let bd = 1e9; NUDGE = null; for (const c of CRE) { if (c.found) continue; const b = at(c); if (!b) continue; const d = Math.hypot(b[0] - cx, b[1] - cy); if (d < bd) { bd = d; NUDGE = c; } } nudgeT = 0; }
+  if (firstOn) NUDGE = PLAY.first;
+  else if (!NUDGE || NUDGE.found || !CRE.includes(NUDGE)) {             // the nearest one still to find; one already in view wins
+    let bd = 1e9; NUDGE = null;
+    for (const c of CRE) { if (c.found) continue; const b = at(c); if (!b) continue; const [sx, sy] = toScreen(b[0], b[1]), seen = sx > 20 && sx < W - 20 && sy > 70 && sy < H - 150, d = Math.hypot(b[0] - cx, b[1] - cy) - (seen ? 1e5 : 0) + (c.sp.where === 'air' || ['bat', 'skim', 'moth', 'flutter', 'hover', 'surface', 'prowl'].includes(c.sp.act) ? 3e5 : 0); if (d < bd) { bd = d; NUDGE = c; } }
+    nudgeT = 0; PLAY.hintK = 0;
+  }
   const b = NUDGE && at(NUDGE); if (!b) { nearEl.classList.remove('on'); return; }
-  const fr = frameEl.getBoundingClientRect(), [sx, sy] = toScreen(b[0], b[1]), L = 30, R = W - 30, T = Math.min(128, H * .2), B = H - Math.min(104, H * .18), inside = sx > 12 && sx < W - 12 && sy > 16 && sy < H - 16;
-  let x = sx, y = sy; if (!inside) { const mx = W / 2, my = (T + B) / 2, dx = sx - mx, dy = sy - my, k = Math.min(1, Math.abs(dx) > .01 ? (R - L) / 2 / Math.abs(dx) : 9, Math.abs(dy) > .01 ? (B - T) / 2 / Math.abs(dy) : 9); x = mx + dx * k; y = my + dy * k; }
-  nearEl.style.transform = `translate(${fr.left + x}px,${fr.top + y}px)`; nearEl.style.setProperty('--a', Math.atan2(sy - y, sx - x) + 'rad'); nearEl.classList.toggle('here', inside); nearEl.classList.add('on');
+  PLAY.hintK = Math.min(1, PLAY.hintK + dt * 1.2);
+  const fr = frameEl.getBoundingClientRect(), [sx, sy] = toScreen(b[0], b[1]), L = 30, R = W - 30, T = Math.min(128, H * .2), B = H - Math.min(150, H * .2), inside = sx > 12 && sx < W - 12 && sy > 16 && sy < H - 16;
+  if (NUDGE !== PLAY.rustled && inside) { PLAY.rustled = NUDGE; sfx.at('brush', b[0], b[1], .3); }       // one rustle where it is, never a repeating call
+  if (inside || stuck < PLAY.wait + 3) { nearEl.classList.remove('on'); return; }
+  let x = sx, y = sy; { const mx = W / 2, my = (T + B) / 2, dx = sx - mx, dy = sy - my, k = Math.min(1, Math.abs(dx) > .01 ? (R - L) / 2 / Math.abs(dx) : 9, Math.abs(dy) > .01 ? (B - T) / 2 / Math.abs(dy) : 9); x = mx + dx * k; y = my + dy * k; }
+  nearEl.style.transform = `translate(${fr.left + x}px,${fr.top + y}px)`; nearEl.style.setProperty('--a', Math.atan2(sy - y, sx - x) + 'rad'); nearEl.classList.remove('here'); nearEl.classList.add('on');
   if (!told) { told = true; toastMsg(`${left} still to find · follow the glow`, 4200); }
-  if ((nudgeT -= dt) <= 0) { nudgeT = 6 + Math.random() * 4; sfx.at(NUDGE.sp.call && CALL[NUDGE.sp.call] && Math.random() < .5 ? NUDGE.sp.call : 'brush', b[0], b[1], .3); }
 }
 
 // ── the card
@@ -2428,14 +2600,18 @@ const cardEl = $('#card'); let cardSp = null, cardC = null;
 const rar = (s, c) => (c ? castDay : !s.p) ? s.rd || s.r : s.r;
 function openCard(s, c, isNew) {
   cardSp = s; cardC = c;
-  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button><canvas class="por" aria-hidden="true"></canvas>
+  const R = rar(s, c), stt = STATUS[s.id];
+  cardEl.classList.remove('full');
+  cardEl.innerHTML = `<button class="x" aria-label="Close">×</button>
     ${due ? `<button class="all" data-a="star">${STARSVG}That's everyone · take your star</button>` : ''}
-    <span class="stamp" style="--rc:${rar(s, c).c}">${rar(s, c).t}</span>${isNew ? '<span class="new">New to your journal</span>' : ''}
-    <h2>${s.n}</h2><div class="sci">${s.sci}</div><div class="meta">${GROUPS[s.g]} · ${s.size} · ${rar(s, c).d}</div>
-    ${c ? `<div class="now">${castDay && s.nowd || s.now}</div>` : ''}
+    <div class="hd"><canvas class="por" aria-hidden="true"></canvas><div><span class="stamp" style="--rc:${R.c}">${R.t}</span>${isNew ? '<span class="new">New to your journal</span>' : ''}
+    <h2>${s.n}</h2><div class="sci">${s.sci}</div></div></div>
+    <div class="meta">${GROUPS[s.g]} · ${s.size} · ${R.d} (our estimate)</div>
+    <div class="fact">${s.fact}${srcMark('sp:' + s.id)}</div>
+    <div class="more">${c ? `<div class="now">${castDay && s.nowd || s.now}</div>` : ''}
     <dl><dt>Where it lives</dt><dd>${s.lives}</dd><dt>What it eats</dt><dd>${s.diet}</dd><dt>How it lives</dt><dd>${s.habits}</dd></dl>
-    <div class="fact">${s.fact}</div>
-    <div class="btns">${s.call && CALL[s.call] ? '<button data-a="listen">Listen</button>' : ''}<button data-a="journal">Field journal</button></div>`;
+    <div class="st">${stt ? `IUCN Red List: <b>${STATUS_N[stt]}</b>` : 'Where these facts come from'}${srcMark('sp:' + s.id)}</div></div>
+    <div class="btns"><button data-a="more" aria-expanded="false">More</button>${s.call && CALL[s.call] ? '<button data-a="listen">Listen</button>' : ''}<button data-a="journal">Journal</button></div>`;
   let side = 'R';
   if (c) { const b = bodyOf(c) || [c.x, c.y], [sx] = toScreen(b[0], b[1]); side = sx > W / 2 ? 'L' : 'R'; }
   cardEl.classList.remove('L', 'R'); cardEl.classList.add(side);
@@ -2445,13 +2621,14 @@ function openCard(s, c, isNew) {
   requestAnimationFrame(() => paintPortrait(cardEl.querySelector('.por'), s));
   // keep the animal in view beside the card
   if (c) { const b = bodyOf(c) || [c.x, c.y], [sx, sy] = toScreen(b[0], b[1]), phone = W <= 600, cw = Math.min(360, W - 24) + 40;
-    if (phone && sy > H * .4) cam.ty = b[1] - VH * .28;
+    if (phone) { const top = H - 76 - H * .34; cam.ty = Math.min(b[1] - top * .5 / Z, WH - VH + overFor(true)); cam.tx = b[0] - VW * .5; }   // the animal sits in the open space above the sheet
     if (!phone && ((side === 'L' && sx < cw + 40) || (side === 'R' && sx > W - cw - 40))) cam.tx = b[0] - VW * (side === 'L' ? .68 : .32); }
 }
-function closeCard() { if (cardEl.classList.contains('open')) sfx.close('slide', .3, -.4, -.6, .04); cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); cardSp = null; cardC = null; }
+function closeCard() { if (cardEl.classList.contains('open')) { sfx.close('slide', .3, -.4, -.6, .04); if (cardC && cardSp && cardSp.eye && !castDay && !TORCH.uv) PLAY.ask = cardSp; if (cardC) { PLAY.calm = performance.now() + 1200; for (const o of CRE) o.seen = 0; } }   /* a card just read about eyes that shone: the moment for the guess */ cardEl.classList.remove('open'); cardEl.setAttribute('aria-hidden', 'true'); document.body.classList.remove('carding'); cardSp = null; cardC = null; }
 cardEl.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.classList.contains('x') || b.dataset.a === 'star') closeCard();
+  else if (b.dataset.a === 'more') { const on = cardEl.classList.toggle('full'); b.textContent = on ? 'Less' : 'More'; b.setAttribute('aria-expanded', on); if (!on) cardEl.scrollTop = 0; }
   else if (b.dataset.a === 'listen' && cardSp) { if (!audio.on) toggleSound(true, false); const c = cardC; sfx.at(cardSp.call, c ? c.x : null, c ? c.y : null, .5); }
   else if (b.dataset.a === 'journal') { closeCard(); openJournal(); }
 });
@@ -2508,13 +2685,14 @@ function autopilot(dt) {                                            // until you
 function update(dt) {
   perf.t += dt;
   if (DAYK !== (DAYON ? 1 : 0)) { DAYK = clamp(DAYK + (DAYON ? 1 : -1) * dt / 4.2, 0, 1); if (castDay !== DAYK > .5) swapCast(); }
-  if (auto && !params.has('look') && !params.has('noauto')) autopilot(dt);
+  if (auto && !params.has('look') && !params.has('noauto')) (CLEAN || FRAME ? autopilot : lure)(dt);
   // the camera: dragged, flung, glided or keyed
   if (keys.size) { const sp = 900 * dt; cam.tx = cam.ty = null; if (keys.has('l')) cam.x -= sp; if (keys.has('r')) cam.x += sp; if (keys.has('u')) cam.y -= sp; if (keys.has('d')) cam.y += sp; }
   if (!ptr.drag) { cam.x += cam.vx * dt; cam.y += cam.vy * dt; const k = Math.exp(-dt * 3.5); cam.vx *= k; cam.vy *= k; }
   if (cam.tx != null) { cam.x += (cam.tx - cam.x) * Math.min(1, dt * (auto ? .9 : 2.2)); if (Math.abs(cam.tx - cam.x) < 1) cam.tx = null; }
   if (cam.ty != null) { cam.y += (cam.ty - cam.y) * Math.min(1, dt * (auto ? .9 : 2.2)); if (Math.abs(cam.ty - cam.y) < 1) cam.ty = null; }
-  const ox = cam.x, oy = cam.y; clampCam(); if (cam.x !== ox) { cam.vx = 0; if (cam.tx != null && Math.abs(cam.tx - cam.x) > 2 && (cam.tx < 0 || cam.tx > WW - VW)) cam.tx = null; } if (cam.y !== oy) { cam.vy = 0; if (cam.ty != null && (cam.ty < 0 || cam.ty > WH - VH)) cam.ty = null; }
+  cam.over = lerp(cam.over, overFor(cardEl.classList.contains('open') && !!cardC), Math.min(1, dt * 2.5));
+  const ox = cam.x, oy = cam.y; clampCam(); if (cam.x !== ox) { cam.vx = 0; if (cam.tx != null && Math.abs(cam.tx - cam.x) > 2 && (cam.tx < 0 || cam.tx > WW - VW)) cam.tx = null; } if (cam.y !== oy) { cam.vy = 0; if (cam.ty != null && (cam.ty < 0 || cam.ty > WH - VH + overFor(true))) cam.ty = null; }
   audio.panAcc = (audio.panAcc || 0) + Math.hypot(cam.x - (audio.px ?? cam.x), cam.y - (audio.py ?? cam.y)); audio.px = cam.x; audio.py = cam.y;
   if (audio.panAcc > 115 && !auto && (ptr.drag || keys.size) && snd() && audio.A.currentTime - (audio.lastStep || 0) > .3) {
     audio.panAcc = 0; audio.lastStep = audio.A.currentTime; audio.foot = -(audio.foot || 1);
@@ -2543,10 +2721,13 @@ function update(dt) {
     c.bx = sx; c.by = sy; c.brad = b[2] * Z;
     const need = c.sp.need || (c.sp.act === 'bat' || c.sp.act === 'skim' ? .18 : c.sp.act === 'surface' ? .25 : .45);
     if (c.light > .5) c.seen += dt; else c.seen = Math.max(0, c.seen - dt * .6);
-    if (!c.found && c.seen >= need && !STAR) found(c);
+    const other = PLAY.first && !PLAY.firstFound && c !== PLAY.first && PLAY.first.light > .25;   // while the first one is lit, it is the one you find
+    const reading = busy() || performance.now() < PLAY.calm;   // one card at a time: a find never swaps the card you are reading or opens under the journal
+    if (!c.found && c.seen >= need && !STAR && !PLAY.guess && !other && !reading) found(c);    // nothing new pops up while the guess waits for you
     if (c.found && c.light > bl) { bl = c.light; best = c; }
   }
-  starTime(dt); nudge(dt); tagFor(best);
+  starTime(dt); nudge(dt); tagFor(best); playTick(dt);
+  if (cardC && cardEl.classList.contains('open') && !ptr.drag && cardC.vis) { const b = bodyOf(cardC); if (b) { const [sx, sy] = toScreen(b[0], b[1]); TORCH.tx = sx; TORCH.ty = sy; } }   // the light stays on the animal you are reading about
   if (!auto && !ptr.drag && !keys.size && !cardEl.classList.contains('open') && (idleIn += dt) > 60 && (CLEAN || FRAME)) auto = true;
 }
 const tagEl = $('#tag'); let tagC = null;
@@ -2564,8 +2745,13 @@ function frame(now) {
   const t0 = performance.now(); update(dt); drawAnimals(dt); workshop(CLEAN && !EMBED ? 30 : perf.ms > 24 ? 4 : 7); const t1 = performance.now(); render(); const t2 = performance.now();
   perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);
   easeOff(dt, lp); if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
+  if (!window.__nwUp) upNow();
 }
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+// back from another app or tab, or from the back-forward cache: the sound comes back (it is only ever what you do, so nothing restarts on its own)
+function soundBack() { const A = audio.A; if (!A || !audio.on || document.hidden) return; try { if (window.__soundAway) window.__soundAway(false); } catch (e) {} if (A.state !== 'running') A.resume().catch(() => {}); }
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : soundBack(); });
+addEventListener('pageshow', e => { last = performance.now(); if (e.persisted) soundBack(); });
+addEventListener('focus', () => soundBack());
 
 // ───────────────────────────────────────────── input: drag the forest, point the torch
 const local = e => { const r = frameEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -2574,7 +2760,7 @@ function hitAnimal(x, y) {
   for (const c of CRE) { if (!c.vis || !c.found || c.bx == null) continue; const d = Math.hypot(c.bx - x, c.by - y); if (d < Math.max(28, c.brad * .8) && d < bd && torchAt(c.bx, c.by) > .15) { bd = d; best = c; } }
   return best;
 }
-function interact() { if (auto) { auto = false; cam.tx = cam.ty = null; for (const c of CRE) { c.found = tonight.has(c.sp.id); c.seen = 0; } }   // whatever the page showed itself is still yours to find
+function interact() { firstTouch(); if (auto) { auto = false; cam.tx = cam.ty = null; for (const c of CRE) { c.found = tonight.has(c.sp.id); c.seen = 0; } }   // whatever the page showed itself is still yours to find
   idleIn = 0; start(); wake(); }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); const [x, y] = local(e);
@@ -2583,6 +2769,7 @@ canvas.addEventListener('pointerdown', e => {
   ptr.id = e.pointerId; ptr.type = e.pointerType; ptr.sx = ptr.x = ptr.lx = x; ptr.sy = ptr.y = ptr.ly = y; ptr.t0 = ptr.lt = performance.now(); ptr.drag = false; ptr.hold = false; ptr.vx = ptr.vy = 0;
   try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
   interact(); cam.vx = cam.vy = 0;
+  if (e.pointerType !== 'mouse') { TORCH.tx = x; TORCH.ty = y; TORCH.set = true; }   // the light goes where the finger lands, so even a touch the phone loses still points it
   if (e.pointerType !== 'mouse') { clearTimeout(ptr.holdT); ptr.holdT = setTimeout(() => { if (ptr.id === e.pointerId && !ptr.drag) { ptr.hold = true; TORCH.tx = ptr.x; TORCH.ty = ptr.y - 46; TORCH.set = true; if (navigator.vibrate) try { navigator.vibrate(6); } catch (er) {} } }, 280); }
 });
 canvas.addEventListener('pointermove', e => {
@@ -2600,9 +2787,9 @@ canvas.addEventListener('pointermove', e => {
   ptr.x = x; ptr.y = y;
 });
 function endPtr(e) {
-  if (e.pointerId !== ptr.id) return; clearTimeout(ptr.holdT); const [x, y] = local(e);
+  if (e.pointerId !== ptr.id) return; clearTimeout(ptr.holdT); const lost = e.type === 'pointercancel', [x, y] = lost ? [ptr.x, ptr.y] : local(e);
   if (ptr.drag) { cam.vx = clamp(ptr.vx, -2400, 2400); cam.vy = clamp(ptr.vy, -2400, 2400); if (performance.now() - ptr.lt > 90) cam.vx = cam.vy = 0; }
-  else if (!ptr.hold && e.type === 'pointerup') {                    // a tap or click
+  else if (!ptr.hold && (!lost || performance.now() - ptr.t0 < 900)) {   // a tap or click; a short touch the phone lost counts as a tap too
     const a = hitAnimal(x, y);
     if (a) openCard(a.sp, a, false);
     else { if (cardEl.classList.contains('open')) closeCard(); if (ptr.type !== 'mouse') { TORCH.tx = x; TORCH.ty = y; TORCH.set = true; } }
@@ -2691,7 +2878,8 @@ $('#bNight').onclick = () => { interact(); anotherNight(); };
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo();
 $('#bFull').onclick = fullscreen; infoEl.querySelector('.close').onclick = closeInfo;
 for (const el of [infoEl, jEl, cardEl]) { el.inert = true; new MutationObserver(() => { el.inert = !el.classList.contains('open'); }).observe(el, { attributes: true, attributeFilter: ['class'] }); }
-if (COARSE) { $('#title .hint span').textContent = 'Drag to look around · tap to point the torch'; $('#bFull').hidden = true; }
+$('#title .hint span').textContent = COARSE ? 'Tap the eyes shining in the dark' : 'Point the torch at the eyes shining in the dark';
+if (COARSE) $('#bFull').hidden = true;
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 // a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
@@ -2711,7 +2899,7 @@ function newNight(seed) {
   const hab = HABITATS[hp] ? hp : u < .3 ? 'terra' : u < .6 ? 'stream' : u < .8 ? 'flooded' : 'river';
   const wp = params.get('weather'), w = r(), weather = ['clear', 'mist', 'rain'].includes(wp) ? wp : w < .45 ? 'clear' : w < .8 ? 'mist' : 'rain';
   const moon = params.has('moon') ? clamp(+params.get('moon'), 0, 1) : moonPhase(), ml = (1 - Math.cos(moon * TAU)) / 2;
-  const k = (1.5 + .2 * ml) * (weather === 'rain' ? .8 : 1) * (hab === 'river' ? 1.35 : hab === 'flooded' ? 1.12 : 1);
+  const k = (1.5 + .2 * ml) * 1.5 * (weather === 'rain' ? .8 : 1) * (hab === 'river' ? 1.35 : hab === 'flooded' ? 1.12 : 1);   // half as bright again (17 Dec 2026): the forest read as black on a phone
   NIGHT = { hab, weather, moon, ml, mist: weather === 'mist' ? 1 : weather === 'rain' ? .6 : .25, rain: weather === 'rain' ? 1 : 0, amb: [.175 * k, .235 * k, .32 * k], sky: (1.7 + 1.1 * ml) * (weather === 'rain' ? .4 : 1) * (hab === 'river' ? 1.5 : 1) };
   if (params.has('bright')) NIGHT.amb = [1, 1, 1].map(v => v * (+params.get('bright') || 1));
   growForest(); bake(); for (const [k, e] of SHOP) if (!e.s || SHOP.size > 160) SHOP.delete(k); CASTS = {}; castDay = DAYON; DAYK = DAYON ? 1 : 0; spawnNight(castDay); prebuild(CRE); buildCallers();
@@ -2720,8 +2908,9 @@ function newNight(seed) {
   const pool = CRE.filter(c => ['leaf', 'ground', 'trunk', 'log', 'trail'].includes(c.sp.where)), c0 = pool.length ? pool[Math.floor(r() * pool.length)] : null;
   cam.x = c0 ? c0.x - VW * (.3 + r() * .4) : (WW - VW) / 2; cam.y = WH - VH; cam.vx = cam.vy = 0; cam.tx = cam.ty = null; clampCam();
   const look = params.get('look'); if (look) { const c = CRE.find(c => c.sp.id === look); if (c) { const b = bodyOf(c) || [c.x, c.y]; cam.x = b[0] - VW * .5; cam.y = b[1] - VH * .5; clampCam(); const [sx, sy] = toScreen(b[0], b[1]); TORCH.x = TORCH.tx = sx + TORCH.r * .1; TORCH.y = TORCH.ty = sy - TORCH.r * .05; TORCH.set = true; } }
+  if (!look && !params.has('torch')) pickFirst(true); else pickFirst(false);                          // one animal, framed in the open, to meet first
   const tp = params.get('torch'); if (tp) { const [a, b] = tp.split(',').map(Number); TORCH.x = TORCH.tx = W * a; TORCH.y = TORCH.ty = H * b; TORCH.set = true; }
-  drawAnimals(0); workshop(CLEAN && !EMBED ? 2500 : 350);             // have whoever is in view ready before the lights go down
+  drawAnimals(0); workshop(CLEAN && !EMBED ? 2500 : 350); readyFirst();             // have whoever is in view ready before the lights go down
   hud();
 }
 // day and night in the same forest: the light turns, and the cast changes with it
@@ -2729,7 +2918,7 @@ let CASTS = {}, castDay = DAYON;
 function swapCast() {
   CASTS[castDay] = { cre: CRE, got: [...tonight] }; castDay = !castDay; const k = CASTS[castDay]; tonight.clear(); closeCard();
   if (k) { CRE = k.cre; for (const id of k.got) tonight.add(id); } else spawnNight(castDay);
-  AP.c = null; AP.t = 0; prebuild(CRE); buildCallers(); hud();
+  AP.c = null; AP.t = 0; prebuild(CRE); buildCallers(); if (!tonight.size) pickFirst(CLEAN || FRAME || EMBED ? false : 'ease'); hud();   // a new cast: glide to one animal to meet first
 }
 function setDay(on, quiet) {
   if (on === DAYON) return; DAYON = on; dayUI(); if (on && TORCH.uv) setUV(false, true); closeCard(); if (quiet) { DAYK = on ? 1 : 0; if (castDay !== on) swapCast(); return; }
@@ -2753,6 +2942,127 @@ function anotherNight() {
   setTimeout(() => { newNight((Math.random() * 1e9) | 0); setTimeout(() => loaderEl.classList.add('off'), 120); toastMsg(`${HABITATS[NIGHT.hab].n} · ${HABITATS[NIGHT.hab].d.toLowerCase()}`); }, 380);
 }
 
+// ───────────────────────────────────────────── a light goal line, a clear first find, gentle hints and one guess (17 Dec 2026)
+// The forest stays a toy, but nobody is left guessing. Each new night frames one animal whose eyes already shine in the dark; the line at the
+// bottom left says to tap them, a gold ring marks the spot and a fingertip shows the tap once. Later finds give themselves away after a few
+// seconds (shining eyes, a glint, one rustle, then a ring, or a glow at the edge). After the first find, one guess: why did its eyes shine?
+const glEl = $('#gl'), glH = $('#glH'), glN = $('#glN'), glSay = $('#glSay'), qzEl = $('#qzChips'), gRing = $('#gRing'), gTip = $('#gTip');
+const PLAY = { calm: 0, first: null, firstEyed: false, hintK: 0, wait: 5, rustled: null, tipped: false, tipT: 1.1, guess: null, asked: false, t0: 0, firstMs: 0, line: '', n: '', finds: [] };
+const NO_FIRST = ['surface', 'prowl', 'trail', 'fireflies', 'moth', 'bat', 'skim', 'swim', 'flutter', 'hover', 'glowfly'];
+// the animal to meet first: eyes that shine (at night), still or slow, big enough, and framed in the open middle of the screen
+function pickFirst(frame) {
+  const pool = CRE.filter(c => c.sp.where !== 'air' && !NO_FIRST.includes(c.sp.act) && c.a > .5);
+  if (!pool.length) { PLAY.first = null; return null; }
+  const cx = cam.x + VW / 2, cy = cam.y + VH / 2, port = H > W, fy = port ? .58 : .55, fx = port ? .5 : .63;
+  const place = b => { const x = clamp(b[0] - VW * fx, 0, Math.max(0, WW - VW)), y = clamp(b[1] - VH * fy, 0, Math.max(0, WH - VH) + overFor(false)); return [x, y, (b[0] - x) * Z, (b[1] - y) * Z]; };
+  let best = null, bs = -1e9;
+  for (const c of pool) {
+    const b = bodyOf(c); if (!b) continue;
+    const [, , sx, sy] = frame ? place(b) : [0, 0, ...toScreen(b[0], b[1])];
+    let sc = (!castDay && c.sp.eye ? 4 : 0) + (['still', 'hang', 'float', 'creep', 'crawl'].includes(c.sp.act) ? 1.2 : 0) + Math.min(1.5, c.sp.sz * c.s / 60);
+    if (c.sp.where === 'water' || c.sp.shy) sc -= .8;
+    if (sy < H * (port ? .45 : .28) || sy > H * .72 || sx < W * (port ? .12 : .38) || sx > W * .9) sc -= 3;   // not under the title, the mark, the line or the corner buttons
+    if (!frame) sc -= Math.hypot(b[0] - cx, b[1] - cy) / Math.max(VW, VH) * 2;
+    if (sc > bs) { bs = sc; best = c; }
+  }
+  PLAY.first = best; PLAY.firstEyed = !!(best && best.sp.eye && !castDay); PLAY.tipped = false; PLAY.tipT = 1.1; PLAY.rustled = null; PLAY.hintK = 0;
+  if (best && frame === 'ease') { const [x, y] = place(bodyOf(best)); cam.tx = x; cam.ty = y; cam.vx = cam.vy = 0; }
+  else if (best && frame) { const [x, y] = place(bodyOf(best)); cam.over = overFor(false); cam.x = x; cam.y = y; cam.tx = cam.ty = null; cam.vx = cam.vy = 0; }
+  if (best) { for (const [id, v] of PARTS[best.sp.id] || (MODEL[best.sp.id] ? [[best.sp.id, best.var || 0]] : [])) { const e = sprite(id, 's', spriteScale(best, id), v); if (!e.s) { e.want = Infinity; e.pr = 9; } } }
+  return best;
+}
+// sculpt the first animal before the lights go down, so it can be found the moment you touch
+function readyFirst(ms = 900) {
+  const c = PLAY.first; if (!c) return; const t0 = performance.now();
+  while (!c.ready && performance.now() - t0 < ms) { drawAnimals(0); workshop(40); drawAnimals(0); }
+}
+// before the first touch the torch rests beside it, so its eyes catch the light but the animal stays dark
+function lure(dt) {
+  const c = PLAY.first; if (!c || !CRE.includes(c) || c.a < .5) return autopilot(dt);
+  AP.ph += dt; const b = bodyOf(c) || [c.x, c.y], [sx, sy] = toScreen(b[0], b[1]), side = sx > W / 2 ? -1 : 1;
+  TORCH.tx = clamp(sx + side * TORCH.r * 1.25 + Math.sin(AP.ph * .45) * TORCH.r * .35, 30, W - 30);
+  TORCH.ty = clamp(sy + TORCH.r * 1.1 + Math.sin(AP.ph * .6 + 1) * TORCH.r * .3, 60, H - 110);
+}
+function played(c) {
+  if (auto || EMBED) return;
+  PLAY.finds.push(c.sp.id); PLAY.hintK = 0; PLAY.rustled = null;
+  if (PLAY.t0 && !PLAY.firstMs) PLAY.firstMs = Math.round(performance.now() - PLAY.t0);
+  if (c === PLAY.first) PLAY.firstFound = c;
+}
+function firstTouch() { if (!PLAY.t0) PLAY.t0 = performance.now(); }
+const firstOn = () => !tonight.size && PLAY.first && CRE.includes(PLAY.first) && !PLAY.first.found;
+const where = (sx, sy) => { const h = sx < W * .36 ? 'left' : sx > W * .64 ? 'right' : '', v = sy < H * .36 ? 'up' : sy > H * .6 ? 'low' : ''; return v && h ? `${v} on the ${h}` : h ? `on the ${h}` : v === 'up' ? 'up high' : v === 'low' ? 'down low' : 'ahead of you'; };
+function shownAt(c) { const b = c && bodyOf(c); if (!b) return null; const [sx, sy] = toScreen(b[0], b[1]); return { sx, sy, r: Math.max(30, b[2] * Z * 1.15), on: sx > 10 && sx < W - 10 && sy > 60 && sy < H - 140 }; }
+function glText() {
+  const day = castDay, tap = COARSE ? 'Tap' : 'Point the torch at', left = present().size - tonight.size;
+  if (!left) return [day ? 'Everyone here found today' : 'Everyone here found tonight', ''];
+  const c = NUDGE, s = c && PLAY.hintK > .2 && shownAt(c);
+  if (firstOn()) return [day ? `${COARSE ? 'Tap' : 'Point at'} the animal in the gold ring` : PLAY.firstEyed ? `${tap} the eyes shining in the dark` : `${tap} the glint in the dark`, ''];
+  if (s && s.on) return [day ? `${COARSE ? 'Tap' : 'Point at'} the animal in the gold ring` : c.sp.eye && (c.eyes || []).length ? `${tap} the eyes shining ${where(s.sx, s.sy)}` : `${tap} the glint ${where(s.sx, s.sy)}`, ''];
+  if (s && nearEl.classList.contains('on')) return ['Follow the glow at the edge', ''];
+  return [day ? 'Drag to look around: who is awake?' : COARSE ? 'Tap the dark to shine your torch there' : 'Sweep the torch through the trees', ''];
+}
+function glLine() {
+  if (PLAY.guess) return;
+  const [h] = glText(), n = `<b>${tonight.size}</b> of ${present().size}`;
+  if (h !== PLAY.line) { PLAY.line = h; glH.textContent = h; }
+  if (n !== PLAY.n) { PLAY.n = n; glN.innerHTML = n; }
+  glEl.classList.toggle('free', !firstOn() && !(NUDGE && PLAY.hintK > .2));
+}
+function placeRing(t) { if (!t) { gRing.classList.remove('on'); return; } const d = t.r * 2, fr = frameEl.getBoundingClientRect(); gRing.style.transform = `translate(${fr.left + t.sx - d / 2}px,${fr.top + t.sy - d / 2}px)`; gRing.style.width = gRing.style.height = d + 'px'; gRing.classList.add('on'); }
+function showTip(t) {
+  const fr = frameEl.getBoundingClientRect(); gTip.style.transform = `translate(${fr.left + t.sx}px,${fr.top + t.sy}px)`;
+  gTip.classList.remove('tap'); void gTip.offsetWidth; gTip.classList.add('on', 'tap'); clearTimeout(showTip.t); showTip.t = setTimeout(() => gTip.classList.remove('on', 'tap'), 1700);
+}
+function playTick(dt) {
+  if (EMBED || CLEAN) return;
+  const started = document.body.classList.contains('started'), hide = !started || busy() || moving || !!STAR || !!due || auto;
+  glEl.classList.toggle('away', hide);
+  if (!hide) glLine();
+  // the ring: round the first animal straight away, round a later one once it has shone for a few seconds, and by day as soon as it is hinted
+  const c = NUDGE, s = !hide && c && !c.found ? shownAt(c) : null, ringOn = s && s.on && !PLAY.guess && (firstOn() || castDay || stuck > PLAY.wait + 4);
+  placeRing(ringOn ? s : null);
+  if (ringOn && firstOn() && !PLAY.tipped && (PLAY.tipT -= dt) <= 0) {            // the fingertip shows the tap once, on the eyes
+    PLAY.tipped = true; const e = (c.eyes || [])[0]; showTip(e ? { sx: e[0], sy: e[1] } : s);
+  }
+  if (!hide) maybeGuess();
+}
+// ── the one guess: why did its eyes shine?
+function maybeGuess() {
+  const s = PLAY.ask; if (!s || PLAY.guess || PLAY.asked || J.guess || castDay || cardEl.classList.contains('open') || STAR || due) return;
+  PLAY.asked = true; PLAY.guess = { stage: 'pick', opts: GUESS.o.slice().sort(() => Math.random() - .5) };
+  glH.textContent = GUESS.q.replace('its', `the ${/^(Seba|Brazil|Amazon|Goliath|Hercules)/.test(s.n) ? s.n : s.n.charAt(0).toLowerCase() + s.n.slice(1)}’s`); glN.innerHTML = ''; glSay.hidden = true; glEl.classList.remove('free');
+  qzEl.innerHTML = PLAY.guess.opts.map((o, i) => `<button class="qc" data-k="${o.k}"><kbd>${i + 1}</kbd>${o.t}</button>`).join('');
+}
+function guessPick(k) {
+  const G = PLAY.guess; if (!G || G.stage !== 'pick') return; G.k = k; G.stage = 'sure';
+  glH.textContent = 'How sure are you?'; qzEl.innerHTML = `<button class="qc sm" data-s="1"><kbd>1</kbd>Sure</button><button class="qc sm" data-s="0"><kbd>2</kbd>Not sure</button>`;
+  sfx.close('pencil', .35, -.55, -.35, .06);
+}
+function guessSure(sure) {
+  const G = PLAY.guess; if (!G || G.stage !== 'sure') return; G.stage = 'answer'; G.sure = sure;
+  const right = !!(GUESS.o.find(o => o.k === G.k) || {}).ok;
+  J.guess = { k: G.k, sure, d: new Date().toISOString().slice(0, 10) }; saveJ();
+  glH.textContent = right ? 'You guessed it' : 'Here is why';
+  glSay.innerHTML = (right ? 'Yes. ' : sure ? 'That one surprises most people. ' : '') + GUESS.a + srcMark('guess'); glSay.hidden = false;
+  qzEl.innerHTML = `<button class="qc go" data-go="1">Go on</button>`;
+  sfx.found(false);
+}
+function endGuess() { PLAY.guess = null; qzEl.innerHTML = ''; glSay.hidden = true; glSay.innerHTML = ''; PLAY.line = PLAY.n = ''; stuck = 0; glLine(); }
+qzEl.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); wake();
+  if (b.dataset.k) guessPick(b.dataset.k); else if (b.dataset.s) guessSure(b.dataset.s === '1'); else if (b.dataset.go) endGuess();
+});
+glEl.addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('keydown', e => {
+  const G = PLAY.guess; if (!G || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (G.stage === 'pick' && /^[1-3]$/.test(e.key)) guessPick(G.opts[+e.key - 1].k);
+  else if (G.stage === 'sure' && /^[12]$/.test(e.key)) guessSure(e.key === '1');
+  else if (G.stage === 'answer' && e.key === 'Enter') endGuess();
+}, true);
+if (EMBED || CLEAN) glEl.hidden = true;
+// the watchdog's all-clear: the first frame has been drawn
+function upNow() { window.__nwUp = 1; const b = $('#boot'); if (b) b.style.display = 'none'; }
 // ───────────────────────────────────────────── boot
 if (CLEAN) document.body.classList.add('clean', 'started');
 if (CLEAN) loaderEl.classList.add('off');
@@ -2771,6 +3081,7 @@ window.__nw = {
   get CRE() { return CRE; }, get F() { return F; }, get NIGHT() { return NIGHT; }, cam, TORCH, perf, J, SP, get W() { return W; }, get H() { return H; }, get Z() { return Z; }, get glOK() { return glOK; },
   get auto() { return auto; }, set auto(v) { auto = v; }, get paused() { return paused; }, set paused(v) { paused = v; },
   audio, portrait, setDay, get DAYK() { return DAYK; }, get shop() { let n = 0, w = 0; for (const e of SHOP.values()) e.s ? n++ : w++; return [n, w]; }, SPECIES, MODEL, sprite, finish, SHOP, workshop, newNight, walkOn, get STAR() { return STAR; }, get due() { return due; }, get NUDGE() { return NUDGE; }, set stuck(v) { stuck = v; }, openCard, closeCard, openJournal, closeJournal, setUV, found, toScreen, bodyOf, hud, tonight, present, interact,
+  PLAY, pickFirst, glText, endGuess, guessPick, guessSure, get J() { return J; }, cleanJ, SRC, CARD_SRC, STATUS, get NUDGE_() { return NUDGE; }, get stuck() { return stuck; }, get ptr() { return ptr; }, get cardC() { return cardC; }, get castDay() { return castDay; },
   focus(id, torch = true) { const c = CRE.find(c => c.sp.id === id); if (!c) return false; interact(); const b = bodyOf(c) || [c.x, c.y]; cam.x = b[0] - VW * .5; cam.y = b[1] - VH * .5; cam.tx = cam.ty = null; clampCam(); if (torch) { const [sx, sy] = toScreen(b[0], b[1]); TORCH.x = TORCH.tx = sx; TORCH.y = TORCH.ty = sy; TORCH.set = true; } return true; },
 };
 })();
