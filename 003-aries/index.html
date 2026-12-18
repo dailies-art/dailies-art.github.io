@@ -197,7 +197,7 @@ body.popside #strip{left:50%;right:auto;width:min(560px,calc(100vw - 600px));min
 body.started:not(.lab) #strip{opacity:1;pointer-events:auto}
 #strip:focus-visible{outline:2px solid #ffcf7a;outline-offset:2px}
 /* the lab: Go back sits where the strip was, at the edge, never on the wheel */
-#lab{position:fixed;left:12px;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px + var(--goalH,38px));height:52px;display:flex;align-items:center;gap:12px;padding:0 14px 0 4px;border-radius:16px;background:rgba(20,12,8,.86);border:1px solid rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .5s ease}
+#lab{position:fixed;left:12px;right:12px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 70px + var(--goalF,38px));height:52px;display:flex;align-items:center;gap:12px;padding:0 14px 0 4px;border-radius:16px;background:rgba(20,12,8,.86);border:1px solid rgba(255,255,255,.18);opacity:0;pointer-events:none;transition:opacity .5s ease}
 body.popside #lab{left:50%;right:auto;width:min(560px,calc(100vw - 600px));min-width:300px;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));height:56px}
 body.lab #lab{opacity:1;pointer-events:auto}
 #lab button{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:44px;padding:0 14px 0 10px;border-radius:13px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#1a0f08;background:#ffcf8a;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -2889,7 +2889,7 @@ function say(t, chips = [], o = {}) {
   document.body.classList.toggle('chipping', chips.length > 0 && !document.body.classList.contains('popside'));
   dots(); skipEl.hidden = !PATH.on; goalTap = o.tap || null; lnEl.classList.toggle('tap', !!goalTap); lnEl.setAttribute('role', goalTap ? 'button' : 'status');
   if (document.body.classList.contains('started') && !CLEAN) goalEl.classList.add('on');
-  requestAnimationFrame(() => document.documentElement.style.setProperty('--goalH', Math.max(38, lnEl.offsetHeight) + 'px'));   // the strip stands just over the line, however many lines it takes
+  requestAnimationFrame(() => { const st = document.documentElement.style; st.setProperty('--goalH', Math.max(38, lnEl.offsetHeight) + 'px'); st.setProperty('--goalF', Math.max(38, goalEl.offsetHeight) + 'px'); });   // the lab's bar stands over the chips too   // the strip stands just over the line, however many lines it takes
 }
 lnEl.addEventListener('click', () => { if (goalTap) { hush('tap', 0, .5); goalTap(); } });
 skipEl.addEventListener('click', e => { e.stopPropagation(); pathEnd(true); });
