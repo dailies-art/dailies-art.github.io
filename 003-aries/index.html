@@ -2088,7 +2088,7 @@ function glim(k, t) {                                            // 0…1, mostl
 let MAINS = null;                                                // each constellation's brightest star
 const isMain = st => (MAINS || (MAINS = new Set(CONS.map((c, ci) => SKYS.filter(q => q.c === ci).sort((a, b) => a.m - b.m)[0]).filter(Boolean)))).has(st);
 // Tap the Sun: the middle of the wheel goes dark and the thirteen constellations along the Sun's path glow, figures and names.
-const NV = { on: params.has('night'), v: params.has('night') ? 1 : 0, t: 0,   // the piece opens in daylight, the Sun over the wheel; tap the Sun (or ?night) for the night sky
+const NV = { on: !params.has('day'), v: params.has('day') ? 0 : 1, t: 0,   // the piece opens on the night sky; tap the Sun (or ?day) for daylight
   c: document.createElement('canvas'), h: 0, names: [] };
 function buildGlow() {                                           // drawn once per size, in wheel coordinates, then turned with the wheel
   const k = over.width / SW, h = G.ri + 30, n = Math.ceil(2 * h * k), c = NV.c, g = c.getContext('2d'), own = ownCons();
@@ -2916,7 +2916,7 @@ function pathBegin() {
   closeSky(false); closeUp(); closeBday(); signEl.classList.remove('on'); plFocus = null;
   if (!PATH.on) PATH.pl = opts.pl;
   PATH.on = true; PATH.g = {}; PATH.tipped = {}; opts.pl = false;        // the planets wait, so the one idea is clear
-  if (NV.on) toggleNight(false);
+  if (!NV.on) toggleNight(true);                                  // the path runs on the night sky
   document.body.classList.add('pathing'); toastEl.classList.remove('on');
   step(0);
 }
@@ -3131,13 +3131,18 @@ function drawTeach(g) {
   const C = G.C, ri = G.ri, day = (1 - NV.v) * (1 - clamp(moon.dark * 2, 0, 1)), FELL = '"IM Fell English SC", Georgia, serif', fs = Math.max(9 * U1, 11 * G.f), sp = t => t.split('').join(' ');
   const box = (x, y, w, h) => EXTRA.b.push([x - w / 2, y - h / 2, w, h]);
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (day > .02 && !LAB.on) {                                    // where the disc is day, dusk and night
-    g.font = `${fs}px ${FELL}`; g.fillStyle = INK; g.globalAlpha = .62 * day * (PATH.mark === 'glare' ? .7 + .3 * Math.sin(time * 4) : 1);
-    if (PATH.mark === 'glare') g.globalAlpha = day;
+  const vis = Math.max(day, NV.v * (1 - clamp(moon.dark * 2, 0, 1))), nt = NV.v > .5, TXT = nt ? '#efe2c2' : INK;
+  if (NV.v > .02 && !LAB.on && moon.dark < .3) {                 // on the night sky, the Sun's side is still its glare: a soft warm wash from the top
+    const y0 = C[1] - ri, gr = g.createRadialGradient(C[0], y0, 0, C[0], y0, ri * 1.05); gr.addColorStop(0, `rgba(255,214,150,${.3 * NV.v})`); gr.addColorStop(.55, `rgba(255,214,150,${.12 * NV.v})`); gr.addColorStop(1, 'rgba(255,214,150,0)');
+    g.save(); g.beginPath(); g.arc(C[0], C[1], ri * .97, 0, TAU); g.clip(); g.fillStyle = gr; g.fillRect(C[0] - ri, y0, 2 * ri, 2 * ri); g.restore();
+  }
+  if (vis > .02 && !LAB.on) {                                    // where the disc is day, dusk and night
+    g.font = `${fs}px ${FELL}`; g.fillStyle = TXT; g.globalAlpha = .62 * vis * (PATH.mark === 'glare' ? .7 + .3 * Math.sin(time * 4) : 1);
+    if (PATH.mark === 'glare') g.globalAlpha = vis;
     const A0 = g.globalAlpha, lab = (lines, x, y) => {               // a label on a soft paper ground, so it reads clear of the star lines under it
       const ss = lines.map(sp), w = Math.max(...ss.map(s => g.measureText(s).width)), lh = fs * 1.18, h = lh * ss.length;
-      g.globalAlpha = A0 * .9 * day / Math.max(.01, A0); g.fillStyle = 'rgba(244,236,220,.82)'; g.beginPath(); g.roundRect(x - w / 2 - 5, y - h / 2 - 2, w + 10, h + 4, 4); g.fill();
-      g.globalAlpha = A0; g.fillStyle = INK; ss.forEach((s, i) => g.fillText(s, x, y - h / 2 + lh * (i + .5))); box(x, y, w + 10, h + 4); };
+      g.globalAlpha = .9 * vis; g.fillStyle = nt ? 'rgba(14,18,44,.72)' : 'rgba(244,236,220,.82)'; g.beginPath(); g.roundRect(x - w / 2 - 5, y - h / 2 - 2, w + 10, h + 4, 4); g.fill();
+      g.globalAlpha = A0; g.fillStyle = TXT; ss.forEach((s, i) => g.fillText(s, x, y - h / 2 + lh * (i + .5))); box(x, y, w + 10, h + 4); };
     // each side's label takes the place, of four, with the fewest planets, Moon and stars under it; it moves only for a clearly better one
     const LW = ri * .64, LH = fs * 2.6, DY = [.04, -.22, .26, -.42, .42], hit = (x, y, lw = LW) => {
       let s = 0; const inB = (px, py, pad) => Math.abs(px - x) < lw / 2 + pad && Math.abs(py - y) < LH / 2 + pad;
@@ -3147,8 +3152,8 @@ function drawTeach(g) {
       return s; };
     { const sc = [-.86, -.7].map(d => hit(C[0], C[1] + d * ri, ri * 1.2) + (d > -.8 ? 4 : 0)), i = sc[1] < sc[0] ? 1 : 0;   // the glare label steps down off a new Moon
       g.globalAlpha = A0; lab(['IN THE SUN’S GLARE'], C[0], C[1] + [-.86, -.7][i] * ri); }
-    g.globalAlpha = .62 * day;
-    for (const [side, words] of [[-1, ['EVENING', 'SKY']], [1, ['MORNING', 'SKY']]]) {
+    g.globalAlpha = .62 * vis * (nt ? 1.3 : 1);
+    if (!nt) for (const [side, words] of [[-1, ['EVENING', 'SKY']], [1, ['MORNING', 'SKY']]]) {   // on the night sky the constellations carry their own names: only the glare is marked
       const key = side < 0 ? 'le' : 'lm', P = [];
       for (const dx of [.6, .48]) for (const dy of DY) P.push([C[0] + side * dx * ri, C[1] + dy * ri]);
       const sc = P.map(([x, y], j) => hit(x, y) + (j >= DY.length ? 1 : 0)); let i = EXTRA[key] ?? 0;   // a small lean to the outer places
@@ -3201,8 +3206,6 @@ function drawTeach(g) {
   // under the wheel on a phone: the night carries on, with what is up all night
   if (portrait && G.nbBot - G.nbTop > 26 * U1) {
     const y0 = G.nbTop, y1 = G.nbBot, x = C[0], hh = y1 - y0, w = Math.min(SW * .48, G.R * 1.3), cy = y0 + hh * .4, dark = moon.dark > .3, nc = dark ? '16,20,34' : '17,23,56';
-    const gr = g.createRadialGradient(x, y0, 0, x, y0, 1); gr.addColorStop(0, `rgba(${nc},.94)`); gr.addColorStop(.62, `rgba(${nc},.86)`); gr.addColorStop(.86, `rgba(${nc},.45)`); gr.addColorStop(1, `rgba(${nc},0)`);
-    g.save(); g.translate(x, y0); g.scale(w, hh * 1.12); g.translate(-x, -y0); g.fillStyle = gr; g.beginPath(); g.arc(x, y0, 1, 0, Math.PI); g.fill(); g.restore();
     const f1 = Math.max(14 * U1, 13), f2 = Math.max(11.5 * U1, 11);
     let t1, t2 = '';
     if (dark && moon.ei >= 0) { const e = ECLIPSES[moon.ei]; t1 = `MIDDAY DARK · ${fmtDay(e.day, true).toUpperCase()}`; t2 = e.w.replace(/^seen /, 'Seen ').replace(/^a ring/, 'A ring'); }
@@ -3211,8 +3214,8 @@ function drawTeach(g) {
     else { t1 = `UP ALL NIGHT · ${tonightOf().toUpperCase()}`; const pl = PATH.on ? [] : PL.filter(p => p.eye && Math.abs(elong(p)) > 150).map(p => p.n); t2 = pl.length ? `with ${pl.join(' and ')}` : 'opposite the Sun, in the gold window'; }
     let k1 = 1; g.font = `${f1}px ${FELL}`; const w1 = g.measureText(sp(t1)).width; if (w1 > SW * .84) k1 = Math.max(.78, SW * .84 / w1);
     const blk = f1 * k1 + f2 * 1.5, yc = Math.min(cy, y1 - 14 * U1 - blk / 2) ;   // the caption ends at least 14 pt above the strip
-    g.font = `${f1 * k1}px ${FELL}`; g.fillStyle = '#f0cf86'; g.shadowColor = 'rgba(0,0,12,.9)'; g.shadowBlur = 6; g.fillText(sp(t1), x, yc - blk / 2 + f1 * k1 * .5);
-    g.font = `italic ${f2 * 1.12}px "Instrument Serif", Georgia, serif`; g.fillStyle = 'rgba(240,232,214,.86)'; g.fillText(t2, x, yc + blk / 2 - f2 * .6); g.shadowBlur = 0;
+    const lt = moon.dark > .3; g.font = `${f1 * k1}px ${FELL}`; g.fillStyle = lt ? '#f0cf86' : '#7a520f'; g.fillText(sp(t1), x, yc - blk / 2 + f1 * k1 * .5);
+    g.font = `italic ${f2 * 1.12}px "Instrument Serif", Georgia, serif`; g.fillStyle = lt ? 'rgba(240,232,214,.86)' : 'rgba(42,26,16,.72)'; g.fillText(t2, x, yc + blk / 2 - f2 * .6);
   }
   g.restore();
 }
