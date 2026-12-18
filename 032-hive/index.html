@@ -844,10 +844,10 @@ float legs(vec3 p){
     a = a * uK.y + o; b = b * uK.y * .94 + o; c = c * uK.y * .9 + o; e = e * uK.y * .88 + o;
     if (uWing > 1.5 && uWing < 2.5) { b.x *= .7; c.x *= .55; e.x *= .5; c.z -= .9; e.z -= 1.4; c.y -= 1.; e.y -= 1.8; }   // flying: legs tucked and hanging
     else { b.y += sw * .45; c.y += sw * .9; e.y += sw * 1.15; e.z += lf * .35; c.z += lf * .2; }
-    float r = .19 * uK.y;
+    float r = .16 * uK.y;
     d = min(d, sdC(q, a, b, r));
-    d = min(d, sdC(q, b, c, (j == 2 ? .27 : .16) * uK.y));                 // the hind leg's broad tibia carries the pollen basket
-    d = min(d, sdC(q, c, e, .1 * uK.y));
+    d = min(d, sdC(q, b, c, (j == 2 ? .24 : .13) * uK.y));                 // the hind leg's broad tibia carries the pollen basket
+    d = min(d, sdC(q, c, e, .075 * uK.y));
   }
   return d;
 }
@@ -898,7 +898,7 @@ vec2 wing(vec2 p, vec2 base, vec2 dir, float L, float Wd){
   ve = max(ve, (1. - smoothstep(vw, vw * 2., abs(u - L * .62 - v * .25))) * step(-ht * .35, v) * step(v, hl * .9));
   ve = max(ve, (1. - smoothstep(vw, vw * 2., abs(length(vec2((u - L * .78) * .7, v - hl * .35)) - .55))) * step(k, .9));
   float m = min(hl - v, v + ht), edge = smoothstep(0., .05, m), rim = (1. - smoothstep(.02, .09, m)) * edge;
-  return vec2(.11 * edge, max(ve * .42, rim * .45) * edge);
+  return vec2(.15 * edge, max(ve * .46, rim * .5) * edge);
 }
 vec4 wings(vec2 p){
   if (uType > 2.5 && uType < 5.5) return vec4(0.);
@@ -945,9 +945,9 @@ vec3 albedo(vec3 p, vec3 n){
   float dark = uCol.x, amber = uCol.y;
   if (MAT == 7.) return vec3(.96) * (.82 + .3 * noise(p.xy * 9.));
   if (MAT == 8.) { float c = noise(p.xy * 1.6) * .6 + noise(p.xy * 3.5) * .4; return mix(vec3(.62, .44, .24), vec3(.86, .68, .42), smoothstep(.3, .75, c)) * (uType > 4.5 && length(p.xy - vec2(0., -10.3)) < 2.8 ? .35 : 1.); }
-  if (MAT == 2.) { float g = noise(p.xy * 14.); return vec3(.16, .12, .1) * (.85 + .3 * g); }
-  if (MAT == 5. || MAT == 6.) return vec3(.2, .14, .085) + .05 * noise(p.xy * 8.);
-  if (MAT == 1.) { float f = smoothstep(uHc.y + uHr.y * .2, uHc.y + uHr.y, p.y); return mix(vec3(.12, .08, .055), vec3(.5, .42, .3), f * .55 * uCol.z); }
+  if (MAT == 2.) { float g = noise(p.xy * 14.), fac = smoothstep(.35, .5, abs(fract(p.x * 4.) - .5) + abs(fract(p.y * 4.) - .5)) * .25; return vec3(.13, .1, .08) * (.85 + .3 * g - fac); }   // compound eyes: many facets
+  if (MAT == 5. || MAT == 6.) { float tip = smoothstep(uTc.y - 1., uTc.y - 4.5, p.y); return mix(vec3(.21, .15, .09), vec3(.32, .22, .12), tip * .6) + .05 * noise(p.xy * 8.); }
+  if (MAT == 1.) { float f = smoothstep(uHc.y + uHr.y * .2, uHc.y + uHr.y, p.y); return mix(vec3(.17, .12, .08), vec3(.52, .43, .3), f * .6 * uCol.z) * (.9 + .2 * noise(p.xy * 10.)); }
   vec2 c = p.xy - uTc.xy; float ang = atan(c.y, c.x);
   if (MAT == 3.) { float h = noise(vec2(ang * 22., length(c) * 3.)) * .6 + noise(vec2(ang * 60., length(c) * 9.)) * .4;
     vec3 hair = mix(vec3(.5, .37, .21), vec3(.36, .27, .17), dark);
@@ -1070,13 +1070,17 @@ void main(){
   // the seam where worker comb meets drone comb
   if (abs(z - 1.) < .006) { float x = abs(z - 1.) / .006; vec3 n = normalize(vec3(0., 0., 1.)); gl_FragColor = vec4(rim * (.75 + .25 * (1. - x)), 1.); return; }
   vec3 c;
-  if (hd > ain) {
-    float x = (hd - a) / wh;
+  // the wall's top (the Hive round): a rounded bead of wax, never a flat line; it shades into the cell over one pixel, and thin wax glows warm
+  float pw = 1. / uView.z, rw = smoothstep(ain - pw * .7, ain + pw * .7, hd);
+  vec3 rimC = vec3(0.);
+  {
+    float x = clamp((hd - a) / wh, -1., 0.);
     vec2 nE = abs(q.x) > abs(q.x) * .5 + abs(q.y) * .866 ? vec2(sign(q.x), 0.) : vec2(sign(q.x) * .5, sign(q.y) * .866);
-    vec3 n = normalize(vec3(-nE * (-x) * 1.5, 1.));
-    float dif = max(dot(n, uL), 0.), sp = pow(max(dot(n, H), 0.), 28.) * .3;
-    c = rim * (.48 + .68 * dif) + sp;
-    gl_FragColor = vec4(c, 1.); return;
+    vec3 n = normalize(vec3(nE * x * 1.9, 1.));
+    float dif = max(dot(n, uL), 0.), sp = pow(max(dot(n, H), 0.), 36.) * (.38 - .22 * dark);
+    float gr = .86 + .22 * noise(p * 2.3 + ch * 7.);
+    rimC = rim * gr * (.42 + .66 * dif) + sp + vec3(.16, .08, .0) * (1. - dark) * (1. + x) * .5;
+    if (rw > .999) { gl_FragColor = vec4(rimC, 1.); return; }
   }
   vec2 dir = (p - uView.xy) / 700. * uView.w; float dl = length(dir); if (dl > .3) dir *= .3 / dl;
   float D = dr ? 13. : 10.5; if (type > 8.5) D = 2.5;
@@ -1093,9 +1097,9 @@ void main(){
     if (dn > 1e-4) { float t = (ain - dot(q, n)) / dn; if (t < tw) { tw = t; nw = n; } }
   }
   if (tw < tc) {
-    float lit = .5 + .5 * max(dot(vec3(-nw, .35), uL), 0.);
-    c = wax * (.9 - .5 * tw / D) * lit * .8;
-    gl_FragColor = vec4(c, 1.); return;
+    float lit = .5 + .5 * max(dot(vec3(-nw, .35), uL), 0.), dp = tw / D;
+    c = wax * (.92 - .55 * dp) * lit * .8 + vec3(.2, .1, .02) * (1. - dark) * (1. - lit) * (1. - dp) * .9;   // the shaded wall lets warm light through
+    gl_FragColor = vec4(mix(c, rimC, rw), 1.); return;
   }
   vec2 qs = q + dir * tc;
   vec3 fl = floorCol(qs, ain, wax);
@@ -1111,18 +1115,19 @@ void main(){
     float r = length(qs), an = mod(atan(qs.y, qs.x) + rot, 6.2832);
     float tp = sqrt(clamp(min(an / .55, (5.4 - an) / .6), 0., 1.)), ac = (r - rr) / max(th * tp, 1e-3);
     c = fl;
-    if (lvl < .7 && hexD(qs) < ain * .82) c = mix(c, vec3(.93, .9, .82), .5 * (1. - lvl));          // the pool of brood food
+    float pool = 1. - smoothstep(ain * .62, ain * .86, hexD(qs));
+    if (lvl < .85) { c = mix(c, vec3(.9, .84, .66) * .8, .42 * pool * (1. - lvl * .6)); c += pow(max(1. - length(qs - vec2(-.6, -.8)) / .9, 0.), 3.) * .35 * pool; }   // the pool of brood food, glistening
     if (an < 5.4 && abs(ac) < 1.) {
       float nz = sqrt(1. - ac * ac); vec3 n = normalize(vec3(normalize(qs) * ac, nz));
-      float dif = max(dot(n, uL), 0.), sp = pow(max(dot(n, H), 0.), 40.) * .5;
-      c = vec3(.97, .94, .87) * (.5 + .55 * dif) * (.9 + .1 * cos(an * rr * 5.5)) + sp;
+      float dif = max(dot(n, uL), 0.), sp = pow(max(dot(n, H), 0.), 40.) * .55, seg = .86 + .14 * smoothstep(-.6, .6, cos(an * rr * 5.5));
+      c = vec3(1., .95, .86) * (.6 + .46 * dif) * seg + vec3(.12, .08, .02) * (1. - nz) + sp;          // pearly, a little see-through at the edge
     }
   } else if (type < 4.5) {
     float dm = type < 3.5 ? .32 : .95;
     vec3 n = normalize(vec3(qs / ain * dm + (vec2(noise(qs * 3.2 + ch * 40.), noise(qs * 3.2 + 9. + ch * 40.)) - .5) * .25, 1.));
     vec3 base = type < 3.5 ? vec3(.74, .55, .32) : vec3(.66, .48, .27);
-    base *= .82 + .3 * noise(qs * 4. + ch * 30.);
-    base = mix(base, base * .78, smoothstep(ain * .7, ain, hd));
+    base *= .8 + .3 * noise(qs * 4. + ch * 30.) + .08 * (noise(qs * 11. + ch * 50.) - .5);
+    base = mix(base, base * .7, smoothstep(ain * .6, ain, hd));
     float dif = max(dot(n, uL), 0.);
     c = base * (.45 + .7 * dif) + pow(max(dot(n, H), 0.), 16.) * (type < 3.5 ? .06 : .18);
   } else if (type < 5.5) {
@@ -1143,12 +1148,12 @@ void main(){
     vec3 a1 = pal(pi).rgb, a2 = pal(p2).rgb;
     float m = step(.52, noise(qs * 1.2 + ch * 9.)) * step(ch, .5);
     vec3 base = mix(a1, a2, m) * (.72 + .36 * noise(qs * 7. + ch * 3.));
-    vec3 n = normalize(vec3(qs / ain * .2, 1.));
-    c = base * (.6 + .45 * max(dot(n, uL), 0.)) * (.85 + .15 * lvl);
+    vec3 n = normalize(vec3(qs / ain * .2 + (vec2(noise(qs * 5. + ch * 11.), noise(qs * 5. + 4. + ch * 11.)) - .5) * .5, 1.));
+    c = base * (.55 + .5 * max(dot(n, uL), 0.)) * (.85 + .15 * lvl) * mix(1., .72, smoothstep(ain * .55, ain, hexD(qs)));
   } else {
     c = fl * 1.2;
   }
-  gl_FragColor = vec4(c, 1.);
+  gl_FragColor = vec4(mix(c, rimC, rw), 1.);
 }`;
 
 const VS_INST = `attribute vec2 aQ; attribute vec4 aA; attribute vec4 aB; attribute vec4 aC;
@@ -1377,13 +1382,13 @@ function beePic(k) {
 }
 // bees side by side at their true sizes: [key, size in mm, label]
 function sizePic(items, hl) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1), H = 132, sc = it => it[3] || 1, maxS = Math.max(...items.map(sc));
-  const f = Math.min(6.2, (H - 30) / (19 * maxS)), gap = 18, ws = items.map(it => Math.max(19 * sc(it) * f, 70)), Wd = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+  const dpr = Math.min(3, window.devicePixelRatio || 1), H = 128, sc = it => it[3] || 1, maxS = Math.max(...items.map(sc));
+  const f = Math.min(7.4, (H - 28) / (19 * maxS * .8)), gap = 22, ws = items.map(it => Math.max(19 * sc(it) * f * .66, 70)), Wd = ws.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
   const c = document.createElement('canvas'); c.width = Math.round(Wd * dpr); c.height = Math.round(H * dpr); c.style.width = Wd + 'px'; c.style.height = H + 'px'; c.className = 'pic';
   const g = c.getContext('2d'); g.scale(dpr, dpr); let x = 0;
   items.forEach((it, i) => {
-    const [k, mm, lab] = it, p = beePic(k), sz = 19 * sc(it) * f, cx = x + ws[i] / 2, cy = (H - 30) / 2 + 2;
-    if (k === hl) { g.beginPath(); g.ellipse(cx, cy, sz * .42 + 6, sz * .42 + 6, 0, 0, TAU); g.fillStyle = 'rgba(242,181,68,.13)'; g.fill(); }
+    const [k, mm, lab] = it, p = beePic(k), sz = 19 * sc(it) * f, cx = x + ws[i] / 2, cy = (H - 30) / 2 + 1;
+    if (k === hl) { g.beginPath(); g.ellipse(cx, cy, ws[i] * .5 + 4, (H - 30) * .5, 0, 0, TAU); const gr = g.createRadialGradient(cx, cy, 0, cx, cy, ws[i] * .55 + 4); gr.addColorStop(0, 'rgba(242,181,68,.22)'); gr.addColorStop(1, 'rgba(242,181,68,0)'); g.fillStyle = gr; g.fill(); }
     if (p) g.drawImage(p, cx - sz / 2, cy - sz / 2, sz, sz);
     g.textAlign = 'center'; g.fillStyle = k === hl ? '#ffe2a6' : 'rgba(245,238,226,.72)'; g.font = '500 11px Inter, system-ui, sans-serif'; g.fillText(lab, cx, H - 15); g.font = "400 13px 'Instrument Serif', Georgia, serif"; g.fillText(mm, cx, H - 2);
     x += ws[i] + gap;
@@ -2127,12 +2132,13 @@ function lensWant() {
   if (LENS.touch) return LENS.touch;
   const ok = b => b && !b.hide && b.x > 4 && b.x < CW - 4 && b.y > 4 && b.y < CH - 4;
   const s = GUIDE.on ? STEPS[GUIDE.i] : null, id = s ? s.id : '';
-  if (FB.b && ok(FB.b)) return [FB.b.x, FB.b.y];
-  if (id === 'bee' && ok(GUIDE.bee)) return [GUIDE.bee.x, GUIDE.bee.y];
+  if (id === 'bee' && !workerOK(FB.b) && ok(GUIDE.bee)) return [GUIDE.bee.x, GUIDE.bee.y];
   if (DANCE && ok(DANCE.b) && (id === 'dance' || READ.on || !s)) return [DANCE.b.x, DANCE.b.y + 2];
+  if (id === 'honey' && !FAN.on) return [FAN.zone.x, FAN.zone.y + 6];
   if (id === 'honey' && FAN.on) { const f = bees.find(b => b.fanSel && !b.hide); return f ? [f.x, f.y] : [FAN.zone.x, FAN.zone.y]; }
   if (id === 'take') return [CW * .5, 30];
   if (winterMode()) { const cl = clusterAt(); return [cl.x + cl.r * .55, cl.y - cl.r * .2]; }
+  if (FB.b && ok(FB.b)) return [FB.b.x, FB.b.y];
   if (SEL.bee && ok(SEL.bee)) return [SEL.bee.x, SEL.bee.y];
   if (queen && ok(queen)) return [queen.x, queen.y];
   return [CW * .45, CH * .5];
@@ -2149,7 +2155,7 @@ function renderLens() {
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     LENS.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, LENS.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, LENS.tex, 0); LENS.px = px;
   }
-  bakeHi();
+  if (now > 1.2) bakeHi();   // the big atlas waits a moment, so the first frames come at once
   gl.bindFramebuffer(gl.FRAMEBUFFER, LENS.fb); gl.viewport(0, 0, px, px); gl.disable(gl.BLEND);
   const pr = P.comb, u = pr.u; gl.useProgram(pr.p);
   gl.uniform2f(u.uRes, 2 * r, 2 * r); gl.uniform1f(u.uDpr, px / (2 * r)); gl.uniform4f(u.uView, LENS.wx, LENS.wy, LENS.s, 1); gl.uniform2f(u.uVC, r, r); gl.uniform3fv(u.uL, LIGHT);
@@ -2245,7 +2251,7 @@ function render() {
   gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
   blit(combTex, 0, 0, W, H, true);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  BEEK = portrait && W < 600 ? 1 + .3 * clamp(2 - cam.s / home.s, 0, 1) : 1;   // a third bigger on a phone, at the whole comb; true size once you zoom in
+  BEEK = portrait && W < 600 ? 1 + .22 * clamp(2 - cam.s / home.s, 0, 1) : 1;   // a fifth bigger on a phone, at the whole comb; true size once you zoom in
   const nAll = buildInstances();
   const nFly = NMAP, nComb = nAll - nFly;
   const dp = canvas.width / W; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(CLIP.x0 * dp), Math.round((H - Math.min(H, CLIP.y1)) * dp), Math.round((Math.min(W, CLIP.x1) - CLIP.x0) * dp), Math.round((Math.min(H, CLIP.y1) - CLIP.y0) * dp));
@@ -2411,6 +2417,7 @@ function safeTop() {
   return satEl.getBoundingClientRect().height || 0;
 }
 let LAYMODE = 'comb';   // 'map' while a step uses the map (reading a dance, choosing flowers); 'comb' otherwise
+function portrait0() { return W < H * 1.05 || W < 700; }
 function bandH() { return Math.round(Math.min(H * .34, 224)); }   // the controls band: the goal box, one row of choices and one sentence, at most 34% of the screen
 function setLayMode(m) { if (m === LAYMODE) return; LAYMODE = m; const was = camMovedByUser; layout(); if (!was) { cam.x = home.x; cam.y = home.y; cam.s = home.s; } }
 function layout() {
@@ -2422,7 +2429,7 @@ function layout() {
   DPR = (EMBED ? Math.min(base, 1.25) : base) * QS;
   const cv = view; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   portrait = W < H * 1.05 || W < 700;
-  const ui = !CLEAN && !FRAME, band = ui ? bandH() : 20;
+  const ui = !CLEAN && !FRAME, band = ui ? (portrait0() && W < 600 && glOK ? Math.min(bandH(), 150) : bandH()) : 20;   // on a phone the comb sits low, just above the goal box and one line; a card may cover its foot for a moment
   root.setProperty('--bandH', bandH() + 'px');
   if (portrait) {
     const top = (ui ? 58 : 18) + Math.max(0, safeTop() - (ui ? 14 : 4));   // below the Dailies mark, which keeps clear of a notch or Dynamic Island
@@ -2436,13 +2443,17 @@ function layout() {
     // the Hive round: on a phone the map moves left and the lens sits beside it, the same size in every step
     LENS.r = 0;
     if (W < 600 && glOK) {   // the map top left, the lens below it to the right: as big as fits in the row above the comb
-      const combH = (CH + (ui ? 52 : 26)) * W / (CW + 30), rowH = Math.max(D, H - band - top - 10 - combH), Dm = Math.min(D, W * .52, rowH, 230), mR = Dm / 2, mx = 12 + 6 + mR, my = top + mR;
+      const combH = (CH + (ui ? 52 : 26)) * W / (CW + 30), rowH = Math.min(Math.max(D, H - band - top - 10 - combH), ui ? 1e4 : D * 1.3), Dm = Math.min(D, W * (LAYMODE === 'map' ? .64 : .58), rowH - 40, LAYMODE === 'map' ? 260 : 240), mR = Dm / 2, mx = 12 + 6 + mR, my = top + mR;
       let best = 0, bx = 0, by = 0;
-      for (let ro = 44; ro <= 120; ro += 1) { const cx = W - 12 - ro, cy = top + rowH - ro; if (cy - ro < 14) break; if (Math.hypot(cx - mx, cy - my) >= mR + 6 + ro + 4) { best = ro; bx = cx; by = cy; } }
+      for (let ro = 44; ro <= Math.min(120, mR * .85); ro += 1) { const cx = W - 12 - ro, cy = top + rowH - ro; if (cy - ro < 14) break; if (Math.hypot(cx - mx, cy - my) >= mR + 6 + ro + 4) { best = ro; bx = cx; by = cy; } }
       if (best >= 44) { MAP.R = mR; MAP.x = mx; MAP.y = my; LENS.r = best / 1.085; LENS.x = bx; LENS.y = by; LENS.s = clamp(2 * LENS.r / 40, 3, 5); }
     }
     LAY.whenY = MAP.y + MAP.R + 4; LAY.sayY = LAY.whenY;
-    AREA = { x0: 0, x1: W, y0: MAP.y + MAP.R + (ui ? 6 + 10 : 46), y1: H - band };   // the dial is drawn to R + 6: a 10 px gap, then the comb's window
+    AREA = { x0: 0, x1: W, y0: Math.max(MAP.y + MAP.R, LENS.r ? LENS.y + LENS.r * 1.085 - 6 : 0) + (ui ? 6 + 10 : 46), y1: H - band };
+    if (!ui && LENS.r) {   // a clean picture: map, lens and comb as one group, in the middle of the frame
+      const cPx = (CH + 26) * Math.min(W / (CW + 30), (AREA.y1 - AREA.y0) / (CH + 26)), sh = Math.max(0, (AREA.y1 - AREA.y0 - cPx) / 2);
+      MAP.y += sh; LENS.y += sh; AREA.y0 += sh; AREA.y1 = AREA.y0 + cPx;
+    }   // the dial is drawn to R + 6: a 10 px gap, then the comb's window
     LAY.sayX = W / 2;
   } else {
     const t0 = 74;
@@ -2457,7 +2468,7 @@ function layout() {
   home.s = Math.min(aw / (CW + 30), ah / (CH + (portrait && ui ? 52 : 26)));   // in portrait the frame's top edge stays below the dial too home.x = CW / 2 - 6; home.y = CH / 2;
   VC.x = (AREA.x0 + AREA.x1) / 2; VC.y = (AREA.y0 + AREA.y1) / 2;
   if (!camMovedByUser) { cam.x = home.x; cam.y = home.y; cam.s = home.s; }
-  CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (portrait && ui) CLIP.y0 = Math.max(CLIP.y0, Math.round(MAP.y + MAP.R + 6 + 10)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
+  CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (portrait && ui) CLIP.y0 = Math.max(CLIP.y0, Math.round(AREA.y0)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
   root.setProperty('--whenX', FX + MAP.x + 'px'); root.setProperty('--whenY', FY + LAY.whenY + 'px');
   placeGauge(); landCache.clear(); landField = null; mapDirty = true; combDirty = true; comb2 = null;
 }
@@ -3190,7 +3201,7 @@ function up(e) {
   if (g.type === 'hold') { if (!(WARM.pulse > now)) WARM.hold = false; if (!WARM.on && performance.now() - g.t < 260 && Math.hypot(p.x - g.x0, p.y - g.y0) < 12) tapComb(p.x, p.y); return; }
   if (g.type === 'year') { feel('soft'); return; }
   if (g.type === 'sun') { if (!g.moved) openSun(); return; }
-  const dist = Math.hypot(p.x - g.x0, p.y - g.y0), quick = performance.now() - g.t < 600;
+  const dist = Math.hypot(p.x - g.x0, p.y - g.y0), quick = performance.now() - g.t < 600 || g.where === 'map' || g.where === 'lens';   // a finger held still on the map or the lens still means that place
   if ((g.type === 'tap' || (g.type === 'mouse' && !g.moved)) && dist < 12 && quick) {
     const t = performance.now();
     if (g.where === 'lab') { if (t - lastTap.t < 320 && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) < 30) { resetView(); lastTap.t = 0; } else { lastTap = { t, x: p.x, y: p.y }; labMiss(); } return; }
@@ -3404,7 +3415,9 @@ const finNext = () => [WATCH ? 'Next lab' : 'Labs', labNext];
 
 // ── each frame
 function labTick(dt) {
-  if (!LAB.on) return; LAB.t += dt; const L = LABS[LAB.id]; if (L && L.tick) L.tick(dt);
+  if (!LAB.on) { LAB.hrun = null; return; } LAB.t += dt; const L = LABS[LAB.id];
+  if (LAB.hrun) { const s = stepNow(); if (!s || s.id !== LAB.hrun || GUIDE.ok || WATCH || s.check()) LAB.hrun = null; else { LAB.hold = true; LAB.hum = false; } }   // no hum: the hum is only ever under a finger
+  if (L && L.tick) L.tick(dt);
   updLFly(dt); TILT.a = lerpA(TILT.a, TILT.want, 1 - Math.exp(-dt * 8));
 }
 function labDraw() {
@@ -3424,9 +3437,11 @@ function labOv() {
   if (!LAB.on || document.body.classList.contains('clean')) return HOME.site && !LAB.on ? oldHomeOv() : '';
   const L = LABS[LAB.id]; return (L && L.ov ? L.ov() : '') + (HOME.site ? oldHomeOv() : '');
 }
-function labDown(x, y, e) { const L = LABS[LAB.id], s = stepNow(); if (!L || GUIDE.ok && !(s && s.tapOk)) return false; return L.down ? !!L.down(x, y, e) : false; }
+function labDown(x, y, e) { const L = LABS[LAB.id], s = stepNow(); if (!L || GUIDE.ok && !(s && s.tapOk)) return false; LAB.downT = performance.now(); return L.down ? !!L.down(x, y, e) : false; }
+// the Hive round: a step that says Hold also runs on from a tap or a lost touch, to its end
+const holdStep = s => !!(s && s.busy && !GUIDE.ok && /^Hold /.test((s.words() || [''])[0]));
 function labMove(x, y) { const L = LABS[LAB.id]; if (L && L.move) L.move(x, y); }
-function labUp(x, y, cancel) { const L = LABS[LAB.id]; LAB.hold = false; LAB.hum = false; if (L && L.up) L.up(x, y, cancel); }
+function labUp(x, y, cancel) { const L = LABS[LAB.id], s = stepNow(), was = LAB.hold; LAB.hold = false; LAB.hum = false; if (L && L.up) L.up(x, y, cancel); if (was && holdStep(s) && (cancel || performance.now() - (LAB.downT || 0) < 600)) LAB.hrun = s.id; }
 function labMiss() { const s = stepNow(); if (s && !GUIDE.ok && !WATCH) pillTip(`<b>${esc((s.words() || [''])[0])}.</b> It glows.`, 2400); }
 function labSpace(down) {   // Space holds the step's hold, as a finger would
   const s = stepNow(); if (!s || GUIDE.ok || !s.busy || s.id === 'l-scrub' || s.id === 'l-dance') return;
@@ -4389,7 +4404,7 @@ LABS.circle = {
     }
   },
   down(x, y) {
-    if (isStep('l-bloom')) { if (hitMap(x, y) !== 'land') return false; const p = patchAt(x, y); if (p === LAB.fp) { circleSend(); return true; } pillTip(`Tap the glowing ${esc(LAB.fp.name.toLowerCase())}.`); return true; }
+    if (isStep('l-bloom')) { if (hitMap(x, y) !== 'land') return false; const p = patchAt(x, y); if (p === LAB.fp) { if (!LAB.sent) circleSend(); return true; } pillTip(`Tap the glowing ${esc(LAB.fp.name.toLowerCase())}.`); return true; }
     if ((isStep('l-visit') || isStep('l-set')) && inLens(x, y)) { if (!GUIDE.ok) { LAB.hold = true; LAB.hum = isStep('l-visit'); feel('hold'); } return true; }
     if (isStep('l-guess') && hitMap(x, y)) { const s = SITES.find(s => { const [sx, sy] = siteMap(s); return Math.hypot(sx - x, sy - y) < 18; }); if (s) { LAB.guess = s.id; chipsMark(s.id); feel('tap'); sound.tap(); } return true; }
     return inLens(x, y);
@@ -5005,7 +5020,7 @@ function boot() {
   else if (params.has('watch')) watchOn();
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); labTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, LAB, LABS, labStart, labSim: simYear, labTests: TESTS, nbAdd, get HOME() { return HOME; }, labDown, labMove, labUp, LFLY, TILT, isStep, beePic, labDraw, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
-  window.__hive.dev = () => ({ gl, P, BEE, LIGHT, fullQuad, FR, ATL, clamp });   // the graphics, for checks
+  window.__hive.dev = () => ({ gl, P, BEE, LIGHT, fullQuad, FR, ATL, clamp, LENS, openCard, cam, home, STEPS, W2S, FX, FY, WARM, FAN, FB, READ, WATCH, get fx() { return FX; }, get fy() { return FY; }, get watch() { return WATCH; } });   // the graphics, for checks
   window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 try { boot(); } catch (e) { console.error(e); }   // the watchdog below offers a reload if it never got going
