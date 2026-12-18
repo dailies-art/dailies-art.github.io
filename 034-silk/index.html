@@ -434,6 +434,7 @@ body.clean #gl{display:none}
     <li>Food or not: a struggling insect keeps shaking the threads, a leaf lies still. That difference, as played here, is our simple version of a question scientists still study (Masters 1984; Landolfa &amp; Barth 1996; Mortimer et al. 2016, 2019). Courting males pluck a thread to be known (Wignall &amp; Herberstein 2013, in <i>Argiope</i>).</li>
     <li>The catch is shown as wrapping, from a distance (Robinson et al. 1969).</li>
     <li>In the labs: the glands are drawn in their places and kinds (Wikipedia, Spider silk) but not to scale. Her silk store in metres is an estimate; how much silk a spider holds is not something we found measured. How much of an eaten web comes back as silk is debated; we show about a third, the most one study found (Townley &amp; Tillinghast 1988). In the fair test the odds of each outcome are our estimates, the same ones the eight-hour run uses; the insects, spots and dice are the same for both webs, so only the change differs. In the pull test the break points are measured (Gosline et al. 1999) and the shape of each curve is drawn simply; "five times as strong as steel" is weight for weight. In Feel the web the shaking is the web model's own; the male's plucks follow a study of another orb weaver, <i>Argiope</i> (Wignall &amp; Herberstein 2013). In Full circle the field lines are drawn, not to scale, and the distance she flies is an example.</li>
+    <li>A plucked thread's note is tuned to the nearest note of one calm scale (C major pentatonic), so a swipe across many threads sounds like a harp. A real thread's pitch follows its length and tension: shorter or tighter rings higher, as it does here before the tuning.</li>
     <li>The insects shake the threads more slowly than their wings beat (a midge's 900 beats a second are played here as 40), so the web can carry them; the sound under your finger uses the real wingbeat. Which insects come to which place, and what she does with each, follows the sources on the field notes; the moth's long bite is from <i>Argiope</i>, the wrap-first for stinging prey from orb weavers in general.</li>
     <li>Garden spiders build in the night or early morning here, as Nyffeler &amp; Bonte (2020) and the British Arachnological Society describe; some books say evening.</li>
     <li>The designer's sizes, spokes and turns are rounded; a designed spider's finds do not count, and the web she builds is the same model as the place's own, scaled to her.</li>
@@ -1176,7 +1177,21 @@ const sound = (() => {
     else { tone(340, .22, g * .8, pan, 0, .008, 900); tone(510, .16, g * .25, pan, 0, .008, 900); tone(85, .3, g * .9, pan, 0, .01, 400); }
   };
   // a plucked thread: a quiet harp string
-  S.ping = (f, pan, g = .09) => { if (S.on) note('ping'); g *= 1.7; tone(f, 1.7, g, pan, 0, .004, 2400); tone(f * 2.003, 1.0, g * (f < 400 ? .5 : .32), pan, 0, .004, 2400); tone(f * 3.01, .5, g * .1, pan, 0, .004, 2400); };
+  S.ping = (f, pan, g = .09, when = 0) => { if (S.on) note('ping'); g *= 1.7; tone(f, 1.7, g, pan, when, .004, 2400); tone(f * 2.003, 1.0, g * (f < 400 ? .5 : .32), pan, when, .004, 2400); tone(f * 3.01, .5, g * .1, pan, when, .004, 2400); };
+  // a thread plucked by a finger: shorter or tighter still rings higher, but each note is tuned to the nearest of one calm scale,
+  // C major pentatonic from A3 to A5, so a swipe across many threads is a harp, never a clash. Plucks that come all at once
+  // are spaced into a ripple, about 40 ms apart and each a little softer; the same note again within a tenth of a second is left out,
+  // and anything past a quarter second of backlog is dropped (17 Dec 2026)
+  const TUNE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.26, 783.99, 880];
+  S.tuned = f => { let b = TUNE[0], d = 1e9; for (const n of TUNE) { const e = Math.abs(Math.log(f / n)); if (e < d) { d = e; b = n; } } return b; };
+  let ripAt = -1, ripN = 0; const lastAt = new Map();
+  S.pluck = (f, pan, g = .09) => {
+    if (!S.on || !S.ctx) return; const t = S.ctx.currentTime, n = S.tuned(f);
+    if (ripAt < t - .12) ripN = 0;
+    const when = Math.max(0, ripAt + .04 - t); if (when > .25 || t + when - (lastAt.get(n) ?? -1) < .1) return;
+    ripAt = t + when; lastAt.set(n, ripAt); ripN++;
+    S.ping(n, pan, g * Math.max(.5, 1 / Math.sqrt(1 + .4 * (ripN - 1))), when);
+  };
   S.land = (pan, soft) => { if (S.on) note(soft ? 'land-leaf' : 'land-fly'); if (soft) { tone(300, .18, .05, pan, 0, .02, 700); return; } tone(420, .12, .07, pan, 0, .004, 1200); tone(210, .16, .05, pan); };
   S.chime = () => { if (S.on) note('bell'); tone(523, 1.2, .05); tone(784, 1.4, .035, 0, .14); };
   S.find = () => { if (S.on) note('find'); tone(659, 1.4, .045); tone(988, 1.6, .03, 0, .16); tone(1319, 1.2, .012, 0, .3); };
@@ -2630,12 +2645,13 @@ const pluckable = () => !NOPLUCK && webby() && BLD.done !== false && /^(pluck|fr
 function pluckSpring(s, sx, sy, sgn) {
   const a = SA[s], b = SB[s];
   for (const n of [a, b]) if (IM[n]) { VZ[n] += 30 * sgn; VX[n] += (Math.random() - .5) * 4; VY[n] += (Math.random() - .5) * 4; }
+  let f;   // every thread crossed sounds: the sound spaces them into a ripple, tuned to one scale; the touch is still one tick per 38 ms
+  if (ST_[s] === KIND.radius || ST_[s] === KIND.trip) { const r = RADS[SRAD[s]]; f = 300 * Math.pow(12 / Math.max(r.len, 2), .55) * (1 + (SRAD[s] % 5) * .03); }
+  else if (ST_[s] === KIND.spiral) f = 640 + 260 * (1 - Math.hypot(X0[a], Y0[a]) / R);
+  else f = 260;
+  sound.pluck(clamp(f, 220, 980), clamp((sx - W / 2) / (W / 2), -1, 1), ST_[s] === KIND.spiral ? .05 : .09);
   const now = performance.now(); if (now - FING.lastPing > 38) {
-    FING.lastPing = now; let f;
-    if (ST_[s] === KIND.radius || ST_[s] === KIND.trip) { const r = RADS[SRAD[s]]; f = 300 * Math.pow(12 / Math.max(r.len, 2), .55) * (1 + (SRAD[s] % 5) * .03); }
-    else if (ST_[s] === KIND.spiral) f = 640 + 260 * (1 - Math.hypot(X0[a], Y0[a]) / R);
-    else f = 260;
-    sound.ping(clamp(f, 220, 980), clamp((sx - W / 2) / (W / 2), -1, 1), ST_[s] === KIND.spiral ? .05 : .09);
+    FING.lastPing = now;
     feel('tap'); if (!WATCH.on && HX.ok() && (NATIVE() || HXTEST)) HX.post({ t: 'hx', k: 'p', e: [[0, .55, .8]] });
   }
   FING.plucks++; SP.look = clamp(angDiff(Math.PI / 2, Math.atan2(Y0[a] - SP.y, X0[a] - SP.x)) * .35, -.6, .6);
