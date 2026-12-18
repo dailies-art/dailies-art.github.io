@@ -1008,6 +1008,147 @@ MODEL.salmonberry = { yaw: 0, pitch: .1, br: .01, make() { const p = [], R = mul
 const jewel = (seed, sh, lo, hi, gl) => ({ yaw: .35, pitch: .42, sc: 2, walk: 6, make(o) { const m = MODEL.beetle.make(o); m.seed = seed; for (const q of m.p) { q.a = [q.a[0] * 1.14, q.a[1] * sh, q.a[2] * .86]; q.b = [q.b[0] * 1.14, q.b[1] * sh, q.b[2] * .86]; const f = q.pat; q.pat = f ? (X, Y, u, v, ny) => { const c = f(X, Y, u, v, ny), l = (c[0] + c[1] + c[2]) / 3; GLOSS = gl; return set3(lo.map(k => l * k), hi.map(k => l * k), sstep(.3, .9, vn(X * .3, Y * .3))); } : undefined; if (!f && q.c) q.c = q.c.map(k => k * lo[0]); } return m; } });   // the Douglas-fir beetle's body, made into a jewel beetle
 MODEL.borer = jewel(361, .8, [.5, .62, .44], [1.1, .86, .46], .85);       // metallic bronze-green
 MODEL.firebeetle = { yaw: .08, pitch: 1.25, sc: 2, walk: 6, make({ ph, go }) { const st = i => go ? Math.sin(ph * TAU + i * Math.PI) : 0, K = [30, 28, 27], pat = (x, y, u, v, ny) => { GLOSS = .45; BUMP = -sstep(.72, .95, Math.sin(x * 2.6 + y * .3)) * .05 - vn(x * 1.6, y * 1.6) * .07; return set3([18, 17, 17], [70, 60, 48], sstep(.25, .95, vn(x * .4, y * .4)) * .55); }, L = (x, z, f, i) => ch([[x, -1.8, z * .6, .5], [x + f * 1.4, -2.4, z * 1.35, .42], [x + f * 2.6 + st(i) * .6, -.4, z * 1.75, .26]], [36, 32, 30], { n: 2, g: .5 }); return { b: .4, ao: 1.4, seed: 362, p: [...L(5, -2.8, 1, 0), ...L(1.4, -3, .1, 1), ...L(-2.4, -3, -1, 0), ...ch([[-12.5, -2.8, 0, .45], [-8, -3.3, 0, 2], [-2, -3.6, 0, 3.3], [3.4, -3.6, 0, 3.5]], K, { g: .5, n: 5, pat }), ...ch([[4.4, -3.6, 0, 3.2], [7, -3.4, 0, 2.6]], K, { g: .5, pat }), vol(8.9, -3.1, 0, 1.9, K, { g: .5, pat }), ...both(z => ch([[9.8, -3.6, z * .9, .28], [11.8, -4.4, z * 1.7, .24], [13.6, -4.8, z * 2.3, .2]], [44, 38, 34], { n: 2 }), 1), ...L(5, 2.8, 1, 1), ...L(1.4, 3, .1, 0), ...L(-2.4, 3, -1, 1)], eyes: both(z => [[9.9, -3.3, z, .5, { iris: [40, 30, 24], bare: 1, dull: 1 }]], 1.5) }; } };   // Melanophila acuminata: 8 to 13 mm, seen from above as it climbs   // seen from behind as it climbs  // dull black
+// ───────────────────────────────────────────── round 3 rebuilds: each built from its real proportions (see the notes on each), in the Night Walk manner:
+// separate masses for chest, haunch, skull, muzzle and jaw; joints that bend; colour laid by the lie of the fur or feather; faces with lids, nose and ears
+const rotZ = (m, a, piv = [0, 0, 0]) => { const c = Math.cos(a), s = Math.sin(a), R = p => [piv[0] + (p[0] - piv[0]) * c - (p[1] - piv[1]) * s, piv[1] + (p[0] - piv[0]) * s + (p[1] - piv[1]) * c, p[2], ...p.slice(3)]; return { ...m, p: m.p.map(q => ({ ...q, a: R(q.a), b: R(q.b) })), eyes: (m.eyes || []).map(R), lines: (m.lines || []).map(l => ({ ...l, p: l.p.map(R) })) }; };
+const bfoot = (z, c, x = 0) => [...ch([[x + 1, -5, z, 1.1], [x + 2.2, -.6, z, .7]], c, { n: 1 }), ...[-1, 0, 1].flatMap(i => ch([[x + 2.2, 0, z + i * .4, .6], [x + 5.6, .9, z + i * 1.6, .32]], c, { n: 1 })), ...ch([[x + 2, 0, z, .55], [x - .8, .9, z, .3]], c, { n: 1 })];
+const bars = (k, w = .16) => { const f = ((k % 1) + 1) % 1; return sstep(w, w * .3, Math.abs(f - .5) - (.5 - w)); };   // thin dark bars, one per unit of k
+
+// Black fire beetle, Melanophila acuminata: 8–13 mm, a flat, long oval that narrows behind; a small head with big eyes and short saw-toothed antennae,
+// a wide pronotum, elytra finely pitted with a faint bronze sheen; six legs, each bent at the knee. Seen from above as it climbs.
+MODEL.firebeetle = { yaw: .08, pitch: 1.25, sc: 2, walk: 6, make({ ph, go }) {
+  const st = i => go ? Math.sin(ph * TAU + i * Math.PI) : 0, K = [30, 28, 27], LG = [42, 38, 36];
+  const el = (x, y, u, v, ny) => { GLOSS = .34; BUMP = -vn(x * 2.4, y * 2.4) * .05 - sstep(.75, .95, Math.sin(v * 7)) * .025; set3([22, 21, 21], [62, 54, 44], clamp(.25 - ny * .35 + (vn(x * .5, y * .5) - .5) * .4, 0, 1)); return T3; };
+  const pr = (x, y) => { GLOSS = .3; BUMP = -vn(x * 3, y * 3) * .06; return set3([26, 25, 25], [52, 46, 42], vn(x * .8, y * .8) * .6); };
+  const L = (x, s, d, i) => { const k = st(i) * .7, e = [x + d * 4.6 + k * 1.6, -.15, s * 6, .2]; return [...ch([[x, -1.5, s * 1.3, .6], [x + d * .7, -2.3, s * 3.8, .52], [x + d * 2.4 + k, -1.2, s * 5.2, .36], [x + d * 3.7 + k * 1.4, -.4, s * 5.8, .3], e], LG, { n: 1, g: .35 }), vol(x + d * .7, -2.3, s * 3.8, .6, LG, { g: .35 }), vol(e[0], e[1], e[2], .34, LG, { g: .3 })]; };
+  const legs = s => [...L(6.2, s, 1.1, 0), ...L(2.6, s, -.2, 1), ...L(-.6, s, -1.35, 0)];
+  return { b: .35, bs: .14, ao: 1.2, seed: 362, p: [...legs(-1), ...both(s => ch([[4.6, -2.4, s * 1.55, 1.6], [1.4, -2.6, s * 1.68, 1.72], [-3.4, -2.5, s * 1.52, 1.62], [-7.6, -2.2, s * 1.05, 1.15], [-10.6, -1.9, s * .42, .52]], K, { g: .45, n: 3, f: .55, pat: el }), 1),
+    { a: [6.7, -2.4, -1.75], b: [6.7, -2.4, 1.75], r0: 1.8, r1: 1.8, c: K, u0: 0, u1: 1, g: .4, f: .55, pat: pr }, vol(8.9, -2.1, 0, 1.2, K, { g: .4, pat: pr }), ...both(s => [0, 1, 2, 3, 4, 5, 6].map(i => vol(9.8 + i * .55, -2.4 - i * .05, s * (.9 + i * .34), .3 - i * .015, LG, { g: .3 })), 1), ...legs(1)],
+    eyes: both(z => [[9.2, -2.5, z, .62, { iris: [64, 52, 40], bare: 1, dull: 1, sq: 1.3 }]], 1.05), lines: [{ p: [[4.6, -4.4, 0], [-3, -4.3, 0], [-10.6, -2.5, 0]], c: 'rgba(0,0,0,.6)', w: .16 }, { p: [[4.9, -4.2, -.1], [5.1, -4.2, 2.6], [5.2, -3.6, 3.2]], c: 'rgba(0,0,0,.35)', w: .12 }, { p: [[4.9, -4.2, .1], [5.1, -4.2, -2.6], [5.2, -3.6, -3.2]], c: 'rgba(0,0,0,.35)', w: .12 }] };
+} };
+
+// Convergent lady beetle, Hippodamia convergens: about 6 mm, a high red dome; a short black pronotum edged in white with two white bars that converge;
+// a tiny head mostly tucked under it.
+MODEL.ladybird = { yaw: .4, pitch: .5, sc: 1.8, walk: 6, make({ ph, go }) {
+  const st = i => go ? Math.sin(ph * TAU + i * Math.PI) : 0, W = [246, 240, 228];
+  const L = (x, z, f, i) => [...ch([[x, -1.4, z * .7, .38], [x + f * 1, -2, z * 1.22, .34], [x + f * 1.7 + st(i), -.3, z * 1.45, .24]], BLK, { n: 1, g: .4 }), vol(x + f * 2.1 + st(i), -.2, z * 1.5, .3, BLK, { g: .3 })];
+  const red = (x, y, u, v, ny) => { GLOSS = .85; set3([228, 66, 26], [176, 36, 20], sstep(-.2, 1, ny)); const w = worley(x * .3, y * .3); return over3([20, 14, 13], sstep(.2, .13, w.d) * step1(w.h, .45) * sstep(.05, .2, u)); };
+  const pro = (x, y, u, v, ny) => { GLOSS = .7; set3([22, 20, 22], [22, 20, 22], 0); return over3(W, (sstep(.05, .02, Math.abs(u - .4)) + sstep(.05, .02, Math.abs(u - .6))) * sstep(-.1, -.4, ny)); };
+  return { b: .4, ao: 1.5, seed: 344, sm: .15, p: [...L(4.6, -5, .6, 0), ...L(.6, -5.4, 0, 1), ...L(-3.4, -5, -.6, 0), ...ch([[-5.4, -3.6, 0, 5], [-1.6, -4.6, 0, 6.4], [2.6, -4.3, 0, 5.8], [5, -3.7, 0, 4.4]], [214, 44, 24], { g: .9, f: .95, n: 3, pat: red }),
+    { a: [8.8, -2.8, -2.4], b: [8.8, -2.8, 2.4], r0: 2, r1: 2, c: BLK, u0: 0, u1: 1, g: .7, f: .8, pat: pro }, ...both(z => [vol(9.9, -3.2, z, .8, W, { g: .4, f: .5 })], 2.7), vol(10.9, -1.9, 0, 1.25, BLK, { g: .6 }), vol(11.9, -1.5, 0, .5, [200, 186, 160], { g: .3 }), ...both(z => ch([[11.4, -2.3, z, .18], [12.5, -2.7, z * 1.9, .16], [13, -2.5, z * 2.2, .26]], [40, 30, 26], { n: 1 }), .8), ...L(4.6, 5, .6, 1), ...L(.6, 5.4, 0, 0), ...L(-3.4, 5, -.6, 1)],
+    eyes: both(z => [[11.3, -2.6, z, .42, { iris: [24, 18, 16], bare: 1, dull: 1 }]], 1), lines: [{ p: [[5.6, -8.2, 0], [-1.6, -11, 0], [-9.6, -5.6, 0]], c: 'rgba(70,8,6,.65)', w: .3 }] };
+} };
+
+// Rufous hummingbird, Selasphorus rufus: 7–9 cm, about 3 g; a compact body, short neck, a straight thin bill about 1.7 cm; the male rufous with a
+// copper-red throat, a white breast band and a fanned rufous tail tipped black. It hovers, so the wings are a soft blur.
+MODEL.hummer = { yaw: .35, sc: 1.4, make() {
+  const RU = [204, 98, 40], WH = [244, 236, 222], ir = (a, b) => (x, y) => { const w = worley(x * 1.3, y * 1.3); GLOSS = .3 + w.h * .5; return set3(a, b, w.h * .8); };
+  const bodyP = (x, y, u, v, ny) => { set3([200, 98, 42], [226, 140, 84], sstep(-.2, .7, -v)); return mul3(.9 + vn(x * .9, y * .9) * .2); };
+  const fan = []; for (let i = -2; i <= 2; i++) { const a = 2.05 + i * .2, Lf = 9.6 - Math.abs(i) * .6, bx = -5.2, by = 4.6, c = Math.cos(a), s = Math.sin(a); fan.push(...ch([[bx, by, i * .35, 1.15], [bx + c * Lf * .55, by + s * Lf * .55, i * .7, 1.05], [bx + c * Lf, by + s * Lf, i * .95, .75]], RU, { f: .35, g: .2, n: 2, pat: (x, y, u) => { set3([212, 104, 44], [150, 70, 30], vn(x, y) * .5); return over3([26, 22, 20], sstep(.72, .86, u)); } })); }
+  const root = [1.2, -3.6], wingFan = (g, side) => { g.save(); g.translate(root[0] + side * .6, root[1] - side * .3); for (let i = 0; i < 7; i++) { g.save(); g.rotate(-2.35 + i * .3); g.globalAlpha = (side > 0 ? .2 : .13) * (i === 0 || i === 6 ? 1.7 : 1); const gr = g.createLinearGradient(0, 0, 15, 0); gr.addColorStop(0, 'rgba(84,76,66,1)'); gr.addColorStop(1, 'rgba(226,222,210,.55)'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(4, -2.4, 11, -2.6, 15, -.6); g.bezierCurveTo(11, 1.6, 4, 1.4, 0, 0); g.fill(); g.restore(); } g.restore(); };
+  return { b: .8, seed: 66, p: [...fan, ...ch([[-4.6, 3.6, 0, 2.6], [-1.6, .4, 0, 3.7], [1.8, -3, 0, 3.7], [3.6, -5.2, 0, 3]], RU, { pat: bodyP, fur: .8, fw: 1.4, fd: .5, back: -1 }), vol(3.6, -3.4, 0, 2.4, WH, { fur: .5, fw: 1.2 }),
+    vol(5.4, -8, 0, 3.1, RU, { pat: (x, y, u, v, ny) => { set3([176, 96, 44], [120, 104, 52], sstep(.2, -.6, ny) * .6); return mul3(.9 + vn(x, y) * .2); }, fur: .5, fw: 1.1, fd: .6 }), ...ch([[6.9, -6.4, 0, 2.2], [6, -4.9, 0, 2.2]], [214, 60, 24], { pat: ir([232, 70, 24], [255, 156, 44]), fur: .4, fw: 1 }),
+    ...ch([[8.2, -8.2, 0, .62], [12, -8.6, 0, .42], [15.4, -8.9, 0, .2]], BLK, { g: .4, n: 2 }), ...both(z => [vol(-.6, 4.4, z, .8, [40, 34, 32])], 1.2)],
+    eyes: both(z => [[6.7, -8.6, z, .8, { iris: [20, 14, 12], ps: .8, bare: 1, dull: 1 }]], 2.6), lines: [{ p: [[-14, -22, 0], [16, 12, 0]], c: 'rgba(0,0,0,0)', w: .1 }], post: g => { wingFan(g, -1); wingFan(g, 1); } };
+} };
+
+// Pacific wren, Troglodytes pacificus: about 10 cm and 9 g, a round little brown bird with a short tail cocked straight up, a fine bill,
+// a pale buff eyebrow and fine dark barring on the wings, tail and flanks.
+MODEL.wren = { yaw: .34, br: 4, look: 1, make: ({ look }) => {
+  const B = [112, 72, 46], D = [56, 36, 26];
+  const bodyP = (x, y, u, v, ny) => { set3([114, 74, 46], [158, 112, 76], sstep(-.3, .6, -v)); over3(D, bars(x * .42 + y * .16, .2) * sstep(-.1, -.6, v) * .75); return mul3(.9 + vn(x * .8, y * .8) * .2); };
+  const wingP = (x, y, u) => { set3([108, 68, 42], [88, 54, 34], vn(x, y)); return over3(D, bars(u * 5.5, .22) * .85); };
+  const head = { p: [vol(7.6, -19, 0, 5.6, B, { pat: (x, y, u, v, ny) => { set3([110, 70, 44], [150, 110, 76], sstep(.1, .7, ny)); return over3([204, 170, 126], sstep(.7, .25, Math.abs(y + 20.4 - (x - 7.6) * .12)) * sstep(8.5, 11, x) * .8); }, fur: .9, fw: 1.6, fd: .8, back: -1 }), ...ch([[12.4, -18.6, 0, .95], [14.8, -18.3, 0, .55], [16.6, -17.6, 0, .2]], [52, 40, 34], { g: .4, n: 2 })], eyes: both(z => [[10.4, -19.6, z, 1.05, { iris: [30, 18, 12], ps: .72, bare: 1, skin: '#3a2a20' }]], 4.2) };
+  return join({ b: 1.2, ao: 2.2, seed: 304, den: 1.3, p: [...ch([[-6.4, -13.4, 0, 2.5], [-8.6, -21, 0, 2.3], [-9.2, -28, 0, 1.8]], [104, 64, 40], { fur: 1.3, fw: 2.6, fd: .7, back: 1, droop: 0, f: .5, pat: wingP }), vol(-.6, -11.4, 0, 8.4, B, { pat: bodyP, ...PL({ fur: 1.3 }) }), ...ch([[-4.6, -10.6, 0, 6.6], [2, -12.4, 0, 8], [5.6, -15.4, 0, 6.4]], B, { pat: bodyP, ...PL({ fur: 1.4 }), n: 3 }),
+    ...both(z => ch([[3.4, -15, z * .9, 3.8], [-2.6, -12.6, z * 1.1, 4], [-7.4, -11.6, z * .7, 1.7]], [108, 68, 42], { fur: 1.6, fw: 2.6, fd: .6, back: 1, f: .62, n: 3, pat: wingP }), 6.6), ...both(z => bfoot(z, [150, 110, 90], -1), 2.4)] }, look ? turn(head, .7, 0, [5, -19, 0]) : head);
+} };
+
+// Chestnut-backed chickadee, Poecile rufescens: 11–12 cm; a sooty black cap and bib, white cheeks, a rich chestnut back and flanks, grey wings, a short dark bill.
+MODEL.chickadee = { yaw: .34, br: 4, look: 1, make: ({ look }) => bird({ look, B: [150, 72, 38], U: [236, 232, 224], H: [36, 30, 30], ck: [248, 246, 240], W: [112, 108, 106], E: [196, 192, 186], ek: .45, T: [96, 92, 92], hr: 7.4, fat: 1.04, bl: [2.8, 1.25, .3], bc: [30, 28, 30], L: [70, 66, 70], I: [24, 18, 16],
+  hp: (x, y, u, v, ny) => { set3([36, 30, 30], [28, 24, 26], vn(x, y)); return T3; }, bx: [vol(14.6, -18.8, 0, 3.8, [30, 27, 28], { fur: .8, fw: 1.6, fd: .8 })],
+  bp: (x, y, u, v, ny) => { set3([152, 74, 40], [146, 80, 50], vn(x * .6, y * .6)); over3([238, 234, 226], sstep(.05, .45, ny + (u - .5) * .3) * sstep(.95, .55, u)); return over3([30, 27, 28], sstep(.84, .94, u) * sstep(-.2, .4, ny)); }, seed: 302 }) };
+
+// Marbled murrelet, Brachyramphus marmoratus, in breeding plumage: about 24 cm, a chunky seabird mottled dark brown and buff all over, with a dark cap,
+// a dark eye and a short thin black bill; on the limb it sits upright on its short legs, set far back.
+MODEL.murrelet = { yaw: .4, br: 1.6, make: () => rotZ(bird({ B: [86, 62, 46], U: [206, 182, 152], H: [62, 46, 38], W: [70, 52, 40], E: [180, 142, 104], ek: .7, D: [44, 34, 30], T: [52, 40, 34], hr: 8.2, fat: 1.24, tl: 8, ta: .2, tw: 2, bl: [3.6, 1.5, .3], bc: [28, 26, 26], L: [150, 120, 104], I: [28, 20, 16], sk: '#2a201a',
+  hp: (x, y, u, v, ny) => { set3([60, 44, 36], [190, 164, 132], sstep(.15, .75, ny)); const w = worley(x * .7, y * .7); return over3([36, 28, 24], sstep(.3, .15, w.d) * sstep(.75, .3, ny) * .6); },
+  bp: (x, y, u, v, ny) => { const m = sstep(-.5, .7, ny); set3([82, 58, 42], [104, 78, 56], vn(x * .4, y * .4)); const w = worley(x * .55 + vn(x * .2, y * .2), y * .62); over3([214, 186, 148], sstep(.42, .2, w.d) * (.35 + m * .55)); return over3([46, 34, 28], sstep(.12, .04, Math.abs(w.e - w.d)) * .55); }, seed: 306 }), -.38, [2, 0, 0]) };
+
+// Orb weaver, Araneus: a small cephalothorax and a large round abdomen with a pale folium; eight thin legs bent at each joint, banded pale and dark,
+// the first pair longest.
+function spider2(o, s) {
+  const C = o.C, k = s.go ? 1 : 0, A = o.ang, Ls = o.L, p = [];
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const ph = s.ph * TAU + (i + (sd > 0 ? 0 : 1)) * Math.PI, st = k * Math.sin(ph) * .16, up = k * Math.max(0, Math.cos(ph)) * 2, a = A[i] + st, L = o.leg * Ls[i], ca = Math.cos(a), sa = Math.sin(a) * sd, P = (f, y, r) => [o.cx + ca * L * f, y, sa * L * f, r], r = o.lr;
+    const f = [P(.08, -o.h * .9, r * 1.2), P(.36, -o.h - o.rise, r * 1.05), P(.44, -o.h - o.rise * .96, r * .95), P(.72, -o.h * .5 - o.rise * .3, r * .78), P(.92, -.9 - up * .6, r * .6), P(1, -.4 - up, r * .45)];
+    p.push(...ch(f, C, { pat: o.lp, n: 1, g: .3 }), vol(f[1][0], f[1][1], f[1][2], r * 1.1, o.kc || C, { g: .3 })); }
+  p.push(...both(z => ch([[o.cx + o.cr * .8, -o.h, z, o.lr * .9], [o.cx + o.cr * 1.4, -o.h - 1.2, z * 1.3, o.lr * .8], [o.cx + o.cr * 1.9, -1, z * 1.2, o.lr * .5]], C, { pat: o.lp, n: 1 }), o.cr * .4));
+  p.push(...ch([[o.ax - o.ar * .55, -o.h - o.ar * .12, 0, o.ar * .74], [o.ax, -o.h - o.ar * .22, 0, o.ar], [o.ax + o.ar * .6, -o.h, 0, o.ar * .64]], o.AC || C, { pat: o.ap, g: .25, fur: .5, fd: .5, fw: .7, back: -1 }), ...ch([[o.cx - o.cr * .5, -o.h, 0, o.cr * .86], [o.cx + o.cr * .4, -o.h - .3, 0, o.cr * .84], [o.cx + o.cr * .85, -o.h - .2, 0, o.cr * .58]], o.CC || C, { pat: o.cp, g: .3, f: .75 }));
+  return { b: .5, bs: .18, ao: 1.6, seed: o.seed, den: 1, p, eyes: both(z => [[o.cx + o.cr * 1.25, -o.h - o.cr * .55, z, .34, { iris: [16, 12, 12], bare: 1, dull: 1 }]], .55) };
+}
+MODEL.orb = { yaw: 0, pitch: 1.25, sc: 1.6, br: 2, make: s => spider2({ C: [168, 118, 70], kc: [96, 62, 40], leg: 20, lr: .6, h: 3.4, rise: 3.2, cx: 4.4, cr: 2.8, ax: -6, ar: 7.2, seed: 346, ang: [.4, .85, 2.05, 2.7], L: [1.15, 1.04, .7, .96],
+  lp: (x, y, u) => set3([200, 150, 96], [84, 52, 34], bars(u * 3.2 + .3, .18)), cp: (x, y, u, v, ny) => { set3([170, 116, 70], [120, 80, 50], sstep(.3, .9, Math.abs(v))); return over3([88, 58, 38], sstep(.2, .05, Math.abs(v)) * .6); },
+  ap: (x, y, u, v, ny) => { set3([180, 112, 60], [124, 72, 42], fb(x * .4, y * .4)); const fl = Math.abs(v) - (.62 - .2 * Math.abs(Math.sin(u * 14))); over3([92, 54, 34], sstep(.06, -.06, fl) * .7); over3([238, 222, 190], sstep(.07, .03, Math.abs(v)) * sstep(.3, .36, u) * sstep(.62, .56, u) * .8); over3([238, 222, 190], sstep(.03, .012, Math.abs(u - .46)) * sstep(.3, .2, Math.abs(v)) * .8); const d = worley(x * .5, y * .5); return over3([236, 220, 186], sstep(.16, .08, d.d) * step1(d.h, .7) * sstep(.55, .3, Math.abs(v)) * .7); } }, s) };
+
+// Townsend's chipmunk, Neotamias townsendii: five dark stripes down the back with paler ones between, and stripes across the face through the eye.
+MODEL.chipmunk = { yaw: .35, br: 4, look: 1, make: ({ look, v }) => { const hy0 = (v ? -37 : -21), hx0 = (v ? 11 : 20), DK = [52, 36, 28], PA = [222, 196, 156];
+  const body = (x, y, u, w, ny) => { set3([160, 104, 58], [226, 202, 164], sstep(-.3, -.85, w)); over3([128, 112, 98], sstep(.3, .8, w) * .25); const fade = sstep(.06, .24, u) * sstep(1.02, .84, u), band = (c, h) => sstep(h, h * .35, Math.abs(w - c));
+    over3(DK, Math.max(band(.94, .07), band(.68, .06), band(.42, .06)) * .9 * fade); over3(PA, Math.max(band(.81, .055), band(.55, .055)) * .75 * fade); return mul3(.9 + vn(x * .8, y * .8) * .2); };
+  return rodent({ look, sit: v, C: [158, 102, 58], U: [222, 196, 158], pat: body,
+    hp: (x, y, u, w, ny) => { set3([164, 108, 64], [228, 204, 166], sstep(.3, .7, ny)); const q = y - hy0 + .4, front = sstep(hx0 - 6, hx0 - 2, x); over3(DK, sstep(.85, .4, Math.abs(q)) * .9 * front); over3(PA, (sstep(.8, .35, Math.abs(q + 2)) + sstep(.8, .35, Math.abs(q - 2))) * .85 * front); over3(DK, sstep(.7, .3, Math.abs(q - 3.9)) * .6 * front); return T3; },
+    hx2: both(z => [vol(hx0 + 5, hy0 + 3.6, z, 4, [206, 176, 132], { fur: .8 })], 3.6), LC: [186, 142, 96], er: 2.7, eu: 3.4, fur: 1, tail: brush(v ? [[-16, -8, 0, 2.4], [-27, -14, 0, 3.2], [-31, -28, 0, 3.2], [-28, -42, 0, 1.4]] : [[-20, -10, 0, 2.4], [-32, -14, 0, 3.2], [-44, -22, 0, 3], [-52, -32, 0, 1.2]], [132, 92, 58], { fur: 3.4, pat: (x, y, u, w) => set3([142, 88, 48], [70, 54, 44], sstep(.4, .9, Math.abs(w))) }), ax: 2, ay: -5, seed: 313 }); } };
+
+// deer and elk: a barrel and a deep chest, a neck that thickens to the shoulders, a skull with its own muzzle, jaw, cheeks, nose, lids and ears
+function cervid2(o, { ph, go, look }) {
+  const up = o.up, nk = up ? o.nkU : o.nkD, [hx, hy, hd] = up ? o.hU : o.hD, R = (x, y, z, r) => { const c = Math.cos(hd), s = Math.sin(hd); return [hx + x * c - y * s, hy + x * s + y * c, z, r]; }, F = p => p.map(q => R(...q)), sk = o.sk, ml = o.ml, er = o.er, ew = o.ew;
+  const ant = o.ant ? both(sd => { const A = o.ant, b = [-sk * .25, -sk * .78, sk * .42], P = q => q.map(v => [b[0] + v[0] * A, b[1] + v[1] * A, (b[2] + v[2] * A) * sd, v[3] * A]);
+    const L = [[[0, 0, 0, 3.2], [-8, -14, 6, 3], [-18, -30, 12, 2.7], [-28, -48, 16, 2.3], [-34, -66, 17, 1.9], [-34, -82, 14, 1.3], [-30, -92, 11, .5]], [[-1, -3, 1, 2.4], [9, -9, 4, 1.9], [17, -9, 5, 1.2], [21, -6, 5, .45]], [[-5, -8, 3, 2.2], [6, -17, 6, 1.6], [12, -20, 7, .45]], [[-18, -30, 12, 2.2], [-6, -46, 15, 1.6], [0, -56, 16, .45]], [[-28, -48, 16, 2], [-16, -66, 18, 1.4], [-12, -76, 19, .45]], [[-34, -66, 17, 1.7], [-46, -82, 16, 1.1], [-50, -92, 15, .4]]];
+    return L.flatMap(q => ch(F(P(q)), [150, 116, 78], { n: 3, g: .2, pat: (x, y, u) => { BUMP = -vn(x * 1.4, y * 1.4) * .12; return set3([92, 66, 44], [236, 222, 190], u * u); } })); }, 1) : [];
+  const earL = sd => { const e = R(-sk * .45, -sk * .5, sd * sk * .55, 0), t = R(-sk * .45 - er * .55, -sk * .5 - er * .72, sd * (sk * .55 + er * .55), 0); return [{ a: e.slice(0, 3), b: t.slice(0, 3), r0: ew, r1: ew * .42, c: o.hc, f: .4, u0: 0, u1: 1, fur: .7, pat: o.hp }, { a: [e[0] + .8, e[1] + .3, e[2] * 1.08], b: [t[0] + 1, t[1] + 1, t[2]], r0: ew * .62, r1: ew * .25, c: o.ei || [214, 196, 176], f: .8, u0: 0, u1: 1, fur: .5 }]; };
+  const head = { p: [vol(...R(0, 0, 0, sk), o.hc, { pat: o.hp, fur: .9 }), vol(...R(-1, -sk * .32, 0, sk * .88), o.hc, { pat: o.hp, fur: .9 }), ...both(z => [vol(...R(sk * .25, sk * .25, z, sk * .68), o.hc, { pat: o.hp, fur: .8 })], sk * .34),
+      ...ch(F([[sk * .5, sk * .18, 0, sk * .74], [sk * .5 + ml * .55, sk * .4, 0, sk * .56], [sk * .5 + ml, sk * .52, 0, sk * .46]]), o.hc, { pat: o.mp || o.hp, fur: .6 }), ...ch(F([[sk * .1, sk * .62, 0, sk * .52], [sk * .5 + ml * .85, sk * .78, 0, sk * .3]]), o.hc, { pat: o.mp || o.hp, fur: .6 }),
+      vol(...R(sk * .5 + ml + sk * .22, sk * .46, 0, sk * .38), [28, 24, 24], { g: .7 }), ...earL(-1), ...earL(1), ...ant],
+    eyes: both(z => [[...R(sk * .36, -sk * .2, z, 0).slice(0, 3), sk * o.eye, { iris: [34, 20, 12], ps: .8, skin: rgb(shade3(o.hc, -.5)) }]], sk * .76), lines: [] };
+  const P = [...ch(o.body, o.C, { pat: o.pat, fur: 1.8, back: -1, n: 4 }), vol(...o.chest, o.C, { pat: o.pat, fur: 1.6 }), ...ch(nk, o.NK, { fur: o.mane ? 3 : 1.4, pat: o.np, back: 1, n: 4, droop: .5 }), ...(o.mane ? ch(up ? o.maneU : o.maneD, o.MN, { fur: 6.5, fw: 1.4, droop: 1.3, pat: o.np }) : []),
+    ...(o.rump ? [vol(...o.rump, o.RC, { fur: 1.4, pat: o.rp })] : []), ...ch(o.tail, o.TC, { fur: 2.2, pat: o.tp }), ...four({ ...o.F, c: o.LC, pat: o.lp, fur: .8, pc: [36, 30, 26], paw: o.F.paw || 3.6 }, { ...o.H, c: o.LC, pat: o.lp, fur: .9, pc: [36, 30, 26], paw: o.H.paw || 3.6 }, ph, go)];
+  return join({ b: 2.4, bs: .7, ao: 4.4, seed: o.seed, p: P }, look && up ? turn(head, .7, 0, [hx - 4, hy + 4, 0]) : head);
+}
+// Roosevelt elk bull: about 1.5 m at the shoulder and very deep in the chest, a straw-coloured body, a dark brown head, neck and legs, a long dark
+// mane under the neck, a pale rump patch, and antlers that can spread over a metre, with six points a side.
+MODEL.elk = { walk: 60, look: 1, br: 1, make: s => cervid2({ up: s.go || s.look || s.port || s.v === 1, seed: 321,
+  body: [[-60, -72, 0, 17], [-40, -75, 0, 21.5], [-12, -71, 0, 22.5], [14, -70, 0, 22], [30, -75, 0, 17]], chest: [26, -60, 0, 17.5], rump: [-64, -74, 0, 13.4], tail: [[-75, -79, 0, 4], [-78, -72, 0, 3.2]],
+  nkU: [[30, -78, 0, 16], [42, -94, 0, 12.6], [52, -106, 0, 10]], nkD: [[34, -72, 0, 15], [54, -74, 0, 11], [70, -64, 0, 8.6]], maneU: [[32, -66, 0, 13], [40, -78, 0, 12.6], [48, -92, 0, 9.4]], maneD: [[40, -62, 0, 12.6], [60, -62, 0, 9]],
+  hU: [57, -112, .12], hD: [78, -58, .78], sk: 7.4, ml: 17, er: 9.5, ew: 3.4, eye: .25, ant: 1.05, mane: 1,
+  F: { x: 24, y: -56, z: 11, l: [26, 24, 10], r: [14.5, 6.8, 4.4, 3.8], stride: 38, lift: 8, fx: 2, paw: 4.4 }, H: { x: -52, y: -62, z: 12, l: [28, 27, 15], r: [19, 7.8, 4.6, 3.9], stride: 38, lift: 8, paw: 4.4 },
+  C: [196, 168, 126], NK: [86, 60, 42], MN: [62, 44, 32], hc: [104, 74, 52], LC: [82, 58, 42], RC: [228, 206, 160], TC: [200, 170, 120],
+  pat: (x, y, u, w, ny) => { set3([202, 176, 134], [158, 130, 96], sstep(.2, .95, ny)); over3([92, 66, 48], sstep(24, 40, x) * .85); over3([96, 72, 52], sstep(.7, .95, ny) * .7); return mul3(.88 + fb(x * .1, y * .12) * .26); },
+  np: (x, y) => { set3([96, 66, 46], [62, 42, 32], vn(x * .2, y * .2)); return T3; }, hp: (x, y, u, w, ny) => { set3([112, 80, 56], [74, 52, 38], vn(x * .3, y * .3) * .7); return T3; }, mp: (x, y, u, w, ny) => { set3([110, 80, 58], [62, 46, 36], u * .7); return T3; },
+  lp: (x, y, u) => set3([96, 70, 50], [58, 42, 32], sstep(.3, .9, u)), rp: (x, y, u, w, ny) => set3([232, 212, 168], [140, 108, 74], sstep(.75, 1, Math.abs(w)) * .8), tp: () => set3([196, 164, 116], [196, 164, 116], 0) }, s) };
+// Columbian black-tailed deer: a slim body on slender legs, a short muzzle, big ears about two-thirds the length of the head, a white throat patch,
+// a dark forehead and a tail that is black on top.
+MODEL.deer = { walk: 52, look: 1, br: 1.2, make: s => cervid2({ up: s.go || s.look || s.port || s.v === 1, seed: 322,
+  body: [[-32, -55, 0, 12.4], [-20, -58, 0, 15], [-2, -56, 0, 15.6], [12, -56, 0, 14.4], [20, -59, 0, 11]], chest: [15, -50, 0, 11.6], tail: [[-43, -60, 0, 3.4], [-48, -53, 0, 3], [-49, -47, 0, 2]],
+  nkU: [[24, -63, 0, 9], [33, -77, 0, 7.4], [39, -88, 0, 6]], nkD: [[24, -58, 0, 9.6], [36, -53, 0, 7.8], [45, -42, 0, 6.4]], hU: [42, -93, .08], hD: [49, -32, 1.05], sk: 6.4, ml: 9, er: 13.5, ew: 4.6, eye: .28,
+  F: { x: 16, y: -46, z: 7, l: [20, 19, 8], r: [8, 3.6, 2.2, 2], stride: 30, lift: 7, fx: 2, paw: 2.8 }, H: { x: -26, y: -50, z: 8, l: [22, 21, 12], r: [12, 4.4, 2.4, 2.1], stride: 30, lift: 7, paw: 2.8 },
+  C: [148, 116, 88], NK: [150, 118, 90], hc: [146, 116, 90], LC: [142, 108, 80], TC: [40, 32, 30], ei: [226, 214, 200],
+  pat: (x, y, u, w, ny) => { set3([152, 118, 88], [232, 220, 204], sstep(.5, .9, ny)); return mul3(.9 + fb(x * .12, y * .16) * .22); },
+  np: (x, y, u, w, ny) => { set3([150, 118, 90], [238, 232, 222], sstep(-.1, -.7, w) * sstep(.1, .5, u) * .9); return T3; },
+  hp: (x, y, u, w, ny) => { set3([150, 118, 92], [222, 206, 186], sstep(.3, .8, ny)); return over3([70, 52, 42], sstep(-.2, -.8, ny) * .55); },
+  mp: (x, y, u, w, ny) => { set3([140, 110, 86], [232, 224, 212], sstep(.45, .6, u) * sstep(.95, .8, u)); return over3([44, 34, 30], sstep(.85, .98, u) * .7); },
+  lp: (x, y, u) => set3([150, 114, 84], [120, 90, 68], u), tp: (x, y, u, w, ny) => set3([34, 28, 26], [236, 228, 216], sstep(-.1, .5, -w)) }, s) };
+
+// American black bear: on all fours, about 0.9 m at the shoulder; a heavy body with no shoulder hump, short thick legs on broad paws with
+// short curved claws, a long straight tan muzzle, small eyes, round ears and a stub of a tail.
+MODEL.bear = { yaw: .5, br: 1.1, make({ ph, go }) {
+  const C = [44, 36, 33], MZ = [150, 112, 78];
+  const pat = (x, y, u, w, ny) => { set3([54, 44, 40], [24, 20, 20], fb(x * .1, y * .1)); return over3([118, 90, 68], sstep(-.1, -.85, ny) * .3); };
+  const leg = (hind) => ({ z: 12.5, l: hind ? [24, 21, 10] : [22, 20, 8], r: hind ? [16, 10, 7.6, 6.8] : [14, 9.4, 7.6, 6.8], c: C, pat, fur: 2.8, stride: 30, lift: 7, toes: 5, toe: .7, claw: 1, tc: [58, 50, 46], paw: 8, pc: [34, 28, 26] });
+  const hp = (x, y, u, w, ny) => { set3([58, 46, 40], [32, 26, 24], fb(x * .2, y * .2)); return over3([104, 80, 60], sstep(-.2, -.9, ny) * .25); };
+  return { b: 3, bs: 1, ao: 5, seed: 323, p: [vol(-66, -62, 0, 4.4, C, { pat, fur: 2.4 }), ...ch([[-48, -50, 0, 21], [-30, -55, 0, 25.5], [-6, -53, 0, 26], [16, -55, 0, 24], [30, -59, 0, 18]], C, { pat, fur: 4.2, back: -1, n: 4, droop: .45 }),
+    ...ch([[30, -60, 0, 16.4], [42, -62, 0, 13.6]], C, { pat, fur: 3.6, back: -1, droop: .4 }), vol(52, -65, 0, 11.6, C, { pat: hp, fur: 2.1 }), ...both(z => [vol(55, -60, z, 8, C, { pat: hp, fur: 2 })], 5),
+    ...ch([[59, -63, 0, 7.4], [66, -61, 0, 5.8], [72, -59.4, 0, 4.4]], MZ, { fur: .9, pat: (x, y, u) => set3([166, 126, 88], [110, 80, 58], u * .8) }), ...ch([[58, -55, 0, 5], [68, -55.4, 0, 3.2]], [96, 74, 56], { fur: .7 }), vol(74.6, -59.8, 0, 2.8, [18, 15, 15], { g: .75 }),
+    ...both(z => ear(46, -74, z, 5.4, C, { up: 4, tip: .95, fur: 2.2, ic: [74, 58, 50] }), 7.6), ...four({ ...leg(0), x: 22, y: -46, fx: 3 }, { ...leg(1), x: -40, y: -48 }, ph, go)],
+    eyes: both(z => [[61, -67.6, z, 1.6, { iris: [72, 42, 22], ps: .62, skin: '#221b19' }]], 5.4), lines: [{ p: [[73.6, -56.6, 0], [68.6, -55.6, 3.2], [63.6, -56.2, 4.6]], c: 'rgba(16,12,10,.8)', w: .5 }] };
+} };
 // ───────────────────────────────────────────── the eight ages, and who comes to the tree in each
 const AGES = [
   { n: 'Seed', t: 'A fire has opened the forest. One winged seed lands in the sun.', end: 'It has roots, and a partner in the soil.', i: 'a seedling' },
@@ -1284,7 +1425,7 @@ function stepGuests(dt) {
     else if (c.act === 'peck') { const q = T % 4.6; c.pv = q < 1.5 && (q * 3.2 % 1) < .55 ? 1 : 0; if (sel === c) { c.pv = 0; c.fr = 'l'; } else if (q > 3.2 && q < 4.2) c.fr = 'l'; if (t < .9) c.oy = -90 * (1 - t / .9) ** 2; }
     else if (c.act === 'hop') { const q = (T % 7) / 7, n = Math.floor(T / 7), hp = q < .12 ? Math.sin(q / .12 * Math.PI) : 0; c.oy = -hp * 12 - (t < .9 ? 120 * (1 - t / .9) ** 2 : 0); c.fl = n % 2 ? c.f : -c.f; if (q < .12) c.fl = n % 2 ? c.f : -c.f; c.ox = (n % 2 ? 1 : -1) * (q < .12 ? lerp(-5, 5, q / .12) : 5); c.fr = q > .45 && q < .7 ? 'l' : 's'; }
     else if (c.act === 'fly') { c.fl = Math.cos(T * .7) > 0 ? 1 : -1; if (t < 1.4) c.ox += c.f * -160 * (1 - t / 1.4) ** 2; }
-    else if (c.act === 'lean') { c.r2 = Math.sin(T * 1.4) * .012; if (c.sh >= 1 && kBear(S) > .1 && Math.random() < dt * .9) speck(c.x - 70, c.y - 130 - Math.random() * 40, { vx: 20 - Math.random() * 30, r: 2.4, c: '#8a5a38', l: 1.4 }); }
+    else if (c.act === 'lean') { c.r2 = Math.sin(T * 1.4) * .012; if (c.sh >= 1 && kBear(S) > .1 && Math.random() < dt * .9) speck(c.x - 88, c.y - 72 - Math.random() * 16, { vx: 20 - Math.random() * 30, r: 2.4, c: '#8a5a38', l: 1.4 }); }
     else if (c.act === 'glide') { const q = sel === c ? 9 : T % 17; if (q < 2.8) { const k = q / 2.8, e = smooth(k); c.ox = lerp(-300, 0, e); c.oy = lerp(-210, 0, k) - Math.sin(k * 3.1) * 10 + (k > .86 ? -(k - .86) * 60 : 0); c.pv = 1; c.fl = 1; c.r2 = 1.35 + .42 * (1 - k * 1.7); } else c.pv = 0; }
     else if (c.act === 'drum') { const q = sel === c ? 3 : T % 4.2; if (q < 1.5) { const n = Math.floor(q * 9); c.pv = n % 2 ? 2 : 1; if (n % 2 && c.pk !== n) { c.pk = n; if (c.sh >= 1) { for (let i = 0; i < 3; i++) speck(c.x + 54, c.y - 72, { vx: -70 - Math.random() * 90, vy: -60 - Math.random() * 70, r: 2.2 + Math.random() * 2.4, c: Math.random() < .5 ? '#e0bb86' : '#c8965a', l: 2.2, g: 260 }); peckSound(c); } } } else { c.pv = 0; c.pk = -1; } if (t < 1.1) { c.ox = -200 * (1 - t / 1.1) ** 2; c.oy = -60 * (1 - t / 1.1); } }
     c.px = c.x + c.ox; c.py = c.y + c.oy;
@@ -1312,7 +1453,7 @@ function drawGuest(g, c) {
   if (c.por === 'bat') { const vx = Math.cos((TM + c.seed) * .62); place(g, x, y, 1, c.k * (vx > 0 ? 1 : -1), c.k, Math.sin(TM * 1.2) * .15); bat(g, TM * 21); g.globalAlpha = 1; g.setTransform(DR, 0, 0, DR, 0, 0); return; }
   const grow = c.grow ? smooth(clamp(c.t / 2.2, 0, 1)) : 1; let fr = c.fr, v = c.pv, s = c.walk === 2 ? spr1(c.m, Math.floor((TM * 2.4 + c.seed) % 1 * NF), c.k, v) : spr1(c.m, fr, c.k, v); if (s) c.was = s; else if (c.was) s = c.was; else s = spr1(c.m, 's', c.k, c.v, 6); if (!s) { g.globalAlpha = 1; return; }
   if (c.L === 'hole') { g.save(); g.setTransform(DR, 0, 0, DR, 0, 0); const q = toScreen(trunkX(512), -512); g.beginPath(); g.ellipse(q[0] - 1 * Z, q[1], 21 * Z, 39 * Z, 0, 0, TAU); g.clip(); const up = smooth(clamp(c.t / 1.6, 0, 1)), [sx, sy] = toScreen(trunkX(512) - 6, -482 + (1 - up) * 46 + Math.sin(TM * .7) * 1.2); g.translate(sx, sy); g.scale(Z * c.k, Z * c.k); paint(g, s); g.restore(); g.globalAlpha = 1; return; }
-  if (c.act === 'fly') { const w = c.id === 'bee' ? 1 : 1.5; place(g, x, y, 1, c.k * c.fl, c.k); for (const q of [0, 1, 2]) { const f = Math.sin(TM * 60 + q * 2.1); g.fillStyle = `rgba(${c.id === 'bee' ? '230,236,240' : '196,150,110'},.26)`; g.beginPath(); g.ellipse(c.id === 'bee' ? -1 : -2, -15 * w * .8 - 4, 6 * w * .8, 13 * w * .72, -.4 + f * .5, 0, TAU); g.fill(); } }
+  if (c.act === 'fly' && c.id !== 'hummer') { const w = c.id === 'bee' ? 1 : 1.5; place(g, x, y, 1, c.k * c.fl, c.k); for (const q of [0, 1, 2]) { const f = Math.sin(TM * 60 + q * 2.1); g.fillStyle = `rgba(${c.id === 'bee' ? '230,236,240' : '196,150,110'},.26)`; g.beginPath(); g.ellipse(c.id === 'bee' ? -1 : -2, -15 * w * .8 - 4, 6 * w * .8, 13 * w * .72, -.4 + f * .5, 0, TAU); g.fill(); } }
   const lens = c.L === 'lens', br = c.walk === 1 ? 1 + Math.sin(TM * 1.1) * .004 : MODEL[c.m].br ? 1 + Math.sin(TM * MODEL[c.m].br + c.seed) * .008 : 1, ooze = c.act === 'ooze' ? 1 + Math.sin(TM * .9) * .05 : 1;
   const dirx = c.walk === 2 ? (Math.cos((TM + c.seed) * (c.id === 'cant' ? .4 : .3)) > 0 ? 1 : -1) : c.fl; place(g, x, y, 1, c.k * grow * dirx * ooze, c.k * grow * br, (c.rot || 0) * 1 + c.r2 + (TR.an && c.L === 'over' ? 0 : 0)); if (!lens && c.L !== 'ground' && !c.walk && c.act !== 'fly') { const dx = (LT.sx - .5) * -2.4, al = g.globalAlpha; g.globalAlpha = al * .3; g.translate(dx, 2.2); paint(g, shadeOf(s)); g.translate(-dx, -2.2); g.globalAlpha = al; } paint(g, lens ? s : graded(s, dirx)); g.globalAlpha = 1; g.setTransform(DR, 0, 0, DR, 0, 0);
 }
