@@ -275,6 +275,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
 #card,#sheet,#gl,#info,.cor .pan,#say,.pill,.chips button:not(.on){background-color:rgb(22,14,8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #card .act button,#gl button.b{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
 #boot{position:fixed;inset:auto 0 40% 0;margin:auto;width:max-content;z-index:70;padding:12px 20px;min-height:44px;border-radius:999px;background:rgb(22,14,8);border:1px solid var(--line);color:var(--ink);font:500 14px/1 var(--sans);display:none}
+#ov .ring.thin{stroke-width:1.5;filter:none;animation:none;opacity:.85}
 #ov .lensr circle,#ov .lensr path{fill:none;stroke:rgba(255,240,214,.62);stroke-width:1.3}#ov .lensr path{stroke-dasharray:2 4;stroke:rgba(255,240,214,.4)}#ov .lensr circle{filter:drop-shadow(0 0 2px rgba(0,0,0,.8))}
 </style>
 </head>
@@ -389,6 +390,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
     <li><b>You dance.</b> The angle of the waggle run from straight up is the angle of the flowers from the sun (von Frisch 1967); each second of waggling is about 700 m for the first kilometre (Kohl &amp; Rutschmann 2021). Up is gravity: on a phone, tap Use tilt and turn it, and “up” follows. When the phone lies flat there is no up; on a flat, sunlit surface real bees point the run straight at the food (von Frisch 1967). Recruits read a dance with some scatter, so they search round the place it points; here they find a patch within 25% of the distance, or 250 m (our estimate).</li>
     <li><b>Full circle.</b> Apple, almond, cherry, raspberry and blackberry yields fall by 40–90% without animal pollinators (Klein et al. 2007). In a Kent orchard, Gala apples were 62 mm across when insects could reach the flowers and 57 mm when they were bagged out, with more fruit set and more seeds (Garratt et al. 2014). White clover set fewer than 3 seeds a head with bees kept out, and about 90 with them (Dunavan, via McGregor 1976).</li>
     <li><b>Why it matters.</b> Fruit, vegetable or seed from 87 of the 115 leading food crops depends on animal pollination (Klein et al. 2007). In Europe, 37% of bee species with known trends are declining, and 9% of bee and butterfly species are threatened (IPBES 2016). What helps, from the same assessment: flowers through the season, fewer pesticides, and places for wild bees to nest.</li>
+    <li><b>The light.</b> You look through the glass of an observation hive. By day a warm light falls on what each step is about; at night a beekeeper’s red lamp, because honey bees cannot see red light (their colour receptors answer ultraviolet, blue and green), so it does not disturb them. In winter only the cluster is warm.</li>
     <li><b>Where next.</b> <a href="../033-seed/">Seed</a>: flowers feed bees, and bees make seeds. <a href="../020-body/">Body</a>, then Keep it steady and Warmth: the cluster holds its brood at 34–35 °C the way your body holds 37 °C, by sensing, deciding and answering.</li>
     <li><b>The swarm’s new home.</b> Scouts check each site for about 40 minutes (Seeley 1977). Swarms prefer a cavity of about 40 L to 10 or 100 L, a small entrance (12.5 cm² over 75 cm²) and a nest about 5 m up over 1 m (Seeley &amp; Morse 1978). They decide by a quorum: when about 15 scouts are at one site at once, they pipe and the swarm lifts off (Seeley &amp; Visscher 2003, 2004). The four sites, their distances and the speed of the scouts’ build-up are our example. The next year there redraws the land round the new home, for this visit only.</li>
   </ul>
@@ -397,6 +399,7 @@ body.started #title{transition-duration:.35s}body.started #title .more{visibilit
   <ul id="wildSrc"></ul>
   <h3>Sources</h3>
   <ol>
+    <li>Peitsch D, Fietz A, Hertel H, de Souza J, Ventura DF, Menzel R. 1992. The spectral input systems of hymenopteran insects and their receptor-based colour vision. <i>J Comp Physiol A</i> 170: 23–40. (Bees have UV, blue and green receptors, none for red.)</li>
     <li>IPBES 2016. <i>The assessment report on pollinators, pollination and food production.</i> Summary for policymakers, key messages A and B. <a href="https://www.ipbes.net/assessment-reports/pollinators" target="_blank" rel="noopener">link</a></li>
     <li>von Frisch K. 1967. <i>The Dance Language and Orientation of Bees.</i> Harvard.</li>
     <li>Kohl P.L., Rutschmann B. 2021. PeerJ 9:e11187. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8029670" target="_blank" rel="noopener">link</a></li>
@@ -1033,11 +1036,19 @@ vec3 frameCol(vec2 p){
     c *= .82 + .18 * smoothstep(0., 2.5, e);
     c *= p.y < 0. ? 1. : .92;
   } else {
-    c = wood(p * .7 + 40., p.x < -12. || p.x > CW + 12.) * .42;
+    float dd = max(max(-12. - p.x, p.x - CW - 12.), max(-22. - p.y, p.y - CH - 12.));   // the hive's dark round the frame, no table, no seam
+    c = vec3(.1, .063, .034) * (.75 + .25 * noise(p * .05)) * mix(1., .55, smoothstep(0., 60., dd));
   }
-  // the entrance: a round hole through the left bar to the outside
-  vec2 eq = p - vec2(-12., ENY); float er = length(eq / vec2(14., 9.));
-  if (p.x < 2. && er < 1.) { float k = smoothstep(1., .2, er); c = mix(c * .4, vec3(.05, .035, .02), .8); c += vec3(.55, .48, .3) * k * smoothstep(-2., -30., p.x) * .5; }
+  c *= .55;   // the frame stays in the hive's shadow: the comb is what's lit
+  // the entrance: a slot through the left bar, with a worn, lit lip below and the dark of the passage inside
+  vec2 eq = p - vec2(-6., ENY); float sx = abs(eq.x) / 10., sy = abs(eq.y) / 7.;
+  if (p.x < 1. && p.x > -12. && sy < 1.4) {
+    float inside = smoothstep(1.05, .8, sy) * step(p.x, -.5);
+    float lip = smoothstep(.6, 1., eq.y / 7.) * (1. - smoothstep(1., 1.35, eq.y / 7.));
+    c = mix(c, vec3(.025, .016, .01) * (1. + .6 * smoothstep(-12., 0., p.x)), inside);
+    c += vec3(.5, .36, .2) * lip * .35;
+    c *= 1. - .35 * (1. - smoothstep(0., 1.6, abs(eq.y + 7.))) * step(p.x, 0.);
+  }
   return c;
 }
 vec4 pal(float i){ return texture2D(uPal, vec2((i + .5) / 32., .5)); }
@@ -1054,7 +1065,9 @@ void main(){
   vec2 p = outC ? uHome.xy + (fc - uVC) / uHome.z : uView.xy + (fc - uVC) / uView.z;
   vec3 H = normalize(uL + vec3(0., 0., 1.));
   if (p.x < 0. || p.x > CW || p.y < 0. || p.y > CH) { gl_FragColor = vec4(frameCol(p), 1.); return; }
-  float z = droneZone(p); bool dr = z < 1.;
+  // drone comb is decided cell by cell on the drone lattice, so its edge runs along cell walls, with odd transition cells, never a drawn arc
+  float Rd = 6.6 / SQ3; vec2 hd0 = hexRound(vec2((SQ3 / 3. * p.x - p.y / 3.) / Rd, (2. / 3. * p.y) / Rd));
+  float z = droneZone(vec2(6.6 * (hd0.x + hd0.y * .5), 1.5 * Rd * hd0.y)); bool dr = z < 1.;
   float d = dr ? 6.6 : 5.4, R = d / SQ3;
   vec2 org = dr ? vec2(0.) : vec2(d * .5, R), lp = p - org;
   vec2 h = hexRound(vec2((SQ3 / 3. * lp.x - lp.y / 3.) / R, (2. / 3. * lp.y) / R));
@@ -1125,9 +1138,9 @@ void main(){
   } else if (type < 4.5) {
     float dm = type < 3.5 ? .32 : .95;
     vec3 n = normalize(vec3(qs / ain * dm + (vec2(noise(qs * 3.2 + ch * 40.), noise(qs * 3.2 + 9. + ch * 40.)) - .5) * .25, 1.));
-    vec3 base = type < 3.5 ? vec3(.74, .55, .32) : vec3(.66, .48, .27);
-    base *= .8 + .3 * noise(qs * 4. + ch * 30.) + .08 * (noise(qs * 11. + ch * 50.) - .5);
-    base = mix(base, base * .7, smoothstep(ain * .6, ain, hd));
+    vec3 base = type < 3.5 ? vec3(.78, .6, .36) : vec3(.72, .54, .32);   // brood caps, #c79a5c: matte domes of wax and silk
+    base *= .97 + .06 * noise(qs * 3. + ch * 30.);
+    base = mix(base, base * .62, smoothstep(ain * .55, ain, hd));
     float dif = max(dot(n, uL), 0.);
     c = base * (.45 + .7 * dif) + pow(max(dot(n, H), 0.), 16.) * (type < 3.5 ? .06 : .18);
   } else if (type < 5.5) {
@@ -1138,11 +1151,11 @@ void main(){
     c += pow(max(1. - length(qs - vec2(-.95, -1.05) * (.5 + .5 * lvl)) / .75, 0.), 2.) * .55;
   } else if (type < 6.5) {
     vec3 n = normalize(vec3((noise(qs * 2.6 + ch * 20.) - .5) * .3, (noise(qs * 2.6 + 7. + ch * 20.) - .5) * .3, 1.));
-    vec3 base = vec3(.95, .91, .78);
-    if (ch < .14) base = mix(base, pal(16. + pi).rgb * .95, .5);
-    base = mix(base, base * .82, smoothstep(ain * .6, ain, hd));
+    vec3 base = vec3(.937, .886, .722);   // honey caps, #efe2b8: white wax over an air gap, gently domed
+    n = normalize(vec3(qs / ain * .35 + (vec2(noise(qs * 2. + ch * 20.), noise(qs * 2. + 7. + ch * 20.)) - .5) * .12, 1.));
+    base = mix(base, base * .74, smoothstep(ain * .55, ain, hd));
     float dif = max(dot(n, uL), 0.);
-    c = base * (.55 + .5 * dif) + pow(max(dot(n, H), 0.), 30.) * .12;
+    c = base * (.6 + .45 * dif) + pow(max(dot(n, H), 0.), 30.) * .06;
   } else if (type < 7.5) {
     float p2 = mod(pi + 1. + floor(ch * 3.), 16.);
     vec3 a1 = pal(pi).rgb, a2 = pal(p2).rgb;
@@ -1172,7 +1185,7 @@ varying vec2 vUV; varying float vRot; varying vec4 vB; varying vec4 vC;
 void main(){
   float f = vB.x; vec2 cell = vec2(mod(f, 8.), floor(f / 8. + .001));
   vec2 uv = (cell + clamp(vUV, .006, .994)) / uGrid;
-  if (vB.w > .5) { float a = texture2D(uAlb, uv, 2.2).a * vB.y; gl_FragColor = vec4(0., 0., 0., a); return; }
+  if (vB.w > .5) { float a = texture2D(uAlb, uv, 2.7).a * vB.y; gl_FragColor = vec4(0., 0., 0., a); return; }
   vec4 al = texture2D(uAlb, uv, uBias); if (al.a < .004) discard;
   vec4 nn = texture2D(uNrm, uv, uBias);
   vec3 n = nn.xyz * 2. - 1.; n.y = -n.y;
@@ -1187,6 +1200,29 @@ void main(){
 const FS_BLIT = `precision mediump float; uniform sampler2D uT; uniform vec4 uR; uniform vec2 uRes; uniform float uDpr, uFlip;
 void main(){ vec2 fc = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr; vec2 uv = (fc - uR.xy) / uR.zw;
   if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) discard; if (uFlip > .5) uv.y = 1. - uv.y; gl_FragColor = texture2D(uT, uv); }`;
+// the light (the Hive art round, 18 Dec 2026): one pass multiplies the scene by a warm pool on the subject, a dark rim, the season's grade,
+// a beekeeper's red lamp at night (bees cannot see red: Peitsch et al. 1992) and the blue-grey of winter round the warm cluster; a second adds the light
+const FS_GRADE = `precision mediump float; uniform vec2 uRes; uniform float uDpr; uniform vec4 uPool; uniform vec3 uGrade; uniform vec4 uMood; uniform vec4 uClu;
+void main(){ vec2 fc = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
+  float d = length((fc - uPool.xy) / uPool.z), pool = mix(1., .45, smoothstep(.12, 1.05, d) * uPool.w);
+  float v = smoothstep(.45, 1.2, length((fc / uRes - .5) * vec2(1., 1.1)));
+  vec3 g = mix(vec3(1.), uGrade, .5) * pool * mix(vec3(1.), vec3(.2, .13, .08), v * .75);
+  float wk = uMood.y * smoothstep(uClu.z * .85, uClu.z * 1.5, length(fc - uClu.xy));
+  g *= mix(vec3(1.), vec3(.6, .66, .76), wk);
+  g *= mix(vec3(1.), vec3(.74, .34, .27), uMood.x);   // the red lamp: dim, and red
+  g *= 1. - .5 * uMood.z;
+  gl_FragColor = vec4(g, 1.); }`;
+const FS_GLOW = `precision mediump float; uniform vec2 uRes; uniform float uDpr, uT; uniform vec4 uMood; uniform vec4 uClu;
+float h1(float n){ return fract(sin(n * 91.7) * 43758.5); }
+void main(){ vec2 fc = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr, uv = fc / uRes;
+  float sh = uMood.w * (1. - uMood.x), k = uv.x * .8 + uv.y * .6;
+  vec3 c = vec3(1., .88, .64) * (exp(-pow((k - .46) / .1, 2.)) * .085 + exp(-pow((k - .66) / .035, 2.)) * .04) * sh * (1. - uv.y * .6);
+  for (int i = 0; i < 20; i++) { float fi = float(i), a = h1(fi), b = h1(fi + 7.3), sp = .006 + .01 * h1(fi + 3.1);
+    vec2 m = vec2(fract(a + uT * sp), fract(b + uT * sp * .7)) * uRes; float kk = (m.x / uRes.x) * .8 + (m.y / uRes.y) * .6;
+    float on = exp(-pow((kk - .5) / .16, 2.)), r = length(fc - m); c += vec3(1., .93, .75) * on * sh * .32 * exp(-r * r / 2.2) * (.5 + .5 * sin(uT * (1. + a) + fi)); }
+  float dc = length(fc - uClu.xy) / uClu.z;
+  c += vec3(1., .6, .29) * .25 * uMood.y * (1. - smoothstep(.35, 1.25, dc));
+  gl_FragColor = vec4(c, 0.); }`;
 // the lens (the Hive round, 17 Dec 2026): a round close-up of the comb in a dark wooden rim, with a soft shadow below it and the glass's own light
 const FS_LENS = `precision mediump float; uniform sampler2D uT; uniform vec4 uR; uniform vec2 uRes; uniform float uDpr, uNight;
 void main(){ vec2 fc = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr; vec2 q = fc - uR.xy; float d = length(q), r = uR.z, rw = max(5., r * .085), ro = r + rw;
@@ -1254,7 +1290,7 @@ function initGL() {
   else INST = { vertexAttribDivisorANGLE: (i, d) => gl.vertexAttribDivisor(i, d), drawArraysInstancedANGLE: (m, f, c, n) => gl.drawArraysInstanced(m, f, c, n) };
   if (!GL2) gl.getExtension('OES_standard_derivatives');
   P.atlas = program(VS_FULL, FS_ATLAS, ['aP']); P.comb = program(VS_FULL, FS_COMB, ['aP']); P.blit = program(VS_FULL, FS_BLIT, ['aP']);
-  P.inst = program(VS_INST, FS_INST, ['aQ', 'aA', 'aB', 'aC']); P.fx = program(VS_FULL, FS_FX, ['aP']); P.lens = program(VS_FULL, FS_LENS, ['aP']);
+  P.inst = program(VS_INST, FS_INST, ['aQ', 'aA', 'aB', 'aC']); P.fx = program(VS_FULL, FS_FX, ['aP']); P.lens = program(VS_FULL, FS_LENS, ['aP']); P.grade = program(VS_FULL, FS_GRADE, ['aP']); P.glow = program(VS_FULL, FS_GLOW, ['aP']);
   if (!P.atlas || !P.comb || !P.blit || !P.inst || !P.fx) return false;
   quadBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   instQ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instQ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW);
@@ -1586,7 +1622,8 @@ function placeCluster(dt) {
     const rr = b.cu * cl.r;
     b.x = cl.x + Math.cos(b.ca) * rr; b.y = cl.y + Math.sin(b.ca) * rr * .92;
     if (b.cu < .55 && shiver > .05) { b.jx = (rndB() - .5) * 1.1 * shiver; b.jy = (rndB() - .5) * 1.1 * shiver; } else { b.jx *= .8; b.jy *= .8; }
-    if (dt && rndB() < dt * .08) b.a += (rndB() - .5) * .6;
+    if (b.cu > .68) { if (b.ain === undefined) b.ain = (rndB() - .5) * .5; b.a = Math.atan2(cl.x - b.x, -(cl.y - b.y)) + b.ain; }   // the mantle: outer bees packed head-in, a living blanket
+    else if (dt && rndB() < dt * .08) b.a += (rndB() - .5) * .6;
   }
   if (queen) { queen.x = cl.x + 3; queen.y = cl.y + 5; }
 }
@@ -1912,15 +1949,15 @@ function bakeLand(px) {
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     const o = j * S + i, x = (i + .5) / S * 2 - 1, y = (j + .5) / S * 2 - 1, k = fld[o], t = ty[k];
     let m = 1 + ((ht(x - e, y) - ht(x + e, y)) + (ht(x, y - e) - ht(x, y + e))) * 12;                              // lit from the north-west
-    const hb = vn(i / (S / 14) + 40, j / (S / 14)), hw = hb < .32 ? 1.6 : 2.4 + vn(i / (S / 40), j / (S / 40)) * 5.5;    // some boundaries are only a fence
+    const hb = vn(i / (S / 14) + 40, j / (S / 14)), hw = hb < .32 ? 2.2 : 2.6 + vn(i / (S / 40), j / (S / 40)) * 5.5;    // some boundaries are only a fence
     if (edge[o] < hw && t !== 4 && !riv[o]) { const [c, bk] = crown(i, j, cH); m *= c; hed[o] = 1; occ[o] = 1; tint[o] = bk - .5; }
     else if (t === 3) { const [c, bk] = crown(i, j, cW); m *= c; occ[o] = 1; tint[o] = bk - .5; }
     else if (t >= 60) { const c = Math.max(2.5, S / 110), gx = i / c, gy = j / c, fx = gx - Math.floor(gx) - .5, fy = gy - Math.floor(gy) - .5, q = Math.hypot(fx, fy) / .36;
       if (q < 1) { m *= .62 + .3 * Math.sqrt(1 - q * q) - .25 * (fx + fy); occ[o] = 2; } else m *= .98; }
     else if (t !== 4) { const a = ang[k], u = i * Math.cos(a) + j * Math.sin(a), w = -i * Math.sin(a) + j * Math.cos(a);
-      if (t === 1 || (t >= 10 && t < 60)) m *= 1 + Math.sin(u * 2.1) * .05 + (vn(i / 9, j / 9) - .5) * .08;
-      else if (t === 0) m *= 1 + (Math.floor(w / (S / 90)) & 1 ? .035 : -.035) + (vn(i / 14, j / 14) - .5) * .12;
-      else m *= 1 + (hh(i, j) - .5) * .14 + (vn(i / 6, j / 6) - .5) * .1; }
+      if (t === 1 || (t >= 10 && t < 60)) m *= 1 + Math.sin(u * 2.1) * .022 + (vn(i / 9, j / 9) - .5) * .1;   // painted, not stitched (the Hive art round)
+      else if (t === 0) m *= 1 + (Math.floor(w / (S / 90)) & 1 ? .014 : -.014) + (vn(i / 14, j / 14) - .5) * .14;
+      else m *= 1 + (hh(i, j) - .5) * .05 + (vn(i / 6, j / 6) - .5) * .12; }
     mul[o] = m;
   }
   const sh = Math.max(1, Math.round(S / 200));
@@ -1983,7 +2020,8 @@ function drawMap() {
   const rimMid = (R + RL) / 2, rimW = R - RL;
   for (let i = 0; i < 12; i++) { const ph = YEAR[LOC.region][i][0]; g.beginPath(); g.arc(cx, cy, RL + 2.5, monthAng(i) + .01, monthAng(i + 1) - .01); g.strokeStyle = PHASE[ph].c; g.globalAlpha = .9; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1; }
   g.font = `400 ${clamp(rimW * .52, 9, 13)}px 'IM Fell English SC', Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let i = 0; i < 12; i++) { const a = monthAng(i + .5), x = cx + Math.cos(a) * (rimMid + 1), y = cy + Math.sin(a) * (rimMid + 1); g.fillStyle = Math.floor(TM.m) === i ? '#ffe2a6' : 'rgba(245,230,205,.7)'; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillText(MONTHS[i], 0, 0); g.restore();
+  const small = R < 80;   // the porthole: no month letters, only the handle
+  if (!small) for (let i = 0; i < 12; i++) { const a = monthAng(i + .5), x = cx + Math.cos(a) * (rimMid + 1), y = cy + Math.sin(a) * (rimMid + 1); g.fillStyle = Math.floor(TM.m) === i ? '#ffe2a6' : 'rgba(245,230,205,.7)'; g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.fillText(MONTHS[i], 0, 0); g.restore();
     const t = monthAng(i); g.beginPath(); g.moveTo(cx + Math.cos(t) * (R - 3), cy + Math.sin(t) * (R - 3)); g.lineTo(cx + Math.cos(t) * (R - 7), cy + Math.sin(t) * (R - 7)); g.strokeStyle = 'rgba(245,230,205,.35)'; g.lineWidth = 1; g.stroke(); }
   // the land
   g.save(); g.beginPath(); g.arc(cx, cy, RL, 0, TAU); g.clip();
@@ -2007,10 +2045,14 @@ function drawMap() {
       g.globalAlpha = 1;
     }
   }
-  if (isNight()) { g.fillStyle = 'rgba(14,20,48,.5)'; g.fillRect(cx - RL, cy - RL, RL * 2, RL * 2); }
+  if (isNight()) {   // moonlit: blue-grey, with the moon's light from the top left
+    g.fillStyle = 'rgba(22,32,64,.55)'; g.fillRect(cx - RL, cy - RL, RL * 2, RL * 2);
+    const mg2 = g.createRadialGradient(cx - RL * .45, cy - RL * .5, 0, cx - RL * .45, cy - RL * .5, RL * 1.4); mg2.addColorStop(0, 'rgba(190,205,240,.22)'); mg2.addColorStop(1, 'rgba(190,205,240,0)');
+    g.fillStyle = mg2; g.fillRect(cx - RL, cy - RL, RL * 2, RL * 2); }
   // distance rings
   g.setLineDash([2, 4]); g.lineWidth = 1;
-  for (const km of [.5, 1, 2, 3]) { const rr = km * 1000 / 3200 * RL; g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.strokeStyle = 'rgba(255,248,230,.32)'; g.stroke(); }
+  // the distance rings only while you read a dance
+  if (mapLabels()) for (const km of [.5, 1, 2, 3]) { const rr = km * 1000 / 3200 * RL; g.beginPath(); g.arc(cx, cy, rr, 0, TAU); g.strokeStyle = 'rgba(255,248,230,.22)'; g.stroke(); }
   g.setLineDash([]);
   g.font = `500 ${clamp(RL * .065, 8.5, 11)}px Inter, system-ui, sans-serif`; g.fillStyle = 'rgba(255,248,230,.85)'; g.textAlign = 'left';
   if (mapLabels()) for (const km of [1, 2, 3]) { const rr = km * 1000 / 3200 * RL, a = -2.4; g.save(); g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 3; g.fillText(`${km} km · ${HiveMath.waggleSeconds(km * 1000).toFixed(1)} s`, cx + Math.cos(a) * rr + 2, cy + Math.sin(a) * rr - 4); g.restore(); }
@@ -2019,12 +2061,12 @@ function drawMap() {
   g.setLineDash([5, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(sx, sy); g.strokeStyle = isNight() ? 'rgba(200,210,255,.35)' : 'rgba(255,215,120,.9)'; g.lineWidth = 1.6; g.stroke(); g.setLineDash([]);
   g.restore();
   // the hive
-  g.beginPath(); g.arc(cx, cy, 6.5, 0, TAU); g.fillStyle = '#2a1a0d'; g.fill(); g.strokeStyle = '#f2c46a'; g.lineWidth = 1.5; g.stroke();
-  g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6; g.lineTo(cx + Math.cos(a) * 3.4, cy + Math.sin(a) * 3.4); } g.closePath(); g.fillStyle = '#f2c46a'; g.fill();
+  const hr = small ? 4.2 : 6.5; g.beginPath(); g.arc(cx, cy, hr, 0, TAU); g.fillStyle = '#2a1a0d'; g.fill(); g.strokeStyle = '#f2c46a'; g.lineWidth = small ? 1.1 : 1.5; g.stroke();
+  g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6; g.lineTo(cx + Math.cos(a) * hr * .52, cy + Math.sin(a) * hr * .52); } g.closePath(); g.fillStyle = '#f2c46a'; g.fill();
   // north
-  g.font = `400 ${clamp(RL * .1, 10, 14)}px 'IM Fell English SC', Georgia, serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,248,230,.9)'; g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 4; g.fillText('N', cx, cy - RL + 12); g.restore();
+  g.font = `400 ${clamp(RL * .1, 10, 14)}px 'IM Fell English SC', Georgia, serif`; g.textAlign = 'center'; g.fillStyle = 'rgba(255,248,230,.9)'; g.save(); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 4; if (!small) g.fillText('N', cx, cy - RL + 12); g.restore();
   // the sun
-  const night = isNight(), sr = clamp(RL * .075, 7, 11);
+  const night = isNight(), sr = small ? 4.5 : clamp(RL * .075, 7, 11);
   g.save(); if (!night) { g.shadowColor = 'rgba(255,200,90,.95)'; g.shadowBlur = 16; }
   g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fillStyle = night ? 'rgba(150,160,200,.6)' : '#ffd36a'; g.fill(); g.restore();
   if (!night) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + t * .1; g.beginPath(); g.moveTo(sx + Math.cos(a) * (sr + 2), sy + Math.sin(a) * (sr + 2)); g.lineTo(sx + Math.cos(a) * (sr + 5), sy + Math.sin(a) * (sr + 5)); g.strokeStyle = '#ffd36a'; g.lineWidth = 1.4; g.stroke(); }
@@ -2104,19 +2146,22 @@ function frameOf(b) {
   if (b.role === 'cluster') return b.cu < .5 && b.ca % 1 < .25 ? FR.wHead : FR.w[0];
   return FR.w[Math.floor(b.ph * 4) % 4];
 }
+let FRMAX = 0;
 function pushInst(n, x, y, rot, size, frame, alpha, space, kind, r = 1, g = 1, b = 1, glow = 0) {
-  const o = n * 12, d = instData; d[o] = x; d[o + 1] = y; d[o + 2] = rot; d[o + 3] = size; d[o + 4] = frame; d[o + 5] = alpha; d[o + 6] = space; d[o + 7] = kind; d[o + 8] = r; d[o + 9] = g; d[o + 10] = b; d[o + 11] = glow; return n + 1;
+  if (frame > FRMAX) FRMAX = frame; const o = n * 12, d = instData; d[o] = x; d[o + 1] = y; d[o + 2] = rot; d[o + 3] = size; d[o + 4] = frame; d[o + 5] = alpha; d[o + 6] = space; d[o + 7] = kind; d[o + 8] = r; d[o + 9] = g; d[o + 10] = b; d[o + 11] = glow; return n + 1;
 }
 // the comb's bees as instances: shadows first, then the bees, then pollen on the foragers' legs. k: a phone's comb shows them a little bigger
 function pushBees(n, L, k = 1) {
   for (const c of swarm.cells) n = pushInst(n, c.x + 1.4, c.y + 1.6, 0, 27, c.open ? FR.qopen : FR.qcell, .45, 0, 1);
-  for (const b of L) { const sz = (b.kind === 2 ? SIZE.queen : b.kind === 1 ? SIZE.drone : SIZE.worker) * k, o = k > 1 ? 1.9 : 1; n = pushInst(n, b.x + b.jx + 1.2 * o, b.y + b.jy + 1.5 * o, b.a, sz, frameOf(b), b.head ? .34 : .5, 0, 1); }
+  for (const b of L) { const sz = (b.kind === 2 ? SIZE.queen : b.kind === 1 ? SIZE.drone : SIZE.worker) * k; n = pushInst(n, b.x + b.jx + .9 * k, b.y + b.jy + 1.1 * k, b.a, sz, frameOf(b), (b.head ? .36 : .62) * b.fade, 0, 1); }   // a soft contact shadow under every bee, away from the light
   for (const c of swarm.cells) n = pushInst(n, c.x, c.y, 0, 27, c.open ? FR.qopen : FR.qcell, 1, 0, 0);
   for (const b of L) {
     const sz = (b.kind === 2 ? SIZE.queen : b.kind === 1 ? SIZE.drone : SIZE.worker) * k, ag = b.kind === 0 ? b.age : .4;
     const dk = CALM > .01 && b !== FB.b ? 1 - .35 * CALM : 1;   // following one bee: the others a little darker, so she stands out
-    const tr = (1.16 - ag * .2) * dk, tg = (1.1 - ag * .22) * dk, tb = (1.02 - ag * .2) * dk, glow = Math.max(b.glow, b === SEL.bee ? .55 + .25 * Math.sin(now * 5) : 0);
-    n = pushInst(n, b.x + b.jx, b.y + b.jy, b.a, sz, frameOf(b), b.fade, 0, 0, tr, tg, tb, glow);
+    const tr = (1.1 - ag * .34) * dk, tg = (1.04 - ag * .38) * dk, tb = (.98 - ag * .36) * dk,   // young bees pale and downy, old foragers dark and worn
+      glow = Math.max(b.glow, b === SEL.bee ? .55 + .25 * Math.sin(now * 5) : 0);
+    const lit = .2 + .8 * b.fade;   // a bee in the entrance slot is in its shadow, never see-through
+    n = pushInst(n, b.x + b.jx, b.y + b.jy, b.a, sz, frameOf(b), Math.max(.92, b.fade), 0, 0, tr * lit, tg * lit, tb * lit, glow);
     if (b.load >= 0 && b.patch && !b.head) {
       const c = hexRGB(b.patch.pollen).map(v => v / 255 * 1.15), ca = Math.cos(b.a), sa = Math.sin(b.a);
       for (const sx of [-1, 1]) { const lx = sx * 3.95 * k, ly = -1.9 * k; n = pushInst(n, b.x + ca * lx - sa * -ly, b.y + sa * lx + ca * -ly, b.a, 2.6 * k, FR.pellet, 1, 0, 0, c[0], c[1], c[2], 0); }
@@ -2127,7 +2172,8 @@ function pushBees(n, L, k = 1) {
 // ───────────────────────────────────────────── the lens (the Hive round): a round close-up beside the map, where you can see a bee as a bee
 // It looks where your finger is on the comb; else at what the step is about: the bee you follow, the queen, the dancer, the fanners, the cluster's edge
 const LENS = { r: 0, x: 0, y: 0, wx: CW * .45, wy: CH * .5, s: 3.6, fb: null, tex: null, px: 0, touch: null, k: 0, on: false };
-let BEEK = 1;
+let BIGMAP = false, BEEK = 1, PHONE = false, userCam = false, DIMK = 0;
+const NEAR = 2.4;   // a phone's resting view: 2.4 pt a millimetre, a worker about 31 pt, the queen about 48 pt
 function lensWant() {
   if (LENS.touch) return LENS.touch;
   const ok = b => b && !b.hide && b.x > 4 && b.x < CW - 4 && b.y > 4 && b.y < CH - 4;
@@ -2143,6 +2189,19 @@ function lensWant() {
   if (queen && ok(queen)) return [queen.x, queen.y];
   return [CW * .45, CH * .5];
 }
+// the camera on a phone eases to what the step is about, and holds it a little above the middle; Make room and Your share pull back to the whole comb
+function camWant() {
+  const st = GUIDE.on && !LAB.on ? STEPS[GUIDE.i] : null, id = st ? st.id : '';
+  const wide = (id === 'room' || id === 'take') && !GUIDE.ok; let s = wide ? home.s : Math.max(NEAR, (H + 4) / CH);
+  if (id === 'honey' && FAN.on && FAN.zone && !GUIDE.ok) s = Math.max(home.s, Math.min(s, (W - 36) / (2 * FAN.zone.rx)));   // the whole open-nectar patch in view   // about 2.4 pt a millimetre, and never less than the comb filling the screen top to bottom
+  const [x, y] = lensWant(), fy = BIGMAP ? .72 : .42;
+  let cx = x, cy = y - (fy * H - VC.y) / s;
+  const hw = W / 2 / s; cx = CW * s > W + 4 ? clamp(cx, hw + 1, CW - hw - 1) : CW / 2;
+  const lo = (VC.y + 2) / s, hi = CH - (H - VC.y + 2) / s;   // no frame or hive wall on screen once the comb fills it
+  cy = lo <= hi ? clamp(cy, lo, hi) : CH / 2 - ((60 + H - 150) / 2 - VC.y) / s;
+  return { x: cx, y: cy, s };
+}
+function autoCam() { if (!PHONE || userCam || LAB.on || (gest && gest.type === 'two')) return; const t = camWant(); camT.on = true; camT.x = t.x; camT.y = t.y; camT.s = t.s; }
 function lensStep(dt) {
   if (!LENS.r) return; const [x, y] = lensWant(), k = 1 - Math.exp(-dt * (LENS.touch ? 14 : 3.5));
   LENS.wx += (clamp(x, 10, CW - 10) - LENS.wx) * k; LENS.wy += (clamp(y, 10, CH - 10) - LENS.wy) * k;
@@ -2174,6 +2233,27 @@ function blitLens() {
   const pr = P.lens, u = pr.u; gl.useProgram(pr.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, LENS.tex); gl.uniform1i(u.uT, 0);
   gl.uniform4f(u.uR, LENS.x, LENS.y, LENS.r, 0); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, canvas.width / W); gl.uniform1f(u.uNight, isNight() ? 1 : 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); fullQuad(pr);
+}
+// ───────────────────────────────────────────── the light and the season (the Hive art round)
+const MOOD = { n: 0, w: 0, d: 0, s: 1, px: 0, py: 0, g: [1, .84, .57], t: 0 };
+const GRADES = [[1, .94, .78], [1, .835, .565], [.91, .66, .376], [.92, .95, 1]];   // spring, summer, autumn, winter (winter's cold is the blue-grey round the cluster)
+function gradeAt(m) { if (REGIONS[LOC.region].south) m = (m + 6) % 12; const f = ((m - 3.5 + 12) % 12) / 3, i = Math.floor(f) % 4, j = (i + 1) % 4, t = clamp((f - Math.floor(f) - .6) / .4, 0, 1); return GRADES[i].map((v, k) => v + (GRADES[j][k] - v) * t); }
+function drawMood() {
+  const dt = Math.min(.1, now - MOOD.t); MOOD.t = now; const k = 1 - Math.exp(-dt * 3), h = TM.hour;
+  const night = h >= 12 ? clamp((h - 20.75) / .5, 0, 1) : clamp((6.25 - h) / .5, 0, 1);
+  MOOD.n += (night - MOOD.n) * k; MOOD.w += ((winterMode() ? 1 : 0) - MOOD.w) * k; MOOD.d += ((BIGMAP && PHONE ? 1 : 0) - MOOD.d) * k;
+  const g = gradeAt(TM.m); MOOD.g = MOOD.g.map((v, i) => v + (g[i] - v) * k);
+  let [sx, sy] = PHONE || GUIDE.on ? W2S(...lensWant()) : [VC.x, VC.y]; sx = clamp(sx, W * .2, W * .8); sy = clamp(sy, H * .2, H * .8);
+  if (!MOOD.px) { MOOD.px = sx; MOOD.py = sy; } MOOD.px += (sx - MOOD.px) * k; MOOD.py += (sy - MOOD.py) * k;
+  const cl = clusterAt(), [cx, cy] = W2S(cl.x, cl.y), cr = Math.max(30, cl.r * cam.s), dpr = canvas.width / W;
+  for (const [pr, add] of [[P.grade, false], [P.glow, true]]) {
+    if (!pr) continue; const u = pr.u; gl.useProgram(pr.p); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, dpr);
+    gl.uniform4f(u.uMood, MOOD.n * (1 - .55 * MOOD.w), MOOD.w, MOOD.d, 1 - .6 * MOOD.w); gl.uniform4f(u.uClu, cx, cy, cr, 0);
+    if (add) { gl.uniform1f(u.uT, now); gl.blendFunc(gl.ONE, gl.ONE); }
+    else { gl.uniform4f(u.uPool, MOOD.px, MOOD.py, Math.max(W, H) * .62, 1); gl.uniform3f(u.uGrade, ...MOOD.g); gl.blendFunc(gl.DST_COLOR, gl.ZERO); }
+    fullQuad(pr);
+  }
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 }
 function buildInstances() {
   let n = 0; const m = 24, x0 = cam.x - VC.x / cam.s - m, x1 = cam.x + (W - VC.x) / cam.s + m, y0 = cam.y - VC.y / cam.s - m, y1 = cam.y + (H - VC.y) / cam.s + m;
@@ -2226,12 +2306,12 @@ function blit(tex, x, y, w, h, flip) {
   const pr = P.blit, u = pr.u; gl.useProgram(pr.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uT, 0);
   gl.uniform4f(u.uR, x, y, w, h); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, canvas.width / W); gl.uniform1f(u.uFlip, flip ? 1 : 0); fullQuad(pr);
 }
-function drawInst(n, v) {   // v: another view (the lens), with its own size, camera and atlas
+function drawInst(n, v, hiMain) {   // v: another view (the lens), with its own size, camera and atlas
   if (!n) return; const pr = P.inst, u = pr.u; gl.useProgram(pr.p);
-  const hi = v && v.hi && HI && atlasA2;
+  const hi = (v && v.hi || hiMain) && HI && atlasA2;
   if (v) { gl.uniform2f(u.uRes, v.w, v.h); gl.uniform4f(u.uView, v.x, v.y, v.s, 0); gl.uniform2f(u.uVC, v.cx, v.cy); }
   else { gl.uniform2f(u.uRes, W, H); gl.uniform4f(u.uView, cam.x, cam.y, cam.s, 0); gl.uniform2f(u.uVC, VC.x, VC.y); }
-  gl.uniform3fv(u.uL, LIGHT); gl.uniform2f(u.uGrid, hi ? ATL2.cols : ATL.cols, hi ? ATL2.rows : ATL.rows); gl.uniform1f(u.uBias, v ? -.3 : -.7);
+  gl.uniform3fv(u.uL, LIGHT); gl.uniform2f(u.uGrid, hi ? ATL2.cols : ATL.cols, hi ? ATL2.rows : ATL.rows); gl.uniform1f(u.uBias, v || hiMain ? -.3 : -.7);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hi ? atlasA2 : atlasA); gl.uniform1i(u.uAlb, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hi ? atlasN2 : atlasN); gl.uniform1i(u.uNrm, 1); gl.activeTexture(gl.TEXTURE0);
   gl.bindBuffer(gl.ARRAY_BUFFER, instQ); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); INST.vertexAttribDivisorANGLE(0, 0);
@@ -2251,14 +2331,15 @@ function render() {
   gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND);
   blit(combTex, 0, 0, W, H, true);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  BEEK = portrait && W < 600 ? 1 + .22 * clamp(2 - cam.s / home.s, 0, 1) : 1;   // a fifth bigger on a phone, at the whole comb; true size once you zoom in
-  const nAll = buildInstances();
+  BEEK = PHONE && cam.s < 1.4 ? 1.15 : 1;   // true size; a little bigger only when a phone pulls back to the whole comb
+  FRMAX = 0; const nAll = buildInstances();
   const nFly = NMAP, nComb = nAll - nFly;
   const dp = canvas.width / W; gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.round(CLIP.x0 * dp), Math.round((H - Math.min(H, CLIP.y1)) * dp), Math.round((Math.min(W, CLIP.x1) - CLIP.x0) * dp), Math.round((Math.min(H, CLIP.y1) - CLIP.y0) * dp));
-  drawInst(nComb); gl.disable(gl.SCISSOR_TEST);
+  if (now > 1.2 && cam.s > 1.5) bakeHi(); drawInst(nComb, null, cam.s > 1.5 && FRMAX < ATL2.cols * ATL2.rows); gl.disable(gl.SCISSOR_TEST);
   { const pr = P.fx, u = pr.u; gl.useProgram(pr.p); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, canvas.width / W); gl.uniform4f(u.uView, cam.x, cam.y, cam.s, 0); gl.uniform2f(u.uVC, VC.x, VC.y);
-    const cl = clusterAt(), hs = winterMode() ? Math.max(WARM.on ? 1 : 0, WARM.heat, HEATVIEW) : 0;
+    const cl = clusterAt(), hs = winterMode() && WARM.on ? .6 : 0;   // the heat picture only while you warm them
     gl.uniform4f(u.uHeat, cl.x, cl.y, cl.r, hs); clipUniforms(u); gl.uniform4f(u.uHeat2, WARM.on ? WARM.Tout : 2, WARM.on ? WARM.Tc : (PR.brood > 0 ? 34.5 : 26), 34.5, 0); fullQuad(pr); }
+  drawMood();
   const mr = MAP.R + 6; blit(mapTex, MAP.x - mr, MAP.y - mr, mr * 2, mr * 2, false);
   if (nFly) { const o = nComb * 12; instData.copyWithin(0, o, o + nFly * 12); drawInst(nFly); }
   if (LENS.r && P.lens) { renderLens(); blitLens(); }
@@ -2419,7 +2500,7 @@ function safeTop() {
 let LAYMODE = 'comb';   // 'map' while a step uses the map (reading a dance, choosing flowers); 'comb' otherwise
 function portrait0() { return W < H * 1.05 || W < 700; }
 function bandH() { return Math.round(Math.min(H * .34, 224)); }   // the controls band: the goal box, one row of choices and one sentence, at most 34% of the screen
-function setLayMode(m) { if (m === LAYMODE) return; LAYMODE = m; const was = camMovedByUser; layout(); if (!was) { cam.x = home.x; cam.y = home.y; cam.s = home.s; } }
+function setLayMode(m) { if (m === LAYMODE) return; LAYMODE = m; const was = camMovedByUser; layout(); if (!was && !PHONE) { cam.x = home.x; cam.y = home.y; cam.s = home.s; } }
 function layout() {
   const vw = innerWidth, vh = innerHeight; let w = vw, h = vh;
   if (FRAME === '4x5' || FRAME === '9x16') { const r = FRAME === '4x5' ? 4 / 5 : 9 / 16; if (vw / vh > r) w = Math.round(vh * r); else h = Math.round(vw / r); }
@@ -2429,7 +2510,7 @@ function layout() {
   DPR = (EMBED ? Math.min(base, 1.25) : base) * QS;
   const cv = view; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   portrait = W < H * 1.05 || W < 700;
-  const ui = !CLEAN && !FRAME, band = ui ? (portrait0() && W < 600 && glOK ? Math.min(bandH(), 150) : bandH()) : 20;   // on a phone the comb sits low, just above the goal box and one line; a card may cover its foot for a moment
+  const ui = !CLEAN && !FRAME, band = ui ? bandH() : 20;
   root.setProperty('--bandH', bandH() + 'px');
   if (portrait) {
     const top = (ui ? 58 : 18) + Math.max(0, safeTop() - (ui ? 14 : 4));   // below the Dailies mark, which keeps clear of a notch or Dynamic Island
@@ -2440,35 +2521,32 @@ function layout() {
       D = LAYMODE === 'map' ? Math.min(W * .76, 340, Math.max(avail * .56, avail - combNeed)) : clamp(avail - combNeed, Math.min(120, W * .32), Math.min(W * .62, 300));
     }
     MAP.R = D / 2; MAP.x = W / 2; MAP.y = top + MAP.R;
-    // the Hive round: on a phone the map moves left and the lens sits beside it, the same size in every step
-    LENS.r = 0;
-    if (W < 600 && glOK) {   // the map top left, the lens below it to the right: as big as fits in the row above the comb
-      const combH = (CH + (ui ? 52 : 26)) * W / (CW + 30), rowH = Math.min(Math.max(D, H - band - top - 10 - combH), ui ? 1e4 : D * 1.3), Dm = Math.min(D, W * (LAYMODE === 'map' ? .64 : .58), rowH - 40, LAYMODE === 'map' ? 260 : 240), mR = Dm / 2, mx = 12 + 6 + mR, my = top + mR;
-      let best = 0, bx = 0, by = 0;
-      for (let ro = 44; ro <= Math.min(120, mR * .85); ro += 1) { const cx = W - 12 - ro, cy = top + rowH - ro; if (cy - ro < 14) break; if (Math.hypot(cx - mx, cy - my) >= mR + 6 + ro + 4) { best = ro; bx = cx; by = cy; } }
-      if (best >= 44) { MAP.R = mR; MAP.x = mx; MAP.y = my; LENS.r = best / 1.085; LENS.x = bx; LENS.y = by; LENS.s = clamp(2 * LENS.r / 40, 3, 5); }
+    // the Hive art round (18 Dec 2026): on a phone the comb is the whole scene, behind glass; the map is a porthole top right, big in the middle while you read a dance
+    PHONE = W < 600;
+    if (PHONE) {
+      const top0 = (ui ? 10 : 8) + Math.max(0, safeTop() - 4);
+      BIGMAP = GUIDE.on ? LAYMODE === 'map' : !!READ.on;
+      if (BIGMAP) { MAP.R = Math.min(W * .41, 159, (H - 300) / 2); MAP.x = W / 2; MAP.y = top0 + (ui ? 46 : 0) + 6 + MAP.R; }
+      else { MAP.R = 54; MAP.x = W - 12 - 6 - MAP.R; MAP.y = top0 + 6 + MAP.R; }
     }
     LAY.whenY = MAP.y + MAP.R + 4; LAY.sayY = LAY.whenY;
-    AREA = { x0: 0, x1: W, y0: Math.max(MAP.y + MAP.R, LENS.r ? LENS.y + LENS.r * 1.085 - 6 : 0) + (ui ? 6 + 10 : 46), y1: H - band };
-    if (!ui && LENS.r) {   // a clean picture: map, lens and comb as one group, in the middle of the frame
-      const cPx = (CH + 26) * Math.min(W / (CW + 30), (AREA.y1 - AREA.y0) / (CH + 26)), sh = Math.max(0, (AREA.y1 - AREA.y0 - cPx) / 2);
-      MAP.y += sh; LENS.y += sh; AREA.y0 += sh; AREA.y1 = AREA.y0 + cPx;
-    }   // the dial is drawn to R + 6: a 10 px gap, then the comb's window
+    AREA = PHONE ? { x0: 0, x1: W, y0: 0, y1: H } : { x0: 0, x1: W, y0: MAP.y + MAP.R + (ui ? 6 + 10 : 46), y1: H - band };   // the dial is drawn to R + 6: a 10 px gap, then the comb's window
     LAY.sayX = W / 2;
   } else {
-    const t0 = 74;
-    MAP.R = Math.min(W * .165, 270, (H - t0 - 50) / 2, H * .36); MAP.x = W - MAP.R - Math.max(30, W * .03); MAP.y = t0 + MAP.R + Math.max(0, (H - t0 - 126 - MAP.R * 2) * .25);
+    const t0 = 74;   // the comb has the left 70%, the map the rest
+    MAP.R = Math.min(W * .15 - 22, 270, (H - t0 - 50) / 2, H * .36); MAP.x = W * .85; MAP.y = t0 + MAP.R + Math.max(0, (H - t0 - 126 - MAP.R * 2) * .25);
     LAY.whenY = MAP.y + MAP.R + 6; LAY.sayY = 16; LAY.sayX = clamp(MAP.x, 300, W - 292);
-    LENS.r = 0; { const free = H - 96 - (MAP.y + MAP.R + 34), rr = Math.min(MAP.R * .72, free / 2, 130); if (rr >= 46 && glOK) { LENS.r = rr - Math.max(5, rr * .085); LENS.s = clamp(2 * LENS.r / 44, 3, 5); LENS.x = MAP.x; LENS.y = MAP.y + MAP.R + 30 + rr; LAY.whenY = LENS.y + rr + 6; } }
-    AREA = { x0: 0, x1: MAP.x - MAP.R - 20, y0: ui ? 62 : 20, y1: H - (ui ? band : 20) };
+    PHONE = false;
+    AREA = { x0: 0, x1: Math.max(W * .7, MAP.x - MAP.R - 20), y0: ui ? 62 : 20, y1: H - (ui ? Math.min(band, 120) : 20) };
   }
   MAP.rim = clamp(MAP.R * .13, 12, 26); MAP.RL = MAP.R - MAP.rim;
-  if (portrait) Object.assign(CLIP, { x0: 0, y0: Math.round(AREA.y0 - 4), x1: W, y1: H }); else Object.assign(CLIP, { x0: 0, y0: 0, x1: Math.round(MAP.x - MAP.R - 10), y1: H });
+  if (PHONE) Object.assign(CLIP, { x0: 0, y0: 0, x1: W, y1: H }); else if (portrait) Object.assign(CLIP, { x0: 0, y0: Math.round(AREA.y0 - 4), x1: W, y1: H }); else Object.assign(CLIP, { x0: 0, y0: 0, x1: Math.round(MAP.x - MAP.R - 10), y1: H });
   const aw = AREA.x1 - AREA.x0, ah = AREA.y1 - AREA.y0;
   home.s = Math.min(aw / (CW + 30), ah / (CH + (portrait && ui ? 52 : 26)));   // in portrait the frame's top edge stays below the dial too home.x = CW / 2 - 6; home.y = CH / 2;
   VC.x = (AREA.x0 + AREA.x1) / 2; VC.y = (AREA.y0 + AREA.y1) / 2;
   if (!camMovedByUser) { cam.x = home.x; cam.y = home.y; cam.s = home.s; }
-  CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (portrait && ui) CLIP.y0 = Math.max(CLIP.y0, Math.round(AREA.y0)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
+  if (PHONE && !userCam) { const t = camWant(); cam.x = t.x; cam.y = t.y; cam.s = t.s; }
+  if (!PHONE) CLIP.y0 = Math.min(CLIP.y0, Math.floor(VC.y + (-26 - home.y) * home.s)); if (portrait && ui) CLIP.y0 = Math.max(CLIP.y0, Math.round(AREA.y0)); if (ui) CLIP.y1 = Math.max(Math.round(AREA.y1 + 4), Math.ceil(VC.y + (CH + 16 - home.y) * home.s));   // the comb's window ends above the controls: zoomed in, it never runs under them if (!portrait) CLIP.x1 = Math.max(CLIP.x1, Math.ceil(VC.x + (CW + 16 - home.x) * home.s));
   root.setProperty('--whenX', FX + MAP.x + 'px'); root.setProperty('--whenY', FY + LAY.whenY + 'px');
   placeGauge(); landCache.clear(); landField = null; mapDirty = true; combDirty = true; comb2 = null;
 }
@@ -2483,9 +2561,9 @@ function placeCard(side) { root.setProperty('--bandH', bandH() + 'px'); }
 let camMovedByUser = false; const camT = { on: false, x: 0, y: 0, s: 1 };
 function clampCam() { cam.s = clamp(cam.s, home.s * .85, home.s * 8); cam.x = clamp(cam.x, -16, CW + 8); cam.y = clamp(cam.y, -12, CH + 8); }
 function camTo(x, y, s) { camT.on = true; camT.x = x; camT.y = y; camT.s = s; }
-function camStep(dt) { if (!camT.on) return; const k = 1 - Math.exp(-dt * 5); cam.x = lerp(cam.x, camT.x, k); cam.y = lerp(cam.y, camT.y, k); cam.s = lerp(cam.s, camT.s, k); clampCam(); if (Math.abs(cam.s - camT.s) < .002 && Math.hypot(cam.x - camT.x, cam.y - camT.y) < .05) camT.on = false; }
-function moved() { camMovedByUser = Math.abs(cam.s - home.s) > .01 || Math.hypot(cam.x - home.x, cam.y - home.y) > 1; $('#bReset').hidden = $('#bResetM').hidden = !camMovedByUser; }
-function resetView() { camTo(home.x, home.y, home.s); camMovedByUser = false; $('#bReset').hidden = $('#bResetM').hidden = true; }
+function camStep(dt) { if (!camT.on) return; const k = 1 - Math.exp(-dt * (PHONE && !userCam ? 2.6 : 5)); cam.x = lerp(cam.x, camT.x, k); cam.y = lerp(cam.y, camT.y, k); cam.s = lerp(cam.s, camT.s, k); clampCam(); if (Math.abs(cam.s - camT.s) < .002 && Math.hypot(cam.x - camT.x, cam.y - camT.y) < .05) camT.on = false; }
+function moved() { userCam = true; camMovedByUser = Math.abs(cam.s - home.s) > .01 || Math.hypot(cam.x - home.x, cam.y - home.y) > 1; $('#bReset').hidden = $('#bResetM').hidden = !camMovedByUser; }
+function resetView() { userCam = false; if (PHONE && !LAB.on) { const t = camWant(); camTo(t.x, t.y, t.s); } else camTo(home.x, home.y, home.s); camMovedByUser = false; $('#bReset').hidden = $('#bResetM').hidden = true; }
 function zoomAt(sx, sy, f) { const [wx, wy] = S2W(sx, sy); cam.s *= f; clampCam(); cam.x = wx - (sx - VC.x) / cam.s; cam.y = wy - (sy - VC.y) / cam.s; clampCam(); camT.on = false; moved(); }
 
 // ───────────────────────────────────────────── time and place
@@ -2700,7 +2778,7 @@ function drawOv() {
     const c = bloomingNow().sort((a, b) => bloomOf(b) - bloomOf(a))[0];      // the next thing glows: the best patch in flower
     if (c) { const [px, py] = patchXY(c); s += `<circle class="ring p" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="${clamp(MAP.RL * .09, 10, 18).toFixed(1)}"/>`; }
   }
-  if (!GUIDE.on && winterMode() && !WARM.hold && started && !cardOpen) { const cl = clusterAt(), [cx, cy] = W2S(cl.x, cl.y); s += `<circle class="ring p" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(cl.r * cam.s * 1.05).toFixed(1)}"/>`; }
+  if (!GUIDE.on && winterMode() && !WARM.hold && started && !cardOpen) { const cl = clusterAt(), [cx, cy] = W2S(cl.x, cl.y); s += `<circle class="ring thin" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(cl.r * cam.s * 1.05).toFixed(1)}"/>`; }
   if (SEL.cell) { const [cx, cy] = W2S(SEL.cell.x, SEL.cell.y), r = (SEL.cell.dr ? DD : DW) * .62 * cam.s + 2; s += `<circle class="ring" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${r.toFixed(1)}"/>`; }
   if (SEL.qc) { const [cx, cy] = W2S(SEL.qc.x, SEL.qc.y); s += `<circle class="ring" cx="${(cx + FX).toFixed(1)}" cy="${(cy + FY).toFixed(1)}" r="${(9 * cam.s).toFixed(1)}"/>`; }
   if (SEL.patch) { const [px, py] = patchXY(SEL.patch); s += `<circle class="ring" cx="${(px + FX).toFixed(1)}" cy="${(py + FY).toFixed(1)}" r="${clamp(MAP.RL * .09, 10, 18).toFixed(1)}"/>`; }
@@ -2955,7 +3033,7 @@ const YEAR_STEPS = [
     enter() { closeCard(); resetView(); goMonth(phaseMonth('flow', true) + .4, 15); GUIDE.fanAt = now + .3; FAN.on = false; },
     words: () => FAN.go ? ['Watch them fan it ripe'] : ['Tap the open nectar to fan it'],
     update() { if (!FAN.on && !needComb && !needPop && !YT.on && now > GUIDE.fanAt) fanStart(); if (FAN.on && !FAN.done) pillSet(`<b>${Math.round(FAN.water)}% water.</b> ${FAN.hold ? 'Fanning…' : 'Ripe at about 18%.'} ${FAN.capped} of ${FAN.cells.length} cells sealed.`); },
-    glow() { if (FAN.hold || !FAN.on) return ''; const z = FAN.zone, [x, y] = W2S(z.x, z.y); return `<ellipse class="ring p" cx="${(x + FX).toFixed(1)}" cy="${(y + FY).toFixed(1)}" rx="${(z.rx * cam.s).toFixed(1)}" ry="${(z.ry * cam.s).toFixed(1)}"/>`; },
+    glow() { if (FAN.hold || !FAN.on) return ''; const z = FAN.zone, [x, y] = W2S(z.x, z.y); return `<ellipse class="ring thin" cx="${(x + FX).toFixed(1)}" cy="${(y + FY).toFixed(1)}" rx="${(z.rx * cam.s).toFixed(1)}" ry="${(z.ry * cam.s).toFixed(1)}"/>`; },
     check: () => FAN.done,
     done: () => { YR.stores = storesNow(); return ['Ripe and sealed, at about 18% water', `<b>Your colony has about ${YR.stores} kg of honey</b> now (our estimate, from your choices).`]; },
     auto(dt, go) { if (!FAN.on) return null; FAN.hold = go; return { at: W2S(FAN.zone.x, FAN.zone.y), down: go }; },
@@ -2973,7 +3051,7 @@ const YEAR_STEPS = [
     enter() { closeCard(); resetView(); goMonth(broodWinter(), 21.5); WARM.done = false; WARM.on = false; WARM.dur = 36; },
     words: () => ['Tap the cluster to keep the brood warm'],
     update() { if (WARM.on) pillSet(`<b>Core ${WARM.Tc.toFixed(1)} °C</b> (keep it at ${WARM.band[0]}–${WARM.band[1]}) · outside ${Math.round(WARM.Tout)} °C · ${Math.round(WARM.honey)} g of honey burned · dawn in ${Math.ceil(Math.max(0, WARM.dur - WARM.t))} s`); else if (!WARM.done && winterMode()) pillSet(`<b>${YR.left || storesNow()} kg of honey</b> in the comb. A cold night is coming.`); },
-    glow() { if (WARM.hold) return ''; const cl = clusterAt(), [x, y] = W2S(cl.x, cl.y); return RING(x, y, cl.r * cam.s * 1.05); },
+    glow() { if (WARM.hold) return ''; const cl = clusterAt(), [x, y] = W2S(cl.x, cl.y); return RING(x, y, cl.r * cam.s * 1.05, 'ring thin'); },
     check: () => WARM.done,
     done: () => { const v = yearVerdict(); return [v.held ? 'The cluster held through the winter' : 'They ran short in late winter', v.line]; },
     last: true,
@@ -3213,6 +3291,7 @@ function up(e) {
 }
 function cancel(e) {
   const p = ptrs.get(e.pointerId), g = gest;   // a lost touch (the system took it): a short one still counts as the tap it was
+  if (p && g && g.type === 'tap' && g.where === 'lab' && ptrs.size === 1 && performance.now() - g.t < 600) { ptrs.delete(e.pointerId); gest = null; labMiss(); return; }
   if (p && g && g.type === 'tap' && ptrs.size === 1 && performance.now() - g.t < 600 && Math.hypot(p.x - g.x0, p.y - g.y0) < 12 && g.where !== 'lab') { ptrs.delete(e.pointerId); gest = null; dragging = YT.on; if (g.where === 'map') tapMap(p.x, p.y); else if (g.where === 'lens') tapLens(p.x, p.y); else tapComb(p.x, p.y); return; }
   ptrs.delete(e.pointerId); LENS.touch = null; if (!ptrs.size) { if (gest && gest.type === 'lab') labUp(0, 0, true); if (gest && gest.type === 'weeks') FB.fast = false; gest = null; dragging = YT.on; if (!(WARM.pulse > now)) WARM.hold = false; if (!FAN.go) FAN.hold = false; EGG.hold = false; document.body.classList.remove('touch'); } }
 // a lost touch on a button (the system took the touch before it ended) still presses it, once
@@ -3326,7 +3405,8 @@ function frame(t) {
   const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (document.hidden) return;
   now += dt; perf.fps = lerp(perf.fps, 1 / Math.max(dt, 1e-3), .05);
   if (!EMBED && !params.has('hd') && QS > .6 && perf.fps < 40 && now > 6) { slowT += dt; if (slowT > 3) { QS = Math.max(.6, QS - .2); slowT = 0; layout(); } } else slowT = 0;
-  camStep(dt); lensStep(dt);
+  if (PHONE && (GUIDE.on ? LAYMODE === 'map' : !!READ.on) !== BIGMAP) layout();   // the porthole opens while you read a dance
+  autoCam(); camStep(dt);
   if (gest && gest.type === 'hold' && !WARM.on && !WARM.done && performance.now() - gest.t > 260) startWarm();
   if (gest && gest.type === 'tap' && gest.where === 'comb' && !GUIDE.on && workerOK(FB.b) && !winterMode() && performance.now() - gest.t > 380) { gest.type = 'weeks'; FB.fast = true; feel('hold'); }
   ytTick(dt);
@@ -3338,7 +3418,7 @@ function frame(t) {
   guideTick(dt); watchTick(dt);
   playTick(dt);   // follow one bee, the wasp at the door, a drone fed (the play block)
   labTick(dt);    // the lab round
-  HEATVIEW = winterMode() ? .32 : 0;
+  HEATVIEW = 0;
   sound.tick(dt);
   render(); labDraw(); drawOv(); updGauge();
   if (rec) { rec.t += dt; if (rec.t >= rec.dur) stopRec(); }
@@ -3415,7 +3495,8 @@ const finNext = () => [WATCH ? 'Next lab' : 'Labs', labNext];
 
 // ── each frame
 function labTick(dt) {
-  if (!LAB.on) { LAB.hrun = null; return; } LAB.t += dt; const L = LABS[LAB.id];
+  if (!LAB.on) { LAB.hrun = LAB.arun = null; return; }
+  if (LAB.arun) { const s = stepNow(); if (!s || s.id !== LAB.arun || GUIDE.ok || WATCH || s.check() || (gest && gest.type === 'lab')) { if (LAB.arun === 'l-scrub') { LAB.wcur = undefined; dragging = YT.on; } LAB.arun = null; } else s.auto(Math.min(.05, dt) * (s.id === 'l-scrub' ? 3 : 1), true); } LAB.t += dt; const L = LABS[LAB.id];
   if (LAB.hrun) { const s = stepNow(); if (!s || s.id !== LAB.hrun || GUIDE.ok || WATCH || s.check()) LAB.hrun = null; else { LAB.hold = true; LAB.hum = false; } }   // no hum: the hum is only ever under a finger
   if (L && L.tick) L.tick(dt);
   updLFly(dt); TILT.a = lerpA(TILT.a, TILT.want, 1 - Math.exp(-dt * 8));
@@ -3437,12 +3518,14 @@ function labOv() {
   if (!LAB.on || document.body.classList.contains('clean')) return HOME.site && !LAB.on ? oldHomeOv() : '';
   const L = LABS[LAB.id]; return (L && L.ov ? L.ov() : '') + (HOME.site ? oldHomeOv() : '');
 }
-function labDown(x, y, e) { const L = LABS[LAB.id], s = stepNow(); if (!L || GUIDE.ok && !(s && s.tapOk)) return false; LAB.downT = performance.now(); return L.down ? !!L.down(x, y, e) : false; }
+function labDown(x, y, e) { const L = LABS[LAB.id], s = stepNow(); if (!L || GUIDE.ok && !(s && s.tapOk)) return false; LAB.downT = performance.now(); LAB.dx = x; LAB.dy = y; return L.down ? !!L.down(x, y, e) : false; }
 // the Hive round: a step that says Hold also runs on from a tap or a lost touch, to its end
 const holdStep = s => !!(s && s.busy && !GUIDE.ok && /^Hold /.test((s.words() || [''])[0]));
+// and a step that asks for a drag (along the year, a waggle run) runs the drag for you from a tap, the way Just watch does
+const dragStep = s => !!(s && !GUIDE.ok && (s.id === 'l-scrub' || s.id === 'l-dance') && s.auto);
 function labMove(x, y) { const L = LABS[LAB.id]; if (L && L.move) L.move(x, y); }
-function labUp(x, y, cancel) { const L = LABS[LAB.id], s = stepNow(), was = LAB.hold; LAB.hold = false; LAB.hum = false; if (L && L.up) L.up(x, y, cancel); if (was && holdStep(s) && (cancel || performance.now() - (LAB.downT || 0) < 600)) LAB.hrun = s.id; }
-function labMiss() { const s = stepNow(); if (s && !GUIDE.ok && !WATCH) pillTip(`<b>${esc((s.words() || [''])[0])}.</b> It glows.`, 2400); }
+function labUp(x, y, cancel) { const L = LABS[LAB.id], s = stepNow(), was = LAB.hold; LAB.hold = false; LAB.hum = false; if (L && L.up) L.up(x, y, cancel); if (was && holdStep(s) && (cancel || performance.now() - (LAB.downT || 0) < 600)) LAB.hrun = s.id; if (dragStep(s) && performance.now() - (LAB.downT || 0) < 600 && (cancel || Math.hypot(x - (LAB.dx || x), y - (LAB.dy || y)) < 14)) LAB.arun = s.id; }
+function labMiss() { const s = stepNow(); if (dragStep(s)) { LAB.arun = s.id; return; } if (s && !GUIDE.ok && !WATCH) pillTip(`<b>${esc((s.words() || [''])[0])}.</b> It glows.`, 2400); }
 function labSpace(down) {   // Space holds the step's hold, as a finger would
   const s = stepNow(); if (!s || GUIDE.ok || !s.busy || s.id === 'l-scrub' || s.id === 'l-dance') return;
   LAB.hold = down; LAB.hum = down && ['l-grow', 'l-fan', 'l-visit'].includes(s.id); if (down) feel('hold');
@@ -4035,7 +4118,7 @@ LABS.year = {
       last: true, fin: finNext,
       auto(dt, go) { return yearAuto(go, LAB.S.lowW); } },
   ],
-  tick(dt) { if (LAB.wcur !== undefined && WATCH && !GUIDE.ok) { LAB.cur = lerp(LAB.cur, LAB.wcur, 1 - Math.exp(-dt * 4)); yearSet(LAB.cur, true); } },
+  tick(dt) { if (LAB.wcur !== undefined && (WATCH || LAB.arun) && !GUIDE.ok) { LAB.cur = lerp(LAB.cur, LAB.wcur, 1 - Math.exp(-dt * 4)); yearSet(LAB.cur, true); } },
   down(x, y) { if (!inLens(x, y)) return false; if (GUIDE.ok) return true; LAB.hold = true; dragging = true; yearAt(x); return true; },
   move(x) { if (LAB.hold) yearAt(x); },
   up() { dragging = YT.on; },
@@ -5020,7 +5103,7 @@ function boot() {
   else if (params.has('watch')) watchOn();
   requestAnimationFrame(t => { last = t; frame(t); });
   window.__hive = { step(n = 60, dt = 1 / 30) { for (let i = 0; i < n; i++) { now += dt; camStep(dt); if (needPop) { populate(); makeQueenCells(); needPop = false; } if (needComb) { genComb(); needComb = false; } updAuto(dt); updWarm(dt); updBees(dt); updFlyers(dt); updDance(dt); updSwarm(dt); updEgg(dt); updFan(dt); updWild(dt); ytTick(dt); guideTick(dt); watchTick(dt); playTick(dt); labTick(dt); } return n; }, start, closeCard, say, TM, LOC, get PR() { return PR; }, bees, get PATCHES() { return PATCHES; }, FLY, READ, WARM, swarm, FOUND, HiveMath, PLANTS, YEAR, setMonth, setHour, setRegion, setPhase, startRead, readyGuess, guessAt, startWarm, startSwarm, startEvict, sendForagers, openCard, openPatch, openSun, openWild, openMet, tapAt, guideGo, hitMap, S2W, W2S, guideStart, guideEnd, guideNext, watchOn, watchOff, watchNext, get GUIDE() { return GUIDE; }, get WATCH() { return WATCH; }, STEPS, EGG, FAN, WILD, get WILDON() { return WILDON; }, MET, CASTE, sound, beeDay, wildAt, wildXY, render, perf, cam, home, MAP, patchXY, get SUN() { return SUN; }, get glOK() { return glOK; }, get DANCE() { return DANCE; }, YR, CHOICE, J, GOALS, LAB, LABS, labStart, labSim: simYear, labTests: TESTS, nbAdd, get HOME() { return HOME; }, labDown, labMove, labUp, LFLY, TILT, isStep, beePic, labDraw, goalCount, glOpen, glClose, sendChoice, decideRoom, takeHoney, pickForage, finishYear, tripMath, storesNow, get YT() { return YT; }, forageOpts, bloomingNow, phaseMonth, REGIONS, REGION_ORDER, PHASE, bloomOf, pillEl, chipsEl, sayEl, kickerFit, bandH, get AREA() { return AREA; }, get CLIP() { return CLIP; }, CW, CH };
-  window.__hive.dev = () => ({ gl, P, BEE, LIGHT, fullQuad, FR, ATL, clamp, LENS, openCard, cam, home, STEPS, W2S, FX, FY, WARM, FAN, FB, READ, WATCH, get fx() { return FX; }, get fy() { return FY; }, get watch() { return WATCH; } });   // the graphics, for checks
+  window.__hive.dev = () => ({ gl, P, BEE, LIGHT, fullQuad, FR, ATL, clamp, LENS, openCard, cam, home, STEPS, W2S, FX, FY, WARM, FAN, FB, READ, WATCH, get fx() { return FX; }, userCam(v) { userCam = v; }, get map() { return [MAP.R, BIGMAP, PHONE, LAYMODE, GUIDE.on, READ.on]; }, MOOD, LAB, stepNow, get queen() { return queen; }, camWant, get uc() { return [userCam, PHONE, camT.on, camT.s]; }, get fy() { return FY; }, get watch() { return WATCH; } });   // the graphics, for checks
   window.__hive.play = { follow, unfollow, toggleWeeks, waspGo, dfGo, FB, WASP, DF, goSeason, bees: () => bees, queen: () => queen, W2S, setMonth, setHour, tapBeeNow };   // the play block, for checks
 }
 try { boot(); } catch (e) { console.error(e); }   // the watchdog below offers a reload if it never got going
