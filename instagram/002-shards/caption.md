@@ -18,7 +18,7 @@ To re-render the cover, end card and story: `node .claude/skills/web-art-piece/s
 
 **Story:** `002-shards-story.jpg`, with a link sticker to https://dailies-art.github.io/002-shards/ in the empty space at the bottom.
 
-**Reel:** open `…/002-shards/?frame=9x16&clean&layout=blank&sym=8`, turn on sound (S), press R, then tap the pane five or six times to break it into a rose, and drag the sun across it while it records.
+**Reel:** open `…/002-shards/?frame=9x16&clean&layout=blank&sym=8`, turn on sound (S), press R, then tap the pane five or six times to break it into a rose, and drag to turn the pattern while it records.
 
 ## Caption
 
@@ -26,7 +26,7 @@ No. 002 — Shards 🪟
 
 A stained-glass window that lives in your browser. Every pane is real light passing through glass: a sky, a sun and drifting clouds bent by hammered, seedy and antique glass, then caught in the dust of the room. No images, just geometry and one shader.
 
-Tap to crack it. The cracks run until they hit the lead, and the new shards take new colours. Turn on symmetry and every strike repeats round the centre, so a few taps build a rose window. Drag the sun, hold a pane to recolour it, and turn the light from dawn to moonlight. The light outside starts at the hour where you are.
+Tap to crack it. The cracks run until they hit the lead, and the new shards take new colours. Turn on symmetry and every strike repeats round the centre, so a few taps build a rose window. Drag to turn the pattern, tilt your phone to move the light, hold a pane to recolour it, and turn the light from dawn to moonlight. The light outside starts at the hour where you are.
 
 Live in your browser → link in bio
 

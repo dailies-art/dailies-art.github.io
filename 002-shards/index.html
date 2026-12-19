@@ -299,7 +299,7 @@ const PALETTES = {
 const PAL_ORDER = Object.keys(PALETTES);
 // How each glass takes the light (18 Dec 2026). Opal and sea glass blew out to white: less sun and bloom behind them, thicker
 // (deeper) colour, less milk, and a tone curve that keeps the hue in the highlights. Clear glass in cathedral and midnight
-// windows is painted with grisaille, as real clear quarries are.
+// windows gets a faint iron green, a slow ripple and a few seeds, so it reads as glass and not as a white hole.
 const LOOK0 = { sun: 1, bloom: 1, thick: 1, milk: .75, keep: 0, gris: 0 };
 const LOOKS = { cathedral: { gris: 1 }, midnight: { gris: 1 }, opal: { sun: .66, bloom: .6, thick: 1.25, milk: .52, keep: .75 }, sea: { sun: .62, bloom: .6, thick: 1.7, keep: .7 } };
 for (const k of PAL_ORDER) PALETTES[k].look = Object.assign({}, LOOK0, LOOKS[k]);
@@ -823,16 +823,14 @@ void main(){
   vec2 tos=uSun-p; float face=.55+.45*dot(en,-tos/max(length(tos),1e-4));
   col+=sqrt(T)*(Ls*.6+Lsun*.3)*rim*face*.8;
   col+=bub*Lsun*T*.12;
-  // clear glass in a church window is painted: brown-black grisaille, fired on, in a lattice with a smeared wash, and a little green from iron
+  // clear glass: hand-blown, a little green from iron, with a slow ripple and a few seeds, so the light comes through as glass, not a hole
   float clr=uGris*smoothstep(.55,.72,min(gcol.r,min(gcol.g,gcol.b)));
   if(clr>0.){
-    vec2 r2=vec2(dot(p,dir),dot(p,vec2(-dir.y,dir.x)))*34.+sd*7.;
-    vec2 gq=abs(fract(vec2(r2.x+r2.y,r2.x-r2.y)*.5)-.5);
-    float ln=smoothstep(.075,.02,min(gq.x,gq.y))*(.65+.35*vn(p*90.+sd));
-    float dot2=smoothstep(.16,.07,length(gq-.5))*.8;
-    float wash=.84+.12*fbm2(p*26.+sd);
-    col*=mix(vec3(1.),vec3(.9,.97,.86)*wash,clr);
-    col=mix(col,col*.12+vec3(.006,.005,.004),max(ln,dot2)*.82*clr);
+    float rip=fbm2(vec2(dot(p,dir),dot(p,vec2(-dir.y,dir.x)))*vec2(3.2,10.)+sd*5.);
+    vec2 c2=cellN((p+sd)*36.); float sr=.05+.09*c2.y, seed=smoothstep(sr,sr*.45,c2.x)*step(.6,c2.y);
+    col*=mix(vec3(1.),vec3(.8,.9,.86)*(.8+.3*rip),clr);
+    col*=1.-.28*seed*clr; col+=(Ls*.35+Lsun*.08)*T*seed*smoothstep(sr*.3,sr*.8,c2.x)*clr;
+    col=mix(col,col/(1.+.45*max(col.r,max(col.g,col.b))),clr);   // the sun right behind is softened by the glass, so its tint and seeds still show
   }
   // dark cement along the lead, and a hairline glint as a crack opens
   col*=mix(.5,1.,smoothstep(Lg,Lg*1.9+uPx*1.5,d1));
@@ -1385,6 +1383,7 @@ function userStrike(x, y) {
     actions.push(a); syncURL(); if (navigator.vibrate) navigator.vibrate(14); played('crack');
     // the idea, said once a visit, on the third crack (the first tap's line belongs to the sound)
     if (++cracks === 3 && !saidLead && !CLEAN) { saidLead = true; toastMsg('Each crack stops at the lead. One break, one piece: that’s how old windows last.', false, 5200); }
+    else if (cracks === 8 && !CLEAN) toastMsg('Straight cracks, then rings: how a stone breaks a real window.', false, 4200);   // once a visit (Forensic glass analysis: radial, then concentric)
   }
   strikeSound(r.size, r.n);
   start();
@@ -1639,11 +1638,12 @@ const GKEY = 'dailies.shards.goals.v1';
 const GOALS = [
   { id: 'crack', h: 'Tap the glass to crack it', tip: 'tap' },
   { id: 'turn', h: 'Drag the glass to turn the pattern', tip: 'drag' },
-  { id: 'rose', h: 'Build a rose window: tap Design, then Rose window', el: () => designBtn('#bRose'), tip: 'tap' },
+  { id: 'rose', h: () => vis($('#bTools')) ? 'Build a rose window: tap Design, then Rose window' : 'Build a rose window: tap Rose window', el: () => designBtn('#bRose'), tip: 'tap' },
   { id: 'light', h: '', tip: 'tap' },                      // the words depend on the device: see lightGoal()
 ];
 const PLAY = { done: new Set(), cur: null, tipped: new Set(), tipT: 0, glowEl: null, freeT: 0, gone: false, lightT: 0 };
 try { const v = JSON.parse(localStorage.getItem(GKEY) || '[]'); if (Array.isArray(v)) for (const id of v) if (GOALS.some(g => g.id === id)) PLAY.done.add(id); } catch (e) {}
+// goal 3 drops "tap Design" on a large screen, where the Design list is always shown
 const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none');
 const designOpen = () => $('#cL').classList.contains('open');
 function designBtn(sel) { const t = $('#bTools'); return vis(t) && !designOpen() ? '#bTools' : sel; }   // on a phone, Design first, then the item inside it
@@ -1673,7 +1673,7 @@ function glLine() {
     return;
   }
   glEl.classList.remove('free');
-  let h = g.h;
+  let h = typeof g.h === 'function' ? g.h() : g.h;
   if (g.id === 'light') {
     const L = lightGoal(); h = L.h; g.el = L.el;
     if (L.chip) { glChips.innerHTML = '<button class="qc go" id="glTilt">Allow tilt</button>'; glNote.textContent = 'Not now: Time of day in Design'; glNote.hidden = false; }
