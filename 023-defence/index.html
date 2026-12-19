@@ -372,7 +372,7 @@ body.clean #jx,body.nogl #jx,body.named #jx{display:none}
     <dt><kbd>Space</kbd></dt><dd>Go on, or hold it to do the next step. While watching: stop and go on</dd><dt><kbd>W</kbd></dt><dd>Just watch, or play it yourself</dd><dt><kbd>N</kbd></dt><dd>Next words, while watching</dd><dt>Arrows</dt><dd>Turn it any way</dd><dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Closer, further away</dd><dt><kbd>0</kbd></dt><dd>Reset the view</dd><dt><kbd>L</kbd></dt><dd>Next view, in Explore</dd><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>When, in Explore</dd><dt><kbd>T</kbd></dt><dd>Scenes</dd><dt><kbd>S</kbd></dt><dd>Sound</dd><dt><kbd>P</kbd></dt><dd>Photo</dd><dt><kbd>R</kbd></dt><dd>Record 15 seconds</dd><dt><kbd>H</kbd></dt><dd>Hide the controls</dd><dt><kbd>F</kbd></dt><dd>Fullscreen</dd><dt><kbd>I</kbd></dt><dd>About</dd>
   </dl>
   <h3>Made with</h3>
-  <p>One WebGL 2 canvas. The lymph vessels are tubes built when the page loads, along curves laid beside the real veins; each node is a small bean with a little twist and a seeded wobble, so no two are alike. Germs, white cells and lymphocytes are soft shapes drawn from one ball in the graphics chip: a rod for a germ, a ball with reaching arms for a white cell. The two close-ups are small worlds built far off to one side of the body, one unit to a thousandth of a millimetre, so every cell in them keeps its true size. The vessels follow measured points on the model: the duct on the front of the spine, the neck vessels beside the jugular vein. The chart in Memory is a small SVG drawn from two formulas. The sound is made live with Web Audio.</p>
+  <p>One WebGL 2 canvas. The lymph vessels are tubes built when the page loads, along curves laid beside the real veins; each node is a small bean with a little twist and a seeded wobble, so no two are alike. Germs, white cells and lymphocytes are soft shapes drawn from one ball in the graphics chip: a few small balls for a germ, a ball with reaching arms for a white cell. The two close-ups are small worlds built far off to one side of the body, one unit to a thousandth of a millimetre, so every cell in them keeps its true size. The vessels follow measured points on the model: the duct on the front of the spine, the neck vessels beside the jugular vein. The chart in The second time is a small SVG drawn from two formulas. The sound is made live with Web Audio.</p>
   <h3>Sources</h3>
   <ul>
     <li><b>The model.</b> BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC Attribution 4.0 International</a>. Simplified, smoothed and coloured for this piece. <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">lifesciencedb.jp/bp3d</a>.</li>
@@ -1248,7 +1248,7 @@ const haloEl = $('#jhalo');
 const JN = { hp: null, guess: -1, ans: -1, end: 0 };
 function jFrame(dt) {
   const s = SC[ST.i], live = started() && !CLEAN; jx.classList.toggle('on', live && (!!s || JN.end > 0) && !QUIZ);
-  const hp = live ? JN.hp : null; haloEl.classList.toggle('on', !!hp); if (hp) haloEl.style.transform = `translate(${hp[0].toFixed(1)}px,${hp[1].toFixed(1)}px)`;
+  const hp = live ? JN.hp : null; haloEl.classList.toggle('on', !!hp); if (hp) { const r = Math.max(17, (hp[2] || 0) + 7); if (r !== JN.hr) { JN.hr = r; Object.assign(haloEl.style, { width: 2 * r + 'px', height: 2 * r + 'px', left: -r + 'px', top: -r + 'px' }); } haloEl.style.transform = `translate(${hp[0].toFixed(1)}px,${hp[1].toFixed(1)}px)`; }          // the ring sits just outside the cell that carries the shape, however close we are
   tags(live && s && s.tags ? s.tags() : []);
 }
 // ── once a frame: the marks over the blood, and the gold row's readiness
@@ -1405,7 +1405,7 @@ const SC = [
       for (const g of ST.gm) { if (g.e >= 1.6) continue; const w = g.in, s = g.a * (1 - .8 * Math.min(1, g.e)), at = w ? V3.mix(g.p, V3.add(w.p, [Math.sin(g.sd) * 1.6, Math.cos(g.sd) * 1.2, 1]), Math.min(1, g.e * 1.4)) : V3.add(g.p, [Math.sin(time * .9 + g.sd) * .4, Math.cos(time * .7 + g.sd) * .3, 0]);
         germDraw(g, at, s, g.e ? mixc(GERM, [.55, .48, .40], Math.min(1, g.e)) : GERM); if (g.by === -1 && st === 5) dotAt(uop(g.p), 26 * K, gold, .16 + .08 * Math.sin(time * 4 + g.sd)); else if (g.by === -2) dotAt(uop(g.p), 22 * K, PEARL, .30 * clamp((time - g.mt) * 4, 0, 1)); }
       if (st === 2) for (const g of ST.gm) dotAt(uop(g.p), 30 * K, gold, .14 + .07 * Math.sin(time * 3.4 + g.sd)); },
-    halo() { if (ST.st < 6 || !MI.on) return null; const q = scr(uop(MI.senP)); return q[2] < 0 ? [q[0], q[1]] : null; },
+    halo() { if (ST.st < 6 || !MI.on) return null; const q = scr(uop(MI.senP)); return q[2] < 0 ? [q[0], q[1], 4.4 * q[3]] : null; },
     tags() { const L = []; if (!MI.on && ST.st === 0) L.push(tagAt('cut', TH.p, 'The cut', 'plain', 44, -30)); if (MI.on && ST.st >= 2 && ST.st < 6) { const g = ST.gm.find(g => !g.e); if (g) L.push(tagAt('gm', uop(g.p), 'Germs', 'germ', 22, -26)); }
       if (MI.on && ST.st === 5) { const w = MI.neu.find(w => w.st >= 2); if (w) L.push(tagAt('ne', uop(w.p), 'White cell', 'wbc', 30, 20)); }
       if (MI.on && ST.st >= 6) L.push(tagAt('sh', uop(MI.senP), 'The germ’s shape', 'germ', 30, -10)); return L; },
@@ -1475,7 +1475,7 @@ const SC = [
       if (ST.f) { const p = this.fitP(), d = V3.nz(V3.sub(ag, p)); soft(p, 3.5, LYMC, 0, A({ seed: 2, e: .25 })); soft(V3.add(p, V3.mul(d, 4.3)), 1.9, [.86, .80, .70], KINDS[FIT], A({ arm: .7, seed: 0, ax: d, e: .15 }));
         for (const q of this.clone()) soft(q, 3.4, LYMC, 0, A({ seed: q[0] * 7, e: .1 })); }
       if (st === 0) for (const q of P) glowAt(q, 18, .16); },
-    halo() { const p = NDM.on ? (ST.f ? this.fitP() : ndo(0, -1, -1.5)) : ND.c, q = scr(p); return q[2] < 0 ? [q[0], q[1]] : null; },
+    halo() { const p = NDM.on ? (ST.f ? this.fitP() : ndo(0, -1, -1.5)) : ND.c, q = scr(p); return q[2] < 0 ? [q[0], q[1], NDM.on ? (ST.f ? 3.6 : 4.6) * q[3] : 0] : null; },
     tags() { const L = []; if (NDM.on && ST.st === 0) { L.push(tagAt('sh', ndo(0, 4.4, 2.2), 'The germ’s shape', 'germ', -26, -6)); L.push(tagAt('ly', this.cells()[3], 'Lymphocytes', 'plain', 30, 14)); }
       if (!NDM.on && ST.st < 2.5 && NDM.fade < .3) L.push(tagAt('nd', ND.c, 'Swollen node', 'lym', 30, -20)); if (ST.st >= 2.5 && TH.p) L.push(tagAt('cut', TH.p, ST.coat ? 'Redness fades' : 'The cut', 'plain', 22, 14)); return L; },
     down(p, x, y) { const st = ST.st; if (st === 0) { const P = this.cells(); let b = -1, d = 1e9; P.forEach((q, i) => { const e = near2(x, y, q); if (e < d) { d = e; b = i; } }); if (d > reach1() * 1.1) return; p.mode = 'none'; touchRing(x, y); if (b === FIT) this.hit(); else { feel('soft'); sfx.close('tap', -.2, 0, -.5, .04, 300); tip('Its lock does not fit. Look for the same shape as the olive piece in the ring.'); } return; }
@@ -1484,7 +1484,7 @@ const SC = [
     move() {}, up(p) { if (p.mode === 'jtap' && jTapped(p) && ST.st === 2) { touchRing(p.x0, p.y0); this.hit(); } },
     miss() { tip(ST.st === 0 ? 'Tap the cell whose lock matches the olive shape in the ring.' : ST.st === 1 ? 'Hold the Hold button, bottom left.' : ST.st === 2 ? 'Tap the swollen node in the armpit.' : ''); },
     hint() { return ST.st === 0 ? at1(this.cells()[FIT]) : ST.st === 2 ? at1(ND.c) : null; }, goal() { return null; }, face: () => NDM.on ? NDO : ND.c,
-    end: ['Made to fit', 'Antibodies stick to this one germ’s shape and clump the germs, so white cells find them much faster. Your body can make billions of different antibodies, a shape for nearly any germ. Other copies, the <b>T cells</b>, find and kill the body’s own cells that a germ has got inside.'] },
+    end: ['Made to fit', 'Antibodies stick to this one germ’s shape and clump the germs, so white cells find them much faster. Your body can make about <b>10 billion</b> different antibodies, a shape for nearly any germ. Other copies, the <b>T cells</b>, find and kill the body’s own cells that a germ has got inside.'] },
   { id: 'memory', n: 'The second time', line: 'Why some germs make you ill only once', icon: 'M4 18c3-1 4-12 8-12s5 11 8 12M4 18h16',
     // Act IV: the days of the first meeting on the Hold button, a guess, the second meeting; then one check (a new cold, a new shape) and the ending
     enter() { calm(); microOff(); NDM.on = 0; setLayer('memory', 1); look(FV.dfn); jump(); Object.assign(AB, { d: 0, ph: 0 }); ST.st = 0; ST.w = 0; ST.f = {}; ST.ans = -1; ST.wake = 0; KEEP = []; this.labels(0); abDraw(); this.words(); },
@@ -1519,7 +1519,7 @@ const SC = [
         soft(p, 3.5, LYMC, 0, { seed: 2, e: .2 }); soft(V3.add(p, V3.mul(d, 4.3)), 1.9, [.86, .80, .70], KINDS[FIT], { arm: .7, seed: 0, ax: d, e: .12 }); this.hp = p; return; }
       const g = ill(AB.d), a = abody(AB.d); glow([62, 63, 64, 65, 66, 67], LYM, .1 + .5 * g, 5); if (a > .2 && Math.random() < a * .3) send(SPREAD[Math.floor(Math.random() * SPREAD.length)], { v: 140, c: ABY, r: .5, tail: 3 });
       this.hp = this.mem() ? ND.c : null; if (this.hp) soft(ND.c, .7 + (ST.wake && st === 3 ? .3 * Math.max(0, 1 - AB.d / 6) * (1 + Math.sin(time * 6)) : 0), MSG, 9, { arm: .9, seed: 3, e: .12 }); },
-    halo() { if (!this.hp) return null; const q = scr(this.hp); return q[2] < 0 ? [q[0], q[1]] : null; },
+    halo() { if (!this.hp) return null; const q = scr(this.hp); return q[2] < 0 ? [q[0], q[1], NDM.on ? 3.6 * q[3] : 0] : null; },
     tags() { const L = []; if (!NDM.on && this.hp && ST.st !== 2) L.push(tagAt('mc', ND.c, ST.st === 20 ? 'It remembers' : 'Memory cell', 'plain', 30, -20)); if (NDM.on && ST.st >= 10) { L.push(tagAt('ns', ndo(0, 4.4, 2.2), 'The new shape', 'germ', -26, -6)); L.push(tagAt('mc', this.hp || ndo(0, 13.5, 1.6), 'Memory cell', 'plain', 30, 14)); } return L; },
     down() {}, move() {}, up() {}, miss() { tip(ST.st === 0 || ST.st === 3 ? 'Hold the Hold button, bottom left.' : ''); },
     hint() { return null; }, goal() { return null; }, face: () => NDM.on ? NDO : C.chestN,
