@@ -8,7 +8,7 @@ const rect=s=>{ const el=$(s); return el&&vis(el)?el.getBoundingClientRect():nul
 const within=(p,r,pad=0)=>r&&p[0]>r.left-pad&&p[0]<r.right+pad&&p[1]>r.top-pad&&p[1]<r.bottom+pad;
 const glowAt=()=>{ for (const s of ['#goal','#dot']) { const el=$(s); if (el && el.classList.contains('on') && +getComputedStyle(el).opacity>.2) { const r=el.getBoundingClientRect(); return [Math.round(r.left+r.width/2), Math.round(r.top+r.height/2), s]; } } return null; };
 const head=()=>{ const h=$('#say h2'); return h? h.textContent.trim() : ''; };
-await wait(3000); E("say = (o => function (...a) { KSP = false; return o.apply(this, a); })(say)"); document.body.classList.add('started'); const N=E('SC.length'); const out=[]; let shot=0;
+await wait(3000); E("say = (o => function (...a) { KSP = false; return o.apply(this, a); })(say)"); document.body.classList.add('started'); const N=E('SC.length'); const out=[], won={}; let shot=0;
 for (let i=0;i<N;i++) {
   E('KSP=false'); E('go('+i+')'); await wait(2600); let last='', t0=performance.now(), seen=0, glowT=null, rec=null; const tEnd=performance.now()+50000; log('scene '+i);
   while (performance.now()<tEnd) {
@@ -25,6 +25,7 @@ for (let i=0;i<N;i++) {
     else if (el>2300 && (rec.glow!==null || el>4500)) E('KSP=true');
     await wait(150);
   }
-  if (rec) out.push(rec); E('KSP=false');
+  // a scene is done when it is won, or, for scenes that end without the big star (Heart's Beat and Round trip), when its star is kept
+  if (rec) out.push(rec); won[i]=E('!!ST.win || !!(typeof J !== "undefined" && J.stars && SC['+i+'] && J.stars[SC['+i+'].id])'); E('KSP=false');
 }
-log('RES '+JSON.stringify({out, errs})); return 'ok';
+log('RES '+JSON.stringify({out, errs, won})); const nd=Object.keys(won).filter(k=>!won[k]); log(nd.length?'NOT DONE '+nd.join(','):'ALL DONE'); return 'ok';
