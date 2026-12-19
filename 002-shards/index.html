@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Shards — Dailies No. 002</title>
-<meta name="description" content="A window of coloured glass, leaded together and lit from behind. Tap to crack it into new shards, drag the sun, and watch the light come through.">
+<meta name="description" content="A window of coloured glass, leaded together and lit from behind. Tap to crack it into new shards, drag to turn the pattern, and tilt your phone to move the light.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shards — Dailies No. 002">
 <meta property="og:description" content="A window of coloured glass, lit from behind. Break it to make it.">
@@ -12,8 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08070a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M8 8h50L36 50z' fill='%231a37a0'/%3E%3Cpath d='M58 8h34v40L36 50z' fill='%23de9118'/%3E%3Cpath d='M8 8l28 42L8 92z' fill='%23a80f2a'/%3E%3Cpath d='M36 50l56-2v44H8z' fill='%23117346'/%3E%3Cpath d='M8 8h84v84H8zM58 8L36 50M8 8l28 42 56-2M36 50L8 92' fill='none' stroke='%23111' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="../assets/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{--ink:#f6f1ea;--mute:rgba(246,241,234,.66);--glass:rgba(14,10,12,.46);--line:rgba(255,255,255,.16);--serif:'Instrument Serif',Georgia,serif;--sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--dockH:56px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -45,18 +44,26 @@ body.clean .ui{opacity:0!important;pointer-events:none}
 @keyframes pulse{50%{opacity:.35}}
 body.started #title{opacity:0;transform:translateY(12px)}
 #title::before{content:'';position:absolute;z-index:-1;left:-16vw;right:-22vw;top:-16vh;bottom:-10vh;background:radial-gradient(closest-side,rgba(8,6,8,.66),rgba(8,6,8,.36) 58%,rgba(8,6,8,0));pointer-events:none}
-@media (max-width:600px){#title::before{left:-30vw;right:-30vw;background:radial-gradient(closest-side,rgba(8,6,8,.82),rgba(8,6,8,.56) 55%,rgba(8,6,8,0))}#title p{color:rgba(246,241,234,.86)}}
-#toast{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:999px;background:rgba(14,10,12,.82);border:1px solid var(--line);font-size:13px;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;white-space:nowrap}
+@media (max-width:600px){#title{left:20px;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 72px)}#title .dater{font-size:12px;margin-bottom:4px}#title h1{font-size:62px;margin:.08em 0 .1em}#title p{font-size:14px;line-height:1.45;color:rgba(246,241,234,.88)}#title .hint{margin-top:12px;font-size:12.5px;padding:8px 13px}
+ #title::before{left:-20px;right:-16px;top:-34px;bottom:-84px;background:linear-gradient(to bottom,rgba(8,6,8,0),rgba(8,6,8,.62) 34px,rgba(8,6,8,.74))}}
+/* a large screen keeps the Design list out: it waits until the title has gone, so it never covers it */
+@media (min-width:821px) and (min-height:561px){body:not(.started) #cL .pan{opacity:0;pointer-events:none}#cL .pan{transition:opacity .9s}}
+#toast{position:fixed;left:50%;top:max(20px,env(safe-area-inset-top));transform:translate(-50%,-8px);padding:9px 16px;border-radius:18px;background:rgba(14,10,12,.9);border:1px solid var(--line);font-size:13px;line-height:1.4;opacity:0;transition:.35s;pointer-events:none;display:flex;gap:9px;align-items:center;justify-content:center;text-align:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}
+body:has(#info.open) #toast{opacity:0}
+#toast .pal{display:flex;flex-direction:column;align-items:center;gap:7px}#toast .sws{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#toast .sw{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.28);font:400 12px/1 'IM Fell English SC',var(--serif);color:#fff;text-shadow:0 0 3px rgba(0,0,0,.5)}#toast .sw.lt{color:#1c1510;text-shadow:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast i{font-family:var(--serif);font-style:normal;font-size:16px;color:var(--mute)}
 #toast .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1s infinite}
-#info{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:rgba(14,10,12,.82);backdrop-filter:blur(22px) saturate(130%);-webkit-backdrop-filter:blur(22px) saturate(130%);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
+#info{position:fixed;z-index:9;top:0;right:0;height:100%;width:min(430px,100%);padding:max(30px,env(safe-area-inset-top)) 32px 48px;background:#0e0a0c;border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;touch-action:pan-y;-webkit-user-select:text;user-select:text;line-height:1.6;font-size:14px;color:var(--mute)}
 #info.open{transform:none}
-#info .close{all:unset;cursor:pointer;position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+#info .close{all:unset;cursor:pointer;position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--ink)}
 #info .close:hover{background:rgba(255,255,255,.1)}
 #info .no{font-size:11px;letter-spacing:.28em;text-transform:uppercase}
 #info h2{font-family:var(--serif);font-weight:400;font-size:56px;line-height:1;color:var(--ink);margin:.15em 0 .3em}
-#info h3{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);margin:28px 0 10px;font-weight:500}
+#info h3{font:400 17px/1.2 'IM Fell English SC',var(--serif);letter-spacing:.08em;color:var(--ink);margin:28px 0 10px}
+#info ol.srcs{padding-left:1.4em;font-size:12px;line-height:1.5}#info ol.srcs li{padding:3px 0;border:0}#info ol.srcs a{color:var(--mute)}
+#info a.door{display:grid;gap:3px;margin-top:8px;padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);text-decoration:none;color:var(--ink);min-height:44px;box-sizing:border-box}#info a.door b{font:400 20px/1.1 var(--serif)}#info a.door small{font-size:12.5px;color:var(--mute)}
 #info p{margin-bottom:10px}
 #info .lede{font-family:var(--serif);font-size:21px;line-height:1.4;color:var(--ink)}
 #info ul{list-style:none}
@@ -83,7 +90,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
 .cor .pan{display:flex;flex-direction:column;padding:4px;border-radius:18px;background:rgba(14,10,12,.88);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 34px rgba(0,0,0,.4);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.cor .pan::-webkit-scrollbar{display:none}
 .cor .pan button{display:flex;align-items:center;gap:12px;flex:none;height:44px;padding:0 16px 0 12px;border-radius:14px;font-size:14px;white-space:nowrap}.cor .pan button[aria-pressed=true]{background:rgba(255,255,255,.1)}.cor .pan button[aria-pressed=true] svg{color:#ffd88a}
 .cor kbd{display:none;font:500 11px/1 var(--sans);opacity:.55;margin-left:auto;padding-left:14px}#bRec.on{color:#ff7a6a}
-.cor .badge{font:400 14px/1 var(--serif);border-radius:9px;padding:3px 6px 2px;background:#ffd88a;color:rgb(14,10,12);margin-left:auto;pointer-events:none}.cor .badge:empty{display:none}.cor .row .badge{position:absolute;right:-5px;top:-6px;min-width:20px;box-sizing:border-box;text-align:center;background:#d9583f;color:#fff}
+.cor .badge{font:400 14px/1 var(--serif);border-radius:9px;padding:3px 6px 2px;background:var(--ink);color:rgb(14,10,12);margin-left:auto;pointer-events:none}.cor .badge:empty{display:none}.cor .row .badge{position:absolute;right:-5px;top:-6px;min-width:20px;box-sizing:border-box;text-align:center;background:#d9583f;color:#fff}
 @media (hover:hover){.cor .row button:hover{background:rgba(14,10,12,.95);border-color:rgba(255,255,255,.4)}.cor .row button[aria-expanded=true]:hover{background:var(--ink)}.cor .pan button:hover{background:rgba(255,255,255,.12)}}
 .cor.open{z-index:7}body.touch .cor{opacity:.25;pointer-events:none;transition:opacity .35s .18s}body.touch .cor *{pointer-events:none}body.clean .cor *{pointer-events:none}
 @keyframes cor{from{opacity:0;transform:translateY(8px)}}
@@ -97,10 +104,33 @@ body.started #title{opacity:0;transform:translateY(12px)}
 @media (max-height:500px){.cor{gap:6px;bottom:max(10px,env(safe-area-inset-bottom))}.cor.open .pan{display:grid;grid-template-columns:1fr 1fr;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px)}}
 @media (prefers-reduced-motion:reduce){.cor.open .pan{animation:none}}
 @media (max-width:560px){body:has(#toast.on) #brand{opacity:0}}
+/* the goal line: bottom left, just above the play buttons (on a large screen, beside the Design list) */
+#gl{position:fixed;z-index:6;left:max(16px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);width:min(400px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:flex-start;pointer-events:none;transition:opacity .4s}
+@media (max-width:560px){#gl{left:12px;width:calc(100vw - 24px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px)}}
+@media (min-width:821px) and (min-height:561px){#gl{left:calc(max(16px,env(safe-area-inset-left)) + 214px);bottom:max(16px,env(safe-area-inset-bottom));width:min(400px,calc(100vw - 520px))}}
+#gl [hidden]{display:none!important}
+#gl.away,#gl.gone,body:not(.started) #gl,body.clean #gl{opacity:0;pointer-events:none}#gl.away *,#gl.gone *,body:not(.started) #gl *,body.clean #gl *{pointer-events:none!important}
+.gl-box{box-sizing:border-box;max-width:100%;display:flex;flex-direction:column;gap:8px;padding:9px 12px 10px 13px;border-radius:16px;background:rgb(14,10,12);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 26px rgba(0,0,0,.3);pointer-events:auto}
+.gl-line{display:flex;align-items:center;gap:9px}
+.gl-dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ffd88a;box-shadow:0 0 10px #ffd88a;animation:pulse 1.6s ease-in-out infinite}#gl.free .gl-dot{animation:none;opacity:.5;box-shadow:none}#gl.free .gl-box{opacity:.88}
+#glH{flex:1;min-width:0;font:400 19px/1.15 var(--serif);text-wrap:balance;color:var(--ink)}
+#glN{flex:none;align-self:flex-end;font:400 15px/1 var(--serif);color:rgba(246,241,234,.66);white-space:nowrap;padding:0 2px 2px 4px}#glN b{font-weight:400;color:#ffd88a}
+#glChips{display:flex;flex-wrap:wrap;gap:6px}#glChips:empty{display:none}
+#glChips .qc{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#ffd88a;color:#1b1407;font:500 14px/1 var(--sans);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#glChips .qc:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+#glNote{font-size:13px;color:rgba(246,241,234,.72)}
+.ring{position:fixed;left:0;top:0;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(255,216,138,.9);box-shadow:0 0 16px rgba(255,216,138,.6),inset 0 0 12px rgba(255,216,138,.3);pointer-events:none;opacity:0;transition:opacity .4s;z-index:3}
+.ring.on{opacity:1;animation:gr 1.5s ease-in-out infinite}@keyframes gr{50%{border-color:rgba(255,216,138,.45);box-shadow:0 0 22px rgba(255,216,138,.75),inset 0 0 12px rgba(255,216,138,.2)}}body.clean .ring,body.clean #gTip{display:none}
+#gTip{position:fixed;z-index:8;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,248,232,.95) 0 28%,rgba(255,216,138,.55) 52%,rgba(255,216,138,0) 72%);box-shadow:0 0 16px rgba(255,216,138,.45)}
+#gTip.on.tap{animation:tipTap 1.7s ease both}
+@keyframes tipTap{0%{opacity:0;scale:1.5}25%{opacity:.95;scale:1}40%{scale:.78}55%{scale:1}80%{opacity:.9}100%{opacity:0}}
+.cor button.gglow{border-color:#ffd88a!important;animation:gg 1.6s infinite}@keyframes gg{0%,100%{box-shadow:0 0 0 0 rgba(255,216,138,.6)}50%{box-shadow:0 0 0 8px rgba(255,216,138,0)}}
+.cor .pan button.gglow{animation:ggp 1.6s infinite}@keyframes ggp{0%,100%{box-shadow:inset 0 0 0 1.5px #ffd88a,inset 0 0 14px rgba(255,216,138,.35)}50%{box-shadow:inset 0 0 0 1.5px rgba(255,216,138,.7),inset 0 0 4px rgba(255,216,138,.1)}}
+@media (prefers-reduced-motion:reduce){#gTip.on.tap{animation:none;opacity:.9}.ring.on,.cor button.gglow{animation:none}}
 </style>
 </head>
 <body>
-<div id="frame"><canvas id="scene" role="img" aria-label="A full-screen window of coloured glass held together with lead, lit from behind by the sun. Tap the glass to crack it into new pieces; drag to move the sun."></canvas></div>
+<div id="frame"><canvas id="scene" role="img" aria-label="A full-screen window of coloured glass held together with lead, lit from behind by the sun. Tap the glass to crack it into new pieces; drag to turn the pattern; tilt the phone to move the light."></canvas></div>
 
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 002 — Shards</span></a>
 
@@ -108,7 +138,7 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <div class="dater thump" aria-label="No. 002, 6 December 2026"><small>No.</small><b>002</b><small>6 Dec 2026</small></div>
   <h1>Shards</h1>
   <p>Coloured glass, leaded together and lit from behind. Break it to make it.</p>
-  <div class="hint"><i></i>Tap the glass to crack it · drag to turn the pattern</div>
+  <div class="hint"><i></i>Tap to crack · drag to turn the pattern · Shift-drag to move the sun</div>
 </section>
 
 <div id="cL" class="cor ui auto">
@@ -129,15 +159,18 @@ body.started #title{opacity:0;transform:translateY(12px)}
 <div id="cR" class="cor ui auto">
   <nav id="dock" class="pan" aria-label="Menu">
     <button id="bSound" aria-pressed="false" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" style="display:none"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg><span class="t">Sound<kbd>S</kbd></span></button>
+    <button data-x id="bHome2" aria-label="Back to my glass"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M9.5 9.5h5v5h-5z"/></svg><span class="t">My glass<kbd>0</kbd></span></button>
     <button id="bTilt" aria-pressed="false" aria-label="Move the light by tilting your phone" hidden><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" transform="rotate(-14 12 12)"/><path d="M3 8.5a10 10 0 0 0 0 7M21 8.5a10 10 0 0 1 0 7"/></svg><span class="t">Tilt moves the light</span></button>
     <button data-x id="bPhoto" aria-label="Save a photo"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="t">Save a photo<kbd>P</kbd></span></button>
     <button data-x id="bRec" aria-pressed="false" aria-label="Record a video clip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span class="t">Record a clip<kbd>R</kbd></span></button>
     <button data-x id="bInfo" aria-label="About this piece"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t">About and help<kbd>I</kbd></span></button>
     <button data-x id="bFull" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Fullscreen<kbd>F</kbd></span></button>
   </nav>
-  <div class="row"><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
+  <div class="row"><button id="bHome" hidden aria-label="Back to my glass"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M9.5 9.5h5v5h-5z"/></svg><span class="t">My glass</span></button><button id="bMenu" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="t">Menu</span></button></div>
 </div>
 
+<div id="gl" class="ui" aria-live="polite"><div class="gl-box"><div class="gl-line"><i class="gl-dot"></i><span id="glH"></span><span id="glN"></span></div><div id="glChips" role="group" aria-label="Tilt"></div><div id="glNote" hidden></div></div></div>
+<div id="gRing" class="ring" aria-hidden="true"></div><div id="gTip" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="nogl">This piece needs WebGL 2.</div>
 
@@ -145,35 +178,55 @@ body.started #title{opacity:0;transform:translateY(12px)}
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 002 · 6 December 2026</div>
   <h2>Shards</h2>
-  <p class="lede">A window of coloured glass, held together with lead and lit from behind by a sun you can move. Every piece is a polygon you made by breaking a bigger one.</p>
+  <p class="lede">A window of coloured glass, held together with lead and lit from behind by the sun. Every piece is a polygon you made by breaking a bigger one.</p>
   <h3>How to play</h3>
   <ul>
     <li><b>Tap the glass</b> to strike it. A crack runs out from where you hit, stops at the lead, and the new pieces are glazed in fresh colours.</li>
-    <li><b>Drag</b> to slide the glass. The window goes on forever, in panels joined by lead bars, and the sun stays put, so the light falls through new glass as you go. Flick it and it glides.</li>
-    <li><b>Move the sun</b> with Shift-drag. On a phone, <b>tilt</b> it: the light follows and the world outside shifts behind the glass. Tilt moves the light, in the menu, turns that off.</li>
-    <li><b>Kaleidoscope</b> is how it opens: the window mirrored into a ring of 8, turning slowly. Press it for 12, then the plain window, then 6. Slide the glass underneath to change the pattern; strikes and colours show in every mirror.</li>
-    <li><b>Hold</b> on a piece to swap its colour.</li>
+    <li><b>Drag</b> to turn the pattern: the glass slides under your finger. The window goes on forever, in panels joined by lead bars, and the sun stays put, so the light falls through new glass as you go. Flick it and it glides. <b>My glass</b>, beside Menu (key <kbd>0</kbd>), brings you back to the glass you last broke.</li>
+    <li><b>Tilt</b> your phone to move the light: the light follows and the world outside shifts behind the glass. On an iPhone, <b>Allow tilt</b> asks first; Tilt moves the light, in the menu, turns it off and on. On a computer, Shift-drag moves the sun. No tilt? <b>Time of day</b> changes the light.</li>
+    <li><b>Kaleidoscope</b> is how it opens: the window mirrored into a ring of 8, turning slowly. Press it for 12, then the plain window, then 6. Drag to turn the pattern; strikes and colours show in every mirror.</li>
+    <li><b>Hold</b> on a piece for a moment to swap its colour. In cathedral glass it names the metal that makes the new colour.</li>
+    <li><b>Undo</b> takes back the last crack, and glides to it first if it is out of view.</li>
     <li><b>Symmetry</b> repeats every strike around the centre, 4, 6, 8 or 12 times, so you can build a rose window.</li>
     <li><b>Glass</b> changes the whole palette, from cathedral glass to opal, sea glass, cut paper and midnight blue. <b>Time of day</b> runs from dawn to moonlight, and starts at the hour where you are.</li>
   </ul>
+  <h3>Real windows</h3>
+  <ul>
+    <li><b>Colour comes from metal.</b> A pinch of a metal oxide, melted into the glass, picks its colour: cobalt makes deep blue (about 1 part in 1,000 to 4,000), copper makes green and sky blue, manganese makes purple, iron with sulfur makes amber, and a trace of gold, about 1 part in 100,000, makes rose and ruby red. Copper can make ruby red too.<sup>1, 2</sup></li>
+    <li><b>Yellow was painted on.</b> From about 1300, glaziers painted silver onto clear glass and fired it, and it turned yellow. The oldest dated window that uses it is from 1313.<sup>3</sup></li>
+    <li><b>Glass is a colour filter.</b> Coloured glass lets its own colour through and swallows the rest, so a window glows only with light behind it. Thicker glass swallows more.<sup>2</sup></li>
+    <li><b>Glass is cut by breaking it.</b> A glazier scratches a line and snaps the glass along it.<sup>4</sup></li>
+    <li><b>Lead holds it.</b> Soft H-shaped strips of lead, called cames, grip each piece from both sides, are soldered where they meet and sealed with cement. A crack stops at the lead, so one broken piece can be replaced. Old leaded windows are re-leaded about every 100 years.<sup>5, 6</sup></li>
+    <li><b>Opal and sea glass.</b> Milky opal glass for windows was patented by John La Farge in 1880. Sea glass is bottle glass frosted by 20 to 40 years in the waves.<sup>1, 7</sup></li>
+    <li><b>Try it at home.</b> Look at the edge of a thick glass shelf or table top. It looks green: that is the iron in the glass.<sup>2</sup></li>
+  </ul>
+  <h3>How true is it</h3>
+  <ul>
+    <li>Real glass keeps its colour when it breaks. Here each new piece gets a new colour, so you can see the break.</li>
+    <li>Real cracks are far too fast to watch: in glass they have been measured at 1,450 to 1,900 metres a second.<sup>8</sup> Here they are slowed right down.</li>
+    <li>A hit on real glass sends straight cracks out from the spot, then rings around it.<sup>9</sup> Here it is 3 to 8 straight cracks and up to two rings, stopped by the lead.</li>
+    <li>The bright line just inside the lead is a painter's touch, not something you would see in a real window.</li>
+    <li>A mirror keeps about 90 to 95% of the light;<sup>10</sup> here each copy in the kaleidoscope keeps 95%.</li>
+  </ul>
   <h3>What's going on</h3>
   <ul>
-    <li><b>Fracture.</b> A strike makes 3 to 8 radial cracks plus one or two rings. Each new piece is the old piece clipped by a few half-planes, so it stays a convex polygon, and the crack never crosses the lead into the next piece.</li>
+    <li><b>Fracture.</b> A strike makes 3 to 8 radial cracks plus up to two rings. Each new piece is the old piece clipped by a few half-planes, so it stays a convex polygon, and the crack never crosses the lead into the next piece. A tap tries a few ways to break a piece and keeps the first that leaves no piece under about 12 pixels across; a piece too small to break passes the crack to the nearest one that can, or its lead rings with light.</li>
     <li><b>Mirrors.</b> In the kaleidoscope each image has bounced off one more mirror than the one before it, and a silvered mirror keeps only about 95% of the light, so the copies grow a little dimmer the further they are from the first. Every mirror would also repeat the sun, so in the kaleidoscope the sun is a soft glow through the glass instead of a white disc.</li>
     <li><b>Lead and solder.</b> The shader works out each pixel's distance to every edge of its piece. That gives the rounded lead came, the solder blobs where pieces meet and the dark cement along the edges.</li>
     <li><b>Glass.</b> Six kinds of glass, each a different bump pattern: cathedral, streaky antique, hammered, seedy (with bubbles), milky opal and frosted sea glass. The bumps refract a painted sky behind the window, and thicker glass absorbs more light. Light caught inside each pane's thickness makes a bright line just inside the lead.</li>
     <li><b>Light.</b> The sun, clouds and swaying leaves are behind the glass. Bright light is blurred toward the sun to make the shafts of coloured light, with bloom, dust in the beams and filmic tone mapping.</li>
     <li><b>Kaleidoscope.</b> A last pass folds every pixel's angle around the centre back into one wedge, mirroring alternate wedges, before it looks up the glass, the light shafts and the glow. Taps go through the same fold in reverse, so you always strike the glass you see.</li>
     <li><b>Endless glass.</b> The window is built panel by panel as you reach it, each from its own seeded random stream, so a shared link rebuilds every panel exactly.</li>
-    <li><b>Sound.</b> Quiet, close and made live with Web Audio, best with headphones. Each strike is a soft knock, a run of tiny ticks, like thin ice, that spreads outward, and a few round glass tones tuned to the size of the piece; sliding the glass has its own hush, with a small tick as it passes over the lead. Each is placed beside your ear with HRTF panning.</li>
+    <li><b>Sound.</b> Quiet, close and made live with Web Audio, best with headphones. Each strike is a soft knock, a run of tiny ticks, like thin ice, that spreads outward, and a few round glass tones tuned to the size of the piece; sliding the glass has its own hush, with a small tick each time a lead line passes under your finger. Undo closes the crack with a soft knock. When nothing moves, it is silent. Each sound is placed beside your ear with HRTF panning.</li>
   </ul>
   <h3>Keys</h3>
   <dl>
     <dt><kbd>Space</kbd></dt><dd>Strike somewhere</dd>
     <dt><kbd>C</kbd> <kbd>T</kbd></dt><dd>Glass · time of day</dd>
     <dt><kbd>M</kbd> <kbd>L</kbd> <kbd>K</kbd></dt><dd>Symmetry · rose window · kaleidoscope</dd>
-    <dt><kbd>Drag</kbd> <kbd>⇧ Drag</kbd></dt><dd>Slide the glass · move the sun</dd>
+    <dt><kbd>Drag</kbd> <kbd>⇧ Drag</kbd></dt><dd>Turn the pattern · move the sun</dd>
     <dt><kbd>N</kbd> <kbd>X</kbd> <kbd>Z</kbd></dt><dd>New window · one clear pane · undo</dd>
+    <dt><kbd>0</kbd></dt><dd>Back to my glass</dd>
     <dt><kbd>G</kbd> <kbd>S</kbd></dt><dd>Light rays · sound</dd>
     <dt><kbd>H</kbd> <kbd>P</kbd> <kbd>R</kbd></dt><dd>Hide UI · photo · 15-second clip</dd>
     <dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>About · fullscreen</dd>
@@ -183,6 +236,23 @@ body.started #title{opacity:0;transform:translateY(12px)}
     <button id="iClear">Start from one pane</button>
     <input id="iURL" readonly hidden aria-label="Link to this window">
   </div>
+  <h3>Where next</h3>
+  <a class="door" href="../005-prism/"><b>Prism</b><small>No. 005 · White light holds every colour. A prism spreads them out; glass keeps one.</small></a>
+  <a class="door" href="../040-atoms/"><b>Atoms</b><small>No. 040 · The same metals glow their own colours in a flame.</small></a>
+  <a class="door" href="../016-eye/"><b>Eye</b><small>No. 016 · How your eye tells red from blue.</small></a>
+  <h3>Sources</h3>
+  <ol class="srcs">
+    <li>Metropolitan Museum of Art, <a href="https://www.metmuseum.org/toah/hd/glas/hd_glas.htm">Stained Glass in Medieval Europe</a> (2001); Wikipedia, <a href="https://en.wikipedia.org/wiki/Stained_glass">Stained glass</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Glass_coloring_and_color_marking">Glass coloring and color marking</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Silver_staining">Silver staining</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Glass_cutter">Glass cutter</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Came_glasswork">Came glasswork</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Leadlight">Leadlight</a>.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Sea_glass">Sea glass</a>.</li>
+    <li>S. Chandrasekar and M. M. Chaudhri (1994), crack speeds in a Prince Rupert's drop, Philosophical Magazine B.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Forensic_glass_analysis">Forensic glass analysis</a>: radial and concentric fractures.</li>
+    <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Mirror">Mirror</a>.</li>
+  </ol>
   <p style="margin-top:26px">Made for <a href="../">Dailies</a>, a new web artwork every day.</p>
 </aside>
 
@@ -227,6 +297,18 @@ const PALETTES = {
   midnight: { name: 'Midnight blue', glass: [['#16348a', 4], ['#2154b8', 3], ['#0f2366', 2.5], ['#3d78cc', 2], ['#b0112c', .6], ['#eab830', .5], ['#12784a', .45], ['#dfe8f0', .45]], types: [2, 3, 0, 1.3, 0, 0] },
 };
 const PAL_ORDER = Object.keys(PALETTES);
+// How each glass takes the light (18 Dec 2026). Opal and sea glass blew out to white: less sun and bloom behind them, thicker
+// (deeper) colour, less milk, and a tone curve that keeps the hue in the highlights. Clear glass in cathedral and midnight
+// windows is painted with grisaille, as real clear quarries are.
+const LOOK0 = { sun: 1, bloom: 1, thick: 1, milk: .75, keep: 0, gris: 0 };
+const LOOKS = { cathedral: { gris: 1 }, midnight: { gris: 1 }, opal: { sun: .66, bloom: .6, thick: 1.25, milk: .52, keep: .75 }, sea: { sun: .62, bloom: .6, thick: 1.7, keep: .7 } };
+for (const k of PAL_ORDER) PALETTES[k].look = Object.assign({}, LOOK0, LOOKS[k]);
+// What colours real glass (curriculum, 18 Dec 2026; sources in About): the Cathedral glass colours, the metal behind each, and its symbol
+const METALS = {
+  '#b0112c': ['Ruby', 'copper, or a trace of gold', 'Cu'], '#1b39a6': ['Cobalt blue', 'a pinch of cobalt', 'Co'], '#e6961a': ['Amber', 'iron and sulfur', 'Fe'],
+  '#12784a': ['Green', 'copper or iron', 'Cu'], '#5a2886': ['Purple', 'manganese', 'Mn'], '#f2c63e': ['Yellow', 'silver, painted on and fired', 'Ag'],
+  '#3a8fd6': ['Sky blue', 'copper', 'Cu'], '#cf4b78': ['Rose', 'a trace of gold', 'Au'], '#e4ece2': ['Clear', 'no colouring metal added', ''],
+};
 for (const k of PAL_ORDER) {
   const p = PALETTES[k];
   p.lin = p.glass.map(g => lin(hex(g[0])));
@@ -258,7 +340,7 @@ let KAL = params.has('kal') && KALS.includes(+params.get('kal')) ? +params.get('
 const kal = { rot: 0, base: 0 };
 // the glass slides, the sky stays: view is the world position of the screen's top-left corner
 const view = { x: 0, y: 0, vx: 0, vy: 0 };
-if (params.get('at')) { const [x, y] = params.get('at').split(',').map(Number); if (isFinite(x) && isFinite(y)) { view.x = x; view.y = y; } }
+if (params.get('at')) { const [x, y] = params.get('at').split(',').map(Number); if (isFinite(x) && isFinite(y)) { view.x = clamp(x, -1000, 1000); view.y = clamp(y, -1000, 1000); } }   // a crafted link can't push the glass out to where floats run coarse
 let actions = params.get('b') ? decodeActions(params.get('b')) : decodeLegacy(params.get('a') || '');
 
 const canvas = $('#scene'), frameEl = $('#frame');
@@ -437,6 +519,126 @@ function strike(x, y, sym = 1, live = false, opt, centre) {
   dirty = true;
   return { n, size };
 }
+// ── A tap always breaks real glass (18 Dec 2026). The first fracture (strike, above) still builds every window and replays
+// old links exactly; taps made from now on are stored as kind 2 and replayed with these rules:
+// · no new piece under about 12 px across on screen (the old rules could leave 4 px specks at the lead's corners);
+// · a piece too small to break passes the crack to the nearest piece that can break, if one is within reach of the finger;
+// · if none is, that piece's lead glints instead, so a tap is never a white flash with nothing after it.
+const MINP = 12, REACH = 34;
+function across(v) {                                         // about how wide a piece is: 4 × area / perimeter (a square's side; twice a sliver's width)
+  let p = 0; for (let i = 0, n = v.length; i < n; i += 2) { const j = (i + 2) % n; p += Math.hypot(v[j] - v[i], v[j + 1] - v[i + 1]); }
+  return p ? 4 * Math.abs(polyArea(v)) / p : 0;
+}
+function cellsOf(sh, px, py, plan, born = -99) {                          // the pieces a plan would make, without making them (null: one would have too many edges)
+  const { k, angles, radii } = plan, cells = [], out = [];
+  if (k === 2) {
+    const ux = Math.cos(angles[0]), uy = Math.sin(angles[0]), nx = -uy, ny = ux, c = -(nx * px + ny * py);
+    cells.push(clip(sh.v, sh.lab, nx, ny, c, born), clip(sh.v, sh.lab, -nx, -ny, -c, born));
+  } else {
+    const nr = radii.length, U2 = angles.map(a => [Math.cos(a), Math.sin(a)]);
+    for (let j = 0; j < k; j++) {
+      const a = U2[j], b = U2[(j + 1) % k];
+      let [w, wl] = clip(sh.v, sh.lab, -a[1], a[0], -(-a[1] * px + a[0] * py), born);
+      if (w.length < 6) continue;
+      [w, wl] = clip(w, wl, b[1], -b[0], -(b[1] * px - b[0] * py), born);
+      if (w.length < 6) continue;
+      const chord = i => {
+        const r1 = radii[i][j], r2 = radii[i][(j + 1) % k];
+        const q1x = px + a[0] * r1, q1y = py + a[1] * r1, q2x = px + b[0] * r2, q2y = py + b[1] * r2;
+        let nx = -(q2y - q1y), ny = q2x - q1x; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+        let c = -(nx * q1x + ny * q1y); if (nx * px + ny * py + c > 0) { nx = -nx; ny = -ny; c = -c; }
+        return [nx, ny, c];
+      };
+      for (let i = 0; i <= nr; i++) {
+        let v = w, l = wl;
+        if (i > 0) { const [nx, ny, c] = chord(i - 1); [v, l] = clip(v, l, nx, ny, c, born); }
+        if (i < nr && v.length >= 6) { const [nx, ny, c] = chord(i); [v, l] = clip(v, l, -nx, -ny, -c, born); }
+        if (v.length >= 6) cells.push([v, l]);
+      }
+    }
+  }
+  const tiny = (1 / H) ** 2;
+  for (let [v, l] of cells) {
+    [v, l] = tidy(v, l);
+    if (v.length / 2 > MAXE) return null;
+    if (v.length < 6 || Math.abs(polyArea(v)) < tiny) continue;
+    out.push([v, l]);
+  }
+  return out;
+}
+// Choose how to break a piece: the plan drawn for it, then up to five more (fewer cracks, turned, a little nearer its middle,
+// and last a clean cut across its long side), keeping the first whose every new piece is at least MINP across.
+function bestPlan(rng, sh, px, py) {
+  const size = Math.sqrt(sh.area), big = size * H > 70 * U, three = size * H >= 36, minW = MINP / H;
+  let best = null;
+  for (let tr = 0; tr < 6; tr++) {
+    let plan, qx = px, qy = py;
+    if (tr < 5) {                                              // a star of cracks from the tap (three or more pieces whenever the piece is big enough)
+      const f = [0, 0, .15, .25, .4][tr]; qx = px + (sh.cx - px) * f; qy = py + (sh.cy - py) * f;
+      if (big && tr < 3) {                                     // a big piece keeps its full star and rings for three tries, turned each time,
+        const pxs = size * H, kk = 3 + Math.floor(rng() * (pxs > 260 * U ? 6 : pxs > 140 * U ? 4 : 2)), th = TAU / kk;
+        const need = MINP * 1.15 * (1 + Math.sin(th / 2)) / Math.sin(th) / H;   // with the first ring wide enough that the star's middle pieces are MINP across
+        plan = planStrike(rng, size, { force: true, k: kk, r0: Math.max(size * (.13 + .12 * rng()), need) });
+      } else plan = planStrike(rng, size, { force: true, k: !three ? 2 : big && tr === 3 ? 4 : 3, rings: 0 });
+    } else {                                                   // last: a clean cut through the middle, across the piece's longest reach
+      let bx = 0, by = 0, bd = -1; const v = sh.v;
+      for (let i = 0; i < v.length; i += 2) for (let j = i + 2; j < v.length; j += 2) { const d = (v[j] - v[i]) ** 2 + (v[j + 1] - v[i + 1]) ** 2; if (d > bd) { bd = d; bx = v[j] - v[i]; by = v[j + 1] - v[i + 1]; } }
+      const a = Math.atan2(by, bx) + Math.PI / 2; qx = sh.cx; qy = sh.cy; plan = { k: 2, angles: [a, a + Math.PI], radii: [] };
+    }
+    const cells = cellsOf(sh, qx, qy, plan); if (!cells || cells.length < 2) continue;
+    let mn = 1e9; for (const [v] of cells) mn = Math.min(mn, across(v));
+    if (mn >= minW && cells.length >= (three && tr < 5 ? 3 : 2)) return { plan, qx, qy };
+    if (!best || (mn >= minW) > (best.mn >= minW) || (mn >= minW) === (best.mn >= minW) && mn > best.mn) best = { plan, qx, qy, mn };
+  }
+  return best && best.mn >= minW * .75 ? best : null;
+}
+function split2(sh, px, py, plan, born, rng) {
+  const cells = cellsOf(sh, px, py, plan, born); if (!cells || !cells.length) return 0;    // new edges carry the strike's time
+  const out = [], pcol = colOf(sh), u0 = rng(), t0 = rng();
+  let ci = 0;
+  for (const [v, l] of cells) {
+    const ui = (u0 + ci * PHI) % 1, tu = (t0 + ci * .37 + rng() * .3) % 1; ci++;
+    out.push(makeShard(v, l, { ui, tu, ang: rng() * Math.PI, seed: rng() * 97, thick: .8 + .4 * rng(), born, ix: px, iy: py, prgb: pcol, flash: born, ch: sh.ch }));
+  }
+  const L = sh.ch ? sh.ch.list : shards, at = L.indexOf(sh); L.splice(at, 1, ...out);
+  return out.length;
+}
+function nearBig(x, y, not) {                                 // the nearest piece big enough to break, and the point in it nearest the finger
+  const lim = REACH / H, min = 24 * U / H, list = building ? shards : visibleChunks().flatMap(c => c.list);
+  let best = null, bd = lim;
+  for (const s of list) {
+    if (s === not || Math.sqrt(s.area) < min) continue;
+    if (Math.abs(s.cx - x) > Math.sqrt(s.area) * 2 + lim || Math.abs(s.cy - y) > Math.sqrt(s.area) * 2 + lim) continue;
+    const v = s.v, n = v.length / 2; let d = 1e9, qx = x, qy = y;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = v[2 * i], ay = v[2 * i + 1], dx = v[2 * j] - ax, dy = v[2 * j + 1] - ay, L2 = dx * dx + dy * dy || 1e-12;
+      const t = clamp(((x - ax) * dx + (y - ay) * dy) / L2, 0, 1), cx = ax + dx * t, cy = ay + dy * t, dd = Math.hypot(x - cx, y - cy);
+      if (dd < d) { d = dd; qx = cx; qy = cy; }
+    }
+    if (d < bd) { bd = d; best = { s, x: qx + (s.cx - qx) * .3, y: qy + (s.cy - qy) * .3 }; }
+  }
+  return best;
+}
+function strike2(x, y, sym = 1, live = false, centre) {
+  const rng = mulberry32(hash2(SEED, 1000 + (++strikeN)));
+  let s0 = findShard(x, y); if (!s0) return { n: 0, size: 0 };
+  let hx = x, hy = y, pick = Math.sqrt(s0.area) * H >= 24 * U ? bestPlan(rng, s0, x, y) : null;
+  if (!pick) { const nb = nearBig(x, y, s0); if (nb) { pick = bestPlan(rng, nb.s, nb.x, nb.y); if (pick) s0 = nb.s; } }
+  if (!pick) { if (live) { s0.glint = now; dirty = true; } return { n: 0, size: Math.sqrt(s0.area), glint: true }; }
+  hx = pick.qx; hy = pick.qy;
+  const plan = pick.plan, size = Math.sqrt(s0.area);
+  let n = 0;
+  const [cx, cy] = centre || (building ? [CW / 2, .5] : [view.x + A / 2, view.y + .5]);
+  for (let m = 0; m < sym; m++) {
+    const r = TAU * m / sym, c = Math.cos(r), s = Math.sin(r);
+    const px = cx + (hx - cx) * c - (hy - cy) * s, py = cy + (hx - cx) * s + (hy - cy) * c;
+    if (shards.length > MAXS - 40) break;
+    const sh = m ? findShard(px, py) : s0; if (!sh) continue;
+    n += split2(sh, px, py, { k: plan.k, angles: plan.angles.map(a => a + r), radii: plan.radii }, live ? now : -99, rng);
+  }
+  dirty = true;
+  return { n, size, x: hx, y: hy };
+}
 // A straight lead line right across the window (layouts only)
 function cut(x, y, ang) {
   const rng = mulberry32(hash2(SEED, 500 + (++strikeN)));
@@ -451,7 +653,7 @@ function recolor(x, y, live) {
   const s = findShard(x, y); if (!s) return null;
   const old = colOf(s); let tries = 0;
   do { s.ui = (s.ui + PHI) % 1; } while (colOf(s) === old && ++tries < 6);
-  if (live) { s.prgb = old; s.born = now; s.ix = x; s.iy = y; s.flash = now - .1; }
+  if (live) { s.prgb = old; s.born = now; s.ix = x; s.iy = y; }          // the new colour spreads out from the finger: no white flash (that is a strike's)
   dirty = true; return s;
 }
 
@@ -491,7 +693,7 @@ function rebuild() {
 }
 function applyAction(a, live) {
   if (a.legacy) { a.x = a.u * A; a.y = a.v; a.cx = A / 2; a.cy = .5; delete a.legacy; }
-  if (a.t === 's') return strike(a.x, a.y, a.m || 1, live, undefined, [a.cx, a.cy]);
+  if (a.t === 's') return a.v === 2 ? strike2(a.x, a.y, a.m || 1, live, [a.cx, a.cy]) : strike(a.x, a.y, a.m || 1, live, undefined, [a.cx, a.cy]);
   if (a.t === 'c') return recolor(a.x, a.y, live);
 }
 // actions travel in the share link, 10 bytes each, base64url: kind, x, y, symmetry, centre x, centre y
@@ -501,13 +703,13 @@ function b64(b) { return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').rep
 function unb64(s) { return atob(s.replace(/-/g, '+').replace(/_/g, '/')); }
 function encodeActions(list) {
   const b = new Uint8Array(list.length * 10);
-  list.forEach((a, i) => { const x = q16(a.x), y = q16(a.y), cx = q16(a.cx ?? 0), cy = q16(a.cy ?? 0); b.set([a.t === 'c' ? 1 : 0, x >> 8, x & 255, y >> 8, y & 255, a.m || 1, cx >> 8, cx & 255, cy >> 8, cy & 255], i * 10); });
+  list.forEach((a, i) => { const x = q16(a.x), y = q16(a.y), cx = q16(a.cx ?? 0), cy = q16(a.cy ?? 0); b.set([a.t === 'c' ? 1 : a.v === 2 ? 2 : 0, x >> 8, x & 255, y >> 8, y & 255, a.m || 1, cx >> 8, cx & 255, cy >> 8, cy & 255], i * 10); });
   return b64(b);
 }
 function decodeActions(s) {
   try {
     const bin = unb64(s), out = [];
-    for (let i = 0; i + 9 < bin.length; i += 10) { const c = j => bin.charCodeAt(i + j), w = j => uq16(c(j) << 8 | c(j + 1)); out.push({ t: c(0) ? 'c' : 's', x: w(1), y: w(3), m: c(5) || 1, cx: w(6), cy: w(8) }); }
+    for (let i = 0; i + 9 < bin.length; i += 10) { const c = j => bin.charCodeAt(i + j), w = j => uq16(c(j) << 8 | c(j + 1)); out.push({ t: c(0) === 1 ? 'c' : 's', v: c(0) === 2 ? 2 : 1, x: w(1), y: w(3), m: c(5) || 1, cx: w(6), cy: w(8) }); }   // kind 0 strike, 1 recolour, 2 strike (18 Dec 2026 rules)
     return out;
   } catch (e) { return []; }
 }
@@ -542,7 +744,7 @@ precision highp float; precision highp int; precision highp sampler2D;
 #define MAXE ${MAXE}
 in vec2 vP; flat in int vId; out vec4 o;
 uniform sampler2D uData;
-uniform float uT, uL, uPx, uOut, uRoom, uAmb, uCloud, uNight, uSunR, uSunI, uLeaf, uA, uKal;
+uniform float uT, uL, uPx, uOut, uRoom, uAmb, uCloud, uNight, uSunR, uSunI, uLeaf, uA, uKal, uPalSun, uPalThick, uMilk, uGris;
 uniform vec2 uSun, uPar, uView; uniform vec3 uSunC, uSkyT, uSkyB;
 const float AMP[6] = float[6](.0045, .0011, .00034, .0045, .0016, .00016);
 const float DIF[6] = float[6](.05, .14, .5, .16, .86, .93);
@@ -594,7 +796,7 @@ void main(){
   float reg=smoothstep(.25,.95,(q.x/uA)*.9+(1.-q.y)*.55-.3);
   float lf=smoothstep(.52,.58,fbm2((q+sw)*vec2(8.5)))*reg*uLeaf;
   vec3 skyAvg=mix(uSkyT,uSkyB,.62);
-  vec3 Ls=mix(sky,skyAvg,D*.75)*uAmb*(1.-.4*lf);
+  vec3 Ls=mix(sky,skyAvg,D*.75)*uAmb*(1.-.4*lf)*mix(1.,uPalSun,.5);
   float ds=length(q0-uSun);
   float disk=smoothstep(uSunR,uSunR*.8,ds);
   float spread=mix(.035,.24,D)*mix(1.,1.9,uKal);
@@ -602,16 +804,16 @@ void main(){
   float wide=exp(-ds*ds/.16)*.1;
   // in the kaleidoscope every mirror repeats the sun: there it is a soft glow through the glass, not a hard white disc
   float sunV=(disk*(1.-D)*mix(5.,.25,uKal)+halo*mix(1.,.3,uKal)+wide*mix(1.,.45,uKal))*uSunI*(1.-.72*cl)*(1.-.88*lf);
-  vec3 Lsun=uSunC*sunV;
+  vec3 Lsun=uSunC*sunV*uPalSun;
   // absorption: thicker glass is deeper in colour
   // hand-made glass is never even: it is thicker and deeper in colour in slow swells across each sheet
-  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4))*(.82+.36*fbm2(p*2.3+sd*3.1))*mix(1.,1.18,uKal);
+  float thick=m3.y*(1.+(h0-.5)*(ty==1?1.1:.4))*(.82+.36*fbm2(p*2.3+sd*3.1))*mix(1.,1.18,uKal)*uPalThick;
   vec3 T=pow(max(gcol,vec3(1e-4)),vec3(thick));
   vec3 col=(Ls+Lsun)*T;
   if(ty==4){                                               // opal: milky swirls that glow from inside
     float sw2=fbm2(p*4.5+sd+vec2(fbm2(p*2.6+sd*1.7)*1.6));
-    vec3 milk=mix(T,vec3(.82,.79,.7)*mix(vec3(1.),T,.35),smoothstep(.38,.78,sw2)*.75);
-    col=(Ls*1.15+uSunC*uSunI*(halo*.7+wide*2.5)*(1.-.72*cl))*milk;
+    vec3 milk=mix(T,vec3(.82,.79,.7)*mix(vec3(1.),T,.35+.65*(1.-uMilk/.75)),smoothstep(.38,.78,sw2)*uMilk);
+    col=(Ls*1.15+uSunC*uSunI*uPalSun*(halo*.7+wide*2.5)*(1.-.72*cl))*milk;
   }
   // cathedral and streaky glass ripple in brightness as the surface swells and thins
   if(ty==0||ty==3||ty==1) col*=1.+(h0-.5)*.42;
@@ -621,6 +823,17 @@ void main(){
   vec2 tos=uSun-p; float face=.55+.45*dot(en,-tos/max(length(tos),1e-4));
   col+=sqrt(T)*(Ls*.6+Lsun*.3)*rim*face*.8;
   col+=bub*Lsun*T*.12;
+  // clear glass in a church window is painted: brown-black grisaille, fired on, in a lattice with a smeared wash, and a little green from iron
+  float clr=uGris*smoothstep(.55,.72,min(gcol.r,min(gcol.g,gcol.b)));
+  if(clr>0.){
+    vec2 r2=vec2(dot(p,dir),dot(p,vec2(-dir.y,dir.x)))*34.+sd*7.;
+    vec2 gq=abs(fract(vec2(r2.x+r2.y,r2.x-r2.y)*.5)-.5);
+    float ln=smoothstep(.075,.02,min(gq.x,gq.y))*(.65+.35*vn(p*90.+sd));
+    float dot2=smoothstep(.16,.07,length(gq-.5))*.8;
+    float wash=.84+.12*fbm2(p*26.+sd);
+    col*=mix(vec3(1.),vec3(.9,.97,.86)*wash,clr);
+    col=mix(col,col*.12+vec3(.006,.005,.004),max(ln,dot2)*.82*clr);
+  }
   // dark cement along the lead, and a hairline glint as a crack opens
   col*=mix(.5,1.,smoothstep(Lg,Lg*1.9+uPx*1.5,d1));
   float since=uT-tf;
@@ -632,6 +845,9 @@ void main(){
   vec3 N=normalize(vec3(-nrm*70.,1.));
   float spec=pow(max(dot(N,normalize(vec3(-.35,.5,1.))),0.),90.);
   col+=vec3(spec)*uRoom*(1.-D*.6)*(ty==1?.6:1.6);
+  // black paper is matt, with a grain, never a glossy hole
+  float ink=1.-smoothstep(.006,.02,max(gcol.r,max(gcol.g,gcol.b)));
+  if(ink>0.){ float gr=.72+.4*fbm(p*vec2(160.,420.)+sd)+.18*vn(p*900.); col=mix(col,vec3(.03,.028,.026)*gr*(uRoom*7.+.35)+Ls*.006,ink); }
   // lead: rounded, a little patina, lit by the room
   vec3 Nl=normalize(vec3(-gh.x/fw*.45, gh.y/fw*.45, 1.));
   vec3 Lr=normalize(vec3(-.45,.55,.7));
@@ -639,6 +855,7 @@ void main(){
   float pat=.75+.5*vn(p*220.)+.2*vn(p*31.);
   vec3 lead=vec3(.010,.010,.012)*pat*(.25+1.5*df)*(uRoom*8.+.2)+sp*vec3(.4,.42,.45)*(uRoom*2.+.015);
   lead+=col*.012;
+  float gt=uT-m3.w; if(m3.w>-50. && gt>0.) lead+=vec3(.95,.92,.86)*exp(-gt*4.)*(.35+.9*df);   // a piece too small to break: its lead rings with light instead
   float a=clamp(hl/fw+.5,0.,1.);
   col=mix(col,lead,a);
   o=vec4(col*uOut,1.);
@@ -660,7 +877,7 @@ precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uSrc; uniform 
 void main(){ vec3 c=texture(uSrc,vUv).rgb*.227; c+=(texture(uSrc,vUv+uDir*1.385).rgb+texture(uSrc,vUv-uDir*1.385).rgb)*.316; c+=(texture(uSrc,vUv+uDir*3.231).rgb+texture(uSrc,vUv-uDir*3.231).rgb)*.07; o=vec4(c,1.); }`;
 const FS_COMP = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o;
-uniform sampler2D uScene, uRays, uBloom; uniform float uIn, uRayK, uBloomK, uExpo, uT, uAsp, uKN, uKRot, uKBase;
+uniform sampler2D uScene, uRays, uBloom; uniform float uIn, uRayK, uBloomK, uExpo, uT, uAsp, uKN, uKRot, uKBase, uKeep;
 vec2 kal(vec2 uv){                                       // fold the angle around the centre into one mirrored wedge
   if(uKN<.5) return uv;
   vec2 c=(uv-.5)*vec2(uAsp,1.); float r=length(c), seg=6.2831853/uKN;
@@ -675,7 +892,7 @@ float kref(vec2 uv){                                     // how many mirrors thi
   return min(j, 2.*uKN-j); }
 void main(){ vec2 ku=kal(vUv); vec3 c=texture(uScene,ku).rgb*uIn; c+=texture(uRays,ku).rgb*uRayK; c+=texture(uBloom,ku).rgb*uBloomK;
   float nr=kref(vUv); c*=pow(vec3(.95,.958,.952),vec3(nr));
-  c=aces(c*uExpo); vec2 d=vUv-.5; d.x*=uAsp; c*=1.-.32*smoothstep(.25,1.,dot(d,d)*2.2);
+  vec3 ce=c*uExpo; float mx=max(max(ce.r,ce.g),max(ce.b,1e-5)); c=mix(aces(ce),ce*(aces(vec3(mx)).r/mx),uKeep); vec2 d=vUv-.5;   // uKeep: tone-map the brightness, not each colour, so pale glass keeps its hue d.x*=uAsp; c*=1.-.32*smoothstep(.25,1.,dot(d,d)*2.2);
   c=pow(c,vec3(1./2.2)); c+=(h(gl_FragCoord.xy)-.5)*.018; o=vec4(c,1.); }`;
 const VS_DUST = `#version 300 es
 in vec3 aP; uniform float uA, uPs, uK, uAsp, uKN, uKRot, uKBase; uniform sampler2D uRays; out vec3 vC;
@@ -761,7 +978,7 @@ function upload() {
       dataArr[o] = nx; dataArr[o + 1] = ny; dataArr[o + 2] = -(nx * ax + ny * ay); dataArr[o + 3] = s.lab[i];
     }
     const c = colOf(s), p = s.prgb || c, m = base + MAXE * 4;
-    dataArr.set([c[0], c[1], c[2], typeOf(s), p[0], p[1], p[2], s.prgb ? s.born : -99, s.ix, s.iy, s.seed, ne, s.ang, s.thick, s.flash, 0], m);
+    dataArr.set([c[0], c[1], c[2], typeOf(s), p[0], p[1], p[2], s.prgb ? s.born : -99, s.ix, s.iy, s.seed, ne, s.ang, s.thick, s.flash, s.glint ?? -99], m);
     for (let i = 0; i < ne; i++) { const j = (i + 1) % ne; verts.push(s.cx, s.cy, r, v[2 * i], v[2 * i + 1], r, v[2 * j], v[2 * j + 1], r); }
   }
   gl.bindTexture(gl.TEXTURE_2D, tex.data);
@@ -772,7 +989,7 @@ function upload() {
 }
 
 // ───────────────────────────────────────────── light, sun and dust
-const cur = { top: [...TIMES[TIME].topL], bot: [...TIMES[TIME].botL], sun: [...TIMES[TIME].sunL], sunI: TIMES[TIME].sunI, amb: TIMES[TIME].amb, sunR: TIMES[TIME].sunR, cloud: TIMES[TIME].cloud, room: TIMES[TIME].room, leaf: TIMES[TIME].leaf, night: TIME === 'moon' ? 1 : 0, rays: RAYS ? 1 : 0 };
+const cur = { top: [...TIMES[TIME].topL], bot: [...TIMES[TIME].botL], sun: [...TIMES[TIME].sunL], sunI: TIMES[TIME].sunI, amb: TIMES[TIME].amb, sunR: TIMES[TIME].sunR, cloud: TIMES[TIME].cloud, room: TIMES[TIME].room, leaf: TIMES[TIME].leaf, night: TIME === 'moon' ? 1 : 0, rays: RAYS ? 1 : 0, look: Object.assign({}, PALETTES[PAL].look) };
 const sun = { x: 0, y: 0, tx: 0, ty: 0, hold: 0, user: false, tiltX: 0, tiltY: 0, px: 0, py: 0 }, SUN = sun;
 if (params.get('sun')) { const [x, y] = params.get('sun').split(',').map(Number); if (isFinite(x) && isFinite(y)) { sun.ux = x; sun.uy = y; sun.user = true; sun.hold = 1e9; } }
 function autoSun(t) { return [A * (.5 + .3 * Math.sin(t * .045 + .6)), .3 + .14 * Math.sin(t * .031 + 2.1)]; }
@@ -806,6 +1023,7 @@ function renderGL() {
   gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uL, Math.max(2.9 * U, .9 / DPR) / H); gl.uniform1f(p.u.uPx, 1 / (H * DPR * Q)); gl.uniform1f(p.u.uOut, OUT);
   gl.uniform1f(p.u.uRoom, cur.room); gl.uniform1f(p.u.uAmb, cur.amb); gl.uniform1f(p.u.uCloud, cur.cloud); gl.uniform1f(p.u.uNight, cur.night);
   gl.uniform1f(p.u.uSunR, cur.sunR); gl.uniform1f(p.u.uSunI, cur.sunI); gl.uniform1f(p.u.uLeaf, cur.leaf); gl.uniform1f(p.u.uA, A); gl.uniform1f(p.u.uKal, glOK && KAL ? 1 : 0);
+  const lk = cur.look; gl.uniform1f(p.u.uPalSun, lk.sun); gl.uniform1f(p.u.uPalThick, lk.thick); gl.uniform1f(p.u.uMilk, lk.milk); gl.uniform1f(p.u.uGris, lk.gris);
   gl.uniform2f(p.u.uSun, sun.x, sun.y); gl.uniform2f(p.u.uPar, sun.px, sun.py); gl.uniform2f(p.u.uView, view.x, view.y); gl.uniform3fv(p.u.uSunC, cur.sun); gl.uniform3fv(p.u.uSkyT, cur.top); gl.uniform3fv(p.u.uSkyB, cur.bot);
   gl.bindVertexArray(vao.glass); gl.drawArrays(gl.TRIANGLES, 0, vertCount);
   gl.bindVertexArray(vao.full);
@@ -829,7 +1047,7 @@ function renderGL() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fb.scene.t); gl.uniform1i(p.u.uScene, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, fb.rays.t); gl.uniform1i(p.u.uRays, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, fb.b2.t); gl.uniform1i(p.u.uBloom, 2);
-  gl.uniform1f(p.u.uIn, IN); gl.uniform1f(p.u.uRayK, cur.rays * (KAL ? .7 : 1)); gl.uniform1f(p.u.uBloomK, KAL ? .22 : .35); gl.uniform1f(p.u.uExpo, .9); gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uAsp, A); setKal(p);
+  gl.uniform1f(p.u.uIn, IN); gl.uniform1f(p.u.uRayK, cur.rays * (KAL ? .7 : 1) * (.4 + .6 * cur.look.bloom)); gl.uniform1f(p.u.uBloomK, (KAL ? .22 : .35) * cur.look.bloom); gl.uniform1f(p.u.uKeep, cur.look.keep); gl.uniform1f(p.u.uExpo, .9); gl.uniform1f(p.u.uT, now); gl.uniform1f(p.u.uAsp, A); setKal(p);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 6. dust in the beams
   if (cur.rays > .02 && dust) {
@@ -871,15 +1089,21 @@ function layout() {
   if (Q > (W * H > 2.2e6 ? .8 : 1)) Q = W * H > 2.2e6 ? .8 : 1;
   sizeGL();
 }
-let last = performance.now(), t0 = performance.now(), slow = 0, fast = 0;
+let last = performance.now(), t0 = performance.now(), slow = 0, fast = 0, glide = null;
 const ke = (dt, k) => 1 - Math.exp(-dt * k);
 function update(dt) {
   const t = TIMES[TIME], k = ke(dt, 1.6);
   for (const key of ['top', 'bot', 'sun']) for (let i = 0; i < 3; i++) cur[key][i] = lerp(cur[key][i], t[key + 'L'][i], k);
   for (const key of ['sunI', 'amb', 'sunR', 'cloud', 'room', 'leaf']) cur[key] = lerp(cur[key], t[key], k);
   cur.night = lerp(cur.night, TIME === 'moon' ? 1 : 0, k); cur.rays = lerp(cur.rays, RAYS ? 1 : 0, ke(dt, 3));
+  { const lt = PALETTES[PAL].look, kl = ke(dt, 2.2); for (const key in lt) cur.look[key] = lerp(cur.look[key], lt[key], kl); }   // each glass's light eases in with its colours
   // the glass glides after a flick
-  if (!drag.on) {
+  if (glide) {                                               // My glass, and Undo on a crack you can't see: the glass glides back
+    glide.t += dt; const u = Math.min(1, glide.t / glide.d), e = u * u * (3 - 2 * u);
+    const nx = lerp(glide.fx, glide.tx, e), ny = lerp(glide.fy, glide.ty, e);
+    view.vx = (nx - view.x) / Math.max(dt, 1e-3); view.vy = (ny - view.y) / Math.max(dt, 1e-3); view.x = nx; view.y = ny;   // its speed is heard as the glass's hush
+    if (u >= 1) { const g = glide; glide = null; view.vx = view.vy = 0; syncURL(); if (g.then) g.then(); }
+  } else if (!drag.on) {
     const f = Math.exp(-dt * 2.6); view.x += view.vx * dt; view.y += view.vy * dt; view.vx *= f; view.vy *= f;
     if (Math.abs(view.vx) + Math.abs(view.vy) < .004) { if (view.vx || view.vy) syncURL(); view.vx = view.vy = 0; }
   }
@@ -901,6 +1125,7 @@ function update(dt) {
   sun.x = lerp(sun.x, tx, ks); sun.y = lerp(sun.y, ty, ks);
   const kp = ke(dt, 6); sun.px = lerp(sun.px, -sun.tiltX * .07, kp); sun.py = lerp(sun.py, -sun.tiltY * .06, kp);
   if (dust) stepDust(dt);
+  playTick(dt);
   if (rec) { rec.t += dt; toastMsg(`<span class="dot"></span>Recording ${Math.max(0, Math.ceil(rec.dur - rec.t))}s`, true); if (rec.t >= rec.dur) stopRec(); }
 }
 let shotCb = null;
@@ -978,13 +1203,13 @@ const asmr = {
     return g;
   },
   s(out, t, f, d, v, f2 = f, a = .006) {                            // a soft round tone
-    const A = this.A, o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    a = Math.max(a, .006); const A = this.A, o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(f2, t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
   },
   n(out, t, d, f, v, f2 = f, q = 1, a = .004, buf = this.white) {    // a soft breath, brush or grain of noise
     const A = this.A, s = A.createBufferSource(), b = A.createBiquadFilter(), g = A.createGain(), quick = d < .12, top = quick ? 900 : 420; s.buffer = buf; s.loop = true;
-    if (quick) { const p = 230 * Math.pow(f / 600, .58); a = Math.max(a, .004); this.s(out, t, p, Math.max(d * 1.6, .04), v * .32, p * .8, a); v *= .22; } else { a = Math.max(a, d * .25); v *= buf === this.pink ? .6 : .3; }          // nothing may hiss: a short sound is a soft round tick, a long one a low, faint hush
+    if (quick) { const p = 230 * Math.pow(f / 600, .58); a = Math.max(a, .006); this.s(out, t, p, Math.max(d * 1.6, .04), v * .32, p * .8, a); v *= .22; } else { a = Math.max(a, d * .25, .006); v *= buf === this.pink ? .6 : .3; }          // nothing may hiss: a short sound is a soft round tick, a long one a low, faint hush
     b.type = 'lowpass'; b.Q.value = .4; b.frequency.setValueAtTime(Math.min(f * .4, top), t); if (f2 !== f) b.frequency.exponentialRampToValueAtTime(Math.min(f2 * .4, top), t + d);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0002, t + d); g.gain.linearRampToValueAtTime(0, t + d + .03);
     s.connect(b); b.connect(g); g.connect(out); s.start(t, Math.random() * 3); s.stop(t + d + .05);
@@ -1002,7 +1227,7 @@ function initAudio() {
   const comp = a.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
   audio.master.connect(comp); comp.connect(a.destination);
   try { audio.dest = a.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) { audio.dest = null; }
-  const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5600; round.Q.value = .4; round.connect(audio.master);   // no sharp edges on the glass
+  const round = a.createBiquadFilter(); round.type = 'lowpass'; round.frequency.value = 5200; round.Q.value = .5; const shelf = a.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 2200; shelf.gain.value = -12; round.connect(shelf); shelf.connect(audio.master);   // no sharp edges on the glass
   asmr.init(a, round, 3.4, .3, .86);          // a quiet room: on a phone speaker a strong dark tail is heard as an echo
   audio.slide = [asmr.bed(asmr.brown, 'lowpass', 220, .5, 0)];                                                       // glass sliding under your hand
   audio.side = [-.8, -.4, 0, .4, .8].map(x => asmr.at(x, 0, -.55, .1, true));                                                                                         // a few fixed places for the small ticks
@@ -1029,22 +1254,26 @@ function stroke(up = true) {                                    // a hand drawn 
 function glow(f) { if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(sideNow(), 0, -.55, .3); asmr.n(g, t, .5, 1200, .05, 1900, .7, .14, asmr.pink); asmr.s(g, t + .04, f, 1.1, .022, f, .22); }          // a damp finger round the rim
 function beads(n = 12) {                                         // a kaleidoscope turned: its beads tumble and settle
   if (!heard()) return; const t = audio.A.currentTime + .012;
-  for (let s = 0; s < 3; s++) { const g = asmr.at((s - 1) * .8, -.1, -.5, .14); for (let i = 0; i < n / 3; i++) { const u = Math.pow(Math.random(), 1.3), f = 700 + Math.random() * 900; asmr.n(g, t + u * .8, .02, f * 1.8, (.2 * (1 - u * .7)), f, 2.5, .002); asmr.s(g, t + u * .8, f, .06, .03 * (1 - u * .7), f * .94, .003); } }
+  for (let s = 0; s < 3; s++) { const g = asmr.at((s - 1) * .8, -.1, -.5, .14); for (let i = 0; i < n / 3; i++) { const u = Math.pow(Math.random(), 1.3), f = 700 + Math.random() * 900; asmr.n(g, t + u * .8, .02, f * 1.8, (.08 * (1 - u * .7)), f, 2.5, .002); asmr.s(g, t + u * .8, f, .06, .012 * (1 - u * .7), f * .94, .003); } }
 }
-let slid = 0, slidAt = 0, warmAt = 0;
-function warming(t) {                                           // the sun warms the window: a pane ticks against its lead, and the stone room answers
-  const x = Math.random() * 1.8 - .9, g = asmr.at(x, .3, -.75, .18), f = 760 + Math.random() * 900, n = Math.random() < .3 ? 2 : 1;
-  for (let i = 0; i < n; i++) { const q = t + i * (.12 + Math.random() * .2); asmr.n(g, q, .016, f * 1.9, .05, f * 1.4, 3, .0015); glass(g, q + .004, f * (1 + i * .19), .011 + Math.random() * .008); }
-  if (Math.random() < .25) asmr.s(g, t + .5, 210, .09, .016, 150, .004);
+let slidAt = 0, slidSh = null, slidT = 0;            // silence at rest (18 Dec 2026): no timer plays; the glass is heard only when it moves
+function leadTick(px, py) {                                      // a lead line passes under the finger (or under the spot where it lifted, while the glass glides)
+  const rc = canvas.getBoundingClientRect(), [ux, uy] = unfold((px - rc.left) / rc.height, (py - rc.top) / rc.height), sh = findShard(ux + view.x, uy + view.y), now2 = performance.now() / 1000;
+  if (sh === slidSh) return; const was = slidSh; slidSh = sh; if (!was || now2 - slidT < .08) return; slidT = now2;
+  if (drag.on && navigator.vibrate) navigator.vibrate(4);
+  if (!heard()) return; const t = audio.A.currentTime, g = audio.side[clamp(Math.round(sideNow() / .4 + 2), 0, 4)], f = 820 + Math.random() * 240;
+  asmr.n(g, t + .01, .022, f * 1.7, .021, f, 2.5, .002); asmr.s(g, t + .01, f * .5, .04, .007, f * .4, .003);
+}
+function undoKnock() {                                           // the crack closes: the crack's own knock, run backwards and softly
+  if (!heard()) return; const t = audio.A.currentTime + .012, g = asmr.at(0, 0, -.6, .2); asmr.s(g, t, 150, .14, .018, 190, .008); glass(g, t + .03, 520, .012);
 }
 function glassAir() {
   const A = audio.A; if (!audio.on || A.state !== 'running') return;
   const t = A.currentTime, dtm = Math.min(.1, t - slidAt); slidAt = t;
-  if (t > warmAt && !document.hidden) { if (warmAt) warming(t + .02); warmAt = t + 2 + Math.random() * 4.5; }
   const sp = document.hidden || drag.sun || (drag.on && performance.now() - drag.lt > 120) ? 0 : Math.hypot(view.vx, view.vy), k = Math.sqrt(clamp(sp / 1.4, 0, 1));
   audio.slide[0].g.gain.setTargetAtTime(k * .16, t, .07); audio.slide[0].b.frequency.setTargetAtTime(160 + 120 * k, t, .08);
   if (audio.slide[0].p.pan) audio.slide[0].p.pan.setTargetAtTime(sideNow() * .6, t, .1);
-  slid += sp * dtm; if (slid > .16) { slid = 0; const g = audio.side[clamp(Math.round(sideNow() / .4 + 2), 0, 4)], f = 820 + Math.random() * 240; asmr.n(g, t + .01, .022, f * 1.7, .035, f, 2.5, .002); asmr.s(g, t + .01, f * .5, .04, .012, f * .4, .003); }   // a small tick as the glass passes over the lead
+  if (!drag.on) { if (sp > .02 && drag.lx) leadTick(drag.lx, drag.ly); else slidSh = null; }
 }
 // Phones (iOS above all): Web Audio is silent while the ringer switch is on mute unless the page asks for
 // "playback" audio, and a context only starts, or restarts after the phone sleeps, inside a tap.
@@ -1131,7 +1360,9 @@ function stopRec() {
 // ───────────────────────────────────────────── UI
 const toastEl = $('#toast'), infoEl = $('#info');
 let toastT = 0;
-function toastMsg(html, quick) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), quick ? 1200 : 1900); }
+function toastMsg(html, quick, ms) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms || (quick ? 1200 : 1900)); }
+// a glass colour as a small swatch, with the symbol of the metal that makes it where that is known (Cathedral glass)
+const swatch = (hx, sym) => { const [r, g, b] = hex(hx), l = .3 * r + .59 * g + .11 * b; return `<span class="sw${l > .6 ? ' lt' : ''}" style="background:${hx}">${sym || ''}</span>`; };
 let idleT = 0;
 function wake() {
   document.body.classList.remove('idle'); clearTimeout(idleT);
@@ -1144,31 +1375,39 @@ function closeInfo() { infoEl.classList.remove('open'); infoEl.setAttribute('ari
 const toScreen = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * A, (e.clientY - r.top) / r.height]; };
 const toWorld = e => { const [x, y] = unfold(...toScreen(e)); return [x + view.x, y + view.y]; };
 const snap = v => uq16(q16(v));                              // round to what the share link stores, so links rebuild exactly
+let cracks = 0, saidLead = false, saidMirrors = false, eatTap = null;
 function userStrike(x, y) {
   x = snap(x); y = snap(y);
-  if (shards.length > MAXS - 60) { toastMsg('This part of the window is full · slide to fresh glass, or press N'); return; }
-  const a = { t: 's', x, y, m: SYM, cx: snap(view.x + A / 2), cy: snap(view.y + .5) };
-  const r = strike(x, y, SYM, true, undefined, [a.cx, a.cy]);
-  if (r.n) { actions.push(a); syncURL(); if (navigator.vibrate) navigator.vibrate(14); }
+  if (shards.length > MAXS - 60) { toastMsg('This part is full · slide to fresh glass, or New window in Design', false, 3200); return; }
+  const a = { t: 's', v: 2, x, y, m: SYM, cx: snap(view.x + A / 2), cy: snap(view.y + .5) };
+  const r = strike2(x, y, SYM, true, [a.cx, a.cy]);
+  if (r.n) {
+    actions.push(a); syncURL(); if (navigator.vibrate) navigator.vibrate(14); played('crack');
+    // the idea, said once a visit, on the third crack (the first tap's line belongs to the sound)
+    if (++cracks === 3 && !saidLead && !CLEAN) { saidLead = true; toastMsg('Each crack stops at the lead. One break, one piece: that’s how old windows last.', false, 5200); }
+  }
   strikeSound(r.size, r.n);
   start();
 }
 function userRecolor(x, y) {
   x = snap(x); y = snap(y);
   const s = recolor(x, y, true); if (!s) return;
-  actions.push({ t: 'c', x, y, m: 1 }); syncURL();
+  actions.push({ t: 'c', x, y, m: 1, cx: snap(view.x + A / 2), cy: snap(view.y + .5) }); syncURL();
   glow(clamp(420 * Math.pow(.1 / Math.sqrt(s.area), .35), 240, 700));
   if (navigator.vibrate) navigator.vibrate(12);
+  if (PAL === 'cathedral') { const h = PALETTES.cathedral.glass[pickIdx(PALETTES.cathedral.cum, s.ui)][0], m = METALS[h]; if (m) drag.metal = `${swatch(h, m[2])}${m[0]} · ${m[1]}`; }
 }
-const drag = { on: false, sun: false, down: false, sx: 0, sy: 0, st: 0, held: false, holdT: 0, id: null, lx: 0, ly: 0, lt: 0 };
+const drag = { on: false, sun: false, down: false, sx: 0, sy: 0, st: 0, held: false, holdT: 0, id: null, lx: 0, ly: 0, lt: 0, dist: 0, metal: '' };
 canvas.addEventListener('pointerdown', e => {
   wake();
   if (infoEl.classList.contains('open')) { closeInfo(); return; }
+  if (eatTap === e.pointerId) { eatTap = null; return; }   // this touch closed Design or Menu: it does nothing else
+  if (glide) glide = null;                                 // a finger stops a glide home where it is
   if (audio.A) audio.A.resume();
-  drag.down = true; drag.on = false; drag.sun = false; drag.held = false; drag.id = e.pointerId; drag.sx = drag.lx = e.clientX; drag.sy = drag.ly = e.clientY; drag.st = drag.lt = performance.now();
-  view.vx = view.vy = 0;                                    // catch the glass if it's gliding
+  drag.down = true; drag.on = false; drag.sun = false; drag.held = false; drag.id = e.pointerId; drag.sx = drag.lx = e.clientX; drag.sy = drag.ly = e.clientY; drag.st = drag.lt = performance.now(); drag.dist = 0; drag.metal = '';
+  view.vx = view.vy = 0; slidSh = null;                     // catch the glass if it's gliding
   clearTimeout(drag.holdT);
-  drag.holdT = setTimeout(() => { if (drag.down && !drag.on) { drag.held = true; const [x, y] = toWorld(e); userRecolor(x, y); } }, 480);
+  drag.holdT = setTimeout(() => { if (drag.down && !drag.on) { drag.held = true; const [x, y] = toWorld(e); userRecolor(x, y); } }, 650);   // a slow tap (up to about 0.6 s) still cracks
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
 });
 canvas.addEventListener('pointermove', e => {
@@ -1179,16 +1418,18 @@ canvas.addEventListener('pointermove', e => {
     if (drag.sun) delete sun.ux;
   }
   if (!drag.on) return;
-  if (drag.sun) { const [x, y] = toScreen(e); sun.tx = clamp(x, -.2 * A, 1.2 * A); sun.ty = clamp(y, -.25, 1.2); sun.hold = 30; sun.user = true; return; }
+  if (drag.sun) { const [x, y] = toScreen(e); sun.tx = clamp(x, -.2 * A, 1.2 * A); sun.ty = clamp(y, -.25, 1.2); sun.hold = 30; sun.user = true; if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 60) played('light'); return; }
   const r = canvas.getBoundingClientRect(), dx = (e.clientX - drag.lx) / r.height, dy = (e.clientY - drag.ly) / r.height, t = performance.now(), dtm = Math.max(t - drag.lt, 1) / 1000;
   view.x -= dx; view.y -= dy;                               // drag the glass with your finger
+  drag.dist += Math.hypot(dx, dy); if (drag.dist > Math.min(A, 1) / 3) played('turn');   // about a third of the screen's short side
   const k = clamp(dtm / .05, 0, 1); view.vx = lerp(view.vx, -dx / dtm, k); view.vy = lerp(view.vy, -dy / dtm, k);
-  drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = t;
+  drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = t; leadTick(e.clientX, e.clientY);
 });
 const endPointer = e => {
   if (!drag.down || e.pointerId !== drag.id) return;
   clearTimeout(drag.holdT); drag.down = false; canvas.classList.remove('drag');
   if (e.type === 'pointerup' && !drag.on && !drag.held && performance.now() - drag.st < 700) { const [x, y] = toWorld(e); userStrike(x, y); }
+  if (drag.held && drag.metal) { toastMsg(drag.metal, false, 2600); drag.metal = ''; }   // what made that colour, once the finger is off the glass
   if (drag.on && !drag.sun) {
     if (performance.now() - drag.lt > 90) view.vx = view.vy = 0;   // held still before letting go: no glide
     const sp = Math.hypot(view.vx, view.vy); if (sp > 3) { view.vx *= 3 / sp; view.vy *= 3 / sp; }
@@ -1220,11 +1461,12 @@ function setPalette(k, quiet) {
   const old = PAL, [ox, oy] = [sun.x + view.x, sun.y + view.y];
   for (const s of shards) { s.prgb = colOf(s, old); s.born = now; s.ix = ox; s.iy = oy; }
   PAL = k; dirty = true; syncURL();
-  if (!quiet) toastMsg(`${PALETTES[k].name}`);
+  if (!quiet) { const P = PALETTES[k], fact = { opal: 'milky window glass, patented in 1880', sea: 'bottle glass frosted by years of waves' }[k];
+    toastMsg(`<span class="pal">${P.name}${fact ? ' · ' + fact : ''}<span class="sws">${P.glass.map(g => swatch(g[0], k === 'cathedral' && METALS[g[0]] ? METALS[g[0]][2] : '')).join('')}</span></span>`, false, 2800); }
   stroke();
 }
 const cyclePalette = () => setPalette(PAL_ORDER[(PAL_ORDER.indexOf(PAL) + 1) % PAL_ORDER.length]);
-function setTime(k, quiet) { if (!TIMES[k]) return; TIME = k; syncURL(); if (!quiet) toastMsg(TIMES[k].name); }
+function setTime(k, quiet) { if (!TIMES[k]) return; TIME = k; syncURL(); if (!quiet) { toastMsg(TIMES[k].name); played('light'); } }
 const cycleTime = () => setTime(TIME_ORDER[(TIME_ORDER.indexOf(TIME) + 1) % TIME_ORDER.length]);
 function setSym(n, quiet) {
   SYM = n; $('#symBadge').textContent = n > 1 ? n : ''; $('#bSym').setAttribute('aria-pressed', n > 1); syncURL();
@@ -1233,33 +1475,55 @@ function setSym(n, quiet) {
 const cycleSym = () => setSym(SYMS[(SYMS.indexOf(SYM) + 1) % SYMS.length]);
 function setRays(on) { RAYS = on; $('#bRays').setAttribute('aria-pressed', on); toastMsg(on ? 'Light rays on' : 'Light rays off', true); }
 function setLayout(k, quiet) {
-  LAYOUT = k; actions = []; $('#bRose').setAttribute('aria-pressed', k === 'rose'); view.x = view.y = view.vx = view.vy = 0;
+  LAYOUT = k; actions = []; $('#bRose').setAttribute('aria-pressed', k === 'rose'); view.x = view.y = view.vx = view.vy = 0; home0.x = home0.y = 0; glide = null;
   if (k === 'rose' && SYM === 1) setSym(A > 1.15 ? 8 : 6, true); else if (k !== 'rose' && SYM > 1) setSym(1, true);
   rebuild(); flashAll(); syncURL();
-  if (!quiet) toastMsg(k === 'rose' ? 'Rose window' : k === 'blank' ? 'One clear pane · tap it to crack it' : 'Shattered pane');
+  if (!quiet) { toastMsg(k === 'rose' ? 'Rose window' : k === 'blank' ? 'One clear pane · tap it to crack it' : 'Shattered pane'); stroke(false); if (k === 'rose') played('rose'); }
 }
 function flashAll() { gather(); for (const s of shards) { s.prgb = [.02, .02, .02]; s.born = now - .3; s.ix = view.x + A / 2; s.iy = view.y + .5; } dirty = true; }
 function setKaleido(n, quiet) {
   if (n && !glOK) { toastMsg('The kaleidoscope needs WebGL 2'); return; }
   KAL = n; $('#kalBadge').textContent = n || ''; $('#bKal').setAttribute('aria-pressed', n > 0); syncURL();
-  if (!quiet) toastMsg(n ? `Kaleidoscope ×${n} · slide the glass to turn the pattern` : 'Kaleidoscope off');
+  // the first time a visit, the number is an angle: two mirrors 360/n degrees apart, which you can try at home
+  if (!quiet) { if (n && !saidMirrors && !CLEAN) { saidMirrors = true; toastMsg(`×${n}: like two mirrors ${360 / n}° apart. Stand two mirrors like a book with a toy between them, and close them: more copies.`, false, 6000); } else toastMsg(n ? `Kaleidoscope ×${n} · drag to turn the pattern` : 'Kaleidoscope off'); }
   if (!quiet) beads();
 }
 const cycleKal = () => setKaleido(KALS[(KALS.indexOf(KAL) + 1) % KALS.length]);
-function newWindow() { SEED = 1 + (Math.random() * 46655 | 0); setLayout(LAYOUT === 'blank' ? 'shatter' : LAYOUT, true); toastMsg(LAYOUT === 'rose' ? 'A new rose window' : 'A new window'); stroke(false); beads(9); }
-function undo() {
-  if (!actions.length) { toastMsg('Nothing to undo', true); return; }
-  actions.pop(); rebuild(); syncURL(); toastMsg('Undone', true);
+function newWindow() { SEED = 1 + (Math.random() * 46655 | 0); setLayout(LAYOUT === 'blank' ? 'shatter' : LAYOUT, true); toastMsg(LAYOUT === 'rose' ? 'A new rose window' : 'A new window'); stroke(false); }
+// your glass: where you last cracked or recoloured it (or where the window opened), as the view that showed it
+const home0 = { x: view.x, y: view.y };
+function actView(a) { if (!a) return null; if (a.cx || a.cy) return [a.cx - A / 2, a.cy - .5]; return [a.x - A / 2, a.y - .5]; }
+function homeView() { for (let i = actions.length - 1; i >= 0; i--) { const v = actView(actions[i]); if (v) return v; } return [home0.x, home0.y]; }
+const awayFromHome = () => { const [hx, hy] = homeView(); return Math.hypot(view.x - hx, view.y - hy); };
+function glideTo(x, y, then) { const d = Math.hypot(view.x - x, view.y - y); glide = { fx: view.x, fy: view.y, tx: x, ty: y, t: 0, d: clamp(.35 + d * .25, .45, .8), then }; }
+function goHome() {
+  const [hx, hy] = homeView();
+  if (Math.hypot(view.x - hx, view.y - hy) < .02) { toastMsg('This is your glass', true); return; }
+  glideTo(hx, hy);
 }
+function crackSeen(a) {                                    // is the glass this action changed on screen now?
+  const v = actView(a); if (!v) return true;
+  if (KAL && glOK) return Math.hypot(view.x - v[0], view.y - v[1]) < .02;   // in the kaleidoscope only the view it was made in shows the same wedge
+  const m = .04; return a.x > view.x + m && a.x < view.x + A - m && a.y > view.y + m && a.y < view.y + 1 - m;
+}
+function undo() {
+  if (glide && glide.undo) return;                         // already on its way to the crack
+  if (!actions.length) { toastMsg('Nothing to undo', true); return; }
+  const a = actions[actions.length - 1];
+  if (!crackSeen(a)) { const v = actView(a); glideTo(v[0], v[1], () => { if (actions[actions.length - 1] === a) doUndo(); }); glide.undo = true; return; }   // go and look at it first
+  doUndo();
+}
+function doUndo() { actions.pop(); rebuild(); syncURL(); toastMsg('Undone', true); undoKnock(); }
 function strikeSomewhere() {
   const r = Math.random, [x, y] = unfold(A * (.12 + .76 * r()), .12 + .76 * r());
   userStrike(x + view.x, y + view.y);
 }
 function fullscreen() { if (!document.fullscreenElement) (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => {})).call(document.documentElement); else document.exitFullscreen(); }
 // Tilt a phone to move the light. On by default on phones: it switches on as soon as motion readings arrive
-// (Android sends them freely); iOS sends none until a page asks from a tap, so then it asks on the first tap.
-// The dock button turns it off and on.
-const tilt = { on: false, x0: null, y0: null, asked: false, auto: true, seen: false };
+// (Android sends them freely). iOS sends none until a page asks from a tap, and asks with a system alert: so it is asked
+// only from a tap the visitor chooses, the goal line's Allow tilt or the menu's Tilt item, never from a tap on the glass
+// (18 Dec 2026). If it is refused, Time of day changes the light instead.
+const tilt = { on: false, x0: null, y0: null, asked: false, auto: true, seen: false, refused: false };
 const canTilt = 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches;
 const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
 function tiltAxes(e) {                                     // beta/gamma turned into screen x/y for the way the phone is held
@@ -1281,10 +1545,12 @@ function onTilt(e) {
 function setTilt(on, quiet) {
   tilt.on = on; tilt.auto = on; tilt.x0 = null; if (!on) sun.tiltX = sun.tiltY = 0;
   $('#bTilt').setAttribute('aria-pressed', on); if (!quiet) toastMsg(on ? 'Tilt your phone to move the light' : 'Tilt off');
+  try { if (PLAY.cur && PLAY.cur.id === 'light') glLine(); } catch (e) {}
 }
 async function askTilt() {
   tilt.asked = true;
-  try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') { toastMsg('Motion access was declined'); return false; } } catch (e) { toastMsg('Motion access isn’t available'); return false; }
+  const no = m => { tilt.refused = true; if (PLAY.cur && PLAY.cur.id === 'light') glLine(); else toastMsg(m + ' · Time of day in Design changes the light', false, 3200); return false; };
+  try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') return no('Motion access was declined'); } catch (e) { return no('Motion access isn’t available'); }
   return true;
 }
 async function toggleTilt() {
@@ -1292,14 +1558,10 @@ async function toggleTilt() {
   setTilt(!tilt.on);
 }
 if (canTilt) {
-  $('#title .hint').lastChild.textContent = 'Tap to crack the glass · drag to turn the pattern · tilt to move the light';
+  $('#title .hint').lastChild.textContent = 'Tap to crack · drag to turn the pattern · tilt to move the light';
   $('#bTilt').hidden = false; $('#bFull').hidden = !document.documentElement.requestFullscreen;
   window.addEventListener('deviceorientation', onTilt);
   addEventListener('orientationchange', () => { tilt.x0 = null; });
-  if (needsAsk) addEventListener('pointerup', async e => {  // no readings yet (iOS): ask on the first tap anywhere but the tilt button
-    if (tilt.asked || tilt.seen || tilt.on || !tilt.auto || e.pointerType === 'mouse' || e.target.closest('#bTilt')) return;
-    if (await askTilt()) setTilt(true);
-  });
 }
 
 $('#bPal').onclick = cyclePalette; $('#bTime').onclick = cycleTime; $('#bSym').onclick = cycleSym; $('#bRays').onclick = () => setRays(!RAYS);
@@ -1308,12 +1570,13 @@ $('#bRose').onclick = () => setLayout(LAYOUT === 'rose' ? 'shatter' : 'rose'); $
 { // the corner menus: one open at a time, shut by touching anything else, faint while a finger is on the art
   const cs = [...document.querySelectorAll('.cor')], down = new Set(), opener = c => c.querySelector('[aria-expanded]'), pop = (c, on) => { c.classList.toggle('open', on); const b = opener(c); if (b) b.setAttribute('aria-expanded', on); }, shut = () => cs.forEach(c => pop(c, false));
   for (const c of cs) { const b = opener(c); if (b) b.addEventListener('click', () => { const on = !c.classList.contains('open'); shut(); pop(c, on); start(); wake(); }); for (const x of c.querySelectorAll('[data-x]')) x.addEventListener('click', shut); }
-  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.cor')) shut(); if (e.target.tagName === 'CANVAS' && e.pointerType !== 'mouse') { down.add(e.pointerId); document.body.classList.add('touch'); } }, true);
+  addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('.cor')) { if (e.target === canvas && cs.some(c => c.classList.contains('open'))) eatTap = e.pointerId; shut(); } if (e.target.tagName === 'CANVAS' && e.pointerType !== 'mouse') { down.add(e.pointerId); document.body.classList.add('touch'); } }, true);
   const up = e => { down.delete(e.pointerId); if (!down.size) document.body.classList.remove('touch'); }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); document.addEventListener('visibilitychange', () => { down.clear(); document.body.classList.remove('touch'); });
   addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
 }
 $('#bSound').onclick = () => toggleSound(!soundPref); $('#bPhoto').onclick = photo; $('#bRec').onclick = startRec;
 $('#bInfo').onclick = () => infoEl.classList.contains('open') ? closeInfo() : openInfo(); $('#bFull').onclick = fullscreen; $('#bTilt').onclick = toggleTilt;
+$('#bHome').onclick = goHome; $('#bHome2').onclick = goHome;
 $('#info .close').onclick = closeInfo; $('#iLink').onclick = shareLink; $('#iClear').onclick = () => { closeInfo(); setLayout('blank'); };
 for (const b of document.querySelectorAll('.cor button')) b.addEventListener('click', () => { start(); wake(); });
 window.addEventListener('keydown', e => {
@@ -1325,11 +1588,12 @@ window.addEventListener('keydown', e => {
   else if (k === 'c') cyclePalette(); else if (k === 't') cycleTime(); else if (k === 'm') cycleSym(); else if (k === 'g') setRays(!RAYS);
   else if (k === 'l') setLayout(LAYOUT === 'rose' ? 'shatter' : 'rose'); else if (k === 'n') newWindow(); else if (k === 'z') undo(); else if (k === 'x') setLayout('blank');
   else if (k === 's') toggleSound(!soundPref); else if (k === 'p') photo(); else if (k === 'r') startRec(); else if (k === 'i') infoEl.classList.contains('open') ? closeInfo() : openInfo();
-  else if (k === 'k') cycleKal(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') closeInfo();
+  else if (k === '0') goHome(); else if (k === 'k') cycleKal(); else if (k === 'f') fullscreen(); else if (k === 'h') document.body.classList.toggle('clean'); else if (k === 'escape') closeInfo();
   else return;
   start(); wake();
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (audio.A) document.hidden ? audio.A.suspend() : audio.on && audio.A.resume(); });
+addEventListener('pageshow', () => { last = performance.now(); if (audio.A && audio.on && !document.hidden) audio.A.resume().catch(() => {}); });   // back from the history cache: sound returns too
 
 // Sound is on by default. Browsers only let a page make sound after a tap, click or key press, so it starts with the
 // first one; muting is remembered for every Dailies piece.
@@ -1365,6 +1629,112 @@ document.addEventListener('keydown', e => {
 });
 function stampDater() { const d = document.querySelector('#title .dater'); if (!d) return; d.classList.remove('thump'); void d.offsetWidth; d.classList.add('thump'); }
 
+// ───────────────────────────────────────────── a light goal line (18 Dec 2026)
+// Shards stays a toy: one verb-first line bottom left says what to try next, the thing to touch glows straight away, and a
+// gold fingertip shows the move once. Four goals, then free play. The line hides while a finger is on the glass or a panel
+// is open, never sits over the middle of the window, and is never shown in ?embed or ?clean. Goals done are kept on this
+// device only (dailies.shards.goals.v1), so a returning visitor goes on from where they were.
+const glEl = $('#gl'), glH = $('#glH'), glN = $('#glN'), glChips = $('#glChips'), glNote = $('#glNote'), gRing = $('#gRing'), gTip = $('#gTip'), bHome = $('#bHome');
+const GKEY = 'dailies.shards.goals.v1';
+const GOALS = [
+  { id: 'crack', h: 'Tap the glass to crack it', tip: 'tap' },
+  { id: 'turn', h: 'Drag the glass to turn the pattern', tip: 'drag' },
+  { id: 'rose', h: 'Build a rose window: tap Design, then Rose window', el: () => designBtn('#bRose'), tip: 'tap' },
+  { id: 'light', h: '', tip: 'tap' },                      // the words depend on the device: see lightGoal()
+];
+const PLAY = { done: new Set(), cur: null, tipped: new Set(), tipT: 0, glowEl: null, freeT: 0, gone: false, lightT: 0 };
+try { const v = JSON.parse(localStorage.getItem(GKEY) || '[]'); if (Array.isArray(v)) for (const id of v) if (GOALS.some(g => g.id === id)) PLAY.done.add(id); } catch (e) {}
+const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none');
+const designOpen = () => $('#cL').classList.contains('open');
+function designBtn(sel) { const t = $('#bTools'); return vis(t) && !designOpen() ? '#bTools' : sel; }   // on a phone, Design first, then the item inside it
+function played(id) {
+  try {
+    if (CLEAN || !GOALS.some(g => g.id === id) || PLAY.done.has(id)) return;
+    PLAY.done.add(id); try { localStorage.setItem(GKEY, JSON.stringify([...PLAY.done])); } catch (e) {}
+    if (PLAY.cur && PLAY.cur.id === id && navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
+    glLine();
+  } catch (e) {}
+}
+const nextGoal = () => GOALS.find(g => !PLAY.done.has(g.id)) || null;
+function glUnglow() { if (PLAY.glowEl) PLAY.glowEl.classList.remove('gglow'); PLAY.glowEl = null; }
+// Goal 4 has four forms: iPhone before asking (an Allow tilt chip), tilt on (just tilt), no tilt (Time of day), and a computer (Shift-drag or Time of day)
+function lightGoal() {
+  if (!canTilt) return { h: 'Move the light: Shift-drag the sun, or tap Time of day', el: () => '#bTime' };
+  if (tilt.refused || (!needsAsk && !tilt.seen && PLAY.lightT > 5)) return { h: 'No tilt? Tap Design, then Time of day, to change the light', el: () => designBtn('#bTime') };
+  if (needsAsk && !tilt.on) return { h: 'Tilt your phone to move the light', chip: true };
+  return { h: 'Tilt your phone to move the light' };
+}
+function glLine() {
+  if (CLEAN || PLAY.gone) return;
+  const g = nextGoal(); PLAY.cur = g; glUnglow(); glChips.innerHTML = ''; glNote.hidden = true;
+  if (!g) {                                                // all four done: free play, said once, then the line steps away
+    glEl.classList.add('free'); glH.textContent = 'Make it yours · Save a photo is in the Menu'; glN.textContent = '';
+    if (!PLAY.freeT) PLAY.freeT = setTimeout(() => { PLAY.gone = true; glEl.classList.add('gone'); placeRing(gRing, null); }, 4000);
+    return;
+  }
+  glEl.classList.remove('free');
+  let h = g.h;
+  if (g.id === 'light') {
+    const L = lightGoal(); h = L.h; g.el = L.el;
+    if (L.chip) { glChips.innerHTML = '<button class="qc go" id="glTilt">Allow tilt</button>'; glNote.textContent = 'Not now: Time of day in Design'; glNote.hidden = false; }
+  }
+  glH.textContent = h; glN.innerHTML = `<b>${PLAY.done.size + 1}</b> of ${GOALS.length}`;
+  PLAY.tipT = 1.2;
+}
+glChips.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); wake();
+  if (b.id === 'glTilt') { if (await askTilt()) { setTilt(true); glLine(); } }   // a tap the visitor chose: the only place (with the menu) that asks
+});
+// where the current goal is on screen: a button, or a spot on the glass away from the middle
+function goalTarget(g) {
+  if (!g) return null;
+  if (g.id === 'crack') { const r = canvas.getBoundingClientRect(), x = r.left + r.width * (A < 1 ? .72 : .66), y = r.top + r.height * (A < 1 ? .3 : .32); return { x, y, d: 58 }; }
+  if (g.id === 'turn') { const r = canvas.getBoundingClientRect(), y = r.top + r.height * (A < 1 ? .62 : .6); return { x: r.left + r.width * .3, y, x2: r.left + r.width * .72, y2: y, d: 0 }; }
+  const sel = typeof g.el === 'function' ? g.el() : g.el, el = sel && $(sel); if (!el || !vis(el)) return null;
+  if (PLAY.glowEl !== el) { glUnglow(); el.classList.add('gglow'); PLAY.glowEl = el; }
+  const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: 0, el };
+}
+const hiddenNow = () => !document.body.classList.contains('started') || document.body.classList.contains('clean') || drag.down || document.body.classList.contains('touch') || document.querySelector('.cor.open,#info.open');
+function placeRing(el, t) { if (!t || !t.d) { el.classList.remove('on'); return; } el.style.transform = `translate(${t.x - t.d / 2}px,${t.y - t.d / 2}px)`; el.style.width = el.style.height = t.d + 'px'; el.classList.add('on'); }
+let homeOn = false;
+function playTick(dt) {
+  // My glass: shown beside Menu once the glass has slid more than half a screen from your last crack
+  const away = !CLEAN && !glide && awayFromHome() > .5; if (away !== homeOn) { homeOn = away; bHome.hidden = !away; }
+  if (CLEAN || PLAY.gone) return;
+  const hide = !!hiddenNow(); glEl.classList.toggle('away', hide);
+  const g = PLAY.cur;
+  if (g && g.id === 'light' && canTilt) {
+    PLAY.lightT += dt;
+    if (!needsAsk && !tilt.seen && PLAY.lightT > 5 && !PLAY.lightSwap) { PLAY.lightSwap = true; glLine(); }   // no readings arrive: offer Time of day
+    if (tilt.on && Math.abs(sun.tiltX) + Math.abs(sun.tiltY) > .35) played('light');
+  }
+  // with Design open, the next button inside it still glows (the line itself steps out of the way)
+  if (hide && g && g.el && designOpen() && !document.querySelector('#cR.open,#info.open')) { goalTarget(g); placeRing(gRing, null); return; }
+  const t = hide ? null : goalTarget(g);
+  placeRing(gRing, t && t.d ? t : null);
+  if (hide && g && g.el) glUnglow();
+  if (!g || !t || hide) return;
+  // the fingertip, once for each goal: it presses (or drags) where the goal is, then fades
+  if (!PLAY.tipped.has(g.id)) { PLAY.tipT -= dt; if (PLAY.tipT <= 0) { PLAY.tipped.add(g.id); showTip(t, g.tip); } }
+}
+function showTip(t, how) {
+  clearTimeout(showTip.t); if (showTip.a) showTip.a.cancel();
+  gTip.classList.remove('on', 'tap'); void gTip.offsetWidth;
+  if (how === 'drag' && gTip.animate) {
+    gTip.style.opacity = 0;
+    showTip.a = gTip.animate([
+      { transform: `translate(${t.x}px,${t.y}px) scale(1.4)`, opacity: 0 },
+      { transform: `translate(${t.x}px,${t.y}px) scale(.85)`, opacity: .95, offset: .2 },
+      { transform: `translate(${t.x2}px,${t.y2}px) scale(.85)`, opacity: .95, offset: .75 },
+      { transform: `translate(${t.x2}px,${t.y2}px) scale(1.2)`, opacity: 0 }], { duration: 2200, easing: 'ease-in-out' });
+    return;
+  }
+  gTip.style.opacity = ''; gTip.style.transform = `translate(${t.x}px,${t.y}px)`; gTip.classList.add('on', 'tap');
+  showTip.t = setTimeout(() => gTip.classList.remove('on', 'tap'), 1700);
+}
+if (CLEAN) { glEl.hidden = true; bHome.hidden = true; }
+if (!nextGoal()) { PLAY.gone = true; glEl.classList.add('gone'); }   // a returning visitor who has done all four: free play from the start
+glLine();
 // ───────────────────────────────────────────── boot
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
 canvas.addEventListener('webglcontextrestored', () => { progs = {}; fb = {}; glOK = initGL(); if (glOK) { sizeGL(); dirty = true; } });
@@ -1385,7 +1755,7 @@ requestAnimationFrame(t => { last = t; frame(t); });
 wake();
 
 window.__shards = {
-  get W() { return W; }, get H() { return H; }, get A() { return A; }, perf, get count() { return shards.length; },
+  get W() { return W; }, get H() { return H; }, get A() { return A; }, perf, get count() { return shards.length; }, get shards() { return shards; }, get actions() { return actions; },
   strike: (u, v, m = 1) => userStrike(u * A, v), recolor: (u, v) => userRecolor(u * A, v), setPalette, setTime, setSym, setRays, setLayout, newWindow, undo,
   sun: (u, v) => { sun.ux = u; sun.uy = v; sun.x = sun.tx = u * A; sun.y = sun.ty = v; sun.hold = 1e9; },
   get gl() { return glOK; }, get half() { return HALF; }, get now() { return now; }, get total() { let n = 0; for (const c of chunks.values()) n += c.list.length; return n; }, rebuild: () => { rebuild(); gather(); }, view, shareURL, photo, stampDater,
