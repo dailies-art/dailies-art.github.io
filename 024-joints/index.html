@@ -1496,7 +1496,7 @@ return ids.map(id=>[id,Q[id]?Q[id][0]:.5,Math.random()]).sort((a,b)=>a[1]-b[1]||
 function quizSeen(id){let n=0;for(let y=H*.12;y<H*.9;y+=H/30)for(let x=W*.1;x<W*.9;x+=W/16)if(QH.at(x,y)==id&&++n>2)return true;return false;}
 function quizStart(){if(!LSN)return;if(WATCH)watchOff();starT=0;document.body.classList.remove('starring','done');sayEl.classList.remove('off');closeList();unname();QUIZ={pool:quizPool(),n:0,of:6,right:0,id:0,tries:0,miss:[]};document.body.classList.add('quiz');bead(null);if(SC[ST.i]||trans)enter(9);quizNext();}
 async function quizNext(){const Z=QUIZ;if(!Z)return;unname();Z.id=0;if(Z.n>=Z.of||!Z.pool.length)return quizEnd();const n=++Z.n,on=()=>QUIZ===Z&&Z.n===n;Z.tries=0;
-const ask=id=>{say('Find '+qName(id),`Question ${n} of ${Z.of}. Tap it when you see it.`,{g:'tap'});QH.todo((n-1)/Z.of,`${n} of ${Z.of}`);};
+const ask=id=>{say('Find '+qName(id),`Question ${n} of ${Z.of}. Tap it where you see it.`,{g:'tap'});QH.todo((n-1)/Z.of,`${n} of ${Z.of}`);};
 while(Z.pool.length){const id=Z.pool.shift();ask(id);for(let w=0;w<50&&(trans||starT);w++){await wait1(100);if(!on())return;}ask(id);
 if(held())homeView();const v=VIEWOF(id);if(v&&(LAY!==v||!inView(id)))freeView(v,1);Z.id=id;
 for(let k=0;k<5;k++){await wait1(500);if(!on()||Z.id!==id||Z.tries||quizSeen(id))return;}Z.id=0;}
