@@ -285,7 +285,7 @@ body.idle #dock{opacity:.4;transition:opacity .7s}}
 @media (prefers-reduced-motion:reduce){
 #bGo,#say svg *{animation:none!important}}
 #cW{display:none;left:max(16px,env(safe-area-inset-left));flex-direction:row}
-body.watch #cW{display:flex}
+body.watch #cW{display:flex}body.watch #say p:not(:empty){display:block}#say p:empty,body.watch #bWhy{display:none!important}@media (min-width:821px){body.watch #say{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 78px)!important}}
 body.watch #cL,body.watch #cP,body.watch #bGo{display:none!important}
 #bHold .pl{display:none}
 #bHold.on .pl{display:block;fill:currentColor}
@@ -733,8 +733,9 @@ try{localStorage.setItem('dailies-sound',on?'on':'off');}catch(e){}
 soundPref=on;bedLevels();$('#bSound').setAttribute('aria-pressed',on);$('#bSound .x').style.display=on?'none':'';$('#bSound .w').style.display=on?'':'none';if(msg!==false)toastMsg(on?'Sound on · best with headphones':'Sound off');
 }
 let WATCH=null,SAID=null,lockW=null;const GH={x:0,y:0,a:0,d:0};
+const asWatched=(a,b)=>{const up=s=>s&&s[0].toUpperCase()+s.slice(1);return[/^Yes[,:.] ./.test(a)?up(a.slice(5)):a,typeof b==='string'?up(b.replace(/^(?:You guessed it[.:] |You were right[.:] |Yes[,:.] |You said [^.]*\. )+/,'')):b];};
 function told(h,p,o){
-SAID=[h,p,o];if(!WATCH)return[h,p,o];const T=TOLD[h]||[],a=T[0]||h,b=T[1]||p,k=h+p;if(WATCH.k!==k){WATCH.k=k;WATCH.t=0;WATCH.a=0;WATCH.quick=false;const n=(a+' '+b).replace(/<[^>]*>/g,'').split(/\s+/).length;WATCH.need=T[2]??clamp(n/3.1+(o.btn?2.2:1),3.4,15);}return[a,b,{...o,g:undefined}];
+SAID=[h,p,o];if(!WATCH)return[h,p,o];const T=TOLD[h]||[],a=T[0]||h,b=T[1]||p,k=h+p;if(WATCH.k!==k){WATCH.k=k;WATCH.t=0;WATCH.a=0;WATCH.quick=false;const n=(a+' '+b).replace(/<[^>]*>/g,'').split(/\s+/).length;WATCH.need=T[2]??clamp(n/3.1+(o.btn?2.2:1),3.4,15);}return[...asWatched(a,b),{...o,g:undefined}];
 }
 function keepAwake(on){if(lockW){lockW.release().catch(()=>{});lockW=null;}if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(WATCH&&!WATCH.hold)lockW=l;else l.release();}).catch(()=>{});}
 function watchUI(){const on=!!WATCH,h=on&&WATCH.hold;document.body.classList.toggle('watch',on);$('#bWatch').setAttribute('aria-pressed',on);$('#bWatch span').textContent=on?'Play it myself':'Just watch';$('#bHold').classList.toggle('on',h);$('#bHold span').textContent=h?'Play':'Pause';$('#bHold').setAttribute('aria-label',h?'Go on':'Pause');}

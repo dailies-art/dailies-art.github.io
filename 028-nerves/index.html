@@ -188,7 +188,7 @@ body.touch .cor{opacity:.22;pointer-events:none}body:not(.started) #hud,body:not
 @media (max-width:410px){#todo{gap:5px 4px}#todo span{font-size:11.5px;gap:4px;padding:5px 7px 5px 5px}#todo span::before{width:10px;height:10px}}
 @media (prefers-reduced-motion:reduce){#bGo,#say svg *{animation:none!important}}
 /* just watch */
-#cW{display:none;left:max(16px,env(safe-area-inset-left));flex-direction:row}body.watch #cW{display:flex}body.watch #cL,body.watch #cP,body.watch #bGo,body.watch #bTap,body.watch #bTurn{display:none!important}
+#cW{display:none;left:max(16px,env(safe-area-inset-left));flex-direction:row}body.watch #cW{display:flex}body.watch #say p:not(:empty){display:block}#say p:empty,body.watch #bWhy{display:none!important}body.watch #cL,body.watch #cP,body.watch #bGo,body.watch #bTap,body.watch #bTurn{display:none!important}
 #bHold .pl{display:none}#bHold.on .pl{display:block;fill:currentColor}#bHold.on .ps{display:none}#bHold.on{background:#ffd88a;color:#2a1c04}#bNext{position:relative;overflow:hidden}#bNext::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffd88a;transform-origin:0 0;transform:scaleX(var(--k,0))}
 #bSee,.see{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:flex;width:max-content;align-items:center;gap:7px;min-height:44px;margin-top:8px;padding:0 17px 0 12px;border-radius:999px;font-size:14px;font-weight:500;color:#f4e6d6;background:rgba(12,20,28,.6);box-shadow:inset 0 0 0 1px rgba(255,236,214,.34);text-shadow:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #bSee svg,.see svg{width:17px;height:17px;fill:currentColor}#bSee:focus-visible,.see:focus-visible{outline:2px solid var(--warm);outline-offset:2px}body:not(.first) #bSee,body.started .see,body.clean .see{display:none}@media (max-width:560px){#cW{left:12px}}
@@ -1079,8 +1079,10 @@ function trailT(L, t0, t1, t, col, sz, off) { if (t < t0) return; const u = L.L 
 // ───────────────────────────────────────────── just watch: the whole lesson by itself, at a reading pace
 // The words stay up long enough to read, then a fingertip does the step, then it goes on. Each piece brings TOLD (the words as a story instead of instructions), act() and finger().
 let WATCH = null, SAID = null, lockW = null; const GH = { x: 0, y: 0, a: 0, d: 0 };
+// nobody has guessed or answered in Just watch: the answer stands there without "Yes" or "You guessed it"
+const asWatched = (a, b) => { const up = s => s && s[0].toUpperCase() + s.slice(1); return [/^Yes[,:.] ./.test(a) ? up(a.slice(5)) : a, typeof b === 'string' ? up(b.replace(/^(?:You guessed it[.:] |You were right[.:] |Yes[,:.] |You said [^.]*\. )+/, '')) : b]; };
 function told(h, p, o) {                                                  // every say() comes through here
-  SAID = [h, p, o]; if (!WATCH) return [h, p, o]; const T = TOLD[h] || [], a = T[0] || h, b = T[1] || p, k = h + p; if (WATCH.k !== k) { WATCH.k = k; WATCH.t = 0; WATCH.a = 0; WATCH.quick = false; const n = (a + ' ' + b).replace(/<[^>]*>/g, '').split(/\s+/).length; WATCH.need = T[2] ?? clamp(n / 3.1 + (o.btn ? 2.2 : 1), 3.4, 15); } return [a, b, { ...o, g: undefined }];
+  SAID = [h, p, o]; if (!WATCH) return [h, p, o]; const T = TOLD[h] || [], a = T[0] || h, b = T[1] || p, k = h + p; if (WATCH.k !== k) { WATCH.k = k; WATCH.t = 0; WATCH.a = 0; WATCH.quick = false; const n = (a + ' ' + b).replace(/<[^>]*>/g, '').split(/\s+/).length; WATCH.need = T[2] ?? clamp(n / 3.1 + (o.btn ? 2.2 : 1), 3.4, 15); } return [...asWatched(a, b), { ...o, g: undefined }];
 }
 function keepAwake(on) { if (lockW) { lockW.release().catch(() => {}); lockW = null; } if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (WATCH && !WATCH.hold) lockW = l; else l.release(); }).catch(() => {}); }
 function watchUI() { const on = !!WATCH, h = on && WATCH.hold; document.body.classList.toggle('watch', on); $('#bWatch').setAttribute('aria-pressed', on); $('#bWatch span').textContent = on ? 'Play it myself' : 'Just watch'; $('#bHold').classList.toggle('on', h); $('#bHold span').textContent = h ? 'Play' : 'Pause'; $('#bHold').setAttribute('aria-label', h ? 'Go on' : 'Pause'); }
@@ -1103,7 +1105,7 @@ const TOLD = {
   'Swipe along the arm nerve to the fingertip': ['From the neck to a fingertip', 'This nerve leaves the cord in the neck, at <b>C7</b>. Follow it down the arm to the tip of the middle finger.'],
   'Choose what happens first': ['Your hand touches a hot mug', 'It’s plain tea, just made. What happens first: do you feel “hot”, or does your hand move? Make your own guess, then watch.'],
   'Tap the mug': ['A hot mug', 'The hand takes hold of a mug of tea, just made. This is one second, at real speed.'],
-  'Drag through the second': null,
+  'Drag through the second': ['One second, slowed down'],
   'Tap anywhere when the mug glows': ['A race with your cord', 'When you play, you tap as soon as the mug glows, and you race the hand. Nobody taps here, so a stand-in time is shown.'],
   'Swipe along the nerve to the fingertip': ['From the neck to a fingertip', 'This nerve leaves the cord in the neck, at <b>C7</b>. Follow it down the arm to the tip of the middle finger.'],
   'Tap the skin anywhere': ['A map on the skin', 'Each patch of your skin belongs to one pair of spinal nerves. Watch four places being touched, and their nerves light up all the way to the cord.'],
@@ -1393,7 +1395,7 @@ const SC = [
     guessed(g) { if (ST.st !== -1) return; JN.guess = WATCH ? -1 : g; ST.st = 0; ST.t = 0; say('Tap the mug', (g === 0 ? '“Hot” first, you said. Let’s see. ' : g === 1 ? 'The hand first, you said. Let’s see. ' : 'Let’s see. ') + 'Tap the mug, and the hand takes hold of it, at real speed: one second.', { g: 'tap', show: 1 }); },
     mugAt: () => V3.add(MUG.c, [0, 13, 0]),
     touch() { if (ST.st !== 0) return; ST.st = 1; ST.t = 0; noMode(); HOT.ls = -1; HOT.t = 0; HOT.play = 1.6; HOT.rest = 0; say('Watch: one second', 'At real speed.', { show: 1 }); },
-    slow() { ST.st = 2; ST.t = 0; SEC.u = 0; HOT.t = HOT.ls = -1; HOT.play = 0; HOT.rest = 1; slideOn(true); slideShow(); say('Drag through the second', 'The same second, slowed down. Drag the clock, and follow the spark from the fingertip.', { show: 1 }); },
+    slow() { ST.st = 2; ST.t = 0; SEC.u = 0; HOT.t = HOT.ls = -1; HOT.play = 0; HOT.rest = 1; slideOn(true); slideShow(); say('Drag through the second', 'The same second, slowed down. ' + (WATCH ? 'Follow' : 'Drag the clock, and follow') + ' the spark from the fingertip.', { show: 1 }); },
     ev(e) { if (e.k !== 'hot') return; const k = e.e, s2 = ST.st === 2, W2 = (h, p) => say(h, p, { show: 1 });
       if (ST.st === 1 && k === 'lift') say('Your hand moved before you knew', 'The hand is off the mug already.', { show: 1 });
       if (!s2) return;
@@ -1480,7 +1482,7 @@ const SC = [
     check() { fade(() => { ANS.lock = null; ANS.to = 0; todo(null); setLayer('leg', 1); look(FV.toeup); jump(); ST.st = 4; ST.t = 0; ST.a1 = ST.a2 = null; say('Choose which happens first', 'You step on a pin. Which happens first?', { ch: [['Foot lifts', () => this.c1(0)], ['You feel it', () => this.c1(1)]], wpick: 0 }); }); },
     c1(i) { if (ST.st !== 4) return; ST.st = 5; ST.a1 = i; feel('tap'); checkKeep(i ? 'feel' : 'lift'); say('Choose which takes the longest', (i === 0 ? 'Yes, the foot lifts first. ' : 'Most people say that. But the foot lifts first, before the brain hears about it. ') + 'Now, which one takes the longest to arrive?', { ch: [['The sharp pain', () => this.c2(0)], ['The ache', () => this.c2(1)]], wpick: 1 }); },
     c2(i) { if (ST.st !== 5) return; ST.st = 6; ST.t = 0; ST.a2 = i; feel('tap'); ST.fa = ST.sa = 0; ST.t0 = performance.now(); const L = TOEP(), k = 1000 / 4.17;
-      say('Watch the two kinds of pain', (i ? 'The ache, you said. ' : 'The sharp pain, you said. ') + 'Here they are, from the sole of the foot, at real speed.');
+      say('Watch the two kinds of pain', (WATCH ? '' : i ? 'The ache, you said. ' : 'The sharp pain, you said. ') + 'Here they are, from the sole of the foot, at real speed.');
       send(L, 20 * k, SPKU, () => { ST.fa = (performance.now() - ST.t0) / 1000; sfx.close('tap', 0, .4, -.4, .05, 900); feel('tap'); }, { tail: 60, r: 12 }); const b = send(L, 1 * k, ACHW, () => { ST.sa = (performance.now() - ST.t0) / 1000; ST.sat = ST.t; sfx.close('bloom', 0, .2, -.4, .3, 60); feel('soft'); }, { tail: 18, r: 9 }); b.quiet = 1; b.dim = 1; },
     // the ending: your own race beside your cord's, and one question to take away
     ending() { const b = JN.best / 1000; this.end = b > 0 ? ['Your cord beat you', `You: <b>${b.toFixed(2)} s</b>. Your cord: <b>under 0.1 s</b>.` + raceBars(b) + 'Ask someone: does your hand move before you feel the heat?'] : ['Your cord is faster than you', 'Your cord takes <b>under 0.1 s</b>. A person who taps when they see something takes about <b>0.2 to 0.25 s</b>.' + raceBars(.25, 'A person') + 'Ask someone: does your hand move before you feel the heat?'];
