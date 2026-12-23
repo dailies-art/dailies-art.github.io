@@ -94,6 +94,13 @@ body.started #title{opacity:0;transform:translateY(12px);transition-duration:.35
 @media (hover:hover){#say button:hover{filter:brightness(1.08)}}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 22px 4px 2px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}.chips::-webkit-scrollbar{display:none}
 .chips[hidden]{display:none}
+#pages{position:absolute;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:2px}
+#pages button{all:unset;box-sizing:border-box;cursor:pointer;position:relative;padding:4px 12px;font-family:var(--fell,'IM Fell English SC',serif);font-size:13.5px;letter-spacing:.04em;color:rgba(244,239,228,.5);touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:color .25s}
+#pages button::before{content:'';position:absolute;inset:-9px -2px}
+#pages button[aria-pressed=true]{color:var(--gold)}
+#pages button:focus-visible{outline:2px solid var(--gold);outline-offset:1px;border-radius:8px}
+#pages i{width:5px;height:5px;border-radius:50%;background:rgba(244,239,228,.3)}
+.embed #pages{display:none}
 .chips button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;min-height:44px;padding:8px 14px;border-radius:999px;background:rgba(22,18,14,.88);border:1px solid rgba(255,240,205,.24);font-size:13.5px;line-height:1.2;color:var(--ink);white-space:nowrap;touch-action:manipulation;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .chips button small{display:block;font-size:11px;color:var(--mute)}
 .chips button.on{background:var(--gold);color:#2a1d06;border-color:var(--gold)}.chips button.on small{color:rgba(42,29,6,.75)}
@@ -123,7 +130,8 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
 </style>
 </head>
 <body>
-<div id="frame"><canvas id="scene" role="img" aria-label="A guitar's six strings across the screen. Pluck a string on your guitar: the matching string here shakes with it, slides while it is out of tune and holds still when it is in tune. Above, the note to tune to, how far off it is, and the peg to turn on a small picture of the headstock."></canvas></div>
+<div id="frame"><canvas id="scene" role="img" aria-label="A guitar's six strings across the screen. Pluck a string on your guitar: the matching string here shakes with it, slides while it is out of tune and holds still when it is in tune. Above, the note to tune to, how far off it is, and the peg to turn on a small picture of the headstock."></canvas>
+<div id="pages" class="ui" role="group" aria-label="Two views. You can also swipe"><button id="pgS" aria-pressed="true">Strings</button><i></i><button id="pgN" aria-pressed="false">Needle</button></div></div>
 
 <a id="brand" class="ui" href="../"><b>Dailies</b><span>No. 039 — In Tune</span></a>
 <div id="tun" class="ui" role="group" aria-label="Tuning and capo">
@@ -205,7 +213,7 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
   <h3>What it cannot do yet</h3>
   <p>Two strings ringing at once confuse it: let one ring, damp the rest. A loud room or a quiet guitar may need the phone closer. The tick in the hand needs the app (or an Android phone): iPhone Safari cannot tick unless you tap.</p>
   <h3>Keys</h3>
-  <dl><dt><kbd>Space</kbd></dt><dd>start or stop listening</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>choose a string (again to let it choose)</dd><dt><kbd>E</kbd></dt><dd>hear the note</dd><dt><kbd>T</kbd> <kbd>C</kbd> <kbd>A</kbd></dt><dd>tuning · capo · reference pitch</dd><dt><kbd>V</kbd> <kbd>L</kbd> <kbd>M</kbd></dt><dd>needle view · left-handed · chime</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>about · fullscreen</dd></dl>
+  <dl><dt><kbd>Space</kbd></dt><dd>start or stop listening</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>choose a string (again to let it choose)</dd><dt><kbd>E</kbd></dt><dd>hear the note</dd><dt><kbd>T</kbd> <kbd>C</kbd> <kbd>A</kbd></dt><dd>tuning · capo · reference pitch</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>strings · needle</dd><dt><kbd>V</kbd> <kbd>L</kbd> <kbd>M</kbd></dt><dd>needle view · left-handed · chime</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>about · fullscreen</dd></dl>
   <h3>Sources</h3>
   <ol>
    <li>Guitar tunings, Wikipedia: <a href="https://en.wikipedia.org/wiki/Guitar_tunings" target="_blank" rel="noopener">en.wikipedia.org/wiki/Guitar_tunings</a> (string numbering; open-string frequencies)</li>
@@ -844,6 +852,8 @@ const L = { top: 100, bot: 90, R: null, HS: null, SG: null, sp: 60, ys: [], x0: 
 const BG = document.createElement('canvas');
 const V = { phase: [0, 0, 0, 0, 0, 0, 0], glow: [0, 0, 0, 0, 0, 0, 0], amp: [0, 0, 0, 0, 0, 0, 0], needle: 0, nv: 0, bright: 0, shown: 0 };
 
+// two pages side by side: the strings (0) and the needle (1). p is where between them the screen is; a finger slides it
+const PG = { p: null, on: false }, PGH = 30, CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 function layout() {
   const iw = innerWidth, ih = innerHeight; let w = iw, h = ih;
   if (FRAME === '4x5' || FRAME === '9x16') { const [a, b] = FRAME === '4x5' ? [4, 5] : [9, 16]; if (iw / ih > a / b) { h = ih; w = Math.round(ih * a / b); } else { w = iw; h = Math.round(iw * b / a); } }
@@ -871,6 +881,9 @@ function layout() {
     L.R.w = W - 36 - hw - 6;
     L.SG = { x: 12, y: L.R.y + rh + 20, w: W - 24, h: 0 }; L.SG.h = H - L.bot - L.SG.y - 6;   // below the peg's name under the headstock
   }
+  // the two pages, strings and needle, and the small switch between them, under the art
+  if (!CLEAN && !EMBED && L.SG.h - PGH > 90) L.SG.h -= PGH; const pg = $('#pages'); pg.style.top = Math.round(L.SG.y + L.SG.h + 4) + 'px'; pg.style.visibility = L.SG.h > 90 ? '' : 'hidden';
+  L.step = portrait || W < 700 ? W : L.SG.w + 60;
   const n = Math.max(1, NSTR());
   L.sp = clamp(L.SG.h / (n + .2), 24, 110 * U);   // closer together (never under 24 px) while a row of choices is open on a small phone
   const used = L.sp * (n - 1), cy = L.SG.y + L.SG.h / 2;
@@ -885,7 +898,7 @@ function bakeBG() {
   // a faint grain, like the top of a guitar seen close: long thin streaks
   let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   b.globalAlpha = .05; b.strokeStyle = '#f3dcb0'; b.lineWidth = 1;
-  for (let k = 0; k < 90; k++) { const y = rnd() * H, a = (rnd() - .5) * .02; b.beginPath(); b.moveTo(0, y); for (let x = 0; x <= W; x += 40) b.lineTo(x, y + Math.sin(x * .004 + k) * 6 + x * a); b.stroke(); }
+  for (let k = 0; k < 90; k++) { const y = rnd() * H, a = (rnd() - .5) * .02; b.beginPath(); b.moveTo(0, y); for (let x = 0; x <= W + 40; x += 40) b.lineTo(x, y + Math.sin(x * .004 + k) * 6 + x * a); b.stroke(); }
   b.globalAlpha = 1;
 }
 
@@ -1066,6 +1079,7 @@ function needle(dt) {
   const cx = SG.x + SG.w / 2, rr = Math.min(SG.w * .42, (SG.h - rowH) * .8), cy = SG.y + 14 + rr * .98;
   const heard = S.listening && S.heard && !S.ref, target = heard ? clamp(S.cents, -55, 55) : 0;
   V.nv += ((target - V.needle) * 60 - V.nv * 11) * dt; V.needle += V.nv * dt;   // a damped needle, as a meter's
+  if (rr >= 44) {   // with a row of choices open on a small phone there is no room for the dial
   g.save(); g.lineCap = 'round';
   const ang = c => -Math.PI / 2 + c / 50 * (Math.PI / 3);
   g.strokeStyle = 'rgba(244,239,228,.14)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr, ang(-50), ang(50)); g.stroke();
@@ -1078,7 +1092,7 @@ function needle(dt) {
   g.strokeStyle = !heard ? 'rgba(244,239,228,.35)' : ok ? OKC : GOLD; g.lineWidth = 3; if (heard) { g.shadowColor = g.strokeStyle; g.shadowBlur = 10; }
   g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (rr - 4), cy + Math.sin(a) * (rr - 4)); g.stroke(); g.shadowBlur = 0;
   g.fillStyle = '#2a2119'; g.strokeStyle = 'rgba(244,239,228,.4)'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fill(); g.stroke();
-  g.restore();
+  g.restore(); }
   // the strings as notes in a row: tap one to choose it
   if (rows) {
     const n = NSTR(), y = SG.y + SG.h - rowH / 2, gap = Math.min(70, SG.w / (n + .5)), x0 = cx - gap * (n - 1) / 2, live = curOrNext();
@@ -1096,7 +1110,14 @@ function needle(dt) {
 
 function render(dt) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(BG, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (PREF.view === 'needle') needle(dt); else strings(dt);
+  const to = PREF.view === 'needle' ? 1 : 0;
+  if (PG.p === null || (CALM && !PG.on)) PG.p = to;
+  if (!PG.on) { const d = to - PG.p; PG.p = Math.abs(d) < .002 ? to : PG.p + d * (1 - Math.exp(-dt * 12)); }
+  const p = PG.p, one = p === 0 || p === 1;
+  if (!one) { g.save(); g.beginPath(); if (L.step === W) g.rect(0, L.SG.y - 16, W, L.SG.h + 26); else g.rect(L.SG.x - 30, L.SG.y - 16, L.SG.w + 60, L.SG.h + 26); g.clip(); }
+  if (p < .999) { g.save(); g.translate(-p * L.step, 0); strings(dt); g.restore(); }
+  if (p > .001) { g.save(); g.translate((1 - p) * L.step, 0); needle(dt); g.restore(); }
+  if (!one) g.restore();
   readout(); headstock();
 }
 // which string a tap is on (or -1)
@@ -1190,6 +1211,7 @@ function ui() {
   if (sheet.classList.contains('on') && GB.why) sheetFill(GB.why);
   // the Menu
   $('#bListen').setAttribute('aria-pressed', S.listening); $('#listenT').firstChild.textContent = S.listening ? 'Stop listening' : 'Start listening';
+  $('#pgS').setAttribute('aria-pressed', PREF.view !== 'needle'); $('#pgN').setAttribute('aria-pressed', PREF.view === 'needle');
   $('#bView').setAttribute('aria-pressed', PREF.view === 'needle'); $('#viewT').firstChild.textContent = PREF.view === 'needle' ? 'String view' : 'Needle view';
   $('#bLeft').setAttribute('aria-pressed', PREF.left); $('#bChime').setAttribute('aria-pressed', PREF.chime);
   $('#refT').firstChild.textContent = `A = ${PREF.a4} Hz`;
@@ -1267,7 +1289,9 @@ $('#bListen').addEventListener('click', () => { start(); unlock(); S.listening ?
 $('#bTuningM').addEventListener('click', () => { start(); chipsOpen('tuning'); });
 $('#bCapoM').addEventListener('click', () => { start(); if (!CHROM()) chipsOpen('capo'); });
 $('#bRef').addEventListener('click', () => { start(); chipsOpen('ref'); });
-$('#bView').addEventListener('click', () => { PREF.view = PREF.view === 'needle' ? 'string' : 'needle'; savePref(); tap(); ui(); });
+const setView = v => { if (PREF.view !== v) { PREF.view = v; savePref(); tap(); } ui(); };
+$('#bView').addEventListener('click', () => setView(PREF.view === 'needle' ? 'string' : 'needle'));
+$('#pgS').addEventListener('click', () => { start(); wake(); setView('string'); }); $('#pgN').addEventListener('click', () => { start(); wake(); setView('needle'); });
 $('#bLeft').addEventListener('click', () => { PREF.left = !PREF.left; savePref(); tap(); ui(); });
 $('#bChime').addEventListener('click', () => { PREF.chime = !PREF.chime; savePref(); unlock(); tap(); if (PREF.chime) setTimeout(() => chime(tgtM(Math.max(0, curOrNext())) || 57), 60); ui(); });
 $('#bFeel').addEventListener('click', () => { HP.on = !HP.on; try { localStorage.setItem('dailies-feel', HP.on ? 'on' : 'off'); } catch (e) {} hpUI(); feel(); });
@@ -1285,9 +1309,19 @@ function full() { const d = document; if (d.fullscreenElement) d.exitFullscreen 
 
 // ── taps on the art: a string chooses it
 let pd = null;
-canvas.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, t: performance.now() }; start(); unlock(); wake(); });
+canvas.addEventListener('pointerdown', e => { if (pd && e.pointerId !== pd.id) { pd = null; PG.on = false; return; } pd = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), v: 0 }; start(); unlock(); wake(); });
+// a swipe to the left slides the needle in, a swipe to the right brings the strings back. The page stays under the finger
+canvas.addEventListener('pointermove', e => {
+  if (!pd || e.pointerId !== pd.id || EMBED) return; const dx = e.clientX - pd.x, dy = e.clientY - pd.y, now = performance.now();
+  if (!PG.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < 1.2 * Math.abs(dy)) return; PG.on = true; pd.sx = e.clientX; pd.lx = e.clientX; pd.t = now; pd.b = PG.p; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+  let p = pd.b - (e.clientX - pd.sx) / L.step; if (p < 0) p *= .22; else if (p > 1) p = 1 + (p - 1) * .22; PG.p = p;
+  const dt = now - pd.t; if (dt > 4) { pd.v = pd.v * .5 + (e.clientX - pd.lx) / dt * .5; pd.lx = e.clientX; pd.t = now; }
+});
+canvas.addEventListener('pointercancel', () => { pd = null; PG.on = false; });
 canvas.addEventListener('pointerup', e => {
-  if (!pd) return; const moved = Math.hypot(e.clientX - pd.x, e.clientY - pd.y); pd = null; if (moved > 14) return;
+  if (!pd || e.pointerId !== pd.id) return;
+  if (PG.on) { const v = performance.now() - pd.t < 90 ? pd.v : 0, from = pd.b > .5; PG.on = false; pd = null; setView(v < -.3 ? 'needle' : v > .3 ? 'string' : PG.p > (from ? .75 : .25) ? 'needle' : 'string'); return; }
+  const moved = Math.hypot(e.clientX - pd.x, e.clientY - pd.y); pd = null; if (moved > 14) return;
   const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const i = hitString(x, y); if (i >= 0) lockStr(i);
 });
@@ -1299,7 +1333,7 @@ addEventListener('keydown', e => {
   else if (/^[1-6]$/.test(k) && !CHROM()) { const n = +k; if (n <= NSTR()) lockStr(NSTR() - n); }
   else if (k === 'e') hear();
   else if (k === 't') chipsOpen('tuning'); else if (k === 'c' && !CHROM()) chipsOpen('capo'); else if (k === 'a') chipsOpen('ref');
-  else if (k === 'v') $('#bView').click(); else if (k === 'l') $('#bLeft').click(); else if (k === 'm') $('#bChime').click();
+  else if (k === 'v') $('#bView').click(); else if (k === 'arrowright') setView('needle'); else if (k === 'arrowleft') setView('string'); else if (k === 'l') $('#bLeft').click(); else if (k === 'm') $('#bChime').click();
   else if (k === 'h') document.body.classList.toggle('clean');
   else if (k === 'p') photo(); else if (k === 'r') (rec.on ? recStop() : recStart());
   else if (k === 'i') info(!$('#info').classList.contains('on')); else if (k === 'f') full();
