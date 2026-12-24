@@ -140,7 +140,7 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
 </div>
 
 <section id="title" class="ui">
-  <div class="dater thump" aria-label="No. 039, 12 January 2027"><small>No.</small><b>039</b><small>12 Jan 2027</small></div>
+  <div class="dater thump" aria-label="No. 039, January 12, 2027"><small>No.</small><b>039</b><small>12 Jan 2027</small></div>
   <h1>In Tune</h1>
   <p>Pluck a string on your guitar and watch it on the screen. When it holds still, it’s in tune.</p>
   <div class="hint"><i></i><span>Tap Start, then pluck a string</span></div>
@@ -183,10 +183,10 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
   <ol>
    <li><b>Tap Start.</b> The first time, your browser asks for the microphone. <b>The sound is only used on this device. Nothing is recorded or sent.</b> No accounts, no ads, no analytics.</li>
    <li><b>Pluck a string</b> and let it ring. It picks the nearest string of the tuning by itself. To choose one, <b>tap its string</b> on the screen. Tap it again to let the tuner choose.</li>
-   <li><b>Tighten</b> raises the note, <b>Loosen</b> lowers it. The peg to turn lights up on the small headstock (top right). Left-handed in the Menu turns the picture round.</li>
+   <li><b>Tighten</b> raises the note, <b>Loosen</b> lowers it. The peg to turn lights up on the small headstock (top right). Left-handed in the Menu turns the picture around.</li>
    <li><b>In tune</b> is within 3 cents of the note. Strings you’ve tuned stay lit, and the goal box counts them ("4 of 6").</li>
    <li><b>Hear it</b> plays the note to tune to, so you can tune by ear. The tuner stops listening while it plays.</li>
-   <li><b>Capo:</b> set the fret and every target moves up by that many semitones. You see both names: "6th string (E) · capo 2 → F♯". If the strings are all the same number of frets too high, it asks once whether you have a capo on.</li>
+   <li><b>Capo:</b> set the fret and every target moves up by that many half steps. You see both names: "6th string (E) · capo 2 → F♯". If the strings are all the same number of frets too high, it asks once whether you have a capo on.</li>
   </ol>
   <h3>What is measured, and how well</h3>
   <p>We measured the engine with generated tones (a pure tone, a plucked string, the same with noise, with no fundamental at all, in a loud room, starting sharp and settling, and a stiff string) at ±1, ±3, ±10 and ±50 cents, from a bass’s low E to the guitar’s 12th-fret E, fed through the same code this page runs.</p>
@@ -197,21 +197,21 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
    <tr><td>Standard</td><td>E2 A2 D3 G3 B3 E4</td><td>almost everything [1, 2]</td></tr>
    <tr><td>Drop D</td><td>D2 A2 D3 G3 B3 E4: the 6th string a whole step down</td><td>a low D for heavy riffs, used a lot in heavy metal, and in blues, country, folk and classical [3]</td></tr>
    <tr><td>Chromatic</td><td>any note</td><td>names whatever it hears</td></tr></table>
-  <p>Frequencies are equal temperament from A4 = 440 Hz: f = 440 × 2<sup>(n − 69)/12</sup> for MIDI note n (E2 82.41 Hz, A2 110.00, D3 146.83, G3 196.00, B3 246.94, E4 329.63, D2 73.42) [4]. Strings are numbered from the highest (1st) to the lowest (6th) [1]. Each fret raises a string one semitone [5]; a capo "creates the same musical effect as retuning all strings up" by its fret [6], so Drop D with a capo on 2 is E B E A C♯ F♯. Raised notes are named as sharps, as most tuners show them.</p>
+  <p>Frequencies are equal temperament from A4 = 440 Hz: f = 440 × 2<sup>(n − 69)/12</sup> for MIDI note n (E2 82.41 Hz, A2 110.00, D3 146.83, G3 196.00, B3 246.94, E4 329.63, D2 73.42) [4]. Strings are numbered from the highest (1st) to the lowest (6th) [1]. Each fret raises a string one half step [5]; a capo "creates the same musical effect as retuning all strings up" by its fret [6], so Drop D with a capo on 2 is E B E A C♯ F♯. Raised notes are named as sharps, as most tuners show them.</p>
   <h3>Words</h3>
-  <p><b>Cent:</b> a hundredth of a semitone; 1,200 to the octave [7]. Most people can hear a difference of about 5 to 6 cents [7]. <b>Beat:</b> two close notes swell and fade at a rate equal to the difference of their frequencies [8], which is what the sliding string shows (slowed, at most 4 a second, so the eye can follow it). <b>Reference pitch:</b> A = 440 Hz is the international standard (ISO 16); many baroque ensembles use A = 415 [9]. It can be set from 415 to 466 in the Menu.</p>
+  <p><b>Cent:</b> a hundredth of a half step; 1,200 to the octave [7]. Most people can hear a difference of about 5 to 6 cents [7]. <b>Beat:</b> two close notes swell and fade at a rate equal to the difference of their frequencies [8], which is what the sliding string shows (slowed, at most 4 a second, so the eye can follow it). <b>Reference pitch:</b> A = 440 Hz is the international standard (ISO 16); many baroque ensembles use A = 415 [9]. It can be set from 415 to 466 in the Menu.</p>
   <h3>Capo</h3>
   <p>Fit the capo just behind the fret, no tighter than it needs to be, then tune with it on. A badly fitted capo can pull the guitar out of tune, and it’s best to put it on after you’ve just tuned [6]. Check again when you take it off.</p>
   <h3>How it works</h3>
   <ul>
-   <li><b>Pitch, on the device:</b> an AudioWorklet reads the microphone in windows of 4,096 samples (85 ms), band-limited to 30 Hz to 2.5 kHz. YIN [10] finds the period of the whole waveform (the difference function worked out with FFTs), so a low string the microphone hardly hears is still found from its overtones; then the period is measured again over as many whole periods as the window holds, with McLeod's normalised square difference [11], which takes a reading from a few cents to a fraction of one. About 47 readings a second.</li>
+   <li><b>Pitch, on the device:</b> an AudioWorklet reads the microphone in windows of 4,096 samples (85 ms), band-limited to 30 Hz to 2.5 kHz. YIN [10] finds the period of the whole waveform (the difference function worked out with FFTs), so a low string the microphone hardly hears is still found from its overtones; then the period is measured again over as many whole periods as the window holds, with McLeod's normalized square difference [11], which takes a reading from a few cents to a fraction of one. About 47 readings a second.</li>
    <li><b>A steady readout:</b> a noise gate that learns the room, a fresh start on each pluck, the median of five readings, light smoothing, and three readings that agree before it believes a jump of an octave or a fifth.</li>
    <li><b>The note it plays:</b> a plucked-string model (each harmonic with the strength a pluck near the bridge gives it, the higher ones dying faster), made fresh on the device. No recordings.</li>
    <li><b>The string:</b> drawn on a canvas at 60 frames a second; the heard string's ripple slides against the target's at the beat rate.</li>
    <li><b>Keeps the screen awake</b> while it listens (Screen Wake Lock).</li>
   </ul>
   <h3>What it can’t do yet</h3>
-  <p>Two strings ringing at once confuse it, so let one ring and damp the rest. A loud room or a quiet guitar may need the phone closer. For the tick in your hand you need the app (or an Android phone), because iPhone Safari can’t tick unless you tap.</p>
+  <p>Two strings ringing at once confuse it, so let one ring and mute the rest. A loud room or a quiet guitar may need the phone closer. For the tick in your hand you need the app (or an Android phone), because iPhone Safari can’t tick unless you tap.</p>
   <h3>Keys</h3>
   <dl><dt><kbd>Space</kbd></dt><dd>start or stop listening</dd><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>choose a string (again to let the tuner choose)</dd><dt><kbd>E</kbd></dt><dd>hear the note</dd><dt><kbd>T</kbd> <kbd>C</kbd> <kbd>A</kbd></dt><dd>tuning · capo · reference pitch</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>strings · needle</dd><dt><kbd>V</kbd> <kbd>L</kbd> <kbd>M</kbd></dt><dd>needle view · left-handed · chime</dd><dt><kbd>H</kbd></dt><dd>hide the words</dd><dt><kbd>P</kbd> <kbd>R</kbd></dt><dd>photo · 15-second clip</dd><dt><kbd>I</kbd> <kbd>F</kbd></dt><dd>about · fullscreen</dd></dl>
   <h3>Sources</h3>
@@ -228,7 +228,7 @@ label.feel{position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden
    <li>A. de Cheveigné and H. Kawahara, "YIN, a fundamental frequency estimator for speech and music", J. Acoust. Soc. Am. 111 (2002)</li>
    <li>P. McLeod and G. Wyvill, "A smarter way to find pitch", Proc. International Computer Music Conference (2005)</li>
   </ol>
-  <p>Note colours and shapes are Dailies' own (the seven of Prism, No. 005), shared with First Tunes: each note keeps its colour, shape and letter, so colour is never the only sign. Type: Instrument Serif, IM Fell English SC and Inter, served from this site.</p>
+  <p>Note colors and shapes are Dailies' own (the seven of Prism, No. 005), shared with First Tunes: each note keeps its color, shape and letter, so color is never the only sign. Type: Instrument Serif, IM Fell English SC and Inter, served from this site.</p>
  </div>
 </aside>
 <script>
@@ -1167,7 +1167,7 @@ function goal() {
   const nameStr = i => `${ORD[strNo(i) - 1]} string, ${nm(tgtM(i))}`;
   const q = S.capoQ;
   if (q.ask && !q.asked) return { k: 'A capo?', t: `Capo on fret ${q.ask}?`, b: `Yes, capo ${q.ask}`, act: () => capoAnswer(true), glow: true, chips: 'capoq',
-    pill: `The strings are ${q.ask} fret${q.ask > 1 ? 's' : ''} too high. If you don’t have a capo on, tap No.`, why: ['Capo', 'A capo raises every string by one semitone for each fret, as if you had retuned them all. Tune with it on, because fitting it can pull the strings out a little.'] };
+    pill: `The strings are ${q.ask} fret${q.ask > 1 ? 's' : ''} too high. If you don’t have a capo on, tap No.`, why: ['Capo', 'A capo raises every string by one half step for each fret, as if you had retuned them all. Tune with it on, because fitting it can pull the strings out a little.'] };
   if (!S.listening) {
     if (S.mic === 'asking') return { k: 'Microphone', t: 'Allow the microphone so it can hear your guitar', b: '', pill: 'The sound is only used on this device. Nothing is recorded or sent.', why: ['The microphone', 'The tuner listens to your guitar through the microphone. Each moment of sound is only used on this device and then thrown away. Nothing is recorded, kept or sent anywhere.'] };
     if (S.mic === 'denied') return { k: 'Microphone off', t: S.micWhy === 'none' ? 'This browser can’t use the microphone here' : 'Allow the microphone, then tap Try again', b: 'Try again', act: () => startListening(), glow: true,
@@ -1185,9 +1185,9 @@ function goal() {
     if (CHROM()) return Object.assign({ k: 'Chromatic', t: a <= IN_ENTER ? `In tune: ${nm(S.target)}` : `${nm(S.target)}, ${Math.abs(c)} cents ${c < 0 ? 'flat' : 'sharp'}`, ok: a <= IN_ENTER, why: whyBeat() }, hearB());
     if (S.inTune || a <= IN_ENTER) {
       const nn = nextStr();
-      return Object.assign({ k: kick, t: nn >= 0 && nn !== i ? `In tune. Now pluck the ${nameStr(nn)}` : 'In tune', ok: true, why: ['In tune', `Within ${IN_ENTER} cents of ${nm(tgtM(i))}. A cent is a hundredth of a semitone, and most people can hear a difference of about 5 or 6.`] }, hearB());
+      return Object.assign({ k: kick, t: nn >= 0 && nn !== i ? `In tune. Now pluck the ${nameStr(nn)}` : 'In tune', ok: true, why: ['In tune', `Within ${IN_ENTER} cents of ${nm(tgtM(i))}. A cent is a hundredth of a half step, and most people can hear a difference of about 5 or 6.`] }, hearB());
     }
-    if (a > 60 && S.lock < 0) return Object.assign({ k: kick, t: `Hearing ${nm(Math.round(S.midi))}. Tap the string you’re tuning`, why: ['Far off', 'That note is more than half a semitone from every string of the tuning, so the tuner can’t tell which one you mean. Tap the string you’re tuning, and it tells you which way to turn.'] }, hearB());
+    if (a > 60 && S.lock < 0) return Object.assign({ k: kick, t: `Hearing ${nm(Math.round(S.midi))}. Tap the string you’re tuning`, why: ['Far off', 'That note is more than 50 cents from every string of the tuning, so the tuner can’t tell which one you mean. Tap the string you’re tuning, and it tells you which way to turn.'] }, hearB());
     const tight = c < 0, big = a > 12;
     return Object.assign({ k: kick, t: tight ? (big ? `Tighten the ${ORD[strNo(i) - 1]} string, slowly` : 'Tighten it a touch, then pluck again') : (big ? `Loosen the ${ORD[strNo(i) - 1]} string, slowly` : 'Loosen it a touch, then pluck again'), why: whyBeat() }, hearB());
   }
@@ -1256,7 +1256,7 @@ function chipsOpen(kind) {
   ui();
 }
 function pillSay(t) { pillEl.textContent = t; pillEl.hidden = CLEAN; cornerH(); }
-function capoPill() { pillSay(PREF.capo ? `Capo on fret ${PREF.capo}, so every string sounds ${PREF.capo} semitone${PREF.capo > 1 ? 's' : ''} higher. Fit it just behind the fret, tune with it on, and check again when you take it off.` : 'No capo: the open notes.'); }
+function capoPill() { pillSay(PREF.capo ? `Capo on fret ${PREF.capo}, so every string sounds ${PREF.capo} half step${PREF.capo > 1 ? 's' : ''} higher. Fit it just behind the fret, tune with it on, and check again when you take it off.` : 'No capo: the open notes.'); }
 function capoAnswer(yes) { const q = S.capoQ; q.asked = true; if (yes) setCapo(q.ask); q.ask = 0; if (CH.kind === 'capoq') chipsOff(); else ui(); }
 
 function forget() { S.lock = -1; S.cur = -1; S.heard = false; S.lastHeard = -9; S.capoQ.ask = 0; resetTuned(); if (A.tr) A.tr.reset(); }
