@@ -670,7 +670,7 @@ body.oneshow>*:not(#oneB):not(#oneF){visibility:hidden!important}body.oneshow #o
 'use strict';
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
-const LIFE = !!(window.HiveOne && HiveOne.life), LF = { warm: 0 };          // one bee's life, further down
+const LIFE = !!(window.HiveOne && HiveOne.life), LF = { warm: 0 }, LFLOWERS = ['#d9860f', '#e6a817', '#8b929b', '#8a5730'];          // one bee's life, further down
 const LIFE_DOOR = `const float DY = 236.;          // the door: a slot through the wooden wall on the left. The sun stands low outside, up and to the left: its light falls in to the right and a little down
 vec3 dKeep(vec3 c){ float m = max(c.r, max(c.g, c.b)); if (m < .62) return c; float t = .62 + .36 * (1. - exp(-(m - .62) / .52)); c *= t / m; return mix(c, vec3(1., .86, .62) * t, .30 * smoothstep(.75, 1.9, m)); }          // bright, but it keeps its color: nothing tips over into yellow or white
 float dWedge(vec2 p){ float x = max(p.x, 0.), c = p.y - DY - x * .20, hw = 5.4 + x * .30, sf = 1.2 + x * .17; return (1. - smoothstep(hw - sf, hw + sf, abs(c))) * (.72 * exp(-x / 40.) + .28 * exp(-x / 14.)) * smoothstep(-2., 2.5, p.x); }
@@ -2036,9 +2036,10 @@ function buildPalette() {
   PAL.ids = list.slice(0, 16).map(p => p.id);
   PAL.pollen = list.slice(0, 16).map(p => p.pollen);
   while (PAL.pollen.length < 16) PAL.pollen.push(PAL.pollen[PAL.pollen.length % Math.max(1, list.length)] || '#e0b050');
+  if (LIFE) LFLOWERS.forEach((h, i) => { PAL.pollen[12 + i] = h; });          // the flowers she can fly to have places of their own: coneflower, sunflower, borage, white clover
   PAL.honey = []; for (let i = 0; i < 16; i++) { const t = i / 15; PAL.honey.push(`rgb(${Math.round(lerp(236, 150, t))},${Math.round(lerp(186, 82, t))},${Math.round(lerp(78, 24, t))})`); }
 }
-function palIndexFor(hex) { let i = PAL.pollen.indexOf(hex); if (i < 0) { i = 15; PAL.pollen[15] = hex; uploadPal(); } return i; }
+function palIndexFor(hex) { let i = PAL.pollen.indexOf(hex); if (i < 0) { i = LIFE ? 11 : 15; PAL.pollen[i] = hex; uploadPal(); } return i; }
 function uploadPal() {
   if (!glOK) return; const d = new Uint8Array(32 * 4);
   PAL.pollen.forEach((h, i) => { const c = hexRGB(h); d.set([c[0], c[1], c[2], 255], i * 4); });
@@ -2734,7 +2735,7 @@ function frameOf(b) {
 let FRMAX = 0;
 function pushBalls(n) {
   if (LIFE) n = lifeUnder(n);
-  for (const q of BALLS) { const k = clamp(q.t / .45, 0, 1), e = k * k * (3 - 2 * k), rgb = hexRGB(q.hex).map(v => v / 255 * lerp(.98, .96, e)), s = Math.sin(q.a), c = Math.cos(q.a);
+  for (const q of BALLS) { const k = clamp(q.t / .45, 0, 1), e = k * k * (3 - 2 * k), rgb = hexRGB(q.hex).map((v, i) => v / 255 * lerp(.98, .96, e) * (LIFE ? [.70, .64, .60][i] : 1)), s = Math.sin(q.a), c = Math.cos(q.a);
     for (const m of [-1, 1]) n = pushInst(n, lerp(q.x + c * 3.9 * m - s * 1.95, q.c.x + c * 1.12 * m, e), lerp(q.y + s * 3.9 * m + c * 1.95, q.c.y + s * 1.12 * m, e), q.a + m * .4, lerp(3, 2.8, e), FR.pellet, 1, 0, 0, ...rgb, 0); }
   return n;
 }
