@@ -53,5 +53,3 @@ Then open <http://localhost:8731/>.
 ## Capturing for Instagram
 
 Open a piece with `?frame=4x5&clean` (feed post) or `?frame=9x16&clean` (Reel/Story). Press **P** for a still or **R** for a 15-second clip.
-
-To render a whole carousel headless, list the shots in `instagram/NNN-slug/variants.json` and run `node .claude/skills/web-art-piece/scripts/kit.mjs <outdir> http://localhost:8731/NNN-slug/ instagram/NNN-slug/variants.json` (see the `web-art-piece` skill).
