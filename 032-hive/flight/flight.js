@@ -3,7 +3,7 @@
 'use strict';
 const $ = s => document.querySelector(s), cv = $('#c'), Qs = new URLSearchParams(location.search || (parent !== window && /(^|[?&])bee=/.test(window.name) ? window.name : '')), rad = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, SEES = 1150, FEET4 = 'You can’t make out a flower this big until it’s about 4 feet (a little over 1 m) away.';          // a flower 10 cm across fills 5 degrees of her view at 1.14 meters; from there on she can see it (PMC4804388)
-const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) { document.body.classList.add('no3d', 'on'); if (parent !== window) parent.postMessage({ flight: 'home', bee: +(Qs.get('bee') || 0), nectar: 0, pollen: 0, color: '#d9860f', flower: 'coneflower', done: false }, location.origin); return; }
+const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) { document.body.classList.add('no3d', 'on'); $('#line').textContent = 'You need a newer browser to fly.'; if (parent !== window) parent.postMessage({ flight: 'home', bee: +(Qs.get('bee') || 0), nectar: 0, pollen: 0, color: '#d9860f', flower: 'coneflower', done: false }, location.origin); return; }
 // ── pictures
 const VS = `#version 300 es
 in vec2 p;uniform vec4 R;uniform vec2 rot;uniform float asp;uniform vec4 U;out vec2 uv,q;void main(){q=p;uv=mix(U.xy,U.zw,vec2(p.x*.5+.5,.5-p.y*.5));vec2 a=p*R.zw;a=vec2(a.x*rot.x-a.y*rot.y,a.x*rot.y+a.y*rot.x);gl_Position=vec4((R.x+a.x)/asp,R.y+a.y,0.,1.);}`;
