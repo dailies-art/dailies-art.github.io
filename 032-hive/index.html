@@ -6102,7 +6102,7 @@ function lifeFar(K) {
 function lifeSame(h) {
   if (h.k === 'way') return lifeSeen({ x: h.o[0], y: h.o[1] }) && h.cell && lifeCan(h.cell) ? { k: lifeCan(h.cell), c: h.cell } : { ...lifeWay(h.cell || { x: h.o[0], y: h.o[1] }, h.ln, 15), job: h.job };
   if (h.k === 'door') return { k: 'door', c: LF.doorC }; if (h.c && lifeCan(h.c) === h.k && lifeFits(h.c) && !(LF.no || []).some(n => n[0] === h.c && n[1] > now)) return { k: h.k, c: h.c }; if (h.b && bees.includes(h.b) && !h.b.hide && Math.hypot(h.b.x - LF.me.x, h.b.y - LF.me.y) < 29 && !(LF.no || []).some(n => n[0] === h.b && n[1] > now)) return { k: h.k, b: h.b };
-  return LF.me.kind ? null : lifeWants().find(q => q.k === h.k) || null;
+  const q = LF.me.kind ? null : lifeWants().find(q => q.k === h.k); if (q) return q; if (h.c && !h.c.way && !lifeSeen(h.c)) return { ...lifeWay(h.c, '', 13), job: h.k, cell: h.c }; if (h.b && bees.includes(h.b) && !h.b.hide && !lifeSeen(h.b)) return { ...lifeWay(h.b, '', 13), job: h.k }; const F = { clean: 1, feed: 1, warm: 1, honey: 1, egg: 1, lay: 1, store: 1, unload: 1 }; return F[h.k] ? lifeFar([h.k]) : null;          // you've wandered off: then the light shows where it was
 }
 function lifeSuggest(dt) {
   const L = LF, me = L.me, off = !L.auto || L.thru || L.g || L.out || L.born || L.view !== 'near', A = L.act; L.sugT += dt; L.none2 = (L.none2 || 0) + dt; let q = L.aim;
