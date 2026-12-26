@@ -870,6 +870,14 @@ const come = { on: false, x: 0, y: 0, t: 0 };
 let sel = null, D = 70;
 const NAMES = ['Hana', 'Sora', 'Kumo', 'Yuki', 'Kin', 'Momo', 'Tora', 'Hoshi', 'Kaze', 'Mizu', 'Tama', 'Rin', 'Sakura', 'Haru', 'Natsu', 'Aki', 'Fuyu', 'Mochi', 'Nori', 'Ume', 'Koko', 'Sumi', 'Taro', 'Tsuki'];
 
+// ───────────────────────────────────────────── the koi's body: rendered in Blender without scales and without a pattern, straight from above, then taken apart into light, direction and fins
+// (plans/koi-real-src: form.py, koi.py, packkoi.py). The page lays the pattern, the scales and its own light back on, and bends it all. Everything is measured in body lengths, nose 0, root of the tail 1.
+const KOI_W = [0.0030,0.0519,0.0681,0.0809,0.0902,0.0973,0.1030,0.1079,0.1123,0.1155,0.1180,0.1196,0.1207,0.1214,0.1213,0.1199,0.1180,0.1151,0.1109,0.1060,0.1005,0.0939,0.0868,0.0797,0.0722,0.0645,0.0570,0.0493,0.0420,0.0359,0.0304,0.0258,0.0215];   // half her width, every 1/32 of her length
+const WFK = new Float32Array(257); for (let i = 0; i <= 256; i++) { const k = i / 8, j = Math.min(31, k | 0), t = k - j; WFK[i] = i < 8 ? KOI_W[1] * Math.sqrt(i / 8) * (.92 + .08 * i / 8) : lerp(KOI_W[j], KOI_W[j + 1], t); }
+const MAP = { h: 480, at: {"c":[0,0,768,192],"nx":[0,200,384,96],"ny":[384,200,384,96],"tailc":[0,304,144,168],"taila":[148,304,144,168],"pecc":[296,304,128,128],"peca":[428,304,128,128],"dorsalc":[560,304,200,48],"pelc":[560,408,64,56],"dorsala":[560,356,200,48],"pela":[628,408,64,56]}, rect: {"pec":[0.3895,0.2596,0.2238,0.0953],"tail":[1.2207,0.9937,0.1348,-0.1348],"dorsal":[0.9602,0.5422,0.0445,-0.007],"pel":[0.5773,0.4925,0.1401,0.0704]} };
+const MAPIMG = new Image(); let mapReady = false; MAPIMG.onload = () => { mapReady = true; }; MAPIMG.src = 'data:image/webp;base64,UklGRg4sAABXRUJQVlA4IAIsAABQMwGdASoAA+ABPmEwk0ekIz+lIhRag/AMCWlLRbweu4NH7XcJSW5d7LLKePz/h6fbO7j1c9D7r5EFlS8h5W7qgqq7FLR/OO6vhfySvS1u9dK61W8qqg2lL3aT1BdRPFXjl/H1jX+d8G+zV3T8Bf2LwloCu/dntfj1HbnO8ENRMTCDpxjCymBIKOJppGXjEb0fw7FwfxaJ6qbUvk8Hd/ob6x08uvia+QZblK0JDbxCEpnztr4CHSx8aV73u+RDYk5zc1GJbxWdfFsJwtiy7XobZ1P99E0J1T2lGH3Pv7YpJqMSqbWDDbsVe9OuJxKGP4QgBdJ2dWwkhb6XJS+h2hbYc1Ff1UnzrI9TV59ZeRoTti8N1DINNvV/ohJGzE32QhfWLQExdNcvibTAa456JSSVeEoRtVh/A5yGhzhfVUrilYZMF7swwo9Zdt2QyE0/4o7KPSLTvJDEHtr2dEo23TCR79nJBpEforkT51S+Md8JV+SZq82rzPvRWdb7bY37dRE9bYTr/7vmx/0HbI5WF8csqms3DG3IkifenXwTN/EmcVMbTVF3eSCULwQuj8SNT+/Ac/TfhdoAMZbWbjWVo63Oeu865217/NXXPf7p8tqdqU2Yiw3ptxyI9jii5wQPg9c/jHEdNhRPc+8znq+/0ND0cFisNUprrCZInM+vTiSY0EhEhOWj7apQix0J2vpp7D4mcZ326g8nh0Yxo0xAJLmUy9fmCieUTbjS2LxAEhj521wSdbIjCZVl+sn1s2yc3drb4I5qCku8kJ9CRm0GY+dqEF/3wEOlj40ti7J/TECIyYdvqq+VNqhLIbKfhOjhzv2V9fi/9YJabX4758fh+yrj5CXdFbwPXBE+Fq+O45nh0EAvJaNPBVBw9PObfExOnbXwEOlZxyj+MCzYekP0rwyl3OkORvZuZefhoIsW/JyYEdHZp8tJ2YgQ1r5EP1kHuCYrMepbddv4i4MSy0su6pqOSJ1ELGDAQLS5CbWM+5xuLHlTwJ5XIRzUv5EkaKlE6CXoG1krYSIYWco5ohphdXGe7ZS7u6dWfeRrNbHY3a+7YWuvJpI+/POnen15Fqf5ts9ETqIWMBZpxUI1uevoDZ4ZHg7W0fC2xjTB/RBDGOpo/6fpR0DOogT0Q83AGiO2tD11f1omgjIZl02excKWqiEaWpXLeIkOo2twZAqTW6E4+38AKs2XdIrAtl6vbpiRr3zxElWwCNGRJk/GTVF0LZnA+8vkKyQXQFBALx7KgRm/3v84E3OKqA72EWxxSFWP0y43o8jfjpYbUBeBdhwIWu9NoTs75KE2p6Dyrcp+qoi7q6/G+9kr8CNaxbNErIe0YBu6/czJ/OoxgLV/AXkrZq/MrHjG2chZVf2eEiWIoZiDc+TosQ98gwNThyeO9kwrpvZ9hCm+hTj4OXWSFLAbG5PkIFKnDxsCd8k0w2yJgak3ZuQh5ecIPfHAcGMHrwTaeNpPxDSkLtdKaNoGvc5gIbVu9kkGsLm4zPdlEZErnPQRKLV/HMyf0QsXo1fxxc9dFKHk/QV+CuS/IbaAaE4fZk9KKsXtuuSzpQHpQHNxDMkFqzqgAIXKJXIW6E4+1sd8ose+r4Bt9oC4AG942XJNBEdjBNHLTu+jHbnndgY9wz/3jxWX+B0UPRLctky9iFoe0IN4dEbltB4+u+AH+0newDZhnyBeP8y3Jw+ldCXUohV2D/zM2C9W1m6WPWRI/g1+D8RzaDO8pe7p/OYCwK+y8sCPK8HvxpD3JNBOLhRB/GRtDeszAf0gq1+GWxxNB8hT1OvwbTTfPfU0/nNGx/zrMaGNEfiCGXXPJMeZZpcztAvKprm7cfYvfj+j37jmdC0dlwqMjZDX5aliAhIXzvmIv786gIJdo/3TAebnWrv1gXHuvm2k8p4BK5SRQa5CJWfYM6OSuApyug//X1MDdYQDUYoAYVQPS/PSM9EfmULFdIULU5Qu84YlHDWl8FByKq0n6QvwEVRfkJvUp2+UXfSFFb1INjzuLdZBM0yKRDW99TFJnDXCkKTyASUMoTdCh9RidnNwwH0PsVnBIHQgqdcoU/8996NsnMTA+5G6ffLWY7ISumoxjIPFzETyV0PxxD9UtoAFLhQWTjMnTFz7ChSj+4NhWIolIia6VRERTSQadGNAGbt+BzLmHXyR6Ew0xbxkusCGyoeKhQxk65qjY7a640vO04B7B/X5KhLg5Ks+9YXFBayCWlmtU8VJ4ECvRoe9wXhbkl8p4PNbU3BayfQpi2JusYXh0lN5g7OVwAgNyN+iHKUrxlQfidCyS7UAspT5HVtAUMu3qYwpTeq8+Nc6x2lLNLgEL0u2mPf3i7Th3FngalICrF+AQUZKlhaT009EPNuoZg8zMl50e061F7Za4NHwuTiK/jI3CiJn7O5fPSxCc1akCDkVNIdqGcaj86gLrTlI+YPEFSn2N/hc3fIzBE1kg5aDs4Eqyft+wRebBO+GbyHRHWyUlwGLmKLF4vgLwkNGdBtvCODARAMoZCLXN2PgjcSOFFWnea+QDieTOJMLIVg6d2gkG1+xwiB3Hm4QKj07ruvIoQ3uMxDG81fo0cr4SmDxLxAF9skjMk4wycdcVcwvkcPBbCg3Mbg5NnCVzMepS5zABCYOXOcysSmrM8nXn+d2RYbQ4s3VHXvtPSWWUZM0JE/GjtHGLeAsb4sE92zQepWPocQyPHXSAYsZGpXMn+kCTB+S1ERW/JR5jr4ssl0PvHSynLeg1UkgU5zbhHoWuf92j/yRWE/eZXKgi7Zv6GgDfT43WCaedDsaMSGMUMJELaeNnIcqKHMGHqDNDDHgNV7tGKHTsQ03W00tO/cPjZKsywYFHnW+Jmiu7wyCe+U+/C2Md9F8ixpyi+u03Fw9Eb52iknk8W9BkqM2SSulg7dqondbPH3DD1/Yu6pP8Hjog09dBFP3sDEyMTyEf1MgyeUhrPqvBbf3KiQa8y48shFpEoUA65Fe8dtpZxot2ekNNmru3BAup5bzSEwvA/HGwdwePiBok0daTtlX+c7inJAH6HEnIC3u17BQITflqn/KjsZhcaDYzm2fNL9p9WB56EKQtBaEWcFgQ2Ac83HXKF8Lwws0R23HsaCQM6+HAD8GjolCdQFzE/+ZC+0rX2mcKFRFYTYNpkAH4LCV/93mExR8yKX7T682rzQSL7i1VQTd5X5iXS1Odk1FqhCb5qGMG8vy7shG6iEeG0WCSjnfDS/P94P2VfbfYB384d4UlYJT1EL0fxEuH3Ap9HPF7Df15tXmgkX7T68zmlHKxgJDGegAAP6Jl+6nhmh7tWdLqKXMQJDW1WoW+v+dQ20N5GTKj0z6Gj7qARDOmlqCPR0MQnCbj0rJGqLBOAZGWG/APTsBNCkt1uRWFWw6sAx1ylB2spbUSUX/54IFU5HRYAD/RsDB7n+EG33l2itrJpVxASQb3Dv7/EctxVZA7Ko2emmL6sbyS2S0u4CUuNMbwUXmD2ZYjfgHRMh7tG99Axr++g3kRwtlOZVIOSD8bpkslgyZi7EYaE0XP3YOjEELvW42Rbff07Y0veLvT9SW78hHzqYQPJiE6qCcaBPet/xGwsaAza1J6llGhnr3c0HA4NcHYhm4Yp1KqNoHYJL1aZzNkPXrngUmRHWGMXOCMvzw6N/dkhizcYODSj0H+3oqCzKRG5fvemGmOQSVtdgA5J/BD9N8RiROar2n92vZMMle9b9rkcyskPGNxIc/li5wlew3uW0+18q2NL5xqK1HoCXP2NeG3BXDzhNwyKL5jPy35BUNjktRKTTajqXqSoeS90dW82fkWmgqzoHxHOcYOn7jEV6Sek3Fu5ZXaw6eF06YkG8Rnweu6Sqw8Yl/9sGhRzTsCKr3ZoITdgpHAq90L3guoXVzHjj6bJBU3jEPk1t44Uiu5Ufow1n3EysxTfYwE4iqSFQExI4q0diCHKxeovF0o6O5f0CfAOQuij6EdkXeGYsjQ0s9V0K+jwP5QJUNVVdWooS0jAczgRhvhMSxQwadC4R0V3gbi2PuRDC3HLL3ws//M+ZAhRSuxTfGIyXRoioBBLUi/Z0T7bm9LgSZG0gy9uZDPkW74h83qlv3F8Hrke0c547leOBL7MRPqHba46HqGBG0Wgi9MT/ibqW9Qk+DgwTWlCT0b+nAWOoralNYaYGS+gfapua7PmMdrWfI21HXBuwQapOA4AOK4oAxkABdMuhmGil4nmO/9kFiIvDlAD4xOubjUAH3pBJi6h1B5shUjr9SOsmA5LVIVQYIOMJqE+XJeSZkrAnOZBaDhI+SkL1m2M6BE6S5rs7taJ0Xp+KfZBjWkZ3cq7Gw0t9rQbvaGpSFuDWDRB3avJQNxULbmctsAE31dm+eg7KhK3Q5p7GXpcFu9vy6ih5UV2sL8rjV9rTFe8/JqAG6AUBAfLetJ9NJPgCAz4AwO9Zpjep45adLY7YW15b+6tKzUmHoV15UXfnb220GL9myJmrbsWE5mNmgyu68Pl806+tKQM4urae6aeuemsHJK7lpdv4zFlNcAdFOenLsELCrv4ZjiR0CEzNnxFBtKz47XAKVo4KNKgsIvBanhe3gQLo1aOjrszV7rABraf0gTJ7lO/S91J22ZfDjxXwuuEVP1gf0KFWF2CFha3YnutUkrKHja34rmBm1KYyWEQ5kmBcRbfoZfw6SabccIPvMLQlJJUF2Qo1Q2e5IA8SrtKUmKjpsTjOPmuCySyJn7a+DlAAKk0sLu3vn7/Xi6cIlBA6saIde6BlO95A9hMtEvKrUO0n7XN6iNbfc7kWspUllQ79scZOSQ5JIMJ8Sg2IXgCynPy6JUl2+N8WZ8Su0YnmnmOyDhNoRmy6oQPvNgn0fYlIuNSEK11iKuqyuFe+gJzTv604iH9yTDBHnK2vrGVM3F+vD05LoAe2O98qDpJ2uVdzCeeifNG1lhTFfA8wsv+4DY9BjiSsoDc7KvF2eMB76vT6mZKlPeT2K4/wQodC5OpPVFs322PWuJ2f4aMv/Yl4Jg5cUCFZhxDSjS8CaTYwY1zbNZ82Vkh9BcCW2GcIU+5o7hdTzwhNkOwuGUGlXBGIl4b0GSYTjA4E8x5GuTlbUaqQb2PUGU7fc4wri51eI2dwJMMuWg12dBcei1FLDGk9UxZTSIW6snmcaKEN13CY4ppcfQO86qvyuhQGIdotnqgwIEyI3jIn3dg/hnYpJhd9r9jCTM5vGWXApIwofQEI5ucH7H+jAtqdD7ttVya9LfyY7dHPaXBEvnhhOstyXQErAhzGWZj6rDTboijKuXU+4gDfyelvqGBwiB1XK/BmB/0rVqWtiKRk7FUo+L5JMa/+QpiakQPTKUX3erFTCMN3zrHH0Fh+7zt6B1W6V4eO6Hm/6jLXC5DUi9lvCqqCUJyX8QmCJUFHy1C623o7fY+9G86cyzzZTnNCRMF1I7a5q+VxZWdbqkNFnJjgKJflwxAhbdFLQDQsTUqhTu7/fD/50mX+//EjXCsDGHVl0COrGOwiF1K/DwVmpWQv/LrSRHNU9mzons4guMly3jBa8NsrqEYJrE1QnAGFr+6dQyYqJFKrqPRRNE4A46VTfT0isdtSD7KWSNNx+DG+bvVHzadkWJohGcF9jARtiWrFKg/EI6iJA4Ob9u0920rA1gXbvAuay1259w0r1YtPOEBCpt76CL3Bko4dzu4GgqSP6iTYDLkGHTv0MsFiJ6PKDZBMX1awhNa0YjF9E0N+uwS2+vRSiOVOwNmm5y6rN3ENs2KarJdB7EnVUNKiti0oE/otn2XQy17bh0vDYvXdWXrlZboOLNPNRAfN0oKYGXANBFGJIBLfgmX35vjkB8Hve+xss+PFJXaLXYwATALiB6DGLMEsd4qm/Md4v6ahS3J+vbK2AScZZ7DODMVErn1wK0puegtEitke5C3LOmWOrYCaSFPE9AG5G3QAKh8CsMYSg9+N5C8kzsezdriQke9Us53m41f5rWoFOJj7pBrrr8MWlTQQQgwUzF0hYRN8hfFBLJ8/GOOLtyRMyCB53AfpptbKXV9uJWAIA7DiEHg1e+3M/P3pNBo+PRv/XoE8v8JLQbY7NPU3kkRRx4Dmt0SzWyfQV6FiU5eyF8qkSWZ7TbjA1DMzTSe5DnGqJpEXYxeLXDImZc3mi9wLhiWx8wbWowyRfOoX9VmVjnyZHwbqXnKmBvGe9rJYR+hHM4X3UAGSGkia9lA8e31qrXWhalXbTnavBjGpnAI+4O6pBrmdByUOnaCotG2S12PnkMEAKQ0SFGD9SX5JyS8DOeGiWfFyCSsDCxqc1WuxDUq5XDxTElp/Y7HUdjIqjtaiPzb8fM3Wj89h/VdjGG65/XknnQH/8eiAKyqg8T/Ifx5qs86ndeQdyU81XGIhQ8d5apf2jMy0xblcyS03pyY3kSsv3HTjup30GwpBLyLtkVqA/MsK+ukBm9CaVtrQSXYKoId1sGj220Z5UcHhVLuBHc9U20au5TiZpA1FU2c3ovh0Qq0Ewm3AkgeHt1cvC3BzjPE/Xu6beJt4L9Vyqu5ADymBL/kG8VjFLgtdEnBxqQro3baaut7Jh1NcuHoN0hd869BzfSSCaM7celrucf36pnh548IfPneQIosGXQNSpNGNiu19M/9HKPraUaHUY1zvHiGxgj2+MmDkuHiUG7cxdtd134QsVZ+q6RUhN+iGz4f8du60O3iogpZpM9IwAlaaD/qPqpaOxNxhSc6ca1iADwYEX1As+npBiiq5tY2LvFd2HXNmVHZ481R05hc9BMlsLZPFQmozBA2QnLnCNaeZwBdQ3IVeNxH+GiDtlEFzp7V3+tiBmikkNg/Mezao5XtETTM5OUag92K78XBTpBlM13L2osntOE4tFcIGcnnDphafX8Ef//zTj9n/66frgivsfUsVyQdQf3JzC4Dp0tz20gq1DlwEY1zhVgLuHpvwJpeJ2IWdYI3s7391KRn8NYA5ZjXmp8qHkBFuLBBeJ9ap2ByhQ9doeUotc76o6PjIQFsC2HzlsOsKYf0wKDLeLhpCLbGIigsE1NxNTjCN30lT/ggK8M1727L4IfXyk5mU1HcsPHmDUfKPZQIG6en5/oWglMUTw9JJE1cpO4IyMyM8vLeWXpalJbaSLx9N/caGrD/H+rZzll0WBq6ix6ha0OX9ReVm9sJUeNlteV6K2X+533EsK3/85lxtXAS5aNq52CstaxdHDarPUIALUy978fSI2dLHxfHOk95TQxaJoiO9wqX6WyRr4BZi3zEjey0dy6qs/dZEGjFa/hjq+FKMyis3xjJg799SZv02Q2BDfaQ+4ouTOrnNwW3T5cVYYsIL4rX8pegPri6GxZ8RdVx0/Ct54bFe7lr7DEwQ2BuP4zm7lqFantj7KaJk02q7bRcxmXqci8J+KvHSwluNR+kT3BBVR+dxZeA/Q8/l3L3HOwAUqAQJ1GplBjGfFTGfTfIpLyL+NxBEFnddMVntCV5RRwqavL18bBx5Kc4F7R6Ty9lBeY787YpjiLfCek61MCbjQVGqGV1JBdU47uU0fSjQn7GmcLNWYzp5uE5xpTbTT6yJnCiCrFmdE+18CZH18+Y63Lw4pS8QeAaya/GLCrq6/CNw6Xtqnptw3rZQ6rNvjbVOaDac98+wPRfs6+jyjVAVFwIeOMEyf4XMk54Q9pEHl+mTl/zhvElFWscd+gbMeg3COiA44yy+8vtfS4cKFfXIEFhOM5WGGtkdpIzuH3zthuoGKceF6tyW0MWL1J/+nKubkrMiiUuUnulHWEInn2RO9haN0g2F9mIwOB9OTMFtoqeBKThJ3deKGG5BieO8V9ZytdKOxsJo3+4+JgzHhjV8jfLsIIA0OHk/UVuA4y+QkadvwVdCKiu3aD7hUg3j2/i86KKdhBJ3m3nDYuI8eDW8C0rt0FlYUfgeRyA0P1sionjDjZYtKnCtyYhxvmeMY4HSDzw/gNV9QsboZOjax6Ni2ioTu0eJJyIsAgxpObV8xatLQBT0vYTjGsw8LBZXynTH2qv61Yu8YmV3Vn4a381fCmFt7YjAVO9EqSLUKMQl++tFtcGnQLm/ZL3btytSH93JmuSPQlC6sUB4VIBI41Xj4WWgVywIMEzalTrne/xxA74P7/AEEAW82ggvsuFLV4cti18d8ALgD/tJUCJ9BobwwaLJ4glugYjNdQmqXAfbSmDpq+/IZDgceJlGaG8imGoSmRr3ZDloOqiRghUcUURCqG/ZZpwLoYda85EtGjKHCBE8zS0ngU4HpMCJtcljLhjpge5210qGwfFUZsyMeLMS0EG/kkM/AOvyphrVcC6paWJ4CoH9k8RuyS7T2CJVvQpdGbJT/cYO4tAn6SgN+fkRAamDGmJ9kvIzRO/bxmB5+UA1XyxrF8izVLMINazBGC6lPZbnmM9U7cdBlpG5TK/acT4Fv/Iloi/kwCDR8bSYBTu/J7g7JUjvceGXQfAaFn8GXuISX67bK0zDVfQe4RB20fgA4ySzgr1R09k5A1RbfThEueOO42kV+vVC4SxPQ4mFgDbV+SmJeHB125/P3J8v3FRJrjgtc87UKp4EAMmKWQpzEU6/f2egUsQAIH06YLVegk2jVZGcB+mMZQ6r6NIE/RSp5XUYtLF9eukda2GRLmgJX/Axcy51YkYh47nppSXvTSu0R5fkNU07Dc2rFUKA2az7hr9OmgkxH2jWxgQPKAP3WShnrwDC80S2FUkLB4QXAnO/njxIgvC9e6oJPPbWMNNQG3s3hm3xjBXbFGrVVu/0pz9nUyhDlbpsho8HdDDzPZriDZzy3sXtJYdfUcI1pASSuwlcXQknrO+MV3VUgNy1kMz+7QDIBFro38bxt4RLXraX38DVVbX37X30JdoNdNt/R1g4X8HG7RgMF+sFNWC8fQwjhMbb3SbZYNuVbspk9v9HtgNY1NZ8wcsXz4PN+Zr7yIpqJdS1oEgchSUyV/hYCdmAEYtk+LQJhm4q0Kw/gBw2wUJRQBP/1dV7Tb+jzp12jHSalNtDBIv/Ks5YmXOcUS8O4Y1H0zFX33+3nKmp/r9sgLE6J6DOV8CnAO4diDVggYQK0Q+iEgrjTKOPZPL2b4Ph/WbLhdgub3qzQSI3JgNdqs8nz5ok9qbbGGpqiEwGO8sIN0bX4kc9R2gtPBLl8AVHZyGaH4ADoXckg7z9oJlQQ6H89j1CA+SWrhr6Nh+0OscO26VTXGcs+lRyilIvw+hwFp5dqXbl+Xd5Bl6o59ViWEUDottG1QzUE8a38XmTohaWg78w9fCNxpEijBJRX6wOsEK7s0EEMuxX3m4zhvZyO6NPf402M1JJQIdjOuJ6SjyMFEyuOKeAhn7PNUUOwUNvozdZ3i7wF8fyPP3AWv/Bjt6NGB+MTDXqEJRXOF77YK+XEpxakLW64V/X4lYqJnFS5ucHKlSfx7EJHkNppZQAAACm0X6LUOQykZegbRcHe5oyAvdNAFcImAQCo5qKIOAUyU5lbl2iMVOgi4DNv9WGcZweesKVXexUmXNPcuulpWcVsNJZR/tYHm3wI9vojHnE139K3LlVB9oYTDK59mbMLHVL61NecKZvVXk57J/SFZlaZMF3k/Z9TBn52Eu781pQgS9gsDUcCpsGvAb+gTUcKKnCBUpq6YYYKcRKO6Kif9Occz3wLQgfI48YJRxcLpy1T4RvQ1vhoFO1FqxEZjncNOqaHrzHcO4gnl4t5OS2xNoqpnCtkZM0Io7F3fmxQi031JzfBTgFL5axTX7cvzbTouZ5l7nr5IhIRGKmVrdzI1UAG0rtgWuVNvZgaA4MYD1vsEyv31o+JPCcjxBc0c6jmZuhlZKjxHVBYJbhUwtySTrLbOvUpnK1T8zw9Ba/JZay49UsakOgxzxgMmdTf+k9XxM16jQ8QtWzlvnEKui3lN6veGjyFYn0qInoQQRpurRF/kRfSku2MItRbB/i2HxcN/ClJBoOQz2Ja09npIaLd0yrt5qfu9n9JP9dnni/9aCl2bN1MsTWLQ8uxJOtxFyRwogJE2tUC+eiw5ludjdD2mT5W8nZcgnuQYYhmxyrE+X9YFEViWM1SmDJ8WGzDGQc8iIm/Re5/baPv5gSiVXvVqOm2PBqnkU4V6yH3JNIOEvHZsuQUDXOO9Y0vHpFlOS5V79XMNJ1MGwZ+wJUfr6HHp9vLZlrAnoAC9h7JymkltZ/PhFz/iTjiH8XtYnIGwb1JBGXjj4UA9pwxOW/yV9YJ8jmmQ+PI9iMtSb3iMloe2/cw4Ip5bukJfU2hvmsO/ls1UvEu+2kevreE8fHyo5QlIIVZBK5+bNd4trrT6VPYC8/f2r4Uy0GITx/vI7kV5IxOc5cOEjqVBrJnc9HDMIRKe1k+0YbQa1kiDBJBkUKgP+tXfdgdVGghKzpeuCjxK4iellaNqDQeLqHz/lGEVyLs7qQmR0x7AFheWFGx7gbNuoZzR0wkoYluFUKxpfz0mBJdrZkZ4DeqoCze+2jphSWZLSSgayWEFdQFRnb17wiIpKXaeIjXg9bz2KlMf6iZ82XGPYw3LMW9E47zRwgGMCEIU0MMeLyJDit445yqcOWYV8iKmAkz7lv36SJE9Yxr+VHlGKHjbYm5H94syDehMT35id9ePVdkegJF2jpHQqy0a9WWoqS7LtZr72Ip51w8g+J8RSFVuOGC41iQFH2jOEQjF5/ft+gpkFlo9E1HECblF0vTmE6qseWW5ZlmvfahJLQ+Cs+WLmIth+zfO+8XyWaxWoUF5Nsm0tCrrQZVpvxe5qc1xYz/Bhu/b6D1f+iz2vcd+3opI0Kj40BkbWmo7zQapq6nnkK2mjVH8LDck+I4GIn/l54BsuS1NkOIByVGZeHD81n5LP6yXQf/7S8EWQkIoRjRaP2BGgMSQ6KmBnUHZbLHQH9b67r00wZdzMMUTctUg/lriWNb7aW7oAgcEYm8YGPtYk30jEEWdnhtiPtCi84j/ctgnCqhRj3NrP9rNI/ovlEa2ry/KWv+ReiT/8+/fT8QOZf2S2BdJX4zhVS4ngeoZEPl9Ah3Djyd0tbvQv1t3FMqoap017c8BxROK+VADhhhXsY2S9aZIO7NYhLGdGDAZElcy/8Clrh15G+iO31cfqUL9pmiXpag5WT98JF5Q8WyKXdXKCIuv3ViAjGeH/Jmk8L1cVt81RabB0VxPbhIOe5+8+2GEHOkJ7L87IP438QbSCLzWBTBV2ZzDAa7tawvZZuju0Pfciw1VndyqA7ZUHmL/uQlwGzl8VPniZx/nhaHFfL9OdGl/5ceZ6PHRXN6y3NVXhtYWltgGNb8UlCX8dUWGSAy8pl+uX753B5E1dUBggPV99+khccHVLmQV0kpO/Urv06zrzsy+Pdm0TTsNRjTMsWK+fqD+DA/1bJaFZe3dg0uc8x1WFdolBCbqwGctz0Agali48xwN9UYhb5cp2iCnHs9cxu9EYT49W3+r/etWoq3Wdxs+4umaGaJRodNA1O5kvbrZEIaBVhQ8v1t+oWlxLZ3I3zqkuw4x/Cu3uFrkv2E35XILvJtOCEexsPUqPAKqV4fei9SwaOa8BtFOST0A9ySmaEJnLvIc4ANFycZUMHb23h79PcDYHoz6mpijIJXYgyvpAyUaec7WWsEnRIGvyoRmnmUodNAgjTsbYFtJfb4Uty6MXTRZHfz03dek5t3V8p7f1TQiCCgU5+lghvdNSF4dnGvkli1Y3tq/bTA1MbK87wwt+ekv04QcGfC7jFgeBZDhfsHNiUXX9yhhFUXa1Vjn2XxRXeDkNks4HtfVKvPklk/xbPwREbmz0eK3N6NFQAEPz60ZVMYzJpdAwzd3rRIBYb+s8FnUmNGPNrWgeMOo1lP50HFzMZqrkSGju8u5rRIf/wf50oZjz5spntqZJ4jBjiQKXAfjLcv/jHERNGzO3clbYMAEA0mV+fW9BnNSx8cBvKfot+FDjBTPvp14EBbXsvgki/A8aqESyq5HgRLeHUPH0mNr7v8cdpBjwflLmU7FpISsdovqkBJIhXNLG3TiFiywvjB84/f2qtO81Oe3r3cDHf25pNru2zZRHs5S126fU0c/5tLFxyNHWvs5mw4NQAlmzbI49x3zdZKH+TncTcmJEU5t6pbJ80H7FPlZguz5nveJJlqdGXCK579Pk+5+iDrjgJy8FfDTm+hmma/FwqjENe/mKnxlBV7QYM8e9tw4V0OLZzH2H5fZPdmzNqtXWPqZy6608WZHwq5kzTkkMrBM37b3KiavghkJ4ztqJr/5yZJQs3l16vL7i3LIa1uZzfgB5AEru5FdU76vofM7Scig8eeyVNPTuPb1l+llWBnjdaoTkrtPSxLLLMa0/lcdl+97XdEsfp/qaRQdhW0zzluWuywaoWPUbqWz1XWXnw+u+Zx31K1YiHD+KfGyMY8RVYqq32QxWPTmQE+YiH/Zr4RSIAgO6sin+NE3ARGr2qxmiijXPLMrU23aP3GXb4h20WrRtc5e3KpX/vfCRut585Ctk588l+U/1y69DOw8GkPM1ln4/iENTViF8QNJU2IIdMH8TO7gfTt/64t2g1K/Oa7lV9TJ+4wFd4GOGRAj1Zh1iVJfPbKI7k+WPD1WE8+YaqI8FiyR1gnzyyRJv6S11UC69MEFXN3NZJnoj5CLWh5vmBALP3+xdbmJh7DB4nNa6m4zanqjMcXVVCei3hPlhCGodTS+kJ4uYAJWNHU2MQoDGKRbHOmzzmNNPxXn35Z2///0HuOs9a8t7uib3vDYvj/2BI926oSKzHenm4pM4ggReQ52Pq197sCKW9XAdUfATgqw1aD1p5f2aJljP+1kym5JFnEtGZCasrvg2sVgdYT8OWc2oSjUVsmsMBirMmOf3wHg5kuWh6nqAK4d3qwYDonSdn4aw4jG6epapGwBzuv90ZhqfRLtP3zhA9c89q/rqmygFMFt27/YXM88QN2C4KQSYZC3ZeGHCuGPYflqTJUpk/x4L3XaIM9eo+FAFBgHGgHhwdyBIxAGi8UGXTpQJ949D8zWidtKnZPIVbFMpxmgHi7npFMq5cI1OqvcmHWm03oZDvtRMhzzG7yl9PYp3/mcIU2eJog1WT/HuDRY0YM6+ac7iFGoKXrZSWmZmqz6jQ62l44+5HzQ7PD+dOlKlxspjH+C8qAsM8MAufkYDEZfvrx7DDH5vsd79T5OSYZ5HOkn/ak2lx5PWsIN/jAWENkF9yzfwKh79bRYkDQyBYtVaahN7RDow+ocG3nZfYspn7Vd4Grzu7lhfRXj9+NGHdyyx+pNL8kKMTdW/O+YrEn9+mc6OgwVKlVRblIbcvHVVGA2b1j01dokkOeiMeaLI0g3/NTiX/yQnYm+P4NloPzll1FOhYD6qQf4bLYvqCy+HGM1+YnyNtBQASGjRrq21/XRH5sHw7QxRF2miCNQxN2Ue7dgr5fxS9o8ASH9jYrvH7nPfTmRoHoCTRfqvzB0XVszYITs8cTJdQJjyD4mO1NRtLQFSd8XgrL7MlIClJqVFz32z1r5JDIpDu1rpXxXRKJkfbGitjYlF+WOwYFLyNs1VmcctrjMhoLDI5HvFB+y1l0U8wXoz02NsZGuUerXpRhbcPCHew3FdzbbANd6HzgnVvvrrNi6vAfo2gleOscoG/qG87AImNk7rjWDszzrW7P8pf0oEGvMdXf+DC2EqclW8JOwXjx9N7sw3zzVLD3T744Yuna5lqEwC/BgF8ZDlpCHk2Rb4d+ymVGCgUhiPZHcsPhnqED1MJRO3LgJoWzpnap5YNN4+YdZmjDTYl61G/wy5CdFAi9shAkzty6qPZdpxqpYC69/y4NQW1oxuhnGivfd2MgyibllH9wPN5jxDVA6zEakxPQ/rbBIdVWkt7pCZ6CpePPOeUjTJpUDDPUigdYHuOeDaGALzPG/aDTxH6g2SRlSgxF0t3/pBp7NuLmd883ftpTLfwf1D9oyZ+LrubR48MTtsCiLZk9YKxDl8zojXuOIwWcj174i/g6It2K/+CwIRuGR4z7YFABTHec5XZibcX4K7tBNmY3j7NcHaX68s2r7zIBr3teppxfbaYg9UN1rGNpiARczGapVz9P+lzPwqecgdudg7ko7Akkdi0ocIuxOhNwBZ/p4RhB2vQlteb4G2MY6gjJkOLT/aqYD+J7o/DWPPkfOW1BG8h1ReZcCc/xdoSM97LT8r1WfrmIRMaYw1Fu17upsKLRWzwOqSb9oe12GKsER5twsPIbeRNB1TIEugAAAAAAw3CIaKhUxBxetz4si4Bj+HSSbqdP9ZqKOf/sacbl5yecorvHtU7vnqqZr74BzJBJfz7zpHq5wXm7Bj1nAkSU/xnEuhMjgDaPixb7BevbMmBE+XuQUxfFkKE0pk8YHeLqkY2+ibqEIEGsX3cdyYs0dhWtwKVCzlCT02jOYqY+OIvwmA4trg9+C0jxUOOvJlev1kPjO8VC8a1rsRnVW6q+lxiYtcd5jeRksbVkflkCCkjou7b3FtN0LRu0Lg6ot2ACgjk1izs7O6VtlvXgo7KRfsldIC42wMSW+2w5jHzcfCntXFFvokIOmJGhPb1nTS2jGUKjmdh4nVaeUwwOG39bh2njQ80Mp/cwHhiQKMHcQOOP7Q67vDxJ+ER2gYjIb20PWqrAESn01H9GnbCjdmul8Y8goyxQ/1gL/K5Hb0N+XD+tSaIm4W7OtJYZQz/XVZ1UKgRar5YpMmAd+WmU63HQMcJQTUAMsWixeUyxSZzmGsJ6UiNiowSr4okh3KzE6vK3TdiT06aZV3bJQhIABrcV0kSt50XG465DFuK3+xVKXRdQ352fxarc6k9RwALuVLdHjIX93kyHceejFhBN22PDqY9oPP+ZvdcQI1A07I8232v+EM1uKrMdFTBdKrvU9crk3JDE+3y+pV9R4EZeAD9664jM7omuOfvAC9p+Ap5Wzd/YiRrzBFNjCXYFPR2sMVk/bBfs7dAWshd7hnsubEeJMFMd4wP+a5CZy+//87gmRNgvfE+BtYvl7hx2zX9FIUGHkJYNtuxzgRIAZ1zoRh+Vhbig/o/7YFwN6w1w3LdypC4FKF6fX2ztSmBjqAAAAAAAAAAA';
+// the patterns were painted for a shorter head: her head stays a head (u on the body -> u in the pattern)
+const upat = u => { const q = clamp((u - .19) / .12, 0, 1), s = q * q * (3 - 2 * q); return .68 * u * (1 - s) + (.17 + (u - .25) * 1.10667) * s; };
 // ───────────────────────────────────────────── the water: heights on a grid, moved by the wave equation
 const sim = { gw: 0, gh: 0, cw: 1, ch: 1, a: null, b: null, acc: 0 };
 function sizeSim() {
@@ -1460,7 +1468,7 @@ function makeKoi(o) {
     size: o.size || 1, L: 0, metal: o.metal ? 1 : 0, scales: o.scales || 'norm', net: o.net || 0, fins: o.fins || 'norm', fat: o.fat || 1, skin: o.skin || '', finc: o.finc || '',
     x: o.x, y: o.y, ang: o.ang ?? Math.random() * TAU, speed: 30, cruise: 40, wa: 0, wt: 0, z: o.z ?? .45, tz: .45, phase: Math.random() * TAU, fin: Math.random() * TAU,
     flee: 0, fx: 0, fy: 0, food: null, foodT: 0, hunger: .6 + Math.random() * .4, curious: true, nib: 0, chain: [], seed: Math.random() * 100, born: now,
-    sp: o.sp || '', SP: SPECIES[o.sp] || null, WF: (SPECIES[o.sp] || { WF }).WF,
+    sp: o.sp || '', SP: SPECIES[o.sp] || null, WF: (SPECIES[o.sp] || { WF: WFK }).WF,
   };
   f.L = L * f.size;
   for (let i = 0; i < NC; i++) f.chain.push([f.x - Math.cos(f.ang) * i * f.L / (NC - 1), f.y - Math.sin(f.ang) * i * f.L / (NC - 1)]);
@@ -1854,85 +1862,74 @@ layout(location=0) in vec4 aP; layout(location=1) in vec4 aA; layout(location=2)
 uniform vec2 uWH, uOff; uniform float uShadow;
 out vec2 vUV; out vec4 vA; out vec2 vB; out vec4 vF; out vec2 vG;
 void main(){ vec2 p = aP.xy + uOff * (1. - aA.z) * uShadow; vUV = aP.zw; vA = aA; vB = aB; vF = aF; vG = aG; gl_Position = vec4(p.x / uWH.x * 2. - 1., 1. - p.y / uWH.y * 2., 0., 1.); }`;
+// the scales: columns along the body, about 36 scales in each, as on a carp; every scale lies under the one before it. Drawn once at the start into two small pictures
+const FS_SCALE = `#version 300 es
+precision highp float; uniform vec2 uS; uniform float uWhich; uniform float uR[17]; uniform float uOffs[18]; out vec4 o;
+float h1(float n, float m){ return fract(sin(n * 12.71 + m * 31.17) * 4758.5453); }
+float R(float u){ float k = clamp(u / 1.03, 0., .9999) * 16.; int i = int(k); return mix(uR[i], uR[i + 1], k - float(i)); }
+struct Sc { float t, b, n, m, a, h, id; };
+Sc scale(float u, float th){
+  float r = R(u), c = sign(th) * (abs(th) / 1.5708 + .055 * sin(2. * abs(th))) * 6.6, best = 1e9; Sc s = Sc(0., 0., 0., 0., 0., 0., .5);
+  for (int j = -1; j <= 1; j++) { float m = floor(c + .5) + float(j), f = uOffs[int(min(abs(m), 17.))], b = (c - m) / .66;
+    for (int i = -2; i <= 0; i++) { float n = floor(r - f) + float(i), a = r - f - n, E = 1.85 * sqrt(max(0., 1. - pow(abs(b), 2.2))); if (a >= 0. && a < E && abs(b) < 1. && n + f < best) { best = n + f; s.t = a / E; s.b = b; s.n = n + f; s.m = m; s.a = a; } } }
+  s.id = h1(s.n, s.m); s.h = .62 * s.a / 1.85 + .12 * (1. - s.b * s.b) + .12 * (s.id - .5) * s.b - .34 * smoothstep(.88, 1., s.t); return s; }
+void main(){
+  vec2 p = gl_FragCoord.xy / uS; float u = p.x * 1.03 - .004, th = asin(clamp((p.y - .5) * 2.2, -1., 1.)); Sc s = scale(u, th);
+  float hd = .238 + .030 * sin(th) * sin(th), m = smoothstep(hd, hd + .02, u) * (1. - .7 * smoothstep(.965, 1.02, u)), mid = 1. - .6 * exp(-th * th / .015) * (1. - smoothstep(.52, .6, u));
+  if (uWhich < .5) { float p0 = 1.03 / 16. / max(.2, (R(u + .032) - R(u - .032))), uc = u + (s.n + 1.2 - R(u)) * p0 * 1., tc = (s.m / 6.6) * 1.5708; tc = sign(tc) * (abs(tc) - .055 * sin(2. * abs(tc)) * 1.45);
+    float k = m * (.55 + .42 * h1(s.n * 3.1, s.m * 1.7)); o = vec4((uc - u) * k * 8. + .5, (sin(tc) - sin(th)) * .4545 * k * 2. + .5, mix(.5, s.t, m), s.id); }
+  else { float e = .0011; Sc x = scale(u + e, th), y = scale(u, th + .008); o = vec4(clamp((x.h - s.h) / e * .0045, -1., 1.) * .5 * m * mid + .5, clamp((y.h - s.h) / .008 * .028, -1., 1.) * .5 * m * mid + .5, s.b * .5 + .5, m); }
+}`;
+const SC_R = [0.000,5.275,8.724,11.737,14.511,17.127,19.655,22.154,24.677,27.277,30.012,32.951,36.166,39.758,43.864,48.516,51.171], SC_OFF = [0.00,0.44,0.84,0.20,0.53,0.83,0.11,0.38,0.64,0.89,0.14,0.39,0.64,0.89,0.14,0.39,0.64,0.89];
 const FS_FISH = `#version 300 es
 precision highp float;
 in vec2 vUV; in vec4 vA; in vec2 vB; in vec4 vF; in vec2 vG;
-uniform sampler2D uPat; uniform float uRows, uTime, uShadow; uniform vec3 uLd, uWater;
+uniform sampler2D uPat, uMap, uSc, uSn; uniform float uRows, uTime, uShadow, uMapOK; uniform vec3 uLd, uWater;
 out vec4 o;
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5453); }
+float pic(vec4 r, vec2 q){ q = clamp(q, vec2(.6) / r.zw, 1. - vec2(.6) / r.zw); return texture(uMap, (r.xy + q * r.zw) / vec2(768., 480.)).r; }
+vec2 inr(vec4 r, vec2 p){ return vec2((r.x - p.x) / (r.x - r.y), (r.z - p.y) / (r.z - r.w)); }      // a place on her (from the nose, to her left) in the picture of a fin
+float inside(vec2 q){ return step(0., q.x) * step(q.x, 1.) * step(0., q.y) * step(q.y, 1.); }
+float upat(float u){ return mix(.68 * u, .17 + (u - .25) * 1.10667, smoothstep(.19, .31, u)); }
+vec3 pat(float u, float v){ return texture(uPat, vec2(clamp(upat(u), .002, .998), (vA.x + clamp(v, .02, .98)) / uRows)).rgb; }
 void main(){
-  float row = vA.x, kind = vA.y, z = vA.z, fly = vA.w;
-  vec3 col; float a;
+  float kind = vA.y, z = vA.z; vec3 col; float a;
   if (kind < .5) {
-    float u = vUV.x, v = vUV.y;
-    a = smoothstep(0., .07, v) * smoothstep(1., .93, v);
+    float u = vUV.x, v = vUV.y, side = (v - .5) * 2.2, y = side * vA.w, ed = abs(side), fw = fwidth(side) * 1.2; a = (1. - smoothstep(1. - fw, 1. + .2 * fw, ed)) * smoothstep(1.028, .998, u);          // side: -1 her right edge, 1 her left; y in body lengths
     if (uShadow > .5) { o = vec4(a * .8); return; }
-    vec3 base = texture(uPat, vec2(clamp(u, .002, .998), (row + clamp(v, .02, .98)) / uRows)).rgb;
-    float nx = v * 2. - 1., nz = sqrt(max(0., 1. - nx * nx * .9));
-    vec3 N = normalize(vec3(vB * nx * .95, nz));
-    float diff = max(dot(N, uLd), 0.);
-    vec3 Hh = normalize(uLd + vec3(0., 0., 1.));
-    float metal = vF.x, sct = vF.y, net = vF.z;
-    // scales: arcs that overlap toward the tail; doitsu koi keep one row of big ones along the back
-    float sc = 0., spark = 0.;
-    if (u > .17) {
-      if (sct < .5 || sct > 1.5) {
-        vec2 c = vec2(u * 36., v * 11.); c.y += .5 * mod(floor(c.x), 2.);
-        vec2 f = fract(c); float d = length(vec2(f.x, (f.y - .5) * 1.25));
-        float edge = smoothstep(.0, .2, v) * smoothstep(1., .8, v);
-        sc = smoothstep(.13, .0, abs(d - .84)) * edge;
-        float lip = smoothstep(.62, .82, d) * smoothstep(.98, .86, d) * edge;
-        base *= 1. + lip * (.05 + .07 * net) - smoothstep(.5, .0, d) * .025;
-        if (sct > 1.5) { float h = hsh(floor(c) + vF.w); spark = step(.55, h) * pow(.5 + .5 * sin(uTime * 1.7 + h * 70.), 10.); }
-      } else if (abs(v - .5) < .1) {
-        vec2 c = vec2(u * 11., (v - .5) * 10. + .5); vec2 f = fract(c); float d = length(vec2(f.x, (f.y - .5) * 1.1));
-        sc = smoothstep(.12, .0, abs(d - .82)) * 1.6 * smoothstep(.1, .06, abs(v - .5));
-      }
-    }
-    // skins: matsuba, a dark centre to every scale; kage, a soft black net under the white
-    float pine = 0., kage = 0.;
-    if (vG.x > .5 && u > .17) {
-      vec2 c = vec2(u * 25., v * 8.); c.y += .5 * mod(floor(c.x), 2.); vec2 f = fract(c);
-      float edge = smoothstep(.0, .2, v) * smoothstep(1., .8, v);
-      if (vG.x < 1.5) pine = smoothstep(.62, .16, length(vec2((f.x - .36) * 1.05, (f.y - .5) * 1.2))) * edge;
-      else kage = smoothstep(.34, .03, abs(length(vec2(f.x, (f.y - .5) * 1.25)) - .84)) * edge * smoothstep(.5, .82, min(base.r, min(base.g, base.b)));
-    }
-    float sp = pow(max(dot(N, Hh), 0.), metal > .5 ? 14. : 50.);
-    if (metal > .5) {
-      col = base * (.55 + .55 * diff) + mix(vec3(1.), base, .45) * sp * .9 + base * .18 * smoothstep(.3, .5, v) * smoothstep(.7, .5, v);
-      col *= 1. - sc * (.04 + .36 * net);
-      col += (1. - sc) * .05 * base;
-    } else {
-      col = base * (.48 + .62 * diff) + vec3(sp * .32);
-      col *= 1. - sc * (.045 + .4 * net);
-    }
-    col *= 1. - pine * .62; col = mix(col, col * .42 + vec3(.01, .02, .04), kage * .6);
-    col += spark * vec3(1., .98, .9) * .9 * diff;
-    // the dorsal fin, a thin ridge down the middle of the back
-    float df = smoothstep(.05, .022, abs(v - .5)) * smoothstep(.3, .35, u) * smoothstep(.64, .57, u);
-    col = mix(col, col * .62 + .1, df * (.55 + .2 * sin(u * 190.)));
-    // eyes, at the sides of the head
-    for (int s = 0; s < 2; s++) {
-      float ev = s == 0 ? .095 : .905; vec2 e = vec2((u - .082) / .016, (v - ev) / .085);
-      float ed = length(e); col *= 1. - .25 * smoothstep(1.6, 1., ed);
-      vec3 iris = mix(vec3(.42, .3, .12), vec3(.7, .56, .28), smoothstep(.95, .55, ed));
-      col = mix(col, iris, smoothstep(1., .85, ed)); col = mix(col, vec3(.03, .025, .02), smoothstep(.62, .5, ed));
-      col += vec3(.55) * smoothstep(.2, .05, length(e - vec2(-.25, s == 0 ? .2 : -.2)));
-    }
-    col *= .82 + .18 * nz;
+    if (a < .003) discard;
+    vec2 mp = vec2((u + .004) / 1.03, 1. - v), sp = vec2(mp.x, v); float sct = vF.y, metal = vF.x, net = vF.z;
+    float c = uMapOK > .5 ? pic(vec4(0.,0.,768.,192.), mp) : .8, sc = sct < .5 || sct > 1.5 ? 1. : 0.;
+    vec2 n = uMapOK > .5 ? vec2(pic(vec4(0.,200.,384.,96.), mp), pic(vec4(384.,200.,384.,96.), mp)) * 2. - 1. : vec2(0., side * .8);          // toward her nose, toward her left
+    vec4 s1 = texture(uSc, sp), s2 = texture(uSn, sp); float t = s1.z, id = s1.w, m = s2.w * sc * smoothstep(.985, .90, ed), b = s2.z * 2. - 1.;
+    vec2 off = vec2(s1.x - .5, 0.) * .125 * sc + vec2(0., (s1.y - .5) * .5) * sc;
+    off *= vF.w < 0. ? .36 : 1.; vec3 base = pat(u + off.x, .5 + (side * .5 + off.y));                                     // color sits scale by scale; what somebody painted by hand keeps its own shape
+    // doitsu: bare skin, and one row of big scales along the back
+    if (sc < .5) { vec2 q = vec2((u - .25) * 13., side * vA.w * 13.); float r = floor(q.x), f = q.x - r, d = length(vec2(f * .95, q.y * 1.5)); float in_ = step(.25, u) * step(u, .97) * smoothstep(1., .94, d); n += vec2(-.5 * smoothstep(.66, .96, d), q.y * .9) * in_; c *= 1. - .30 * in_ * smoothstep(.97, .82, d) * smoothstep(.6, .9, d); id = hsh(vec2(r, 3.)); }
+    n += (s2.xy * 2. - 1.) * vec2(-1., -1.) * sc * smoothstep(.985, .90, ed) * (.85 + .5 * net);
+    float ql = length(n); n *= min(1., .97 / max(ql, 1e-3)); float nz = sqrt(max(0., 1. - dot(n, n)));
+    vec2 fwd = vec2(-vB.y, vB.x); vec3 N = vec3(fwd * n.x + vB * n.y, nz), Hh = normalize(uLd + vec3(0., 0., 1.)); float d = max(dot(N, uLd), 0.), nh = max(dot(N, Hh), 0.);
+    // the thin free edge of a scale is paler, its middle deeper; a net (koi with dark or pale nets), a pinecone, a shadow
+    float lip = smoothstep(.60, .92, t) * m, core = smoothstep(.75, .25, abs(t - .38) + abs(b) * .55) * m;
+    base *= 1. + lip * .05 - core * .05; base = mix(base, base * .52, net * .62 * core); base = mix(base, min(base * 1.12 + .05, 1.), net * .5 * lip);
+    if (vG.x > .5 && vG.x < 1.5) base *= 1. - .66 * smoothstep(.95, .25, length(vec2((t - .40) * 1.7, b * 1.05))) * m; else if (vG.x > 1.5) base = mix(base, base * .40 + vec3(.01, .02, .04), .62 * smoothstep(.55, .95, max(t, abs(b))) * m * smoothstep(.5, .82, min(base.r, min(base.g, base.b))));
+    vec2 e = vec2((u - .137) / .0140, (ed * vA.w - vA.w + .0078) / .0104); float eye = smoothstep(1.12, .88, length(e)), pup = smoothstep(.80, .62, length(e - vec2(.06, .16)));
+    float light = .50 + .60 * d;
+    if (metal > .5) { float g1 = pow(nh, 7.), g2 = pow(nh, 34.); col = base * c * (.44 + .76 * d) + base * g1 * .60 + mix(vec3(1.), base, .35) * g2 * .52; }
+    else col = base * c * light + mix(vec3(1.), base, .25) * (pow(nh, 8.) * .06 + pow(nh, 46.) * .17);
+    if (sct > 1.5) { float g = hsh(vec2(id * 91., 7.) + vF.w), tw = pow(.5 + .5 * sin(uTime * 1.3 + g * 70. + dot(N.xy, uLd.xy) * 26.), 6.); float bars = .55 + .45 * sin(b * 15. + id * 40.); col += step(.42, g) * tw * bars * smoothstep(.12, .3, t) * smoothstep(.95, .7, t) * smoothstep(.8, .5, abs(b)) * m * (base * .7 + .3) * .95; }
+    // the fin on her back: folded, leaning to one side, with its shadow
+    vec4 rd = vec4(0.9602,0.5422,0.0445,-0.0070); vec2 fq = inr(rd, vec2(u, y)); float fa = uMapOK > .5 ? pic(vec4(560.,356.,200.,48.), fq) * inside(fq) : 0.; vec2 L2 = vec2(dot(uLd.xy, fwd), dot(uLd.xy, vB)) * .012; vec2 fs = inr(rd, vec2(u + L2.x, y - L2.y)); float sh = uMapOK > .5 ? pic(vec4(560.,356.,200.,48.), fs) * inside(fs) : 0.; col *= 1. - .34 * sh * (1. - fa);
+    vec3 fb = mix(pat(u, .5), vec3(1., .98, .94), .46); if (vG.y > 2.5) fb = mix(fb, vec3(.07, .06, .055), .6 * smoothstep(.2, .8, sin((fq.x * 9. + fq.y * 2.) * 6.28))); col = mix(col, fb * clamp(.80 + (pic(vec4(560.,304.,200.,48.), fq) - .72) * 1.9, .35, 1.1) * (.58 + .50 * uLd.z), fa * .90);
+    col = mix(col, mix(vec3(.66, .56, .36), vec3(.025, .022, .02), pup) * (.55 + .45 * d), eye); col += vec3(.75) * smoothstep(.34, .08, length(e - vec2(-.30, -.12))) * eye;
   } else {
-    // fins: translucent, with rays; the tail is forked
-    float s = vUV.x, q = vUV.y;
-    if (kind < 1.5) { float edge = 1. - .3 * (1. - abs(q * 2. - 1.)); a = smoothstep(edge, edge - .08, s) * smoothstep(0., .1, q) * smoothstep(1., .9, q); }
-    else { a = smoothstep(1., .86, s + .55 * pow(abs(q * 2. - 1.), 2.)) * smoothstep(0., .14, q) * smoothstep(1., .86, q); }
-    float rays = .91 + .09 * sin(q * (kind < 1.5 ? 40. : 26.));
-    a *= ((fly > .5 ? .58 : .66) - .36 * s) * rays;
-    if (uShadow > .5) { o = vec4(a * .45); return; }
-    vec3 base = texture(uPat, vec2(vB.x, (row + vB.y) / uRows)).rgb;
-    col = mix(base, vec3(.92, .9, .86), .2 + .3 * s) * .95;
-    float fc = vG.y;                                              // fin marks: motoguro, motoaka, stripes
-    if (fc > .5 && fc < 2.5 && kind > 1.5) col = mix(col, fc < 1.5 ? vec3(.05, .045, .04) : vec3(.78, .2, .1), smoothstep(.64, .22, s) * .9);
-    else if (fc > 2.5) col = mix(col, vec3(.06, .05, .045), smoothstep(.25, .85, sin(q * (kind < 1.5 ? 17. : 21.))) * .6 * smoothstep(.06, .3, s));
+    if (kind > 3.5) { a = smoothstep(0., .5, vUV.y) * smoothstep(1., .5, vUV.y) * (1. - .5 * vUV.x); if (uShadow > .5) { o = vec4(0.); return; } col = pat(.03, .5) * .72; col = mix(col, uWater * (.6 + .4 * dot(col, vec3(.33))), z * .5) * (1. - .28 * z); o = vec4(col * a, a); return; }          // barbels
+    vec2 q = vUV; bool tail = kind < 1.5; vec4 rc = tail ? vec4(0.,304.,144.,168.) : kind < 2.5 ? vec4(296.,304.,128.,128.) : vec4(560.,408.,64.,56.), ra = tail ? vec4(148.,304.,144.,168.) : kind < 2.5 ? vec4(428.,304.,128.,128.) : vec4(628.,408.,64.,56.); float f = 1., al, s = vF.w;          // s: how far out on the fin
+    if (uMapOK > .5) { f = pic(rc, q); al = pic(ra, q); } else al = 0.;
+    a = al * vA.w; if (uShadow > .5) { o = vec4(a * .5); return; } if (a < .003) discard;
+    vec3 base = pat(vB.x, vB.y); col = mix(base, vec3(1., .985, .95), .30 + .40 * s) * clamp(.86 + (f - .84) * 2.6, .35, 1.12) * (.66 + .52 * uLd.z);
+    float fc = vG.y; if (fc > .5 && fc < 2.5 && kind > 1.5) col = mix(col, (fc < 1.5 ? vec3(.05, .045, .04) : vec3(.78, .2, .1)) * f * 1.1, smoothstep(.62, .20, s) * .9); else if (fc > 2.5) col = mix(col, vec3(.06, .05, .045), smoothstep(.2, .85, sin(tail ? (q.y - .5) * 30. / (.35 + s) : (q.x + q.y * .8) * 24.)) * .55 * smoothstep(.06, .3, s));
+    a = min(a * mix(1.02, .80, s), .97);
   }
   // the deeper, the bluer and dimmer
   col = mix(col, uWater * (.6 + .4 * dot(col, vec3(.33))), z * .5) * (1. - .28 * z);
@@ -2072,15 +2069,16 @@ function makeTex(filter = gl.LINEAR) { const t = gl.createTexture(); gl.bindText
 function makeFB(w, h) { const t = makeTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; }
 let fishVAO, fishBuf, sprVAO, sprBuf, emptyVAO;
 const FISH_STRIDE = 16, SPR_STRIDE = 8;
-let fishData = new Float32Array(FISH_STRIDE * 400 * MAXF), sprData = new Float32Array(SPR_STRIDE * 6 * 900), nSurf = 0;
+let fishData = new Float32Array(FISH_STRIDE * 480 * MAXF), sprData = new Float32Array(SPR_STRIDE * 6 * 900), nSurf = 0;
 function initGL() {
   gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (!gl) return false;
-  P.fish = program(VS_FISH, FS_FISH, ['uWH', 'uOff', 'uShadow', 'uPat', 'uRows', 'uTime', 'uLd', 'uWater']);
+  P.fish = program(VS_FISH, FS_FISH, ['uWH', 'uOff', 'uShadow', 'uPat', 'uRows', 'uTime', 'uLd', 'uWater', 'uMap', 'uSc', 'uSn', 'uMapOK']);
+  P.scale = program(VS_FULL, FS_SCALE, ['uS', 'uWhich', 'uR', 'uOffs']);
   P.comp = program(VS_FULL, FS_COMP, ['uFloor', 'uFish', 'uShad', 'uHt', 'uIce', 'uRes', 'uWH', 'uGrid', 'uSunOff', 'uWind', 'uTime', 'uU', 'uD', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
   P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL']);
   P.fog = program(VS_FULL, FS_FOG, ['uRes', 'uWH', 'uWind', 'uTime', 'uU', 'uFog', 'uNight']);
-  if (!P.fish || !P.comp || !P.spr || !P.fog) return false;
+  if (!P.fish || !P.scale || !P.comp || !P.spr || !P.fog) return false;
   fishBuf = gl.createBuffer(); fishVAO = gl.createVertexArray(); gl.bindVertexArray(fishVAO); gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf);
   gl.bufferData(gl.ARRAY_BUFFER, fishData.byteLength, gl.DYNAMIC_DRAW);
   const fs = FISH_STRIDE * 4;
@@ -2096,9 +2094,19 @@ function initGL() {
   gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, ss, 8);
   gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, ss, 16);
   emptyVAO = gl.createVertexArray(); gl.bindVertexArray(null);
+  T.map = makeTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([200, 200, 200])); mapUp = false;
+  T.sc = scalePic(0); T.sn = scalePic(1);
   T.floor = makeTex(); T.pat = makeTex(); T.atlas = makeTex(gl.LINEAR_MIPMAP_LINEAR); T.ht = makeTex(); T.ice = makeTex();
   return true;
 }
+let mapUp = false;
+function scalePic(which) {                                       // the scales, once, on the graphics chip
+  const w = 1024, h = 256, t = makeTex(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(P.scale); gl.bindVertexArray(emptyVAO);
+  gl.uniform2f(P.scale.u.uS, w, h); gl.uniform1f(P.scale.u.uWhich, which); gl.uniform1fv(P.scale.u.uR, SC_R); gl.uniform1fv(P.scale.u.uOffs, SC_OFF); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); return t;
+}
+function uploadMap() { if (mapUp || !mapReady) return; gl.bindTexture(gl.TEXTURE_2D, T.map); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, MAPIMG); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); mapUp = true; }
 function sizeGL() {
   if (!glOK) return;
   canvas.width = Math.round(W * DPR * Q); canvas.height = Math.round(H * DPR * Q);
@@ -2124,17 +2132,17 @@ function pushV(x, y, u, v, row, kind, z, fly, bx, by, f) {
   d[o + 10] = f.metal; d[o + 11] = f.scales === 'doitsu' ? 1 : f.scales === 'ginrin' ? 2 : 0; d[o + 12] = f.net; d[o + 13] = f.seed; d[o + 14] = SKC[f.skin] || 0; d[o + 15] = FCC[f.finc] || 0;
   nFishV++;
 }
-const MB = 30, BU = new Float32Array(MB); for (let j = 0; j < MB; j++) BU[j] = Math.pow(j / (MB - 1), 1.3);
+const MB = 38, BU = new Float32Array(MB); for (let j = 0; j < MB; j++) BU[j] = j < 6 ? [0, .0012, .0045, .0105, .0195, .032][j] : .032 + .996 * Math.pow((j - 5) / (MB - 6), 1.06);          // a little ahead of the nose, a little past the root of the tail
 const bc = new Float32Array(MB * 2), bt = new Float32Array(MB * 2);
 function koiGeom(f) {                                           // body centre line, with the swimming wave on it
   const c = f.chain, s = f.L * (1 - .14 * f.z), seg = f.L / (NC - 1), act = .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1);
   const k0 = s / f.L;
   for (let j = 0; j < MB; j++) {
-    const u = BU[j], k = u * (NC - 1), i = Math.min(NC - 2, Math.floor(k)), t = k - i;
+    const u = BU[j], k = u * (NC - 1), i = clamp(Math.floor(k), 0, NC - 2), t = k - i;
     let x = lerp(c[i][0], c[i + 1][0], t), y = lerp(c[i][1], c[i + 1][1], t);
     x = c[0][0] + (x - c[0][0]) * k0; y = c[0][1] + (y - c[0][1]) * k0;
     const tx = c[i][0] - c[i + 1][0], ty = c[i][1] - c[i + 1][1], tl = Math.hypot(tx, ty) || 1;
-    const off = s * .055 * act * Math.pow(u, 1.7) * Math.sin(f.phase - u * 5.2);
+    const off = s * .055 * act * Math.pow(Math.max(0, u), 1.7) * Math.sin(f.phase - u * 5.2);
     x += (ty / tl) * off; y += (-tx / tl) * off;
     bc[j * 2] = x; bc[j * 2 + 1] = y;
     void seg;
@@ -2145,55 +2153,50 @@ function koiGeom(f) {                                           // body centre l
   }
   return s;
 }
+function midAt(u) {                                             // a place on her middle line, and which way she points there
+  let j = 0; while (j < MB - 2 && BU[j + 1] < u) j++; const t = (u - BU[j]) / (BU[j + 1] - BU[j]), x = lerp(bc[j * 2], bc[j * 2 + 2], t), y = lerp(bc[j * 2 + 1], bc[j * 2 + 3], t); let a = lerp(bt[j * 2], bt[j * 2 + 2], t), b = lerp(bt[j * 2 + 1], bt[j * 2 + 3], t); const l = Math.hypot(a, b) || 1; return [x, y, a / l, b / l];
+}
 function buildKoi(f) {
-  const s = koiGeom(f), row = f.row, z = f.z, fly = f.fins === 'butterfly' ? 1 : 0, fat = f.fat;
-  const quad = (p00, p10, p01, p11, kind, uv00, uv10, uv01, uv11, b0, b1) => {
-    pushV(p00[0], p00[1], uv00[0], uv00[1], row, kind, z, fly, b0[0], b0[1], f); pushV(p10[0], p10[1], uv10[0], uv10[1], row, kind, z, fly, b1[0], b1[1], f); pushV(p01[0], p01[1], uv01[0], uv01[1], row, kind, z, fly, b0[0], b0[1], f);
-    pushV(p10[0], p10[1], uv10[0], uv10[1], row, kind, z, fly, b1[0], b1[1], f); pushV(p11[0], p11[1], uv11[0], uv11[1], row, kind, z, fly, b1[0], b1[1], f); pushV(p01[0], p01[1], uv01[0], uv01[1], row, kind, z, fly, b0[0], b0[1], f);
+  const s = koiGeom(f), row = f.row, z = f.z, fly = f.fins === 'butterfly', fat = f.fat, SP = f.SP || { tail: 1, tw: 1, pec: 1 }, act = .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1), seed = f.seed;
+  const V = (p, u, v, kind, al, b0, b1, k) => { f.seed = k; pushV(p[0], p[1], u, v, row, kind, z, al, b0, b1, f); };
+  // a fin at her side, lying as it was rendered, swung about its root. r: its place in the picture's body, ru, ry: the root
+  const fin = (r, kind, ru, wy, da, size, side, al) => {
+    const [x, y, tx, ty] = midAt(ru), lx = ty, ly = -tx, wr = fw(f, ru) * fat, ry = wr * wy, r0 = KOI_W[Math.round(ru * 32)] * wy, co = Math.cos(da), si = Math.sin(da), sv = side > 0 ? .93 : .07;
+    const at = (d, l) => { let a = (d - ru) * size, b = (l - r0) * size; const a2 = a * co + b * si, b2 = -a * si + b * co; const bk = -a2 * s, ou = (ry + b2) * side * s; return [x + tx * bk + lx * ou, y + ty * bk + ly * ou]; };
+    const far = Math.hypot(r[0] - ru, r[2] - r0), P = [[r[0], r[2], 0, 0], [r[1], r[2], 1, 0], [r[0], r[3], 0, 1], [r[1], r[3], 1, 1]].map(([d, l, u, v]) => [at(d, l), u, v, Math.hypot(d - ru, l - r0) / far * 1.05]);
+    for (const i of [0, 1, 2, 1, 3, 2]) V(P[i][0], P[i][1], P[i][2], kind, al, .27, sv, P[i][3]);
   };
-  // pectoral fins, under the body, sculling slowly
-  const jP = Math.round(Math.pow(.2, 1 / 1.3) * (MB - 1)), cx = bc[jP * 2], cy = bc[jP * 2 + 1], tx = bt[jP * 2], ty = bt[jP * 2 + 1], sx = ty, sy = -tx, hw = fw(f, .2) * s * fat, SP = f.SP || { tail: 1, tw: 1, pec: 1 };
-  const PL = s * (fly ? .34 : .2) * SP.pec, PWd = s * (fly ? .15 : .11) * SP.pec;
+  const slow = Math.min(.42, f.speed / (f.L * 2.6)), PK = (fly ? 1.75 : 1.08) * SP.pec;
   for (const side of [-1, 1]) {
-    const fa = (fly ? .75 : .62) + .28 * Math.sin(f.fin + (side > 0 ? 0 : 1.3)) - Math.min(.4, f.speed / (f.L * 3));
-    const dx = -tx * Math.cos(fa) + sx * side * Math.sin(fa), dy = -ty * Math.cos(fa) + sy * side * Math.sin(fa), px = -dy, py = dx;
-    const rx = cx + sx * side * hw * .8, ry = cy + sy * side * hw * .8;
-    const sampV = side < 0 ? .05 : .95;
-    const N = 3;
-    for (let i = 0; i < N; i++) {
-      const s0 = i / N, s1 = (i + 1) / N, w0 = PWd * (.3 + .7 * s0), w1 = PWd * (.3 + .7 * s1);
-      const a0 = [rx + dx * s0 * PL - px * w0 * .5, ry + dy * s0 * PL - py * w0 * .5], b0 = [rx + dx * s0 * PL + px * w0 * .5, ry + dy * s0 * PL + py * w0 * .5];
-      const a1 = [rx + dx * s1 * PL - px * w1 * .5, ry + dy * s1 * PL - py * w1 * .5], b1 = [rx + dx * s1 * PL + px * w1 * .5, ry + dy * s1 * PL + py * w1 * .5];
-      quad(a0, b0, a1, b1, 2, [s0, 0], [s0, 1], [s1, 0], [s1, 1], [.22, sampV], [.22, sampV]);
-    }
+    fin(MAP.rect.pel, 3, .496, .62, .16 + .10 * Math.sin(f.fin * .8 + side), (fly ? 1.5 : 1) * SP.pec, side, .92);
+    fin(MAP.rect.pec, 2, .278, .84, -.10 + slow + .24 * Math.sin(f.fin + (side > 0 ? 0 : 1.3)), PK, side, 1);
   }
-  // the tail: carries on from the body, bending with the wave
+  // the tail: upright in the water, so from above it is narrow, and its two lobes open to the sides in turn as she beats it
   {
-    const j = MB - 1; let x = bc[j * 2], y = bc[j * 2 + 1];
-    const b0 = Math.atan2(-bt[j * 2 + 1], -bt[j * 2]), TL = s * (fly ? .5 : .3) * SP.tail, K = 6, act = .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1);
-    const bend = (.5 + .25 * act) * Math.sin(f.phase - 5.6) * act;
-    let prev = null;
+    const r = MAP.rect.tail, K = fly ? 9 : 6, TK = (fly ? 2.1 : 1.12) * SP.tail, d0 = r[1], len = (r[0] - r[1]) * TK * s, wd = r[2] * (fly ? 1.55 : 1.05) * SP.tw * s, sw = Math.sin(f.phase - 5.9), op = [clamp(.52 - .40 * sw * act, .10, 1), clamp(.52 + .40 * sw * act, .10, 1)];
+    let [x, y, tx, ty] = midAt(Math.min(1, d0 - .012)), a = Math.atan2(-ty, -tx), prev = null; const bend = (.55 + .30 * act) * Math.sin(f.phase - 5.6) * act;
     for (let k = 0; k <= K; k++) {
-      const sN = k / K, a = b0 + bend * sN + (fly ? .35 * Math.sin(f.phase * .9 - sN * 4) * sN : 0);
-      if (k > 0) { x += Math.cos(a) * TL / K; y += Math.sin(a) * TL / K; }
-      const tw = s * (fly ? (.05 + .3 * Math.pow(sN, .8)) : (.03 + .19 * Math.pow(sN, .85))) * SP.tw, nx = -Math.sin(a), ny = Math.cos(a);
-      const L = [x - nx * tw, y - ny * tw], R = [x + nx * tw, y + ny * tw];
-      if (prev) quad(prev[0], prev[1], L, R, 1, [prev[2], 0], [prev[2], 1], [sN, 0], [sN, 1], [.975, .5], [.975, .5]);
-      prev = [L, R, sN];
+      const q = k / K, an = a + bend * q + (fly ? .40 * Math.sin(f.phase * .9 - q * 4) * q : 0); if (k) { x += Math.cos(an) * len / K; y += Math.sin(an) * len / K; }
+      const nx = Math.sin(an), ny = -Math.cos(an), row2 = [[x - nx * wd * op[0], y - ny * wd * op[0]], [x, y], [x + nx * wd * op[1], y + ny * wd * op[1]]];          // her right lobe, the middle, her left
+      if (prev) for (const [m, v0, v1] of [[0, 1, .5], [1, .5, 0]]) { const al = clamp(1.32 - .42 * op[m], .8, 1.25), A = prev[0][m], B = prev[0][m + 1], C = row2[m], D = row2[m + 1], q0 = prev[1]; for (const [p, u, v, k2] of [[A, 1 - q0, v0, q0], [B, 1 - q0, v1, q0], [C, 1 - q, v0, q], [B, 1 - q0, v1, q0], [D, 1 - q, v1, q], [C, 1 - q, v0, q]]) V(p, u, v, 1, al, .985, .5, k2); }
+      prev = [row2, q];
     }
   }
+  // two pairs of barbels at the corners of her mouth
+  if (!f.SP || f.sp === 'tench' || f.sp === 'sterlet') for (const side of [-1, 1]) for (const [u, l, bk] of [[.034, .034, .30], [.050, .024, .75]]) {
+    const [x, y, tx, ty] = midAt(u), lx = ty * side, ly = -tx * side, w = fw(f, u) * fat * .93 * s, wv = .12 * Math.sin(f.fin * 1.4 + u * 90 + side), t = Math.max(.9, .0045 * s); let A = [x + lx * w, y + ly * w], q = 0;
+    for (let k = 1; k <= 3; k++) { const h = k / 3, B = [x + lx * (w + l * s * (h - .28 * h * h)) - tx * l * s * (bk + wv) * h, y + ly * (w + l * s * (h - .28 * h * h)) - ty * l * s * (bk + wv) * h], n = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, px = -(B[1] - A[1]) / n * t, py = (B[0] - A[0]) / n * t; for (const [p, sg, u2] of [[A, -1, q], [A, 1, q], [B, -1, h], [A, 1, q], [B, 1, h], [B, -1, h]]) V([p[0] + px * sg, p[1] + py * sg], u2, sg > 0 ? 1 : 0, 4, 1, .03, .5, 0); A = B; q = h; }
+  }
+  f.seed = seed;
   // the body
   for (let j = 0; j < MB - 1; j++) {
-    const u0 = BU[j], u1 = BU[j + 1];
-    const w0 = fw(f, u0) * s * fat, w1 = fw(f, u1) * s * fat;
-    const s0x = bt[j * 2 + 1], s0y = -bt[j * 2], s1x = bt[j * 2 + 3], s1y = -bt[j * 2 + 2];
-    const L0 = [bc[j * 2] - s0x * w0, bc[j * 2 + 1] - s0y * w0], R0 = [bc[j * 2] + s0x * w0, bc[j * 2 + 1] + s0y * w0];
-    const L1 = [bc[j * 2 + 2] - s1x * w1, bc[j * 2 + 3] - s1y * w1], R1 = [bc[j * 2 + 2] + s1x * w1, bc[j * 2 + 3] + s1y * w1];
-    quad(L0, R0, L1, R1, 0, [u0, 0], [u0, 1], [u1, 0], [u1, 1], [s0x, s0y], [s0x, s0y]);
-    // fix: the across-vector should follow each end
-    const o = (nFishV - 6) * FISH_STRIDE;
-    for (const [vi, sx2, sy2] of [[1, s0x, s0y], [2, s1x, s1y], [3, s0x, s0y], [4, s1x, s1y], [5, s1x, s1y]]) { fishData[o + vi * FISH_STRIDE + 8] = sx2; fishData[o + vi * FISH_STRIDE + 9] = sy2; }
+    const u0 = BU[j], u1 = BU[j + 1], n0 = fw(f, clamp(u0, 0, 1)) * fat, n1 = fw(f, clamp(u1, 0, 1)) * fat, w0 = Math.max(n0, .0025) * s * 1.1, w1 = Math.max(n1, .0025) * s * 1.1;
+    const ax = bt[j * 2 + 1], ay = -bt[j * 2], bx = bt[j * 2 + 3], by = -bt[j * 2 + 2], x0 = bc[j * 2], y0 = bc[j * 2 + 1], x1 = bc[j * 2 + 2], y1 = bc[j * 2 + 3];
+    const R0 = [x0 - ax * w0, y0 - ay * w0], L0 = [x0 + ax * w0, y0 + ay * w0], R1 = [x1 - bx * w1, y1 - by * w1], L1 = [x1 + bx * w1, y1 + by * w1];
+    f.seed = f.variety ? seed : -1 - seed;
+    for (const [p, u, v, w, bx_, by_] of [[R0, u0, 0, n0, ax, ay], [L0, u0, 1, n0, ax, ay], [R1, u1, 0, n1, bx, by], [L0, u0, 1, n0, ax, ay], [L1, u1, 1, n1, bx, by], [R1, u1, 0, n1, bx, by]]) pushV(p[0], p[1], u, v, row, 0, z, w, bx_, by_, f);
   }
+  f.seed = seed;
 }
 let nSprV = 0;
 function pushSprite(key, x, y, r, rot, alpha, lift, bright, ry = r, snow = 0) {
@@ -2248,7 +2251,7 @@ function buildSprites() {
   for (const d of dflies) { const fl = .9 + .1 * Math.sin(now * 90 + d.ph), R = (d.red ? 24 : 30) * U; pushSprite(d.red ? 'dflyR' : 'dfly', d.x, d.y, R * fl, d.a + Math.PI / 2, .95, 0, 1.15, R); }
 }
 function render() {
-  const cw = canvas.width, ch = canvas.height;
+  const cw = canvas.width, ch = canvas.height; uploadMap();
   if (floorC.dirty) uploadCanvas(T.floor, floorC, false, false);
   if (atlas.dirty) uploadCanvas(T.atlas, atlas, true, true);
   if (PAT_ATLAS.dirty) { uploadCanvas(T.pat, PAT_ATLAS, false, false); PAT_ATLAS.rowDirty = null; }
@@ -2269,6 +2272,7 @@ function render() {
   gl.useProgram(P.fish); gl.bindVertexArray(fishVAO);
   gl.uniform2f(P.fish.u.uWH, W, H); gl.uniform2f(P.fish.u.uOff, sunOff[0] * 1.1, sunOff[1] * 1.1); gl.uniform1f(P.fish.u.uShadow, 1);
   gl.uniform1f(P.fish.u.uRows, MAXF); gl.uniform1f(P.fish.u.uTime, now); gl.uniform3f(P.fish.u.uLd, L.sunL[0], L.sunL[1], L.sunL[2]); gl.uniform3fv(P.fish.u.uWater, WT.f);
+  [T.map, T.sc, T.sn].forEach((t, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.uniform1i(P.fish.u.uMap, 1); gl.uniform1i(P.fish.u.uSc, 2); gl.uniform1i(P.fish.u.uSn, 3); gl.uniform1f(P.fish.u.uMapOK, mapUp ? 1 : 0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.pat); gl.uniform1i(P.fish.u.uPat, 0);
   gl.drawArrays(gl.TRIANGLES, 0, nFishV);
   gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
@@ -2277,7 +2281,7 @@ function render() {
   gl.drawArrays(gl.TRIANGLES, 0, nSurf);
   // 2 · the koi themselves
   gl.bindFramebuffer(gl.FRAMEBUFFER, FB.fish.f); gl.viewport(0, 0, cw, ch); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.useProgram(P.fish); gl.bindVertexArray(fishVAO); gl.uniform1f(P.fish.u.uShadow, 0); gl.bindTexture(gl.TEXTURE_2D, T.pat);
+  gl.useProgram(P.fish); gl.bindVertexArray(fishVAO); gl.uniform1f(P.fish.u.uShadow, 0); [T.map, T.sc, T.sn].forEach((t, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.pat);
   gl.drawArrays(gl.TRIANGLES, 0, nFishV);
   // 3 · water, bottom, light and koi together
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND);
@@ -2292,7 +2296,8 @@ function render() {
   gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uD, D); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
   gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, WX.cov);
   gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGlint, L.glint); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan);
-  { const k = WX.v.night * .75, c = WT.c, m = [.035, .07, .13, .3]; gl.uniform4fv(u.uWat, [0, 1, 2, 3].map(i => c[i] + (m[i] - c[i]) * k)); }   // murky water by day, dark blue under the moon gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
+  { const k = WX.v.night * .75, c = WT.c, m = [.035, .07, .13, .3]; gl.uniform4fv(u.uWat, [0, 1, 2, 3].map(i => c[i] + (m[i] - c[i]) * k)); }   // murky water by day, dark blue under the moon
+  gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   // 4 · lily pads, flowers, leaves and food, on top
   gl.enable(gl.BLEND); gl.useProgram(P.spr); gl.bindVertexArray(sprVAO);
