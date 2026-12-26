@@ -895,7 +895,7 @@ function buildIce() {
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = (i + .5) * cw, y = (j + .5) * ch, d = Math.min(x, y, W - x, H - y), a = x / U, b = y / U;
     const nz = Math.sin(a * .013 + b * .004) * .5 + Math.sin(b * .011 - a * .008 + 2) * .4 + Math.sin((a + b) * .029 + 1) * .25 + Math.sin(a * .061 - b * .047) * .12;
-    m[j * gw + i] = w < 1 ? 0 : clamp((w * Math.max(.15, 1 + .75 * nz) - d) / soft, 0, 1);
+    m[j * gw + i] = w < 1 ? 0 : clamp((w * Math.max(.15, 1 + .75 * nz) + Math.min(1, w / (30 * U)) * 13 * U * (Math.sin(a * .047 + b * .021 + 3) + .7 * Math.sin(b * .058 - a * .033) + .45 * Math.sin((a - b) * .11)) - d) / soft, 0, 1);
   }
   ice.dirty = true;
 }
@@ -1563,8 +1563,15 @@ function populate() {
 const baseL = () => clamp(208 * U, 138, 312);                    // half as large again as before 26 December 2026, and fewer of them
 function addFish(o) {
   if (fish.length >= MAXF) { const r = fish.findIndex(f => !f.user && !f.friend); if (r >= 0) fish.splice(r, 1); }
-  const f = makeKoi(o); fish.push(f); assignRows(); return f;
+  const f = makeKoi(o); f.L *= crowd(); fish.push(f); assignRows(); if (o.user || o.friend) makeRoom(); return f;
 }
+// when somebody's own koi come, the pond's own ones make room: they swim out over the edge, and two always stay. In a full pond everybody is a little smaller
+const crowd = () => clamp(Math.sqrt((W * H < 5e5 ? 7.5 : 14) / Math.max(1, fish.length)), .68, 1);
+function makeRoom() {
+  if (hunt && !hunt.found) return; const own = fish.filter(f => f.user || f.friend).length, mine = fish.filter(f => !f.user && !f.friend && !f.SP && !f.leave); let n = mine.length - Math.max(2, (W * H < 5e5 ? 6 : 11) - own);
+  for (const f of mine.reverse()) { if (n-- <= 0) break; if (now < 1.5) fish.splice(fish.indexOf(f), 1); else f.leave = true; } if (now < 1.5) assignRows();
+}
+function gone() { const n = fish.length; for (let i = n - 1; i >= 0; i--) { const f = fish[i]; if (f.leave && Math.min(f.x, f.y, W - f.x, H - f.y) < -f.L * 1.35) fish.splice(i, 1); } if (fish.length !== n) assignRows(); }
 
 // swimming: a few simple urges, summed
 function updateFish(f, dt) {
@@ -1574,8 +1581,10 @@ function updateFish(f, dt) {
   if (f.rest > 0 && !(f.food || f.flee > 0 || f.quiz || come.on)) { f.rest -= dt; f.rested = true; } else { f.rest = 0; f.rested = false; }
   let ax = Math.cos(f.ang + f.wa * .6), ay = Math.sin(f.ang + f.wa * .6), tsp = f.rested ? 5 * U : f.cruise;          // big koi glide, and now and then they stand still with only the side fins at work
   const m = Math.min(Math.min(W, H) * .4, f.L * .72 + 14 * U + iceW() * 1.2);
-  if (f.x < m) ax += (m - f.x) / m * 2.6; if (f.x > W - m) ax -= (f.x - W + m) / m * 2.6;
-  if (f.y < m) ay += (m - f.y) / m * 2.6; if (f.y > H - m) ay -= (f.y - H + m) / m * 2.6;
+  f.L += (baseL() * f.size * (f.SP ? 1 : crowd()) - f.L) * Math.min(1, dt * .7);
+  if (f.leave) { const e = [f.x, W - f.x, f.y, H - f.y], i = e.indexOf(Math.min(...e)); f.rested = false; f.food = null; ax += [-6, 6, 0, 0][i]; ay += [0, 0, -6, 6][i]; tsp = Math.max(tsp, 62 * U); } else
+  if (f.x < m) ax += (m - f.x) / m * 2.6; if (!f.leave && f.x > W - m) ax -= (f.x - W + m) / m * 2.6;
+  if (!f.leave && f.y < m) ay += (m - f.y) / m * 2.6; if (!f.leave && f.y > H - m) ay -= (f.y - H + m) / m * 2.6;
   const shoal = f.SP && f.SP.swim === 'shoal'; let qx = 0, qy = 0, hx = 0, hy = 0, nq = 0, near = 0;
   for (const g of fish) {
     if (g === f) continue;
@@ -1620,8 +1629,8 @@ function updateFish(f, dt) {
   }
   if (anchor.on && anchor.k !== 'lotus') { const dx = f.x - anchor.x, dy = f.y - anchor.y, d = Math.hypot(dx, dy) + 1e-3, rr = anchor.r * 1.1 + f.L * .3; if (d < rr) { ax += dx / d * 2.4 * (rr - d) / rr * 2; ay += dy / d * 2.4 * (rr - d) / rr * 2; } }   // round the lantern's legs, not through them
   if (f.flee > 0) { f.flee -= dt; ax += f.fx * 4; ay += f.fy * 4; tsp = 230 * U; f.tz = Math.min(.75, f.z + .3); }
-  const want = Math.atan2(ay, ax), lively = f.food && !f.food.dead || come.on && f.curious, turn = f.SP ? (f.flee > 0 ? 2.6 : .75) + f.speed / (150 * U) : f.flee > 0 ? 2.8 : (lively ? .55 : .13) + .24 * near + f.speed / (f.L * .62);          // wide turns; a quick one only when the water startles her
-  f.om = (f.om || 0) + (clamp(angDiff(want, f.ang) * (f.SP || f.flee > 0 ? 6 : 1.5), -turn, turn) - (f.om || 0)) * (1 - Math.exp(-dt * (f.SP || f.flee > 0 ? 14 : 2.4))); f.ang += f.om * dt;
+  const want = Math.atan2(ay, ax), eats = f.food && !f.food.dead, lively = eats || come.on && f.curious, turn = f.SP ? (f.flee > 0 ? 2.6 : .75) + f.speed / (150 * U) : f.flee > 0 ? 2.8 : (eats ? 1.9 : lively ? .8 : .13) + .24 * near + f.speed / (f.L * .62);          // wide turns; a quick one only when the water startles her
+  f.om = (f.om || 0) + (clamp(angDiff(want, f.ang) * (f.SP || f.flee > 0 || eats ? 6 : 1.5), -turn, turn) - (f.om || 0)) * (1 - Math.exp(-dt * (f.SP || f.flee > 0 ? 14 : eats ? 8 : 2.4))); f.ang += f.om * dt;
   f.speed += (tsp - f.speed) * (1 - Math.exp(-dt * (f.flee > 0 ? 7 : 1.3)));
   f.x += Math.cos(f.ang) * f.speed * dt; f.y += Math.sin(f.ang) * f.speed * dt;
   f.z += (f.tz - f.z) * (1 - Math.exp(-dt * .9));
@@ -1968,7 +1977,7 @@ void main(){
       float deepr = sat * smoothstep(.25, .6, base.r); base *= mix(vec3(1.), vec3(.90, .70, .66), deepr * (.30 + .55 * hsh(vec2(id * 37., 5.)) * m + .5 * (1. - smoothstep(.15, .95, 1. - ed)) * .6));          // red lies in the skin, not on it: scale by scale a little different
       float wh = smoothstep(.55, .85, min(base.r, min(base.g, base.b))); base *= mix(vec3(1.), vec3(1.02, .985, .925), wh);          // white is warm
       float pink = exp(-u * u / .0032) + .8 * exp(-(u - .29) * (u - .29) / .0012) * smoothstep(.70, .96, ed); base *= mix(vec3(1.), vec3(1.02, .83, .78), clamp(pink, 0., 1.) * (.25 + .75 * wh) * .62); }
-    base *= 1. + (1. - m) * .10 * (hsh(floor(vec2(u * 260., side * 34.))) * .35 + .65 * sin(u * 61. + side * 5.) * sin(side * 11. + u * 23.)) * (1. - .7 * z);          // a head is skin, not plastic: faintly mottled
+    base *= 1. + (1. - m) * .045 * (hsh(floor(vec2(u * 260., side * 34.))) * .35 + .65 * sin(u * 61. + side * 5.) * sin(side * 11. + u * 23.)) * (1. - .7 * z);          // a head is skin, not plastic: faintly mottled
     // doitsu: bare skin, and one row of big scales along the back
     if (sc < .5) { vec2 q = vec2((u - .25) * 13., side * vA.w * 13.); float r = floor(q.x), f = q.x - r, d = length(vec2(f * .95, q.y * 1.5)); float in_ = step(.25, u) * step(u, .97) * smoothstep(1., .94, d); n += vec2(-.5 * smoothstep(.66, .96, d), q.y * .9) * in_; c *= 1. - .30 * in_ * smoothstep(.97, .82, d) * smoothstep(.6, .9, d); id = hsh(vec2(r, 3.)); }
     n += (s2.xy * 2. - 1.) * vec2(-1., -1.) * sc * smoothstep(.985, .90, ed) * (.85 + .5 * net);
@@ -1985,7 +1994,7 @@ void main(){
     if (sct > 1.5) { float g = hsh(vec2(id * 91., 7.) + vF.w), tw = pow(.5 + .5 * sin(uTime * 1.3 + g * 70. + dot(N.xy, uLd.xy) * 26.), 6.); float bars = .55 + .45 * sin(b * 15. + id * 40.); col += step(.42, g) * tw * bars * smoothstep(.12, .3, t) * smoothstep(.95, .7, t) * smoothstep(.8, .5, abs(b)) * m * (base * .7 + .3) * .95; }
     // the fin on her back: folded, leaning to one side, with its shadow
     vec4 rd = ${v4(MAP.rect.dorsal)}; vec2 fq = inr(rd, vec2(u, y)); float fa = uMapOK > .5 ? pic(${M4.dorsala}, fq) * inside(fq) : 0.; vec2 L2 = vec2(dot(uLd.xy, fwd), dot(uLd.xy, vB)) * .012; vec2 fs = inr(rd, vec2(u + L2.x, y - L2.y)); float sh = uMapOK > .5 ? pic(${M4.dorsala}, fs) * inside(fs) : 0.; col *= 1. - .34 * sh * (1. - fa);
-    vec3 fb = mix(pat(u, .5), vec3(1., .98, .94), .46); if (vG.y > 2.5) fb = mix(fb, vec3(.07, .06, .055), .6 * smoothstep(.2, .8, sin((fq.x * 9. + fq.y * 2.) * 6.28))); col = mix(col, fb * clamp(.80 + (pic(${M4.dorsalc}, fq) - .72) * 1.9, .35, 1.1) * (.58 + .50 * uLd.z), fa * .90);
+    vec3 fb = pat(u, .5); fb = mix(fb, vec3(1., .98, .94), .46 * mix(.22, 1., smoothstep(.62, .96, min(1., dot(fb, vec3(.42, .42, .26)))))); if (vG.y > 2.5) fb = mix(fb, vec3(.07, .06, .055), .42 * smoothstep(.2, .8, sin((fq.x * 9. + fq.y * 2.) * 6.28))); col = mix(col, fb * clamp(.80 + (pic(${M4.dorsalc}, fq) - .72) * 1.9, .35, 1.1) * (.58 + .50 * uLd.z), fa * .90);
     col = mix(col, mix(vec3(.66, .56, .36), vec3(.025, .022, .02), pup) * (.55 + .45 * d), eye); col += vec3(.75) * smoothstep(.34, .08, length(e - vec2(-.30, -.12))) * eye;
   } else {
     if (kind > 3.5) { a = smoothstep(0., .5, vUV.y) * smoothstep(1., .5, vUV.y) * (1. - .5 * vUV.x); if (uShadow > .5) { o = vec4(0.); return; } col = pat(.03, .5) * .72; o = vec4(sink(col, z) * a, a); return; }          // barbels
@@ -2087,7 +2096,7 @@ void main(){
   float sun = uSunI * (1. - leaf * .72) * (1. - min(sh * 1.15, 1.) * .90) * (1. - .72 * csh);
   vec3 wc = uWat.rgb / max(uWat.r, max(uWat.g, uWat.b)), deep = exp(-dp * (.005 + .021 * (1. - wc)));          // red goes first, then whatever this water swallows
   float fog = 1. - pow(1. - uWat.a, dp / 24.);
-  vec3 lit = vec3(uAmb * mix(.86, .52, smoothstep(.1, .7, uSunI)) + sun * up * (.46 + .72 * min(cs, 2.4)));
+  vec3 lit = vec3(uAmb * (mix(.86, .52, smoothstep(.1, .7, uSunI)) + .22 * uSnow) + sun * up * (.46 + .72 * min(cs, 2.4)));
   deep *= exp(-max(dp - 14., 0.) * .0055); vec3 col = fl * vec3(1.06, 1., .90) * deep * lit * 1.42;
   col = mix(col, uWat.rgb * .66 * (uAmb * .6 + sun * (.55 + .22 * cs)), fog);          // the colour of the water itself
   col += deep * sqrt(max(fl, .02)) * vec3(1., .93, .72) * sun * .20 * smoothstep(1.7, 5.5, cs) * smoothstep(6., 22., dp);          // where many rays meet the light is white, not green
@@ -2250,6 +2259,7 @@ function texOf(img, premult, wrap, mip = true) {
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premult); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); return t;
 }
+function freshGL() { sheetUp = 0; mapUp = false; THINGS.sharp = null; THINGS.fade = 1; soloPat = soloFB = null; bedDirty = true; for (const k of ['real', 'real0', 'realN', 'bed', 'bed0', 'bedN']) T[k] = null; for (const k in FB) delete FB[k]; }
 function uploadReal() {
   if (!THINGS.ok) return false;
   if (!sheetUp) { T.real0 = texOf(THINGS.tiny.c, true); T.realN = texOf(THINGS.tiny.n, false); T.real = T.real0; THINGS.fade = 1; sheetUp = 1; bedDirty = true; }
@@ -2672,7 +2682,7 @@ function update(dt) {
   if (n === 3) sim.acc = 0;
   wxUpdate(dt); updateVisitors(dt);
   if (ptr && ptr.held) { ptr.wob -= dt; if (ptr.wob < 0) { ptr.wob = .5 + Math.random() * .4; disturb(ptr.x, ptr.y, 5 * U, .18); } }
-  for (const f of fish) updateFish(f, dt);
+  for (const f of fish) updateFish(f, dt); gone();
   updateFloaters(dt); updateCritters(dt);
   updateVisitors(dt);
   // the garden, now and then
@@ -2702,7 +2712,7 @@ function frame(ts) {
   if (shotCb) { const cb = shotCb; shotCb = null; cb(); }
   if (glOK && !CLEAN) {
     if (dt > .024 && !lp) slow += dt; else slow = Math.max(0, slow - dt * .5);
-    if (dt < .0175) fast += dt; else fast = 0;
+    if (dt < .0195) fast += dt; else fast = Math.max(0, fast - dt * 8);          // a single late picture doesn't undo the good seconds
     // too slow for two seconds: first the net of light gets coarser, then the bottom and the sky, and only then everything loses sharpness. Eight good seconds: one step back up
     if (slow > 2 && (perf.lite < 2 || Q > .5)) { slow = 0; if (perf.lite < 2) { perf.lite++; if (raised) lTop = perf.lite; } else { Q = Math.max(.5, Q * .85); if (raised) qTop = Q; } sizeGL(); }
     else if (fast > 8 && (Q < qTop || perf.lite > lTop)) { fast = 0; raised = true; if (Q < qTop) Q = Math.min(qTop, Q * 1.1); else perf.lite--; sizeGL(); }
@@ -2940,7 +2950,7 @@ function releaseKoi() {
     f.speed = 160 * U; f.tz = .5; f.wt = 1.5;
     disturb(x, y, 26 * U, 2.2); setTimeout(() => disturb(x + 10, y, 14 * U, 1), 120); splash();
     userKoi.push({ id: f.id, name, named, grid: opts.grid, pat, metal: opts.metal, net: opts.net, scales: opts.scales, fins: opts.fins, skin: opts.skin, finc: opts.finc, fat: opts.fat, size: opts.size });
-    if (userKoi.length > 6) { const gone = userKoi.shift(); const gi = fish.findIndex(q => q.id === gone.id); if (gi >= 0) { fish.splice(gi, 1); assignRows(); } setTimeout(() => toastMsg(`${gone.name} swam off to make room`), 2600); }
+    if (userKoi.length > MINE) { const gone = userKoi.shift(); const gi = fish.findIndex(q => q.id === gone.id); if (gi >= 0) { fish.splice(gi, 1); assignRows(); } setTimeout(() => toastMsg(`${gone.name} swam off to make room`), 2600); }
   }
   saveKoi(); closeStudio();
   setTimeout(() => showTag(f, true), 500);
@@ -2950,13 +2960,14 @@ function releaseKoi() {
 // your koi are kept on this device
 const STORE = 'dailies-004-koi';
 let userKoi = [];
+const MINE = 20;                                               // this many koi of your own can live here (six until 25 December 2026): what somebody painted stays
 function saveKoi() { try { localStorage.setItem(STORE, JSON.stringify(userKoi.map(k => ({ id: k.id, name: k.name, named: !!k.named, c: k.grid ? encodeKoi(k) : '', png: k.pat.toDataURL('image/png'), metal: k.metal, net: k.net, scales: k.scales, fins: k.fins, skin: k.skin || '', finc: k.finc || '', fat: k.fat || 1, size: k.size })))); } catch (e) { toastMsg('Couldn’t keep your koi on this device'); } }
 function loadKoi() {
   // saved koi are checked before use: anything that is not a list of koi with a picture is dropped, so a bad save never blacks out the pond
   let list = []; try { const v = JSON.parse(localStorage.getItem(STORE) || '[]'); list = Array.isArray(v) ? v : []; } catch (e) { list = []; }
   if (params.has('fresh') || CLEAN && !params.has('mine')) list = [];
   const SCL = ['norm', 'doitsu', 'ginrin'], FINS = ['norm', 'butterfly'];
-  list = list.filter(k => k && typeof k === 'object' && typeof k.png === 'string' && k.png.startsWith('data:image/') && k.png.length < 4e5).slice(-6).map(k => ({
+  list = list.filter(k => k && typeof k === 'object' && typeof k.png === 'string' && k.png.startsWith('data:image/') && k.png.length < 4e5).slice(-MINE).map(k => ({
     id: typeof k.id === 'string' ? k.id.slice(0, 16) : Math.random().toString(36).slice(2, 9), name: typeof k.name === 'string' && k.name.trim() ? k.name.slice(0, 20) : NAMES[Math.random() * NAMES.length | 0],
     named: typeof k.named === 'boolean' ? k.named : undefined, c: typeof k.c === 'string' ? k.c : '', png: k.png, metal: k.metal ? 1 : 0, net: Number.isFinite(k.net) ? clamp(k.net, 0, 1) : 0,
     scales: SCL.includes(k.scales) ? k.scales : 'norm', fins: FINS.includes(k.fins) ? k.fins : 'norm', skin: SKC[k.skin] ? k.skin : '', finc: FCC[k.finc] ? k.finc : '',
@@ -3931,7 +3942,7 @@ if (EMBED || CLEAN) glEl.hidden = true;
 glLine();
 // ───────────────────────────────────────────── boot
 canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glOK = false; });
-canvas.addEventListener('webglcontextrestored', () => { glOK = initGL(); if (glOK) sizeGL(); });
+canvas.addEventListener('webglcontextrestored', () => { freshGL(); glOK = initGL(); if (glOK) { sizeGL(); THINGS.asked = false; wantSharp(); } });   // everything on the chip is gone: put it all back
 glOK = !params.has('nogl') && initGL();
 if (!glOK) ctx2 = canvas.getContext('2d'); else { tinyFirst().catch(() => {}); const go = () => setTimeout(wantSharp, 250); document.readyState === 'complete' ? go() : addEventListener('load', go); }
 if (CLEAN) document.body.classList.add('clean', 'started');
