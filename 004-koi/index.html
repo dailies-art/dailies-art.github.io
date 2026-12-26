@@ -905,7 +905,7 @@ function stepSim() {
   for (let y = 1; y < gh - 1; y++) {
     let i = y * gw + 1;
     for (let x = 1; x < gw - 1; x++, i++) {
-      const lap = a[i - 1] + a[i + 1] + a[i - gw] + a[i + gw] - 4 * a[i];
+      const lap = ((a[i - 1] + a[i + 1] + a[i - gw] + a[i + gw]) * 4 + a[i - gw - 1] + a[i - gw + 1] + a[i + gw - 1] + a[i + gw + 1] - 20 * a[i]) / 6;          // the corners count too, so a ring stays round
       b[i] = (2 * a[i] - b[i] + c2 * lap) * damp * (1 - m[i]);
     }
   }
@@ -2018,7 +2018,8 @@ void main(){
 const NZ = `vec3 nzOf(sampler2D s, vec2 uv){ return vec3(texture(s, vec2(uv.x, uv.y * .66667)).rg, texture(s, vec2(uv.x * .5, .66667 + uv.y * .33333)).r); }`;          // directions, and below them on the sheet how high every point stands
 const FS_BEDSPR = `#version 300 es
 precision highp float; in vec2 vT; in vec4 vC; uniform sampler2D uReal, uRealN; uniform float uWhich; out vec4 o; ${NZ}
-void main(){ vec2 uv = vec2(vT.x - 2., fract(vT.y)); vec4 t = texture(uReal, uv); vec3 n = nzOf(uRealN, uv); if (t.a < .004) discard; if (uWhich < .5) { o = t; if (vT.y > 9.5) o.rgb *= vec3(.50, .44, .42); return; }
+void main(){ vec2 uv = vec2(vT.x - 2., fract(vT.y)); vec4 t = texture(uReal, uv); vec3 n = nzOf(uRealN, uv); if (vT.y > 9.5 && uWhich > .5) discard;          // plants lie in the picture of the bottom, not in its depth
+  if (t.a < .004) discard; if (uWhich < .5) { o = t; if (vT.y > 9.5) o.rgb *= vec3(.50, .44, .42); return; }
   vec2 a = normalize(vec2(dFdx(uv.x), -dFdy(uv.x))), m = n.rg * 2. - 1.; vec2 w = a * m.x + vec2(a.y, -a.x) * m.y; o = vec4(vec3(w * vec2(1., -1.) * .5 + .5, vT.y > 9.5 ? .42 : clamp((.28 - n.b) * 50. / 60., 0., 1.)) * t.a, t.a); }`;
 // ── the water: how steep it stands everywhere. Red and green the slow swell, blue and alpha what fingers, koi and rain stir up
 const FS_SURF = `#version 300 es
@@ -2035,7 +2036,7 @@ void main(){
 // ── the light the water throws on the bottom: a net of points, each moved to where its ray lands. Where rays come together it is bright. A ring in the water is a ring of light on the stones
 const VS_CAUS = `#version 300 es
 precision highp float; uniform vec2 uN, uWH; uniform sampler2D uSurf; uniform float uFar; out float vI;
-vec2 st(vec2 uv){ vec4 s = texture(uSurf, vec2(uv.x, 1. - uv.y)); return (s.xy - .5) / .8 + (s.zw - .5) / .8 * .34; }
+vec2 st(vec2 uv){ vec4 s = texture(uSurf, vec2(uv.x, 1. - uv.y)); return (s.xy - .5) / .8 + (s.zw - .5) / .8 * 1.15; }
 void main(){ int c = gl_VertexID % 6, q = gl_VertexID / 6; vec2 g = vec2(float(q % int(uN.x)), float(q / int(uN.x))) + vec2(c == 1 || c == 2 || c == 4 ? 1. : 0., c == 2 || c == 4 || c == 5 ? 1. : 0.);
   vec2 uv = (g / uN) * 1.10 - .05, d = vec2(1.1) / uN, p = uv * uWH, s = st(uv), sx = (st(uv + vec2(d.x, 0.)) - st(uv - vec2(d.x, 0.))) / (2. * d.x * uWH.x), sy = (st(uv + vec2(0., d.y)) - st(uv - vec2(0., d.y))) / (2. * d.y * uWH.y);
   float j = (1. - uFar * sx.x) * (1. - uFar * sy.y) - uFar * uFar * sx.y * sy.x; vI = 1. / max(abs(j), .16); p -= s * uFar; gl_Position = vec4(p.x / uWH.x * 2. - 1., 1. - p.y / uWH.y * 2., 0., 1.); }`;
@@ -2092,7 +2093,7 @@ void main(){
   col += fl * deep * vec3(1., .6, .26) * lan * (.9 + cs * .5);
   vec3 lp = lamps(pf); col += fl * lp * (1.1 + cs * .4) + lp * uWat.rgb * .6;
   // the koi, nearer the top: bent less, dappled the same
-  vec2 pk = p + n.xy * uCM * 3.4;
+  vec2 sk0 = -((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * .8) * (1. - ic * .9), pk = p + sk0 / (1. + length(sk0)) * uCM * 3.4;
   vec4 k = texture(uFish, at(pk)); float ck = mix(1., texture(uCaus, at(pk - uSunOff * uCM * 6.)).r / .16, .30);
   float lk = uAmb * 1.12 + uSunI * (1. - canopy(pk - uSunOff * uCM * 6., .14) * .6) * (1. - .72 * csh) * (.42 + .46 * min(ck, 2.2));
   vec2 lkd = pk - uLan.xy; float lanK = uNight * exp(-dot(lkd, lkd) / (uLan.z * uLan.z));
@@ -2104,6 +2105,8 @@ void main(){
   col = mix(col, sky, clamp(fr * (1. + cr * 2.2) * (.25 + .75 * sk) + sk * .15 * (1. - .4 * uNight), 0., 1.));
   vec3 L = normalize(vec3(uSunL.xy * .55, uSunL.z + .35)); vec3 r = reflect(vec3(0., 0., -1.), n);
   vec3 gt = uGlint * (pow(max(dot(r, L), 0.), 5000.) * .7 * smoothstep(.52, .74, vn(p / (uCM * 9.) + uTime * .11)) + .5 * pow(max(dot(r, L), 0.), 260.) * smoothstep(.10, .45, length(sf.zw - .5))) * (1. - cr) * (1. - .7 * csh); col += gt / (1. + 1.9 * dot(gt, vec3(.333)));          // the sun in a ripple glitters; a whole swell that mirrors it never goes white
+  { vec2 rs = (sf.zw - .5) / .8 * (1. - ic); float rl = length(rs), side = dot(rs, normalize(uSunL.xy + vec2(1e-4))), ri = rl / (rl + .16);          // a ring stands up in the light: bright toward the sun, dark behind it
+    col *= 1. - .42 * ri * smoothstep(0., .20, side); col += (uSky * .55 + uGlint * .05 + vec3(1., .72, .4) * uNight * .06) * (1. - .6 * cr) * ri * (.06 + .84 * smoothstep(.02, .42, -side)); }
   vec2 lsd = p - uLan.xy; float lanS = uNight * exp(-dot(lsd, lsd) / (uLan.z * uLan.z * 2.6));
   vec3 L2 = normalize(vec3((uLan.xy - p) / (uLan.z * 1.4), 1.)); col += vec3(1., .68, .34) * pow(max(dot(r, L2), 0.), 70.) * lanS * 1.6;
   if (ic > .002) {                                                // ice: frosted, cracked, whiter under snow
@@ -3376,7 +3379,7 @@ canvas.addEventListener('pointerdown', e => {
   ptr = { id: e.pointerId, x, y, sx: x, sy: y, t: performance.now(), lt: performance.now(), held: false, moved: false, wob: 0, speed: 0 };
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   const onIce = iceAt(x, y) > .5;
-  if (onIce) knock(); else { disturb(x, y, 9 * U, 1.1); drip(.8); }
+  if (onIce) knock(); else { disturb(x, y, 11 * U, 1.7); setTimeout(() => disturb(x, y, 8 * U, .8), 170); drip(.8); }
   const cr = onIce ? null : critterAt(x, y), f = onIce || cr ? null : fishAt(x, y);
   if (cr) { showCritter(cr); scareCritters(cr.x, cr.y, 2 * U); played('tap'); }
   else if (f) { if (quizTap(f)) { feelTick(); } else if (hunt && !hunt.found && !f.SP) huntTap(f); else { showTag(f); played('tap'); } f.flee = quizTap(f) ? 0 : .35; const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) + 1e-3; f.fx = dx / d; f.fy = dy / d; }
