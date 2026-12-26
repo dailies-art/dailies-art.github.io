@@ -759,7 +759,7 @@ const QUIZ = {
 const SEED = params.has('seed') ? (parseInt(params.get('seed'), 36) || 1) : 1 + (Math.random() * 46655 | 0);
 const canvas = $('#scene'), frameEl = $('#frame');
 let W = 0, H = 0, DPR = 1, U = 1, Q = 1, portrait = false, now = 0;
-const perf = { r: 0, u: 0, fps: 60, q: 1 };
+const perf = { r: 0, u: 0, fps: 60, q: 1, lite: 0 };          // lite: 0 everything, 1 coarser light, 2 also a softer bottom and a plainer sky
 const MAXF = 24;
 const fish = [], pads = [], leaves = [], pellets = [], critters = [], rock = { on: false, x: 0, y: 0, r: 0, rot: 0 };
 const anchor = { on: false, k: '', x: 0, y: 0, r: 0, rot: 0 };   // one thing in each pond for the eye to rest on: the stone lantern, a boulder, or the lotus
@@ -861,7 +861,7 @@ const TREES = {   // the tree overhead, by season: its canopy (colour, how thick
   open: { can: { spring: [0, 0, 0, -1], summer: [0, 0, 0, -1], autumn: [0, 0, 0, -1], winter: [0, 0, 0, -1] }, fall: { spring: [], summer: [], autumn: [], winter: [] }, t: { spring: [60, 60], summer: [60, 60], autumn: [60, 60], winter: [60, 60] }, n: { spring: 0, summer: 0, autumn: 0, winter: 0 }, n0: { spring: 0, summer: 0, autumn: 0, winter: 0 } },
 };
 const tree = () => TREES[POND.tree] || TREES.maple;
-const WATERS = { clear: { c: [.034, .056, .036, .15], f: [.10, .25, .17] }, jade: { c: [.045, .150, .060, .42], f: [.12, .31, .15] }, tea: { c: [.17, .1, .035, .46], f: [.32, .21, .09] }, blue: { c: [.02, .1, .19, .4], f: [.08, .24, .44] } };
+const WATERS = { clear: { c: [.027, .049, .037, .16], f: [.10, .25, .17] }, jade: { c: [.045, .150, .060, .42], f: [.12, .31, .15] }, tea: { c: [.17, .1, .035, .46], f: [.32, .21, .09] }, blue: { c: [.02, .1, .19, .4], f: [.08, .24, .44] } };
 const TIMES = { dawn: { alt: 7, az: 100, night: 0 }, day: { alt: 50, az: 310, night: 0 }, golden: { alt: 4.5, az: 252, night: 0 }, night: { alt: -25, night: 1 } };
 const timedT = (() => { const o = {}; return () => Object.assign(o, WX.t, TIMES[POND.time] || REAL); })();
 const lanterns = [], flies = [];
@@ -1569,9 +1569,10 @@ function addFish(o) {
 // swimming: a few simple urges, summed
 function updateFish(f, dt) {
   f.wt -= dt;
-  if (f.wt < 0) { f.wt = 2 + Math.random() * 4; f.wa = (Math.random() - .5) * 1.5; f.cruise = (26 + Math.random() * 38) * U * Math.sqrt(f.size) * (.3 + .7 * WX.act); if (Math.random() < .4) f.tz = Math.min(.82, .10 + Math.random() * .62 + (1 - WX.act) * .35);
+  if (f.wt < 0) { f.wt = 2 + Math.random() * 4; f.wa = (Math.random() - .5) * 1.5; if (!f.SP && Math.random() < .34) f.rest = 2.5 + Math.random() * 3.5; f.cruise = (26 + Math.random() * 38) * U * Math.sqrt(f.size) * (.3 + .7 * WX.act); if (Math.random() < .4) f.tz = Math.min(.82, .10 + Math.random() * .62 + (1 - WX.act) * .35);
     const S = f.SP; if (S) { if (S.swim === 'bottom') { f.cruise *= .55; f.tz = .74 + Math.random() * .14; } else if (S.top) { f.cruise *= 1.3; f.tz = .04 + Math.random() * .1; } } }
-  let ax = Math.cos(f.ang + f.wa * .6), ay = Math.sin(f.ang + f.wa * .6), tsp = f.cruise;
+  if (f.rest > 0 && !(f.food || f.flee > 0 || f.quiz || come.on)) { f.rest -= dt; f.rested = true; } else { f.rest = 0; f.rested = false; }
+  let ax = Math.cos(f.ang + f.wa * .6), ay = Math.sin(f.ang + f.wa * .6), tsp = f.rested ? 5 * U : f.cruise;          // big koi glide, and now and then they stand still with only the side fins at work
   const m = Math.min(Math.min(W, H) * .4, f.L * .72 + 14 * U + iceW() * 1.2);
   if (f.x < m) ax += (m - f.x) / m * 2.6; if (f.x > W - m) ax -= (f.x - W + m) / m * 2.6;
   if (f.y < m) ay += (m - f.y) / m * 2.6; if (f.y > H - m) ay -= (f.y - H + m) / m * 2.6;
@@ -1619,14 +1620,14 @@ function updateFish(f, dt) {
   }
   if (anchor.on && anchor.k !== 'lotus') { const dx = f.x - anchor.x, dy = f.y - anchor.y, d = Math.hypot(dx, dy) + 1e-3, rr = anchor.r * 1.1 + f.L * .3; if (d < rr) { ax += dx / d * 2.4 * (rr - d) / rr * 2; ay += dy / d * 2.4 * (rr - d) / rr * 2; } }   // round the lantern's legs, not through them
   if (f.flee > 0) { f.flee -= dt; ax += f.fx * 4; ay += f.fy * 4; tsp = 230 * U; f.tz = Math.min(.75, f.z + .3); }
-  const want = Math.atan2(ay, ax), turn = (f.flee > 0 ? 2.6 : .75 + .8 * near) + f.speed / (150 * U);
-  f.ang += clamp(angDiff(want, f.ang), -turn * dt, turn * dt);
+  const want = Math.atan2(ay, ax), lively = f.food && !f.food.dead || come.on && f.curious, turn = f.SP ? (f.flee > 0 ? 2.6 : .75) + f.speed / (150 * U) : f.flee > 0 ? 2.8 : (lively ? .55 : .13) + .24 * near + f.speed / (f.L * .62);          // wide turns; a quick one only when the water startles her
+  f.om = (f.om || 0) + (clamp(angDiff(want, f.ang) * (f.SP || f.flee > 0 ? 6 : 1.5), -turn, turn) - (f.om || 0)) * (1 - Math.exp(-dt * (f.SP || f.flee > 0 ? 14 : 2.4))); f.ang += f.om * dt;
   f.speed += (tsp - f.speed) * (1 - Math.exp(-dt * (f.flee > 0 ? 7 : 1.3)));
   f.x += Math.cos(f.ang) * f.speed * dt; f.y += Math.sin(f.ang) * f.speed * dt;
   f.z += (f.tz - f.z) * (1 - Math.exp(-dt * .9));
   f.hunger = Math.min(1, f.hunger + dt * .012 * WX.act);
-  f.phase += dt * TAU * (.55 + f.speed / (f.L * .62));
-  f.fin += dt * (1.2 + f.speed / (f.L * .9));
+  f.phase += dt * TAU * (f.SP ? .55 + f.speed / (f.L * .62) : .12 + f.speed / (f.L * .74));
+  f.fin += dt * ((f.rested ? 2.3 : 1.3) + f.speed / (f.L * .9));
   // the body follows the head, joint by joint, never bending too sharply
   const c = f.chain, seg = f.L / (NC - 1);
   c[0][0] = f.x; c[0][1] = f.y;
@@ -1929,7 +1930,7 @@ Sc scale(float u, float th){
   s.id = h1(s.n, s.m); s.h = .62 * s.a / 1.85 + .12 * (1. - s.b * s.b) + .12 * (s.id - .5) * s.b - .34 * smoothstep(.88, 1., s.t); return s; }
 void main(){
   vec2 p = gl_FragCoord.xy / uS; float u = p.x * 1.03 - .004, th = asin(clamp((p.y - .5) * 2.2, -1., 1.)); Sc s = scale(u, th);
-  float hd = .238 + .030 * sin(th) * sin(th), m = smoothstep(hd, hd + .02, u) * (1. - .7 * smoothstep(.965, 1.02, u)), mid = 1. - .6 * exp(-th * th / .015) * (1. - smoothstep(.52, .6, u));
+  float hd = .238 + .030 * sin(th) * sin(th), m = smoothstep(hd - .02, hd + .10, u + .035 * (s.id - .5)) * (1. - .7 * smoothstep(.965, 1.02, u)), mid = 1. - .6 * exp(-th * th / .015) * (1. - smoothstep(.52, .6, u));
   if (uWhich < .5) { float p0 = 1.03 / 16. / max(.2, (R(u + .032) - R(u - .032))), uc = u + (s.n + 1.2 - R(u)) * p0 * 1., tc = (s.m / 6.6) * 1.5708; tc = sign(tc) * (abs(tc) - .055 * sin(2. * abs(tc)) * 1.45);
     float k = m * (.55 + .42 * h1(s.n * 3.1, s.m * 1.7)); o = vec4((uc - u) * k * 8. + .5, (sin(tc) - sin(th)) * .4545 * k * 2. + .5, mix(.5, s.t, m), s.id); }
   else { float e = .0011; Sc x = scale(u + e, th), y = scale(u, th + .008); o = vec4(clamp((x.h - s.h) / e * .0045, -1., 1.) * .5 * m * mid + .5, clamp((y.h - s.h) / .008 * .028, -1., 1.) * .5 * m * mid + .5, s.b * .5 + .5, m); }
@@ -1951,7 +1952,7 @@ vec3 sink(vec3 c, float z){ float d = z * 30.; vec3 w = uWat.rgb / max(uWat.r, m
 void main(){
   float kind = vA.y, z = vA.z; vec3 col; float a;
   if (kind < .5) {
-    float u = vUV.x, v = vUV.y, side = (v - .5) * 2.2, y = side * vA.w, ed = abs(side), fw = fwidth(side) * (1.2 + 3.2 * z); a = (1. - smoothstep(1. - fw, 1. + .2 * fw, ed)) * smoothstep(1.029, 1.014, u);          // side: -1 her right edge, 1 her left; y in body lengths
+    float u = vUV.x, v = vUV.y, side = (v - .5) * 2.2, y = side * vA.w, ed = abs(side), fw = fwidth(side) * (1.2 + 3.2 * z); a = (1. - smoothstep(1. - fw, 1. + .2 * fw, ed)) * smoothstep(1.029, .992, u + .016 * side * side);          // side: -1 her right edge, 1 her left; y in body lengths
     if (uShadow > 1.5) { o = vec4(0., 0., 0., (1. - smoothstep(.35, 1.05, ed)) * smoothstep(1.03, .9, u) * smoothstep(0., .04, u) * .62); return; }
     if (uShadow > .5) { o = vec4(a * .8); return; }
     if (a < .003) discard;
@@ -1960,13 +1961,14 @@ void main(){
     vec2 n = uMapOK > .5 ? vec2(pic(${M4.nx}, mp), pic(${M4.ny}, mp)) * 2. - 1. : vec2(0., side * .8);          // toward her nose, toward her left
     vec4 s1 = texture(uSc, sp, z * 1.6), s2 = texture(uSn, sp, z * 1.6); float t = s1.z, id = s1.w, m = s2.w * sc * smoothstep(.985, .90, ed) * (1. - .45 * z), b = s2.z * 2. - 1.;
     vec2 off = vec2(s1.x - .5, 0.) * .125 * sc + vec2(0., (s1.y - .5) * .5) * sc;
-    off *= vF.w < 0. ? .36 : 1.; vec3 base = pat(u + off.x, .5 + (side * .5 + off.y)), next = pat(min(u + off.x + .024, 1.), .5 + (side * .5 + off.y));                                     // color sits scale by scale; what somebody painted by hand keeps its own shape
+    off *= vF.w < 0. ? .36 : 1.; vec3 base = pat(u + off.x, .5 + (side * .5 + off.y)), next = pat(min(u + off.x + .026, 1.), .5 + (side * .5 + off.y)); base = mix(base, pat(u + off.x * .35, .5 + (side * .5 + off.y * .35)), vF.w < 0. ? 0. : .36);                                     // color sits scale by scale; what somebody painted by hand keeps its own shape
     { float lb = dot(base, vec3(.3, .55, .15)), ln = dot(next, vec3(.3, .55, .15)), sat = (max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b))) / max(base.r, .08), own = vF.w < 0. ? .45 : 1.;
-      base = mix(base, next, .34 * smoothstep(.02, .30, lb - ln) * smoothstep(.30, 1., t) * m * own);          // in front of a patch its color shines up through the pale scales: a soft edge
+      base = mix(base, next, .52 * smoothstep(.02, .30, lb - ln) * (.35 + .65 * smoothstep(.15, 1., t)) * m * own);          // in front of a patch its color shines up through the pale scales: a soft edge
       base *= mix(vec3(1.), vec3(.86, .74, .72), smoothstep(.04, .30, ln - lb) * m * own * .8);                  // and its hind edge is deeper
       float deepr = sat * smoothstep(.25, .6, base.r); base *= mix(vec3(1.), vec3(.90, .70, .66), deepr * (.30 + .55 * hsh(vec2(id * 37., 5.)) * m + .5 * (1. - smoothstep(.15, .95, 1. - ed)) * .6));          // red lies in the skin, not on it: scale by scale a little different
       float wh = smoothstep(.55, .85, min(base.r, min(base.g, base.b))); base *= mix(vec3(1.), vec3(1.02, .985, .925), wh);          // white is warm
       float pink = exp(-u * u / .0032) + .8 * exp(-(u - .29) * (u - .29) / .0012) * smoothstep(.70, .96, ed); base *= mix(vec3(1.), vec3(1.02, .83, .78), clamp(pink, 0., 1.) * (.25 + .75 * wh) * .62); }
+    base *= 1. + (1. - m) * .10 * (hsh(floor(vec2(u * 260., side * 34.))) * .35 + .65 * sin(u * 61. + side * 5.) * sin(side * 11. + u * 23.)) * (1. - .7 * z);          // a head is skin, not plastic: faintly mottled
     // doitsu: bare skin, and one row of big scales along the back
     if (sc < .5) { vec2 q = vec2((u - .25) * 13., side * vA.w * 13.); float r = floor(q.x), f = q.x - r, d = length(vec2(f * .95, q.y * 1.5)); float in_ = step(.25, u) * step(u, .97) * smoothstep(1., .94, d); n += vec2(-.5 * smoothstep(.66, .96, d), q.y * .9) * in_; c *= 1. - .30 * in_ * smoothstep(.97, .82, d) * smoothstep(.6, .9, d); id = hsh(vec2(r, 3.)); }
     n += (s2.xy * 2. - 1.) * vec2(-1., -1.) * sc * smoothstep(.985, .90, ed) * (.85 + .5 * net);
@@ -1991,7 +1993,7 @@ void main(){
     vec2 q = vUV; bool tail = kind < 1.5; vec4 rc = tail ? ${M4.tailc} : kind < 2.5 ? ${M4.pecc} : ${M4.pelc}, ra = tail ? ${M4.taila} : kind < 2.5 ? ${M4.peca} : ${M4.pela}; float f = 1., al, s = vF.w;          // s: how far out on the fin
     if (uMapOK > .5) { f = pic(rc, q); al = pic(ra, q); } else al = 0.;
     a = al * vA.w; if (uShadow > .5) { o = vec4(a * .5); return; } if (a < .003) discard;
-    vec3 base = pat(vB.x, vB.y); col = mix(base, vec3(1., .975, .935), ((kind < 1.5 ? .02 : .20) + .78 * smoothstep(0., .42, s)) * mix(.52, 1., smoothstep(.55, .9, max(base.r, max(base.g, base.b))))) * clamp(.92 + (f - .86) * 1.8, .45, 1.10) * (.70 + .50 * uLd.z); if (kind > 1.5) col *= mix(vec3(1.02, .90, .86), vec3(1.), smoothstep(0., .30, s));
+    vec3 base = pat(vB.x, vB.y); col = mix(base, vec3(1., .975, .935), ((kind < 1.5 ? .02 : .20) + .78 * smoothstep(.05, .50, s)) * mix(.40, 1., smoothstep(.62, .96, max(base.r, max(base.g, base.b))))) * clamp(.92 + (f - .86) * 1.8, .45, 1.10) * (.70 + .50 * uLd.z); if (kind > 1.5) col *= mix(vec3(1.02, .90, .86), vec3(1.), smoothstep(0., .30, s));
     float fc = vG.y; if (fc > .5 && fc < 2.5 && kind > 1.5) col = mix(col, (fc < 1.5 ? vec3(.05, .045, .04) : vec3(.78, .2, .1)) * f * 1.1, smoothstep(.62, .20, s) * .9); else if (fc > 2.5) col = mix(col, vec3(.06, .05, .045), smoothstep(.2, .85, sin(tail ? (q.y - .5) * 30. / (.35 + s) : (q.x + q.y * .8) * 24.)) * .55 * smoothstep(.06, .3, s));
     a = min(a, .97) * mix(1., .72, smoothstep(.15, .85, s));
   }
@@ -2045,7 +2047,7 @@ precision highp float; in float vI; out vec4 o; void main(){ o = vec4(vI * .16, 
 const FS_COMP = `#version 300 es
 precision highp float;
 uniform sampler2D uBed, uBedN, uBed0, uFish, uShad, uSurf, uCaus, uIce;
-uniform vec2 uRes, uWH, uSunOff, uWind; uniform float uTime, uU, uCM, uFade, uSunI, uAmb, uCloud, uNight, uFlash, uSnow;
+uniform vec2 uRes, uWH, uSunOff, uWind; uniform float uLite, uTime, uU, uCM, uFade, uSunI, uAmb, uCloud, uNight, uFlash, uSnow;
 uniform vec3 uSky, uGlint, uTint, uLan, uSunL; uniform vec4 uCan, uWat;
 uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL;
 out vec4 o;
@@ -2072,11 +2074,12 @@ vec2 at(vec2 p){ return vec2(p.x / uWH.x, 1. - p.y / uWH.y); }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes; vec2 p = vec2(uv.x, 1. - uv.y) * uWH;
   float ic = texture(uIce, p / uWH).r;
-  vec4 sf = texture(uSurf, uv); vec2 sl = ((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * 2.2) * (1. - ic * .9); vec3 n = normalize(vec3(-sl, 1.));          // the slow swell and what stirs it
+  vec4 sf = texture(uSurf, uv); vec2 sl = ((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * mix(1.2, 2.2, max(smoothstep(.10, .62, uSunI), uNight))) * (1. - ic * .9); vec3 n = normalize(vec3(-sl, 1.));          // the slow swell and what stirs it
   // the bottom, bent by the surface: the deeper, the more
   float d0 = texture(uBedN, uv).b * 60.; vec2 pf = p + n.xy * uCM * min(d0, 44.) * .17, q = at(pf);
   vec3 fl = mix(texture(uBed0, q).rgb, texture(uBed, q).rgb, uFade), bn = texture(uBedN, q).rgb; float dp = bn.b * 60.; vec3 N = vec3(bn.r * 2. - 1., 1. - bn.g * 2., 0.); N.z = sqrt(max(.05, 1. - dot(N.xy, N.xy)));          // y down, like the screen
-  float cs = texture(uCaus, at(pf - uSunOff * dp * uCM * .45)).r / .16; cs = mix(1., cs, smoothstep(3., 20., dp));          // the net of light
+  float cs = texture(uCaus, at(pf - uSunOff * dp * uCM * .45)).r / .16; float clr = max(smoothstep(.10, .62, uSunI), uNight); cs = mix(1., cs, smoothstep(3., 20., dp) * mix(.16, 1., clr));          // under a gray sky there is hardly a net of light
+           // the net of light
   float leaf = canopy(pf - uSunOff * dp * uCM * .6, .14);
   float csh = 0.;                                                 // cloud shadows drifting over the bottom
   if (uCloud > .04 && uCloud < .985) { float cf = fbm(pf / (520. * uU) - uWind * uTime * .03); float th = mix(.8, .2, uCloud); csh = smoothstep(th - .08, th + .08, cf); }
@@ -2094,19 +2097,19 @@ void main(){
   vec3 lp = lamps(pf); col += fl * lp * (1.1 + cs * .4) + lp * uWat.rgb * .6;
   // the koi, nearer the top: bent less, dappled the same
   vec2 sk0 = -((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * .8) * (1. - ic * .9), pk = p + sk0 / (1. + length(sk0)) * uCM * 3.4;
-  vec4 k = texture(uFish, at(pk)); float ck = mix(1., texture(uCaus, at(pk - uSunOff * uCM * 6.)).r / .16, .30);
-  float lk = uAmb * 1.12 + uSunI * (1. - canopy(pk - uSunOff * uCM * 6., .14) * .6) * (1. - .72 * csh) * (.42 + .46 * min(ck, 2.2));
+  vec4 k = texture(uFish, at(pk)); float ck = mix(1., texture(uCaus, at(pk - uSunOff * uCM * 6.)).r / .16, .30 * mix(.3, 1., clr));
+  float lk = uAmb * 1.12 + uSunI * (1. - (uLite > 1.5 ? leaf : canopy(pk - uSunOff * uCM * 6., .14)) * .6) * (1. - .72 * csh) * (.42 + .46 * min(ck, 2.2));
   vec2 lkd = pk - uLan.xy; float lanK = uNight * exp(-dot(lkd, lkd) / (uLan.z * uLan.z));
   col = col * (1. - k.a) + k.rgb * (lk + vec3(1., .66, .36) * lanK * 1.5 + lamps(pk) * 1.45);
   // the surface: open sky mirrored on part of the pond, in soft pieces that break in the ripples; the tree above; the sun in single ripples
   float fr = .022 + .42 * pow(1. - n.z, 1.3), cr = canopy(p + n.xy * 70. * uU, .06); vec2 rp = p / uWH - .5;
-  vec2 rq = (p + n.xy * uCM * 230.) / uCM; float sk = smoothstep(.57, .82, dot(rp, vec2(.62, .72)) * .42 + vn(rq / vec2(24., 17.)) * .62 + vn(rq / 8. + 7.) * .24) * (1. - cr);
+  vec2 rq = (p + n.xy * uCM * 230.) / uCM; float sk = smoothstep(.57, .82, dot(rp, vec2(.62, .72)) * .42 + vn(rq / vec2(24., 17.)) * .62 + (uLite > 1.5 ? .12 : vn(rq / 8. + 7.) * .24)) * (1. - cr);
   vec3 sky = mix(uSky * vec3(.80, .96, 1.14), uCan.rgb * (1. - uNight * .85), cr * .85);
   col = mix(col, sky, clamp(fr * (1. + cr * 2.2) * (.25 + .75 * sk) + sk * .15 * (1. - .4 * uNight), 0., 1.));
   vec3 L = normalize(vec3(uSunL.xy * .55, uSunL.z + .35)); vec3 r = reflect(vec3(0., 0., -1.), n);
   vec3 gt = uGlint * (pow(max(dot(r, L), 0.), 5000.) * .7 * smoothstep(.52, .74, vn(p / (uCM * 9.) + uTime * .11)) + .5 * pow(max(dot(r, L), 0.), 260.) * smoothstep(.10, .45, length(sf.zw - .5))) * (1. - cr) * (1. - .7 * csh); col += gt / (1. + 1.9 * dot(gt, vec3(.333)));          // the sun in a ripple glitters; a whole swell that mirrors it never goes white
   { vec2 rs = (sf.zw - .5) / .8 * (1. - ic); float rl = length(rs), side = dot(rs, normalize(uSunL.xy + vec2(1e-4))), ri = rl / (rl + .16);          // a ring stands up in the light: bright toward the sun, dark behind it
-    col *= 1. - .42 * ri * smoothstep(0., .20, side); col += (uSky * .55 + uGlint * .05 + vec3(1., .72, .4) * uNight * .06) * (1. - .6 * cr) * ri * (.06 + .84 * smoothstep(.02, .42, -side)); }
+    col *= 1. - .42 * ri * smoothstep(0., .20, side); col += (uSky * .55 + uGlint * .05 + vec3(1., .72, .4) * uNight * .06) * (1. - .6 * cr) * ri * (.06 + mix(1.25, .84, clr) * smoothstep(.02, .42, -side)); }
   vec2 lsd = p - uLan.xy; float lanS = uNight * exp(-dot(lsd, lsd) / (uLan.z * uLan.z * 2.6));
   vec3 L2 = normalize(vec3((uLan.xy - p) / (uLan.z * 1.4), 1.)); col += vec3(1., .68, .34) * pow(max(dot(r, L2), 0.), 70.) * lanS * 1.6;
   if (ic > .002) {                                                // ice: frosted, cracked, whiter under snow
@@ -2194,7 +2197,7 @@ function initGL() {
   P.fish = program(VS_FISH, FS_FISH, ['uWH', 'uOff', 'uShadow', 'uPat', 'uRows', 'uTime', 'uLd', 'uWater', 'uMap', 'uSc', 'uSn', 'uMapOK', 'uWat']);
   P.flat = program(VS_FULL, FS_FLAT, ['uT', 'uRes']);
   P.scale = program(VS_FULL, FS_SCALE, ['uS', 'uWhich', 'uR', 'uOffs']);
-  P.comp = program(VS_FULL, FS_COMP, ['uBed', 'uBedN', 'uBed0', 'uFish', 'uShad', 'uSurf', 'uCaus', 'uIce', 'uRes', 'uWH', 'uSunOff', 'uWind', 'uTime', 'uU', 'uCM', 'uFade', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
+  P.comp = program(VS_FULL, FS_COMP, ['uBed', 'uBedN', 'uBed0', 'uFish', 'uShad', 'uSurf', 'uCaus', 'uIce', 'uRes', 'uWH', 'uSunOff', 'uWind', 'uTime', 'uU', 'uCM', 'uFade', 'uLite', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
   P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL', 'uReal', 'uReal0', 'uRealN', 'uFadeS', 'uLd', 'uPadC']);
   P.bed = program(VS_FULL, FS_BED, ['uRes', 'uWH', 'uShift', 'uCM', 'uWhich', 'uSeed', 'uTile', 'uTileN', 'uSilt']); P.bspr = program(VS_SPR, FS_BEDSPR, ['uWH', 'uOff', 'uShadow', 'uReal', 'uRealN', 'uWhich']); P.surf = program(VS_FULL, FS_SURF, ['uRes', 'uWH', 'uGrid', 'uHt', 'uCM', 'uTime', 'uWindy', 'uWind']); P.caus = program(VS_CAUS, FS_CAUS, ['uN', 'uWH', 'uSurf', 'uFar']);
   P.fog = program(VS_FULL, FS_FOG, ['uRes', 'uWH', 'uWind', 'uTime', 'uU', 'uFog', 'uNight']);
@@ -2235,7 +2238,7 @@ function sizeGL() {
   FB.fish = makeFB(canvas.width, canvas.height);
   FB.shad = makeFB(Math.max(8, Math.round(W / 3)), Math.max(8, Math.round(H / 3)), gl.LINEAR_MIPMAP_LINEAR);
   for (const k of ['surf', 'caus']) if (FB[k]) { gl.deleteFramebuffer(FB[k].f); gl.deleteTexture(FB[k].t); }
-  FB.surf = makeFB(Math.max(16, Math.round(W / 3.2)), Math.max(16, Math.round(H / 3.2)), gl.LINEAR, !!T.half); { const cs = Math.min(1.5, 1300 / Math.max(W, H)); FB.caus = makeFB(Math.max(16, Math.round(W * cs)), Math.max(16, Math.round(H * cs))); }
+  FB.surf = makeFB(Math.max(16, Math.round(W / 3.2)), Math.max(16, Math.round(H / 3.2)), gl.LINEAR, !!T.half); { const cs = Math.min(1.5, 1300 / Math.max(W, H)) * (perf.lite ? .6 : 1); FB.caus = makeFB(Math.max(16, Math.round(W * cs)), Math.max(16, Math.round(H * cs))); }
   gl.bindTexture(gl.TEXTURE_2D, T.ht); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, sim.gw, sim.gh, 0, gl.RED, gl.FLOAT, sim.a);
   ice.dirty = true;
   bedDirty = atlas.dirty = PAT_ATLAS.dirty = true;
@@ -2255,7 +2258,7 @@ function uploadReal() {
 }
 let sprSmall = null;
 function layBed() {                                               // the bottom for this screen: laid once, not in every picture
-  bedDirty = false; placeRim(); const key = BEDS[POND.bed] ? POND.bed : 'pebbles', B0 = THINGS.beds[key], s = Math.min(DPR, EMBED ? 1 : 2, Math.sqrt(2.7e6 / (W * H))), w = Math.round(W * s), h = Math.round(H * s), cm = CM();
+  bedDirty = false; placeRim(); const key = BEDS[POND.bed] ? POND.bed : 'pebbles', B0 = THINGS.beds[key], s = Math.min(DPR, EMBED ? 1 : 2, Math.sqrt(2.1e6 / (W * H)), perf.lite > 1 ? 1 : 9), w = Math.round(W * s), h = Math.round(H * s), cm = CM();
   const tc = texOf(B0.c || B0.tiny, false, true), tn = B0.n ? texOf(B0.n, false, true) : flatN(), old = T.bed, oldW = T.bedW === w + 'x' + h + key;
   drawWeeds(s); const tw = texOf(weedC, true, false, false); nSprV = 0; for (const w of weeds()) pushReal(w.k, w.x, w.y, w.r, w.rot, 1, 0, 1, 1, 10); for (const r of rim) pushReal(r.k, r.x, r.y, r.r, r.rot, 1, 0, 1, 1, 9); if (anchor.on && anchor.k === 'boulder') pushReal('boulder', anchor.x, anchor.y, anchor.r, anchor.rot, 1, 0, 1, 1, 0);
   gl.bindBuffer(gl.ARRAY_BUFFER, sprBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sprData, 0, nSprV * SPR_STRIDE); const n = nSprV, silt = { pebbles: [.27, .255, .17], sand: [.62, .54, .41], slate: [.25, .26, .235], moss: [.22, .27, .125] }[key], F = [];
@@ -2294,7 +2297,7 @@ function pushV(x, y, u, v, row, kind, z, fly, bx, by, f) {
 const MB = 38, BU = new Float32Array(MB); for (let j = 0; j < MB; j++) BU[j] = j < 6 ? [0, .0012, .0045, .0105, .0195, .032][j] : .032 + .996 * Math.pow((j - 5) / (MB - 6), 1.06);          // a little ahead of the nose, a little past the root of the tail
 const bc = new Float32Array(MB * 2), bt = new Float32Array(MB * 2);
 function koiGeom(f) {                                           // body centre line, with the swimming wave on it
-  const c = f.chain, s = f.L * (1 - .14 * f.z), seg = f.L / (NC - 1), act = .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1);
+  const c = f.chain, s = f.L * (1 - .14 * f.z), seg = f.L / (NC - 1), act = f.SP ? .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1) : .10 + .90 * clamp(f.speed / (f.L * .55), 0, 1);
   const k0 = s / f.L;
   for (let j = 0; j < MB; j++) {
     const u = BU[j], k = u * (NC - 1), i = clamp(Math.floor(k), 0, NC - 2), t = k - i;
@@ -2316,7 +2319,7 @@ function midAt(u) {                                             // a place on he
   let j = 0; while (j < MB - 2 && BU[j + 1] < u) j++; const t = (u - BU[j]) / (BU[j + 1] - BU[j]), x = lerp(bc[j * 2], bc[j * 2 + 2], t), y = lerp(bc[j * 2 + 1], bc[j * 2 + 3], t); let a = lerp(bt[j * 2], bt[j * 2 + 2], t), b = lerp(bt[j * 2 + 1], bt[j * 2 + 3], t); const l = Math.hypot(a, b) || 1; return [x, y, a / l, b / l];
 }
 function buildKoi(f) {
-  const s = koiGeom(f), row = f.row, z = f.z, fly = f.fins === 'butterfly', fat = f.fat, SP = f.SP || { tail: 1, tw: 1, pec: 1 }, act = .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1), seed = f.seed;
+  const s = koiGeom(f), row = f.row, z = f.z, fly = f.fins === 'butterfly', fat = f.fat, SP = f.SP || { tail: 1, tw: 1, pec: 1 }, act = f.SP ? .35 + .65 * clamp(f.speed / (f.L * .7), 0, 1) : .10 + .90 * clamp(f.speed / (f.L * .55), 0, 1), seed = f.seed;
   const slow = Math.min(.42, f.speed / (f.L * 2.6));
   const V = (p, u, v, kind, al, b0, b1, k) => { f.seed = k; pushV(p[0], p[1], u, v, row, kind, z, al, b0, b1, f); };
   // a fin at her side, lying as it was rendered, swung about its root. r: its place in the picture's body, ru, ry: the root
@@ -2458,7 +2461,7 @@ function render() {
   gl.disable(gl.BLEND); gl.bindVertexArray(emptyVAO); gl.bindFramebuffer(gl.FRAMEBUFFER, FB.surf.f); gl.viewport(0, 0, FB.surf.w, FB.surf.h); gl.useProgram(P.surf); const cm = CM();
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.ht); gl.uniform1i(P.surf.u.uHt, 0); gl.uniform2f(P.surf.u.uRes, FB.surf.w, FB.surf.h); gl.uniform2f(P.surf.u.uWH, W, H); gl.uniform2f(P.surf.u.uGrid, sim.gw, sim.gh); gl.uniform1f(P.surf.u.uCM, cm); gl.uniform1f(P.surf.u.uTime, now % 3600); gl.uniform1f(P.surf.u.uWindy, WX.v.wind); gl.uniform2f(P.surf.u.uWind, L.wind[0], L.wind[1]); gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.bindFramebuffer(gl.FRAMEBUFFER, FB.caus.f); gl.viewport(0, 0, FB.caus.w, FB.caus.h); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(P.caus);
-  { const nx = Math.min(260, Math.round(W / (perf.lite ? 7 : 4.6))), ny = Math.min(260, Math.round(H / (perf.lite ? 7 : 4.6))); gl.bindTexture(gl.TEXTURE_2D, FB.surf.t); gl.uniform1i(P.caus.u.uSurf, 0); gl.uniform2f(P.caus.u.uN, nx, ny); gl.uniform2f(P.caus.u.uWH, W, H); gl.uniform1f(P.caus.u.uFar, 44 * .25 * cm); gl.drawArrays(gl.TRIANGLES, 0, nx * ny * 6); }
+  { const nx = Math.min(260, Math.round(W / (perf.lite ? 8 : 4.6))), ny = Math.min(260, Math.round(H / (perf.lite ? 8 : 4.6))); gl.bindTexture(gl.TEXTURE_2D, FB.surf.t); gl.uniform1i(P.caus.u.uSurf, 0); gl.uniform2f(P.caus.u.uN, nx, ny); gl.uniform2f(P.caus.u.uWH, W, H); gl.uniform1f(P.caus.u.uFar, 44 * .25 * cm); gl.drawArrays(gl.TRIANGLES, 0, nx * ny * 6); }
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   // 4 · water, bottom, light and koi together
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.disable(gl.BLEND);
@@ -2466,7 +2469,7 @@ function render() {
   const u = P.comp.u;
   [[T.bed, u.uBed], [FB.fish.t, u.uFish], [FB.shad.t, u.uShad], [FB.surf.t, u.uSurf], [T.ice, u.uIce], [T.bedN, u.uBedN], [T.bed0 || T.bed, u.uBed0], [FB.caus.t, u.uCaus]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, i); });
   gl.uniform2f(u.uRes, cw, ch); gl.uniform2f(u.uWH, W, H); gl.uniform1f(u.uCM, cm); gl.uniform1f(u.uFade, THINGS.fadeB ?? 1); gl.uniform2f(u.uSunOff, L.dir[0] * L.len, L.dir[1] * L.len); gl.uniform3fv(u.uSunL, L.sunL); gl.uniform4fv(u.uCan, L.can);
-  gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
+  gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uLite, perf.lite); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
   gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, WX.cov);
   gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGlint, L.glint); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan);
   { const k = WX.v.night * .75, c = WT.c, m = [.035, .07, .13, .3]; gl.uniform4fv(u.uWat, [0, 1, 2, 3].map(i => c[i] + (m[i] - c[i]) * k)); }   // murky water by day, dark blue under the moon
@@ -2560,7 +2563,7 @@ function layout() {
 // Low Power Mode holds a phone to 30 frames a second however little there is to draw: a steady 30 with little work in it is left sharp
 const PACE = new Float32Array(60).fill(16); let paceI = 0;
 function capped(ms) { PACE[paceI++ % 60] = ms; let n = 0; for (const v of PACE) if (v > 30 && v < 37) n++; return n > 48 && perf.u + perf.r < 20; }
-let qTop = 1, raised = false;                                          // if going sharper made it slow again, stay a step down
+let qTop = 1, lTop = 0, raised = false;                                          // if going sharper made it slow again, stay a step down
 let last = performance.now(), slow = 0, fast = 0, shotCb = null, simT = 0, birdT = 6, tokT = 90, dropT = 12, embedFeedT = 6;
 const flakes = [], drops = [], melts = [], dflies = [];
 const heron = { on: false, x: 0, y: 0, a: 0, t: 0, told: false, hit: new Set() };
@@ -2618,8 +2621,8 @@ function wxUpdate(dt) {
   WX.cov = clamp(WX.cov + (v.snow > .15 && v.temp < 2 ? v.snow * dt / 25 : -dt / (v.temp > 2 ? 25 : 240)), 0, 1);
   const wx = Math.cos(WX.windA), wy = Math.sin(WX.windA);
   // rain: drops falling toward you, then rings where they land
-  if (v.rain > .02) { const n = v.rain * dt * 85; for (let i = 0; i < n + (Math.random() < n % 1 ? 1 : 0); i++) drops.push({ x: Math.random() * W, y: Math.random() * H, h: .35 + Math.random() * .35, s: 2.4 + Math.random() * 1.2 }); }
-  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.h -= dt * d.s; if (d.h <= 0) { disturb(d.x, d.y, (3.5 + Math.random() * 2.5) * U, .5 + Math.random() * .45); drops.splice(i, 1); } }
+  if (v.rain > .02) { const n = v.rain * dt * 85; for (let i = 0; i < n + (Math.random() < n % 1 ? 1 : 0); i++) drops.push({ x: Math.random() * W, y: Math.random() * H, h: .35 + Math.random() * .35, s: 2.4 + Math.random() * 1.2, ring: Math.random() < .24 * Math.min(2.4, W * H / 3.1e5) }); }
+  for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; d.h -= dt * d.s; if (d.h <= 0) { if (d.ring) { const k = .6 + Math.random() * .8; disturb(d.x, d.y, Math.max(2.3 * sim.cw, 10 * U * k), 1.15 * k); } drops.splice(i, 1); } }          // one in four is big enough for a ring you can follow; the rest only patter
   // snow: flakes drifting down, melting where they land on the water, staying on ice and pads
   if (v.snow > .02 && flakes.length < 280) { const n = v.snow * dt * 60; for (let i = 0; i < n + (Math.random() < n % 1 ? 1 : 0); i++) flakes.push({ x: Math.random() * W * 1.1 - W * .05, y: Math.random() * H * 1.1 - H * .05, h: 1, s: .2 + Math.random() * .14, r: (1.5 + Math.random() * 1.7) * U, ph: Math.random() * TAU }); }
   for (let i = flakes.length - 1; i >= 0; i--) {
@@ -2675,8 +2678,9 @@ function frame(ts) {
   if (glOK && !CLEAN) {
     if (dt > .024 && !lp) slow += dt; else slow = Math.max(0, slow - dt * .5);
     if (dt < .0175) fast += dt; else fast = 0;
-    if (slow > 2 && Q > .5) { Q = Math.max(.5, Q * .85); slow = 0; if (raised) qTop = Q; sizeGL(); }
-    else if (fast > 8 && Q < qTop) { Q = Math.min(qTop, Q * 1.1); fast = 0; raised = true; sizeGL(); }
+    // too slow for two seconds: first the net of light gets coarser, then the bottom and the sky, and only then everything loses sharpness. Eight good seconds: one step back up
+    if (slow > 2 && (perf.lite < 2 || Q > .5)) { slow = 0; if (perf.lite < 2) { perf.lite++; if (raised) lTop = perf.lite; } else { Q = Math.max(.5, Q * .85); if (raised) qTop = Q; } sizeGL(); }
+    else if (fast > 8 && (Q < qTop || perf.lite > lTop)) { fast = 0; raised = true; if (Q < qTop) Q = Math.min(qTop, Q * 1.1); else perf.lite--; sizeGL(); }
     perf.q = Q;
   }
 }
@@ -3922,7 +3926,7 @@ wake();
 
 window.__koi = {
   get W() { return W; }, get H() { return H; }, perf, fish, pads, leaves, pellets, sim, studio, get gl() { return glOK; }, get now() { return now; },
-  POND, lanterns, flies, get glowK() { return glowK; }, openPond, closePond, SCENES, SPECIES, critters, rock, setScene, openScenes, closeScenes, scareCritters, setPond: (k, v) => { if (k in POND_DEF) { POND[k] = v; applyPond(k, true); syncPondUI(); } },
+  lite: (n, q) => { perf.lite = n; if (q) Q = q; sizeGL(); }, POND, lanterns, flies, get glowK() { return glowK; }, openPond, closePond, SCENES, SPECIES, critters, rock, setScene, openScenes, closeScenes, scareCritters, setPond: (k, v) => { if (k in POND_DEF) { POND[k] = v; applyPond(k, true); syncPondUI(); } },
   encodeKoi, decodeKoi, patToGrid, gridToPat, koiStill, withKoi, linkFor, pondCode, pondFrom, VARIETIES, STUDIO_VARS, KC, KCK, mulberry32, PW, PH, wf, AGE,
   setGrid: (w, h) => { GW = w; GH = h; }, setSoft, get grid() { return [GW, GH]; },
   openShare, closeShare, shareCard, readLink, SH, get hunt() { return hunt; }, get friendKoi() { return friendKoi; }, friendFish, huntTap, snapKoi, cleanName,
