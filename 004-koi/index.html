@@ -918,7 +918,7 @@ function buildIce() {
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = (i + .5) * cw, y = (j + .5) * ch, d = Math.min(x - IN.l, y - IN.t, W - IN.r - x, H - IN.b - y), a = x / U, b = y / U;
     const nz = Math.sin(a * .013 + b * .004) * .5 + Math.sin(b * .011 - a * .008 + 2) * .4 + Math.sin((a + b) * .029 + 1) * .25 + Math.sin(a * .061 - b * .047) * .12;
-    const q = (w * Math.max(.15, 1 + .75 * nz) + Math.min(1, w / (30 * U)) * 13 * U * (Math.sin(a * .047 + b * .021 + 3) + .7 * Math.sin(b * .058 - a * .033) + .45 * Math.sin((a - b) * .11)) - d);
+    const q = (w * Math.max(.15, 1 + .75 * nz) + Math.min(1, w / (30 * U)) * (laid ? 8 : 13) * U * (Math.sin(a * .047 + b * .021 + 3) + .7 * Math.sin(b * .058 - a * .033) + .45 * Math.sin((a - b) * .11)) - d);
     m[j * gw + i] = w < 1 ? 0 : clamp(q / soft, 0, 1); sim.edge[j * gw + i] = w < 1 ? 0 : clamp(.5 + q / (110 * U), 0, 1);          // the same edge as a gentle slope: the page cuts it, so it's smooth however coarse the grid
   }
   ice.dirty = true;
@@ -1803,13 +1803,13 @@ function placeFloaters() {
   if (lots) clusters.push(portrait ? [W * .58, H * .04] : [W * .6, H * .95], portrait ? [W * .9, H * .92] : [W * .04, H * .2]);
   const S = SEASON.k, kinds = S === 'winter' ? ['padW', 'padW', 'padC'] : S === 'spring' ? ['padA', 'padB', 'padB'] : ['padA', 'padB', 'padC'];
   clusters.forEach(([cx, cy], ci) => {
-    const n = Math.round(((ci === 0 ? 4 : portrait ? 2 : 3) - (portrait ? 1 : 0) - (S === 'winter' ? 1 : 0) + (S === 'summer' ? 1 : 0)) * (lots ? 1.6 : 1)), first = pads.length;
+    const n = Math.round(((ci === 0 ? 4 : portrait ? 2 : 3) - (portrait ? 1 : 0) - (S === 'winter' ? 1 : 0) + (S === 'summer' ? 1 : 0)) * (lots ? 1.6 : 1) * (S === 'winter' && ownPond() ? .1 : 1)) + (S === 'winter' && ownPond() && ci < 2 ? 1 : 0), first = pads.length;
     for (let i = 0; i < n; i++) {
       const r = 14.6 * CM() * (.80 + rng() * .38) * (ci ? .85 : 1) * (S === 'spring' ? .85 : S === 'winter' ? .9 : 1), a = rng() * TAU, d = i === 0 ? 0 : (r * .92 + 11 * CM()) * (.92 + rng() * .3);
       const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
       pads.push({ s: kinds[rng() * 3 | 0], x, y, hx: x, hy: y, r, rot: rng() * TAU, vx: 0, vy: 0, vr: 0 });
     }
-    const p = pads[first], q = pads[first + 1] || p, o = pads[first + 2] || p;
+    if (!n) return; const p = pads[first], q = pads[first + 1] || p, o = pads[first + 2] || p;
     const FL = POND.flowers, lily = alt => FL === 'pink' ? 'lily' : FL === 'white' ? 'lilyW' : alt ? 'lilyW' : 'lily';
     const flower = (on, s, k, dx, dy) => { if (FL !== 'none' && !pads.some(q => q.on === on || q.on && Math.hypot(q.on.x + q.dx - on.x - dx * on.r, q.on.y + q.dy - on.y - dy * on.r) < q.r + on.r * k)) pads.push({ s, x: on.x, y: on.y, hx: 0, hy: 0, r: on.r * k, rot: rng() * TAU, vx: 0, vy: 0, vr: 0, on, dx: dx * on.r, dy: dy * on.r }); };
     if (S === 'autumn') { flower(p, lily(ci % 2), .62, .15, -.1); if (ci === 0) flower(q, 'bud', .34, .3, -.2); }
@@ -1823,7 +1823,7 @@ function placeFloaters() {
     for (let i = 0; i < (portrait ? 4 : 5); i++) { const r = (planted() ? 18.5 * CM() : (portrait ? 50 : 62) * U) * (.75 + r3() * .5), a = r3() * TAU, d = i ? (r + (planted() ? 7 * CM() : 24 * U)) * (.9 + r3() * (planted() ? .35 : .5)) : 0, x = lx + Math.cos(a) * d, y = ly + Math.sin(a) * d; pads.push({ s: S === 'winter' ? (planted() ? 'lotusO' : 'padW') : S === 'autumn' && planted() && i % 2 ? 'lotusO' : 'lotusL', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.2, br: 1 }); }
     if (ownPond() === 'lotus') {                                  // more of them, standing where an edge would be
       const cm = CM(), more = portrait ? [[.06, .10, 1.1], [.30, .02, .9], [.02, .30, .8], [.97, .47, .95], [.99, .10, .85], [.42, .99, 1.05], [.08, 1.0, .8], [.98, .97, 1.1]] : [[.98, .12, 1.1], [.86, .0, .9], [.99, .40, .9], [.55, .01, .8], [.70, 1.0, 1.05], [.88, .96, 1.1], [.99, .78, .85], [.40, 1.01, .9], [.03, .86, 1.], [.30, .0, .8]];
-      for (const [x, y, q] of more) if (S !== 'winter' || r3() < .6) pads.push({ s: S === 'winter' || S === 'autumn' && r3() < .4 ? 'lotusO' : 'lotusL', x: W * x, y: H * y, hx: W * x, hy: H * y, r: 19 * cm * q * (S === 'winter' ? .8 : 1), rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.2, br: 1 });
+      for (const [x, y, q] of more) if (S !== 'winter' || r3() < .4) pads.push({ s: S === 'winter' || S === 'autumn' && r3() < .4 ? 'lotusO' : 'lotusL', x: W * x, y: H * y, hx: W * x, hy: H * y, r: 19 * cm * q * (S === 'winter' ? .8 : 1), rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.2, br: 1 });
     }
     if (S === 'summer' || S === 'autumn') for (const k of ownPond() === 'lotus' && S === 'summer' ? [1, 3, 5, 10] : S === 'summer' ? [1, 3] : [2]) { const on = pads[first + k] || pads[first]; pads.push({ s: 'lotusF', x: on.x, y: on.y, hx: 0, hy: 0, r: planted() ? 11.5 * CM() * (.85 + r3() * .3) : on.r * .8, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, on, dx: on.r * .55, dy: -on.r * .5, lift: 1.7, br: 1.05, sn: .4 }); }
     if (planted() && (S === 'autumn' || S === 'winter')) pads.filter(p => p.s === 'lotusL' || p.s === 'lotusO').forEach((on, i) => { if (S === 'winter' ? i % 3 : i % 5 === 2) return; const a = r3() * TAU; pads.push({ s: 'pod', x: on.x, y: on.y, hx: 0, hy: 0, r: 5.6 * CM() * (.9 + r3() * .4), rot: r3() * TAU, vx: 0, vy: 0, vr: 0, on, dx: Math.cos(a) * on.r * .72, dy: Math.sin(a) * on.r * .72, lift: 1.7, br: 1, sn: .7 }); });          // the seed pods stand where the flowers were
@@ -2171,7 +2171,7 @@ precision highp float; in float vI; out vec4 o; void main(){ o = vec4(vI * .16, 
 const FS_COMP = `#version 300 es
 precision highp float;
 uniform sampler2D uBed, uBedN, uBed0, uFish, uShad, uSurf, uCaus, uIce;
-uniform vec2 uRes, uWH, uSunOff, uWind; uniform float uLite, uTime, uU, uCM, uFade, uSunI, uAmb, uCloud, uNight, uFlash, uSnow;
+uniform vec2 uRes, uWH, uSunOff, uWind; uniform float uLite, uTime, uU, uCM, uFade, uSunI, uAmb, uCloud, uNight, uFlash, uSnow, uLay;
 uniform vec3 uSky, uGlint, uTint, uLan, uSunL; uniform vec4 uCan, uWat;
 uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL;
 out vec4 o;
@@ -2197,7 +2197,7 @@ float canopy(vec2 p, float soft){
 vec2 at(vec2 p){ return vec2(p.x / uWH.x, 1. - p.y / uWH.y); }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes; vec2 p = vec2(uv.x, 1. - uv.y) * uWH;
-  float ic = texture(uIce, p / uWH).r; if (ic > .2) { ic += (vn(p / (9. * uU)) - .5) * .05 + (vn(p / (3.2 * uU)) - .5) * .022; ic = smoothstep(.485, .525, ic); } else ic = 0.;
+  float ic = texture(uIce, p / uWH).r, rimL = 0.; if (ic > .2) { ic += ((vn(p / (9. * uU)) - .5) * .05 + (vn(p / (3.2 * uU)) - .5) * .022) * (1. - .8 * uLay); rimL = uLay * exp(-pow((ic - .505) / .009, 2.)) * smoothstep(.30, .72, vn(p / (46. * uU))); ic = smoothstep(.485, .525, ic); } else ic = 0.;
   vec4 sf = texture(uSurf, uv); vec2 sl = ((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * mix(1.2, 2.2, max(smoothstep(.10, .62, uSunI), uNight))) * (1. - ic * .9); vec3 n = normalize(vec3(-sl, 1.));          // the slow swell and what stirs it
   // the bottom, bent by the surface: the deeper, the more
   float d0 = texture(uBedN, uv).b * 60.; vec2 pf = p + n.xy * uCM * min(d0, 44.) * .17, q = at(pf);
@@ -2240,9 +2240,10 @@ void main(){
     vec2 ip = p / (52. * uU); float c1 = 1. - smoothstep(0., .045, vedge(ip, 0.)), c2 = 1. - smoothstep(0., .03, vedge(ip * 2.3 + 4.1, 0.));
     float fro = fbm(p / (26. * uU)), crk = smoothstep(.46, .66, vn(p / (150. * uU))), bub = smoothstep(.80, .92, vn(p / (5. * uU))) * smoothstep(.5, .7, vn(p / (60. * uU) + 3.));
     vec3 iceC = mix(vec3(.74, .84, .9), vec3(.95, .96, .98), uSnow * .8) * (uAmb * 1.25 + uSunI * .8 + lanS * vec3(1., .7, .4));
-    col = mix(col, iceC, ic * clamp(.16 + .52 * smoothstep(.22, .74, fro) + .16 * bub + .35 * uSnow, 0., .94));
-    col += iceC * ic * (c1 * .20 * crk + c2 * .05 * crk + (1. - ic) * 2.2 * .12);
+    col = mix(col, iceC, ic * mix(clamp(.16 + .52 * smoothstep(.22, .74, fro) + .16 * bub + .35 * uSnow, 0., .94), .11 + .27 * smoothstep(.36, .80, fro) + .10 * bub, uLay));
+    col += iceC * ic * (c1 * .20 * crk + c2 * .05 * crk + (1. - ic) * 2.2 * .12) * (1. - .55 * uLay);
   }
+  col += rimL * vec3(.80, .92, 1.) * (uAmb * .5 + uSunI * .55) * .62;          // the ice's rim catches the light
   col *= uTint;
   col += uFlash * (.22 + fl * 1.1) * vec3(.85, .9, 1.);
   vec2 vv = uv - .5; col *= 1. - .42 * dot(vv, vv);
@@ -2258,7 +2259,7 @@ out vec2 vT; out vec4 vC; out vec2 vP;
 void main(){ vec2 p = aP + uOff * uShadow * aC.y; vT = aT; vC = aC; vP = aP; gl_Position = vec4(p.x / uWH.x * 2. - 1., 1. - p.y / uWH.y * 2., 0., 1.); }`;
 const FS_SPR = `#version 300 es
 precision highp float;
-in vec2 vT; in vec4 vC; in vec2 vP; uniform sampler2D uTex, uReal, uReal0, uRealN, uPlant, uPlantN, uEdge, uEdgeN; uniform float uShadow, uLight, uSnow, uNight, uFlash, uFadeS, uDry, uSoft; uniform vec2 uFadeO; uniform vec3 uTint, uLan, uLd, uPadC; ${NZ}
+in vec2 vT; in vec4 vC; in vec2 vP; uniform sampler2D uTex, uReal, uReal0, uRealN, uPlant, uPlantN, uEdge, uEdgeN; uniform float uShadow, uLight, uSnow, uNight, uFlash, uFadeS, uDry, uSoft, uThick, uBlank; uniform vec2 uFadeO; uniform vec3 uTint, uLan, uLd, uPadC; ${NZ}
 float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
 uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL;
@@ -2277,9 +2278,13 @@ void main(){
     if (mt > 13.5) gl = 0.; else if (mt > 12.5) { gl = .16; c *= vec3(1.12, .90, .70); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.9, 1.40, .78), uDry); } else if (mt > 11.5) gl = .34; else if (mt > 10.5) { gl = .025; float gr = smoothstep(.02, .16, (c.g - c.r) / max(c.g, .02)); c = mix(c, c * vec3(1.10, 1.02, .96), gr); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.75, 1.38, .80), gr * uDry); c = mix(c, vec3(.34, .25, .13) * t.a, smoothstep(.30, .55, min(c.r, c.b)) * smoothstep(.3, .8, uDry)); } else if (mt < .5 || mt > 8.5) { gl = mt > 8.5 ? .22 * smoothstep(.36, .28, m.b) : .04; } else if (mt < 1.5) { gl = .30; k = uPadC; } else if (mt < 2.5) k = mix(vec3(.46, .070, .040), vec3(.74, .27, .10), .15 + .85 * vn(uv * 120.)); else if (mt < 3.5) k = mix(vec3(.70, .22, .06), vec3(.86, .46, .14), vn(uv * 120.)); else if (mt < 4.5) k = mix(vec3(.74, .44, .10), vec3(.86, .68, .24), vn(uv * 120.)); else if (mt < 5.5) k = vec3(.33, .50, .14); else if (mt < 6.5) k = vec3(.44, .27, .15); else if (mt < 7.5) k = vec3(1.02, .80, .52); else if (mt > 8.5 && mt < 10.5) k = vec3(1.30, 1.27, 1.22);
     if (mt > 1.5 && mt < 6.5) { gl = .10; float ve = smoothstep(.62, .90, c.g / max(t.a, .01)); c = mix(c * .92, t.a * vec3(1.25, 1.35, 1.2), .30 * ve); }
     N = normalize(mix(vec3(0., 0., 1.), N, smoothstep(.75, 1., t.a))); float d = max(dot(N, uLd), 0.) / max(uLd.z, .35), day = 1. - uNight; c *= k;
-    if (uSnow > .01 && vC.w > .01) { bool fine = mt > 12.5 || mt > 7.5 && mt < 8.5, leaf = mt == 9. && m.b > .99, turf = mt > 10.5 && mt < 11.5;          // snow lies in soft cushions with a clear edge; on thin leaves only a dusting
-      float w = fine ? .55 * vn(uv * 34.) + .45 * vn(uv * 110.) : .56 * vn(uv * 15.) + .30 * vn(uv * 41.) + .14 * vn(uv * 130.), T = 1.08 - uSnow * (fine ? .50 : leaf ? .74 : .92), cv = smoothstep(T - .09, T + .09, w + .30 * (N.z - .72)) * min(1., uSnow * 2.) * clamp(vC.w * 1.4, 0., 1.) * (fine ? .80 : .97);
-      vec3 Ns = normalize(mix(N, vec3(0., 0., 1.), cv * (fine ? .3 : turf ? .86 : mt < .5 ? .45 : .62))); d = max(dot(Ns, uLd), 0.) / max(uLd.z, .35); c = mix(c * (1. - .35 * cv * (1. - cv)), mix(vec3(.70, .79, .91), vec3(.94, .95, .96), smoothstep(.55, 1.1, d)) * t.a, cv); gl *= 1. - cv; }
+    if (uSnow > .01 && vC.w > .01) {                              // snow
+      bool pad = mt > .5 && mt < 1.5 || mt > 6.5 && mt < 7.5 || m.b > .999; float cv, sh1; vec3 Ns;
+      if (mt < .5 || mt > 8.5 && mt < 11.5 && m.b < .999) { cv = uBlank > .5 && mt > 8.5 ? 0. : smoothstep(.26, .44, .56 * vn(uv * 15.) + .30 * vn(uv * 41.) + .14 * vn(uv * 130.) + .30 * (N.z - .72) + uSnow * .1 - .08) * min(1., uSnow * 2.) * min(1., vC.w * 1.4) * .97; Ns = normalize(mix(N, vec3(0., 0., 1.), cv * .45)); }          // stone: the roof and the rocks keep their own shape under it
+      else if (pad) { float la = sh == 0 ? textureLod(uReal, uv, 5.4).a : textureLod(uPlant, uv, 6.1).a, gr = .5 * vn(uv * 190.) + .5 * vn(uv * 420.), big = vn(uv * 24.) * .6 + vn(uv * 52.) * .4;          // a dusting, thicker toward the middle, that thins out grain by grain
+        float H = smoothstep(.66, 1.16, la + (big - .5) * .62) * smoothstep(0., .62, uSnow); cv = smoothstep(.10, .78, H - (gr - .5) * .50) * .86; Ns = normalize(vec3(vec2(-dFdx(H), dFdy(H)) * uThick * .5 + N.xy * .5, 1.)); }
+      else { float gr = .55 * vn(uv * 34.) + .45 * vn(uv * 110.); cv = smoothstep(.60, .80, gr + .30 * (N.z - .72)) * .7 * min(1., uSnow * 1.3) * min(1., vC.w * 1.4); Ns = normalize(mix(N, vec3(0., 0., 1.), .3)); }
+      sh1 = max(dot(Ns, uLd), 0.) / max(uLd.z, .35); d = mix(d, .46 + .54 * sh1, cv); c = mix(c * (1. - .30 * cv * (1. - cv)), mix(vec3(.62, .73, .89), vec3(.95, .96, .97), smoothstep(.36, .98, sh1)) * t.a, cv); gl *= 1. - cv; }
    
     vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z)); if (vC.y > 2.) lan *= .14;
     vec3 lit = c * (uLight * uTint * mix(1., .40 + .56 * min(d, 1.45), .35 + .65 * day) + vec3(1., .62, .3) * lan * 1.2 + lamps(vP) * 1.2 + uFlash) * vC.z;
@@ -2293,6 +2298,29 @@ void main(){
   vec3 c = mix(t.rgb, vec3(.93, .95, .98) * t.a, uSnow * .78 * vC.w);       // snow settling on the pads and leaves
   vec3 lit = c * (uLight * uTint + vec3(1., .62, .3) * lan * 1.2 + lamps(vP) * 1.2 + uFlash) * vC.z; if (t.a > .004) lit = grade(lit / t.a) * t.a;
   o = vec4(lit, t.a) * vC.x;
+}`;
+// snow on the land round a pond: one blanket over all of it, however many pieces it is made of. The land is drawn once as a mask and softened; from that the blanket gets its rounded edge, its thickness and its shadow on the water
+const FS_SOFT = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uRes, uStep; uniform float uFirst; out vec4 o;
+void main(){ vec2 q = gl_FragCoord.xy / uRes; float a = 0., wa = 0., b = 0., wb = 0.; for (int i = -24; i <= 24; i++) { float x = float(i) * .45, w = exp(-x * x / 6.4), w2 = exp(-x * x / 40.); vec4 t = texture(uT, q + uStep * x); vec2 m = uFirst > .5 ? vec2(smoothstep(.22, .70, t.a)) : t.rg; a += w * m.x; wa += w; b += w2 * m.y; wb += w2; } o = vec4(a / wa, b / wb, 0., 1.); }`;
+const FS_SNOW = `#version 300 es
+precision highp float; uniform sampler2D uT; uniform vec2 uRes, uWH, uDir; uniform float uCM, uPx, uSnow, uLight, uNight, uSunI, uFlash; uniform vec3 uLd, uTint, uLan; uniform vec4 uLamp[8]; uniform vec3 uLampC[8]; uniform int uNL; out vec4 o;
+vec2 soft(vec2 q){ vec2 sz = vec2(textureSize(uT, 0)), x = q * sz - .5, i = floor(x), f = x - i, f2 = f * f, f3 = f2 * f, w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w3 = f3 / 6., w2 = 1. - w0 - w1 - w3, g0 = w0 + w1, g1 = w2 + w3, a = (i - .5 + w1 / g0) / sz, b = (i + 1.5 + w3 / g1) / sz;
+  return g0.y * (g0.x * texture(uT, a).rg + g1.x * texture(uT, vec2(b.x, a.y)).rg) + g1.y * (g0.x * texture(uT, vec2(a.x, b.y)).rg + g1.x * texture(uT, b).rg); }          // read smoothly, or its edge shows steps
+float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6. - 15.) + 10.); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+vec3 lamps(vec2 p){ vec3 s = vec3(0.); for (int i = 0; i < 8; i++) { if (i >= uNL) break; vec2 d = p - uLamp[i].xy; s += uLampC[i] * uLamp[i].w * exp(-dot(d, d) / (uLamp[i].z * uLamp[i].z)); } return s; }
+vec3 grade(vec3 c){ float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.12); return max((c - .35) * 1.08 + .35, 0.); }
+void main(){
+  vec2 q = gl_FragCoord.xy / uRes, p = vec2(q.x, 1. - q.y) * uWH, c = p / uCM; vec2 m = soft(q);
+  float n1 = vn(c / 15. + 3.), n2 = vn(c / 6.1 + 9.), n3 = vn(c / 1.7), n4 = vn(c / .42);
+  float e = m.r + (n1 - .5) * .20 + (n2 - .5) * .15, H = smoothstep(.30, .98, e - .75 * (1. - smoothstep(0., .8, uSnow))), h = (2.5 * H + 1.7 * (n1 - .5) * m.g * H + .75 * (n2 - .5) * H + .10 * (n3 - .5) + .022 * (n4 - .5)) * uSnow;
+  float cv = smoothstep(.045, .15, H) * smoothstep(0., .35, uSnow);
+  vec3 N = normalize(vec3(vec2(-dFdx(h), dFdy(h)) * uPx, 1.)); float d = max(dot(N, uLd), 0.) / max(uLd.z, .35);
+  vec3 s = mix(vec3(.60, .70, .84), vec3(.95, .955, .96), smoothstep(.10, 1.0, d)); s += (n4 - .5) * .03;
+  vec2 ld = p - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z)); vec3 lit = s * (uLight * uTint * (.52 + .46 * min(d, 1.3)) + vec3(1., .62, .3) * lan * 1.2 + lamps(p) * 1.2 + uFlash);
+  vec2 off = uDir * uCM * 2.6; vec2 q2 = (p - off) / uWH; float sh = smoothstep(.24, .80, texture(uT, vec2(q2.x, 1. - q2.y)).r) * .46 * uSnow * (.35 + .65 * uSunI) * (1. - cv);          // its soft blue shadow on the water
+  o = vec4(grade(lit) * cv + vec3(.020, .045, .085) * sh, cv + sh);
 }`;
 const FS_FOG = `#version 300 es
 precision highp float;
@@ -2328,11 +2356,12 @@ function initGL() {
   P.fish = program(VS_FISH, FS_FISH, ['uWH', 'uOff', 'uShadow', 'uPat', 'uRows', 'uTime', 'uLd', 'uWater', 'uMap', 'uSc', 'uSn', 'uMapOK', 'uWat']);
   P.flat = program(VS_FULL, FS_FLAT, ['uT', 'uRes']);
   P.scale = program(VS_FULL, FS_SCALE, ['uS', 'uWhich', 'uR', 'uOffs']);
-  P.comp = program(VS_FULL, FS_COMP, ['uBed', 'uBedN', 'uBed0', 'uFish', 'uShad', 'uSurf', 'uCaus', 'uIce', 'uRes', 'uWH', 'uSunOff', 'uWind', 'uTime', 'uU', 'uCM', 'uFade', 'uLite', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
-  P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL', 'uReal', 'uReal0', 'uRealN', 'uFadeS', 'uLd', 'uPadC', 'uPlant', 'uPlantN', 'uEdge', 'uEdgeN', 'uFadeO', 'uDry', 'uSoft']);
+  P.comp = program(VS_FULL, FS_COMP, ['uBed', 'uBedN', 'uBed0', 'uFish', 'uShad', 'uSurf', 'uCaus', 'uIce', 'uRes', 'uWH', 'uSunOff', 'uWind', 'uTime', 'uU', 'uCM', 'uFade', 'uLite', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uLay', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
+  P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL', 'uReal', 'uReal0', 'uRealN', 'uFadeS', 'uLd', 'uPadC', 'uPlant', 'uPlantN', 'uEdge', 'uEdgeN', 'uFadeO', 'uDry', 'uSoft', 'uThick', 'uBlank']);
   P.bed = program(VS_FULL, FS_BED, ['uRes', 'uWH', 'uShift', 'uCM', 'uWhich', 'uSeed', 'uTile', 'uTileN', 'uSilt']); P.bspr = program(VS_SPR, FS_BEDSPR, ['uWH', 'uOff', 'uShadow', 'uReal', 'uRealN', 'uEdge', 'uEdgeN', 'uWhich']); P.surf = program(VS_FULL, FS_SURF, ['uRes', 'uWH', 'uGrid', 'uHt', 'uCM', 'uTime', 'uWindy', 'uWind']); P.caus = program(VS_CAUS, FS_CAUS, ['uN', 'uWH', 'uSurf', 'uFar']);
+  P.soft = program(VS_FULL, FS_SOFT, ['uT', 'uRes', 'uStep', 'uFirst']); P.snow = program(VS_FULL, FS_SNOW, ['uT', 'uRes', 'uWH', 'uDir', 'uCM', 'uPx', 'uSnow', 'uLight', 'uNight', 'uSunI', 'uFlash', 'uLd', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL']);
   P.fog = program(VS_FULL, FS_FOG, ['uRes', 'uWH', 'uWind', 'uTime', 'uU', 'uFog', 'uNight']);
-  if (![P.scale, P.fish, P.comp, P.spr, P.fog, P.bed, P.bspr, P.surf, P.caus, P.flat].every(linked)) return false;
+  if (![P.scale, P.fish, P.comp, P.spr, P.fog, P.bed, P.bspr, P.surf, P.caus, P.flat, P.soft, P.snow].every(linked)) return false;
   fishBuf = gl.createBuffer(); fishVAO = gl.createVertexArray(); gl.bindVertexArray(fishVAO); gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf);
   gl.bufferData(gl.ARRAY_BUFFER, fishData.byteLength, gl.DYNAMIC_DRAW);
   const fs = FISH_STRIDE * 4;
@@ -2381,7 +2410,7 @@ function texOf(img, premult, wrap, mip = true) {
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!premult); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); if (mip) gl.generateMipmap(gl.TEXTURE_2D);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL); return t;
 }
-function freshGL() { sheetUp = 0; mapUp = false; THINGS.sharp = null; THINGS.fade = 1; soloPat = soloFB = null; bedDirty = true; for (const k of ['real', 'real0', 'realN', 'bed', 'bed0', 'bedN', 'own0', 'own0n', 'own1', 'own1n', 'none']) T[k] = null; own.up = ['', '']; own.fade = [0, 0]; for (const k in SHEETS) { const s = SHEETS[k]; s.c = s.n = null; s.state = 0; } for (const k in FB) delete FB[k]; }
+function freshGL() { sheetUp = 0; mapUp = false; THINGS.sharp = null; THINGS.fade = 1; soloPat = soloFB = null; bedDirty = true; snowKey = ''; for (const k of ['real', 'real0', 'realN', 'bed', 'bed0', 'bedN', 'own0', 'own0n', 'own1', 'own1n', 'none']) T[k] = null; own.up = ['', '']; own.fade = [0, 0]; for (const k in SHEETS) { const s = SHEETS[k]; s.c = s.n = null; s.state = 0; } for (const k in FB) delete FB[k]; }
 function uploadReal() {
   if (!THINGS.ok) return false;
   if (!sheetUp) { T.real0 = texOf(THINGS.tiny.c, true); T.realN = texOf(THINGS.tiny.n, false); T.real = T.real0; THINGS.fade = 1; sheetUp = 1; bedDirty = true; }
@@ -2549,7 +2578,8 @@ function pushSprite(key, x, y, r, rot, alpha, lift, bright, ry = r, snow = 0) {
     const o = nSprV * SPR_STRIDE; sprData[o] = p[0]; sprData[o + 1] = p[1]; sprData[o + 2] = u; sprData[o + 3] = v; sprData[o + 4] = alpha; sprData[o + 5] = lift; sprData[o + 6] = bright; sprData[o + 7] = snow; nSprV++;
   }
 }
-let nShadowOnly = 0, nGlow = 0;
+let nShadowOnly = 0, nGlow = 0, nRim0 = 0, nRim1 = 0, snowKey = '';
+const blanket = () => WX.cov > .015 && THINGS.ok && ['temple', 'english', 'paddy'].includes(ownPond()) && nRim1 > nRim0;
 // the lamps for the shaders: floating lanterns first (they light the pads too), then the lights under the water
 const LPU = new Float32Array(32), LPC = new Float32Array(24);
 const hue3 = h => [0, 2, 4].map(o => clamp(Math.abs(((h * 6 + o) % 6) - 3) - 1, 0, 1) * .62 + .3);
@@ -2575,7 +2605,9 @@ function buildSprites() {
   for (const l of leaves) { const fa = l.fall, hh = hAt(l.x, l.y), r = l.r * (1 + fa * .7) * (1 + hh * .04); pushSprite(l.s, l.x + fa * 30 * U, l.y - fa * 40 * U, r * (l.s === 'petal' ? 1 + fa : 1), l.rot, 1 - fa * fa, .55 + fa * 2.5, 1, r, fa > 0 ? 0 : .45); }
   const late = ownPond() ? p => p.fix || p.on && p.on.fix : () => false, padOf = p => { const hh = hAt(p.x, p.y), r = p.r * (1 + hh * .025); pushSprite(p.s, p.x, p.y, r, p.rot, 1, p.lift ?? (p.on ? 1.3 : 1), p.br ?? (p.on ? 1.05 : .95), r, p.sn ?? (p.on ? .5 : 1)); };
   for (const p of pads) if (!late(p)) padOf(p);
+  nRim0 = nSprV;
   if (THINGS.ok) for (const q of rim) pushReal(q.k, q.x, q.y, q.r, q.rot, 1, q.k[0] === 'm' ? .5 : .85, 1, 1, q.mt || 9);          // what stands out of the water of the stones at the edge
+  nRim1 = nSprV;
   for (const q of stand) { const ro = q.rot + (q.mt === 8 || q.k[0] !== 'c' ? (.012 + WX.v.wind * .05) * Math.sin(now * (1.1 + WX.v.wind * 1.6) + q.ph + q.y * .01) : 0); shade(q.k, q.x, q.y, q.r, ro, q.h, .34); pushReal(q.k, q.x, q.y, q.r, ro, 1, 1.5, q.k < 'riceA' && q.k > 'r' ? .96 : 1, .8, q.mt); }          // rice, ferns, bamboo grass, moving a little in the wind
   for (const p of pads) if (late(p)) padOf(p);                    // irises stand on the bank, not under it
   if (rock.on) pushSprite('rock', rock.x, rock.y, rock.r, rock.rot, 1, 1.15, 1, rock.r, 1);
@@ -2597,7 +2629,7 @@ function buildSprites() {
 }
 const PADC = { spring: [1.08, 1.06, .82], summer: [1, 1, 1], autumn: [1.04, 1.0, .82], winter: [.94, .84, .64] };
 function sprTex(L) {                                              // what the rendered things need, beside the old sheet
-  const u = P.spr.u; [[T.real, u.uReal], [T.real0, u.uReal0], [T.realN, u.uRealN]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE4 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, 4 + i); }); [T.own0, T.own0n, T.own1, T.own1n].forEach((t, i) => { gl.activeTexture(gl.TEXTURE7 + i); gl.bindTexture(gl.TEXTURE_2D, t || T.none); gl.uniform1i([u.uPlant, u.uPlantN, u.uEdge, u.uEdgeN][i], 7 + i); }); gl.uniform2f(u.uFadeO, own.fade[0], own.fade[1]); gl.uniform1f(u.uDry, { spring: .10, summer: 0, autumn: ownPond() && ownPond() !== 'temple' ? .34 : .10, winter: ownPond() === 'temple' ? .10 : .88 }[SEASON.k]); gl.uniform1f(u.uFadeS, THINGS.fade); gl.uniform1f(u.uSoft, ownPond() === 'lotus' ? 1 : 0); gl.uniform3fv(u.uLd, L.sunL); gl.uniform3fv(u.uPadC, PADC[SEASON.k]); gl.activeTexture(gl.TEXTURE0);
+  const u = P.spr.u; [[T.real, u.uReal], [T.real0, u.uReal0], [T.realN, u.uRealN]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE4 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, 4 + i); }); [T.own0, T.own0n, T.own1, T.own1n].forEach((t, i) => { gl.activeTexture(gl.TEXTURE7 + i); gl.bindTexture(gl.TEXTURE_2D, t || T.none); gl.uniform1i([u.uPlant, u.uPlantN, u.uEdge, u.uEdgeN][i], 7 + i); }); gl.uniform2f(u.uFadeO, own.fade[0], own.fade[1]); gl.uniform1f(u.uDry, { spring: .10, summer: 0, autumn: ownPond() && ownPond() !== 'temple' ? .34 : .10, winter: ownPond() === 'temple' ? .10 : .88 }[SEASON.k]); gl.uniform1f(u.uFadeS, THINGS.fade); gl.uniform1f(u.uBlank, blanket() ? 1 : 0); gl.uniform1f(u.uThick, 3.4 * CM() * canvas.width / W); gl.uniform1f(u.uSoft, ownPond() === 'lotus' ? 1 : 0); gl.uniform3fv(u.uLd, L.sunL); gl.uniform3fv(u.uPadC, PADC[SEASON.k]); gl.activeTexture(gl.TEXTURE0);
 }
 function render() {
   const cw = canvas.width, ch = canvas.height; uploadMap();
@@ -2650,7 +2682,7 @@ function render() {
   [[T.bed, u.uBed], [FB.fish.t, u.uFish], [FB.shad.t, u.uShad], [FB.surf.t, u.uSurf], [T.ice, u.uIce], [T.bedN, u.uBedN], [T.bed0 || T.bed, u.uBed0], [FB.caus.t, u.uCaus]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, i); });
   gl.uniform2f(u.uRes, cw, ch); gl.uniform2f(u.uWH, W, H); gl.uniform1f(u.uCM, cm); gl.uniform1f(u.uFade, THINGS.fadeB ?? 1); gl.uniform2f(u.uSunOff, L.dir[0] * L.len, L.dir[1] * L.len); gl.uniform3fv(u.uSunL, L.sunL); gl.uniform4fv(u.uCan, L.can);
   gl.uniform1f(u.uTime, now); gl.uniform1f(u.uU, U); gl.uniform1f(u.uLite, perf.lite); gl.uniform1f(u.uSunI, L.sun); gl.uniform1f(u.uAmb, L.amb);
-  gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, laid ? .12 : WX.cov);
+  gl.uniform2f(u.uWind, L.wind[0], L.wind[1]); gl.uniform1f(u.uCloud, WX.v.cloud); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uFlash, flash); gl.uniform1f(u.uSnow, laid ? .12 : WX.cov); gl.uniform1f(u.uLay, laid && WX.v.snow < .1 && WX.v.temp > .5 ? 1 : 0);
   gl.uniform3fv(u.uSky, L.sky); gl.uniform3fv(u.uGlint, L.glint); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan);
   { const k = WX.v.night * .75, c = WT.c, m = [.035, .07, .13, .3]; gl.uniform4fv(u.uWat, [0, 1, 2, 3].map(i => c[i] + (m[i] - c[i]) * k)); }   // murky water by day, dark blue under the moon
   gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
@@ -2661,6 +2693,7 @@ function render() {
   const su = P.spr.u;
   gl.uniform1f(su.uShadow, 0); gl.uniform1f(su.uLight, L.spr); gl.uniform1f(su.uSnow, WX.cov); gl.uniform1f(su.uNight, WX.v.night); gl.uniform1f(su.uFlash, flash); gl.uniform3fv(su.uTint, L.tint); gl.uniform3fv(su.uLan, L.lan);
   sprTex(L); gl.uniform4fv(su.uLamp, LPU); gl.uniform3fv(su.uLampC, LPC); gl.uniform1i(su.uNL, nLS);
+  if (blanket()) { gl.drawArrays(gl.TRIANGLES, nShadowOnly, nRim1 - nShadowOnly); snowOver(L, nLS, cw, ch); gl.useProgram(P.spr); gl.bindVertexArray(sprVAO); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.atlas); gl.drawArrays(gl.TRIANGLES, nRim1, nSurf - nRim1); } else
   gl.drawArrays(gl.TRIANGLES, nShadowOnly, nSurf - nShadowOnly);
   // 5 · fog over the water
   if (WX.v.fog > .01) {
@@ -2674,6 +2707,19 @@ function render() {
   // 7 · rain and snow on their way down
   if (nSprV > nGlow) { gl.uniform1f(su.uLight, L.air); gl.uniform1f(su.uNight, 0); gl.uniform1i(su.uNL, 0); gl.drawArrays(gl.TRIANGLES, nGlow, nSprV - nGlow); }
   gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0);
+}
+function snowMask(L) {                                            // the land, drawn once for this pond and this screen, and softened
+  const k = [POND.scene, W, H, SEED, own.fade.join(), SEASON.k, nRim1 - nRim0, rim.length && rim[0].x].join(); if (k === snowKey && FB.snowS) return; snowKey = k;
+  const w = Math.max(16, Math.round(W * .8)), h = Math.max(16, Math.round(H * .8)); for (const n of ['snowM', 'snowS']) if (FB[n]) { gl.deleteFramebuffer(FB[n].f); gl.deleteTexture(FB[n].t); }
+  FB.snowM = makeFB(w, h); const mid = makeFB(w, h, gl.LINEAR, !!T.half); FB.snowS = makeFB(w, h, gl.LINEAR, !!T.half);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, FB.snowM.f); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(P.spr); gl.bindVertexArray(sprVAO); sprTex(L); const u = P.spr.u; gl.uniform1f(u.uSnow, 0); gl.uniform2f(u.uOff, 0, 0); gl.uniform1f(u.uShadow, 1); gl.drawArrays(gl.TRIANGLES, nRim0, nRim1 - nRim0); gl.uniform1f(u.uShadow, 0); gl.uniform1f(u.uSnow, WX.cov);
+  gl.disable(gl.BLEND); gl.useProgram(P.soft); gl.bindVertexArray(emptyVAO); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FB.snowM.t); gl.uniform1i(P.soft.u.uT, 0); gl.uniform2f(P.soft.u.uRes, w, h); for (const first of [1, 0]) { gl.bindFramebuffer(gl.FRAMEBUFFER, first ? mid.f : FB.snowS.f); gl.bindTexture(gl.TEXTURE_2D, first ? FB.snowM.t : mid.t); gl.uniform1f(P.soft.u.uFirst, first); gl.uniform2f(P.soft.u.uStep, first ? CM() / W : 0, first ? 0 : CM() / H); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  gl.enable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(FB.snowM.f); gl.deleteTexture(FB.snowM.t); delete FB.snowM; gl.deleteFramebuffer(mid.f); gl.deleteTexture(mid.t);
+}
+function snowOver(L, nL, cw, ch) {
+  snowMask(L); gl.viewport(0, 0, cw, ch); gl.useProgram(P.snow); gl.bindVertexArray(emptyVAO); const u = P.snow.u; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FB.snowS.t); gl.uniform1i(u.uT, 0);
+  gl.uniform2f(u.uRes, cw, ch); gl.uniform2f(u.uWH, W, H); gl.uniform2f(u.uDir, L.dir[0] * Math.min(L.len, 1.5), L.dir[1] * Math.min(L.len, 1.5)); gl.uniform1f(u.uCM, CM()); gl.uniform1f(u.uPx, CM() * cw / W); gl.uniform1f(u.uSnow, Math.min(1, WX.cov * 1.25)); gl.uniform1f(u.uLight, L.spr); gl.uniform1f(u.uNight, WX.v.night); gl.uniform1f(u.uSunI, Math.min(1, L.sun)); gl.uniform1f(u.uFlash, flash); gl.uniform3fv(u.uLd, L.sunL); gl.uniform3fv(u.uTint, L.tint); gl.uniform3fv(u.uLan, L.lan); gl.uniform4fv(u.uLamp, LPU); gl.uniform3fv(u.uLampC, LPC); gl.uniform1i(u.uNL, nL);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 // the light of the moment, from the weather
 const mixv = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
@@ -2793,7 +2839,7 @@ const padAt = (x, y) => pads.some(p => !p.on && Math.hypot(p.x - x, p.y - y) < p
 // winter in the ponds: snow on what stands out of the water, and thin ice along the edge. In the garden only for somebody who asked for winter; the embed keeps the plain one
 const snowed = () => !EMBED && SEASON.k === 'winter' && (ownPond() || PICK[POND.scene] === 'winter') && WX.v.rain < .1;
 let laid = 0;                                                     // how much of the snow the season brought: it goes with it
-function snapWx() { const T = timedT(); Object.assign(WX.v, T); WX.sunV = sunVec(T.az); WX.windA = windAngle(WX.t.dir); { const s = snowed(); laid = s ? 1 : 0; ice.v = Math.max(clamp((.5 - WX.v.temp) / 6.5, 0, 1), s ? .19 : 0); WX.cov = WX.v.snow > .15 && WX.v.temp < 2 ? WX.v.snow * .9 : s ? .8 : 0; } buildIce(); }
+function snapWx() { const T = timedT(); Object.assign(WX.v, T); WX.sunV = sunVec(T.az); WX.windA = windAngle(WX.t.dir); { const s = snowed(); laid = s ? 1 : 0; ice.v = Math.max(clamp((.5 - WX.v.temp) / 6.5, 0, 1), s ? .17 : 0); WX.cov = WX.v.snow > .15 && WX.v.temp < 2 ? WX.v.snow * .9 : s ? .8 : 0; } buildIce(); }
 // going to the fireflies, the sun sets while you watch: a golden minute, then the lanterns come on one by one, and the fireflies when it's dark. About twelve seconds
 const DUSK = { t: 99, len: 12 };
 function startDusk() { if (EMBED || CLEAN || matchMedia('(prefers-reduced-motion:reduce)').matches) return; DUSK.t = 0; Object.assign(WX.v, { night: 0, alt: 9, az: 262, cloud: WX.t.cloud }); WX.sunV = sunVec(262); }
@@ -2810,7 +2856,7 @@ function wxUpdate(dt) {
   WX.act = clamp((v.temp - 3) / 14, .25, 1);
   glowK = clamp(.12 + .88 * Math.max(v.night, (1 - sstep(-1, 14, v.alt)) * .55) + .25 * sstep(.7, 1, v.cloud) * (1 - v.night), .12, 1);                     // koi slow right down in cold water
   if (document.body.classList.contains('snowy') !== WX.cov > .3) document.body.classList.toggle('snowy', WX.cov > .3);
-  const sw = snowed(); if (sw) laid = 1; ice.v += (Math.max(clamp((.5 - v.temp) / 6.5, 0, 1), sw ? .19 : 0) - ice.v) * (1 - Math.exp(-dt * (laid ? 1.6 : .35))); if (ice.v < .004) ice.v = 0;
+  const sw = snowed(); if (sw) laid = 1; ice.v += (Math.max(clamp((.5 - v.temp) / 6.5, 0, 1), sw ? .17 : 0) - ice.v) * (1 - Math.exp(-dt * (laid ? 1.6 : .35))); if (ice.v < .004) ice.v = 0;
   if (Math.abs(ice.v - ice.built) > .025 || (ice.v === 0 && ice.built !== 0)) buildIce();
   if (sw && WX.cov < .8) WX.cov += (.82 - WX.cov) * (1 - Math.exp(-dt * 1.6)); else if (!sw && laid) { WX.cov *= Math.exp(-dt * 2); if (WX.cov < .01) laid = WX.cov = 0; } else if (!sw)
   WX.cov = clamp(WX.cov + (v.snow > .15 && v.temp < 2 ? v.snow * dt / 25 : -dt / (v.temp > 2 ? 25 : 240)), 0, 1);
