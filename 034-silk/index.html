@@ -2323,7 +2323,7 @@ void main(){ float x = vQ.x, a = clamp((1. - abs(x)) * vS.z * uDpr + .5, 0., 1.)
     const key = WEBV + '|' + NS + '|' + NN; if (key !== RG.key) { RG.key = key; RG.web(); RG.snap = true; }
     for (let i = 0; i < NN; i++) { const o = i * 4; NT[o] = DXw[i]; NT[o + 1] = DYw[i]; NT[o + 2] = DZw[i]; } g.bindTexture(g.TEXTURE_2D, RG.T.n); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, 64, Math.ceil(NN / 64), g.RGBA, g.FLOAT, NT);
     for (let s = 0; s < NS; s++) { const o = s * 4, sp = (SPD[SA[s]] + SPD[SB[s]]) * .5; ST[o] = ON[s]; ST[o + 1] = GLUE[s]; ST[o + 2] = SHOOK[s]; ST[o + 3] = ON[s] >= 1 && sp > 1.8 ? Math.min(.8, .16 + .2 * Math.log2(sp / 1.8)) : 0; }
-    const pf = BLD.y ? 1 - clamp(BLD.spokes.size / Math.max(4, RADS.length * .5), 0, 1) : 0; for (let i = 0; i < 3; i++) { const o = (NS + i) * 4; ST[o] = pf > .02 ? clamp(BLD.y * 3 - i, 0, 1) : 0; ST[o + 1] = ST[o + 2] = ST[o + 3] = 0; }
+    const pf = BLD.y ? 1 - clamp(BLD.spokes.size / Math.max(4, RADS.length * .5), 0, 1) : 0; for (let i = 0; i < 3; i++) { const o = (NS + i) * 4; ST[o] = pf > .02 ? clamp(i < 2 ? BLD.y * 1.5 : BLD.y * 3 - 2, 0, 1) : 0; ST[o + 1] = ST[o + 2] = ST[o + 3] = 0; }
     g.bindBuffer(g.ARRAY_BUFFER, RG.B.td); g.bufferSubData(g.ARRAY_BUFFER, 0, ST, 0, (NS + 3) * 4); const TD = RG.seeds; for (let s = 0; s < NS; s++) ST[s * 4 + 3] = TD[s]; g.bindTexture(g.TEXTURE_2D, RG.T.s); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, 64, Math.ceil((NS + 3) / 64), g.RGBA, g.FLOAT, ST);
     const fit = RG.fit(), day = clamp((SKY.sunDeg - 2) / 14, 0, 1), M = [M00, M10, M20, M01, M11, M21, M02, M12, M22], use = p => { g.useProgram(p); const u = p.u; g.uniform1i(u.uG, 0); g.uniform1i(u.uN, 1); g.uniform1i(u.uD, 2); g.uniform2f(u.uRes, cw, ch); g.uniform4fv(u.uFit, fit); g.uniform1f(u.uNight, clamp((-5 - SKY.sunDeg) / 7, 0, 1)); g.uniform1f(u.uDay, day); g.uniform1f(u.uMoon, SKY.moon); g.uniform1f(u.uDpr, DPR); g.uniform1f(u.uDpr2, DPR); g.uniformMatrix3fv(u.uM, false, M); g.uniform4f(u.uV, K0, D, OX, OY); g.uniform2f(u.uWH, W, H); g.uniform1f(u.uDew, RG.dew); return u; };
     [RG.T.g, RG.T.n, RG.T.s].forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }); g.activeTexture(g.TEXTURE0);
@@ -2696,7 +2696,9 @@ function stepUpd(dt) {
 function yGo() {
   STATE.busy = 1; const [a] = G.proto[0], [b] = G.proto[1], mx = (X0[a] + X0[b]) / 2, my = (Y0[a] + Y0[b]) / 2;
   SP.path = [[SP.x, SP.y], [mx, my], [0, .05]]; SP.pi = 0; SP.mode = 'go'; SP.speed = 5 * Math.max(1, BS);
-  sound.tick(330, .035); grow(t => { BLD.y = t; }, 1.8, () => { BLD.y = 1; go('frame'); });
+  sound.tick(330, .035);
+  if (realOn()) { let d = 0; SP.speed = 11; grow(t => { if (SP.pi >= 1) d = Math.max(d, clamp((SP.y - my) / (.05 - my), 0, 1) * .667); BLD.y = Math.max(BLD.y, d, t > .8 ? lerp(.667, 1, (t - .8) / .2) : 0); }, 3, () => { BLD.y = 1; go('frame'); }); return; }          // the two arms come down with her, then the thread below
+  grow(t => { BLD.y = t; }, 1.8, () => { BLD.y = 1; go('frame'); });
 }
 // a slater walking up a stem bumps a trip line
 function sendSlater(j) {
