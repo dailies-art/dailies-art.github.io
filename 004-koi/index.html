@@ -2009,7 +2009,7 @@ void main(){
   vec3 sky = mix(uSky, uCan.rgb * (1. - uNight * .85), cr * .85);
   col = mix(col, sky, clamp(fr * (1. + cr * 2.2), 0., 1.));
   vec3 L = normalize(vec3(uSunL.xy * .55, uSunL.z + .35)); vec3 r = reflect(vec3(0., 0., -1.), n);
-  col += uGlint * pow(max(dot(r, L), 0.), 300.) * (1. - cr) * (1. - .7 * csh);
+  vec3 gt = uGlint * pow(max(dot(r, L), 0.), 300.) * (1. - cr) * (1. - .7 * csh); col += gt / (1. + 1.9 * dot(gt, vec3(.333)));          // the sun in a ripple glitters; a whole swell that mirrors it never goes white
   vec2 lsd = p - uLan.xy; float lanS = uNight * exp(-dot(lsd, lsd) / (uLan.z * uLan.z * 2.6));
   vec3 L2 = normalize(vec3((uLan.xy - p) / (uLan.z * 1.4), 1.)); col += vec3(1., .68, .34) * pow(max(dot(r, L2), 0.), 70.) * lanS * 1.6;
   if (ic > .002) {                                                // ice: frosted, cracked, whiter under snow
@@ -2058,12 +2058,15 @@ void main(){
   float a = uFog * clamp(.25 + .7 * f + .28 * f2 - .25, 0., .82);
   o = vec4(mix(vec3(.8, .82, .82), vec3(.09, .11, .15), uNight) * a, a);
 }`;
-function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); return null; } return s; }
+function compile(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
 function program(vs, fs, names) {
-  const v = compile(gl.VERTEX_SHADER, vs), f = compile(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
+  const v = compile(gl.VERTEX_SHADER, vs), f = compile(gl.FRAGMENT_SHADER, fs);
   const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(p)); return null; }
-  p.u = {}; for (const n of names) p.u[n] = gl.getUniformLocation(p, n); return p;
+  p.sh = [v, f]; p.names = names; return p;
+}
+function linked(p) {                                             // asked only after all of them are on their way: the browser translates them side by side
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.error(p.sh.map(s => gl.getShaderInfoLog(s)).join(' ') + gl.getProgramInfoLog(p)); return false; }
+  p.u = {}; for (const n of p.names) p.u[n] = gl.getUniformLocation(p, n); return true;
 }
 function makeTex(filter = gl.LINEAR) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
 function makeFB(w, h) { const t = makeTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; }
@@ -2078,7 +2081,7 @@ function initGL() {
   P.comp = program(VS_FULL, FS_COMP, ['uFloor', 'uFish', 'uShad', 'uHt', 'uIce', 'uRes', 'uWH', 'uGrid', 'uSunOff', 'uWind', 'uTime', 'uU', 'uD', 'uSunI', 'uAmb', 'uCloud', 'uNight', 'uFlash', 'uSnow', 'uSky', 'uGlint', 'uTint', 'uLan', 'uSunL', 'uCan', 'uWat', 'uLamp', 'uLampC', 'uNL']);
   P.spr = program(VS_SPR, FS_SPR, ['uWH', 'uOff', 'uShadow', 'uTex', 'uLight', 'uSnow', 'uNight', 'uFlash', 'uTint', 'uLan', 'uLamp', 'uLampC', 'uNL']);
   P.fog = program(VS_FULL, FS_FOG, ['uRes', 'uWH', 'uWind', 'uTime', 'uU', 'uFog', 'uNight']);
-  if (!P.fish || !P.scale || !P.comp || !P.spr || !P.fog) return false;
+  if (![P.scale, P.fish, P.comp, P.spr, P.fog].every(linked)) return false;
   fishBuf = gl.createBuffer(); fishVAO = gl.createVertexArray(); gl.bindVertexArray(fishVAO); gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf);
   gl.bufferData(gl.ARRAY_BUFFER, fishData.byteLength, gl.DYNAMIC_DRAW);
   const fs = FISH_STRIDE * 4;
