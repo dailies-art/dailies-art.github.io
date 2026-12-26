@@ -861,7 +861,7 @@ const TREES = {   // the tree overhead, by season: its canopy (colour, how thick
   open: { can: { spring: [0, 0, 0, -1], summer: [0, 0, 0, -1], autumn: [0, 0, 0, -1], winter: [0, 0, 0, -1] }, fall: { spring: [], summer: [], autumn: [], winter: [] }, t: { spring: [60, 60], summer: [60, 60], autumn: [60, 60], winter: [60, 60] }, n: { spring: 0, summer: 0, autumn: 0, winter: 0 }, n0: { spring: 0, summer: 0, autumn: 0, winter: 0 } },
 };
 const tree = () => TREES[POND.tree] || TREES.maple;
-const WATERS = { clear: { c: [.027, .049, .037, .16], f: [.10, .25, .17] }, jade: { c: [.045, .150, .060, .42], f: [.12, .31, .15] }, tea: { c: [.17, .1, .035, .46], f: [.32, .21, .09] }, blue: { c: [.02, .1, .19, .4], f: [.08, .24, .44] } };
+const WATERS = { clear: { c: [.027, .049, .037, .16], f: [.10, .25, .17] }, jade: { c: [.036, .108, .058, .36], f: [.12, .31, .15] }, tea: { c: [.17, .1, .035, .46], f: [.32, .21, .09] }, blue: { c: [.02, .1, .19, .4], f: [.08, .24, .44] } };
 const TIMES = { dawn: { alt: 7, az: 100, night: 0 }, day: { alt: 50, az: 310, night: 0 }, golden: { alt: 4.5, az: 252, night: 0 }, night: { alt: -25, night: 1 } };
 const timedT = (() => { const o = {}; return () => Object.assign(o, WX.t, TIMES[POND.time] || REAL); })();
 const lanterns = [], flies = [];
@@ -2361,6 +2361,31 @@ function buildKoi(f) {
   }
   f.seed = seed;
 }
+// ── one koi by herself: for the studio, the variety cards, the certificate and the pictures you send. The same koi as in the pond, drawn by the same code.
+// k: the koi; pw x ph: pixels; s: pixels for a point; L: her length, (x0, cy): her nose, facing left; bare: nothing behind her. live: drawn on the pond's own screen just before the pond is drawn over it, which costs no reading back
+const canGL = () => glOK && mapUp && !gl.isContextLost();
+let soloPat = null, soloFB = null;
+function koiGL(g, k, w, h, s, L, x0, cy, t, bare, live) {
+  if (!soloPat) soloPat = makeTex(); const pw = Math.round(w * s), ph = Math.round(h * s), room = live && pw <= canvas.width && ph <= canvas.height;
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, soloPat); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, k.pat);
+  const f = { L, size: 1, x: x0, y: cy, ang: Math.PI, chain: [], z: 0, row: 0, fat: k.fat || 1, fins: k.fins || 'norm', speed: L * .10, phase: t * 1.5, fin: t * 1.3, seed: 7, variety: k.variety || '', metal: k.metal ? 1 : 0, net: k.net || 0, scales: k.scales || 'norm', skin: k.skin || '', finc: k.finc || '', SP: null, sp: '', WF: WFK };
+  for (let i = 0; i < NC; i++) f.chain.push([x0 + i * L / (NC - 1), cy]);
+  nFishV = 0; buildKoi(f); gl.bindBuffer(gl.ARRAY_BUFFER, fishBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fishData, 0, nFishV * FISH_STRIDE);
+  if (room) gl.bindFramebuffer(gl.FRAMEBUFFER, null); else { if (soloFB && (soloFB.w !== pw || soloFB.h !== ph)) { gl.deleteFramebuffer(soloFB.f); gl.deleteTexture(soloFB.t); soloFB = null; } if (!soloFB) soloFB = makeFB(pw, ph); gl.bindFramebuffer(gl.FRAMEBUFFER, soloFB.f); }
+  gl.viewport(0, 0, pw, ph); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, pw, ph); if (bare) gl.clearColor(0, 0, 0, 0); else gl.clearColor(.05, .11, .08, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.clearColor(0, 0, 0, 0); gl.enable(gl.BLEND);
+  if (!bare && T.bed) { const z = s * Math.max(1, w / W, h / H); gl.blendColor(.40, .46, .40, 1); gl.blendFunc(gl.CONSTANT_COLOR, gl.ZERO); gl.useProgram(P.flat); gl.bindVertexArray(emptyVAO); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.bed); gl.uniform1i(P.flat.u.uT, 0); gl.uniform2f(P.flat.u.uRes, W * z, H * z); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+  const u = P.fish.u; gl.useProgram(P.fish); gl.bindVertexArray(fishVAO); gl.uniform2f(u.uWH, w, h); gl.uniform1f(u.uRows, 1); gl.uniform1f(u.uTime, t); gl.uniform3f(u.uLd, -.40, -.46, .79); gl.uniform3f(u.uWater, .1, .25, .17); gl.uniform4f(u.uWat, .03, .05, .04, .16);
+  [T.map, T.sc, T.sn].forEach((q, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, q); }); gl.uniform1i(u.uMap, 1); gl.uniform1i(u.uSc, 2); gl.uniform1i(u.uSn, 3); gl.uniform1f(u.uMapOK, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, soloPat); gl.uniform1i(u.uPat, 0);
+  if (!bare) { gl.uniform1f(u.uShadow, 2); gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (const q of [.8, 1.25]) { gl.uniform2f(u.uOff, L * .055 * q, L * .085 * q); gl.drawArrays(gl.TRIANGLES, 0, nFishV); } }
+  gl.uniform1f(u.uShadow, 0); gl.uniform2f(u.uOff, 0, 0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.TRIANGLES, 0, nFishV); gl.disable(gl.SCISSOR_TEST); nFishV = 0;
+  if (room) g.drawImage(canvas, 0, canvas.height - ph, pw, ph, 0, 0, w, h);
+  else {
+    const px = new Uint8Array(pw * ph * 4); gl.readPixels(0, 0, pw, ph, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const c = document.createElement('canvas'); c.width = pw; c.height = ph; const q = c.getContext('2d'), im = q.createImageData(pw, ph), d = im.data;
+    for (let y = 0; y < ph; y++) for (let x = 0, i = (ph - 1 - y) * pw * 4, o = y * pw * 4; x < pw; x++, i += 4, o += 4) { const a = px[i + 3]; if (!a) continue; const m = bare ? 255 / a : 1; d[o] = Math.min(255, px[i] * m); d[o + 1] = Math.min(255, px[i + 1] * m); d[o + 2] = Math.min(255, px[i + 2] * m); d[o + 3] = bare ? a : 255; }
+    q.putImageData(im, 0, 0); g.drawImage(c, 0, 0, w, h);
+  }
+}
 let nSprV = 0;
 function pushSprite(key, x, y, r, rot, alpha, lift, bright, ry = r, snow = 0) {
   const R = THINGS.ok && RSPR[key]; if (R) { pushReal(R[0], x, y, r * R[1], rot, alpha, lift, bright, snow, R[2]); return; }
@@ -2670,11 +2695,11 @@ function frame(ts) {
   const t0 = performance.now();
   update(dt);
   const t1 = performance.now();
+  if (studio.open && studio.anim) drawEditor();                  // before the pond: she is drawn on its screen for a moment
   if (glOK && !gl.isContextLost()) render(); else if (ctx2) render2D();
   const t2 = performance.now();
   perf.u = lerp(perf.u, t1 - t0, .05); perf.r = lerp(perf.r, t2 - t1, .05);
   if (shotCb) { const cb = shotCb; shotCb = null; cb(); }
-  if (studio.open && studio.anim) drawEditor();
   if (glOK && !CLEAN) {
     if (dt > .024 && !lp) slow += dt; else slow = Math.max(0, slow - dt * .5);
     if (dt < .0175) fast += dt; else fast = 0;
@@ -2729,6 +2754,7 @@ function finTint(pat, u, v) { const d = pat.getContext('2d').getImageData(Math.m
 function drawEditor(o) {
   const { cw, ch, L, x0, cy } = edGeo(o), g = o ? o.g : kg, d = o ? 1 : kCan.dpr || 1, fly = studio.fins === 'butterfly', t = o && o.t != null ? o.t : performance.now() / 1000;   // o.t: a still at a set moment; o.bare: the koi alone, for the share card
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, cw, ch);
+  if (canGL()) { koiGL(g, studio, cw, ch, d, L, x0, cy, t, !!(o && o.bare), !o); if (studio.hover && !o) { const r = brushR(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(studio.hover[0], studio.hover[1], r, 0, TAU); g.stroke(); } return; }
   let gr;
   if (!(o && o.bare)) {   // water and a dappled bottom
   gr = g.createLinearGradient(0, 0, cw, ch); gr.addColorStop(0, '#173a33'); gr.addColorStop(1, '#0b201c'); g.fillStyle = gr; g.fillRect(0, 0, cw, ch);
@@ -2785,7 +2811,7 @@ function drawEditor(o) {
   if (studio.hover && !o) { const r = brushR(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.arc(studio.hover[0], studio.hover[1], r, 0, TAU); g.stroke(); }
 }
 const brushR = () => ({ s: 5, m: 11, l: 21 }[studio.size]) * (edGeo().L / 420);
-function edToUV(x, y) { const { L, x0, cy } = edGeo(), u = (x - x0) / L, hw = Math.max(1, wf(clamp(u, 0, 1)) * L * studio.fat); return [u, (y - (cy - hw)) / (2 * hw), hw, L]; }
+function edToUV(x, y) { const { L, x0, cy } = edGeo(), u = (x - x0) / L, gl2 = canGL(), hw = Math.max(1, (gl2 ? WFK[Math.round(clamp(u, 0, 1) * 256)] : wf(clamp(u, 0, 1))) * L * studio.fat); return [gl2 ? upat(u) : u, (y - (cy - hw)) / (2 * hw), hw, L]; }
 function paintAt(x, y) {
   const [u, v, hw, L] = edToUV(x, y); if (u < -.03 || u > 1.03 || v < -.25 || v > 1.25) return;
   const r = brushR(), g = studio.pat.getContext('2d'), rx = r / L * PW, ry = r / (2 * hw) * PH, K = KC[studio.color], t = studio.tex;
@@ -2803,6 +2829,7 @@ function varThumbs() {                                          // a small koi f
     const cv = b.querySelector('canvas'); if (cv.done) continue; cv.done = true;
     const V = VARIETIES[b.dataset.k], d = Math.min(devicePixelRatio || 1, 2), w = cv.width = Math.round(96 * d), h = cv.height = Math.round(34 * d), g = cv.getContext('2d');
     const pat = newPattern(); V.gen(pat.getContext('2d'), mulberry32(17 + STUDIO_VARS.indexOf(b.dataset.k)));
+    if (canGL()) { koiGL(g, { ...V, pat, variety: b.dataset.k, scales: V.scales || 'norm' }, w, h, 1, w * .74, w * .05, h * .5, 1 + STUDIO_VARS.indexOf(b.dataset.k) * .7, true, false); continue; }
     const c = newPattern(), cg = c.getContext('2d'); cg.drawImage(pat, 0, 0); cg.drawImage(shadeStrip, 0, 0, PW, PH);
     cg.globalCompositeOperation = 'lighter'; const hg = cg.createLinearGradient(0, 0, 0, PH); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.32, `rgba(255,255,255,${V.metal ? .4 : .14})`); hg.addColorStop(.5, 'rgba(255,255,255,0)'); cg.fillStyle = hg; cg.fillRect(0, 0, PW, PH);
     const L = w * .7, x0 = w * .06, cy = h * .5, t = finTint(pat, .975, .5), pt = finTint(pat, .22, .05), fc = (q, a) => `rgba(${lerp(q[0], 240, .35) | 0},${lerp(q[1], 236, .35) | 0},${lerp(q[2], 228, .35) | 0},${a})`;
@@ -3926,6 +3953,7 @@ wake();
 
 window.__koi = {
   get W() { return W; }, get H() { return H; }, perf, fish, pads, leaves, pellets, sim, studio, get gl() { return glOK; }, get now() { return now; },
+  bench: n => { const px = new Uint8Array(4), t = performance.now(); for (let i = 0; i < n; i++) { update(1 / 60); render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t) / n; },
   lite: (n, q) => { perf.lite = n; if (q) Q = q; sizeGL(); }, POND, lanterns, flies, get glowK() { return glowK; }, openPond, closePond, SCENES, SPECIES, critters, rock, setScene, openScenes, closeScenes, scareCritters, setPond: (k, v) => { if (k in POND_DEF) { POND[k] = v; applyPond(k, true); syncPondUI(); } },
   encodeKoi, decodeKoi, patToGrid, gridToPat, koiStill, withKoi, linkFor, pondCode, pondFrom, VARIETIES, STUDIO_VARS, KC, KCK, mulberry32, PW, PH, wf, AGE,
   setGrid: (w, h) => { GW = w; GH = h; }, setSoft, get grid() { return [GW, GH]; },
