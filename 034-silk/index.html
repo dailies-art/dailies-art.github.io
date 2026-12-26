@@ -252,7 +252,7 @@ body:not(.started) .pill{display:none}
 .chips.fit button{flex:1 1 0;min-width:0;white-space:normal;padding:8px 10px;text-align:left}
 .chips.fit button small{overflow-wrap:anywhere}
 #say .k{letter-spacing:.1em}
-@media (max-width:600px){#title{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:18px}#title .dater{order:2;justify-self:start;margin:0;font-size:11px}#title h1{order:1;margin:.05em 0 .12em}#title p,#title .hint,#title .more,#title .where{order:3;grid-column:1/-1}#title .hint{justify-self:start}}@media (max-width:600px) and (max-height:780px){#title .hint{display:none}}
+@media (max-width:600px){#title{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:18px}#title .dater{order:2;justify-self:start;margin:0;font-size:11px}#title h1{order:1;margin:.05em 0 .12em}#title p,#title .hint,#title .more,#title .where{order:3;grid-column:1/-1}#title .hint{justify-self:start}}@media (max-width:600px) and (max-height:780px){#title .hint{display:none}}@media (max-width:600px) and (max-height:620px){#title h1{font-size:46px}#title .dater{font-size:8.5px}#title p{font-size:13px;line-height:1.4;max-width:none}#title .more{gap:2px 14px;margin-top:4px}#title .more button{font-size:12px}}#title p{padding-top:5px}body.sheeting #say,body.sheeting #cR,body.sheeting #pill,body.sheeting #chips{visibility:hidden}body:not(.sheeting) :is(#say,#cR,#pill,#chips){transition:opacity .4s,visibility 0s .3s}
 body.started #title{transition-duration:.35s}body.started #title .hint,body.started #title .more{visibility:hidden}
 
 body.clean #gl{display:none}
@@ -758,7 +758,7 @@ const LPX = new Float32Array(MAXN), LPY = new Float32Array(MAXN), LPZ = new Floa
 const LQX = new Float32Array(MAXN), LQY = new Float32Array(MAXN), LQZ = new Float32Array(MAXN);   // and its movement below about 10 Hz
 const X0 = new Float32Array(MAXN), Y0 = new Float32Array(MAXN), M = new Float32Array(MAXN), IM = new Float32Array(MAXN);
 const NRAD = new Int16Array(MAXN);              // which spoke a knot sits on (-1: none)
-let NOBREEZE = false, ZETA = .012, AIR = .7, TETH = 0;      // how quickly the silk and the air take the shaking away; TETH holds a half-built web in place
+let NOBREEZE = false, ZETA = .012, AIR = .7, TETH = 0, SOFT = 0;      // how quickly the silk and the air take the shaking away; TETH holds a half-built web in place
 const SA = new Int32Array(MAXS), SB = new Int32Array(MAXS), L0 = new Float32Array(MAXS), K = new Float32Array(MAXS), KD = new Float32Array(MAXS), ST_ = new Uint8Array(MAXS), SRAD = new Int16Array(MAXS);
 const ON = new Float32Array(MAXS);              // how much of each thread is laid: 0 none, 1 all (only whole threads pull)
 let NN = 0, NS = 0;
@@ -909,10 +909,10 @@ function substep(h, extraDamp = 0) {
     FX[a] += f * ux; FY[a] += f * uy; FZ[a] += f * uz; FX[b] -= f * ux; FY[b] -= f * uy; FZ[b] -= f * uz;
   }
   if (BAL && !TETH) for (let i = 0; i < NN; i++) { FX[i] -= BX[i]; FY[i] -= BY[i]; }
-  const dmp = 1 - h * (AIR + extraDamp + (TETH ? 12 : 0));
+  const TH0 = TETH || SOFT, dmp = 1 - h * (AIR + extraDamp + (TETH ? 12 : SOFT > 1 ? 12 * Math.min(1, SOFT / 60) : 0));
   for (let i = 0; i < NN; i++) {
     const im = IM[i]; if (!im) continue;
-    if (TETH) { FX[i] -= TETH * M[i] * (X[i] - X0[i]); FY[i] -= TETH * M[i] * (Y[i] - Y0[i]); FZ[i] -= TETH * M[i] * Z[i]; }
+    if (TH0) { FX[i] -= TH0 * M[i] * (X[i] - X0[i]); FY[i] -= TH0 * M[i] * (Y[i] - Y0[i]); FZ[i] -= TH0 * M[i] * Z[i]; }
     VX[i] = (VX[i] + h * FX[i] * im) * dmp; VY[i] = (VY[i] + h * FY[i] * im) * dmp; VZ[i] = (VZ[i] + h * FZ[i] * im) * dmp;
     X[i] += h * VX[i]; Y[i] += h * VY[i]; Z[i] += h * VZ[i];
   }
@@ -956,7 +956,7 @@ function webEmpty() {
 }
 function webFull() {
   for (let s = 0; s < NS; s++) ON[s] = ST_[s] === KIND.temp ? 0 : 1;
-  Object.assign(BLD, { line: 1, y: 1, frame: new Set(G.fN.map((_, i) => i)), spokes: new Set(RADS.map((_, i) => i)), temp: 1, sticky: 1, done: true }); TETH = 0;
+  Object.assign(BLD, { line: 1, y: 1, frame: new Set(G.fN.map((_, i) => i)), spokes: new Set(RADS.map((_, i) => i)), temp: 1, sticky: 1, done: true }); SOFT = BAL && TETH ? 400 : 0; TETH = 0;
 }
 function setLine(t) { BLD.line = t; G.bridge.forEach((s, k) => { ON[s] = clamp(t * G.bridge.length - k, 0, 1); }); }
 function setFrame(i) {
@@ -1259,9 +1259,13 @@ function camPrep() {
   const a = [cr, -sr, 0, sr, cr, 0, 0, 0, 1], b = [cy, 0, sy, 0, 1, 0, -sy, 0, cy], c = [1, 0, 0, 0, cp, -sp, 0, sp, cp];
   const mul = (p, q) => { const o = []; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) o.push(p[i * 3] * q[j] + p[i * 3 + 1] * q[3 + j] + p[i * 3 + 2] * q[6 + j]); return o; };
   [M00, M01, M02, M10, M11, M12, M20, M21, M22] = mul(c, mul(b, a));
-  K0 = VIEW.sc * cam.zoom; OX = VIEW.cx + cam.px; OY = VIEW.cy + cam.py - LIFT.y;
+  K0 = VIEW.sc * cam.zoom * LIFT.k; OX = W / 2 + (VIEW.cx - W / 2) * LIFT.k + cam.px - LIFT.x; OY = VIEW.cy + cam.py - LIFT.y;
 }
-const LIFT = { y: 0, to: 0 };                                     // while the title card is there the web hangs higher, clear of the words
+const LIFT = { y: 0, x: 0, k: 1, n: 0, to: [0, 0, 1] };          // while the title card is there the web takes the room the words leave: above them, or beside them on a wide screen
+function liftTo() {
+  const e = $('#title'); if (started || CLEAN || !PLACE || PLACE.look !== 'garden' || !e) return [0, 0, 1];
+  if (!portrait) return [0, W > 860 ? -W * .11 : 0, 1]; const top = 70, room = e.getBoundingClientRect().top - FYo - top - 6, h = 2.52 * R * VIEW.sc, k = clamp(room / h, .3, 1); return [VIEW.cy - 1.28 * R * VIEW.sc * k - top - Math.max(0, room - h * k) * .3, 0, k];
+}
 const PO = [0, 0, 0, 0];
 function proj(x, y, z, o = PO) { const cx = M00 * x + M01 * y + M02 * z, cy = M10 * x + M11 * y + M12 * z, cz = M20 * x + M21 * y + M22 * z, k = K0 * D / (D + cz); o[0] = OX + cx * k; o[1] = OY + cy * k; o[2] = cz; o[3] = k; return o; }
 function unproject(sx, sy) {                    // a point on screen to the web's own plane
@@ -1288,7 +1292,7 @@ const camHome = () => Math.abs(cam.yaw) < .01 && Math.abs(cam.pitch) < .01 && Ma
 const camT = { on: false };
 function resetView() { camT.on = true; updReset(true); }
 function camStep(dt) {
-  { const t = started || CLEAN ? 0 : LIFT.to; LIFT.y += (t - LIFT.y) * (1 - Math.exp(-dt * 2.4)); if (Math.abs(t - LIFT.y) < .3) LIFT.y = t; }
+  { if (started || !(LIFT.n++ % 12)) LIFT.to = liftTo(); const q = started ? 1 - Math.exp(-dt * 2.4) : 1, [ty, tx, tk] = LIFT.to; LIFT.y += (ty - LIFT.y) * q; LIFT.x += (tx - LIFT.x) * q; LIFT.k += (tk - LIFT.k) * q; if (started && Math.abs(LIFT.y) + Math.abs(LIFT.x) + Math.abs(1 - LIFT.k) * 100 < .4) { LIFT.y = LIFT.x = 0; LIFT.k = 1; } }
   if (!camT.on) return; const k = 1 - Math.exp(-dt * 6);
   cam.yaw = lerp(cam.yaw, 0, k); cam.pitch = lerp(cam.pitch, 0, k); cam.roll = lerp(cam.roll, 0, k); cam.zoom = lerp(cam.zoom, 1, k); cam.px = lerp(cam.px, 0, k); cam.py = lerp(cam.py, 0, k);
   if (camHome()) { cam.yaw = cam.pitch = cam.roll = cam.px = cam.py = 0; cam.zoom = 1; camT.on = false; }
@@ -1321,7 +1325,7 @@ function spScale() {          // true size, but never smaller than about a finge
   LEGS = (SPS.legs0 || LEGS0).map(([a, r, l]) => [a, r * SPS.leg, l * SPS.leg]);
 }
 let DOT = false; try { DOT = localStorage.getItem('dailies-silk-dot') === 'on'; } catch (e) {} if (params.has('dot')) DOT = true;
-const SP = { x: 0, y: .05, ang: Math.PI / 2, mode: 'hub', path: null, pi: 0, speed: 2.4, t: 0, prey: null, look: 0, feet: [], grp: 0, gt: 0, pose: null, z: 0, hide: 0, tx: 0, ty: 0 };
+const SP = { x: 0, y: .05, ang: Math.PI / 2, mode: 'hub', path: null, pi: 0, speed: 2.4, t: 0, prey: null, look: 0, feet: [], grp: 0, gt: 0, pose: null, z: 0, hide: 0, tx: 0, ty: 0, vel: 0 };
 function footTarget(k) { const side = k < 4 ? -1 : 1, L = LEGS[k % 4], a = SP.ang + side * L[0] * Math.PI / 180, r = L[1] * BS; return [SP.x + Math.cos(a) * r, SP.y + Math.sin(a) * r]; }
 function footFix(f, tx, ty, r) { const h = nearestThread(tx, ty, r); if (h) { f.s = h[0]; f.u = h[1]; } else { f.s = -1; f.x = tx; f.y = ty; } }
 function initFeet() { SP.feet = []; for (let k = 0; k < 8; k++) { const [tx, ty] = footTarget(k), f = { s: -1, u: 0, x: tx, y: ty, lift: 0, fx: tx, fy: ty, fz: 0 }; footFix(f, tx, ty, 1.6 * BS); SP.feet.push(f); } }
@@ -1335,12 +1339,12 @@ function stepFeet(dt, moving) {
   if (SP.pose) return; SP.gt += dt;
   for (let k = 0; k < 8; k++) {
     const f = SP.feet[k], [tx, ty] = footTarget(k);
-    if (f.lift > 0) { f.lift += dt / .17; if (f.lift >= 1) f.lift = 0; continue; }
+    if (f.lift > 0) { f.lift += dt / .17 * (1 + SP.vel / 7); if (f.lift >= 1) f.lift = 0; continue; }
     const [fx, fy] = footRest(f), d = Math.hypot(fx - tx, fy - ty);
     const grpOk = ((k + (k >= 4 ? 1 : 0)) % 2) === SP.grp;
     if (d > (moving ? .42 : .7) * BS * 1.2 && grpOk) { const [ox, oy, oz] = footNow(f); f.fx = ox; f.fy = oy; f.fz = oz; footFix(f, tx, ty, 1.1 * BS + .3); f.lift = .001; }
   }
-  if (SP.gt > .2) { SP.gt = 0; SP.grp ^= 1; }
+  if (SP.gt > .2 / (1 + SP.vel / 7)) { SP.gt = 0; SP.grp ^= 1; }
 }
 function footPos(f, k) {
   if (SP.pose) return SP.pose(k);
@@ -1402,8 +1406,9 @@ function legPts(sx, sy, ca, sa, bz, foot, spec, scale, k, L0) {
   const side = k < 4 ? -1 : 1, i = k % 4, ha = [34, 64, 98, 130][i] * Math.PI / 180, [cx0, cw, ch] = spec.cep;
   const hxL = cx0 + Math.cos(ha) * cw * .66 - .03, hyL = side * Math.sin(ha) * ch * .8;
   const hx = sx + (ca * hxL - sa * hyL) * scale, hy = sy + (sa * hxL + ca * hyL) * scale;
-  const fx = foot[0], fy = foot[1], fz = foot[2] || 0, dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 1e-6, nx = -dy / d, ny = dx / d;
-  const legL = L0[i][2] * spec.leg * scale, h = Math.sqrt(Math.max(0, (legL * .5) ** 2 - (d * .5) ** 2)) + d * .05;
+  const legL = L0[i][2] * spec.leg * scale; let fx = foot[0], fy = foot[1]; { const r = Math.hypot(fx - hx, fy - hy), m = legL * .97; if (r > m) { fx = hx + (fx - hx) * m / r; fy = hy + (fy - hy) * m / r; } }          // no leg reaches further than it is long
+  const fz = foot[2] || 0, dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 1e-6, nx = -dy / d, ny = dx / d;
+  const h = Math.sqrt(Math.max(0, (legL * .5) ** 2 - (d * .5) ** 2)) + d * .05;
   const lx = -sa * side, ly = ca * side, bx = i === 2 ? lx * .4 + ca : lx, by = i === 2 ? ly * .4 + sa : ly, o = nx * bx + ny * by >= 0 ? 1 : -1;
   const s1 = Math.min(h * .45, d * .3), s2 = Math.min(h * .22, d * .15);
   const kx = hx + dx * .33 + nx * s1 * o, ky = hy + dy * .33 + ny * s1 * o, ax = hx + dx * .68 + nx * s2 * o, ay = hy + dy * .68 + ny * s2 * o;
@@ -1703,6 +1708,7 @@ function spiderUpd(dt) {
   } else if (SP.mode === 'hub') {
     const want = Math.PI / 2 + SP.look; SP.ang += angDiff(SP.ang, want) * (1 - Math.exp(-dt * 2));
   }
+  { const v = dt > 0 && SP.ox !== undefined ? Math.hypot(SP.x - SP.ox, SP.y - SP.oy) / dt : 0; SP.vel += (Math.min(v, 60) - SP.vel) * .3; SP.ox = SP.x; SP.oy = SP.y; if (SP.vel > .6) moving = true; }          // the faster she goes, the faster her feet
   stepFeet(dt, moving || SP.mode === 'settle' || Math.abs(SP.look) > .05);
 }
 function spiderHome() { SP.mode = 'hub'; SP.x = HOME.x; SP.y = HOME.y; SP.ang = Math.PI / 2; SP.prey = null; SP.pose = null; SP.hide = 0; initFeet(); }
@@ -1731,7 +1737,7 @@ function layout() {
   if (portrait && !CLEAN && !FRAME) { const top = 64, ui = Math.max(170, Math.round(H * .34) + 6), room = ui; VIEW.sc = Math.min(VIEW.sc, Math.max(H * .38, H - top - room) / bh); const hh = bh * VIEW.sc / 2; const c = Math.max(top + hh, Math.min((top + H - ui) / 2, H - room - hh)); VIEW.cy = c - (f[2] + f[3]) / 2 * R * VIEW.sc; VIEW.cx = W / 2 - (f[0] + f[1]) / 2 * R * VIEW.sc; }
   // wide screens: the goal box and Menu take the bottom 150 px, so the scene sits above them
   else if (!portrait && !CLEAN && !FRAME && W > 700) { const top = 40, room = 150; VIEW.sc = Math.min(VIEW.sc, (H - top - room) / bh); VIEW.cy = (top + H - room) / 2 - (f[2] + f[3]) / 2 * R * VIEW.sc; }
-  LIFT.to = portrait && PLACE.kind === 'orb' && PLACE.look === 'garden' && !CLEAN ? Math.max(0, VIEW.cy - 1.28 * R * VIEW.sc - 74) : 0; if (!started) LIFT.y = LIFT.to;
+  LIFT.n = 0;
   const L = LOOK[PLACE.look]; SUNX = W * L.sun[0]; SUNY = H * L.sun[1]; [LX, LY, LZ] = L.light;
   const sayY = W <= 600 ? 62 : 18; document.documentElement.style.setProperty('--sayY', `calc(max(${sayY}px, env(safe-area-inset-top) + ${sayY - 4}px))`);
   camPrep(); spScale(); bakeBG(); threadCols();
@@ -5285,7 +5291,8 @@ function update(dt) {
   if (rec) { rec.t += dt; if (rec.t > 15) stopRec(); }
 }
 // physics at 600 steps a second, listening at every one (only where there is a web to move); never a bigger step, at most cap of them a frame
-function physics(d, cap) {
+function physics(d, cap) { if (SOFT) { SOFT *= Math.exp(-d * 2.6); if (SOFT < .5) SOFT = 0; }          // a web just finished is let go gently, over a second or two
+
   simAcc += d; let n = 0; const h = 1 / 600;
   while (simAcc >= h && n < cap) {
     simAcc -= h; n++; SIMT += h; EX.fill(0, 0, NN); EY.fill(0, 0, NN); EZ.fill(0, 0, NN);
