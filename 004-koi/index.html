@@ -2585,7 +2585,7 @@ function buildSprites() {
   for (const m of melts) { const k = m.t / m.life; pushSprite('flake', m.x, m.y, m.r * 1.4 * (1 - k * .5), 0, (1 - k) * .85, 0, 1); }
   nSurf = nSprV;
   // light given off, added on top: the lanterns' halos and the fireflies
-  for (const l of lanterns) pushSprite('glowW', l.x, l.y, 120 * U, 0, 1, 0, 1, 120 * U, -.75 * glowK * l.fl * litUp(lanterns.indexOf(l)));
+  for (const l of lanterns) { const k = glowK * l.fl * litUp(lanterns.indexOf(l)); if (k > .004) pushSprite('glowW', l.x, l.y, 120 * U, 0, 1, 0, 1, 120 * U, -.75 * k); }          // no light, no halo
   if (anchor.on && anchor.k === 'toro' && WX.v.night > .05) { const fl = .92 + .08 * Math.sin(now * 2.3) * Math.sin(now * 3.7); pushSprite('glowR', anchor.x, anchor.y, anchor.r * 2.25, 0, 1, 0, 1, anchor.r * 2.25, -.50 * WX.v.night * fl); }   // the lantern lit: light spilling out from under its roof onto the water around it
   for (const f of flies) { const b = Math.pow(Math.max(0, Math.sin(now * f.w + f.ph)), 6) * .95 + .05, k = f.k * b * clamp((glowK - .3) * 3, 0, 1); if (k > .01) pushSprite('glowF', f.x, f.y, 20 * U, 0, 1, 0, 1, 20 * U, -1.3 * k); }
   nGlow = nSprV;
