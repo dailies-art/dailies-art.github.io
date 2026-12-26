@@ -49,10 +49,10 @@ body.started #title{opacity:0;transform:translateY(12px)}
 #toast.on,#tag.on{opacity:1;transform:translate(-50%,0)}
 #toast.long{display:block;white-space:normal;border-radius:16px;width:max-content;max-width:min(470px,calc(100vw - 32px));text-align:center;justify-content:center;line-height:1.4;padding:10px 18px}
 #toast .dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:pulse 1s infinite}
-#tag{pointer-events:none;gap:10px;padding:7px 8px 7px 16px;white-space:normal}
+#tag{pointer-events:none;gap:7px 10px;padding:7px 8px 7px 16px;white-space:normal;flex-wrap:wrap;width:max-content;border-radius:22px}
 #tag.on{pointer-events:auto}
-#tag b{font:400 21px/1 var(--serif)}
-#tag em{font:400 12.5px/1 'IM Fell English SC',var(--serif);letter-spacing:.14em;color:#ffb08a;font-style:normal;white-space:nowrap}
+#tag b{font:400 21px/1 var(--serif);overflow-wrap:anywhere}
+#tag em{font:400 12.5px/1 'IM Fell English SC',var(--serif);letter-spacing:.14em;color:#ffb08a;font-style:normal;white-space:normal}
 #tag span{font-size:12.5px;color:var(--mute);max-width:36ch;line-height:1.35}
 #tag button{all:unset;cursor:pointer;font-size:12.5px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
 #tag button:hover{background:rgba(255,255,255,.22)}
@@ -370,10 +370,10 @@ sup.sr{font:400 10px/1 var(--sans);color:var(--mute);vertical-align:super;margin
   <h3>What's going on</h3>
   <ul>
     <li><b>The water.</b> The surface is a grid of heights moved by the wave equation: every touch, raindrop, pellet and koi near the top pushes it, and the rings spread, cross and die away. A fragment shader works out the surface's slope at each pixel and bends the view of the stones and fish through it.</li>
-    <li><b>The light.</b> The bright net on the bottom comes from the water itself. A fine grid of rays goes down through the moving surface, each one bent where the water slopes, and where many of them land close together the stones light up. So a ring you make in the water throws a ring of light on the bottom. The koi, the lily pads and the stones cast soft shadows, the tree overhead dapples them, and the sun glints off ripples that tilt toward you.</li>
-    <li><b>The koi.</b> Each is a chain of joints that follows its head, with a slow wave traveling down to the tail. The body and the fins were modeled and rendered in Blender, all in gray. The page bends them along the chain, lays the koi’s pattern over them scale by scale, and lights them with the sun of the moment. The deeper a koi swims, the softer it looks, and the more it takes on the color of the water.</li>
+    <li><b>The light.</b> The bright net on the bottom comes from the water itself. The moving surface bends the light on its way down, and where a lot of it lands close together, the stones light up. So a ring you make throws a ring of light on the bottom. The koi, lily pads and stones cast soft shadows, the tree overhead dapples them, and the sun glints off ripples that tilt toward you.</li>
+    <li><b>The koi.</b> Each one is a chain of joints that follows its head, with a slow wave down to the tail. We made the body and fins in Blender, in gray. The page bends them, adds the pattern scale by scale, and lights them with the sun of that moment. The deeper a koi swims, the softer it looks, and the more it takes on the water’s color.</li>
     <li><b>Swimming.</b> Every koi steers by a few simple urges: wander, keep away from the sides and from each other, go after food, come and look at a still hand, flee a splash.</li>
-    <li><b>The bottom.</b> The pebbles, the sand, the slate, the moss, the stones at the edge, the lily pads with their flowers and the garden lantern were modeled and rendered in Blender, with no sun and no water. The page adds both, so the same stones work at noon, at dusk and under the moon. Each pond has one thing for the eye to rest on: a stone lantern standing in the water, a mossy boulder, a stand of lotus or a cluster of lilies. At night the lantern is lit, and its light falls on the stones and the koi around it.</li>
+    <li><b>The bottom.</b> We made the pebbles, sand, slate, moss, edge stones, lily pads, flowers and lantern the same way, without sun or water. The page adds both, for noon, dusk or moonlight. Each pond has one thing for the eye to rest on: a stone lantern standing in the water, a mossy boulder, a stand of lotus or a cluster of lilies. At night the lantern is lit, and its light falls on the stones and the koi around it.</li>
     <li><b>The link.</b> To send a koi, her pattern is read as a grid of 64 by 16 cells of the breeders' colors and drawn back smooth from each color's distance to its edge. A small arithmetic coder guesses every cell from the cells before it and spends bits only where the guess is wrong, so a whole koi, scales, fins and all, fits in about 40 to 120 letters after the # of the address, which never leaves your phone or theirs.</li>
     <li><b>Your design.</b> You paint straight onto the pattern the shader wraps around the fish. A small judge counts how much of the body is each color, where the color is and how many steps of red there are along the back, and names the variety.</li>
     <li><b>The sky and the seasons.</b> Choose Right now, and the sun is where it really is for you: a short solar formula gives its height and direction from the time and the main city of your time zone, so the shadows of the koi and the lily pads point away from it and stretch at dawn and dusk, the light turns gold low in the sky and blue at twilight, and the night is lit by the real phase of the moon. The season follows the date and your hemisphere: cherry petals in spring, lilies in bloom and dragonflies in summer, maple leaves in the fall, and in winter bare branches over brown pads.</li>
@@ -619,6 +619,9 @@ function companion(k, rng) {
   const S = SPECIES[k], pat = newPattern(); S.gen(pat.getContext('2d'), rng);
   return { sp: k, name: S.name, pat, size: S.L * (.85 + rng() * .3), metal: S.metal, scales: S.scales || 'norm', net: 0, fins: 'norm', fat: .95 + rng() * .1 };
 }
+const an = n => n === 'One of a kind' ? 'one of a kind' : (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n;
+// colors that have no place in a variety: a blue stripe makes a Sanke something else
+const OWN = { Kohaku: 'orenji', Tancho: 'orenji', Showa: 'orenji', 'Ki Utsuri': 'ki orenji', 'Ki Bekko': 'ki orenji', Goshiki: 'ai nezu', Asagi: 'ai nezu', Shusui: 'ai nezu', 'Ochiba Shigure': 'ai nezu cha', Kigoi: 'ki orenji', Orenjigoi: 'orenji ki', Chagoi: 'cha', Soragoi: 'nezu ai', Midorigoi: 'midori ki', Hariwake: 'ki orenji', Kujaku: 'ki orenji', 'Yamabuki Ogon': 'ki orenji', 'Orenji Ogon': 'ki orenji', 'Kin Showa': 'ki orenji', 'Kin Kikokuryu': 'ki orenji', 'Kin Matsuba': 'ki orenji', 'Ki Matsuba': 'ki orenji' };
 const STEPN = ['', '', 'Nidan', 'Sandan', 'Yondan'];
 // A small judge: how much of the body is each colour, where, and how many steps of red along the back.
 function classify(pat, o) {
@@ -676,10 +679,12 @@ function classify(pat, o) {
   else if (B > .01 && B < .2 && R > .6) name = 'Aka Bekko';
   else if (B > .01 && B < .2 && Y > .6) name = 'Ki Bekko';
   else name = 'Kawarimono';
+  { const ok = (OWN[name] || '').split(' '), odd = ['ai', 'midori', 'ki'].reduce((s, k) => s + (ok.includes(k) ? 0 : f[k]), 0), dull = ['cha', 'nezu'].reduce((s, k) => s + (ok.includes(k) ? 0 : f[k]), 0); if (name !== 'Kawarimono' && name !== 'Hikarimoyo' && (odd > .03 || dull > .10)) { name = o.metal ? 'Hikarimoyo' : 'Kawarimono'; skinDone = false; } }
   let desc = VDESC[name] || ''; const ks = [VDESC[name] ? 'v:' + name : skinDone ? 'n:matsuba' : 'v:Kawarimono'];
-  if (name === 'Kohaku' && stepsN >= 2 && stepsN <= 4) { name = STEPN[stepsN] + ' Kohaku'; desc = `Red on white in ${['', '', 'two', 'three', 'four'][stepsN]} steps along the back. ` + VDESC.Kohaku; }
+  if (name === 'Kohaku' && stepsN >= 2 && stepsN <= 4) { name = STEPN[stepsN] + ' Kohaku'; desc = `Red on white, in ${['', '', 'two', 'three', 'four'][stepsN]} steps along the back.` + VDESC.Kohaku.slice('Red on white.'.length); }
+  const single = name === 'Kawarimono'; if (single) desc = 'These colors don’t fit any of the varieties. Judges have a class for koi like that, called Kawarimono, and anything goes in it.';
   if (skinDone) desc = (name.startsWith('Matsuba') ? 'Every scale' : `${{ Gin: 'Metallic white', Shiro: 'White', Kin: 'Metallic gold', Ki: 'Yellow', Aka: 'Red' }[name.split(' ')[0]]}, and every scale`) + MATSUBA.slice(11);
-  if (o.skin === 'kage' && B > .12 && !name.startsWith('Kage')) { name = 'Kage ' + name; desc += ' Kage means shadow: a soft net of black under the white scales.'; ks.push('n:kage'); }
+  if (o.skin === 'kage' && B > .12 && !single && !name.startsWith('Kage')) { name = 'Kage ' + name; desc += ' Kage means shadow: a soft net of black under the white scales.'; ks.push('n:kage'); }
   if (FINW[o.finc]) { desc += FINW[o.finc]; ks.push('n:' + o.finc); }
   const ag = o.age || (o.user ? ageOf(o.size || 1) : ''); if (AGEW[ag]) { desc += AGEW[ag]; ks.push('n:' + ag); }
   const intrinsicDoitsu = name === 'Shusui' || name === 'Kumonryu' || name === 'Midorigoi' || name.endsWith('Kikokuryu');
@@ -687,7 +692,7 @@ function classify(pat, o) {
   if (o.fins === 'butterfly') { pre.push('Butterfly'); desc += ' Butterfly koi have long flowing fins, bred from Indonesian long-finned carp in the 1980s.'; ks.push('n:butterfly'); }
   if (o.scales === 'doitsu' && !intrinsicDoitsu) { pre.push('Doitsu'); desc += ' Doitsu koi have few or no scales, often a row along the back, from German carp first sent to Japan in 1904.'; ks.push('n:doitsu'); }
   if (o.scales === 'ginrin') { pre.push('Gin-rin'); desc += ' Gin-rin scales sparkle as it turns.'; ks.push('n:ginrin'); }
-  return { name: [...pre, name].join(' '), base: name, desc, f, ks };
+  return { name: single ? 'One of a kind' : [...pre, name].join(' '), base: name, desc, f, ks };
 }
 
 // ───────────────────────────────────────────── where the facts come from (17 Dec 2026)
@@ -836,7 +841,7 @@ const SCENES = {
     pond: pondOf({ pads: 'lots', flowers: 'pink', lotus: true, tree: 'open', water: 'jade', bed: 'moss', stone: false }), note: 'Frogs sit out on the pads. Lotus leaves stand above the water and shed the rain in beads.' },
   english: { name: 'English water garden', place: 'A koi keeper’s pond in England', who: 'Golden orfe, comet goldfish, golden tench, a sterlet, common frogs', koi: .6, fish: [['orfe', 5], ['goldfish', 3], ['tench', 2], ['sterlet', 1]], frogs: 2, frog: 'common',
     pond: pondOf({ flowers: 'white', iris: true, tree: 'cherry', stone: false }), note: 'Before koi were easy to buy, golden orfe were the favorite pond fish. Tench and sterlet keep to the bottom.' },
-  firefly: { name: 'Firefly evening', place: 'A stream-fed pond in early summer', who: 'Fireflies, frogs, goldfish', koi: .8, fish: [['goldfish', 3]], frogs: 3,
+  firefly: { name: 'Firefly evening', place: 'A stream-fed pond in early summer', who: 'Fireflies, frogs, goldfish', koi: .8, fish: [['goldfish', 3]], frogs: 3, season: 'summer',
     pond: pondOf({ iris: true, tree: 'bamboo', bed: 'slate', time: 'night', floating: true, flies: true }), note: 'Genji firefly larvae live in the water, crawling over the bottom and hunting water snails.' },
 };
 const scene = () => SCENES[POND.scene] || SCENES.garden;
@@ -884,7 +889,7 @@ function sizeSim() {
   const cell = clamp(Math.sqrt(W * H) / 175, 3.4, 8.5);
   sim.gw = Math.max(16, Math.round(W / cell)); sim.gh = Math.max(16, Math.round(H / cell));
   sim.cw = W / sim.gw; sim.ch = H / sim.gh;
-  sim.a = new Float32Array(sim.gw * sim.gh); sim.b = new Float32Array(sim.gw * sim.gh); sim.ice = new Float32Array(sim.gw * sim.gh);
+  sim.a = new Float32Array(sim.gw * sim.gh); sim.b = new Float32Array(sim.gw * sim.gh); sim.ice = new Float32Array(sim.gw * sim.gh); sim.edge = new Float32Array(sim.gw * sim.gh);
   ice.built = -1;
 }
 // below freezing the pond freezes in from the edges: frozen cells hold still, so ripples stop at the ice
@@ -895,7 +900,8 @@ function buildIce() {
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
     const x = (i + .5) * cw, y = (j + .5) * ch, d = Math.min(x, y, W - x, H - y), a = x / U, b = y / U;
     const nz = Math.sin(a * .013 + b * .004) * .5 + Math.sin(b * .011 - a * .008 + 2) * .4 + Math.sin((a + b) * .029 + 1) * .25 + Math.sin(a * .061 - b * .047) * .12;
-    m[j * gw + i] = w < 1 ? 0 : clamp((w * Math.max(.15, 1 + .75 * nz) + Math.min(1, w / (30 * U)) * 13 * U * (Math.sin(a * .047 + b * .021 + 3) + .7 * Math.sin(b * .058 - a * .033) + .45 * Math.sin((a - b) * .11)) - d) / soft, 0, 1);
+    const q = (w * Math.max(.15, 1 + .75 * nz) + Math.min(1, w / (30 * U)) * 13 * U * (Math.sin(a * .047 + b * .021 + 3) + .7 * Math.sin(b * .058 - a * .033) + .45 * Math.sin((a - b) * .11)) - d);
+    m[j * gw + i] = w < 1 ? 0 : clamp(q / soft, 0, 1); sim.edge[j * gw + i] = w < 1 ? 0 : clamp(.5 + q / (110 * U), 0, 1);          // the same edge as a gentle slope: the page cuts it, so it's smooth however coarse the grid
   }
   ice.dirty = true;
 }
@@ -1622,16 +1628,14 @@ function updateFish(f, dt) {
       if (d < f.L * .14 && f.nib < 0 && f.z < .2) { f.nib = .5 + Math.random() * 1.2; disturb(come.x + (Math.random() - .5) * 6, come.y + (Math.random() - .5) * 6, 6 * U, .35); nibble(); played('hold'); if (navigator.vibrate && COARSE) try { navigator.vibrate(8); } catch (e) {} }
     }
   }
-  if (f.quiz && f.flee <= 0 && !(f.food && !f.food.dead) && !(come.on && f.curious)) {   // Name that koi: she swims up near the top, in the open, slowly
-    const tx = W * .5, ty = H * (portrait ? .4 : .45), dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) + 1e-3;
-    if (d > Math.min(W, H) * .16) { ax += dx / d * 1.8; ay += dy / d * 1.8; }
-    tsp = Math.min(tsp, 36 * U); f.tz = .05;
-  }
+  const goal = f.quiz ? f.quiz : f.call;                         // Name that koi, or a tap that missed: she swims up into open water and stays there
+  if (goal) { const c = f.chain[4], dx = goal.x - c[0], dy = goal.y - c[1], d = Math.hypot(dx, dy) + 1e-3, far = d > f.L * (goal.there ? .85 : .46); goal.there = !far; f.food = null; ax *= .25; ay *= .25;
+    if (far) { ax += dx / d * 3; ay += dy / d * 3; } else { ax = Math.cos(f.ang); ay = Math.sin(f.ang); } tsp = far ? clamp(d * .95, 26 * U, 170 * U) : 2 * U; f.tz = .05; f.rested = !far; if (f.call && !f.quiz && (f.call.t -= dt) < 0) f.call = null; }
   if (anchor.on && anchor.k !== 'lotus') { const dx = f.x - anchor.x, dy = f.y - anchor.y, d = Math.hypot(dx, dy) + 1e-3, rr = anchor.r * 1.1 + f.L * .3; if (d < rr) { ax += dx / d * 2.4 * (rr - d) / rr * 2; ay += dy / d * 2.4 * (rr - d) / rr * 2; } }   // round the lantern's legs, not through them
   if (f.flee > 0) { f.flee -= dt; ax += f.fx * 4; ay += f.fy * 4; tsp = 230 * U; f.tz = Math.min(.75, f.z + .3); }
-  const want = Math.atan2(ay, ax), eats = f.food && !f.food.dead, lively = eats || come.on && f.curious, turn = f.SP ? (f.flee > 0 ? 2.6 : .75) + f.speed / (150 * U) : f.flee > 0 ? 2.8 : (eats ? 1.9 : lively ? .8 : .13) + .24 * near + f.speed / (f.L * .62);          // wide turns; a quick one only when the water startles her
+  const want = Math.atan2(ay, ax), eats = f.food && !f.food.dead, lively = eats || goal || come.on && f.curious, turn = f.SP ? (f.flee > 0 ? 2.6 : .75) + f.speed / (150 * U) : f.flee > 0 ? 2.8 : (eats ? 1.9 : goal ? 1.5 : lively ? .8 : .13) + .24 * near + f.speed / (f.L * .62);          // wide turns; a quick one only when the water startles her
   f.om = (f.om || 0) + (clamp(angDiff(want, f.ang) * (f.SP || f.flee > 0 || eats ? 6 : 1.5), -turn, turn) - (f.om || 0)) * (1 - Math.exp(-dt * (f.SP || f.flee > 0 ? 14 : eats ? 8 : 2.4))); f.ang += f.om * dt;
-  f.speed += (tsp - f.speed) * (1 - Math.exp(-dt * (f.flee > 0 ? 7 : 1.3)));
+  f.speed += (tsp - f.speed) * (1 - Math.exp(-dt * (f.flee > 0 ? 7 : goal ? 3.2 : 1.3)));
   f.x += Math.cos(f.ang) * f.speed * dt; f.y += Math.sin(f.ang) * f.speed * dt;
   f.z += (f.tz - f.z) * (1 - Math.exp(-dt * .9));
   f.hunger = Math.min(1, f.hunger + dt * .012 * WX.act);
@@ -1640,6 +1644,7 @@ function updateFish(f, dt) {
   // the body follows the head, joint by joint, never bending too sharply
   const c = f.chain, seg = f.L / (NC - 1);
   c[0][0] = f.x; c[0][1] = f.y;
+  if ((f.agoT = (f.agoT || 0) - dt) < 0) { f.agoT = .25; f.ago = f.ago1; f.ago1 = c.map(q => [q[0], q[1]]); }
   let pa = f.ang;
   for (let i = 1; i < NC; i++) {
     let a = Math.atan2(c[i - 1][1] - c[i][1], c[i - 1][0] - c[i][0]);
@@ -1663,6 +1668,14 @@ function fishAt(x, y) {
   }
   return best;
 }
+// a koi keeps moving while a finger comes down: close beside her counts, and so does where she was up to half a second ago. reach: points on the screen
+function meetAt(x, y, reach) {
+  if (!reach) return null; const r = reach * W / (canvas.getBoundingClientRect().width || W); let best = null, bd = r;
+  for (const f of fish) { if (f.leave) continue; for (const c of [f.chain, f.ago1, f.ago]) if (c) for (let i = 0; i < NC - 1; i++) { const d = Math.hypot(c[i][0] - x, c[i][1] - y) - fw(f, i / (NC - 1)) * f.L * f.fat; if (d < bd) { bd = d; best = f; } } }
+  return best;
+}
+// a tap that found nobody: the nearest koi comes over to be met
+function callOver(x, y) { let b = null, bd = 1e9; for (const f of fish) { f.call = null; if (f.SP || f.leave) continue; const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; b = f; } } if (b) { let gx = clamp(x, W * .24, W * .76), gy = clamp(y, H * .18, H * .70); if (anchor.on) { const dx = gx - anchor.x, dy = gy - anchor.y, d = Math.hypot(dx, dy) + 1e-3, r = anchor.r * 1.1 + baseL() * .42; if (d < r) { gx = clamp(anchor.x + dx / d * r, W * .2, W * .8); gy = anchor.y + dy / d * r; } } b.call = { x: gx, y: gy, t: 9 }; b.flee = 0; b.rest = 0; } }
 function eat(p, f) {
   p.dead = true; f.hunger -= .22; f.food = null; f.wt = 0;
   const sm = f.L < 60 * U; disturb(p.x, p.y, (sm ? 5 : 9) * U, sm ? .35 : .9); setTimeout(() => disturb(p.x, p.y, 5 * U, .4), 90);
@@ -2082,7 +2095,7 @@ float canopy(vec2 p, float soft){
 vec2 at(vec2 p){ return vec2(p.x / uWH.x, 1. - p.y / uWH.y); }
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes; vec2 p = vec2(uv.x, 1. - uv.y) * uWH;
-  float ic = texture(uIce, p / uWH).r;
+  float ic = texture(uIce, p / uWH).r; if (ic > .2) { ic += (vn(p / (9. * uU)) - .5) * .05 + (vn(p / (3.2 * uU)) - .5) * .022; ic = smoothstep(.485, .525, ic); } else ic = 0.;
   vec4 sf = texture(uSurf, uv); vec2 sl = ((sf.xy - .5) / .8 + (sf.zw - .5) / .8 * mix(1.2, 2.2, max(smoothstep(.10, .62, uSunI), uNight))) * (1. - ic * .9); vec3 n = normalize(vec3(-sl, 1.));          // the slow swell and what stirs it
   // the bottom, bent by the surface: the deeper, the more
   float d0 = texture(uBedN, uv).b * 60.; vec2 pf = p + n.xy * uCM * min(d0, 44.) * .17, q = at(pf);
@@ -2462,7 +2475,7 @@ function render() {
   if (PAT_ATLAS.dirty) { uploadCanvas(T.pat, PAT_ATLAS, false, false); PAT_ATLAS.rowDirty = null; }
   else if (PAT_ATLAS.rowDirty) { gl.bindTexture(gl.TEXTURE_2D, T.pat); for (const r of PAT_ATLAS.rowDirty) { const f = fish[r]; if (f) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, r * PH, gl.RGBA, gl.UNSIGNED_BYTE, f.pat); } PAT_ATLAS.rowDirty = null; }
   gl.bindTexture(gl.TEXTURE_2D, T.ht); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, sim.gw, sim.gh, gl.RED, gl.FLOAT, sim.a);
-  if (ice.dirty) { gl.bindTexture(gl.TEXTURE_2D, T.ice); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, sim.gw, sim.gh, 0, gl.RED, gl.FLOAT, sim.ice); ice.dirty = false; }
+  if (ice.dirty) { gl.bindTexture(gl.TEXTURE_2D, T.ice); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, sim.gw, sim.gh, 0, gl.RED, gl.FLOAT, sim.edge); ice.dirty = false; }
   // geometry for this frame: the deepest koi first
   nFishV = 0;
   const order = fish.slice().sort((a, b) => b.z - a.z);
@@ -2621,7 +2634,7 @@ function updateVisitors(dt) {
   }
   // a heron flies over: its shadow crosses the bottom, and the koi dive for cover, as they do from the birds that hunt them
   if (!heron.on) {
-    heronT -= dt;
+    if (!PLAY.cur && !PLAY.quiz || params.has('heron')) heronT -= dt;          // never in the middle of a step
     if (heronT < 0) {
       heronT = 70 + Math.random() * 80;
       if (bright > .35 || params.has('heron')) {
@@ -3199,7 +3212,7 @@ kCan.addEventListener('pointerleave', () => { studio.hover = null; });
 // ───────────────────────────────────────────── the name tag of a koi you tap
 const tagEl = $('#tag'); let tagT = 0, tagFish = null;
 function showTag(f, welcome) {
-  tagFish = f; const l = f.label || classify(f.pat, f);
+  tagFish = f; f.call = null; if (f.variety) PLAY.met.add(f.variety); const l = f.label || classify(f.pat, f);
   tagEl.querySelector('b').textContent = f.name;
   tagEl.querySelector('em').textContent = l.name.toUpperCase();
   tagEl.classList.toggle('card', !!f.SP);
@@ -3403,7 +3416,7 @@ function setWeather(m, quiet, snap) {
 function skyNow() {                                              // where the sun really is, and the season outside
   const sp = sunPos(nowDate(), PLACE.lat, PLACE.lon);
   REAL.alt = sp.alt; REAL.az = sp.az; REAL.night = sstep(2, -7, sp.alt);
-  if (!SEASON.fixed) { const k = seasonFor(nowDate(), PLACE.lat); if (k !== SEASON.k) setSeason(k, true); }
+  if (!SEASON.fixed) { const k = scene().season || seasonFor(nowDate(), PLACE.lat); if (k !== SEASON.k) setSeason(k, true); }
 }
 function cycleWeather() { setWeather(WX_ORDER[(WX_ORDER.indexOf(WX.mode) + 1) % WX_ORDER.length]); }
 setInterval(() => { if (!document.hidden) skyNow(); }, 3e4);
@@ -3422,10 +3435,10 @@ canvas.addEventListener('pointerdown', e => {
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   const onIce = iceAt(x, y) > .5;
   if (onIce) knock(); else { disturb(x, y, 11 * U, 1.7); setTimeout(() => disturb(x, y, 8 * U, .8), 170); drip(.8); }
-  const cr = onIce ? null : critterAt(x, y), f = onIce || cr ? null : fishAt(x, y);
+  const cr = onIce ? null : critterAt(x, y), f = onIce || cr ? null : fishAt(x, y) || meetAt(x, y, (g => g === 'hold' || hunt && !hunt.found || PLAY.quiz ? 0 : g === 'tap' ? 40 : 24)(PLAY.cur && PLAY.cur.id));
   if (cr) { showCritter(cr); scareCritters(cr.x, cr.y, 2 * U); played('tap'); }
   else if (f) { if (quizTap(f)) { feelTick(); } else if (hunt && !hunt.found && !f.SP) huntTap(f); else { showTag(f); played('tap'); } f.flee = quizTap(f) ? 0 : .35; const dx = f.x - x, dy = f.y - y, d = Math.hypot(dx, dy) + 1e-3; f.fx = dx / d; f.fy = dy / d; }
-  else { hideTag(); startle(x, y, 70 * U); }
+  else { hideTag(); startle(x, y, 70 * U); if (!onIce && PLAY.cur && PLAY.cur.id === 'tap' && !hidden()) callOver(x, y); }
   clearTimeout(holdTimer);
   holdTimer = setTimeout(() => { if (ptr && !ptr.moved && iceAt(ptr.x, ptr.y) < .5) { ptr.held = true; come.on = true; come.x = ptr.x; come.y = ptr.y; for (const g of fish) g.curious = Math.random() < .2 + .6 * WX.act || g.variety === 'chagoi'; } }, 380);
 });
@@ -3522,11 +3535,12 @@ $('#bScene').onclick = () => scenesOpen() ? closeScenes() : openScenes();
 function setScene(k, quiet) {
   const sc = SCENES[k]; if (!sc) return;
   const moved = POND.scene !== k;
-  usePond(sc); POND.scene = k; updWxUI(); applyPond('*', true); syncPondUI(); syncScenesUI(); savePond();
+  usePond(sc); POND.scene = k; if (!SEASON.fixed) { const s = sc.season || seasonFor(nowDate(), PLACE.lat); if (s !== SEASON.k) setSeason(s, true); }          // the firefly pond is always an evening in early summer
+  updWxUI(); applyPond('*', true); syncPondUI(); syncScenesUI(); savePond();
   if (moved) { populate(); for (let i = 0; i < 5; i++) disturb(W * (.2 + Math.random() * .6), H * (.2 + Math.random() * .6), 14 * U, .8); drip(); }
   if (quiet) return;
   const asleep = [sc.frogs && 'frogs', sc.turtles && 'turtles', sc.skaters && 'water striders'].filter(Boolean);
-  const z = SEASON.k === 'winter' && asleep.length ? ` Its ${asleep.join(asleep.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')} are asleep for the winter.` : '';
+  const z = SEASON.k === 'winter' && asleep.length && !sc.season ? ` Its ${asleep.join(asleep.length > 2 ? ', ' : ' and ').replace(/, ([^,]*)$/, ' and $1')} are asleep for the winter.` : '';
   toastMsg(`<b>${sc.name}</b> · ${sc.place}<br>${sc.note}${srcMark('sc:' + POND.scene)}${z}`, false, true);
 }
 $('#bDesign').onclick = () => openStudio(); $('#bFeed').onclick = () => feed(); $('#bWx').onclick = cycleWeather;
@@ -3756,10 +3770,10 @@ function showWelcome() {
   const n0 = fr[0].named ? fr[0].name : '', v0 = classify(fr[0].pat, fr[0]).name;
   let h, line, pic = false;
   if (hunt && !hunt.found) { h = 'Find my koi among twelve'; line = 'She looks like this. Tap her when you see her.'; pic = true; }
-  else if (hunt) { h = `You found ${n0 || 'her'} in ${hunt.secs} second${hunt.secs === 1 ? '' : 's'}`; line = hunt.tries ? `After ${hunt.tries} wrong tap${hunt.tries === 1 ? '' : 's'}. She is a ${v0}.` : `First try. She is a ${v0}.`; }
+  else if (hunt) { h = `You found ${n0 || 'her'} in ${hunt.secs} second${hunt.secs === 1 ? '' : 's'}`; line = hunt.tries ? `After ${hunt.tries} wrong tap${hunt.tries === 1 ? '' : 's'}. She is ${an(v0)}.` : `First try. She is ${an(v0)}.`; }
   else if (fr.length > 1) { const n1 = fr[1].named ? fr[1].name : ''; h = 'A pond for two'; line = n0 && n1 ? `${n0} and ${n1}, swimming together in your pond.` : 'Two koi from a friend, swimming in your pond.'; }
   else if (mineBack.length) { const m = mineBack[0].named ? 'your ' + mineBack[0].name : 'your koi'; h = 'A pond for two'; line = `${n0 || 'Their koi'} swims beside ${m} now, a pair.`; }
-  else { h = 'A koi from a friend'; line = n0 ? `${n0}, a ${v0}, swims in your pond.` : `She is a ${v0}, swimming in your pond.`; }
+  else { h = 'A koi from a friend'; line = n0 ? `${n0}, ${an(v0)}, swims in your pond.` : `She is ${an(v0)}, swimming in your pond.`; }
   welEl.querySelector('b').textContent = h; welEl.querySelector('span').textContent = line;
   $('#kWelPic').hidden = !pic; if (pic) welPic(fr[0]);
   $('#kWelShow').hidden = !(hunt && !hunt.found && hunt.help);
@@ -3813,7 +3827,7 @@ const GOALS = [
   { id: 'name', h: 'Name that koi: tap Name it', el: '#bName', tip: 'tap' },
   { id: 'design', h: 'Paint your own koi: tap Pond, then Design a koi', el: () => vis($('#bTools')) && !$('#cL').classList.contains('open') ? '#bTools' : '#bDesign', tip: 'tap' },
 ];
-const PLAY = { done: new Set(), cur: null, tipped: new Set(), tipT: 0, glowEl: null, quiz: null, named: 0, asked: 0, recent: [] };
+const PLAY = { done: new Set(), cur: null, tipped: new Set(), tipT: 0, glowEl: null, quiz: null, met: new Set(), named: 0, asked: 0, recent: [] };
 const vis = el => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
 function played(id) {
   try { if (!GOALS.some(g => g.id === id) || PLAY.done.has(id)) return; PLAY.done.add(id); if (PLAY.cur && PLAY.cur.id === id) { feelTick(); glLine(); } else glLine(); } catch (e) {}
@@ -3827,14 +3841,14 @@ function glLine() {
   const g = nextGoal(); PLAY.cur = g; glUnglow(); qzEl.innerHTML = ''; glSay.hidden = true; $('#glX').hidden = true;
   if (!g) { glH.textContent = 'Try another pond under Pond, or go on to the reef'; glN.textContent = ''; $('#glDoor').hidden = false; glEl.classList.add('free'); return; }
   glEl.classList.remove('free'); $('#glDoor').hidden = true;
-  glH.textContent = g.h; glN.innerHTML = `<b>${PLAY.done.size + 1}</b> of ${GOALS.length}`;
+  glH.textContent = g.h; glN.innerHTML = `<b>${GOALS.indexOf(g) + 1}</b> of ${GOALS.length}`;
   PLAY.tipT = 1.2;
 }
 // where the current goal is on screen: a button, a point in open water, or a koi
 const scr = (x, y) => { const r = canvas.getBoundingClientRect(); return [r.left + x / W * r.width, r.top + y / H * r.height, r.width / W]; };
-function openWater() {                                            // a clear spot near the middle, away from pads and the lantern
+function openWater(spots = [[.5, .42], [.42, .5], [.58, .36], [.5, .3], [.45, .58]]) {                                            // a clear spot near the middle, away from pads and the lantern
   let best = null, bd = -1;
-  for (const [u, v] of [[.5, .42], [.42, .5], [.58, .36], [.5, .3], [.45, .58]]) {
+  for (const [u, v] of spots) {
     const x = W * u, y = H * v; let d = 1e9;
     for (const p of pads) d = Math.min(d, Math.hypot(p.x - x, p.y - y) - p.r);
     if (anchor.on) d = Math.min(d, Math.hypot(anchor.x - x, anchor.y - y) - anchor.r * 1.4);
@@ -3845,7 +3859,7 @@ function openWater() {                                            // a clear spo
 function goalTarget(g) {
   if (!g) return null;
   if (g.id === 'hold') { const [x, y] = openWater(); const [sx, sy, k] = scr(x, y); return { x: sx, y: sy, d: 64 * k * U + 20 }; }
-  if (g.id === 'tap') { const f = koiNear(W * .5, H * .45, true); if (!f) return null; const c = f.chain[3], [sx, sy, k] = scr(c[0], c[1]); return { x: sx, y: sy, d: f.L * 1.1 * k, f }; }
+  if (g.id === 'tap') { const f = fish.find(q => q.call) || koiNear(W * .5, H * .45, true); if (!f) return null; const c = f.chain[3], [sx, sy, k] = scr(c[0], c[1]); return { x: sx, y: sy, d: f.L * 1.1 * k, f }; }
   const sel = typeof g.el === 'function' ? g.el() : g.el, el = sel && $(sel); if (!el || !vis(el)) return null;
   if (PLAY.glowEl !== el) { glUnglow(); el.classList.add('gglow'); PLAY.glowEl = el; }
   const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: 0, el };
@@ -3876,10 +3890,10 @@ function showTip(t, how) {
 // ── Name that koi
 const shuffle = (a, r = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function quizKoi() {
-  const can = fish.filter(f => !f.SP && !f.user && !f.friend && QUIZ[f.variety] && fish.includes(f));
+  const can = fish.filter(f => !f.SP && !f.leave && !f.user && !f.friend && QUIZ[f.variety] && fish.includes(f));
   if (!can.length) return null;
   const fresh = can.filter(f => !PLAY.recent.includes(f.variety));
-  const pool = fresh.length ? fresh : can;
+  const met = PLAY.asked ? [] : can.filter(f => PLAY.met.has(f.variety)), pool = met.length ? met : fresh.length ? fresh : can;          // the first question is about one you've met, if you've met one
   return pool.sort((a, b) => Math.hypot(a.x - W / 2, a.y - H * .4) + a.z * 300 * U - Math.hypot(b.x - W / 2, b.y - H * .4) - b.z * 300 * U)[0];
 }
 function openQuiz() {
@@ -3889,8 +3903,10 @@ function openQuiz() {
   if (hunt && !hunt.found) { toastMsg('Find her first, then name the others'); return; }
   const f = quizKoi(); if (!f) { toastMsg('No koi near enough to name just now'); return; }
   PLAY.recent.push(f.variety); if (PLAY.recent.length > 4) PLAY.recent.shift();
-  const Qz = QUIZ[f.variety], opts = shuffle([f.variety, ...shuffle(Qz.near.slice()).slice(0, 2)]);
-  PLAY.quiz = { f, k: f.variety, opts, picked: null, t: 0 }; f.quiz = true; PLAY.asked++;
+  const Qz = QUIZ[f.variety], here = [...new Set([...PLAY.met, ...fish.filter(q => !q.SP && !q.leave).map(q => q.variety)])].filter(k => QUIZ[k] && k !== f.variety), seen = PLAY.asked ? [] : here,
+    opts = shuffle([f.variety, ...[...shuffle(Qz.near.filter(k => seen.includes(k))), ...shuffle(seen.filter(k => !Qz.near.includes(k))), ...shuffle(Qz.near.filter(k => !seen.includes(k)))].slice(0, 2)]);          // the first question offers only koi you've met or can see here
+  PLAY.quiz = { f, k: f.variety, opts, picked: null, t: 0 }; { const [x, y] = openWater([[.5, .38], [.42, .40], [.36, .34], [.56, .42], [.42, .30]]); f.quiz = { x, y };          // high enough that the answers never cover her
+    f.flee = 0; f.call = null; } PLAY.asked++;
   $('#bName').setAttribute('aria-pressed', 'true'); glUnglow(); glEl.classList.remove('free'); $('#glDoor').hidden = true;
   glH.textContent = 'Which koi is this? Look at its pattern'; glN.innerHTML = PLAY.asked > 1 ? `<b>${PLAY.named}</b> of ${PLAY.asked - 1}` : '';
   glSay.hidden = true; $('#glX').hidden = false;
@@ -3901,10 +3917,10 @@ function answer(k) {
   Z.picked = k; const right = k === Z.k, A = QUIZ[Z.k], B = QUIZ[k];
   if (right) PLAY.named++;
   for (const b of qzEl.querySelectorAll('.qc')) { b.disabled = true; b.classList.toggle('ok', b.dataset.k === Z.k); b.classList.toggle('no', b.dataset.k === k && !right); }
-  glH.textContent = right ? `Yes, a ${A.n}` : `That’s a ${A.n}, not a ${B.n}`;
+  glH.textContent = right ? `Yes, ${an(A.n)}` : `That’s ${an(A.n)}, not ${an(B.n)}`;
   glN.innerHTML = `<b>${PLAY.named}</b> of ${PLAY.asked}`;
   // the rule that names it; a wrong guess also says why the guess doesn't fit
-  glSay.innerHTML = (right ? '' : `A ${B.n} would be ${B.rule.charAt(0).toLowerCase() + B.rule.slice(1, -1)}. `) + `A ${A.n} is ${A.rule.charAt(0).toLowerCase() + A.rule.slice(1)}` + srcMark('q:' + Z.k, 'q:' + k);
+  glSay.innerHTML = (right ? '' : `${cap(an(B.n))} would be ${B.rule.charAt(0).toLowerCase() + B.rule.slice(1, -1)}. `) + `${cap(an(A.n))} is ${A.rule.charAt(0).toLowerCase() + A.rule.slice(1)}` + srcMark('q:' + Z.k, 'q:' + k);
   glSay.hidden = false;
   if (right) { drip(1.1); feelTick(); } else { plink(); if (navigator.vibrate && COARSE && FEELOK) try { navigator.vibrate([4, 40, 4]); } catch (e) {} }
   played('name');
@@ -3917,7 +3933,7 @@ function whyName() {
   const w = $('#qWhy'); if (w) w.remove();
 }
 function endQuiz() {
-  const Z = PLAY.quiz; if (!Z) return; Z.f.quiz = false; PLAY.quiz = null; qzEl.innerHTML = ''; glSay.hidden = true; glSay.innerHTML = ''; $('#glX').hidden = true; placeRing(qRingEl, null);
+  const Z = PLAY.quiz; if (!Z) return; Z.f.quiz = null; PLAY.quiz = null; qzEl.innerHTML = ''; glSay.hidden = true; glSay.innerHTML = ''; $('#glX').hidden = true; placeRing(qRingEl, null);
   $('#bName').setAttribute('aria-pressed', 'false'); placeRing(gRing, null); glLine();
 }
 function quizTick(dt, hide) {
