@@ -838,7 +838,7 @@ const SCENES = {
   temple: { name: 'Temple pond', place: 'Kyoto', who: 'Pond turtles, water striders', koi: 1, fish: [], turtles: 2, skaters: 2,
     pond: pondOf({ flowers: 'white', bed: 'moss' }), note: 'Japanese pond turtles live in ponds, rivers and paddies, and nowhere else but Japan. On sunny days they climb out onto the rock.' },
   lotus: { name: 'Lotus pond', place: 'A temple lotus pond', who: 'Frogs, water striders, dragonflies', koi: .9, fish: [], frogs: 4, skaters: 3,
-    pond: pondOf({ pads: 'lots', flowers: 'pink', lotus: true, tree: 'open', water: 'jade', bed: 'moss', stone: false }), note: 'Frogs sit out on the pads. Lotus leaves stand above the water and shed the rain in beads.' },
+    pond: pondOf({ pads: 'lots', flowers: 'pink', lotus: true, tree: 'open', water: 'jade', bed: 'mud', stone: false }), note: 'Frogs sit out on the pads. Lotus leaves stand above the water and shed the rain in beads.' },
   english: { name: 'English water garden', place: 'A koi keeper’s pond in England', who: 'Golden orfe, comet goldfish, golden tench, a sterlet, common frogs', koi: .6, fish: [['orfe', 5], ['goldfish', 3], ['tench', 2], ['sterlet', 1]], frogs: 2, frog: 'common',
     pond: pondOf({ flowers: 'white', iris: true, tree: 'cherry', stone: false }), note: 'Before koi were easy to buy, golden orfe were the favorite pond fish. Tench and sterlet keep to the bottom.' },
   firefly: { name: 'Firefly evening', place: 'A stream-fed pond in early summer', who: 'Fireflies, frogs, goldfish', koi: .8, fish: [['goldfish', 3]], frogs: 3, season: 'summer',
@@ -851,7 +851,7 @@ const POND = { ...POND_DEF };
 const POND_OK = { pads: ['none', 'some', 'lots'], flowers: ['pink', 'white', 'both', 'none'], tree: ['maple', 'cherry', 'ginkgo', 'pine', 'bamboo', 'open'], water: ['clear', 'jade', 'tea', 'blue'], bed: ['pebbles', 'sand', 'slate', 'moss', 'mud'], time: ['live', 'dawn', 'day', 'golden', 'night'], lights: ['off', 'warm', 'cool', 'colour'], scene: ['garden', 'paddy', 'temple', 'lotus', 'english', 'firefly'] };
 const pondVal = (k, v) => typeof v === typeof POND_DEF[k] && (!POND_OK[k] || POND_OK[k].includes(v));
 if (!(CLEAN && !params.has('mine'))) { try { const o = JSON.parse(localStorage.getItem(POND_KEY) || 'null'); if (o && typeof o === 'object' && !Array.isArray(o)) for (const k in POND_DEF) if (Object.prototype.hasOwnProperty.call(o, k) && pondVal(k, o[k])) POND[k] = o[k]; } catch (e) {} }
-if (POND.scene === 'paddy' && POND.bed === 'sand' && Object.keys(POND_DEF).every(k => k === 'scene' || k === 'time' || k === 'bed' || POND[k] === SCENES.paddy.pond[k])) POND.bed = 'mud';          // the paddy as it was before 26 December 2026, untouched: it has a bottom of mud now
+if ({ paddy: 'sand', lotus: 'moss' }[POND.scene] === POND.bed && Object.keys(POND_DEF).every(k => k === 'scene' || k === 'time' || k === 'bed' || POND[k] === SCENES[POND.scene].pond[k])) POND.bed = 'mud';          // the paddy and the lotus pond as they were before 26 December 2026, untouched: they have a bottom of mud now
 if (SCENES[params.get('scene')]) Object.assign(POND, SCENES[params.get('scene')].pond, { scene: params.get('scene') });
 // Every visit starts in daylight. Matt, 11 December 2026: "start koi in the light". Don't open at the real time of day:
 // after about 5 pm in winter that is a dark pond. The real time is one press away (Weather: Right now, or Now in the pond's Light).
@@ -1047,7 +1047,7 @@ const CM = () => baseL() / 40;                                   // points on th
 const RSPR = { padA: ['pad0', 1, 1], padB: ['pad1', 1, 1], padC: ['pad2', 1, 1], padW: ['pad3', 1, 7], lily: ['open1', 1, 8], lilyW: ['open0', 1, 8], bud: ['half1', 1, 8], budW: ['half0', 1, 8], toro: ['lantern', 1, 0], boulder: ['boulder', 1, 0],
   mapleR: ['leaf', 1, 2], mapleO: ['leaf', 1, 3], mapleY: ['leaf', 1, 4], mapleG: ['leaf', 1, 5], mapleB: ['leaf', 1, 6], ...(TINY.cells.ginkgo ? { ginkgo: ['ginkgo', 1, 0] } : {}) };
 // eelgrass in the shallows, leaning toward the open water
-const weeds = () => { if (ownPond() === 'paddy') return []; const r2 = mulberry32(SEED * 61 + 5), cm = CM(), o = []; if (POND.weed && TINY.cells.weed0) for (let i = 0; i < 7; i++) { const side = (i + (r2() * 2 | 0)) % 4, t = .12 + r2() * .76, m = (22 + r2() * 14) * cm, x = side === 0 || side === 2 ? t * W : side === 1 ? W - m : m, y = side === 0 ? m : side === 2 ? H - m : t * H; if (anchor.on && Math.hypot(x - anchor.x, y - anchor.y) < anchor.r + 8 * cm) continue; o.push({ k: r2() < .6 ? 'weed0' : 'weed1', x, y, r: (9.5 + r2() * 3.5) * cm, rot: Math.atan2(H / 2 - y, W / 2 - x) + Math.PI / 2 + (r2() - .5) * .8 }); } return o; };
+const weeds = () => { if (ownPond() && ownPond() !== 'firefly') return []; const r2 = mulberry32(SEED * 61 + 5), cm = CM(), o = []; if (POND.weed && TINY.cells.weed0) for (let i = 0; i < 7; i++) { const side = (i + (r2() * 2 | 0)) % 4, t = .12 + r2() * .76, m = (22 + r2() * 14) * cm, x = side === 0 || side === 2 ? t * W : side === 1 ? W - m : m, y = side === 0 ? m : side === 2 ? H - m : t * H; if (anchor.on && Math.hypot(x - anchor.x, y - anchor.y) < anchor.r + 8 * cm) continue; o.push({ k: r2() < .6 ? 'weed0' : 'weed1', x, y, r: (9.5 + r2() * 3.5) * cm, rot: Math.atan2(H / 2 - y, W / 2 - x) + Math.PI / 2 + (r2() - .5) * .8 }); } return o; };
 const pic = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const sharpPic = async (f, pre) => { const r = await fetch('pond/' + f); if (!r.ok) throw new Error(f); const b = await r.blob(); try { return await createImageBitmap(b, { premultiplyAlpha: pre ? 'premultiply' : 'none', colorSpaceConversion: 'none' }); } catch (e) { return pic(URL.createObjectURL(b)); } };
 async function tinyFirst() { const [c, n, ...beds] = await Promise.all([TINY.c, TINY.n, ...Object.values(TINY.beds)].map(pic)); THINGS.tiny = { c, n }; Object.keys(TINY.beds).forEach((k, i) => { THINGS.beds[k] = { tiny: beds[i] }; }); THINGS.ok = true; }
@@ -1057,8 +1057,7 @@ function wantSharp() { wantOwn(); wantBed(BEDS[POND.bed] ? POND.bed : 'pebbles')
 // the stones at the edge: placed for every shape of screen, bigger ones in the corners, never two of the same side by side
 const rim = [];
 function placeRim() {
-  if (ownPond()) { placeEdge(); return; }
-  rim.length = 0; stand.length = 0; IN.l = IN.t = IN.r = IN.b = 0; const cm = CM(), r2 = mulberry32(SEED * 53 + 9), per = 2 * (W + H), step = 37 * cm, n = Math.max(7, Math.round(per / step * .78)); let last = -1, last2 = -1;
+  rim.length = 0; placeEdge(); if (ownPond() && ownPond() !== 'firefly') return; const cm = CM(), r2 = mulberry32(SEED * 53 + 9), per = 2 * (W + H), step = 37 * cm, n = Math.max(7, Math.round(per / step * .78)); let last = -1, last2 = -1;
   for (let i = 0; i < n; i++) {
     let t = (i + .5 + (r2() - .5) * .55) / n * per, x, y, nx = 0, ny = 0; if (t < W) { x = t; y = 0; ny = 1; } else if ((t -= W) < H) { x = W; y = t; nx = -1; } else if ((t -= H) < W) { x = W - t; y = H; ny = -1; } else { t -= W; x = 0; y = H - t; nx = 1; }
     const corner = Math.min(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) < 30 * cm, r = (corner ? 25 : 15 + r2() * 8) * cm * 1.09, out = r * (corner ? .30 : .52 + r2() * .22); let k; do k = r2() * 8 | 0; while (k === last || k === last2); last2 = last; last = k;
@@ -1077,42 +1076,73 @@ function drawWeeds(s) {
       for (const [ww, col] of [[w * 1.5, `rgba(10,18,10,.30)`], [w, `rgba(${c},.36)`], [w * .3, `rgba(${c.map(v => v + 18)},.22)`]]) for (let s = 1; s < pts.length; s++) { g.strokeStyle = col; g.lineWidth = Math.max(.5, ww * Math.sin(Math.PI * (.12 + .88 * (1 - s / 9.4)))); g.beginPath(); g.moveTo(...pts[s - 1]); g.lineTo(...pts[s]); g.stroke(); }
     }
   }
-  if (!(ownPond() === 'paddy' && POND.tree === 'open')) for (let i = 0; i < 6; i++) { g.globalAlpha = .55; drawMaple(g, rng() * W, rng() * H, (4 + rng() * 1.5) * cm, rng() * TAU, '#33231a', '#1f140d', 7); g.globalAlpha = 1; }
+  if (!(ownPond() && ownPond() !== 'temple')) for (let i = 0; i < 6; i++) { g.globalAlpha = .55; drawMaple(g, rng() * W, rng() * H, (4 + rng() * 1.5) * cm, rng() * TAU, '#33231a', '#1f140d', 7); g.globalAlpha = 1; }
 }
-// ───────────────────────────────────────────── what the other ponds have of their own. Two more sheets, asked for only when a pond that needs them is opened: plants and small animals for all of them (plants),
-// and the pond's own edge and what grows there (paddy, ..). Made by plans/koi-real-src/ponds (plants.py, critters.py, bake2.py, packpond.py). If a sheet never comes, the drawn things stand in as before
-const EDGES = { paddy: 1 };                                       // the ponds that are built this way
-const SHEETS = { plants: { c: null, n: null, state: 0, slot: 0 } }; for (const k in EDGES) SHEETS[k] = { c: null, n: null, state: 0, slot: 1 };          // state: 0 not asked, 1 on its way, 2 here, 3 failed
+// ───────────────────────────────────────────── what the other ponds have of their own. More sheets, asked for only when a pond that needs them is opened: plants and small animals for all of them (plants),
+// and the pond's own edge and what grows there (paddy, english, temple, firefly). Made by plans/koi-real-src/ponds (plants.py, critters.py, bake2.py, packpond.py). If a sheet never comes, the drawn things stand in as before
+const EDGES = { paddy: 1, english: 1, temple: 1, firefly: 1, lotus: 0 };          // 1: it has a sheet of its own. The lotus pond needs only the plants
+const SHEETS = { plants: { c: null, n: null, state: 0, slot: 0 } }; for (const k in EDGES) if (EDGES[k]) SHEETS[k] = { c: null, n: null, state: 0, slot: 1 };          // state: 0 not asked, 1 on its way, 2 here, 3 failed
 const own = { fade: [0, 0], up: ['', ''] };                       // which sheet lies on the chip in each of the two places
-const edgeOf = () => EDGES[POND.scene] && glOK ? POND.scene : '';
 const upNow = k => own.up[SHEETS[k].slot] === k;
-const ownPond = () => { const e = edgeOf(); return e && SHEETS[e].state !== 3 ? e : ''; };          // a pond with its own edge, there or on its way
+const edgeOf = () => glOK && POND.scene in EDGES ? POND.scene : '';
+const ownPond = () => { const e = edgeOf(); return e && SHEETS.plants.state !== 3 && !(EDGES[e] && SHEETS[e].state === 3) ? e : ''; };          // a pond with its own edge, there or on its way
+const planted = () => glOK && SHEETS.plants.state !== 3 && !!(edgeOf() || POND.duck || POND.iris || POND.lotus || POND.floating);
 function wantSheet(k) {
   const s = SHEETS[k]; if (!s || s.state === 1 || s.state === 2) return; s.state = 1;
   Promise.all([sharpPic(k + '.webp', true), sharpPic(k + '-n.webp')]).then(([c, n]) => { s.c = c; s.n = n; s.state = 2; }).catch(() => { s.state = 3; if (W) placeFloaters(); });
 }
-function wantOwn() { const e = edgeOf(); if (!e) return; wantSheet('plants'); wantSheet(e); }
+function wantOwn() { if (!glOK) return; if (planted()) wantSheet('plants'); const e = edgeOf(); if (e && EDGES[e]) wantSheet(e); }
 // a drawn thing -> the rendered one: its cell, how much wider it is drawn, what it is made of
-const PLANTED = { duck: ['duck0', 1.12, 8], iris: ['iris0', 1.02, 13], irisF: ['iris0', 1.02, 13], frogS: ['frogS', .80, 12], frogF: ['frogF', .80, 12], frogSB: ['frogSB', .80, 12], frogFB: ['frogFB', .80, 12] };
+const PLANTED = { duck: ['duck0', 1.12, 8], iris: ['iris0', 1, 13], irisF: ['iris0', 1, 13], lotusL: ['lotus0', 1, 8], lotusO: ['lotus3', 1, 8], lotusF: ['lflow', 1, 8], rock: ['trock', 1, 0], lanternF: ['lanternP', 1, 14], turtA: ['turtA', .62, 12], turtB: ['turtB', .62, 12], turtR: ['turtR', .62, 12],
+  frogS: ['frogS', .62, 12], frogF: ['frogF', .80, 12], frogSB: ['frogSB', .62, 12], frogFB: ['frogFB', .80, 12] };
 function cellOf(name) { const a = TINY.cells[name]; if (a) return [a, 0]; const b = CELLS.plants[name]; if (b) return upNow('plants') ? [b, 1] : null; const e = edgeOf(), c = e && CELLS[e] && CELLS[e][name]; return c && upNow(e) ? [c, 2] : null; }
-// where the bank and the rice stand: worked out in centimeters, for every shape of screen
+// ── what stands round the pond: worked out in centimeters, for every shape of screen
 const stand = [];
 const IN = { l: 0, t: 0, r: 0, b: 0 };                            // how far the land comes in from each side, in points: the koi turn before it
+const swing = (t, s) => Math.sin(t * .031 + s) * .6 + Math.sin(t * .073 + s * 2.3) * .4;          // t in centimeters: no edge of a pond is a ruler
 function placeEdge() {
-  const e = ownPond(), cm = CM(), r = mulberry32(SEED * 71 + 3); rim.length = 0; stand.length = 0; IN.l = IN.t = IN.r = IN.b = 0;
+  const e = ownPond(), cm = CM(), r = mulberry32(SEED * 71 + 3), S = SEASON.k, put = (k, x, y, half, rot, h, mt = 8, br = 1) => stand.push({ k, x, y, r: half * cm, rot, ph: r() * TAU, h, mt, br }); IN.l = IN.t = IN.r = IN.b = 0; stand.length = 0;
+  // pieces of land that lie over each other along one side. side: 0 top, 1 right, 2 bottom, 3 left; how far the water's edge lies in; from, to: centimeters along it
+  const land = (side, kind, n, half, inn, sw, from, to, step = 58) => {
+    const len = to - from, m = Math.max(1, Math.ceil(len / step)), st = len / m; let last = -1; for (let i = 0; i < m; i++) { let k; do k = r() * n | 0; while (k === last && n > 1); last = k;
+      const t = from + (i + .5) * st + (r() - .5) * 8, d = inn - 8 + sw * swing(t, side * 2 + SEED % 7), a = side * Math.PI / 2 + Math.atan(sw * (swing(t + 20, side * 2 + SEED % 7) - swing(t - 20, side * 2 + SEED % 7)) / 40) * (side === 0 || side === 1 ? 1 : 1) * (side === 1 || side === 2 ? 1 : 1);
+      const [x, y] = side === 0 ? [t * cm, d * cm] : side === 1 ? [W - d * cm, t * cm] : side === 2 ? [t * cm, H - d * cm] : [d * cm, t * cm]; rim.push({ k: kind + k, x, y, r: half * cm, rot: a + (r() - .5) * .10, mt: 11 }); }
+  };
+  const wc = W / cm, hc = H / cm;
   if (e === 'paddy') {
     IN.t = 13 * cm; IN.r = 10 * cm; IN.l = (portrait ? 5 : 18) * cm; IN.b = 5 * cm;
-    // the earth bank along the top and down the right side: pieces that lie over each other
-    const line = (len, put) => { const n = Math.max(1, Math.ceil(len / (64 * cm))), st = len / n; let last = -1; for (let i = 0; i < n; i++) { let k; do k = r() * 3 | 0; while (k === last); last = k; put((i + .5) * st + (r() - .5) * 5 * cm, k); } };
-    line(W + 20 * cm, (t, k) => rim.push({ k: 'bank' + k, x: t - 10 * cm, y: (2.5 + r() * 2) * cm, r: 49.5 * cm, rot: (r() - .5) * .05, mt: 11 }));
-    line(H, (t, k) => rim.push({ k: 'bank' + k, x: W - (2 + r() * 2) * cm, y: t + 12 * cm, r: 49.5 * cm, rot: Math.PI / 2 + (r() - .5) * .05, mt: 11 }));
+    land(0, 'bank', 3, 49.5, 12, 3.4, -8, wc + 12); land(1, 'bank', 3, 49.5, 11, 5.2, -4, hc + 14);          // the earth bank along the top and down the right side
     // rice in rows: down the left side, and along the foot of the picture on its left
-    const S = SEASON.k, big = S === 'summer' || S === 'autumn', hill = (x, y) => { const k = S === 'spring' ? 'riceS' : S === 'winter' ? 'riceW' : S === 'summer' ? (r() < .5 ? 'rice0' : 'rice1') : (r() < .5 ? 'riceA0' : 'riceA1'), half = { riceS: 13, riceW: 13, rice0: 30, rice1: 26, riceA0: 30, riceA1: 30 }[k]; if (S === 'spring') stand.push({ k, x: x + 2.5 * cm, y: y + 1.5 * cm, r: 11 * cm, rot: r() * TAU, ph: r() * TAU }); stand.push({ k, x, y, r: half * cm * (S === 'spring' ? 1.05 : .84) * (.88 + r() * .2), rot: r() * TAU, ph: r() * TAU }); };
-    const gap = 18 * cm, rows = portrait ? [big ? -1.5 : 6] : [big ? 0 : 8, big ? 27 : 32]; rows.forEach((x, j) => { for (let y = (portrait ? 40 : 34) * cm + j * gap * .5; y < H + 10 * cm; y += gap) hill((x + (r() - .5) * 2.4) * cm, y + (r() - .5) * 2.4 * cm); });
-    const foot = portrait ? .52 : .40; for (let x = rows.length > 1 ? 54 * cm : 27 * cm, i = 0; x < W * foot; x += gap, i++) hill(x + (r() - .5) * 2.4 * cm, H - ((big ? 2 : 6) + (r() - .5) * 2.4) * cm);
+    const big = S === 'summer' || S === 'autumn', hill = (x, y) => { const k = S === 'spring' ? 'riceS' : S === 'winter' ? 'riceW' : S === 'summer' ? (r() < .5 ? 'rice0' : 'rice1') : (r() < .5 ? 'riceA0' : 'riceA1'), half = { riceS: 13, riceW: 13 }[k] || 30; if (S === 'spring') put(k, x + 2.5 * cm, y + 1.5 * cm, 11, r() * TAU, 2); put(k, x, y, half * (S === 'spring' ? 1.05 : .90) * (.88 + r() * .2), r() * TAU, big ? 10 : 2); };
+    const gap = 18 * cm, rows = portrait ? [big ? -1.5 : 6] : [big ? 0 : 8, big ? 27 : 32]; rows.forEach((x, j) => { for (let y = (portrait ? 40 : 34) * cm + j * gap * .5; y < H + 10 * cm; y += gap) hill((x + (r() - .5) * 3) * cm, y + (r() - .5) * 3 * cm); });
+    const foot = portrait ? .52 : .40; for (let x = rows.length > 1 ? 54 * cm : 27 * cm; x < W * foot; x += gap) hill(x + (r() - .5) * 3 * cm, H - ((big ? 2 : 6) + (r() - .5) * 3) * cm);
+  } else if (e === 'english') {
+    // sawn stone along the top and down the right side, thyme in some of the joints
+    const inn = portrait ? 14 : 16, WID = [58.8, 44.8, 66.8, 50.8], HALF = [31, 24, 35, 27]; IN.t = inn * cm; IN.r = inn * cm; IN.l = 4 * cm; IN.b = 0;
+    for (const side of [0, 1]) { let t = side ? inn + .6 : -r() * 40, last = -1; const end = side ? hc + 5 : wc + 5; while (t < end) { let k; do k = r() * 4 | 0; while (k === last); last = k; const c = t + WID[k] / 2, d = inn - 18 + (r() - .5) * .7, turn = (r() < .5 ? Math.PI : 0) + (r() - .5) * .012;
+      rim.push({ k: 'slab' + k, x: side ? W - d * cm : c * cm, y: side ? c * cm : d * cm, r: HALF[k] * cm, rot: side * Math.PI / 2 + turn, mt: 9 }); t += WID[k]; if (r() < .62 && t < end) put('creep' + (r() * 2 | 0), side ? W - (d + 2 + r() * 5) * cm : t * cm, side ? t * cm : (d + 2 + r() * 5) * cm, 17 + r() * 6, (side ? 0 : Math.PI / 2) + (r() - .5) * .2, .6, 8); } }
+  } else if (e === 'temple') {
+    IN.t = 9 * cm; IN.r = 7 * cm; IN.l = 7 * cm; IN.b = 5 * cm;     // moss down to the water, all the way round, now deeper, now hardly there
+    // a few stones half under the moss, and the corners filled, so that nothing looks cut with a knife
+    for (const [x, y, q] of portrait ? [[.09, .56, 11], [.93, .60, 13], [.62, .97, 12], [.34, .06, 10]] : [[.05, .62, 12], [.95, .30, 13], [.40, .95, 13], [.62, .05, 11], [.24, .06, 10]]) rim.push({ k: 'stone' + (r() * 8 | 0), x: W * x, y: H * y, r: q * cm, rot: r() * TAU, mt: 9 });
+    for (const [x, y, a] of [[0, 0, -.25], [wc, 0, .25], [wc, hc, .75], [0, hc, 1.25]]) rim.push({ k: 'moss' + (r() * 3 | 0), x: (x + (x ? -1 : 1) * (1 + r() * 4)) * cm, y: (y + (y ? -1 : 1) * (1 + r() * 4)) * cm, r: 46 * cm, rot: a * Math.PI + (r() - .5) * .2, mt: 11 });
+    land(1, 'moss', 3, 46, 7, 6.5, -6, hc + 14, 42); land(3, 'moss', 3, 46, 7, 6.5, -6, hc + 14, 42); land(0, 'moss', 3, 46, 8, 5, -8, wc + 10, 42); land(2, 'moss', 3, 46, 5, 4.5, -8, wc + 10, 42);
+  } else if (e === 'firefly') {
+    // ferns and bamboo grass between the stones
+    const at = portrait ? [['fern0', .02, .30], ['sasa', .99, .44], ['fern1', .98, .74], ['sasa', .03, .93], ['fern0', .72, 1.0], ['sasa', .52, -.02]] : [['fern0', .01, .42], ['sasa', .99, .56], ['fern1', .80, 1.01], ['sasa', .04, .95], ['fern1', .40, -.01], ['fern0', .56, 1.02], ['sasa', .20, .0]];
+    for (const [k, x, y] of at) put(k, W * x + (r() - .5) * 5 * cm, H * y + (r() - .5) * 5 * cm, (k === 'sasa' ? 30 : 29) * (.86 + r() * .24), r() * TAU, 5, 8);
   }
 }
-const CELLS = {"plants":{"lotus0":[0.0,0.66667,0.20202,0.33333,40,40],"lotus1":[0.20202,0.66667,0.20202,0.33333,40,40],"lotus2":[0.40404,0.66667,0.20202,0.33333,40,40],"lotus3":[0.60606,0.66667,0.20202,0.33333,40,40],"lflow":[0.80808,0.8,0.12121,0.2,24,24],"lhalf":[0.80808,0.6,0.12121,0.2,24,24],"iris0":[0.0,0.0,0.36364,0.6,72,72],"irisP":[0.36364,0.45,0.09091,0.15,18,18],"irisY":[0.36364,0.3,0.09091,0.15,18,18],"lpod":[0.36364,0.21667,0.05051,0.08333,10,10],"trock":[0.45455,0.3,0.18182,0.3,36,36],"lanternP":[0.45455,0.15,0.09091,0.15,18,18],"turtA":[0.63636,0.36667,0.10101,0.23333,20,28],"turtB":[0.63636,0.13333,0.10101,0.23333,20,28],"frogF":[0.73737,0.45833,0.08586,0.14167,17,17],"frogFB":[0.73737,0.31667,0.08586,0.14167,17,17],"frogS":[0.73737,0.24167,0.04545,0.075,9,9],"frogSB":[0.73737,0.16667,0.04545,0.075,9,9],"duck0":[0.82323,0.38333,0.13131,0.21667,26,26],"duck1":[0.82323,0.16667,0.13131,0.21667,26,26]},"paddy":{"rice0":[0.0,0.63415,0.30303,0.36585,60,60],"riceA0":[0.30303,0.63415,0.30303,0.36585,60,60],"riceA1":[0.60606,0.63415,0.30303,0.36585,60,60],"bank2":[0.0,0.31707,0.5,0.31707,99,52],"riceS":[0.5,0.47561,0.13131,0.15854,26,26],"riceW":[0.5,0.31707,0.13131,0.15854,26,26],"rice1":[0.63131,0.31707,0.26263,0.31707,52,52],"bank0":[0.0,0.0,0.5,0.31707,99,52],"bank1":[0.5,0.0,0.5,0.31707,99,52]}};
+// where irises stand, and how many flowers they have, never two alike
+const irisAt = () => { const cm = CM(), e = ownPond(); return e === 'paddy' ? (portrait ? [[W - 5 * cm, H * .40], [W * .30, 4 * cm]] : [[W - 6 * cm, H * .38], [W * .31, 5 * cm], [W * .72, 4 * cm]]) : e === 'english' ? (portrait ? [[3 * cm, H * .46], [5 * cm, H * .62], [W * .20, H + 2 * cm], [W * .92, H + 3 * cm]] : [[4 * cm, H * .30], [6 * cm, H * .56], [W * .16, H + 1 * cm], [W * .46, H + 4 * cm]]) : e === 'firefly' ? (portrait ? [[W * .99, H * .16], [W * .30, H + 2 * cm]] : [[W * .99, H * .30], [W * .30, H + 2 * cm]]) : null; };
+function irisFlowers(x, y, r, rot, alpha, lift, snow) {
+  const q = mulberry32((rot * 1e4 | 0) + 7), n = 1 + (q() * 3.2 | 0), en = edgeOf() === 'english', cm = CM();
+  for (let i = 0, a = q() * TAU; i < n; i++) { a += 1.5 + q() * 2.4; const d = (.10 + .30 * q()) * r, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, k = 'iris' + (en && q() < .8 ? 'Y' : 'P') + (q() * 3 | 0), f = (8.6 + q() * 2) * cm, ro = q() * TAU; shade(k, X, Y, f, ro, 7, .5); pushReal(k, X, Y, f, ro, alpha, lift + .4, 1.04, snow, 8); }
+}
+// a thing's shadow on whatever lies under it: its own shape, dark, moved away from the sun
+let LT = null;
+function shade(k, x, y, r, rot, h, al = .4) { if (!LT || LT.sun < .1) return; const q = Math.min(LT.len, 1.5) * h * CM() * .55; pushReal(k, x + LT.dir[0] * q, y + LT.dir[1] * q, r, rot, al * Math.min(1, LT.sun * 1.25), 0, 0, 0, 8); }
+const CELLS = {"plants":{"lotus0":[0.0,0.66667,0.20202,0.33333,40,40],"lotus1":[0.20202,0.66667,0.20202,0.33333,40,40],"lotus2":[0.40404,0.66667,0.20202,0.33333,40,40],"lotus3":[0.60606,0.66667,0.20202,0.33333,40,40],"lflow":[0.80808,0.8,0.12121,0.2,24,24],"lhalf":[0.80808,0.6,0.12121,0.2,24,24],"iris0":[0.0,0.0,0.36364,0.6,72,72],"irisP0":[0.36364,0.45,0.09091,0.15,18,18],"irisP1":[0.36364,0.3,0.09091,0.15,18,18],"irisP2":[0.36364,0.15,0.09091,0.15,18,18],"frogS":[0.36364,0.075,0.04545,0.075,9,9],"frogSB":[0.36364,0.0,0.04545,0.075,9,9],"trock":[0.45455,0.3,0.18182,0.3,36,36],"lanternP":[0.45455,0.15,0.09091,0.15,18,18],"irisY0":[0.45455,0.0,0.09091,0.15,18,18],"turtA":[0.63636,0.36667,0.11111,0.23333,22,28],"turtB":[0.63636,0.13333,0.11111,0.23333,22,28],"turtR":[0.74747,0.36667,0.11111,0.23333,22,28],"frogF":[0.74747,0.225,0.08586,0.14167,17,17],"frogFB":[0.74747,0.08333,0.08586,0.14167,17,17],"lpod":[0.74747,0.0,0.05051,0.08333,10,10],"duck0":[0.85859,0.38333,0.13131,0.21667,26,26],"duck1":[0.85859,0.16667,0.13131,0.21667,26,26]},"paddy":{"rice0":[0.0,0.63415,0.30303,0.36585,60,60],"riceA0":[0.30303,0.63415,0.30303,0.36585,60,60],"riceA1":[0.60606,0.63415,0.30303,0.36585,60,60],"bank2":[0.0,0.31707,0.5,0.31707,99,52],"riceS":[0.5,0.47561,0.13131,0.15854,26,26],"riceW":[0.5,0.31707,0.13131,0.15854,26,26],"rice1":[0.63131,0.31707,0.30303,0.31707,60,52],"bank0":[0.0,0.0,0.5,0.31707,99,52],"bank1":[0.5,0.0,0.5,0.31707,99,52]},"english":{"slab2":[0.0,0.5,0.35354,0.5,70,40],"slab0":[0.35354,0.5,0.31313,0.5,62,40],"slab3":[0.66667,0.5,0.27273,0.5,54,40],"slab1":[0.0,0.0,0.24242,0.5,48,40],"irisY1":[0.24242,0.275,0.09091,0.225,18,18],"irisY2":[0.24242,0.05,0.09091,0.225,18,18],"creep0":[0.33333,0.25,0.22222,0.25,44,20],"creep1":[0.33333,0.0,0.22222,0.25,44,20]},"temple":{"moss0":[0.0,0.5,0.46465,0.5,92,56],"moss1":[0.46465,0.5,0.46465,0.5,92,56],"moss2":[0.0,0.0,0.46465,0.5,92,56]},"firefly":{"fern0":[0.0,0.0,0.29293,1.0,58,62],"fern1":[0.29293,0.0,0.29293,1.0,58,62],"sasa":[0.58586,0.0,0.32323,1.0,64,62]}};
 // ───────────────────────────────────────────── sprites on the surface: lily pads, flowers, leaves, food
 const atlas = document.createElement('canvas'); atlas.width = 1024; atlas.height = 3072;
 const CELL = 256, SPR = { padA: [0, 0], padB: [1, 0], padC: [2, 0], lily: [3, 0], lilyW: [0, 1], mapleR: [1, 1], mapleO: [2, 1], mapleY: [3, 1], ginkgo: [0, 2], pellet: [1, 2], bud: [2, 2], flake: [3, 2], drop: [0, 3], petal: [1, 3], mapleG: [2, 3], mapleB: [3, 3], padW: [0, 4], dfly: [1, 4], bird: [2, 4], lotusL: [3, 4], lotusF: [0, 5], iris: [1, 5], irisF: [2, 5], duck: [3, 5], lanternF: [0, 6], glowW: [1, 6], glowF: [2, 6], needle: [3, 6], bamboo: [0, 7], ovalG: [1, 7], ovalO: [2, 7], frogS: [3, 7], frogF: [0, 8], frogSB: [1, 8], frogFB: [2, 8], turtA: [3, 8], turtB: [0, 9], rock: [1, 9], skater: [2, 9], dflyR: [3, 9], toro: [0, 10], glowR: [1, 10], boulder: [2, 10], toroLit: [3, 10] };
@@ -1738,11 +1768,11 @@ function feed(x, y) {
 function placeAnchor() {
   const k = POND.stone ? 'toro' : POND.lotus ? 'lotus' : 'boulder';
   const [x, y] = k === 'lotus' ? (portrait ? [W * .7, H * .7] : [W * .14, H * .36]) : portrait ? [W * .80, H * .27] : [W * .85, H * .3];
-  Object.assign(anchor, { on: !(k === 'boulder' && ownPond() === 'paddy'), k, x, y, r: k === 'lotus' ? 96 * U * (portrait ? 1 : 1.15) : (k === 'toro' ? 20 : 17.5) * CM(), rot: k === 'toro' ? .1 : .5 });
+  Object.assign(anchor, { on: !(k === 'boulder' && ownPond()), k, x, y, r: k === 'lotus' ? 96 * U * (portrait ? 1 : 1.15) : (k === 'toro' ? 20 : 17.5) * CM(), rot: k === 'toro' ? .1 : .5 });
 }
 function placeFloaters() {
   pads.length = 0; leaves.length = 0; placeAnchor();
-  const rng = mulberry32(SEED * 13 + 5), md = Math.min(W, H), lots = POND.pads === 'lots';
+  const rng = mulberry32(SEED * 13 + 5), md = Math.min(W, H), lots = POND.pads === 'lots' && ownPond() !== 'lotus';          // there the lotus takes the room
   { const r2 = mulberry32(SEED * 29 + 11);                       // duckweed first, so it floats under everything else
     if (POND.duck) for (let i = 0, n = portrait ? 7 : 9; i < n; i++) { const r = (34 + r2() * 44) * U, e = r2(), x = i < 3 ? (e < .5 ? W * (.04 + r2() * .1) : W * (.86 + r2() * .1)) : W * (.1 + r2() * .8), y = H * (.08 + r2() * .84); pads.push({ s: 'duck', x, y, hx: x, hy: y, r, rot: r2() * TAU, vx: 0, vy: 0, vr: 0, thin: true, lift: .15, br: 1, sn: .6 }); } }
   const clusters = POND.pads === 'none' ? [] : portrait ? [[W * .10, H * .68], [W * .93, H * .06]] : [[W * .9, H * .82], [W * .1, H * .86]];
@@ -1766,13 +1796,16 @@ function placeFloaters() {
   const r3 = mulberry32(SEED * 31 + 7);
   if (POND.lotus) {                                              // a stand of lotus, its leaves and flowers held above the water
     const [lx, ly] = [anchor.k === 'lotus' ? anchor.x : portrait ? W * .86 : W * .06, anchor.k === 'lotus' ? anchor.y : portrait ? H * .78 : H * .36], first = pads.length;
-    for (let i = 0; i < (portrait ? 4 : 5); i++) { const r = (portrait ? 50 : 62) * U * (.75 + r3() * .5), a = r3() * TAU, d = i ? (r + 24 * U) * (.9 + r3() * .5) : 0, x = lx + Math.cos(a) * d, y = ly + Math.sin(a) * d; pads.push({ s: S === 'winter' ? 'padW' : 'lotusL', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.8, br: 1 }); }
-    if (S === 'summer' || S === 'autumn') for (const k of S === 'summer' ? [1, 3] : [2]) { const on = pads[first + k] || pads[first]; pads.push({ s: 'lotusF', x: on.x, y: on.y, hx: 0, hy: 0, r: on.r * .8, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, on, dx: on.r * .55, dy: -on.r * .5, lift: 3, br: 1.05, sn: .4 }); }
+    for (let i = 0; i < (portrait ? 4 : 5); i++) { const r = (planted() ? 18.5 * CM() : (portrait ? 50 : 62) * U) * (.75 + r3() * .5), a = r3() * TAU, d = i ? (r + (planted() ? 7 * CM() : 24 * U)) * (.9 + r3() * (planted() ? .35 : .5)) : 0, x = lx + Math.cos(a) * d, y = ly + Math.sin(a) * d; pads.push({ s: S === 'winter' ? (planted() ? 'lotusO' : 'padW') : S === 'autumn' && planted() && i % 2 ? 'lotusO' : 'lotusL', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.8, br: 1 }); }
+    if (ownPond() === 'lotus') {                                  // more of them, standing where an edge would be
+      const cm = CM(), more = portrait ? [[.06, .10, 1.1], [.30, .02, .9], [.02, .30, .8], [.97, .47, .95], [.99, .10, .85], [.42, .99, 1.05], [.08, 1.0, .8], [.98, .97, 1.1]] : [[.98, .12, 1.1], [.86, .0, .9], [.99, .40, .9], [.55, .01, .8], [.70, 1.0, 1.05], [.88, .96, 1.1], [.99, .78, .85], [.40, 1.01, .9], [.03, .86, 1.], [.30, .0, .8]];
+      for (const [x, y, q] of more) if (S !== 'winter' || r3() < .6) pads.push({ s: S === 'winter' || S === 'autumn' && r3() < .4 ? 'lotusO' : 'lotusL', x: W * x, y: H * y, hx: W * x, hy: H * y, r: 19 * cm * q * (S === 'winter' ? .8 : 1), rot: r3() * TAU, vx: 0, vy: 0, vr: 0, lift: 1.8, br: 1 });
+    }
+    if (S === 'summer' || S === 'autumn') for (const k of ownPond() === 'lotus' && S === 'summer' ? [1, 3, 5, 10] : S === 'summer' ? [1, 3] : [2]) { const on = pads[first + k] || pads[first]; pads.push({ s: 'lotusF', x: on.x, y: on.y, hx: 0, hy: 0, r: planted() ? 11.5 * CM() * (.85 + r3() * .3) : on.r * .8, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, on, dx: on.r * .55, dy: -on.r * .5, lift: 3, br: 1.05, sn: .4 }); }
   }
   if (POND.iris) {                                               // irises standing in the shallows at the edge: they stay put, and bloom in late spring and summer
     const at = portrait ? [[W * 1.02, H * .44], [W * .28, H * -.02], [W * -.02, H * .9], [W * .62, H * 1.02]] : [[W * .36, H * -.03], [W * 1.02, H * .52], [W * .72, H * 1.03], [W * -.02, H * .62]];
-    if (ownPond() === 'paddy') { const cm = CM(); at.length = 0; at.push([W - 7 * cm, H * .43], [W * .30, 6 * cm], [W - 6 * cm, H * .80]); if (!portrait) at.push([W * .66, 6 * cm]); }          // on the bank, not in the rice
-    for (const [x, y] of at) { const r = (portrait ? 96 : 118) * U * (.85 + r3() * .3); pads.push({ s: S === 'summer' || S === 'spring' ? 'irisF' : 'iris', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, fix: true, lift: 2.6, br: 1, sn: .5 }); }
+    for (const [x, y] of irisAt() || at) { const r = planted() ? 36 * CM() * (.80 + r3() * .28) : (portrait ? 96 : 118) * U * (.85 + r3() * .3); pads.push({ s: S === 'summer' || S === 'spring' ? 'irisF' : 'iris', x, y, hx: x, hy: y, r, rot: r3() * TAU, vx: 0, vy: 0, vr: 0, fix: true, lift: 2.6, br: 1, sn: .5 }); }
   }
   if (anchor.on && anchor.k !== 'lotus') for (const p of pads) {   // nothing floats under the lantern or the boulder: pads and duckweed are moved clear
     if (p.on || p.fix) continue; const dx = p.x - anchor.x, dy = p.y - anchor.y, d = Math.hypot(dx, dy) + 1e-3, m = anchor.r * 1.05 + p.r * .8;
@@ -1789,7 +1822,7 @@ const SLOTS = [[-.24, -.24, -2.3], [.26, .24, -.6]];            // where turtles
 function placeCritters() {
   critters.length = 0; rock.on = false;
   const sc = scene(), rng = mulberry32(SEED * 41 + 3);
-  if (sc.turtles) Object.assign(rock, { on: true, x: portrait ? W * .17 : W * .84, y: portrait ? H * .32 : H * .7, r: (portrait ? 92 : 112) * U, rot: 0 });
+  if (sc.turtles) Object.assign(rock, { on: true, x: portrait ? W * .17 : W * .84, y: portrait ? H * .32 : H * .7, r: planted() ? 21 * CM() : (portrait ? 92 : 112) * U, rot: 0 });
   if (SEASON.k === 'winter') return;                            // frogs, turtles and pond skaters sleep through the winter
   const free = pads.filter(p => FROG_PADS.has(p.s) && !p.on && !p.fix);
   for (let i = 0; i < (sc.frogs || 0); i++) {
@@ -1897,7 +1930,8 @@ function drawCritter(c) {
     const r = c.r * (sit ? 1 : 1.55) * (1 + air * .3);
     pushSprite((sit ? 'frogS' : 'frogF') + c.sk, c.x, c.y, r, c.a + Math.PI / 2, 1 - under * .8, sit ? 1.35 : 1 + air * 2.2 - under * .7, 1 - under * .5, r, 0);
   } else if (c.k === 'turtle') {
-    const key = c.st === 'bask' || Math.sin(c.ph) > 0 ? 'turtA' : 'turtB', top = c.st === 'bask' || c.st === 'slide';
+    const key = c.st === 'bask' && planted() ? 'turtR' : c.st === 'bask' || Math.sin(c.ph) > 0 ? 'turtA' : 'turtB', top = c.st === 'bask' || c.st === 'slide';
+    if (planted() && top) shade(key, c.x, c.y, c.r * 1.55 * .62, c.a + Math.PI / 2, 3, .45);
     pushSprite(key, c.x, c.y, c.r, c.a + Math.PI / 2, 1 - c.z * .62, top ? 1.5 - c.z : 1 - c.z * .7, 1 - c.z * .5, c.r, 0);
   } else pushSprite('skater', c.x, c.y, c.r, c.a + Math.PI / 2, 1, 1, 1, c.r, 0);
 }
@@ -1942,8 +1976,9 @@ function updateFloaters(dt) {
     const [gx, gy] = gradAt(l.x, l.y), m = 60 * U;
     l.vx += -gx * 2200 * U * dt; l.vy += -gy * 2200 * U * dt;
     if (l.x < m) l.vx += (m - l.x) * 1.5 * dt; if (l.x > W - m) l.vx -= (l.x - W + m) * 1.5 * dt; if (l.y < m) l.vy += (m - l.y) * 1.5 * dt; if (l.y > H - m) l.vy -= (l.y - H + m) * 1.5 * dt;
-    for (const p of pads) { if (p.on || p.thin) continue; const dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) + 1e-3, R = p.r * .95 + 20 * U; if (d < R) { l.vx += dx / d * (R - d) * 2 * dt; l.vy += dy / d * (R - d) * 2 * dt; } }
-    for (const o of lanterns) { if (o === l) continue; const dx = l.x - o.x, dy = l.y - o.y, d = Math.hypot(dx, dy) + 1e-3, R = 70 * U; if (d < R) { l.vx += dx / d * (R - d) * dt; l.vy += dy / d * (R - d) * dt; } }
+    if (anchor.on) { const dx = l.x - anchor.x, dy = l.y - anchor.y, d = Math.hypot(dx, dy) + 1e-3, R = anchor.r + (planted() ? 11 * CM() : 24 * U); if (d < R) { l.vx += dx / d * (R - d) * 3 * dt; l.vy += dy / d * (R - d) * 3 * dt; } }          // they go round the stone lantern
+    for (const p of pads) { if (p.on || p.thin) continue; const dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) + 1e-3, R = p.r * .95 + (planted() ? 9 * CM() : 20 * U); if (d < R) { l.vx += dx / d * (R - d) * 2 * dt; l.vy += dy / d * (R - d) * 2 * dt; } }
+    for (const o of lanterns) { if (o === l) continue; const dx = l.x - o.x, dy = l.y - o.y, d = Math.hypot(dx, dy) + 1e-3, R = planted() ? 26 * CM() : 70 * U; if (d < R) { l.vx += dx / d * (R - d) * dt; l.vy += dy / d * (R - d) * dt; } }
     l.vx *= Math.exp(-dt * 1.1); l.vy *= Math.exp(-dt * 1.1);
     const z = 1 - iceAt(l.x, l.y); l.x += (l.vx + cx * .7) * dt * z; l.y += (l.vy + cy * .7) * dt * z; l.rot += Math.sin(now * .2 + l.ph) * dt * .05 * z;
     l.fl = .86 + .08 * Math.sin(now * 9.1 + l.ph) + .06 * Math.sin(now * 5.3 + l.ph * 2);
@@ -2082,7 +2117,7 @@ const NZ = `vec3 nzOf(sampler2D s, vec2 uv){ return vec3(texture(s, vec2(uv.x, u
 const FS_BEDSPR = `#version 300 es
 precision highp float; in vec2 vT; in vec4 vC; uniform sampler2D uReal, uRealN, uEdge, uEdgeN; uniform float uWhich; out vec4 o; ${NZ}
 void main(){ bool ed = vT.x > 5.5; vec2 uv = vec2(vT.x - (ed ? 6. : 2.), fract(vT.y)); vec4 t = ed ? texture(uEdge, uv) : texture(uReal, uv); vec3 n = ed ? nzOf(uEdgeN, uv) : nzOf(uRealN, uv); if (ed) t *= smoothstep(.05, .22, n.b); bool wd = vT.y > 9.5 && vT.y < 10.5; if (wd && uWhich > .5) discard;          // plants lie in the picture of the bottom, not in its depth
-  if (t.a < .004) discard; if (uWhich < .5) { o = t; if (wd) o.rgb *= vec3(.50, .44, .42); if (ed) { float l = dot(o.rgb, vec3(.3, .6, .1)); o.rgb = mix(vec3(l) * vec3(1.15, 1., .78), o.rgb, .35) * .85; } return; }
+  if (t.a < .004) discard; if (uWhich < .5) { o = t; if (wd) o.rgb *= vec3(.50, .44, .42); if (ed) { float l = dot(o.rgb, vec3(.3, .6, .1)); o.rgb = mix(vec3(l) * vec3(1.15, 1., .78), o.rgb, .35) * (vT.y > 10.5 ? .40 : .85); } return; }
   vec2 a = normalize(vec2(dFdx(uv.x), -dFdy(uv.x))), m = n.rg * 2. - 1.; vec2 w = a * m.x + vec2(a.y, -a.x) * m.y; o = vec4(vec3(w * vec2(1., -1.) * .5 + .5, wd ? .42 : clamp((.28 - n.b) * 50. / 60., 0., 1.)) * t.a, t.a); }`;
 // ── the water: how steep it stands everywhere. Red and green the slow swell, blue and alpha what fingers, koi and rain stir up
 const FS_SURF = `#version 300 es
@@ -2206,14 +2241,15 @@ void main(){
   if (vT.x > 1.5) {                                                // a rendered thing. The whole part of vT.y says what it is made of
     float mt = floor(vT.y); int sh = vT.x > 5.5 ? 2 : vT.x > 3.5 ? 1 : 0; vec2 uv = vec2(vT.x - 2. - 2. * float(sh), vT.y - mt); vec4 t = sh == 0 ? mix(texture(uReal0, uv), texture(uReal, uv), uFadeS) : sh == 1 ? texture(uPlant, uv) * uFadeO.x : texture(uEdge, uv) * uFadeO.y; vec3 m = sh == 0 ? nzOf(uRealN, uv) : sh == 1 ? nzOf(uPlantN, uv) : nzOf(uEdgeN, uv);
     if (mt > 8.5 && mt < 11.5) t *= smoothstep(.277, .291, m.b);               // a stone at the edge: only what stands out of the water. Its foot lies in the bottom's picture
-    if (uShadow > .5) { o = vec4(t.a * vC.x * .75); return; } if (t.a < .003) discard;
+    if (uShadow > .5) { o = vC.z < .01 ? vec4(0.) : vec4(t.a * vC.x * .75); return; } if (t.a < .003) discard; if (vC.z < .01) { o = vec4(0., 0., 0., t.a * vC.x); return; }
     vec2 a = normalize(vec2(dFdx(uv.x), -dFdy(uv.x))), q = m.rg * 2. - 1.; vec3 N = vec3(a * q.x + vec2(a.y, -a.x) * q.y, 0.); N.z = sqrt(max(.02, 1. - dot(N.xy, N.xy)));
     vec3 c = t.rgb, k = vec3(1.); float gl = 0.; if (mt < .5) k = vec3(.88, .88, .86);
-    if (mt > 12.5) { gl = .16; c *= vec3(1.12, .90, .70); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.9, 1.40, .78), uDry); } else if (mt > 11.5) gl = .20; else if (mt > 10.5) { gl = .10 * smoothstep(.36, .28, m.b); float gr = smoothstep(.02, .16, (c.g - c.r) / max(c.g, .02)); c = mix(c, c * vec3(1.10, 1.02, .96), gr); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.75, 1.38, .80), gr * uDry); c = mix(c, vec3(.34, .25, .13) * t.a, smoothstep(.30, .55, min(c.r, c.b)) * smoothstep(.3, .8, uDry)); } else if (mt < .5 || mt > 8.5) { gl = mt > 8.5 ? .22 * smoothstep(.36, .28, m.b) : .04; } else if (mt < 1.5) { gl = .30; k = uPadC; } else if (mt < 2.5) k = mix(vec3(.46, .070, .040), vec3(.74, .27, .10), .15 + .85 * vn(uv * 120.)); else if (mt < 3.5) k = mix(vec3(.70, .22, .06), vec3(.86, .46, .14), vn(uv * 120.)); else if (mt < 4.5) k = mix(vec3(.74, .44, .10), vec3(.86, .68, .24), vn(uv * 120.)); else if (mt < 5.5) k = vec3(.33, .50, .14); else if (mt < 6.5) k = vec3(.44, .27, .15); else if (mt < 7.5) k = vec3(1.02, .80, .52); else if (mt > 8.5 && mt < 10.5) k = vec3(1.30, 1.27, 1.22);
+    if (mt > 13.5) gl = 0.; else if (mt > 12.5) { gl = .16; c *= vec3(1.12, .90, .70); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.9, 1.40, .78), uDry); } else if (mt > 11.5) gl = .34; else if (mt > 10.5) { gl = .025; float gr = smoothstep(.02, .16, (c.g - c.r) / max(c.g, .02)); c = mix(c, c * vec3(1.10, 1.02, .96), gr); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(1.75, 1.38, .80), gr * uDry); c = mix(c, vec3(.34, .25, .13) * t.a, smoothstep(.30, .55, min(c.r, c.b)) * smoothstep(.3, .8, uDry)); } else if (mt < .5 || mt > 8.5) { gl = mt > 8.5 ? .22 * smoothstep(.36, .28, m.b) : .04; } else if (mt < 1.5) { gl = .30; k = uPadC; } else if (mt < 2.5) k = mix(vec3(.46, .070, .040), vec3(.74, .27, .10), .15 + .85 * vn(uv * 120.)); else if (mt < 3.5) k = mix(vec3(.70, .22, .06), vec3(.86, .46, .14), vn(uv * 120.)); else if (mt < 4.5) k = mix(vec3(.74, .44, .10), vec3(.86, .68, .24), vn(uv * 120.)); else if (mt < 5.5) k = vec3(.33, .50, .14); else if (mt < 6.5) k = vec3(.44, .27, .15); else if (mt < 7.5) k = vec3(1.02, .80, .52); else if (mt > 8.5 && mt < 10.5) k = vec3(1.30, 1.27, 1.22);
     if (mt > 1.5 && mt < 6.5) { gl = .10; float ve = smoothstep(.62, .90, c.g / max(t.a, .01)); c = mix(c * .92, t.a * vec3(1.25, 1.35, 1.2), .30 * ve); }
-    N = normalize(mix(vec3(0., 0., 1.), N, smoothstep(.75, 1., t.a))); float d = max(dot(N, uLd), 0.) / max(uLd.z, .35), day = 1. - uNight; c *= k; c = mix(c, vec3(.93, .95, .98) * t.a, min(1., uSnow * 1.15) * .90 * vC.w * smoothstep(.45, .85, N.z) * smoothstep(1. - uSnow * 1.1, 1.25 - uSnow * .8, .60 * vn(uv * 46.) + .40 * vn(uv * 150.) + .12));
+    N = normalize(mix(vec3(0., 0., 1.), N, smoothstep(.75, 1., t.a))); float d = max(dot(N, uLd), 0.) / max(uLd.z, .35), day = 1. - uNight; c *= k; c = mix(c, vec3(.93, .95, .98) * t.a, min(1., uSnow * 1.15) * .90 * max(vC.w, 0.) * smoothstep(.45, .85, N.z) * smoothstep(1. - uSnow * 1.1, 1.25 - uSnow * .8, .60 * vn(uv * 46.) + .40 * vn(uv * 150.) + .12));
     vec2 ld = vP - uLan.xy; float lan = uNight * exp(-dot(ld, ld) / (uLan.z * uLan.z)); if (vC.y > 2.) lan *= .14;
     vec3 lit = c * (uLight * uTint * mix(1., .40 + .56 * min(d, 1.45), .35 + .65 * day) + vec3(1., .62, .3) * lan * 1.2 + lamps(vP) * 1.2 + uFlash) * vC.z;
+    if (mt > 13.5) { float g = max(0., -vC.w); lit = c * uLight * uTint * vC.z; lit += c * vec3(1.18, .74, .38) * g * (.62 + .5 * dot(c, vec3(.33))); }          // paper lit from inside: warm, and its grain stays
     float nh = max(dot(N, normalize(uLd + vec3(0., 0., 1.))), 0.); lit += (pow(nh, 14.) * .22 + pow(nh, 90.) * .55) * gl * uLight * uTint * t.a * (1. - .7 * uSnow);
     if (t.a > .004) lit = grade(lit / t.a) * t.a; o = vec4(lit, t.a) * vC.x; return;
   }
@@ -2322,7 +2358,8 @@ function uploadReal() {
 function uploadOwn() {
   if (!T.none) { const c = document.createElement('canvas'); c.width = c.height = 1; T.none = texOf(c, true, false, false); }
   const e = edgeOf();
-  for (const k of e ? ['plants', e] : []) {
+  for (const k of [planted() && 'plants', e && EDGES[e] && e]) {
+    if (!k) continue;
     const s = SHEETS[k], i = s.slot; if (s.state !== 2 || own.up[i] === k) continue;
     for (const n of ['own' + i, 'own' + i + 'n']) if (T[n]) gl.deleteTexture(T[n]);
     T['own' + i] = texOf(s.c, true); T['own' + i + 'n'] = texOf(s.n, false); own.up[i] = k; own.fade[i] = 0; bedDirty = true;
@@ -2462,10 +2499,12 @@ function koiGL(g, k, w, h, s, L, x0, cy, t, bare, live) {
 let nSprV = 0;
 function pushSprite(key, x, y, r, rot, alpha, lift, bright, ry = r, snow = 0) {
   const R = THINGS.ok && RSPR[key]; if (R) { pushReal(R[0], x, y, r * R[1], rot, alpha, lift, bright, snow, R[2]); return; }
-  const O = ownPond() && SHEETS.plants.state !== 3 && PLANTED[key];
-  if (O) {                                                        // the rendered plant or frog; while it is on its way, nothing
-    pushReal(key === 'duck' && (r * 10 | 0) % 2 ? 'duck1' : O[0], x, y, r * O[1], rot, alpha, lift, bright, snow, O[2]);
-    if (key === 'irisF') for (const [a, d, q] of [[.4, .24, .25], [2.7, .30, .23], [4.6, .20, .24]]) pushReal('irisP', x + Math.cos(rot + a) * d * r, y + Math.sin(rot + a) * d * r, r * q, rot * 3 + a, alpha, lift + .4, 1.08, snow, 8);
+  const O = planted() && PLANTED[key];
+  if (O) {                                                        // the rendered plant, animal or lantern; while it is on its way, nothing
+    const n = r * 10 | 0, cell = key === 'duck' ? 'duck' + n % 2 : key === 'lotusL' ? 'lotus' + n % 3 : key === 'lotusF' ? n % 5 ? 'lflow' : 'lhalf' : O[0], q = key === 'lanternF' ? 8.8 * CM() : r * O[1] * (key[0] === 't' ? 1.55 : 1);
+    if (key[0] === 'l' && key !== 'lanternF' || key[0] === 'i') shade(cell, x, y, q, rot, key === 'lotusF' ? 8 : key[0] === 'i' ? 5 : 11, key[0] === 'i' ? .35 : .30);
+    const dead = key === 'lotusO' && SEASON.k === 'winter'; pushReal(cell, x, y, q, rot, alpha, lift, dead ? .66 : bright, snow, dead ? 13 : O[2]);
+    if (key === 'irisF') irisFlowers(x, y, r, rot, alpha, lift, snow);
     return;
   }
   if (nSprV + 6 > sprData.length / SPR_STRIDE) return;
@@ -2492,7 +2531,7 @@ function pondLamps() {
   return [n, ns];
 }
 function buildSprites() {
-  nSprV = 0;
+  nSprV = 0; LT = light();
   // shadows only: the heron overhead, and the dragonflies
   if (heron.on) { const fl = Math.sin(heron.t * 5.5); pushSprite('bird', heron.sx, heron.sy, 135 * U, heron.a, 1.6 * Math.min(1, heron.t * 2), 0, 1, 135 * U * (.8 + .2 * fl)); }
   for (const d of dflies) pushSprite(d.red ? 'dflyR' : 'dfly', d.x, d.y, (d.red ? 24 : 30) * U, d.a + Math.PI / 2, .5, 1.6, 1);
@@ -2503,7 +2542,7 @@ function buildSprites() {
   const late = ownPond() ? p => p.fix || p.on && p.on.fix : () => false, padOf = p => { const hh = hAt(p.x, p.y), r = p.r * (1 + hh * .025); pushSprite(p.s, p.x, p.y, r, p.rot, 1, p.lift ?? (p.on ? 1.3 : 1), p.br ?? (p.on ? 1.05 : .95), r, p.sn ?? (p.on ? .5 : 1)); };
   for (const p of pads) if (!late(p)) padOf(p);
   if (THINGS.ok) for (const q of rim) pushReal(q.k, q.x, q.y, q.r, q.rot, 1, .85, 1, 1, q.mt || 9);          // what stands out of the water of the stones at the edge
-  for (const q of stand) pushReal(q.k, q.x, q.y, q.r, q.rot + (.012 + WX.v.wind * .05) * Math.sin(now * (1.1 + WX.v.wind * 1.6) + q.ph + q.y * .01), 1, 1.5, q.k < 'riceA' ? .92 : 1, .8, 8);          // the rice, moving a little in the wind
+  for (const q of stand) { const ro = q.rot + (q.mt === 8 || q.k[0] !== 'c' ? (.012 + WX.v.wind * .05) * Math.sin(now * (1.1 + WX.v.wind * 1.6) + q.ph + q.y * .01) : 0); shade(q.k, q.x, q.y, q.r, ro, q.h, .34); pushReal(q.k, q.x, q.y, q.r, ro, 1, 1.5, q.k < 'riceA' && q.k > 'r' ? .96 : 1, .8, q.mt); }          // rice, ferns, bamboo grass, moving a little in the wind
   for (const p of pads) if (late(p)) padOf(p);                    // irises stand on the bank, not under it
   if (rock.on) pushSprite('rock', rock.x, rock.y, rock.r, rock.rot, 1, 1.15, 1, rock.r, 1);
   if (anchor.on && anchor.k !== 'lotus') pushSprite(anchor.k, anchor.x, anchor.y, anchor.r, anchor.rot, 1, anchor.k === 'toro' ? 2.4 : 1.2, 1 + WX.v.night * .8, anchor.r, anchor.k === 'toro' ? .9 : .7);
@@ -2524,7 +2563,7 @@ function buildSprites() {
 }
 const PADC = { spring: [1.08, 1.06, .82], summer: [1, 1, 1], autumn: [1.04, 1.0, .82], winter: [.94, .84, .64] };
 function sprTex(L) {                                              // what the rendered things need, beside the old sheet
-  const u = P.spr.u; [[T.real, u.uReal], [T.real0, u.uReal0], [T.realN, u.uRealN]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE4 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, 4 + i); }); [T.own0, T.own0n, T.own1, T.own1n].forEach((t, i) => { gl.activeTexture(gl.TEXTURE7 + i); gl.bindTexture(gl.TEXTURE_2D, t || T.none); gl.uniform1i([u.uPlant, u.uPlantN, u.uEdge, u.uEdgeN][i], 7 + i); }); gl.uniform2f(u.uFadeO, own.fade[0], own.fade[1]); gl.uniform1f(u.uDry, { spring: .10, summer: 0, autumn: .10, winter: .88 }[SEASON.k]); gl.uniform1f(u.uFadeS, THINGS.fade); gl.uniform3fv(u.uLd, L.sunL); gl.uniform3fv(u.uPadC, PADC[SEASON.k]); gl.activeTexture(gl.TEXTURE0);
+  const u = P.spr.u; [[T.real, u.uReal], [T.real0, u.uReal0], [T.realN, u.uRealN]].forEach(([t, at], i) => { gl.activeTexture(gl.TEXTURE4 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(at, 4 + i); }); [T.own0, T.own0n, T.own1, T.own1n].forEach((t, i) => { gl.activeTexture(gl.TEXTURE7 + i); gl.bindTexture(gl.TEXTURE_2D, t || T.none); gl.uniform1i([u.uPlant, u.uPlantN, u.uEdge, u.uEdgeN][i], 7 + i); }); gl.uniform2f(u.uFadeO, own.fade[0], own.fade[1]); gl.uniform1f(u.uDry, { spring: .10, summer: 0, autumn: .10, winter: ownPond() === 'temple' ? .10 : .88 }[SEASON.k]); gl.uniform1f(u.uFadeS, THINGS.fade); gl.uniform3fv(u.uLd, L.sunL); gl.uniform3fv(u.uPadC, PADC[SEASON.k]); gl.activeTexture(gl.TEXTURE0);
 }
 function render() {
   const cw = canvas.width, ch = canvas.height; uploadMap();
@@ -2617,7 +2656,8 @@ function light() {
   const ta = Math.max(alt, 3) * Math.PI / 180, len = clamp(.9 / Math.tan(ta), .55, 2.6), sa = clamp(alt, 8, 55) * Math.PI / 180, dir = [-WX.sunV[0], -WX.sunV[1]];
   const lan = !(anchor.on && anchor.k === 'toro') ? [W * 9, H * 9, 1] : [anchor.x + anchor.r * .15, anchor.y + anchor.r * .25, md * (portrait ? .3 : .22) + 24 * U];   // the stone lantern, lit at night, on screen
   const ws = .25 + v.wind;
-  return { sun, amb, sky, glint, tint, lan, dir, len, sunL: [WX.sunV[0] * Math.cos(sa), WX.sunV[1] * Math.cos(sa), Math.sin(sa)], can: tree().can[SEASON.k], wind: [Math.cos(WX.windA) * ws, Math.sin(WX.windA) * ws], spr: (.92 * (day * (1 - .3 * v.rain) * (1 - .2 * oc)) + v.night * .3), air: .55 + .45 * day };
+  const mo = v.night * (ownPond() && !(anchor.on && anchor.k === 'toro') ? 1 : 0);          // no lantern: the moon has to do
+  return { sun: sun * (1 + mo * .5), amb: amb * (1 + mo * .85), sky, glint, tint, lan, dir, len, sunL: [WX.sunV[0] * Math.cos(sa), WX.sunV[1] * Math.cos(sa), Math.sin(sa)], can: tree().can[SEASON.k], wind: [Math.cos(WX.windA) * ws, Math.sin(WX.windA) * ws], spr: (.92 * (day * (1 - .3 * v.rain) * (1 - .2 * oc)) + v.night * (.3 + mo * .22)), air: .55 + .45 * day };
 }
 // no WebGL 2: the bottom, flat koi and the floating things, drawn in 2D
 function render2D() {
@@ -3539,7 +3579,7 @@ const POND_ROWS = [
 $('#pRows').innerHTML = POND_ROWS.map(([k, lab, opts, tog]) => `<div class="row chips${tog ? ' tog' : ''}" data-k="${k}"><span class="lab">${lab}</span>${tog ? opts.map(([v, n]) => `<button class="tb" data-v="${v}" aria-pressed="false"><i></i>${n}</button>`).join('') : `<span class="seg">${opts.map(([v, n]) => `<button class="tb" data-v="${v}" aria-pressed="false">${n}</button>`).join('')}</span>`}</div>`).join('');
 function syncPondUI() { for (const b of pondEl.querySelectorAll('#pRows .tb')) { const k = b.closest('.row').dataset.k, v = b.dataset.v; b.setAttribute('aria-pressed', String(k === 'plants' || k === 'lamps' ? !!POND[v] : POND[k] === v)); } }
 function savePond() { if (CLEAN && !params.has('mine')) return; try { localStorage.setItem(POND_KEY, JSON.stringify(POND)); } catch (e) {} }
-function setLanterns() { lanterns.length = 0; if (!POND.floating) return; const r = mulberry32(SEED * 3 + 1); for (let i = 0, n = portrait ? 4 : 5; i < n; i++) lanterns.push({ x: W * (.2 + r() * .6), y: H * (.18 + r() * .64), vx: 0, vy: 0, rot: r() * TAU, ph: r() * TAU, fl: 1 }); }
+function setLanterns() { lanterns.length = 0; if (!POND.floating) return; const r = mulberry32(SEED * 3 + 1); for (let i = 0, n = portrait ? 4 : 5; i < n; i++) lanterns.push({ x: W * (portrait ? [.26, .64, .30, .72][i] : .16 + i * .17) + (r() - .5) * W * .08, y: H * (portrait ? [.22, .50, .60, .82][i] : [.30, .66, .40, .72, .60][i]) + (r() - .5) * H * .06, vx: 0, vy: 0, rot: r() * TAU, ph: r() * TAU, fl: 1 }); }
 const SIGN = { cherry: ['spring', 'Cherry blossom falls in spring'], ginkgo: ['autumn', 'Ginkgo turns gold in the fall'], maple: ['autumn', 'Maple turns red in the fall'] };
 function applyPond(k, quiet) {
   if (k === 'weed' || k === 'bed' || k === '*') { if (glOK) { bedDirty = true; wantBed(BEDS[POND.bed] ? POND.bed : 'pebbles'); } else bakeFloor(); }
