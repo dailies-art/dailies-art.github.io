@@ -1263,10 +1263,10 @@ function camPrep() {
   [M00, M01, M02, M10, M11, M12, M20, M21, M22] = mul(c, mul(b, a));
   K0 = VIEW.sc * cam.zoom * LIFT.k; OX = W / 2 + (VIEW.cx - W / 2) * LIFT.k + cam.px - LIFT.x; OY = VIEW.cy + cam.py - LIFT.y;
 }
-const LIFT = { y: 0, x: 0, k: 1, n: 0, to: [0, 0, 1] };          // while the title card is there the web takes the room the words leave: above them, or beside them on a wide screen
+const LIFT = { y: 0, x: 0, k: 1, n: 0, to: [0, 0, 1], w: 0, wy: 0 };          // while the title card is there the web takes the room the words leave: above them, or beside them on a wide screen
 function liftTo() {
-  const e = $('#title'); if (started || CLEAN || !PLACE || PLACE.look !== 'garden' || !e) return [0, 0, 1];
-  if (!portrait) return [0, W > 860 ? -W * .11 : 0, 1]; const top = 70, room = e.getBoundingClientRect().top - FYo - top - 6, h = 2.52 * R * VIEW.sc, k = clamp(room / h, .3, 1); return [VIEW.cy - 1.28 * R * VIEW.sc * k - top - Math.max(0, room - h * k) * .3, 0, k];
+  const e = $('#title'); LIFT.on = 0; if (started || CLEAN || !PLACE || PLACE.look !== 'garden' || !e) return [0, 0, 1];
+  if (!portrait) return [0, W > 860 ? -W * .11 : 0, 1]; const tt = e.getBoundingClientRect().top - FYo; LIFT.on = 1; LIFT.wy = tt; const top = 70, room = tt - top - 6, h = 2.52 * R * VIEW.sc, k = clamp(room / h, .3, 1); return [VIEW.cy - 1.28 * R * VIEW.sc * k - top - Math.max(0, room - h * k) * .3, 0, k];
 }
 const PO = [0, 0, 0, 0];
 function proj(x, y, z, o = PO) { const cx = M00 * x + M01 * y + M02 * z, cy = M10 * x + M11 * y + M12 * z, cz = M20 * x + M21 * y + M22 * z, k = K0 * D / (D + cz); o[0] = OX + cx * k; o[1] = OY + cy * k; o[2] = cz; o[3] = k; return o; }
@@ -1297,7 +1297,7 @@ const camHome = () => Math.abs(cam.yaw) < .01 && Math.abs(cam.pitch) < .01 && Ma
 const camT = { on: false };
 function resetView() { camT.on = true; updReset(true); }
 function camStep(dt) {
-  { if (started || !(LIFT.n++ % 12)) LIFT.to = liftTo(); const q = started ? 1 - Math.exp(-dt * 2.4) : 1, [ty, tx, tk] = LIFT.to; LIFT.y += (ty - LIFT.y) * q; LIFT.x += (tx - LIFT.x) * q; LIFT.k += (tk - LIFT.k) * q; if (started && Math.abs(LIFT.y) + Math.abs(LIFT.x) + Math.abs(1 - LIFT.k) * 100 < .4) { LIFT.y = LIFT.x = 0; LIFT.k = 1; } }
+  { if (started || !(LIFT.n++ % 12)) LIFT.to = liftTo(); const q = started ? 1 - Math.exp(-dt * 2.4) : 1, [ty, tx, tk] = LIFT.to; LIFT.y += (ty - LIFT.y) * q; LIFT.x += (tx - LIFT.x) * q; LIFT.k += (tk - LIFT.k) * q; LIFT.w += (LIFT.on - LIFT.w) * q; if (LIFT.w < .004) LIFT.w = 0; if (started && Math.abs(LIFT.y) + Math.abs(LIFT.x) + Math.abs(1 - LIFT.k) * 100 < .4) { LIFT.y = LIFT.x = 0; LIFT.k = 1; } }
   if (!camT.on) return; const k = 1 - Math.exp(-dt * 6);
   cam.yaw = lerp(cam.yaw, 0, k); cam.pitch = lerp(cam.pitch, 0, k); cam.roll = lerp(cam.roll, 0, k); cam.zoom = lerp(cam.zoom, 1, k); cam.px = lerp(cam.px, 0, k); cam.py = lerp(cam.py, 0, k);
   if (camHome()) { cam.yaw = cam.pitch = cam.roll = cam.px = cam.py = 0; cam.zoom = 1; camT.on = false; }
@@ -2213,7 +2213,7 @@ const realOn = () => RG.ok && !RG.lost && PLACE && PLACE.look === 'garden';
   const VSF = `#version 300 es
 void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
   const LIGHT = `
-uniform sampler2D uG, uGd; uniform vec2 uLod; uniform vec2 uRes; uniform vec4 uFit; uniform float uNight, uDay, uMoon, uDpr;
+uniform sampler2D uG, uGd; uniform vec2 uLod; uniform vec2 uRes; uniform vec4 uFit; uniform float uNight, uDay, uMoon, uDpr; uniform vec2 uWords; float behind(float y){ return 1. - uWords.y * .94 * smoothstep(uWords.x - 26., uWords.x + 34., y); }
 vec3 garden(vec2 sp, float lod){ vec2 q = (sp - uFit.xy) / uFit.zw; q = clamp(q, .002, .998); float l0 = max(0., lod + uLod.x); vec3 c = textureLod(uG, q, l0).rgb; c *= c;
   vec3 day = c * vec3(1.15, 1.25, .95) * 1.7 + vec3(.05, .075, .04); if (uLod.y > .5 && uDay > .001) { day = textureLod(uGd, q, l0).rgb; day *= day * .82; } c = mix(c, day, uDay); float l = dot(c, vec3(.3, .5, .2)); c = mix(c, vec3(.018, .032, .070) * (.5 + 9. * l) * (1. + 1.4 * uMoon), uNight * .88); return c; }
 vec3 show(vec3 c){ return sqrt(max(c, 0.)); }`;
@@ -2267,7 +2267,7 @@ void main(){ float r2 = dot(vQ, vQ), px = vS.z; if (r2 > (1. + 1. / px) * (1. + 
   vec3 c = garden(at, 2.5) * 1.55; float big = smoothstep(1.6, 4.2, px); c *= mix(1., 1. - .72 * smoothstep(.62, .97, r), big);
   float glow = smoothstep(.62, .0, length(vQ - vec2(.10, -.50))) * .55, spec = smoothstep(.20, .04, length(vQ - vec2(-.34, .30 - .72))); float rim = smoothstep(.80, .96, r) * (.35 + .65 * smoothstep(.2, -1., vQ.y));
   vec3 li = mix(vec3(1., .96, .94), vec3(.62, .72, 1.) * (.25 + .9 * uMoon), uNight); c += li * (spec * 1.5 + rim * .55 * big + glow * .25 * big); c = mix(vec3(.52, .47, .49) * li + garden(at, 4.) * .9, c, big);
-  float a = cov * vA; o = vec4(show(min(c, 1.6)) * a, a); }`;
+  float a = cov * vA * behind(vS.y); o = vec4(show(min(c, 1.6)) * a, a); }`;
   // the two stems the web hangs between
   const VSS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aP; ${VIEWS}
@@ -2275,7 +2275,7 @@ out vec2 vQ; out vec3 vS; void main(){ float t = float(gl_VertexID / 2) / 90., s
   vec3 s = see(vec3(x, y, .15)), s1 = see(vec3(aP.x + sin((y + .3) * .1 + aP.z) * .7, y + .3, .15)); vec2 u = normalize(s1.xy - s.xy), nn = vec2(u.y, -u.x); float px = max(r * s.z, .8); vQ = vec2(sd * (px + 1.) / px, y); vS = vec3(s.xy, px); gl_Position = clip(s.xy + nn * sd * (px + 1.)); }`;
   const FSS = `#version 300 es
 precision highp float; ${LIGHT} in vec2 vQ; in vec3 vS; out vec4 o; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
-void main(){ float x = vQ.x, a = clamp((1. - abs(x)) * vS.z * uDpr + .5, 0., 1.); if (a <= 0.) discard; float z = sqrt(max(0., 1. - x * x)), n = vn(vec2(x * 3. + 7., vQ.y * 1.3)), n2 = vn(vec2(x * 9., vQ.y * 14.)), sp = smoothstep(.80, .86, vn(vec2(x * 3.5 + 3., vQ.y * 4.5)));
+void main(){ float x = vQ.x, a = clamp((1. - abs(x)) * vS.z * uDpr + .5, 0., 1.) * behind(vS.y); if (a <= 0.) discard; float z = sqrt(max(0., 1. - x * x)), n = vn(vec2(x * 3. + 7., vQ.y * 1.3)), n2 = vn(vec2(x * 9., vQ.y * 14.)), sp = smoothstep(.80, .86, vn(vec2(x * 3.5 + 3., vQ.y * 4.5)));
   vec3 b = mix(vec3(.035, .062, .030), vec3(.10, .115, .050), n) * (.8 + .4 * n2); b = mix(b, vec3(.022, .018, .014), sp * .8);
   vec2 sc = uRes / uDpr; vec3 l = garden(vec2(vS.x - sc.x * .3, vS.y - sc.y * .2), 4.) * (.25 + .75 * max(0., -x * .8 + z * .4)) + garden(vec2(vS.x + sc.x * .35, vS.y + sc.y * .1), 4.) * max(0., x * .9 + .1) + vec3(.10, .12, .16) * z * (1. - uNight * .8);
   float edge = pow(1. - z, 2.5); vec3 c = b * (l * 7. + .35 * uDay) + garden(vS.xy, 4.) * edge * .55; o = vec4(show(c) * a, a); }`;
@@ -2345,12 +2345,12 @@ void main(){ float x = vQ.x, a = clamp((1. - abs(x)) * vS.z * uDpr + .5, 0., 1.)
     const pf = BLD.y ? 1 - clamp(BLD.spokes.size / Math.max(4, RADS.length * .5), 0, 1) : 0; for (let i = 0; i < 3; i++) { const o = (NS + i) * 4; ST[o] = pf > .02 && (i < 2 ? BLD.y > 0 : BLD.y > .667) ? 1 : 0; ST[o + 1] = glint(AGE[NS + i]); ST[o + 2] = ST[o + 3] = 0; }
     { const o = (NS + 3) * 4; ST[o] = RG.drag ? 1 : 0; ST[o + 1] = ST[o + 2] = ST[o + 3] = 0; }
     g.bindBuffer(g.ARRAY_BUFFER, RG.B.td); g.bufferSubData(g.ARRAY_BUFFER, 0, ST, 0, (NS + 4) * 4); const TD = RG.seeds; for (let s = 0; s < NS; s++) ST[s * 4 + 3] = TD[s]; g.bindTexture(g.TEXTURE_2D, RG.T.s); g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, 64, Math.ceil((NS + 4) / 64), g.RGBA, g.FLOAT, ST);
-    const fit = RG.fit(), day = clamp((SKY.sunDeg - 2) / 14, 0, 1), M = [M00, M10, M20, M01, M11, M21, M02, M12, M22], use = p => { g.useProgram(p); const u = p.u; g.uniform1i(u.uG, 0); g.uniform1i(u.uN, 1); g.uniform1i(u.uD, 2); g.uniform1i(u.uGd, 5); g.uniform2f(u.uLod, RG.lodb, RG.dayIn ? 1 : 0); g.uniform2f(u.uRes, cw, ch); g.uniform4fv(u.uFit, fit); g.uniform1f(u.uNight, clamp((-5 - SKY.sunDeg) / 7, 0, 1)); g.uniform1f(u.uDay, day); g.uniform1f(u.uMoon, SKY.moon); g.uniform1f(u.uDpr, DPR); g.uniform1f(u.uDpr2, DPR); g.uniformMatrix3fv(u.uM, false, M); g.uniform4f(u.uV, K0, D, OX, OY); g.uniform2f(u.uWH, W, H); g.uniform1f(u.uDew, RG.dew); return u; };
+    const fit = RG.fit(), day = clamp((SKY.sunDeg - 2) / 14, 0, 1), M = [M00, M10, M20, M01, M11, M21, M02, M12, M22], use = p => { g.useProgram(p); const u = p.u; g.uniform1i(u.uG, 0); g.uniform1i(u.uN, 1); g.uniform1i(u.uD, 2); g.uniform1i(u.uGd, 5); g.uniform2f(u.uLod, RG.lodb, RG.dayIn ? 1 : 0); g.uniform2f(u.uRes, cw, ch); g.uniform4fv(u.uFit, fit); g.uniform1f(u.uNight, clamp((-5 - SKY.sunDeg) / 7, 0, 1)); g.uniform1f(u.uDay, day); g.uniform1f(u.uMoon, SKY.moon); g.uniform1f(u.uDpr, DPR); g.uniform1f(u.uDpr2, DPR); g.uniformMatrix3fv(u.uM, false, M); g.uniform4f(u.uV, K0, D, OX, OY); g.uniform2f(u.uWH, W, H); g.uniform1f(u.uDew, RG.dew); g.uniform2f(u.uWords, LIFT.wy, 0); return u; };
     [RG.T.g, RG.T.n, RG.T.s].forEach((t, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }); g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D, RG.T.gd); g.activeTexture(g.TEXTURE0); if (day > .001) RG.more('day');
     g.viewport(0, 0, cw, ch); g.disable(g.BLEND); g.bindVertexArray(RG.B.v0); let u = use(RG.P.b); g.uniform1f(u.uT, performance.now() / 1000); g.drawArrays(g.TRIANGLES, 0, 3); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-    use(RG.P.s); g.bindVertexArray(RG.B.vs); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 182, 2);
+    u = use(RG.P.s); g.uniform2f(u.uWords, LIFT.wy, LIFT.w); g.bindVertexArray(RG.B.vs); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 182, 2);
     use(RG.P.t); g.bindVertexArray(RG.B.vt); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 18, RG.nT);
-    u = use(RG.P.d); const wet = clamp(DEWA * DEWN, 0, 1); g.uniform1f(u.uFree, 1); if (wet > .2) { g.bindVertexArray(RG.B.vk); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, RG.nK); }
+    u = use(RG.P.d); const wet = clamp(DEWA * DEWN, 0, 1); g.uniform1f(u.uFree, 1); g.uniform2f(u.uWords, LIFT.wy, LIFT.w); if (wet > .2) { g.bindVertexArray(RG.B.vk); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, RG.nK); } g.uniform2f(u.uWords, LIFT.wy, 0);
     if (RG.dew > .02) { g.uniform1f(u.uFree, 0); g.bindVertexArray(RG.B.vd); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, RG.nD); }
     const nf = Math.min(FREEN, RG.fall.length); if (nf) { for (let i = 0; i < nf; i++) { const f = RG.fall[i]; FD.set([f.x, f.y, f.z, 1, f.r, 0, 0, 0], i * 8); } g.bindBuffer(g.ARRAY_BUFFER, RG.B.fs); g.bufferSubData(g.ARRAY_BUFFER, 0, FD, 0, nf * 8); g.uniform1f(u.uFree, 1); g.bindVertexArray(RG.B.vf); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, nf); }
     g.bindVertexArray(null); { const q = RG.her && RG.her.at; if (q && q.w > 0 && q.h > 0) RG.her.paint(q.n, q.x, q.y, q.a, q.b, q.a + q.w, q.b + q.h, true); } return true;
@@ -4147,6 +4147,7 @@ function capFor(nr, nt) {
 }
 const toM = u => Math.round(u * PLC / 100 * 10) / 10, toFt = u => Math.round(u * PLC / 100 * 3.28084), fmtFt = m => m < 1600 ? `${Math.round(m * 3.28084).toLocaleString('en-US')} feet (${m} m)` : `${Math.round(m / 1609.344 * 10) / 10} miles (${Math.round(m / 100) / 10} km)`;
 function gapMM(nt) { const { Lr } = geo(); return (.93 * Lr - SP_IN) / nt * PLC * 10; }
+const inText = mm => (mm / 25.4).toFixed(2), gapText = nt => { const mm = gapMM(nt); return inText(mm) + '\u00a0in (' + mmText(mm).replace(' ', '\u00a0') + ')'; };
 const mmText = mm => mm >= 10 ? Math.round(mm / 10 * 10) / 10 + ' cm' : (Math.round(mm * 10) / 10) + ' mm';
 function meshWord(nt) { const o = meshOpts(); return nt <= o[0] ? 'wide' : nt >= o[2] ? 'close' : 'her usual'; }
 // rebuild the orb for new choices, then set the scene as it was at this step
@@ -4174,14 +4175,14 @@ function spokePill() {
 }
 function meshChips() {
   const o = meshOpts(), cur = curNT();
-  chipsSet([{ v: o[0], t: 'Wide', s: mmText(gapMM(o[0])) + ' gaps' }, { v: o[1], t: 'Her usual', s: mmText(gapMM(o[1])) + ' gaps' }, { v: o[2], t: 'Close', s: mmText(gapMM(o[2])) + ' gaps' }], cur, v => { v = +v; CH.nt = v === baseOrb().NT ? 0 : v; rebuild(); chipsMark(v); meshPill(); });
+  chipsSet([{ v: o[0], t: 'Wide', s: gapText(o[0]) }, { v: o[1], t: 'Her usual', s: gapText(o[1]) }, { v: o[2], t: 'Close', s: gapText(o[2]) }], cur, v => { v = +v; CH.nt = v === baseOrb().NT ? 0 : v; rebuild(); chipsMark(v); meshPill(); });
   meshPill();
 }
 function meshPill() {
   const o = meshOpts(), nt = curNT(), need = silkNeed(curNR(), nt), has = silkHas();
   const what = nt <= o[0] ? 'Less silk, but small insects slip through.' : nt >= o[2] ? 'Holds small insects, but takes far more silk.' : 'That’s what she usually builds.';
   const short = need > has ? ` <b>Not enough silk,</b> so the spiral will stop before the middle.` : '';
-  pillSet(`<b>${meshWord(nt)[0].toUpperCase() + meshWord(nt).slice(1)}, ${mmText(gapMM(nt))} gaps.</b> ${what} This web takes ${toFt(need)} of the ${toFt(has)} feet of silk she has.${short}`);
+  pillSet(`<b>${meshWord(nt)[0].toUpperCase() + meshWord(nt).slice(1)}, ${inText(gapMM(nt))}-inch gaps.</b> ${what} This web takes ${toFt(need)} of the ${toFt(has)} feet of silk she has.${short}`);
 }
 
 // ── where she waits (the garden spider: at the middle, or hidden in a leaf with a claw on a signal thread)
@@ -4334,7 +4335,7 @@ function playGo(id) {
   if (id === 'pick') pickChips();
   else if (id === 'spokes' && isOrb() && !STATE.ch) spokeChips();
   else if (id === 'mesh') meshChips();
-  else if (id === 'day') { RUN.on = false; if (PLACE.id === 'garden' && !DSG.active) { setHome(CH.wait); waitChips(); } else { chipsOff(); pillSet(`Your web: ${curNR()} spokes, ${mmText(gapMM(curNT()))} gaps.`); } }
+  else if (id === 'day') { RUN.on = false; if (PLACE.id === 'garden' && !DSG.active) { setHome(CH.wait); waitChips(); } else { chipsOff(); pillSet(`Your web: ${curNR()} spokes, ${inText(gapMM(curNT()))}-inch gaps.`); } }
   else if (id === 'dayend') { chipsOff(); pillSet(RUN.sum); }
   else chipsOff();
   if (id === 'spokes' && STATE.ch) chipsOff();
@@ -4392,7 +4393,7 @@ function glOpen(mode) {
   const c = goalCount(), nx = goalNext(); let h = '';
   if (mode === 'name') {
     const def = J.last5 && J.last5.n || `${PLACE.short} web, ${new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}`;
-    h = `<div class="kk">Your web</div><h2>Name your web</h2><div class="web"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${curNR()} spokes · ${mmText(gapMM(curNT()))} gaps${CH.wait === 'leaf' && PLACE.id === 'garden' ? ' · waits in a leaf' : ''}${RUN.sum ? '<br>' + esc(RUN.sum) : ''}</div></div>
+    h = `<div class="kk">Your web</div><h2>Name your web</h2><div class="web"><canvas width="168" height="168" aria-hidden="true"></canvas><div>${curNR()} spokes · ${inText(gapMM(curNT()))}-inch gaps${CH.wait === 'leaf' && PLACE.id === 'garden' ? ' · waits in a leaf' : ''}${RUN.sum ? '<br>' + esc(RUN.sum) : ''}</div></div>
       <input id="glName" maxlength="32" aria-label="Your web's name" value="${esc(def)}"><div class="row"><button class="b go" data-a="save">Save it</button>${SHAREOK ? '<button class="b" data-a="send">Send it</button>' : ''}</div><div class="lnk" id="glLnk"></div>`;
   } else if (mode === 'labs') { h = labsHTML();
   } else if (mode === 'doors') {
@@ -4885,7 +4886,7 @@ LAB_DEF.inside = {
 // only the change can make the difference. The odds are the main game's own (runSend), all estimates.
 const FT = {
   spokes: { t: 'Fewer spokes', s: '18, not 28', web: { nr: 18 }, why: 'With fewer spokes, heavy insects broke through: spokes take most of the blow when an insect flies in (Sensenig et al. 2012).', cat: 'tore' },
-  gap: { t: 'Wider gaps', s: '5.6 mm, not 3.4', web: { nt: 19 }, why: 'With wider gaps, the smallest insects slipped between the sticky turns.', cat: 'mesh' },
+  gap: { t: 'Wider gaps', s: '0.22 in, not 0.13', web: { nt: 19 }, why: 'With wider gaps, the smallest insects slipped between the sticky turns.', cat: 'mesh' },
   silk: { t: 'A stiff spiral', s: 'dragline, not stretchy silk', web: { silk: 'drag' }, why: 'The stiff spiral snapped where insects hit it: spiral silk stretches to nearly four times its length before it breaks, dragline only about a quarter longer (Gosline et al. 1999).', cat: 'tore' },
   wait: { t: 'Wait in a leaf', s: 'not at the middle', web: { wait: 'leaf' }, why: 'From the leaf she got there later, and moths slipped free: they shed scales on the glue (Eisner et al. 1964).', cat: 'slip' }
 };
