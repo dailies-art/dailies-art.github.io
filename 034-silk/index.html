@@ -4050,8 +4050,8 @@ function bugDraw(f, flap, blur, tw) {
   for (const a of beat) for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * hy * q, -hx * q); ctx.rotate(-sd * (a - fd * (1 + sd * odd))); if (fd) ctx.scale(1 - .22 * f.fold, 1); ctx.translate(-sd * hy * q, hx * q); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 2 * C, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); }
   ctx.globalAlpha = ga; return true;
 }
-// rendered leaves, her egg sac and a twig (garden/life.webp, made by sacleaf.py): x, y, width, height in the picture, then left, top and width in the units of lfLeaf (n-lab.js)
-const LFT = { sac: [0, 0, 446, 432, -16.223, -15.858, 32.592], fall: [448, 0, 893, 354, -9.467, -12.962, 70.696], spring: [0, 434, 893, 349, -9.467, -13.596, 70.696], grass: [0, 785, 1000, 343, 0.0, -30.7, 100.0], flat: [0, 1130, 449, 209, -9.625, -17.475, 71.092], young: [451, 1130, 173, 142, -78.6, -67.45, 164.35], twig: [626, 1130, 229, 62, -31.075, -14.45, 62.975] }, LF = { im: null, asked: false, tint: {} };
+// rendered leaves, her egg sac and a twig (garden/life.webp, made by sacleaf.py and weather.py): x, y, width, height in the picture, then left, top and width in the units of lfLeaf (n-lab.js)
+const LFT = { sac: [0, 0, 446, 432, -16.223, -15.858, 32.592], fall: [448, 0, 893, 354, -9.467, -12.962, 70.696], spring: [0, 434, 893, 349, -9.467, -13.596, 70.696], grass: [0, 785, 1000, 343, 0.0, -30.7, 100.0], flat: [0, 1130, 449, 209, -9.625, -17.475, 71.092], young: [451, 1130, 173, 142, -78.6, -67.45, 164.35], twig: [626, 1130, 229, 62, -31.075, -14.45, 62.975], old: [0, 1341, 893, 354, -9.467, -12.962, 70.696], snowleaf: [896, 1341, 422, 92, -1.0, -7.303, 63.939], snowsac: [896, 1435, 211, 47, -16.0, -16.273, 31.97] }, LF = { im: null, asked: false, tint: {} };
 function lifeLoad() { if (LF.asked) return; LF.asked = true; const im = new Image(); im.onload = () => { LF.im = im; }; im.src = 'garden/life.webp'; }
 function lifeDraw(k) { const q = LFT[k]; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(LF.im, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[6] * q[3] / q[2]); }
 const GRASSY = { fall: 'rgba(136,92,44,.66)', winter: 'rgba(150,160,166,.72)', spring: 'rgba(96,140,60,.12)' };
@@ -5473,24 +5473,34 @@ function stemTo(im, sx, sy, sw, sh, len, th, z) {
   for (const [p, s, l] of [[.50, 1, 12], [.60, -1, 12], [.70, 1, 10], [.79, -1, 8.5], [.88, 1, 7]]) thin(a + L * p, at(p), s * .30 + .05, l * z, th * .30, th * .05, -s * 1.6 * z);
   thin(a, 0, 0, L, th, th * .10, B);
 }
-function lfGeo() { const b = lbox(), hh = b.y1 - b.y0, z = clamp(Math.min(W * .9, hh * .62) / 200, 1.2, 2.6), sx = portrait ? W * .56 : W * .55, top = b.y0 + hh * .06, base = b.y1 + 30, ly = top + hh * .3; return { b, z, sx, top, base, leaf: [sx + 3 * z, ly], sac: [sx + 22 * z, ly + 28 * z], cl: [sx + 26 * z, ly + 62 * z], tip: [sx - 2, top] }; }
+// spring: a new green shoot comes up beside the old dry stem, with fresh leaves of the same kind. k: how far it has grown
+function lfYoung() { if (LF.fresh) return LF.fresh; const q = LFT.spring, c = LF.fresh = document.createElement('canvas'); c.width = q[2] >> 1; c.height = q[3] >> 1; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(LF.im, q[0], q[1], q[2], q[3], 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(188,222,92,.34)'; g.fillRect(0, 0, c.width, c.height); return c; }
+function lfShoot(g, k, t) {
+  const z = g.z, q = SVT.stem, r = LFT.spring, L = (g.base - g.leaf[1] + 20 * z) * (.30 + .70 * k), N = 26, sw = Math.sin(t * .7) * .012, P = i => { const p = i / N, a = -Math.PI / 2 + .02 - .07 * p * p + .018 * Math.sin(p * 9) + sw * p; return [g.sx - 27 * z + Math.cos(a) * L * p, g.base + Math.sin(a) * L * p, a]; }, leaf = (p, ang, s, flip, thin) => { const [x, y] = P(p * N); ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(z * s, z * s * thin * flip); ctx.drawImage(lfYoung(), r[4] + 9.2, r[5] - 1.7, r[6], r[6] * r[3] / r[2]); ctx.restore(); };
+  ctx.imageSmoothingQuality = 'high'; const A = -Math.PI / 2 - .05;
+  leaf(.985, A + .20, .22 * k, 1, .55);
+  for (let i = 0; i < N; i++) { const [x, y, a] = P(i), [x1, y1] = P(i + 1), l = Math.hypot(x1 - x, y1 - y), th = z * (2.9 - 1.7 * i / N) * (.7 + .3 * k); ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(y1 - y, x1 - x)); ctx.drawImage(SV.im, q[0] + 560 + i * 20, q[1] + 3, 21, q[3] * .66, 0, -th / 2, l + .6, th); ctx.restore(); }
+  for (const [p, s, side, a, thin] of [[.40, .50, -1, 1.02, .82], [.56, .40, 1, .80, .60], [.69, .42, -1, .88, .74], [.81, .30, 1, .62, .62], [.90, .27, -1, .60, .70], [.985, .22, -1, .16, .60]]) { const o = clamp((k - .15 - .3 * p) / .5, 0, 1); if (o > 0) leaf(p, A + side * (a - .35 * (1 - o)) + Math.sin(t * .9 + p * 9) * .02, s * o, side < 0 ? -1 : 1, thin); }
+}
+function lfGeo() { const b = lbox(), hh = b.y1 - b.y0, z = clamp(Math.min(W * .9, hh * .62) / 200, 1.2, 2.6), sx = portrait ? W * .56 : W * .55, top = b.y0 + hh * .06, base = Math.max(b.y1 + 30, H + 24), ly = top + hh * .3; return { b, z, sx, top, base, leaf: [sx + 3 * z, ly], sac: [sx + 22 * z, ly + 28 * z], cl: [sx + 26 * z, ly + 62 * z], tip: [sx - 2, top] }; }
 LAB_DEF.life = {
   init: () => { const lings = []; const r = mulberry32(77); for (let i = 0; i < 60; i++) { const a = r() * TAU, d = Math.sqrt(r()); lings.push({ a, d, ph: r() * TAU }); } return { season: 0, sac: 0, hatch: 0, out: 0, climb: 0, lift: 0, field: 0, fly: 0, dist: 0, lings, pred: null, sacT: 0 }; },
   upd(S, dt) {
     { const z = lfZ(S), e = 1 - Math.exp(-dt * 2.4); S.zk = lerp(S.zk || 1, z.tk, e); S.zf = S.zf ? [lerp(S.zf[0], z.tf[0], e), lerp(S.zf[1], z.tf[1], e)] : z.tf.slice(); }
     if (S.sacking) { S.sac = clamp(S.sac + dt / 3.2, 0, 1); if (S.sac >= 1) { S.sacking = 0; S.out = 0; setTimeout(() => { if (LAB.on && LAB.k === 'life' && LAB.i === 0) labNext(); }, 600); } }
     if (LAB.i >= 1) S.out = Math.min(1, S.out + dt / 3.4 * (1 + 4 * clamp(S.season * 2, 0, 1)));          // her work done, she walks down the stem and out of the picture, before the frost comes
+    if (LAB.i >= 1 && !S.sacking) S.sac = 1; if (LAB.i >= 2) S.season = Math.min(1, S.season + dt); if (LAB.i >= 3 && !S.hatching) S.hatch = 1;          // whoever skips a step still finds the right season
     if (S.hatching) { S.hatch = clamp(S.hatch + dt / 1.6, 0, 1); if (S.hatch >= 1) { S.hatching = 0; labNext(); } }
     if (S.climbing) { S.climb = clamp(S.climb + dt / 2.6, 0, 1); if (S.climb >= 1) { S.climbing = 0; labNext(); } }
     if (S.lifting) { S.field = clamp(S.field + dt / .8, 0, 1); S.lift = clamp(S.lift + dt / 4, 0, 1); if (S.lift >= 1) { S.lifting = 0; labNext(); } }
     if (S.flying) { S.fly = clamp(S.fly + dt / 6, 0, 1); S.dist = Math.round(S.d1 * sstep(0, 1, S.fly)); if (Math.floor(S.fly * 12) !== Math.floor((S.fly - dt / 6) * 12)) sound.slide(0, .6); if (S.fly >= 1) { S.flying = 0; labNext(); } }
   },
   draw(S, t) {
-    const g = lfGeo(), b = g.b, s = S.season, autumn = 1 - clamp(s * 2.2, 0, 1), spring = clamp((s - .7) / .3, 0, 1), winter = 1 - autumn - spring * 1;
+    const g = lfGeo(), b = g.b, s = S.season, autumn = 1 - clamp(s * 2.2, 0, 1), spring = clamp((s - .7) / .3, 0, 1), winter = 1 - autumn - spring * 1, snow = sstep(.6, .88, winter);
     // the sky changes with the year; once she flies the view rises into it
     const real = labGarden();
     const sk = ctx.createLinearGradient(0, 0, 0, H); const mix = (a, w, sp) => a.map((v, i) => Math.round(v * autumn + w[i] * Math.max(0, winter) + sp[i] * spring));
-    const top = mix([58, 40, 30], [40, 48, 60], [70, 96, 120]), bot = mix([140, 84, 46], [96, 108, 118], [150, 170, 120]);
+    const top = mix([58, 40, 30], [40, 48, 60], [104, 150, 182]), bot = mix([140, 84, 46], [96, 108, 118], [196, 206, 132]);
     sk.addColorStop(0, `rgba(${top},${real ? .52 : .86})`); sk.addColorStop(1, `rgba(${bot},${real ? .46 : .8})`); ctx.fillStyle = sk; ctx.fillRect(0, 0, W, H);
     const rise = sstep(0, 1, S.fly) * (H * .9), Z = lfZ(S);
     ctx.save(); ctx.translate(0, rise); ctx.translate(Z.f[0], Z.f[1]); ctx.scale(Z.k, Z.k); ctx.translate(-Z.f[0], -Z.f[1]);
@@ -5500,10 +5510,10 @@ LAB_DEF.life = {
     for (let q = LF.im ? 30 : 0; q < 30; q++) { const r = mulberry32(q * 11 + 5), x = r() * W, hgt = (40 + r() * 130) * (.6 + .4 * g.z), lean = (r() - .5) * 50 + Math.sin(t * .6 + q) * 3, gc = mix([118, 86, 44], [96, 100, 96], [84, 128, 58]), sh = .7 + .5 * r(), bw = (2 + r() * 2.5) * (.7 + .3 * g.z), y0 = b.y1 + 14;
       blade(x, y0, x + lean * .3, y0 - hgt * .6, x + lean, y0 - hgt, bw, gc.map(v => Math.round(v * sh * .55)), gc.map(v => Math.min(255, Math.round(v * sh * 1.15)))); }
     // the stem and its leaf
-    if (SV.im) { const q = SVT.stem, dx = g.tip[0] - g.sx - 10, dy = g.tip[1] - g.base, len = Math.hypot(dx, dy) + 14 * g.z, th = (2.5 + 1.6 * g.z) * 2.1, w = Math.min(q[2], len / th * q[3]); ctx.save(); ctx.translate(g.sx + 10, g.base); ctx.rotate(Math.atan2(dy, dx)); ctx.imageSmoothingQuality = 'high'; stemTo(svStem(), 0, 0, w, q[3], len, th, g.z); if (spring > .01) { ctx.globalAlpha = spring; stemTo(SV.im, q[0], q[1], w, q[3], len, th, g.z); } ctx.restore(); ctx.globalAlpha = 1; }
-    else { const sc = mix([96, 70, 40], [80, 74, 66], [70, 110, 50]), sw = 2.5 + 1.6 * g.z; ctx.lineCap = 'round';
+    if (SV.im) { const q = SVT.stem, dx = g.tip[0] - g.sx - 10, dy = g.tip[1] - g.base, len = Math.hypot(dx, dy) + 14 * g.z, th = (2.5 + 1.6 * g.z) * 2.1, w = Math.min(q[2], len / th * q[3]); ctx.save(); ctx.translate(g.sx + 10, g.base); ctx.rotate(Math.atan2(dy, dx)); ctx.imageSmoothingQuality = 'high'; stemTo(svStem(), 0, 0, w, q[3], len, th, g.z); ctx.restore(); if (LF.im && spring > .02) { ctx.globalAlpha = Math.min(1, spring * 5); lfShoot(g, spring, t); ctx.globalAlpha = 1; } }
+    else { const sc = mix([96, 70, 40], [80, 74, 66], [104, 88, 66]), sw = 2.5 + 1.6 * g.z; ctx.lineCap = 'round';
       for (const [dx, w, c] of [[0, sw, sc.map(v => Math.round(v * .55))], [-sw * .12, sw * .7, sc], [-sw * .28, sw * .22, sc.map(v => Math.min(255, Math.round(v * 1.5 + 30)))]]) { ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(g.sx + 10 + dx, g.base); ctx.quadraticCurveTo(g.sx - 8 + dx, (g.base + g.top) / 2, g.tip[0] + dx, g.tip[1]); ctx.stroke(); } }
-    { const lx = g.leaf[0] + 3.7 * g.z, ly = g.leaf[1] + 1.2 * g.z; if (spring < .99) lfLeaf(lx, ly, .35, g.z, true); if (spring > .01) { ctx.globalAlpha = spring; lfLeaf(lx, ly, .35, g.z, false); ctx.globalAlpha = 1; } }          // the dry leaf stays all winter: the egg sac hangs from it
+    { const lx = g.leaf[0] + 3.7 * g.z, ly = g.leaf[1] + 1.2 * g.z, age = clamp((s - .4) / .6, 0, 1); if (age > .01) lfLeaf(lx, ly, .35, g.z, false); if (age < .99) { ctx.globalAlpha = 1 - age; lfLeaf(lx, ly, .35, g.z, true); ctx.globalAlpha = 1; } if (snow > 0 && LF.im) lfSnow('snowleaf', lx, ly, g.z, snow); }          // the dry leaf stays, the egg sac hangs from it: by spring it is faded and ragged, and it never turns green again
     // frost in winter
     if (winter > .05) { ctx.fillStyle = `rgba(240,248,255,${.8 * winter})`; for (let q = 0; q < 70; q++) { const r = mulberry32(q * 5 + 1); const x = r() * W, y = b.y0 + r() * (b.y1 - b.y0 + 20); ctx.beginPath(); ctx.arc(x, y + Math.sin(t + q) * 2, .8 + r() * 1.2, 0, TAU); ctx.fill(); } }
     // the egg sac: tough, fluffy silk, pale yellow
@@ -5511,7 +5521,7 @@ LAB_DEF.life = {
       ctx.strokeStyle = 'rgba(245,236,210,.55)'; ctx.lineWidth = .6; ctx.beginPath(); for (const [ax, ay, ox] of [[18, 6, .2], [8, 3, -.6], [30, 10, .7], [24, 8, -.1]]) { ctx.moveTo(x + r * ox, y - r * .8); ctx.lineTo(g.leaf[0] + ax * g.z, g.leaf[1] + ay * g.z); } ctx.stroke();
       if (r > 1 && LF.im) { ctx.save(); ctx.translate(x, y); ctx.scale(r / 13.6, r / 13.6); lifeDraw('sac'); ctx.restore(); }
       else if (r > 1) { const im = sacImg(Math.round(14 * g.z * Math.max(1, Z.k))), k = r / (14 * g.z) / Math.max(1, Z.k); ctx.drawImage(im, x - im.width / im.dpr * k / 2, y - im.height / im.dpr * k / 2, im.width / im.dpr * k, im.height / im.dpr * k); }
-      if (winter > .05) { ctx.fillStyle = `rgba(245,250,255,${.45 * winter})`; for (let q = 0; q < 26; q++) { const a = -Math.PI * (.15 + .7 * (q / 26)), rr = r * (.82 + .1 * Math.sin(q * 3.1)); ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, .9 + (q % 3) * .5, 0, TAU); ctx.fill(); } } }
+      if (snow > 0 && LF.im) lfSnow('snowsac', x, y, r / 13.6, snow); }
     // her, spinning it (autumn), until she is gone with the year
     if (S.out > 0 && S.out < 1) { const z = g.z, A = [g.sac[0] - 30 * z, g.sac[1] - 12 * z], onStem = y => [lerp(g.tip[0], g.sx + 10, clamp((y - g.tip[1]) / (g.base - g.tip[1]), 0, 1.4)), y], B = onStem(A[1] + 26 * z), C = onStem(H + 46 * z), d1 = Math.hypot(B[0] - A[0], B[1] - A[1]), d2 = C[1] - B[1], d = (d1 + d2) * S.out, p = d < d1 ? [lerp(A[0], B[0], d / d1), lerp(A[1], B[1], d / d1)] : [lerp(B[0], C[0], (d - d1) / d2), lerp(B[1], C[1], (d - d1) / d2)], h1 = Math.atan2(B[1] - A[1], B[0] - A[0]), h2 = Math.atan2(C[1] - B[1], C[0] - B[0]), a = lerp(lerp(-Math.PI * .1, h1, sstep(0, .6 * d1, d)), h2, sstep(.7 * d1, d1 + 14 * z, d)); labSpider(p[0], p[1], a, 21 * z, { walk: 1, grip: sstep(.6 * d1, d1 + 10 * z, d) }); }
     else if (!S.out && LAB.i <= 1) { const [x, y] = g.sac, a = S.sacking ? Math.sin(t * 3) * .5 : 0; labSpider(x - 30 * g.z + (S.sacking ? Math.cos(t * 2) * 8 * g.z : 0), y + (S.sacking ? Math.sin(t * 2) * 6 * g.z : -12 * g.z), a - Math.PI * .1, 21 * g.z, { walk: S.sacking ? 1 : 0 }); ctx.globalAlpha = 1; }
@@ -5591,17 +5601,19 @@ function blade(x0, y0, cx, cy, x1, y1, w, dark, light) {
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0 - w * nx, y0); ctx.quadraticCurveTo(cx - w * .6, cy, x1, y1); ctx.quadraticCurveTo(cx + w * .6, cy, x0 + w * nx, y0); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(255,250,220,.18)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(x0 - w * .5, y0); ctx.quadraticCurveTo(cx - w * .35, cy, x1, y1); ctx.stroke();
 }
+// snow lies on what faces up: a thin, uneven cap (weather.py)
+function lfSnow(k, x, y, z, a) { const q = LFT[k], g = ctx.globalAlpha; ctx.globalAlpha = g * a; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(LF.im, q[0], q[1], q[2], q[3], x + q[4] * z, y + q[5] * z, q[6] * z, q[6] * z * q[3] / q[2]); ctx.globalAlpha = g; }
 // the leaf over the sac: shaded across its width, a midrib and side veins, a lit upper edge
 function lfLeaf(x, y, rot, z, autumn) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(z, z);
-  if (LF.im) { lifeDraw(autumn ? 'fall' : 'spring'); ctx.restore(); return; }
-  const c = autumn ? ['#d9a43e', '#a86e24', '#5e3810'] : ['#a8cc6a', '#6a9a3a', '#2e4a18'];
+  if (LF.im) { lifeDraw(autumn ? 'fall' : 'old'); ctx.restore(); return; }
+  const c = autumn ? ['#d9a43e', '#a86e24', '#5e3810'] : ['#b09a76', '#7e6748', '#463624'];
   const shape = () => { ctx.beginPath(); ctx.moveTo(-2, 0); ctx.bezierCurveTo(10, -20, 40, -20, 60, 1); ctx.bezierCurveTo(40, 15, 12, 14, -2, 0); };
   let g = ctx.createLinearGradient(0, -16, 0, 14); g.addColorStop(0, c[0]); g.addColorStop(.5, c[1]); g.addColorStop(1, c[2]); shape(); ctx.fillStyle = g; ctx.fill();
   ctx.save(); shape(); ctx.clip();
   g = ctx.createRadialGradient(22, -8, 1, 22, -6, 26); g.addColorStop(0, 'rgba(255,250,220,.32)'); g.addColorStop(1, 'rgba(255,250,220,0)'); ctx.fillStyle = g; ctx.fillRect(-4, -22, 68, 40);
   if (autumn) { ctx.fillStyle = 'rgba(110,60,20,.25)'; for (let q = 0; q < 9; q++) { const r = mulberry32(q * 7 + 2); ctx.beginPath(); ctx.arc(6 + r() * 48, (r() - .5) * 16, .8 + r() * 2.2, 0, TAU); ctx.fill(); } }
-  ctx.strokeStyle = autumn ? 'rgba(255,226,160,.45)' : 'rgba(226,246,190,.45)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(30, -2, 58, 1); ctx.stroke();
+  ctx.strokeStyle = autumn ? 'rgba(255,226,160,.45)' : 'rgba(226,208,176,.4)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(30, -2, 58, 1); ctx.stroke();
   ctx.lineWidth = .45; ctx.beginPath(); for (let q = 1; q < 7; q++) { const u = q * 8; ctx.moveTo(u, -.1 * u / 30); ctx.quadraticCurveTo(u + 5, -6, u + 9, -11 + q * .9); ctx.moveTo(u, .1); ctx.quadraticCurveTo(u + 5, 5, u + 9, 9 - q * .7); } ctx.stroke();
   ctx.restore();
   shape(); ctx.strokeStyle = 'rgba(30,20,8,.45)'; ctx.lineWidth = .6; ctx.stroke();
