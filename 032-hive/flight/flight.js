@@ -237,7 +237,7 @@ function steer() {          // out of the hive: from now on a tap lands her on a
 }
 const COARSE = matchMedia('(pointer: coarse)').matches, HOWTO = `${COARSE ? 'Tap' : 'Click'} a flower to land on it. Or hold and drag to fly her yourself.`, DOWN = 'Drag down to land on the glowing flower.';
 // TILTING waits for a real iPhone to prove the direction. Until then it's there only with ?tilttest in the address. To switch it on for everyone: TILTALL = true
-const TILTALL = false, TILTTEST = Qs.has('tilttest'), TILTS = (TILTALL || TILTTEST) && COARSE && !!window.DeviceOrientationEvent, NOTILT = 'Tilting is off. Tapping still works.';
+const TILTALL = false, TILTTEST = Qs.has('tilttest'), TILTS = (TILTALL || TILTTEST) && COARSE && !!window.DeviceOrientationEvent, NOTILT = 'Tilting is off. Tap or drag instead.', ONWARD = 'Fly home, or tap another flower.';
 function noTilt() { WD.tell = false; WD.mute = 4; say(NOTILT); }          // long enough to read it
 function tiltOn() { IN.g = IN.g0 = null; IN.sensor = true; IN.seen = 0; removeEventListener('deviceorientation', onTilt); addEventListener('deviceorientation', onTilt); }
 async function tilt() {          // an iPhone only gives the sensor away after a tap, and asks. The question has to come straight from the tap: nothing may wait before it
@@ -306,7 +306,7 @@ function words(dt, free) {          // "Drag down to land on the glowing flower.
   if (free && line && !WD.tell && T > 5 && !WD.mute) say('');
 }
 function onward() {          // she steered on the way out, so she steers on the way home too: the last flower lies behind her, the hive glows ahead
-  const v = Math.hypot(me.v[0], me.v[1]), vz = me.v[2]; goal = null; lit = null; way = null; HR = []; st = 'steer'; T = 0; open = 0; reset4(); Object.assign(me, { bv: 0, sp: v, vz, sv: 0, sway: 0, bank: 0 }); WD.homing = WD.out = true; WD.yaw = me.yaw + hiveAt().a * rad; IN.how = 'finger'; IN.dx = IN.dy = IN.ex = IN.ey = 0; if (IN.may) tiltOn(); hint(''); say('');
+  const v = Math.hypot(me.v[0], me.v[1]), vz = me.v[2]; goal = null; lit = null; way = null; HR = []; st = 'steer'; T = 0; open = 0; reset4(); Object.assign(me, { bv: 0, sp: v, vz, sv: 0, sway: 0, bank: 0 }); WD.homing = WD.out = true; WD.yaw = me.yaw + hiveAt().a * rad; IN.how = 'finger'; IN.dx = IN.dy = IN.ex = IN.ey = 0; if (IN.may) tiltOn(); hint(''); say(ONWARD);
 }
 function letGo() {          // the glow stays, and so does the way she looks. If it jumped on less than a quarter of a second before, you let go for the one before: that one
   const b = WD.before; if (b && WD.aimT < .27 && FL.includes(b) && !b.end && Math.abs(ahead(b)) < LD.ahead + 8 && (!WD.aim || Math.hypot(b.x - me.p[0], b.y - me.p[1]) < 1.6 * Math.hypot(WD.aim.x - me.p[0], WD.aim.y - me.p[1])) && Math.hypot(b.x - me.p[0], b.y - me.p[1]) > KD(b).gap + 40) { WD.aim = b; WD.homing = false; } if (WD.aim && Math.hypot(WD.aim.x - me.p[0], WD.aim.y - me.p[1]) < 185) { WD.aim = null; lookAhead(WD.yaw); if (WD.aim && Math.hypot(WD.aim.x - me.p[0], WD.aim.y - me.p[1]) < 185) WD.aim = null; }          // never one that's already under her
