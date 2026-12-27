@@ -1,0 +1,41 @@
+// The tilt test, 27 Dec 2026. Only loaded with ?tilttest in the address. It writes down what the phone's sensor says and what she does then, keeps it on this phone, and shows it on one page for a screenshot. Nothing is sent
+window.tiltTest = F => {
+  const { IN, WD, me, LD } = F, KEY = 'dailies.tilttest', deg = 180 / Math.PI, r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, MAX = 60, SMALL = 12;
+  const ua = navigator.userAgent || '', ver = (ua.match(/Version\/([\d.]+)/) || [])[1], os = ((ua.match(/OS ([\d_]+) like/) || [])[1] || '').replace(/_/g, '.');          // newer Safaris keep an old iOS number in this text, so both are written down
+  let R = null, ep = null, rise = 0, last = 0, next = 0, py = 0, run = 0, saved = 0; try { R = JSON.parse(localStorage.getItem(KEY)); } catch { } if (R) R.old = true;
+  const save = () => { if (R && !R.old) try { localStorage.setItem(KEY, JSON.stringify(R)); } catch { } };
+  const fresh = () => { ep = null; rise = next = saved = 0; R = { when: new Date().toString().slice(0, 21), phone: (ver ? 'Safari ' + ver + ', ' : '') + (os ? 'iOS ' + os : 'not an iPhone'), https: !!window.isSecureContext, hive: F.framed, sec: 0, finger: 0, small: 0, turns: [], rows: [] }; facts(); };
+  function facts() { if (!R || R.old) return; const n = IN.n || 0; Object.assign(R, { answer: IN.ans || '', first: n ? r2((IN.first - IN.ask) / 1000) : null, rate: n > 20 ? Math.round((n - 1) / (IN.seen - IN.first) * 1000) : null, empty: IN.empty || 0, angle: n ? IN.ang : null }); }
+  const tip = () => { const a = IN.g, b = IN.g0; if (!a || !b) return 0; return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b)))) * deg; };
+  function finish(stop) {          // one tilt is over. Under 12 degrees it's a small one that nobody may have meant
+    if (!ep) return; const e = ep; ep = null; if (e.peak < SMALL) R.small++; else if (R.turns.length < 8) R.turns.push({ way: e.turn < -8 ? 'right' : e.turn > 8 ? 'left' : 'straight', tip: Math.round(e.peak), raw: e.raw, start: e.start === null ? null : r2(e.start), stop: stop === null ? null : r2(stop) }); save();
+  }
+  IN.log = () => {          // once a picture while she's flown by hand
+    if (!IN.ask) return; if (!R || R.old || R.ask !== IN.ask) { const a = IN.ask; fresh(); R.ask = a; } const t = F.clock, dt = t - last; last = t; let d = me.yaw - py; py = me.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)) * deg; if (dt <= 0 || dt > .5) { ep = null; rise = 0; return; } if (R.sec >= MAX) return;
+    const finger = IN.on || !!(IN.key.x || IN.key.y), lean = Math.hypot(IN.tx, IN.ty); run += dt; if (finger) R.finger += dt; else R.sec += dt; if (finger) { ep = null; rise = 0; } else if (IN.sensor && IN.g) {
+      if (lean < LD.level) rise = 0; else if (!rise) rise = t;
+      if (ep) { ep.turn += d; const s = Math.abs(IN.tx) > .15 ? Math.sign(IN.tx) : 0; if (s && ep.side && s !== ep.side) { finish(null); rise = t; } else if (s) ep.side = s; }
+      if (WD.tilting && !ep) ep = { t: rise || t, turn: d, side: 0, peak: 0, raw: null, start: null, level: 0 };
+      if (ep) { const a = tip(); if (WD.tilting) { ep.level = 0; if (a > ep.peak) { ep.peak = a; ep.raw = IN.raw; } if (ep.start === null && (me.sp > 50 || Math.abs(me.w || 0) > 15)) ep.start = t - ep.t; } else { if (!ep.level) ep.level = t; if (me.sp < 12 && Math.abs(me.w || 0) < 1.5) finish(t - ep.level); } }
+    }
+    if (run >= next && R.rows.length < 900) { next = run + .0999; R.rows.push([r1(run), ...(IN.raw || [null, null]), r2(IN.tx), WD.tilting ? 1 : 0, r1(me.yaw * deg), Math.round(me.sp), WD.homing ? 'hive' : WD.aim ? WD.aim.k : '', finger ? 1 : 0]); }          // time, the phone's two angles, the tilt made of them, whether it counts, her direction (it falls when she turns right), her speed, what glows, a finger
+    if (R.sec >= MAX || run - saved > 5) { saved = run; facts(); save(); }
+  };
+  const el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t !== undefined) e.textContent = t; return e; };
+  document.head.append(el('style', '', '#tt{position:fixed;z-index:3;left:max(14px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 52px);min-height:46px;padding:0 17px;border-radius:999px;background:rgba(22,14,8,.74);border:1px solid var(--line);display:flex;align-items:center}#ttp{position:fixed;z-index:6;inset:0;overflow:auto;background:#120a05;padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));font:400 19px/1.25 var(--serif);display:none}#ttp.on{display:block}#ttp h2{font:400 26px/1 var(--serif);margin:0 0 5px}#ttp div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(255,236,200,.16);padding:1px 0}#ttp div span:first-child{color:#d9c7a4;white-space:nowrap}#ttp div span+span{text-align:right}#ttp svg{display:block;width:100%;height:80px;margin:7px 0 2px}#ttp p{margin:0 0 10px;font-size:16px;color:#d9c7a4}#ttp button{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;margin-right:10px}'));
+  const btn = el('button', '', 'Show test'), pg = el('section'); btn.id = 'tt'; pg.id = 'ttp'; document.body.append(btn, pg); const s = v => v === null || v === undefined ? 'not measured' : v.toFixed(2) + ' s';
+  function lines() {
+    const L = [], q = R || (fresh(), R); facts(); if (q.old) L.push(['An earlier test', q.when]);
+    L.push(['Phone', q.phone], ['Opened from', (q.hive ? 'the hive' : 'its own address') + (q.https ? ', secure' : ', NOT secure')]);
+    L.push(['Tilt button', !F.can ? 'can’t work here' : q.answer ? 'tapped, ' + ({ granted: 'allowed', denied: 'refused', free: 'no question asked' }[q.answer] || q.answer) : 'not tapped yet']);
+    L.push(['First value after', q.first === null ? 'no values' + (q.empty ? ', ' + q.empty + ' empty ones' : '') : s(q.first)], ['Values a second', q.rate === null ? 'not measured' : q.rate + ', screen at ' + q.angle + '°']);
+    q.turns.slice(0, 4).forEach((e, i) => L.push([(i + 1) + '. She turned ' + e.way, 'phone ' + e.tip + '°' + (e.raw ? ' (' + e.raw.map(Math.round).join(', ') + ')' : '')], ['    starts, stops', s(e.start) + ', ' + s(e.stop)])); if (!q.turns.length) L.push(['Turns', 'none yet']);
+    L.push(['Set off by a small tilt', q.small + (q.small === 1 ? ' time' : ' times')], ['Recorded', Math.round(q.sec) + ' s' + (q.finger >= .5 ? ', ' + Math.round(q.finger) + ' s with a finger left out' : '')]); return L;
+  }
+  function graph() {          // both up when it's to the right: the tilt in gold, her direction in white
+    const w = R.rows; if (w.length < 5) return ''; const t0 = w[0][0], T = Math.max(1, w[w.length - 1][0] - t0), y = []; let a = 0; w.forEach((o, i) => { let d = i ? o[5] - w[i - 1][5] : 0; d = (d + 540) % 360 - 180; a -= d; y.push(a); }); const lo = Math.min(...y), hi = Math.max(...y), k = Math.max(20, hi - lo), P = f => w.map((o, i) => ((o[0] - t0) / T * 300).toFixed(1) + ',' + f(o, i).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 300 92" preserveAspectRatio="none" fill="none" stroke-width="2"><path d="M0 46H300" stroke="rgba(255,236,200,.25)" vector-effect="non-scaling-stroke"/><polyline vector-effect="non-scaling-stroke" stroke="#fff" points="' + P((o, i) => 88 - (y[i] - lo) / k * 84) + '"/><polyline vector-effect="non-scaling-stroke" stroke="#f2b544" points="' + P(o => 46 - o[3] * 42) + '"/></svg>';
+  }
+  function show(on) { F.pause(on); pg.classList.toggle('on', on); if (!on) { pg.textContent = ''; return; } pg.textContent = ''; pg.append(el('h2', '', 'Tilt test')); for (const [a, b] of lines()) { const d = el('div'); d.append(el('span', '', a), el('span', '', b)); pg.append(d); } save(); const g = graph(); if (g) { const d = el('i'); d.innerHTML = g; pg.append(d, el('p', '', 'Gold: the phone. White: her direction. Up is right.')); } pg.append(el('p', '', 'Kept on this phone. Nothing is sent.')); const b = el('button', '', 'Back to the flight'), c = el('button', '', 'Record again'); b.onclick = () => show(false); c.onclick = () => { fresh(); R.ask = IN.ask; run = 0; show(false); }; pg.append(b); if (IN.ask) pg.append(c); pg.scrollTop = 0; }
+  btn.onclick = () => show(true); return { lines, graph, show, get R() { return R; } };
+};
