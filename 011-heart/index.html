@@ -292,6 +292,8 @@ body.watch #say p{display:block}body.watch #bWhy{display:none!important}/* Just 
 #hStars i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,216,138,.75),rgba(255,200,110,.22) 55%,rgba(255,200,110,0));opacity:.35;animation:breathe 2.6s ease-in-out infinite alternate;will-change:transform,opacity}#hStars i[hidden]{display:none}@keyframes breathe{from{opacity:.18;transform:scale(.75)}to{opacity:.85;transform:scale(1.1)}}@media (prefers-reduced-motion:reduce){#hStars i{animation:none;opacity:.6}#hStars .pop .d{animation:none}}
 #map{position:fixed;inset:0;z-index:1;touch-action:none;-webkit-tap-highlight-color:transparent}#map[hidden]{display:none}#map button{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(255,216,138,.8);background:rgba(24,12,10,.82);color:#ffe2a6;font:500 14px/32px Inter,system-ui,sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .35s;touch-action:manipulation}#map button.on{opacity:1;pointer-events:auto}#map button::after{content:'';position:absolute;inset:-6px}body.clean #map button{visibility:hidden}
 #fin{position:fixed;inset:0;z-index:7;touch-action:none;-webkit-tap-highlight-color:transparent}#fin[hidden]{display:none}body.fin #brand,body.fin .cor{opacity:.28;pointer-events:none!important}body.fin #say,body.fin #probe{opacity:0!important}body.fin #say *{pointer-events:none!important}body.fin #dot,body.fin #goal,body.mapon #dot,body.mapon #goal,body.mapon #probe{display:none!important}body.mapon #feet{visibility:hidden!important}
+/* the closing line: two even lines when it doesn’t fit on one */
+body.mapon #say h2{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -508,6 +510,12 @@ function sway(g, p) {                                                       // h
       for (let it = 0; it < 140; it++) for (let i = 0; i < n; i++) { const d = st[i + 1] - st[i]; if (fix[i] || !d) continue; for (let x = 0; x < 3; x++) { let q = 0; for (let k = st[i]; k < st[i + 1]; k++) q += D[E[k] * 3 + x]; D[i * 3 + x] += 1.8 * (q / d - D[i * 3 + x]) * (it > 132 ? .55 : 1); } }
       m.str = L.map(q => q[2] > 7); }
     else { const M = {}; L.forEach(([x, y], i) => { const q = M[m.lb[i]] || (M[m.lb[i]] = [0, 0]); q[0] += x; q[1] += y; }); for (const k in M) { const l = Math.hypot(...M[k]); M[k] = [M[k][0] / l, M[k][1] / l]; } L.forEach(([x, y, t, r], i) => { const [a, b] = M[m.lb[i]], Rw = rim(x, y) * .97, h = x * a + y * b, q = h * h - r * r + Rw * Rw, s = q > 0 ? Math.max(0, -h + Math.sqrt(q)) : 0, w = .9 * (1 - smooth(clamp((t - 2) / 8, 0, 1))); for (let c = 0; c < 3; c++) D[i * 3 + c] = w * s * (a * e[c] + b * g[c]); }); } } })();
+// shut means shut: in the scan the flaps are 2 to 3 mm apart. Only the shut door gets this push, the open one stays where it was
+for (const nm in VALVES) if (VALVES[nm].av) { const v = VALVES[nm], m = MESH[nm], p = m.p, lb = m.lb, n = lb.length, { e, g } = v, X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), F = {}, gap = {}, S = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) { const q = [p[i * 3] - v.c[0], p[i * 3 + 1] - v.c[1], p[i * 3 + 2] - v.c[2]]; X[i] = V3.dot(q, e); Y[i] = V3.dot(q, g); Z[i] = V3.dot(q, v.d); const l = F[lb[i]] || (F[lb[i]] = []); if (Z[i] < 6) l.push(i); }
+  const near = (i, l) => { let b = 1e9, w = 0; for (const j of F[l]) { const x = X[j] - X[i], y = Y[j] - Y[i], d = x * x + y * y; if (d < b) { b = d; w = j; } } return [Math.sqrt(b), w]; };
+  for (let i = 0; i < n; i++) if (Z[i] < 20) { let ws = 0, ax = 0, ay = 0; for (const l in F) if (+l !== lb[i]) { const [d, j] = near(i, l); if (d > 13) continue; const G = gap[j + '|' + lb[i]] ??= near(j, lb[i])[0], k = Math.max(0, d - G), a = (Math.min(G, 5) * .5 + .5) * Math.exp(-k * k / 14) * (Z[i] < 6 ? 1 : (20 - Z[i]) / 14), w = a * a; ws += w; ax += w * a * (X[j] - X[i]) / (d || 1); ay += w * a * (Y[j] - Y[i]) / (d || 1); } if (ws > 1e-9) { S[i * 2] = ax / ws; S[i * 2 + 1] = ay / ws; } }
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { const q = S[i * 2] * e[c] + S[i * 2 + 1] * g[c]; p[i * 3 + c] += q; m.dO[i * 3 + c] -= q; } m.nn = normals(m); }
 // ── yellow fat fills the grooves where the heart's own arteries run
 const PIDN = { lunga: 1, lungv: 1, lungb: 1, lung: 1 }, RNG = {}, VB = {};
 (() => { const ca = MESH.cora, cv = MESH.corv, Q = []; for (const m of [ca, cv]) for (let i = 0; i < m.n; i++) { const l = m.lb[i] & 63; if (m.lb[i] < 64) Q.push(m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2], l === 23 ? .85 : 1); m.lb[i] = l; } const q = new Float32Array(Q);
@@ -534,7 +542,7 @@ uniform mat4 uV, uPr; uniform vec4 uSq, uDent; uniform vec3 uDentN; uniform floa
 vec3 N0; vec3 place(){ float k=clamp(dot(aP-vec3(25.,-116.,1232.),vec3(.557,-.558,-.616))/76.4,0.,1.), v=mix(uSq.y,uSq.x,k); N0=normalize(aN.xyz+(aNV.xyz*v+aNQ.xyz*uSq.z+aNO.xyz*uOp)*2.016); vec3 p=aP+(aV.xyz*v+aQ.xyz*uSq.z+aO.xyz*uOp)*65.534+N0*(uGrow+uSwell);
   if(uDent.w>.001||uDent.w<-.001){ vec3 d=p-uDent.xyz; float q=exp(-dot(d,d)/420.)*uDent.w; p+=uDentN*q; N0=normalize(N0+(d-uDentN*dot(d,uDentN))*q*-.0042); } return p; }`;
 const VS = `#version 300 es
-precision highp float; ${VS_MOVE}
+precision highp float; invariant gl_Position; ${VS_MOVE}
 uniform vec4 uGl[40];
 out vec3 vN, vC, vP, vW; out vec4 vG; out float vAo, vIn, vFat; flat out int vId;
 void main(){ int id=int(aA.x); vec3 p=place(); vec4 c=uV*vec4(p,1.); vC=c.xyz; vN=mat3(uV)*N0; vP=aP; vW=p; vG=vec4(uGl[id].rgb*uGl[id].a,uGl[id].a); if(id==4) vG*=smoothstep(1194.,1208.,aP.z)*(1.-smoothstep(1254.,1272.,aP.z)); vAo=aN.w; vIn=float(aA.y)/255.; vFat=float(aA.z)/255.; vId=id; gl_Position=uPr*c; }`;
@@ -590,7 +598,7 @@ uniform float uVis;
 void main(){ if(dot(uClip.xyz,vW)>uClip.w) discard; vec3 v=normalize(-vC), n=normalize(gl_FrontFacing?vN:-vN); float nv=max(dot(n,v),0.), rim=pow(1.-nv,2.2); vec3 e=inner(); vec3 t=uKind==1||uKind==4?vec3(.66,.30,.36):uKind==0?vec3(.98,.50,.44):vec3(1.,.46,.38);
   float far=uKind==3||uKind==1?(vId==6?smoothstep(1167.,1187.,vP.z):vId==12?smoothstep(1164.,1190.,vP.z):smoothstep(1132.,1176.,vP.z))*(1.-smoothstep(1312.,1341.,vP.z)):1.;   /* the vena cava from below and the aorta going down end where the diaphragm is, under the heart */ vec3 c=t*(rim*.42+.030)+ggx(n,v,uKey,.06)*vec3(.5); float a=clamp(rim*.45+.05+dot(e,vec3(.3)),0.,.9); if(uKind==12){ c=vec3(.92,.60,.60)*(rim*.26+.020)+min(ggx(n,v,uKey,.24),.5)*vec3(.08); a=rim*.22+.024; far=1.; } c*=mix(vec3(1.),vec3(.42,.52,.80),uNight); o=vec4(tone(c+e),a)*uVis*far; }`;
 const VS_D = `#version 300 es
-precision highp float; ${VS_MOVE} out vec3 vW; void main(){ vW=place(); gl_Position=uPr*(uV*vec4(vW,1.)); }`;
+precision highp float; invariant gl_Position; ${VS_MOVE} out vec3 vW; void main(){ vW=place(); gl_Position=uPr*(uV*vec4(vW,1.)); }`;
 const FS_D = `#version 300 es
 precision highp float; in vec3 vW; uniform vec4 uClip; out vec4 o; void main(){ if(dot(uClip.xyz,vW)>uClip.w) discard; o=vec4(1.); }`;
 const VS_Q = `#version 300 es
@@ -1122,7 +1130,7 @@ function jFrame(dt) {
   if (JR.s && hp && JR.t < 1.7) L.push({ k: 'jr', s: JR.s, x: hp[0], y: hp[1] + 30, al: 'c', c: 'vs', a: clamp((1.7 - JR.t) / .4, 0, 1) });
   if (on && JT.way) { const q = scr(legAt(JT.way.l, JT.way.u)); L.push({ k: 'way', s: JT.way.s, x: q[0] + 14, y: q[1], al: 'l', c: 'vs' }); }
   if (on && ph === 14) ROOMS4.forEach((r, i) => { const q = scr(live(r[2])); L.push({ k: 'q' + i, s: r[3], x: q[0], y: q[1], al: 'c', c: JT.ans === i || ph === 15 && i === 1 ? 'room' : 'vs', a: ph === 15 && i !== 1 && JT.ans !== i ? .35 : 1 }); });
-  if (on && ph >= 9 && ph < 13 && BODY.M && !IN.on) { L.push({ k: 'mus', s: 'Hand muscle', x: BODY.M[0], y: BODY.M[1] + 26, al: 'c', c: 'vs' }); const fa = q => hp ? clamp((Math.hypot(hp[0] - q.x, hp[1] - q.y) - 70) / 50, 0, 1) : 1; if (cur === '@art' && BODY.pA) L.push({ k: 'av', s: 'Artery: away from the heart', x: BODY.pA.x + 14, y: BODY.pA.y + 4, al: 'l', c: 'vs', a: fa(BODY.pA) }); if (cur === '@vein' && BODY.pV) L.push({ k: 'av', s: 'Vein: back to the heart', x: BODY.pV.x, y: BODY.pV.y + 20, al: 'c', c: 'vs', a: fa(BODY.pV) }); }
+  if (on && ph >= 9 && ph < 13 && BODY.M && !IN.on) { L.push({ k: 'mus', s: 'Hand muscle', x: BODY.M[0], y: BODY.M[1] + 26, al: 'c', c: 'vs' }); const fa = q => hp ? clamp((Math.hypot(hp[0] - q.x, hp[1] - q.y) - 70) / 50, 0, 1) : 1; if (cur === '@art' && BODY.pA) L.push({ k: 'av', s: 'Artery: away from the heart', x: BODY.pA.x + 14, y: BODY.pA.y + 4, al: 'l', c: 'vs', a: fa(BODY.pA) }); if (cur === '@vein' && BODY.pV) L.push({ k: 'av', s: 'Vein: back to the heart', x: BODY.pV.x, y: BODY.pV.y + 20, al: 'c', c: 'vs', a: hp && !IN.on ? 0 : 1 }); }
   if (on && ph === 13 && LOOP.lab) for (const t of LOOP.lab) L.push(t);
   const chk = on && (ph === 14 || ph === 15 || ph === 16 && JT.at && JT.at[0][0] === '@chk'); if (on && ph === 14 && CHK.S) L.push({ k: 'cv', s: 'Vein from the lungs', x: CHK.S[0] - 8, y: CHK.S[1] + 26, al: 'r', c: 'vs' });
   tags(L);
@@ -1898,7 +1906,7 @@ const MAPE = [['010-brain', '029-sleep'], ['029-sleep', '016-eye'], ['029-sleep'
 // ───────────────────────────────────────────── the star of a finished scene (plans/star-shared, the same in every lesson)
 // It lights under the finger the moment a scene works, with its note, and flies to its place in the corner. After the last scene the body shows a star for every lesson that is finished.
 // The glow is painted by the shader: no CSS filter, no second canvas. Nothing is stored here: the scenes are ticked by courseScene (dailies.course.v1), as before
-const STARLINE = ["Now you know what keeps your heart going", ""];
+const STARLINE = ["Your heart keeps going because it makes its own spark", ""];
 const SCS = typeof gotStar === 'function' ? SC.slice(0, JRN) : SC.filter(s => !s.extra), SN = SCS.length, starLit = i => !!(SCS[i] && J.stars[SCS[i].id]), starN = () => SCS.filter((s, i) => starLit(i)).length;
 const STARF = { i: -1, t: 0, at: null, from: null, to: null, now: 0 }, STAY = REDUCED ? 0 : .42, STFLY = REDUCED ? 0 : 1.35, mix2 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 for (const e of ['pointerdown', 'pointermove']) addEventListener(e, ev => { if (e === 'pointermove' && !ev.buttons) return; const r = canvas.getBoundingClientRect(); STARF.at = [ev.clientX - r.left, ev.clientY - r.top]; }, { passive: true, capture: true });
