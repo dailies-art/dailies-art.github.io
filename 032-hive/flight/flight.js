@@ -244,7 +244,7 @@ function steerIn() {          // rx, ry: the finger or the keys as they are. tx,
 function steer() {          // out of the hive: from now on a tap lands her on a flower, and a finger that stays flies her
   st = 'steer'; T = 0; goal = null; visited = true; WD.steered = WD.out = WD.tell = false; const was = lit; IN.sensor = false; IN.ex = IN.ey = IN.dx = IN.dy = 0; IN.key = { x: 0, y: 0 }; reset4(); Object.assign(me, { bv: 0, sp: 0, vz: 0, sway: 0, sv: 0 }); realOnes(); grow(true); bigWorld(); WD.aim = suggest(was); lit = WD.aim || was; hint(''); IN.how = 'finger'; say(HOWTO); if (IN.may) tiltOn();
 }
-const COARSE = matchMedia('(pointer: coarse)').matches, HOWTO = `${COARSE ? 'Tap' : 'Click'} a flower to land on it. Or hold and drag to fly her yourself.`, DOWN = 'Drag down to land on the glowing flower.';
+const COARSE = matchMedia('(pointer: coarse)').matches, HOWTO = `${COARSE ? 'Tap' : 'Click'} a flower to land on it. Or hold and drag to fly her yourself.`, DOWN = 'Drag down to land on the glowing flower.', DIVE = 'Tilt the top away to land on the glowing flower.';
 // TILTING is there for everyone on a phone since Matt flew her on an iPhone 13 Pro Max (27 Dec 2026). ?tilttest adds the test page
 const TILTALL = true, TILTTEST = Qs.has('tilttest'), TILTS = (TILTALL || TILTTEST) && COARSE && !!window.DeviceOrientationEvent, NOTILT = 'Tilting is off. Tap or drag instead.', TILTSAY = 'Tilt your phone left or right to turn her. Tilt it forward to fly.', ONWARD = 'Fly home, or tap another flower.', TILT1 = 'Tilt your phone left or right to turn her.', TILT2 = 'Tilt the top toward you to climb, and away to dive.', CLIMB = 'Drag up to climb high over the meadow.';
 function noTilt() { WD.tell = false; WD.tw = 0; WD.mute = 4; say(NOTILT); }          // long enough to read it
@@ -341,7 +341,7 @@ function teach(dt, free) {
 }
 const on3 = () => IN.ry > .1 || WD.glide > 0;
 function words(dt, free) {          // "Drag down to land on the glowing flower." only while one glows, until she lands. When the glow is gone for a second, so are the words, and a short flash in between doesn't count
-  WD.mute = Math.max(0, (WD.mute || 0) - dt); if (WORLD && teach(dt, free)) return; if (WD.tell || WD.steered && !IN.told) { const on = shines(WD.tell); WD.gone = on ? Math.max(0, (WD.gone || 0) - dt * 2) : (WD.gone || 0) + dt; WD.lights = on ? (WD.lights || 0) + dt : 0; if (WD.tell ? WD.gone > 1 : WD.lights > .7 && !WD.mute) { WD.tell = !WD.tell; WD.gone = 0; if (!WD.tell) WD.mute = 1.5; return say(WD.tell ? DOWN : ''); } }
+  WD.mute = Math.max(0, (WD.mute || 0) - dt); if (WORLD && teach(dt, free)) return; if (WD.tell || WD.steered && !IN.told) { const on = shines(WD.tell); WD.gone = on ? Math.max(0, (WD.gone || 0) - dt * 2) : (WD.gone || 0) + dt; WD.lights = on ? (WD.lights || 0) + dt : 0; if (WD.tell ? WD.gone > 1 : WD.lights > .7 && !WD.mute) { WD.tell = !WD.tell; WD.gone = 0; if (!WD.tell) WD.mute = 1.5; return say(WD.tell ? WD.tilting && TILTUP ? DIVE : DOWN : ''); } }
   if (free && line && !WD.tell && (T > 5 || inAir()) && !WD.mute) say('');
 }
 function onward() {          // she steered on the way out, so she steers on the way home too: the last flower lies behind her, the hive glows ahead
