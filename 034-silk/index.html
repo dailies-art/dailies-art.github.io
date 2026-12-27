@@ -5466,6 +5466,13 @@ function traceDraw(S) {
 const MONTHS = ['October', 'November', 'December', 'January', 'February', 'March', 'April', 'May'];
 function lfZ(S) { const g = lfGeo(), i = LAB.i, tk = S.climb > 0 || S.fly > 0 ? 1 : i === 2 ? 1.7 : i === 3 ? 2.5 : 1, tf = i === 3 ? g.cl : g.sac; return { k: S.zk || 1, f: S.zf || tf, tk, tf }; }
 function lfScr(S, p) { const z = lfZ(S); return [z.f[0] + (p[0] - z.f[0]) * z.k, z.f[1] + (p[1] - z.f[1]) * z.k]; }
+// the stem ends as real ones do: it thins out into a fine, slightly bent tip with a few dry husks
+function stemTo(im, sx, sy, sw, sh, len, th, z) {
+  const L = Math.min(len * .4, 74 * z), a = len - L, px = sw / len, thin = (x0, y0, ang, l, t0, t1, bend) => { ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang); const st = .75; for (let x = 0; x < l; x += st) { const p = x / l, t = t0 + (t1 - t0) * Math.pow(p, 1.25); ctx.drawImage(im, sx + (a + x * .9) * px, sy, Math.max(1, st * px * 1.4), sh, x, bend * p * p - t / 2, st + .5, t); } ctx.restore(); };
+  ctx.drawImage(im, sx, sy, a * px, sh, 0, -th / 2, a + .5, th); const B = 3.2 * z, at = p => B * p * p;
+  for (const [p, s, l] of [[.50, 1, 12], [.60, -1, 12], [.70, 1, 10], [.79, -1, 8.5], [.88, 1, 7]]) thin(a + L * p, at(p), s * .30 + .05, l * z, th * .30, th * .05, -s * 1.6 * z);
+  thin(a, 0, 0, L, th, th * .10, B);
+}
 function lfGeo() { const b = lbox(), hh = b.y1 - b.y0, z = clamp(Math.min(W * .9, hh * .62) / 200, 1.2, 2.6), sx = portrait ? W * .56 : W * .55, top = b.y0 + hh * .06, base = b.y1 + 30, ly = top + hh * .3; return { b, z, sx, top, base, leaf: [sx + 3 * z, ly], sac: [sx + 22 * z, ly + 28 * z], cl: [sx + 26 * z, ly + 62 * z], tip: [sx - 2, top] }; }
 LAB_DEF.life = {
   init: () => { const lings = []; const r = mulberry32(77); for (let i = 0; i < 60; i++) { const a = r() * TAU, d = Math.sqrt(r()); lings.push({ a, d, ph: r() * TAU }); } return { season: 0, sac: 0, hatch: 0, out: 0, climb: 0, lift: 0, field: 0, fly: 0, dist: 0, lings, pred: null, sacT: 0 }; },
@@ -5493,10 +5500,10 @@ LAB_DEF.life = {
     for (let q = LF.im ? 30 : 0; q < 30; q++) { const r = mulberry32(q * 11 + 5), x = r() * W, hgt = (40 + r() * 130) * (.6 + .4 * g.z), lean = (r() - .5) * 50 + Math.sin(t * .6 + q) * 3, gc = mix([118, 86, 44], [96, 100, 96], [84, 128, 58]), sh = .7 + .5 * r(), bw = (2 + r() * 2.5) * (.7 + .3 * g.z), y0 = b.y1 + 14;
       blade(x, y0, x + lean * .3, y0 - hgt * .6, x + lean, y0 - hgt, bw, gc.map(v => Math.round(v * sh * .55)), gc.map(v => Math.min(255, Math.round(v * sh * 1.15)))); }
     // the stem and its leaf
-    if (SV.im) { const q = SVT.stem, dx = g.tip[0] - g.sx - 10, dy = g.tip[1] - g.base, len = Math.hypot(dx, dy) + 14 * g.z, th = (2.5 + 1.6 * g.z) * 2.1, w = Math.min(q[2], len / th * q[3]); ctx.save(); ctx.translate(g.sx + 10, g.base); ctx.rotate(Math.atan2(dy, dx)); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(svStem(), 0, 0, w, q[3], 0, -th / 2, len, th); if (spring > .01) { ctx.globalAlpha = spring; ctx.drawImage(SV.im, q[0], q[1], w, q[3], 0, -th / 2, len, th); } ctx.restore(); ctx.globalAlpha = 1; }
+    if (SV.im) { const q = SVT.stem, dx = g.tip[0] - g.sx - 10, dy = g.tip[1] - g.base, len = Math.hypot(dx, dy) + 14 * g.z, th = (2.5 + 1.6 * g.z) * 2.1, w = Math.min(q[2], len / th * q[3]); ctx.save(); ctx.translate(g.sx + 10, g.base); ctx.rotate(Math.atan2(dy, dx)); ctx.imageSmoothingQuality = 'high'; stemTo(svStem(), 0, 0, w, q[3], len, th, g.z); if (spring > .01) { ctx.globalAlpha = spring; stemTo(SV.im, q[0], q[1], w, q[3], len, th, g.z); } ctx.restore(); ctx.globalAlpha = 1; }
     else { const sc = mix([96, 70, 40], [80, 74, 66], [70, 110, 50]), sw = 2.5 + 1.6 * g.z; ctx.lineCap = 'round';
       for (const [dx, w, c] of [[0, sw, sc.map(v => Math.round(v * .55))], [-sw * .12, sw * .7, sc], [-sw * .28, sw * .22, sc.map(v => Math.min(255, Math.round(v * 1.5 + 30)))]]) { ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(g.sx + 10 + dx, g.base); ctx.quadraticCurveTo(g.sx - 8 + dx, (g.base + g.top) / 2, g.tip[0] + dx, g.tip[1]); ctx.stroke(); } }
-    if (autumn + spring > .05) { ctx.globalAlpha = Math.max(autumn, spring); lfLeaf(g.leaf[0], g.leaf[1], .35, g.z, autumn > spring); ctx.globalAlpha = 1; }
+    { const lx = g.leaf[0] + 3.7 * g.z, ly = g.leaf[1] + 1.2 * g.z; if (spring < .99) lfLeaf(lx, ly, .35, g.z, true); if (spring > .01) { ctx.globalAlpha = spring; lfLeaf(lx, ly, .35, g.z, false); ctx.globalAlpha = 1; } }          // the dry leaf stays all winter: the egg sac hangs from it
     // frost in winter
     if (winter > .05) { ctx.fillStyle = `rgba(240,248,255,${.8 * winter})`; for (let q = 0; q < 70; q++) { const r = mulberry32(q * 5 + 1); const x = r() * W, y = b.y0 + r() * (b.y1 - b.y0 + 20); ctx.beginPath(); ctx.arc(x, y + Math.sin(t + q) * 2, .8 + r() * 1.2, 0, TAU); ctx.fill(); } }
     // the egg sac: tough, fluffy silk, pale yellow
