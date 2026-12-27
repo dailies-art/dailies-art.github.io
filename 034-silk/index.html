@@ -1350,6 +1350,7 @@ function closeFor() {
 }
 function closeUpd(dt) {
   if (HUG.on && !(SP.mode === 'wrap' && SP.prey)) HUG.on = false;
+  if (HUG.asked && !HUG.on && !HUGIDS.test(STATE.id)) hugFree();
   { const n = CLOSE.set && cam.zoom > 1.5; if (n !== CLOSE.near) { CLOSE.near = n; document.body.classList.toggle('near', n); } }          // close up, the web runs behind the number at the top: it steps aside
   const t = closeFor(); if (!t && !CLOSE.set) return; if (ptrs.size > 1) { CLOSE.set = false; return; }
   if (t && !CLOSE.set) { if (!camHome() && !camT.on) return; CLOSE.set = true; CLOSE.z = cam.zoom; const o = unproject(W / 2, H / 2) || [0, 0]; CLOSE.x = o[0]; CLOSE.y = o[1]; camT.on = false; }
@@ -2561,7 +2562,10 @@ void main(){ vec2 q = vT / uAt, h = vec2(q.x, q.y * .5); float fw = length(vec2(
 // She reaches the insect as the page draws her, the view cuts to the film while it is still moving in, and cuts back when the parcel is done. No picture is ever mixed with another
 const HUGP = {"k":18.824,"n":48,"cols":8,"base":[63,101,490,451],"part":[130,97,288,299],"par":[353.9,222.1],"ends":[[375.2,146.1],[332.6,298.2]],"out":[[404.7,41.4],[312.5,406.6]],"feet":[[478.1,135.5],[545.9,380.2],[286.1,545.9]]}, HUG = { im: null, asked: false, ok: false, on: false, t: 0, s: 1, ox: 0, oy: 0, c: null, a: null, b: null, dim: null };
 const HUGIN = .55, HUGT = 2.4, HUGEND = .3, HUGMM = 30;
-function hugLoad() { if (HUG.asked || !HUGP) return; HUG.asked = true; const im = new Image(); im.onload = () => { const go = () => { HUG.im = im; HUG.ok = true; const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(im, 0, 0, 1, 1); }; if (im.decode) im.decode().then(go, go); else go(); }; im.src = 'garden/wrap.webp'; }
+const HUGIDS = /^(rest|wait|find|wrap)$/;
+function hugLoad() { if (HUG.asked || !HUGP || !HUGIDS.test(STATE.id) || SPS !== SPEC.garden || DOT) return; HUG.asked = true; const im = HUG.load = new Image(); im.onload = () => { const go = () => { if (HUG.load !== im) return; HUG.im = im; HUG.ok = true; const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(im, 0, 0, 1, 1); }; if (im.decode) im.decode().then(go, go); else go(); }; im.src = 'garden/wrap.webp'; }
+// the opened pictures take 21 MB: let go of them as soon as she's done
+function hugFree() { HUG.on = HUG.ok = HUG.asked = false; for (const im of [HUG.im, HUG.load]) if (im) { im.onload = null; im.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='; } HUG.im = HUG.load = null; if (HUG.c) { HUG.c.width = HUG.c.height = 0; HUG.c = null; } }
 // only where one looks closely, for her, and for an insect big enough to fill the parcel. Everywhere else she turns the parcel as seen from above
 const hugOK = f => HUG.ok && realOn() && !DOT && SPS === SPEC.garden && !SP.pose && CLOSE.set && f && (INS[f.kind] || INS.fly).cm >= .55;
 const hugXY = (p, f) => [f.x + (p[0] - HUGP.par[0]) / HUGP.k / 9 * BS * HUG.s + HUG.ox, f.y + (p[1] - HUGP.par[1]) / HUGP.k / 9 * BS + HUG.oy];
