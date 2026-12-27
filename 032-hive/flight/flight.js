@@ -265,8 +265,10 @@ function suggest(was) {          // the first one to glow: near, on the screen, 
 }
 const nameOf = f => f.k[0] + Math.round(f.x) + '/' + Math.round(f.y), kindOf = k => k === 'old' || k === 'young' ? 'cone' : k; try { const b = JSON.parse(sessionStorage.getItem('dailies.flight.been') || 'null'); if (b) { WD.been = b.been || []; WD.last = b.last || ''; IN.told = b.told; } } catch { }
 const hiveAt = () => { const x = -60 - me.p[0], y = -60 - me.p[1]; return { d: Math.hypot(x, y), a: ahead({ x: -60, y: -60 }) }; };
+// a small flower she hides with her own body, or that lies under the picture's edge: nobody would see it glow
+const hid = f => { const q = seen([f.x, f.y, f.z]), w = q[2] > 60 ? wideOf(f) / q[2] / tany : 9; return q[2] <= 60 || q[1] < -.94 || w < .30 && Math.abs(q[0]) < .15 && q[1] < -.30; };
 function lookAhead(yaw) {          // what is ahead now glows, live
-  const H = hiveAt(); let ha = Math.atan2(-60 - me.p[1], -60 - me.p[0]) - yaw; ha = Math.abs(Math.atan2(Math.sin(ha), Math.cos(ha)) / rad); const L = choices(yaw, LD.ahead); let b = L[0]; if (b && WD.aim && b.f !== WD.aim) { const c = L.find(q => q.f === WD.aim); if (c && c.v < b.v + LD.keep * (c.d < 1100 ? 1.8 : 1) * (WD.tilting ? 1.5 : 1)) b = c; }
+  const H = hiveAt(); let ha = Math.atan2(-60 - me.p[1], -60 - me.p[0]) - yaw; ha = Math.abs(Math.atan2(Math.sin(ha), Math.cos(ha)) / rad); const L = choices(yaw, LD.ahead).filter(q => q.f === WD.aim || !hid(q.f)); let b = L[0]; if (b && WD.aim && b.f !== WD.aim) { const c = L.find(q => q.f === WD.aim); if (c && c.v < b.v + LD.keep * (c.d < 1100 ? 1.8 : 1) * (WD.tilting ? 1.5 : 1)) b = c; }
   const home = H.d > 700 && H.d < 9000 && ha < Math.max(LD.home * (WD.homing ? 1.2 : 1), Math.atan(200 / H.d) / rad) && !(b && Math.abs(b.a) + 2 < ha && b.d < H.d); if (home) { WD.homing = true; WD.aim = null; } else { WD.homing = false; WD.aim = b ? b.f : null; }
 }
 function flying(dt) {
