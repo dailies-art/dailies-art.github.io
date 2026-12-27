@@ -856,7 +856,7 @@ function buildOrb(key) {
   const below = fN.reduce((b, n) => Y0[n] > Y0[b] ? n : b, fN[0]);
   G.proto = [[bridge[Math.floor(nb * .35)], hub], [bridge[Math.ceil(nb * .65)], hub], [hub, below]];
   finishNet(); for (const s of TEMP) ON[s] = 0;
-  settle(); balance(key === 'garden'); buildGrid(); buildDew();
+  settle(); if (key === 'garden') easeSpokes(); balance(key === 'garden'); buildGrid(); buildDew();
 }
 // Under water: a small sheet among the weed stems, the bell under it, and trip lines running out from it
 function buildBell() {
@@ -886,6 +886,15 @@ function finishNet() {
   for (let i = 0; i < NN; i++) IM[i] = IM[i] ? 1 / M[i] : 0;
   for (let s = 0; s < NS; s++) KD[s] = 2 * ZETA * Math.sqrt(K[s] * Math.min(M[SA[s]], M[SB[s]]));
   ADJ = Array.from({ length: NN }, () => []); for (let s = 0; s < NS; s++) { ADJ[SA[s]].push(s); ADJ[SB[s]].push(s); }
+}
+// the pull of the spiral bends a spoke a little, in one soft line. The knots the dry scaffold leaves behind made small steps of it: they go
+function easeSpokes() {
+  for (const r of RADS) {
+    const N = r.nodes, n = N.length, a = N[0], b = N[n - 1], ex = X0[b] - X0[a], ey = Y0[b] - Y0[a], L = Math.hypot(ex, ey) || 1, ux = ex / L, uy = ey / L, at = N.map(i => (X0[i] - X0[a]) * ux + (Y0[i] - Y0[a]) * uy), off = N.map(i => (Y0[i] - Y0[a]) * ux - (X0[i] - X0[a]) * uy);
+    for (let k = 1; k < n - 1; k++) { let s = 0, w = 0; for (let j = 0; j < n; j++) { const g = Math.exp(-(((at[j] - at[k]) / .9) ** 2)); s += off[j] * g; w += g; } const o = s / w * .75, i = N[k]; if (!IM[i]) continue; X[i] = X0[i] = X0[a] + ux * at[k] - uy * o; Y[i] = Y0[i] = Y0[a] + uy * at[k] + ux * o; }
+    // knots that lie very close were tied with a little too much thread, and it folded. Now every piece of a spoke has its true length and the same pull
+    for (const s of r.sp) L0[s] = Math.hypot(X0[SB[s]] - X0[SA[s]], Y0[SB[s]] - Y0[SA[s]]) - SILK.radius[1] / K[s];
+  }
 }
 function settle() {          // let it find its balance, then call that rest
   const t = TETH; TETH = 0; for (let k = 0; k < 900; k++) substep(1 / 600, 40); TETH = t;
@@ -1280,6 +1289,16 @@ const VIS = 3;
 const DXw = new Float32Array(MAXN), DYw = new Float32Array(MAXN), DZw = new Float32Array(MAXN);
 const SGX = new Float32Array(MAXN), SGY = new Float32Array(MAXN), SGZ = new Float32Array(MAXN);   // the slow part of each knot's movement
 const SX = new Float32Array(MAXN), SY = new Float32Array(MAXN), CXc = new Float32Array(MAXN), CYc = new Float32Array(MAXN), CZc = new Float32Array(MAXN), SPD = new Float32Array(MAXN);
+// a spoke under load bends in one soft line: where its knots are drawn, each goes along with its neighbors. What she feels isn't touched by it
+const SFX = new Float32Array(400), SFY = new Float32Array(400);
+function spokesSoft() {
+  for (const r of RADS) {
+    const N = r.nodes, n = N.length; if (n > 400) continue;
+    if (!r.sm) { const at = N.map(i => Math.hypot(X0[i] - X0[N[0]], Y0[i] - Y0[N[0]])); r.sm = N.map((_, k) => { const o = []; let s = 0; if (k && k < n - 1) for (let j = 0; j < n; j++) { const u = (at[j] - at[k]) / .55; if (Math.abs(u) < 2) { const g = Math.exp(-u * u); o.push(j, g); s += g; } } for (let q = 1; q < o.length; q += 2) o[q] /= s; return Float32Array.from(o); }); }
+    for (let k = 0; k < n; k++) { SFX[k] = DXw[N[k]] - X0[N[k]]; SFY[k] = DYw[N[k]] - Y0[N[k]]; }
+    for (let k = 1; k < n - 1; k++) { const o = r.sm[k]; let a = 0, b = 0; for (let q = 0; q < o.length; q += 2) { a += SFX[o[q]] * o[q + 1]; b += SFY[o[q]] * o[q + 1]; } DXw[N[k]] = X0[N[k]] + a; DYw[N[k]] = Y0[N[k]] + b; }
+  }
+}
 function projectAll() {
   const tight = realOn(), hdx = tight ? DXw[HUB] - X0[HUB] : 0, hdy = tight ? DYw[HUB] - Y0[HUB] : 0;
   for (let i = 0; i < NN; i++) {
@@ -1288,6 +1307,10 @@ function projectAll() {
     let x = X0[i] + SGX[i] + fx * VIS * cap, y = Y0[i] + SGY[i] + fy * VIS * cap; const z = SGZ[i] + fz * VIS * cap;
     if (tight && i !== HUB) { const r0 = Math.hypot(X0[i] - X0[HUB], Y0[i] - Y0[HUB]); if (r0 < 2.4) { const ax = X0[i] + hdx, ay = Y0[i] + hdy, qx = x - ax, qy = y - ay, m = Math.hypot(qx, qy), lim = .03 + .15 * r0, w = 1 - sstep(1.4, 2.4, r0), f = lerp(1, lim / (lim + m), w); x = ax + qx * f; y = ay + qy * f; } }          // close to the middle the spokes are short and taut: they move with the hub and never cross
     DXw[i] = x; DYw[i] = y; DZw[i] = z;
+  }
+  if (tight && BLD.done) spokesSoft();
+  for (let i = 0; i < NN; i++) {
+    const x = DXw[i], y = DYw[i], z = DZw[i];
     const cx = M00 * x + M01 * y + M02 * z, cy = M10 * x + M11 * y + M12 * z, cz = M20 * x + M21 * y + M22 * z, k = K0 * D / (D + cz);
     CXc[i] = cx; CYc[i] = cy; CZc[i] = cz; SX[i] = OX + cx * k; SY[i] = OY + cy * k;
     const sp = Math.sqrt(VX[i] * VX[i] + VY[i] * VY[i] + VZ[i] * VZ[i] * .5); SPD[i] = Math.max(sp, SPD[i] * .86);
@@ -1934,7 +1957,9 @@ function flyScreen(f) {
   const a = f.a, b = f.b; proj(lerp(DXw[a], DXw[b], f.u), lerp(DYw[a], DYw[b], f.u), lerp(DZw[a], DZw[b], f.u) - .1); return [PO[0], PO[1], PO[3]];
 }
 function insectSize(kind, k) { const cm = (INS[kind] || INS.fly).cm; return Math.max(k * cm / PLC, cm >= 2.5 ? 26 : cm < .5 ? 7 : 9) * 1.45; }
-function parcel(s) {
+function parcel(kind) {
+  const b = BUG[kind || 'fly'], c = b && bugSheet();
+  if (c) { const q = .62 / b[4], w = b[1] * q, C = BUGC; ctx.save(); ctx.filter = 'none'; ctx.drawImage(c, b[0] * C, C, C, C, -w / 2, -w / 2, w, w); ctx.restore(); silkWrap(1, kind === 'ladybird' ? .25 : kind === 'bee' || kind === 'moth' || kind === 'wasp' ? .19 : kind === 'fly' || !kind ? .18 : kind === 'aphid' ? .19 : .125, .33); return; }
   const g = ctx.createRadialGradient(-.08, -.1, .02, 0, 0, .4); g.addColorStop(0, 'rgba(255,250,236,.95)'); g.addColorStop(1, 'rgba(215,205,185,.85)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, .2, .34, 0, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(180,170,150,.5)'; ctx.lineWidth = .025; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(0, i * .1, .2, .05, .3 * i, 0, Math.PI); ctx.stroke(); }
@@ -1944,7 +1969,7 @@ function drawFly(f) {
   const [x, y, k] = flyScreen(f), s = insectSize(f.kind, k);
   if (f.st === 'carried') { proj(SP.x - Math.cos(SP.ang) * .55 * BS, SP.y - Math.sin(SP.ang) * .55 * BS, bodyZ()); ctx.strokeStyle = 'rgba(245,240,225,.6)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(PO[0], PO[1]); ctx.lineTo(x, y); ctx.stroke(); }
   ctx.save(); ctx.translate(x, y);
-  if (f.st === 'carried' || f.st === 'parcel' || f.wrap >= 1) { const q = f.kind === 'dragonfly' ? .5 : f.kind === 'grasshopper' ? .7 : 1; ctx.scale(s * q, s * q); parcel(); ctx.restore(); return; }
+  if (f.st === 'carried' || f.st === 'parcel' || f.wrap >= 1) { const q = f.kind === 'dragonfly' ? .5 : f.kind === 'grasshopper' ? .7 : 1; ctx.scale(s * q, s * q); parcel(f.kind); ctx.restore(); return; }
   if (f.st === 'off') { ctx.globalAlpha = clamp(1 - f.t / 2, 0, 1); ctx.translate(f.t * f.t * 14, -f.t * 26); }
   const struggling = (f.st === 'stuck' || f.st === 'wrapping') && f.burst;
   ctx.rotate(f.ang + (struggling ? Math.sin(SIMT * 60) * .08 : 0)); ctx.scale(s, s);
@@ -1971,7 +1996,8 @@ function drawFly(f) {
     g = ctx.createRadialGradient(-.03, -.05, .01, 0, -.03, .14); g.addColorStop(0, '#77706a'); g.addColorStop(1, '#34302b'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -.03, .11, .12, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#7a3a2a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * .07, -.15, .06, .055, 0, 0, TAU); ctx.fill(); }
   }
-  if (f.wrap > 0) { ctx.globalAlpha = Math.min(1, f.wrap * 1.3); const sg = ctx.createRadialGradient(-.05, 0, .02, 0, .05, .4); sg.addColorStop(0, 'rgba(255,250,236,.95)'); sg.addColorStop(1, 'rgba(225,215,195,.8)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(0, .06, .17 + .06 * f.wrap, .26 + .1 * f.wrap, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
+  if (f.wrap > 0 && BUG[f.kind] && BUGS.im) silkWrap(f.wrap, .16 + .06 * f.wrap, .30 + .03 * f.wrap);
+  else if (f.wrap > 0) { ctx.globalAlpha = Math.min(1, f.wrap * 1.3); const sg = ctx.createRadialGradient(-.05, 0, .02, 0, .05, .4); sg.addColorStop(0, 'rgba(255,250,236,.95)'); sg.addColorStop(1, 'rgba(225,215,195,.8)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(0, .06, .17 + .06 * f.wrap, .26 + .1 * f.wrap, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; }
   ctx.restore();
 }
 function leafScreen(l) {
@@ -2480,7 +2506,7 @@ const STATE = { id: '', t: 0, n: 0, hold: 0, tipT: 0, acc: 0, la: null, busy: 0,
 const sayEl = $('#say'), sayB = $('#sayB'), sayQ = $('#sayQ'), sayW = $('#sayW'), sheetEl = $('#sheet');
 const COUNTED = new Set(['frame', 'spokes', 'air', 'comb', 'sheet']);
 let started = false;
-function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); requestAnimationFrame(kicker); }
+function start() { if (started) return; started = true; document.body.classList.add('started'); if (!CLEAN) sayEl.classList.add('on'); requestAnimationFrame(kicker); setTimeout(bugLoad, 1200); }
 function stepText(id) { const s = Object.assign({}, STEPS[id], (TXT[PLACE.id] || {})[id]); if (id === 'spokes' && STATE.ch) Object.assign(s, STATE.auto ? STEPS.spokes3 : STEPS.spokes2, { b: '' }); if (id === 'day' && STATE.run) Object.assign(s, STEPS.dayrun, { b: '' }, RUN.late ? { h: RUN.late } : {}); if (id === 'free') Object.assign(s, freeText()); return s; }
 function fill(t) {
   const N = PLACE.kind === 'orb' ? (STATE.id === 'frame' ? G.fN.length : STATE.id === 'spokes' && STATE.ch && !STATE.auto ? HAND[PLACE.id] : RADS.length) : 7, n = STATE.id === 'frame' ? BLD.frame.size : STATE.id === 'spokes' ? BLD.spokes.size : BEL.trips;
@@ -3826,8 +3852,42 @@ if (landPop) {
 const WING = (blur, a = .38) => blur ? `rgba(220,230,240,${a * .55})` : `rgba(225,232,240,${a})`;
 function bodyG(x0, y0, r, c0, c1) { const g = ctx.createRadialGradient(x0 - r * .3, y0 - r * .35, r * .08, x0, y0, r); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; }
 function legs(n, y0, dy, sp, len, col, tw) { ctx.strokeStyle = col; ctx.lineWidth = .03; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) for (const sd of [-1, 1]) { const w = tw ? Math.sin(SIMT * 40 + i * 2 + sd) * .08 : 0; ctx.beginPath(); ctx.moveTo(sd * sp, y0 + i * dy); ctx.quadraticCurveTo(sd * (sp + len * .6), y0 + i * dy - .04, sd * (sp + len + w), y0 + i * dy + .1); ctx.stroke(); } }
+// the rendered insects (garden/insects.webp): a column per kind; legs, body and wings lie on top of each other. The drawn ones below stand in until the picture is here
+const BUGC = 192, BUG = { fly: [0, 15, .95, 1, 7], moth: [1, 37, 2.2, 1.9, 16], ladybird: [2, 12, 1.6, 1.2, 7], grasshopper: [3, 46, 3.2, 1.1, 30], lacewing: [4, 36, 2.2, .8, 12], mosquito: [5, 19, .75, .5, 6], midge: [6, 7.6, .42, .28, 3], aphid: [7, 8.4, .3, .3, 2.5], bee: [8, 19, 1.6, 1.2, 13], wasp: [9, 19, 1.6, 1.2, 13] };          // column, width of its cell in mm, where the wings are hinged (forward, to the side), its length in mm
+const BUGS = { im: null, asked: false, c: null, key: '', L: [1, 1, 1] };
+function bugLoad() { if (BUGS.asked) return; BUGS.asked = true; const im = new Image(); im.onload = () => { BUGS.im = im; }; im.src = 'garden/insects.webp'; }
+// the light of the hour on them, in steps small enough not to be seen
+function bugLight() {
+  let L; if (realOn()) { const d = clamp((SKY.sunDeg - .5) / 8, 0, 1), n = clamp((-5 - SKY.sunDeg) / 7, 0, 1), m = .7 + .3 * SKY.moon; L = [.70, .66, .72].map((v, k) => lerp(lerp(v, [1, 1, .96][k], d), [.40, .47, .62][k] * m, n)); }
+  else { const n = clamp(NIGHT, 0, 1); L = [1, .99, .95].map((v, k) => lerp(v, [.46, .50, .60][k], n)); }
+  return L.map(v => Math.round(v * 24) / 24);
+}
+function bugSheet() {
+  bugLoad(); if (!BUGS.im) return null; const L = LAB.on && LAB.k !== 'feel' ? [1, 1, 1] : bugLight(), key = L.join(); BUGS.L = L; if (key === BUGS.key) return BUGS.c;
+  const c = BUGS.c || (BUGS.c = document.createElement('canvas')), g = c.getContext('2d'); if (c.width !== BUGS.im.width) { c.width = BUGS.im.width; c.height = BUGS.im.height; }
+  g.globalCompositeOperation = 'copy'; g.drawImage(BUGS.im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${L.map(v => Math.round(v * 255))})`; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(BUGS.im, 0, 0); g.globalCompositeOperation = 'source-over'; BUGS.key = key; return c;
+}
+function bugDraw(f, flap, blur, tw) {
+  const b = BUG[f.kind], c = b && bugSheet(); if (!c) return false; const [col, wmm, hx, hy, len] = b, q = .69 / len, w = wmm * q, C = BUGC, x0 = col * C, ga = ctx.globalAlpha, one = row => ctx.drawImage(c, x0, row * C, C, C, -w / 2, -w / 2, w, w);
+  ctx.imageSmoothingQuality = 'high';
+  if (tw) { for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(Math.sin(SIMT * 31 + sd * 1.7) * .07); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 0, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); } } else one(0);
+  one(1);
+  if (f.kind === 'ladybird') { if (blur) for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(sd * (-1 + flap * .35)); ctx.fillStyle = WING(true, .34); ctx.beginPath(); ctx.ellipse(0, .3, .09, .30, 0, 0, TAU); ctx.fill(); ctx.restore(); } if (f.bleed) { ctx.fillStyle = 'rgba(232,176,40,.9)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * .27, -.06, .03 * f.bleed, 0, TAU); ctx.fill(); } } return true; }
+  const beat = blur ? [flap * .55, -flap * .55 + .2, .45] : [flap * .3];
+  ctx.globalAlpha = ga * (blur ? .42 : 1);
+  for (const a of beat) for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * hy * q, -hx * q); ctx.rotate(-sd * a); ctx.translate(-sd * hy * q, hx * q); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 2 * C, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); }
+  ctx.globalAlpha = ga; return true;
+}
+// her parcel: threads wound round and round, drawn out at both ends, a little see-through, so the insect shows as a dark shape
+function silkRGB(v, a) { const L = BUGS.L; return `rgba(${Math.round(v * L[0])},${Math.round(v * .985 * L[1])},${Math.round(v * .95 * L[2])},${a})`; }
+function silkWrap(k, bw, bh) {
+  const a = Math.min(1, k * 1.25), sh = (g, m) => { const w = bw * m, h = bh * m; g.beginPath(); g.moveTo(0, -h * 1.22); g.bezierCurveTo(w * .35, -h * 1.02, w * 1.02, -h * .72, w, -h * .05); g.bezierCurveTo(w * .98, h * .62, w * .30, h * .98, 0, h * 1.20); g.bezierCurveTo(-w * .34, h * .98, -w * 1.0, h * .66, -w, 0); g.bezierCurveTo(-w * .99, -h * .70, -w * .30, -h * 1.0, 0, -h * 1.22); };
+  ctx.save(); const g = ctx.createLinearGradient(-bw, -bh * .3, bw, bh * .3); g.addColorStop(0, silkRGB(236, .72 * a)); g.addColorStop(.32, silkRGB(250, .58 * a)); g.addColorStop(.68, silkRGB(206, .54 * a)); g.addColorStop(1, silkRGB(150, .74 * a)); ctx.fillStyle = g; sh(ctx, 1); ctx.fill(); ctx.clip();
+  ctx.lineCap = 'round'; for (let i = 0; i < 17; i++) { if (i / 17 > k * 1.1) break; const u = (i * .618) % 1, y = (u * 2 - 1) * bh * 1.05, t = ((i * .37) % 1 - .5) * bh * .75, lit = i % 3; ctx.strokeStyle = lit ? silkRGB(255, .42) : silkRGB(120, .30); ctx.lineWidth = bw * (.045 + .05 * ((i * .73) % 1)); ctx.beginPath(); ctx.moveTo(-bw * 1.05, y - t); ctx.quadraticCurveTo(0, y + bh * .16, bw * 1.05, y + t); ctx.stroke(); }
+  ctx.restore();
+}
 function insDraw(f, flap, blur, tw) {
-  const k = f.kind;
+  const k = f.kind; if (bugDraw(f, flap, blur, tw)) return true;
   if (k === 'moth' || k === 'cutworm' || k === 'tetanolita') {
     for (const sd of [-1, 1]) { ctx.save(); ctx.scale(sd, 1); ctx.rotate(-.15 - flap * .3); const g = ctx.createLinearGradient(0, -.1, .6, .25); g.addColorStop(0, '#7a6a52'); g.addColorStop(.6, '#9a8a6a'); g.addColorStop(1, '#6a5c46'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(.04, -.12); ctx.quadraticCurveTo(.5, -.2, .58, .12); ctx.quadraticCurveTo(.4, .3, .05, .22); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(60,48,34,.45)'; ctx.beginPath(); ctx.ellipse(.3, .04, .05, .035, .4, 0, TAU); ctx.fill(); ctx.restore(); }
     ctx.fillStyle = bodyG(0, .05, .14, '#a8977a', '#4a3e30'); ctx.beginPath(); ctx.ellipse(0, .06, .07, .24, 0, 0, TAU); ctx.fill();
@@ -4322,7 +4382,7 @@ function runEnd() {
 
 // ── goals: a count, and the next one always named
 const GOALS = [
-  { id: 'web', h: 'Build your first web', hint: 'Show me builds one with you, step by step.', done: () => ['garden', 'golden', 'bark'].some(p => has(p, 'build')) },
+  { id: 'web', h: 'Build a web with her', hint: 'She takes this one down first. Then you build a new one together, step by step.', done: () => ['garden', 'golden', 'bark'].some(p => has(p, 'build')) },
   { id: 'five', h: 'Catch five insects in 8 hours', hint: 'Close gaps hold the small ones.', done: () => !!(J.g || {}).five },
   { id: 'moth', h: 'Catch a moth before it slips free', hint: 'Moths fly at night. Open Time controls in the Menu, tap the Moon, then Dusk. Then start the night, with her at the middle.', done: () => !!(J.g || {}).moth },
   { id: 'whole', h: 'Go 8 hours without a tear', hint: 'Spokes take the blow of a big insect, so build with more of them.', done: () => !!(J.g || {}).whole },
@@ -4344,7 +4404,7 @@ function freeText() {
   const g = goalNext(), orb = isOrb();
   if (!g) return { h: 'Play freely. Everything is in the Menu', b: orb ? runName() : '' };
   const where = goalWhere(g);
-  return { h: g.h, p: g.hint + ' Insects, weather, a tear, time and naming your web are all in the Menu.', b: where !== PLACE.id ? 'Go' : orb && g.id !== 'night' ? runName() : '' };
+  return { h: g.h, p: g.hint + ' Insects, weather, a tear, time and naming your web are all in the Menu.', b: where !== PLACE.id ? 'Go' : g.id === 'web' ? 'Build' : orb && g.id !== 'night' ? runName() : '' };
 }
 // where a goal can be done: its own place, or (the web goals) any orb, the garden if this is not one
 function goalWhere(g) { return g.place || (isOrb() ? PLACE.id : 'garden');
@@ -4389,7 +4449,7 @@ function playBtn(id) {
   if (id === 'mesh') { go('in'); return true; }
   if (id === 'day') { if (!STATE.run) runStart(); return true; }
   if (id === 'dayend') { if (WATCH.on) { go('free'); if (WATCH.on) WATCH.t = 0; } else glOpen('name'); return true; }
-  if (id === 'free') { const g = goalNext(); if (g && goalWhere(g) !== PLACE.id) { setPlace(goalWhere(g), 'pick'); return true; } if (isOrb()) { prepare('day'); go('day'); return true; } }
+  if (id === 'free') { const g = goalNext(); if (g && goalWhere(g) !== PLACE.id) { setPlace(goalWhere(g), 'pick'); return true; } if (g && g.id === 'web' && isOrb()) { prepare('pick'); go('pick'); playBtn('pick'); return true; } if (isOrb()) { prepare('day'); go('day'); return true; } }
   return false;
 }
 // what a hand (Just watch, Next) does on these steps: take the choice as it stands
@@ -5435,7 +5495,7 @@ function boot() {
     rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
     nodeXY: i => [SX[i] + FXo, SY[i] + FYo], preyXY: () => { if (!PREY) return null; const p = flyScreen(PREY); return [p[0] + FXo, p[1] + FYo]; }, spokeEnd: i => { const r = RADS[i], e = r.nodes[r.nodes.length - 1]; return [SX[e] + FXo, SY[e] + FYo]; },
     CH, RUN, GOALS, LAB, LABS, LAB_DEF, LACT, labStart, labLeave, labGo, labNext, labPtr, labPick, labBtn, labAct, labTune(o) { if (o.GUST != null) GUST = o.GUST; if (o.SWK != null) SWK = o.SWK; if (o.TPK != null) TPK = o.TPK; return { GUST, SWK, TPK, n: SKY.n, sun: SKY.sunDeg }; }, glOpen, glClose, playBtn, pillTip, get PILL() { return PILL.tip || PILL.base; }, restPt: () => { const p = restPt(); return [p[0] + FXo, p[1] + FYo]; }, stemPt: () => { const p = stemPt(); return [p[0] + FXo, p[1] + FYo]; }, silk: () => ({ need: toM(silkNeed(curNR(), curNT())), has: toM(silkHas()), cap: CH.cap, gap: gapMM(curNT()) }),
-    go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, gardenNow, dayText, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
+    go, prepare, setPlace, goTo, setDewn(v) { DEWN = v; }, dewStart, openDesign, closeDesign, designPlay, openDesignCard, DESIGN, DSG, dCheck, dClosest, setRate, stepNext, stepBack, jumpTo, clockTo, sendKind, setWeather, cutPath, noteAward, openNote, applyB, buildB, HIST, CLK, SKY, WX, TORN, REP, INS, NOTES, LAPSE, get RATE() { return RATE; }, get DEWN() { return DEWN; }, set LANDK(v) { LANDK = v; }, skyCalc, localHour, clockText, gardenNow, dayText, X, Y, X0, Y0, L0, SA, SB, RADS, sunCross, travel, FLOW, toastMsg, start, startWatch, stopWatch, fingerDown, fingerMove, fingerUp, flyScreen, sendFly, dropLeaf, landingSpot, setDot, explain, nextStep, act, doChange, openJr, closeJr, openCard, closeCard, units, award, has, herPt, bridgeMid,
     hub: () => [SX[HUB] + FXo, SY[HUB] + FYo], herPt: () => { const p = herPt(); return [p[0] + FXo, p[1] + FYo]; }, dReal, dName, sheetOpen, sheetClose, scr: (x, y) => { proj(x, y, 0); return [PO[0] + FXo, PO[1] + FYo]; },
     set noPluck(v) { NOPLUCK = v; }, set noBreeze(v) { NOBREEZE = v; },
     disp() { let xy = 0, z = 0, ni = -1; for (let i = 0; i < NN; i++) { const d = Math.hypot(X[i] - X0[i], Y[i] - Y0[i]); if (d > xy) { xy = d; ni = i; } z = Math.max(z, Math.abs(Z[i])); } return [+xy.toFixed(2), +z.toFixed(2), +X0[ni].toFixed(1), +Y0[ni].toFixed(1)]; },
