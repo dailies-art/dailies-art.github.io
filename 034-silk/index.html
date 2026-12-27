@@ -1956,7 +1956,8 @@ function flyScreen(f) {
   if (f.st === 'gone') return [-999, -999, 1];
   const a = f.a, b = f.b; proj(lerp(DXw[a], DXw[b], f.u), lerp(DYw[a], DYw[b], f.u), lerp(DZw[a], DZw[b], f.u) - .1); return [PO[0], PO[1], PO[3]];
 }
-function insectSize(kind, k) { const cm = (INS[kind] || INS.fly).cm; return Math.max(k * cm / PLC, cm >= 2.5 ? 26 : cm < .5 ? 7 : 9) * 1.45; }
+// in the garden they are true to each other and to her; only what would be under 6 px is helped halfway, so an aphid stays the smallest
+function insectSize(kind, k) { const cm = (INS[kind] || INS.fly).cm; if (realOn()) { const p = k * cm / PLC, m = 6 * k / Math.max(K0, 1); return (p < m ? (p + m) / 2 : p) * 1.45; } return Math.max(k * cm / PLC, cm >= 2.5 ? 26 : cm < .5 ? 7 : 9) * 1.45; }
 function parcel(kind) {
   const b = BUG[kind || 'fly'], c = b && bugSheet();
   if (c) { const q = .62 / b[4], w = b[1] * q, C = BUGC; ctx.save(); ctx.filter = 'none'; ctx.drawImage(c, b[0] * C, C, C, C, -w / 2, -w / 2, w, w); ctx.restore(); silkWrap(1, kind === 'ladybird' ? .25 : kind === 'bee' || kind === 'moth' || kind === 'wasp' ? .19 : kind === 'fly' || !kind ? .18 : kind === 'aphid' ? .19 : .125, .33); return; }
@@ -3854,6 +3855,7 @@ function bodyG(x0, y0, r, c0, c1) { const g = ctx.createRadialGradient(x0 - r * 
 function legs(n, y0, dy, sp, len, col, tw) { ctx.strokeStyle = col; ctx.lineWidth = .03; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) for (const sd of [-1, 1]) { const w = tw ? Math.sin(SIMT * 40 + i * 2 + sd) * .08 : 0; ctx.beginPath(); ctx.moveTo(sd * sp, y0 + i * dy); ctx.quadraticCurveTo(sd * (sp + len * .6), y0 + i * dy - .04, sd * (sp + len + w), y0 + i * dy + .1); ctx.stroke(); } }
 // the rendered insects (garden/insects.webp): a column per kind; legs, body and wings lie on top of each other. The drawn ones below stand in until the picture is here
 const BUGC = 192, BUG = { fly: [0, 15, .95, 1, 7], moth: [1, 37, 2.2, 1.9, 16], ladybird: [2, 12, 1.6, 1.2, 7], grasshopper: [3, 46, 3.2, 1.1, 30], lacewing: [4, 36, 2.2, .8, 12], mosquito: [5, 19, .75, .5, 6], midge: [6, 7.6, .42, .28, 3], aphid: [7, 8.4, .3, .3, 2.5], bee: [8, 19, 1.6, 1.2, 13], wasp: [9, 19, 1.6, 1.2, 13] };          // column, width of its cell in mm, where the wings are hinged (forward, to the side), its length in mm
+const FOLD = { fly: .34, moth: .50, lacewing: .42, mosquito: .42, midge: .42, aphid: .40, bee: .12, wasp: .08 };          // how far each folds its wings back, in radians
 const BUGS = { im: null, asked: false, c: null, key: '', L: [1, 1, 1] };
 function bugLoad() { if (BUGS.asked) return; BUGS.asked = true; const im = new Image(); im.onload = () => { BUGS.im = im; }; im.src = 'garden/insects.webp'; }
 // the light of the hour on them, in steps small enough not to be seen
@@ -3873,9 +3875,11 @@ function bugDraw(f, flap, blur, tw) {
   if (tw) { for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(Math.sin(SIMT * 31 + sd * 1.7) * .07); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 0, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); } } else one(0);
   one(1);
   if (f.kind === 'ladybird') { if (blur) for (const sd of [-1, 1]) { ctx.save(); ctx.rotate(sd * (-1 + flap * .35)); ctx.fillStyle = WING(true, .34); ctx.beginPath(); ctx.ellipse(0, .3, .09, .30, 0, 0, TAU); ctx.fill(); ctx.restore(); } if (f.bleed) { ctx.fillStyle = 'rgba(232,176,40,.9)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * .27, -.06, .03 * f.bleed, 0, TAU); ctx.fill(); } } return true; }
+  // hanging in the web the wings fall back over the body, wet with glue, one side a little more than the other
+  const hung = f.st === 'stuck' || f.st === 'wrapping'; if (hung) f.fold = (f.fold || 0) + ((tw ? .45 : 1) - (f.fold || 0)) * .07; const fd = hung ? (FOLD[f.kind] || 0) * (f.fold || 0) : 0, odd = hung ? .16 * Math.sin((f.a || 0) * 2.4) : 0;
   const beat = blur ? [flap * .55, -flap * .55 + .2, .45] : [flap * .3];
   ctx.globalAlpha = ga * (blur ? .42 : 1);
-  for (const a of beat) for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * hy * q, -hx * q); ctx.rotate(-sd * a); ctx.translate(-sd * hy * q, hx * q); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 2 * C, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); }
+  for (const a of beat) for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * hy * q, -hx * q); ctx.rotate(-sd * (a - fd * (1 + sd * odd))); if (fd) ctx.scale(1 - .22 * f.fold, 1); ctx.translate(-sd * hy * q, hx * q); ctx.drawImage(c, x0 + (sd > 0 ? C / 2 : 0), 2 * C, C / 2, C, sd > 0 ? 0 : -w / 2, -w / 2, w / 2, w); ctx.restore(); }
   ctx.globalAlpha = ga; return true;
 }
 // her parcel: threads wound round and round, drawn out at both ends, a little see-through, so the insect shows as a dark shape
@@ -5489,7 +5493,7 @@ function boot() {
   if (params.has('lab') && LAB_DEF[params.get('lab')]) { start(); labStart(params.get('lab')); }
   setTimeout(() => { if (!started && !EMBED) start(); }, 12000);
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__silk = { hubSpread() { let m = 0; for (let i = 0; i < NN; i++) if (Math.hypot(X0[i], Y0[i]) < 1.1) m = Math.max(m, Math.hypot(DXw[i] - X0[i] - DXw[HUB] + X0[HUB], DYw[i] - Y0[i] - DYw[HUB] + Y0[HUB])); return m; }, sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
+  window.__silk = { insectSize, get PLC() { return PLC; }, get BS() { return BS; }, get K0() { return K0; }, hubSpread() { let m = 0; for (let i = 0; i < NN; i++) if (Math.hypot(X0[i], Y0[i]) < 1.1) m = Math.max(m, Math.hypot(DXw[i] - X0[i] - DXw[HUB] + X0[HUB], DYw[i] - Y0[i] - DYw[HUB] + Y0[HUB])); return m; }, sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
     get PREY() { return PREY; }, get PLACE() { return PLACE.id; }, get T() { return T; },
     subject() { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const add = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }; if (webby()) for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.anchor) continue; add(SX[SA[s]], SY[SA[s]]); add(SX[SB[s]], SY[SB[s]]); } const p = herPt(), r = Math.max(14, 1.6 * BS * K0); add(p[0] - r, p[1] - r); add(p[0] + r, p[1] + r); return [a + FXo, b + FYo, c + FXo, d + FYo]; },
     rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
