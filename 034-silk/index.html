@@ -1344,10 +1344,12 @@ const CLOSE = { a: 0, z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0, set: false };
 function closeFor() {
   if (!PLACE || !isOrb() || CLEAN || LAB.on || DESIGN.on || CHG.on) return null; const id = STATE.id, room = portrait ? [84, H - 176] : [60, H - 170], ch = room[1] - room[0];
   if (/^(rest|wait|find)$/.test(id)) { const p = PREY && PREY.st === 'stuck' ? PREY : CATCH, x0 = Math.min(0, p.x) - 2.2, x1 = Math.max(0, p.x) + 2.2, y0 = Math.min(0, p.y) - 2.2, y1 = Math.max(.34 * R, p.y) + 2.2; return [clamp(Math.min((W - 20) / ((x1 - x0) * VIEW.sc), ch / ((y1 - y0) * VIEW.sc)), 1, 2.6), (x0 + x1) / 2, (y0 + y1) / 2, room]; }
+  if (HUG.on && SP.prey) return hugView(room);
   if (id === 'wrap' && PREY && /walk|wrap/.test(SP.mode)) { const w = SP.mode === 'wrap' ? .5 : .75; return [clamp(Math.min(W, 620) * (realOn() && !DOT && HERW ? .45 : .36) / (3.1 * BS * VIEW.sc), 1.2, 6), lerp(SP.x, PREY.x, w), lerp(SP.y, PREY.y, w), room]; }
   return null;
 }
 function closeUpd(dt) {
+  if (HUG.on && !(SP.mode === 'wrap' && SP.prey)) HUG.on = false;
   { const n = CLOSE.set && cam.zoom > 1.5; if (n !== CLOSE.near) { CLOSE.near = n; document.body.classList.toggle('near', n); } }          // close up, the web runs behind the number at the top: it steps aside
   const t = closeFor(); if (!t && !CLOSE.set) return; if (ptrs.size > 1) { CLOSE.set = false; return; }
   if (t && !CLOSE.set) { if (!camHome() && !camT.on) return; CLOSE.set = true; CLOSE.z = cam.zoom; const o = unproject(W / 2, H / 2) || [0, 0]; CLOSE.x = o[0]; CLOSE.y = o[1]; camT.on = false; }
@@ -1693,7 +1695,7 @@ function wrapSilk(fx, fy) {
     ctx.strokeStyle = gs; const ga = ctx.globalAlpha; for (let i = 0; i < N; i++) { const v = i / (N - 1) * 2 - 1 + .03 * Math.sin(i * 5.1), e = end(v, .10 * Math.abs(Math.sin(i * 2.4))), m = mid(v), lit = .24 + .62 * Math.pow(Math.abs(Math.sin(i * 1.7 + SP.t * 1.3)), 3); ctx.lineWidth = i % 5 ? .4 : .7; ctx.globalAlpha = ga * lit * a * c * (1 - .5 * v * v); ctx.beginPath(); ctx.moveTo(s[0] + sx * r0 * v, s[1] + sy * r0 * v); ctx.quadraticCurveTo(m[0], m[1], e[0], e[1]); ctx.stroke(); } ctx.globalAlpha = ga; }
 }
 function drawSpider() {
-  if (SP.hide >= 1) return; const bz = bodyZ(), feet = []; for (let k = 0; k < 8; k++) feet.push(footPos(SP.feet[k], k)); ROLL = SP.mode === 'wrap' && SP.prey && wrapOK() ? SP.roll : 0;
+  if (SP.hide >= 1) return; if (HUG.on && SP.mode === 'wrap' && SP.prey && !DOT) { if (!RG.pre) hugDraw(); return; } const bz = bodyZ(), feet = []; for (let k = 0; k < 8; k++) feet.push(footPos(SP.feet[k], k)); ROLL = SP.mode === 'wrap' && SP.prey && wrapOK() ? SP.roll : 0;
   if (SP.mode === 'wrap' && SP.prey && realOn()) {
     if (ROLL > 0) wrapFeet(feet);
     else if (!wrapOK()) {          // the rolling pictures aren't here: she turns it with her front legs, and no silk is shown coming from the wrong end
@@ -1742,7 +1744,7 @@ function spokeSpot(angDeg, rFrac) {
 function sendFly(spot, kind) {
   kind = kind || (DSG.active && DSG.d && DSG.d.size <= 5 ? 'midge' : PLACE.prey === 'mayfly' ? 'mayfly' : 'fly');     // a tiny spider's web takes tiny insects
   const side = spot.x > 0 ? 1 : -1, f = { kind, st: 'fly', t: 0, dur: kind === 'dragonfly' ? 2.4 : 1.5, sx: side * 2.0 * R, sy: -1.1 * R + Math.random() * .4 * R, ...spot, ang: 0, wrap: 0, burst: 0, bt: .4, ph: 0, dir: Math.random() * TAU, z: -3, found: false, life: 0 };
-  if (RG.her && RG.her.more && realOn()) RG.her.more(); flies.push(f); return f;
+  if (realOn()) hugLoad(); flies.push(f); return f;
 }
 function preyMass(f) { return (INS[f.kind] || INS.fly).m; }
 const isBig = f => (INS[f.kind] || INS.fly).cm >= 2.5;
@@ -1813,7 +1815,7 @@ function spiderUpd(dt) {
   } else if (SP.mode === 'wrap') {
     // a ladybird first bleeds bitter drops from its knees: she holds back a moment, then wraps it anyway
     const f = SP.prey; if (f) { const hold = f.kind === 'ladybird' ? 1.8 : 0, W = wrapOK(), t0 = SP.t - hold;
-      if (t0 < 0) f.bleed = Math.min(1, SP.t / .7);
+      if (t0 < 0) f.bleed = Math.min(1, SP.t / .7); else if (HUG.on) hugStep(dt, f); else if (f.wrap < .01 && hugOK(f)) { if (t0 > HUGIN) hugStart(f); }
       else if (W && (SP.roll > 0 || f.wrap < .01 || f.wrap >= .985)) { if (!SP.roll && f.wrap < .01) { wrapHold(); f.ta = SP.ang + (Math.cos(f.ang - SP.ang) < 0 ? Math.PI : 0); } const done = f.wrap >= .985;
         SP.roll = clamp(SP.roll + (done ? -dt / .7 : dt / .9), 0, 1); f.ang += angDiff(f.ang, f.ta + .10 * Math.sin(SP.t * 2.3)) * (1 - Math.exp(-dt * 5)); if (SP.roll >= .98 && !done) f.wrap = Math.min(.985, f.wrap + dt / 3.4); if (done && SP.roll <= 0) f.wrap = 1; }
       else { f.wrap = Math.min(1, f.wrap + dt / 4.5); if (realOn()) f.ang += dt * 1.5 * sstep(.05, .2, f.wrap); }
@@ -2055,7 +2057,7 @@ function parcel(kind) {
   ctx.strokeStyle = 'rgba(180,170,150,.5)'; ctx.lineWidth = .025; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(0, i * .1, .2, .05, .3 * i, 0, Math.PI); ctx.stroke(); }
 }
 function drawFly(f) {
-  if (f.st === 'gone') return;
+  if (f.st === 'gone' || (HUG.on && !DOT && f === SP.prey)) return;
   const [x, y, k] = flyScreen(f), s = insectSize(f.kind, k);
   if (f.st === 'carried') { proj(SP.x - Math.cos(SP.ang) * .55 * BS, SP.y - Math.sin(SP.ang) * .55 * BS, bodyZ()); ctx.strokeStyle = 'rgba(245,240,225,.6)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(PO[0], PO[1]); ctx.lineTo(x, y); ctx.stroke(); }
   ctx.save(); ctx.translate(x, y);
@@ -2530,6 +2532,7 @@ void main(){ vec2 q = vT / uAt, h = vec2(q.x, q.y * .5); float fw = length(vec2(
   // the light where she is, out of the same small garden the backdrop is made of: from the right, the left, below and above
   const read = img => { const c = document.createElement('canvas'); c.width = 9; c.height = 15; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; let s = img; if (img.height > 600) { s = document.createElement('canvas'); s.width = 90; s.height = 150; s.getContext('2d').drawImage(img, 0, 0, 90, 150); } g.drawImage(s, 0, 0, 9, 15); const d = g.getImageData(0, 0, 9, 15).data; return (u, v) => { const x = clamp(u, 0, 1) * 8, y = clamp(v, 0, 1) * 14, i = Math.min(7, x | 0), j = Math.min(13, y | 0), f = x - i, e = y - j; return [0, 1, 2].map(k => { const q = (a, b) => Math.pow(d[(b * 9 + a) * 4 + k] / 255, 2); return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - e) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * e; }); }; };
   const grid = () => { if (!RG.lum && RG.gar.dawn) RG.lum = [read(RG.gar.dawn), RG.gar.day ? read(RG.gar.day) : null, RG.gar.night ? read(RG.gar.night) : null]; return RG.lum; };
+  RG.her.light = (x, y) => grid() ? lightAt(x, y) : null;
   function lightAt(x, y) {
     const f = RG.fit(), L = grid(), n = clamp((-5 - SKY.sunDeg) / 7, 0, 1), day = clamp((SKY.sunDeg - .5) / 8, 0, 1), at = (dx, dy) => { const u = (x + dx * W - f[0]) / f[2], w = (y + dy * H - f[1]) / f[3], e = L[1] && day > .001 ? L[1](u, w) : null, m = L[2] && n > .001 ? L[2](u, w) : null; let c = L[0](u, w); c = c.map((v, k) => lerp(v, e ? e[k] : v * [1.15, 1.25, .95][k] * 1.7 + [.05, .075, .04][k], day)); const l = c[0] * .3 + c[1] * .5 + c[2] * .2; return c.map((v, k) => lerp(v, m ? (m[k] * 3 + [.016, .021, .032][k]) * (.45 + .75 * SKY.moon) : [.018, .032, .070][k] * (.5 + 9 * l) * (1 + 1.4 * SKY.moon), n * .88)); };
     const g = 1 - n * .82; return { s: [at(.42, .02), at(-.42, .02), at(0, .30), at(0, -.30)], fr: [.80, .74, .70].map(v => v * g + day * .25), up: [.66, .70, .82].map(v => v * g) };
@@ -2552,6 +2555,46 @@ void main(){ vec2 q = vT / uAt, h = vec2(q.x, q.y * .5); float fw = length(vec2(
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.bindBuffer(g.ARRAY_BUFFER, H1.b); g.bufferSubData(g.ARRAY_BUFFER, 0, HD, 0, nq * 42); g.bindVertexArray(H1.v); for (const s of segs) { const Z = s.t ? HERW : HERP; (s.t ? H1.w.t : H1.t).forEach((t, i) => { g.activeTexture(g.TEXTURE3 + i); g.bindTexture(g.TEXTURE_2D, t); }); g.uniform2f(u.uAt, Z.w, Z.h); g.uniform1f(u.uA, s.a); g.drawArrays(g.TRIANGLES, s.from * 6, (s.to - s.from) * 6); } g.activeTexture(g.TEXTURE0); g.bindVertexArray(null); g.disable(g.SCISSOR_TEST);
   };
 }
+
+// ═════ f4-wrap.js
+// The wrapping, close up, is a short rendered film of the whole spider (garden/wrap.webp, made by hugseq.py and packhug.py): 48 real pictures, 20 a second.
+// She reaches the insect as the page draws her, the view cuts to the film while it is still moving in, and cuts back when the parcel is done. No picture is ever mixed with another
+const HUGP = {"k":18.824,"n":48,"cols":8,"base":[63,101,490,451],"part":[130,97,288,299],"par":[353.9,222.1],"ends":[[375.2,146.1],[332.6,298.2]],"out":[[404.7,41.4],[312.5,406.6]],"feet":[[478.1,135.5],[545.9,380.2],[286.1,545.9]]}, HUG = { im: null, asked: false, ok: false, on: false, t: 0, s: 1, ox: 0, oy: 0, c: null, a: null, b: null, dim: null };
+const HUGIN = .55, HUGT = 2.4, HUGEND = .3, HUGMM = 30;
+function hugLoad() { if (HUG.asked || !HUGP) return; HUG.asked = true; const im = new Image(); im.onload = () => { const go = () => { HUG.im = im; HUG.ok = true; const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(im, 0, 0, 1, 1); }; if (im.decode) im.decode().then(go, go); else go(); }; im.src = 'garden/wrap.webp'; }
+// only where one looks closely, for her, and for an insect big enough to fill the parcel. Everywhere else she turns the parcel as seen from above
+const hugOK = f => HUG.ok && realOn() && !DOT && SPS === SPEC.garden && !SP.pose && CLOSE.set && f && (INS[f.kind] || INS.fly).cm >= .55;
+const hugXY = (p, f) => [f.x + (p[0] - HUGP.par[0]) / HUGP.k / 9 * BS * HUG.s + HUG.ox, f.y + (p[1] - HUGP.par[1]) / HUGP.k / 9 * BS + HUG.oy];
+// the first spoke a line from (x, y) meets: the two strong threads of the parcel end there
+function spokeAhead(x, y, dx, dy) {
+  const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l; let best = null, bt = 3.4 * BS;
+  for (const r of RADS) for (const s of r.sp) { if (ON[s] < 1) continue; const a = SA[s], b = SB[s], ex = X0[b] - X0[a], ey = Y0[b] - Y0[a], c = ux * ey - uy * ex; if (Math.abs(c) < 1e-6) continue; const px = X0[a] - x, py = Y0[a] - y, t = (px * ey - py * ex) / c, u = (px * uy - py * ux) / c; if (u >= 0 && u <= 1 && t > .12 * BS && t < bt) { bt = t; best = { s, u }; } }
+  return best;
+}
+function hugStart(f) {
+  HUG.on = true; HUG.t = 0; HUG.s = Math.cos(SP.ang) < 0 ? -1 : 1; let best = 1e9; const lim = .16 * BS;
+  // a small shift, so that the feet that hold on stand on threads
+  for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { HUG.ox = i / 4 * lim; HUG.oy = j / 4 * lim; let s = Math.hypot(i, j) * .01 * BS; for (const p of HUGP.feet) { const [x, y] = hugXY(p, f), F = {}; footFix(F, x, y, .5 * BS); const q = F.s >= 0 ? footRest(F) : null; s += q ? Math.hypot(q[0] - x, q[1] - y) : .5 * BS; } if (s < best) { best = s; HUG.best = [HUG.ox, HUG.oy]; } }
+  [HUG.ox, HUG.oy] = HUG.best; ['a', 'b'].forEach((k, i) => { const o = hugXY(HUGP.out[i], f), e = hugXY(HUGP.ends[i], f); HUG[k] = spokeAhead(e[0], e[1], o[0] - e[0], o[1] - e[1]) || {}; if (!(HUG[k].s >= 0)) footFix(HUG[k], o[0], o[1], .7 * BS); });
+  if (CLOSE.set) { const t = closeFor(); if (t) { CLOSE.z = t[0] * .97; CLOSE.x = t[1]; CLOSE.y = t[2]; } }
+}
+function hugStep(dt, f) { HUG.t += dt; const u = clamp(HUG.t / HUGT, 0, 1); f.wrap = Math.min(.985, .02 + .96 * u); if (HUG.t >= HUGT + HUGEND || STATE.id !== 'wrap') hugEnd(f); }
+function hugEnd(f) {
+  HUG.on = false; f.wrap = 1; if (!CLOSE.set) return; const t = closeFor(); if (!t) return;
+  const s = VIEW.sc * t[0]; CLOSE.z = cam.zoom = t[0]; CLOSE.x = t[1]; CLOSE.y = t[2]; cam.px = W / 2 - VIEW.cx - t[1] * s; cam.py = (t[3][0] + t[3][1]) / 2 - VIEW.cy - t[2] * s;
+}
+// where the view goes: the whole film in the free part of the screen
+function hugView(room) { const f = SP.prey, B = HUGP.base, m = hugXY([B[0] + B[2] / 2, B[1] + B[3] / 2], f); return [clamp(Math.min(W, 620) * .92 / (HUGMM / 9 * BS * VIEW.sc), 1.2, 9), m[0], m[1], room]; }
+function hugDraw() {
+  const f = SP.prey, P = HUGP, [fx, fy] = flyScreen(f), z = BS * VIEW.sc * cam.zoom / 9 / P.k, i = clamp(Math.floor(HUG.t / HUGT * P.n), 0, P.n - 1), [bx, by, bw, bh] = P.base, [px, py, pw, ph] = P.part;
+  if (!HUG.c) { HUG.c = document.createElement('canvas'); HUG.c.width = bw; HUG.c.height = bh; } const g = HUG.c.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, bw, bh); g.drawImage(HUG.im, 0, 0, bw, bh, 0, 0, bw, bh); g.drawImage(HUG.im, (i % P.cols) * pw, bh + Math.floor(i / P.cols) * ph, pw, ph, px - bx, py - by, pw, ph);
+  const L = RG.her && RG.her.light ? RG.her.light(fx, fy) : null, d = hugDim(L); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(${d[0]},${d[1]},${d[2]},${d[3]})`; g.fillRect(0, 0, bw, bh);
+  const sx = VIEW.sc * cam.zoom, X = p => [fx + HUG.ox * sx + (p[0] - P.par[0]) * z * HUG.s, fy + HUG.oy * sx + (p[1] - P.par[1]) * z];
+  ctx.save(); ctx.strokeStyle = silkRGB(255, .8 * (1 - d[3] * .5)); ctx.lineWidth = Math.max(1, .1 * z * P.k); ctx.lineCap = 'round'; ['a', 'b'].forEach((k, j) => { const F = HUG[k], q = footNow(F); proj(q[0], q[1], q[2] || 0); const e = X(P.ends[j]); ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.lineTo(PO[0], PO[1]); ctx.stroke(); });
+  const o = X([bx, by]); ctx.translate(o[0], o[1]); ctx.scale(z * HUG.s, z); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(HUG.c, 0, 0); ctx.restore();
+}
+// how dark it is where she sits: the film was lit for the morning, evening and night lie over it
+function hugDim(L) { if (!L) return [12, 18, 34, 0]; const l = L.s.reduce((a, c) => a + c[0] * .3 + c[1] * .5 + c[2] * .2, 0) / 4 + (L.up[0] + L.up[1] + L.up[2]) / 3 * .25; HUG.l = l; return [12, 18, 34, clamp(1 - l / .30, 0, .8).toFixed(3)]; }
 
 // ═════ g-steps.js
 // ───────────────────────────────────────────── the steps: the words on screen are the action, one action per step, the next thing glows
@@ -5648,7 +5691,7 @@ function boot() {
   if (params.has('lab') && LAB_DEF[params.get('lab')]) { start(); labStart(params.get('lab')); }
   setTimeout(() => { if (!started && !EMBED) start(); }, 12000);
   requestAnimationFrame(t => { last = t; frame(t); });
-  window.__silk = { insectSize, get PLC() { return PLC; }, get BS() { return BS; }, get K0() { return K0; }, hubSpread() { let m = 0; for (let i = 0; i < NN; i++) if (Math.hypot(X0[i], Y0[i]) < 1.1) m = Math.max(m, Math.hypot(DXw[i] - X0[i] - DXw[HUB] + X0[HUB], DYw[i] - Y0[i] - DYw[HUB] + Y0[HUB])); return m; }, sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
+  window.__silk = { insectSize, HUG, get PLC() { return PLC; }, get BS() { return BS; }, get K0() { return K0; }, hubSpread() { let m = 0; for (let i = 0; i < NN; i++) if (Math.hypot(X0[i], Y0[i]) < 1.1) m = Math.max(m, Math.hypot(DXw[i] - X0[i] - DXw[HUB] + X0[HUB], DYw[i] - Y0[i] - DYw[HUB] + Y0[HUB])); return m; }, sound, perf, STATE, SP, flies, leaves, LS, EVLOG, HX, HP, feelSeq, FING, WATCH, cam, RADS, BLD, NETS, BOL, BEL, CHG, J, PL, G,
     get PREY() { return PREY; }, get PLACE() { return PLACE.id; }, get T() { return T; },
     subject() { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const add = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }; if (webby()) for (let s = 0; s < NS; s++) { if (ON[s] < 1 || ST_[s] === KIND.anchor) continue; add(SX[SA[s]], SY[SA[s]]); add(SX[SB[s]], SY[SB[s]]); } const p = herPt(), r = Math.max(14, 1.6 * BS * K0); add(p[0] - r, p[1] - r); add(p[0] + r, p[1] + r); return [a + FXo, b + FYo, c + FXo, d + FYo]; },
     rings: () => RINGS.filter(c => +c.getAttribute('r') > 0).length + (ovSw.getAttribute('d') ? 1 : 0),
