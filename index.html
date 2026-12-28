@@ -751,6 +751,7 @@ const dayMonth = d => D(d).toLocaleDateString('en-US', { day: 'numeric', month: 
 const thumb = p => `assets/thumbs/${p.slug}.jpg${p.v ? `?v=${p.v}` : ''}`;
 const preview = p => `assets/previews/${p.slug}.mp4${p.v ? `?v=${p.v}` : ''}`;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STILL = REDUCED || !('IntersectionObserver' in window) || !!navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''));          // no moving pictures: asked for, or the line is slow
 const BY = Object.fromEntries(PIECES.map(p => [p.slug, p]));
 const ROOMS = {
   body: COURSE.map(s => BY[s]).filter(Boolean),
@@ -786,16 +787,7 @@ $('#facts').innerHTML = [
   const L = EXPLORE.filter(e => !e.off && BY[e.slug]), pic = (e, x) => `assets/scenes/${e.pic}.${x}?v=${e.v}`, box = $('#scenes');
   if (!L.length) { box.remove(); $('#explore').remove(); return; }
   box.classList.toggle('six', L.length !== 5);
-  box.innerHTML = L.map((e, i) => `<a class="scene${i ? '' : ' first'}" href="${e.slug}/${e.go || ''}" data-mv="${pic(e, 'mp4')}"><img src="${pic(e, 'jpg')}" alt="" loading="lazy" width="720" height="900"><span><b>${esc(BY[e.slug].title)}</b>${esc(e.text)}</span></a>`).join('');
-  if (REDUCED || navigator.connection && navigator.connection.saveData || !('IntersectionObserver' in window)) return;
-  let no = false; const see = new IntersectionObserver(es => es.forEach(e => {
-    const a = e.target; let v = a.querySelector('video'); if (no) return;
-    if (!e.isIntersecting) { if (v) { v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load(); v.remove(); } return; }          // out of sight: its memory goes back
-    if (e.intersectionRatio < .5) { if (v) v.pause(); return; }
-    if (!v) { v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
-      const n = v, up = () => n.classList.add('on'); v.addEventListener('playing', () => 'requestVideoFrameCallback' in n ? n.requestVideoFrameCallback(up) : setTimeout(up, 60)); v.src = a.dataset.mv; a.querySelector('img').after(v); }
-    const p = v.play(); if (p) p.catch(x => { if (x && x.name === 'NotAllowedError') { no = true; v.remove(); } });
-  }), { threshold: [0, .5] }); box.querySelectorAll('.scene').forEach(a => see.observe(a));
+  box.innerHTML = L.map((e, i) => `<a class="scene${i ? '' : ' first'}" href="${e.slug}/${e.go || ''}" data-pv="${pic(e, 'mp4')}"><img src="${pic(e, 'jpg')}" alt="" loading="lazy" width="720" height="900"><span><b>${esc(BY[e.slug].title)}</b>${esc(e.text)}</span></a>`).join('');
 })();
 
 // three doors, one per room
@@ -889,15 +881,14 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
   }, { threshold: .15 }).observe(art);
 })();
 
-// previews: a framed work plays a short muted loop of itself while it is mostly in view, at most two at once.
+// previews: a framed work, and a large picture under New to explore, plays a short muted loop of itself while it is mostly in view, at most two at once.
 // The still stays underneath as the poster. A video gets its src only when its frame comes near the screen (preload none,
 // so nothing loads until it plays), plays at 60% in view or under a mouse, pauses when it leaves, and is dropped when it is
 // far away. It fades in only once a frame is really on screen, so there is never a black flash. With reduced motion or
 // Save-Data there are no videos at all; if autoplay is refused (iPhone Low Power Mode), the stills simply stay.
-(function previews() {
-  const arts = [...document.querySelectorAll('.grid .art[data-pv]')];
-  if (!arts.length || REDUCED || (navigator.connection && navigator.connection.saveData) || !('IntersectionObserver' in window)) return;
-  const MAX = 2, st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
+function previews(arts, most) {
+  if (!arts.length || STILL) return;
+  const st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
   let blocked = false, queued = 0, turnT = 0;
   const drop = s => { const v = s.v; if (!v) return; s.v = null; v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) {} v.remove(); };
   const make = (a, s) => {
@@ -910,7 +901,7 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
     v.addEventListener('pause', () => v.classList.remove('on'));
     v.addEventListener('error', () => { s.failed = true; drop(s); });
     v.src = a.dataset.pv;
-    a.insertBefore(v, a.querySelector('.enter'));
+    a.insertBefore(v, a.querySelector('.enter') || a.querySelector('span'));
     s.v = v;
   };
   // which play: hovered first, then the frames nearest the middle of the screen (a row counts as one distance), the
@@ -921,8 +912,8 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
     for (const [a, s] of st) if (!s.failed && (s.hover || s.ratio >= .6)) {
       const r = a.getBoundingClientRect(); want.push([a, s.hover ? -1 : Math.round(Math.abs(r.top + r.height / 2 - mid) / 160), s.turns]);
     }
-    const on = new Set(want.sort((x, y) => x[1] - y[1] || x[2] - y[2]).slice(0, MAX).map(x => x[0]));
-    if (want.length > MAX) turnT = setTimeout(schedule, 3600);
+    const on = new Set(want.sort((x, y) => x[1] - y[1] || x[2] - y[2]).slice(0, most()).map(x => x[0]));
+    if (want.length > most()) turnT = setTimeout(schedule, 3600);
     for (const [a, s] of st) {
       if (on.has(a) && !blocked) {
         if (!s.v) make(a, s);
@@ -942,11 +933,13 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
   const seen = new IntersectionObserver(es => { es.forEach(e => { st.get(e.target).ratio = e.isIntersecting ? e.intersectionRatio : 0; }); schedule(); }, { threshold: [0, .3, .6, .8, 1] });
   arts.forEach(a => {
     near.observe(a); seen.observe(a);
-    const card = a.closest('.hang'), s = st.get(a);
+    const card = a.closest('.hang,.scene'), s = st.get(a);
     card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { s.hover = true; schedule(); } });
     card.addEventListener('pointerleave', e => { if (s.hover) { s.hover = false; schedule(); } });
   });
-})();
+}
+previews([...document.querySelectorAll('.grid .art[data-pv]')], () => 2);
+previews([...document.querySelectorAll('.scene[data-pv]')], () => innerWidth < 820 ? 1 : 2);          // new to explore: one at a time on a phone; on a wide screen two, taking turns
 
 // reveal as you walk down the wall
 if (!REDUCED && 'IntersectionObserver' in window) {
