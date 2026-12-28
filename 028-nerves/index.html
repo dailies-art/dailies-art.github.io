@@ -403,7 +403,7 @@ body.watch #jslide{pointer-events:none}
     <li><b>Turn it</b> with two fingers: drag to turn it, pinch to come closer, twist to roll it. One finger is for the steps and for tapping parts. <b>Double-tap</b>, or <b>Reset view</b> above the menu, puts it back.</li>
     <li><b>On a computer,</b> drag or scroll with two fingers on a trackpad to turn it. Pinch or use a mouse wheel to come closer. Hold Shift and drag to carry it.</li>
     <li><b>Tap any part</b> to read what it does, what it works with and when you use it. The numbers come from the studies under Sources. Bodies vary. Tap a gold word to go to that part.</li>
-    <li><b>Pinch in</b> on a nerve to look inside it, at one wrapped and one bare fiber, and pinch out again to come back. Pinch out past the whole body, or press <b>Back out</b> bottom left, to go up to <a href="../020-body/">Body</a>. The brain itself is in <a href="../010-brain/">Brain</a>, the next lesson.</li>
+    <li><b>Pinch in</b> on a nerve to look inside it, at one wrapped and one bare fiber, and pinch out again to come back.<span data-les="020-body"> Pinch out past the whole body, or press <b>Back out</b> bottom left, to go up to <a href="../020-body/">Body</a>.</span> The brain itself is in <a href="../010-brain/">Brain</a>.</li>
   </ul>
   <h3>How true is it</h3>
   <p>The bones, the brain, the eyes, the heart, lungs, stomach, gut and bladder, the thigh muscles and the skin come from one real anatomical model, BodyParts3D, based on scans of a volunteer in Japan. The right side is real, and the left is its mirror image.</p>
@@ -1584,12 +1584,18 @@ function freePaint() { if (LAY === 'sit') REF.ham = 1; if (LAY === 'aut') { } }
 function freeView(k, now) { const jmp = worldOf(k) !== worldOf(LAY), f = () => { setLayer(k, now); letBe(); look(FV[k]); prep(k); if (jmp || now) jump(); }; if (jmp && !now) fade(f); else f(); }
 // ───────────────────────────────────────────── the course: its lessons in order, which scenes you finished (kept on this device only), and a quiz to find the parts
 // A visit still begins at the beginning. Only the ticks are kept, so the course map can show how far you are, and the title card can offer to go on.
-const CRS = [['020-body', 'Body'], ['025-cell', 'Cell'], ['019-skin', 'Skin'], ['018-step', 'Step'], ['024-joints', 'Joints'], ['009-hand', 'Hand'], ['011-heart', 'Heart'], ['013-blood', 'Blood'], ['023-defence', 'Defense'], ['012-lungs', 'Lungs'], ['026-mouth', 'Mouth'], ['014-gut', 'Gut'], ['015-filter', 'Filter'], ['028-nerves', 'Nerves'], ['010-brain', 'Brain'], ['016-eye', 'Eye'], ['017-ear', 'Ear'], ['027-smell', 'Smell'], ['021-hormones', 'Hormones'], ['029-sleep', 'Sleep'], ['022-new-life', 'New Life'], ['030-growth', 'Growth']];
+const CRSALL = [['020-body', 'Body'], ['025-cell', 'Cell'], ['019-skin', 'Skin'], ['018-step', 'Step'], ['024-joints', 'Joints'], ['009-hand', 'Hand'], ['011-heart', 'Heart'], ['013-blood', 'Blood'], ['023-defence', 'Defense'], ['012-lungs', 'Lungs'], ['026-mouth', 'Mouth'], ['014-gut', 'Gut'], ['015-filter', 'Filter'], ['028-nerves', 'Nerves'], ['010-brain', 'Brain'], ['016-eye', 'Eye'], ['017-ear', 'Ear'], ['027-smell', 'Smell'], ['021-hormones', 'Hormones'], ['029-sleep', 'Sleep'], ['022-new-life', 'New Life'], ['030-growth', 'Growth']];
+// which lessons are linked for now, in this order (27 December 2026). A lesson that isn't in the list is still at its address and keeps its ticks; put it back in the list and it is linked again everywhere on this page
+const LINKED = ['016-eye', '010-brain', '028-nerves', '011-heart', '009-hand'];
+const CRS = LINKED.map(s => CRSALL.find(c => c[0] === s)).filter(Boolean), LSOFF = CRSALL.map(c => c[0]).filter(s => !LINKED.includes(s));
+{ const off = t => LSOFF.some(s => t.includes('../' + s + '/'));          // a sentence in a card that sends you to a lesson that isn't linked, and the same in About
+  for (const k in NAMES) if (Array.isArray(NAMES[k])) NAMES[k].forEach((t, i) => { if (typeof t === 'string' && off(t)) NAMES[k][i] = t.replace(/\s*[^.!?<>]*<a href="\.\.\/[^"]*"[^>]*>[^<]*<\/a>\./g, m => off(m) ? '' : m); });
+  for (const e of document.querySelectorAll('[data-les]')) if (LSOFF.includes(e.dataset.les)) e.remove(); }
 const LSN = (() => { const n = ((($('#title .dater b') || $('#title .no') || {}).textContent || '').match(/\d{3}/) || [''])[0], c = n && CRS.find(c => c[0].startsWith(n + '-')); return c ? c[0] : ''; })();
 const CKEEP = (() => { const K = 'dailies.course.v1'; let d = {}; try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {} const obj = v => v && typeof v === 'object' && !Array.isArray(v); if (!obj(d)) d = {}; for (const k of ['done', 'quiz', 'review']) if (!obj(d[k])) d[k] = {}; for (const l in d.quiz) { if (!obj(d.quiz[l])) { delete d.quiz[l]; continue; } for (const i in d.quiz[l]) if (!Array.isArray(d.quiz[l][i])) delete d.quiz[l][i]; }          // whatever is stored, of whatever type, the page starts
   return { d, save() { if (EMBED) return; d.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(d)); } catch (_) {} } }; })();
 const doneOf = slug => Array.isArray(CKEEP.d.done[slug]) ? CKEEP.d.done[slug].filter(v => typeof v === 'string') : [], courseHas = id => doneOf(LSN).includes(id), wait1 = ms => new Promise(r => setTimeout(r, ms));
-const nextLesson = () => { const i = CRS.findIndex(c => c[0] === LSN); return i >= 0 && i < CRS.length - 1 ? CRS[i + 1] : null; };
+const nextLesson = () => { const i = CRS.findIndex(c => c[0] === LSN); return i < 0 ? null : CRS[i + 1] || CRS.find(c => c[0] !== LSN && doneOf(c[0]).length < 5) || null; };
 function courseScene(id) { if (EMBED || !LSN || courseHas(id)) return; (CKEEP.d.done[LSN] = doneOf(LSN)).push(id); CKEEP.save(); }
 // the title card offers to go on where you stopped, or, once every scene is done, the quiz
 function courseTitle() { const t = $('#title'); if (!t || !LSN || EMBED || CLEAN) return; const left = SC.findIndex(s => !s.extra && !courseHas(s.id)); let b = null;
@@ -1667,7 +1673,7 @@ const dzMicro = () => typeof LAY !== 'undefined' && LAY in DZUP;
 function dzOutTo() {
   if (dzMicro()) { const id = DZ.stack.length ? DZ.stack[DZ.stack.length - 1] : DZUP[LAY]; return { up: id, label: 'Back out to ' + dzName(id) }; }
   if (DZFROM) { const s = dzSlug(DZFROM[1]); if (s) return { url: `../${s}/?part=${DZFROM[2]}`, label: 'Back out to the ' + (s === '020-body' ? 'whole body' : dzTitle(s)) }; }
-  if (LSN === '028-nerves') return { url: '../020-body/?part=46', label: 'Back out to the whole body' };          // the whole body does not open this lesson, but this lesson opens onto it, on its spinal cord
+  if (LSN === '028-nerves' && dzSlug('020')) return { url: '../020-body/?part=46', label: 'Back out to the whole body' };          // the whole body does not open this lesson, but this lesson opens onto it, on its spinal cord
   return null;
 }
 const dzFree = () => !SC[ST.i] && !QUIZ && !WATCH && !trans && !document.body.classList.contains('dzgo');
