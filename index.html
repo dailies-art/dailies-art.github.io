@@ -103,6 +103,17 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
 .facts b{font:400 clamp(30px,3.4vw,44px)/.9 var(--serif);color:var(--ink)}
 .facts span{font:400 11px/1.35 var(--fell);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
 
+/* ── new to explore: large moving pictures of the newest scenes. A phone slides them sideways, a wide screen shows them all */
+.explore{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);padding:0 var(--pad) 6px;margin-bottom:clamp(40px,6vh,64px);scrollbar-width:none;-webkit-overflow-scrolling:touch}.explore::-webkit-scrollbar{display:none}
+.scene{position:relative;flex:0 0 min(78vw,330px);aspect-ratio:4/5;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:#141110;color:#fff8ea;box-shadow:0 2px 4px rgba(40,25,10,.2),0 22px 40px -24px rgba(50,30,12,.7)}
+.scene img,.scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.scene video{opacity:0;transition:opacity .6s ease;pointer-events:none}.scene video.on{opacity:1}
+.scene::after{content:'';position:absolute;inset:50% 0 0;background:linear-gradient(rgba(12,10,14,0),rgba(12,10,14,.78));pointer-events:none}
+.scene span{position:absolute;left:18px;right:18px;bottom:17px;z-index:2;font:400 16px/1.35 var(--sans);text-shadow:0 1px 8px rgba(0,0,0,.6);text-wrap:balance}.scene b{display:block;font:400 34px/1 var(--serif);margin-bottom:6px}
+.scene:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (min-width:820px){.explore{display:grid;grid-template-columns:2fr 1fr 1fr;gap:clamp(14px,1.6vw,22px);overflow:visible}.scene{min-width:0}.scene.first{grid-row:span 2;aspect-ratio:auto}.scene.first b{font-size:clamp(44px,5vw,64px)}.scene.first span{left:28px;right:28px;bottom:26px;font-size:19px}.explore.six{grid-template-columns:repeat(3,1fr)}.explore.six .scene.first{grid-row:auto;aspect-ratio:4/5}}
+.older{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:48px;margin-top:22px;padding:0 24px;border-radius:99px;font:500 16px/1 var(--sans);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}.older:hover{color:#f6efe1;background:var(--ink)}.older:focus-visible{outline:2px solid var(--red);outline-offset:3px}.older[hidden]{display:none}
+.log .late[hidden]{display:none}
+
 /* ── doors: one per room, a picture and a line */
 .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin:0 var(--pad) clamp(36px,6vh,64px)}
 .door{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:10px;background:#faf7f0;box-shadow:0 1px 2px rgba(40,25,10,.15),0 10px 24px -16px rgba(40,25,10,.4);transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
@@ -220,7 +231,7 @@ a.hang:hover .enter,a.hang:focus-visible .enter{opacity:1;transform:none}
 html{scroll-behavior:auto!important}
 :root{--bar:0px}@supports (height:100lvh){:root{--bar:calc(100lvh - 100svh)}}
 #flight{position:relative;background:#0d1533;color:#fff8ea}
-html.fly #flight{height:1150vh;height:calc(1150svh + var(--bar))}
+html.fly #flight{height:1250vh;height:calc(1250svh + var(--bar))}
 #flight .sky{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:linear-gradient(#2f468f,#6a5aa0 22%,#c793b0 38%,#eab59c 48%,#c98a55 60%,#5a5a22 70%,#2a3310)}
 #fl-first{position:absolute;left:50%;top:47%;height:max(133.334%,229vw);width:auto;max-width:none;transform:translate(-50%,-47.75%)}
 @media (min-width:700px),(min-aspect-ratio:1/1){#fl-first{height:max(133.334%,78vw)}}
@@ -301,9 +312,13 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
   <h2>All apps</h2>
   <div class="issue" id="issue"></div>
   <p>Every app opens right here in your browser, on a phone or a computer. They’re free, and there’s nothing to install.</p>
-  <nav class="parts" aria-label="Parts of this page"><a href="#onview">Today’s pick</a><a href="#lately">What’s new</a><a id="ig" href="#" hidden>Instagram</a></nav>
+  <nav class="parts" aria-label="Parts of this page"><a href="#explore">New to explore</a><a href="#onview">Today’s pick</a><a href="#lately">What’s new</a><a id="ig" href="#" hidden>Instagram</a></nav>
 </div>
 <div class="resume" id="resume" hidden></div>
+
+<div class="kicker" id="explore"><h2>NEW TO EXPLORE</h2></div>
+<section class="explore" id="scenes" aria-label="New to explore"></section>
+
 <nav class="doors" id="doors" aria-label="Choose where to start"></nav>
 
 <div class="kicker" id="onview"><span class="dot"></span><h2>TODAY&rsquo;S PICK</h2><span class="aside">There’s a different one every day</span></div>
@@ -330,6 +345,7 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 <div class="kicker" id="lately"><h2>WHAT&rsquo;S NEW</h2><span class="aside">The newest first</span></div>
 <section class="lately">
   <ol class="log" id="log"></ol>
+  <button type="button" class="older" id="older" aria-controls="log" aria-expanded="false">Show older</button>
 </section>
 
 <ul class="facts" id="facts" aria-label="At a glance"></ul>
@@ -355,7 +371,7 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 //    top, as a drop of glass with its thumbnail: wild things at the pond and in the clearing, music and games around the hand,
 //    the body around the people, the heart and the drop. Without a size it's only in the list. Where exactly is worked out on
 //    every screen, so that nothing covers anything (PLACES and hangUp in assets/flight/flight.js).
-//    The ten stops with a picture of their own are in STOPS in the same file.
+//    The eleven stops with a picture of their own are in STOPS in the same file.
 //    v: bump when a live thumbnail or preview is replaced, so browsers fetch the new one.
 //    Each piece has a still (assets/thumbs/NNN-slug.jpg) and a 3–4 s muted loop (assets/previews/NNN-slug.mp4) that plays
 //    over it as you scroll past; both are made by plans/gallery-capture/cap.sh (private).
@@ -716,6 +732,18 @@ const LATELY = [
   { date: '2026-12-14', slug: '005-prism', text: 'There’s a second pinball table. It’s a stained-glass window that turns into a kaleidoscope.' },
   { date: '2026-12-14', slug: '038-first-tunes', new: true, text: 'Learn five tunes on the piano or the guitar, a little bit at a time.' },
 ];
+// New to explore: the large moving pictures at the top of the list, in this order. go: what comes after the app's own address, when the app has a link to that
+// very scene. Each needs assets/scenes/<pic>.jpg (4:5) and <pic>.mp4 (a short loop, no sound). v: raise it when either is replaced. off: true keeps one back:
+// Brain waits here until its new version is live (make its two files, then take "off" away). Five or six look best.
+const EXPLORE = [
+  { slug: '032-hive', pic: 'hive', v: 1, text: 'Fly a bee over a whole valley.' },
+  { slug: '004-koi', pic: 'koi', v: 1, go: '?scene=firefly', text: 'See the fireflies come out over the pond.' },
+  { slug: '034-silk', pic: 'silk', v: 1, text: 'Watch a garden spider build her web.' },
+  { slug: '031-tide-pool', pic: 'tide', v: 1, text: 'Find the octopus hiding on the rock.' },
+  { slug: '003-aries', pic: 'aries', v: 1, text: 'Fly in among the stars of your sign.' },
+  { slug: '010-brain', pic: 'brain', v: 1, off: true, text: 'Catch a ball, and follow the signal through your brain.' },
+];
+const NEWEST = 6;          // how many What's new shows before "Show older"
 // ─────────────────────────────────────────────────────────────────────
 const $ = s => document.querySelector(s);
 const D = d => new Date(d + 'T12:00:00');
@@ -752,6 +780,23 @@ $('#facts').innerHTML = [
   ['Free', 'no sign-up, no ads'],
   ['Any screen', 'phone, tablet or computer'],
 ].map(([b, s]) => `<li><b class="num">${b}</b><span>${s}</span></li>`).join('');
+
+// new to explore
+(function explore() {
+  const L = EXPLORE.filter(e => !e.off && BY[e.slug]), pic = (e, x) => `assets/scenes/${e.pic}.${x}?v=${e.v}`, box = $('#scenes');
+  if (!L.length) { box.remove(); $('#explore').remove(); return; }
+  box.classList.toggle('six', L.length !== 5);
+  box.innerHTML = L.map((e, i) => `<a class="scene${i ? '' : ' first'}" href="${e.slug}/${e.go || ''}" data-mv="${pic(e, 'mp4')}"><img src="${pic(e, 'jpg')}" alt="" loading="lazy" width="720" height="900"><span><b>${esc(BY[e.slug].title)}</b>${esc(e.text)}</span></a>`).join('');
+  if (REDUCED || navigator.connection && navigator.connection.saveData || !('IntersectionObserver' in window)) return;
+  let no = false; const see = new IntersectionObserver(es => es.forEach(e => {
+    const a = e.target; let v = a.querySelector('video'); if (no) return;
+    if (!e.isIntersecting) { if (v) { v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load(); v.remove(); } return; }          // out of sight: its memory goes back
+    if (e.intersectionRatio < .5) { if (v) v.pause(); return; }
+    if (!v) { v = document.createElement('video'); v.muted = v.defaultMuted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+      const n = v, up = () => n.classList.add('on'); v.addEventListener('playing', () => 'requestVideoFrameCallback' in n ? n.requestVideoFrameCallback(up) : setTimeout(up, 60)); v.src = a.dataset.mv; a.querySelector('img').after(v); }
+    const p = v.play(); if (p) p.catch(x => { if (x && x.name === 'NotAllowedError') { no = true; v.remove(); } });
+  }), { threshold: [0, .5] }); box.querySelectorAll('.scene').forEach(a => see.observe(a));
+})();
 
 // three doors, one per room
 const DOORS = [
@@ -819,10 +864,12 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
 
 // lately: a stamp for each day, the changes under it
 (function lately() {
-  const days = [...new Set(LATELY.map(l => l.date))];
-  $('#log').innerHTML = days.map((d, i) => `
-    <li class="rv"><div class="dater on-paper" style="--tilt:${[-5, 3, -2, 4][i % 4]}deg"><small>${D(d).toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</small><b>${D(d).getDate()}</b><small>${D(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</small></div>
-      <ul>${LATELY.filter(l => l.date === d).map(l => BY[l.slug] ? `<li><a href="${l.slug}/"><img src="${thumb(BY[l.slug])}" alt="" loading="lazy"><span><b>${esc(l.title || BY[l.slug].title)}</b>${esc(l.text)}</span></a></li>` : '').join('')}</ul></li>`).join('');
+  const L = LATELY.filter(l => BY[l.slug]), days = [...new Set(L.map(l => l.date))], old = new Set(L.slice(NEWEST)), btn = $('#older');
+  $('#log').innerHTML = days.map((d, i) => { const D1 = L.filter(l => l.date === d); return `
+    <li class="rv${D1.every(l => old.has(l)) ? ' late" hidden' : '"'}><div class="dater on-paper" style="--tilt:${[-5, 3, -2, 4][i % 4]}deg"><small>${D(d).toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()}</small><b>${D(d).getDate()}</b><small>${D(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</small></div>
+      <ul>${D1.map(l => `<li${old.has(l) ? ' class="late" hidden' : ''}><a href="${l.slug}/"><img src="${thumb(BY[l.slug])}" alt="" loading="lazy"><span><b>${esc(l.title || BY[l.slug].title)}</b>${esc(l.text)}</span></a></li>`).join('')}</ul></li>`; }).join('');
+  if (!old.size) btn.hidden = true;
+  btn.onclick = () => { const L = [...document.querySelectorAll('#log .late')]; L.forEach(e => { e.hidden = false; }); btn.hidden = true; btn.setAttribute('aria-expanded', 'true'); L[0]?.querySelector('a')?.focus({ preventScroll: true }); };
 })();
 
 // today's pick runs live in its frame while it's on screen, and stops when it isn't (no UI, no sound inside)
