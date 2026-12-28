@@ -1802,7 +1802,7 @@ const CRSALL = [['020-body', 'Body'], ['025-cell', 'Cell'], ['019-skin', 'Skin']
 const LINKED = ['016-eye', '010-brain', '028-nerves', '011-heart', '009-hand'];
 const CRS = LINKED.map(s => CRSALL.find(c => c[0] === s)).filter(Boolean), LSOFF = CRSALL.map(c => c[0]).filter(s => !LINKED.includes(s));
 { const off = t => LSOFF.some(s => t.includes('../' + s + '/'));          // a sentence in a card that sends you to a lesson that isn't linked, and the same in About
-  for (const k in NAMES) if (Array.isArray(NAMES[k])) NAMES[k].forEach((t, i) => { if (typeof t === 'string' && off(t)) NAMES[k][i] = t.replace(/\s*[^.!?<>]*<a href="\.\.\/[^"]*"[^>]*>[^<]*<\/a>\./g, m => off(m) ? '' : m); });
+  for (const k in NAMES) if (Array.isArray(NAMES[k])) NAMES[k].forEach((t, i) => { if (typeof t === 'string' && off(t)) NAMES[k][i] = t.replace(/\s*[^.!?<>]*<a [^>]*href="\.\.\/[^"]*"[^>]*>[^<]*<\/a>\./g, m => off(m) ? '' : m); });
   for (const e of document.querySelectorAll('[data-les]')) if (LSOFF.includes(e.dataset.les)) e.remove(); }
 const LSN = (() => { const n = ((($('#title .dater b') || $('#title .no') || {}).textContent || '').match(/\d{3}/) || [''])[0], c = n && CRS.find(c => c[0].startsWith(n + '-')); return c ? c[0] : ''; })();
 const CKEEP = (() => { const K = 'dailies.course.v1'; let d = {}; try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {} const obj = v => v && typeof v === 'object' && !Array.isArray(v); if (!obj(d)) d = {}; for (const k of ['done', 'quiz', 'review']) if (!obj(d[k])) d[k] = {}; for (const l in d.quiz) { if (!obj(d.quiz[l])) { delete d.quiz[l]; continue; } for (const i in d.quiz[l]) if (!Array.isArray(d.quiz[l][i])) delete d.quiz[l][i]; }
