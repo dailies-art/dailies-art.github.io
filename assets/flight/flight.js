@@ -9,7 +9,7 @@ const STOPS = [
   { z: 1, s: '032-hive', w: 'Fly a bee over a whole valley', size: 'A bee may fly a mile or more to a good flower' },
   { z: 1.97, s: '007-heartwood', size: 'As tall as a ten-story building' },
   { z: 3, s: '004-koi', size: 'About ten steps across' },
-  { z: 4, s: '020-body', size: 'As tall as you', or: { s: '028-nerves', size: 'Some reach from your back to your big toe' } },
+  { z: 4, s: '020-body', size: 'As tall as you', or: { s: '028-nerves', size: 'The longest go all the way to your big toe' } },
   { z: 5, s: '011-heart', size: 'About as big as your fist' },
   { z: 6, s: '009-hand', size: 'About as long as a pencil' },
   { z: 6.36, s: '019-skin', size: 'About 17,000 touch sensors in one hand' },
