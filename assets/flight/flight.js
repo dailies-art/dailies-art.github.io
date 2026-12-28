@@ -6,7 +6,7 @@ const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-redu
 const STOPS = [
   { z: 0, s: '003-aries' },
   { z: 1, s: '032-hive', w: 'Fly a bee over a whole valley', size: 'A bee flies a mile or more to a good flower' },
-  { z: 1.88, s: '007-heartwood', size: 'As tall as a ten-story building' },
+  { z: 1.97, s: '007-heartwood', size: 'As tall as a ten-story building' },
   { z: 3, s: '004-koi', size: 'About ten steps across' },
   { z: 4, s: '020-body', size: 'As tall as you' },
   { z: 5, s: '011-heart', size: 'About as big as your fist' },
@@ -17,7 +17,7 @@ const STOPS = [
   { z: 10, s: '040-atoms', t: 'One atom', w: 'Deep inside that cell. Keep going for all apps.', size: 'About a million side by side are as thick as a sheet of paper' }];
 // the world: which picture, where it lies in the one before (a), how wide it is there (r), and how it comes out of it (k)
 // g, h: what lies behind it. L: there is a wide one, too (L in front of its name)
-const W1 = [{ f: 'wide', L: 1, k: 0 }, { f: 'valleyV-p', v: 'valleyV', vL: 'valleyL', L: 1, k: 11, a: [.60, .60], r: .20 }, { f: 'tree', L: 1, k: 1, a: [.50, .30], r: .17 }, { f: 'koiV-p', v: 'koiV', vL: 'koiL', L: 1, k: 2, a: [.718, .867], r: .507 }, { f: 'stand', g: 'standwide', L: 1, k: 3, a: [.5, .526], r: .30 }, { f: 'heartV-p', v: 'heartV', k: 4, a: [.80, .345], r: .15 }, { f: 'handf', g: 'bgh', h: 'bgd', p: 1, k: 5, a: [.47, .47], r: .13 }, { f: 'dropf', g: 'bgd', L: 1, p: 1, k: 6, a: [.722, .171], r: .112 }, { f: 'inside', L: 1, k: 7, a: [.498, .478], r: .34 }, { f: 'cell', k: 8, a: [.52, .86], r: .10 }, { f: 'atomV-p', v: 'atomV', k: 9, a: [.528, .557], r: .47 }, { k: 10, a: [.52, .47], r: .12 }], END = 11;
+const W1 = [{ f: 'wide', L: 1, k: 0 }, { f: 'valleyV-p', v: 'valleyV', vL: 'valleyL', L: 1, k: 11, a: [.60, .60], r: .20 }, { f: 'tree', L: 1, k: 1, a: [.52, .262], r: .24 }, { f: 'koiV-p', v: 'koiV', vL: 'koiL', L: 1, k: 2, a: [.718, .867], r: .507 }, { f: 'stand', g: 'standwide', L: 1, k: 3, a: [.5, .526], r: .30 }, { f: 'heartV-p', v: 'heartV', k: 4, a: [.80, .345], r: .15 }, { f: 'handf', g: 'bgh', h: 'bgd', p: 1, k: 5, a: [.47, .47], r: .13 }, { f: 'dropf', g: 'bgd', L: 1, p: 1, k: 6, a: [.722, .171], r: .112 }, { f: 'inside', L: 1, k: 7, a: [.498, .478], r: .34 }, { f: 'cell', k: 8, a: [.52, .86], r: .10 }, { f: 'atomV-p', v: 'atomV', k: 9, a: [.528, .557], r: .47 }, { k: 10, a: [.52, .47], r: .12 }], END = 11;
 // Every other app hangs in the air as a drop of glass, where it makes sense: water at the pond, small wild things in the grass of the clearing,
 // music and games around the hand, the body around the people, the heart and the drop. Its line in PIECES says which room it's in and how big the thing is
 // (size, in meters); within a room the big ones come before the small ones.
@@ -78,8 +78,8 @@ void main(){ vec2 u=uM.xy+q*uM.zw, sb=uB0.xy+q*uB0.zw; float ex=.75/uE.x*4.-3., 
   if(uK==0){ c=pond(pic(u,l),(u-vec2(.499,.6073))/.4946+.5); float sk=ss(.0,.09,c.b-.80*c.g), nt=sk*(1.-ss(.24,.42,u.y)); vec2 s=u*vec2(1.,A); float mw=exp(-pow((s.x*.75+s.y*.55-.62+.12*n(s*4.))*3.2,2.)); c+=nt*mw*(.02+.10*n(s*9.+4.)*n(s*26.))*vec3(.80,.80,1.);
     for(int i=0;i<3;i++){ float k=i==0?26.:i==1?47.:80.; vec2 g=s*k+float(i)*17.3, id=floor(g); float h1=h(id); if(h1>.66){ vec2 p=fract(g)-.5-.32*(vec2(h(id+3.1),h(id+7.7))-.5); float tw=.72+.28*sin(uS*(1.+3.*h(id+1.7))+h1*90.), b=pow(h(id+5.5),4.)*(i==0?1.5:.9)+.12; c+=nt*b*tw*exp(-dot(p,p)*(i==0?260.:170.))*mix(vec3(1.,.86,.70),vec3(.80,.90,1.),h(id+9.)); } }
     vec2 u2=u-uA.xy; vec4 t=texture(uT2,vec2(u2.x,u2.y/.62)); float in1=step(abs(u2.x-.5),.499)*step(0.,u2.y)*step(u2.y,.619); c+=t.rgb*in1*sk*(.86+.14*sin(uS*1.7+u.x*40.)); }
-  else if(uK==1){ c=pond(pic(u,l),u); float g=mix(.42,1.9*uW,ss(.25,.95,uF)); a=mix((1.-ss(.45,1.,length((u-vec2(.5,.52))*vec2(1.7,1.9))/g+(an-.5)*.18))*(1.-ss(1.,1.30,d))*ss(.04,.52,uF),1.,uP.y); c=mix(vec3(.93,.66,.46),c,ss(.10,.72,uF)); }
-  else if(uK==11){ vec2 m=mi(u); c=pic(m,l); float hz=ss(.40,.10,u.y); c*=mix(vec3(1.10,.97,.80),vec3(1.10,.92,.92),hz); c=mix(c,mix(vec3(.93,.66,.55),vec3(.55,.42,.66),ss(.22,-.10,u.y)),ss(.33,.12,u.y)*.42);
+  else if(uK==1){ c=pond(pic(u,l),u); float g=mix(.42,1.9*uW,ss(.25,.95,uF)); a=mix((1.-ss(.45,1.,length((u-vec2(.5,.52))*vec2(1.7,1.9))/g+(an-.5)*.18))*(1.-ss(1.,1.30,d))*ss(.04,.52,uF),1.,max(uP.y,ss(.62,.93,uF)*(1.-ss(.80,1.28,d)))); c=mix(vec3(.93,.66,.46),c,ss(.10,.72,uF)); }
+  else if(uK==11){ vec2 m=mi(u); c=pic(m,l); float hz=ss(.40,.10,u.y); c=pow(c,vec3(.86)); c*=mix(vec3(1.12,1.10,.86),vec3(1.10,.94,.93),hz); c=mix(c,mix(vec3(.93,.66,.55),vec3(.55,.42,.66),ss(.22,-.10,u.y)),ss(.33,.12,u.y)*.42);
     float g=mix(.34,2.3*uW,ss(.20,.95,uF)); a=mix((1.-ss(.45,1.,length((u-vec2(.5,.46))*vec2(1.5,1.7))/g+(an-.5)*.22))*ss(.04,.46,uF),1.,uP.y); c=mix(vec3(.95,.68,.50),c,ss(.16,.80,uF));
     if(uD>0.){ float q2=length((u-uA.xy)*vec2(1.,A)); c=mix(c,vec3(.95,.70,.46),ss(.40,.95,uD)*.55*ss(.5,.0,q2)); } }
   else if(uK==2){ float sq=mix(.13,1.,pow(uF,1.2)), gr=mix(.92,3.6*uW,ss(.30,.95,uF)); vec2 w=vec2(u.x,(u.y-.5)/sq+.5), e=(w-.5)*vec2(1.62,1.62*A*.62); float rr=length(e)/gr+((n(w*7.)-.5)*.10+(n(w*19.)-.5)*.05)*ss(.05,.4,uF); a=(1.-ss(.84,.90,rr))*ss(.03,.30,uF); vec2 rp=vec2(sin(w.y*46.+uS*1.6),cos(w.x*38.-uS*1.3))*.0022*(1.+3.*(1.-uF)); w.y=.5+(w.y-.5)*mix(.55,1.,uF); c=pic(mi(w+rp),l);
