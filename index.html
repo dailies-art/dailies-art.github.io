@@ -332,13 +332,13 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 
 <div class="kicker room-k" id="wild"><h2>NATURE</h2><span class="aside" id="wildCount"></span></div>
 <section class="room">
-  <div class="room-lead rv"><h3>Real animals,<br><i>and where they live.</i></h3><p>The tide pool fills and empties with the real tide. In Hive you can fly a bee over a whole valley and pick the flower she lands on. There are six koi ponds to visit, and you can paint a koi of your own. And on the night walk, a rare animal really is rare.</p></div>
+  <div class="room-lead rv"><h3>Animals, plants<br><i>and mushrooms.</i></h3><p>The tide pool fills and empties with the real tide. In Hive you can take a bee out and pick the flower she lands on. There are six koi ponds to visit, and you can paint a koi of your own. And on the night walk, a rare animal really is rare.</p></div>
   <div class="grid" id="g-wild"></div>
 </section>
 
 <div class="kicker room-k" id="sky"><h2>STARS, MUSIC &amp; GAMES</h2><span class="aside" id="skyCount"></span></div>
 <section class="room">
-  <div class="room-lead rv"><h3>Stars, music<br><i>and games.</i></h3><p>Put in your birthday and see where the Sun and the stars were that day, then fly in among them. Learn five tunes on the piano or the guitar, or tune your own guitar. You can also play pinball, crack a stained-glass window or build an atom.</p></div>
+  <div class="room-lead rv"><h3>Stars, music<br><i>and games.</i></h3><p>Put in your birthday and see where the Sun was that day, then fly in among the stars. Learn five tunes on the piano or the guitar, or tune your own guitar. You can also play pinball, crack a stained-glass window or build an atom.</p></div>
   <div class="grid" id="g-sky"></div>
 </section>
 
@@ -696,8 +696,8 @@ const WHAT = {
 // badge: false keeps the card unmarked (for a change across many works).
 const LATELY = [
   { date: '2026-12-27', slug: '011-heart', text: 'Tap the doors in a heart, and hear where the lub-dub comes from.' },
-  { date: '2026-12-27', slug: '010-brain', text: 'A woman catches a ball, and you ride along with the spark, from her eye to her hand.' },
-  { date: '2026-12-27', slug: '032-hive', text: 'Fly a bee over a whole valley with your finger or by tilting your phone, then bring the pollen home.' },
+  { date: '2026-12-27', slug: '010-brain', text: 'A woman catches a ball, and you ride the spark from her eye to her hand.' },
+  { date: '2026-12-27', slug: '032-hive', text: 'Fly a bee to a garden, a pond, a hedge or a field of sunflowers. She keeps flying when you let go.' },
   { date: '2026-12-27', slug: '034-silk', text: 'Build a web with a garden spider, then feel what lands in it.' },
   { date: '2026-12-27', slug: '004-koi', text: 'Watch the sun go down at the Fireflies pond, or make it snow.' },
   { date: '2026-12-27', slug: '009-hand', text: 'Light a star in each of five short scenes, then see which part of the body comes next.' },
@@ -739,9 +739,9 @@ const EXPLORE = [
   { slug: '032-hive', pic: 'hive', v: 1, text: 'Fly a bee over a whole valley.' },
   { slug: '004-koi', pic: 'koi', v: 1, go: '?scene=firefly', text: 'See the pond by lantern light.' },
   { slug: '034-silk', pic: 'silk', v: 1, text: 'Build a web with a garden spider.' },
-  { slug: '031-tide-pool', pic: 'tide', v: 1, text: 'Move the octopus and watch it change color.' },
+  { slug: '031-tide-pool', pic: 'tide', v: 1, go: '?shore=neah', text: 'Move the octopus and watch it change color.' },
   { slug: '003-aries', pic: 'aries', v: 1, text: 'Fly in among the stars of your sign.' },
-  { slug: '010-brain', pic: 'brain', v: 1, off: true, text: 'Catch a ball, and follow the signal through your brain.' },
+  { slug: '010-brain', pic: 'brain', v: 1, text: 'Catch a ball, and follow a spark through your brain.' },
 ];
 const NEWEST = 6;          // how many What's new shows before "Show older"
 // ─────────────────────────────────────────────────────────────────────
@@ -886,7 +886,7 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
 // so nothing loads until it plays), plays at 60% in view or under a mouse, pauses when it leaves, and is dropped when it is
 // far away. It fades in only once a frame is really on screen, so there is never a black flash. With reduced motion or
 // Save-Data there are no videos at all; if autoplay is refused (iPhone Low Power Mode), the stills simply stay.
-function previews(arts, most) {
+function previews(arts, most, turn = 3600) {
   if (!arts.length || STILL) return;
   const st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
   let blocked = false, queued = 0, turnT = 0;
@@ -913,7 +913,7 @@ function previews(arts, most) {
       const r = a.getBoundingClientRect(); want.push([a, s.hover ? -1 : Math.round(Math.abs(r.top + r.height / 2 - mid) / 160), s.turns]);
     }
     const on = new Set(want.sort((x, y) => x[1] - y[1] || x[2] - y[2]).slice(0, most()).map(x => x[0]));
-    if (want.length > most()) turnT = setTimeout(schedule, 3600);
+    if (want.length > most()) turnT = setTimeout(schedule, turn);
     for (const [a, s] of st) {
       if (on.has(a) && !blocked) {
         if (!s.v) make(a, s);
@@ -939,7 +939,7 @@ function previews(arts, most) {
   });
 }
 previews([...document.querySelectorAll('.grid .art[data-pv]')], () => 2);
-previews([...document.querySelectorAll('.scene[data-pv]')], () => innerWidth < 820 ? 1 : 2);          // new to explore: one at a time on a phone; on a wide screen two, taking turns
+previews([...document.querySelectorAll('.scene[data-pv]')], () => innerWidth < 820 ? 1 : 2, 6500);          // new to explore: one at a time on a phone; on a wide screen two, taking turns
 
 // reveal as you walk down the wall
 if (!REDUCED && 'IntersectionObserver' in window) {
