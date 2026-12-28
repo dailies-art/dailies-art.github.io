@@ -2,19 +2,21 @@
 (() => {
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), FL = $('#flight'), SKY = FL.querySelector('.sky'), CV = FL.querySelector('canvas'), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const Q = new URLSearchParams(location.search), CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, SLOW = !!navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || '')), DIR = 'assets/flight/';
-// where the way stops: how deep, which app opens, and how big that is, in things people know. t and w: a name and a line of its own
+// where the way stops: how deep, which app opens, and how big that is, in things people know. t and w: a name and a line of its own.
+// A stop whose app isn't in the list right now is left out, or opens the one under or; the way still goes through its picture
 const STOPS = [
   { z: 0, s: '003-aries' },
   { z: 1, s: '032-hive', w: 'Fly a bee over a whole valley', size: 'A bee may fly a mile or more to a good flower' },
   { z: 1.97, s: '007-heartwood', size: 'As tall as a ten-story building' },
   { z: 3, s: '004-koi', size: 'About ten steps across' },
-  { z: 4, s: '020-body', size: 'As tall as you' },
+  { z: 4, s: '020-body', size: 'As tall as you', or: { s: '028-nerves', size: 'The longest nerve cells reach from your back to your big toe' } },
   { z: 5, s: '011-heart', size: 'About as big as your fist' },
   { z: 6, s: '009-hand', size: 'About as long as a pencil' },
   { z: 6.36, s: '019-skin', size: 'About 17,000 touch sensors in one hand' },
   { z: 7, s: '040-atoms', w: 'Go into the drop, all the way to one atom', size: 'The drop is as small as a lentil' },
   { z: 9, s: '025-cell', size: 'Three of these are about as wide as a hair' },
-  { z: 10, s: '040-atoms', t: 'One atom', w: 'Deep inside that cell. Keep going for all apps.', size: 'About a million side by side are as thick as a sheet of paper' }];
+  { z: 10, s: '040-atoms', t: 'One atom', w: 'Deep inside that cell. Keep going for all apps.', size: 'About a million side by side are as thick as a sheet of paper' }]
+  .map(q => BY[q.s] || !q.or ? q : { ...q, ...q.or }).filter(q => BY[q.s]);
 // the world: which picture, where it lies in the one before (a), how wide it is there (r), and how it comes out of it (k)
 // g, h: what lies behind it. L: there is a wide one, too (L in front of its name)
 const W1 = [{ f: 'wide', L: 1, k: 0 }, { f: 'valleyV-p', v: 'valleyV', vL: 'valleyL', L: 1, k: 11, a: [.60, .60], r: .20 }, { f: 'tree', L: 1, k: 1, a: [.52, .262], r: .24 }, { f: 'koiV-p', v: 'koiV', vL: 'koiL', L: 1, k: 2, a: [.718, .867], r: .507 }, { f: 'stand', g: 'standwide', L: 1, k: 3, a: [.5, .526], r: .30 }, { f: 'heartV-p', v: 'heartV', k: 4, a: [.80, .345], r: .15 }, { f: 'handf', g: 'bgh', h: 'bgd', p: 1, k: 5, a: [.47, .47], r: .13 }, { f: 'dropf', g: 'bgd', L: 1, p: 1, k: 6, a: [.722, .171], r: .112 }, { f: 'inside', L: 1, k: 7, a: [.498, .478], r: .34 }, { f: 'cell', k: 8, a: [.52, .86], r: .10 }, { f: 'atomV-p', v: 'atomV', k: 9, a: [.528, .557], r: .47 }, { k: 10, a: [.52, .47], r: .12 }], END = 11;
@@ -37,11 +39,11 @@ function share(L, Q) {
   const room = Q.reduce((s, q) => s + q.n, 0); if (n > room) { console.warn('flight: no free place for', L.splice(room).map(p => p.slug).join(', ')); return share(L, Q); }
   for (let j = 0; j < m; j++) for (let i = 0; i <= n; i++) if (cost[j][i] < Infinity) { let c = cost[j][i]; for (let k = 0; k <= Q[j].n && i + k <= n; k++) { if (k) c += Math.abs(Math.log(L[i + k - 1].size / Q[j].size)) + k * .45; if (c < cost[j + 1][i + k]) { cost[j + 1][i + k] = c; from[j + 1][i + k] = k; } } }
   const out = []; for (let j = m, i = n; j > 0; j--) { const k = from[j][i]; for (let q = 0; q < k; q++) { const p = L[i - k + q]; out.push([p.slug, Q[j - 1].k, .5, .5, .14, SHEET.indexOf(p.slug), p]); } i -= k; } return out; }
-const hang = P => { const L = P.filter(p => p.size > 0 && !STOPS.some(q => q.s === p.slug)).sort((a, b) => b.size - a.size); return [...new Set(PLACES.map(q => q.room))].flatMap(m => share(L.filter(p => p.room === m), PLACES.filter(q => q.room === m))); };
+const hang = P => { const L = P.filter(p => p.size > 0 && !STOPS.some(q => q.s === p.slug)).sort((a, b) => b.size - a.size); return [...new Set(PLACES.map(q => q.room))].flatMap(m => { const A = L.filter(p => p.room === m), Q = PLACES.filter(q => q.room === m); return share(A, m === 'body' && A.length <= Q[0].n ? Q.slice(0, 1) : Q); }); };          // a few body lessons all hang around the people
 const DROPS = hang(PIECES);
 const NAME = Object.fromEntries(PIECES.map(p => [p.slug, [p.title, WHAT[p.slug] || '']])), TODAY = window.__today, ST = { lift: 0, ram: [0, 0], star: [0, 0], z: 0, to: 0, t: 0, v: 0, film: 0, near: 0, go: null, dive: 0 };
 // ── the page around it
-const LEN = [0]; for (let i = 1; i < STOPS.length; i++) LEN.push(LEN[i - 1] + (STOPS[i].z - STOPS[i - 1].z > 1.5 ? 1.5 : 1)); const TAIL = LEN[LEN.length - 1] + 1;          // in screens
+const LEN = [0]; for (let i = 1; i < STOPS.length; i++) LEN.push(LEN[i - 1] + (STOPS[i].z - STOPS[i - 1].z > 2.5 ? 2.2 : STOPS[i].z - STOPS[i - 1].z > 1.5 ? 1.5 : 1)); const TAIL = LEN[LEN.length - 1] + 1;          // in screens
 const mine = s => s === TODAY ? 'Today’s pick · ' : '';
 $('#fl-cards').innerHTML = STOPS.map((q, i) => { if (!i) return '<i class="fl-card" hidden></i>'; const n = NAME[q.s] || [q.s, '']; return `<a class="fl-card" href="${q.s}/" data-i="${i}"><small>${mine(q.s)}${q.size}</small><b>${esc(q.t || n[0])}</b><span>${esc(q.w || n[1])}</span><em>Open it</em></a>`; }).join('') + DROPS.map(d => `<div class="fl-tag" aria-hidden="true"><b>${esc((NAME[d[0]] || [d[0]])[0])}</b>${esc(d[0] === TODAY ? 'Today’s pick' : (NAME[d[0]] || ['', ''])[1])}</div>`).join('') + `<a class="fl-star" href="003-aries/">Find your stars</a>`;
 $('#fl-rail').innerHTML = STOPS.map((q, i) => `<button type="button" tabindex="-1" data-i="${i}" aria-label="Fly to ${esc(i ? q.t || (NAME[q.s] || [''])[0] : 'the start')}"></button>`).join('');

@@ -326,7 +326,7 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 
 <div class="kicker room-k" id="body"><h2>THE HUMAN BODY</h2><span class="aside" id="bodyCount"></span></div>
 <section class="room">
-  <div class="room-lead rv"><h3>Your body,<br><i>in twenty-two lessons.</i></h3><p>Each lesson only takes a few minutes, and it tells you what to do, one step at a time. If you’d rather sit back, press <b>Just watch</b>. Most of the models come from real body scans. When you finish a lesson it gets a check mark, so you can see where you were.</p><a class="go" id="bodyGo" href="020-body/">START WITH THE WHOLE BODY <span aria-hidden="true">→</span></a></div>
+  <div class="room-lead rv"><h3>Your body,<br><i>in five lessons.</i></h3><p>Each lesson only takes a few minutes, and it tells you what to do, one step at a time. If you’d rather sit back, press <b>Just watch</b>. Most of the models come from real body scans. When you finish a lesson it gets a check mark, so you can see where you were.</p><a class="go" id="bodyGo" href="016-eye/">START WITH THE EYE <span aria-hidden="true">→</span></a></div>
   <div class="grid" id="g-body"></div>
 </section>
 
@@ -674,10 +674,13 @@ const PIECES = [
     tags: ['Canvas 2D', 'WebGL shader', 'Boids', 'Real-time lighting', 'Geolocation', 'Web Audio'],
   },
 ];
-// The body course in the lessons' own order (the CRS list in every lesson). A lesson counts as finished at 5 scenes,
-// as in the lessons' course map; progress is read from dailies.course.v1, kept on this device only.
-const COURSE = ['020-body', '025-cell', '019-skin', '018-step', '024-joints', '009-hand', '011-heart', '013-blood', '023-defence', '012-lungs', '026-mouth',
-  '014-gut', '015-filter', '028-nerves', '010-brain', '016-eye', '017-ear', '027-smell', '021-hormones', '029-sleep', '022-new-life', '030-growth'];
+// The body lessons that are linked, in order: the same list as LINKED in every lesson. For now it's these five (Matt, 27 December 2026). The other 17 stay whole at
+// their addresses and in PIECES above: put a name back in here, in the lessons' order (020-body, 025-cell, 019-skin, 018-step, 024-joints, 009-hand, 011-heart,
+// 013-blood, 023-defence, 012-lungs, 026-mouth, 014-gut, 015-filter, 028-nerves, 010-brain, 016-eye, 017-ear, 027-smell, 021-hormones, 029-sleep, 022-new-life,
+// 030-growth), and it's back in the list, the flight and What's new. A lesson counts as finished at 5 scenes, as in the lessons' course map; progress is read
+// from dailies.course.v1, kept on this device only.
+const COURSE = ['016-eye', '010-brain', '028-nerves', '011-heart', '009-hand'];
+for (let i = PIECES.length; i--;) if (PIECES[i].room === 'body' && !COURSE.includes(PIECES[i].slug)) PIECES.splice(i, 1);
 // WHAT: the plain name under each title. Names such as Shards or Filter tell a stranger nothing (readers, 23 Dec 2026): add one for each new piece.
 const WHAT = {
   '040-atoms': 'What you’re made of', '039-tuner': 'A guitar tuner', '038-first-tunes': 'Piano and guitar', '034-silk': 'Spiders and their webs',
@@ -792,7 +795,7 @@ $('#facts').innerHTML = [
 
 // three doors, one per room
 const DOORS = [
-  ['body', `${ROOMS.body.length} LESSONS`, 'The human body', 'See what’s inside you, one part at a time', '020-body'],
+  ['body', `${ROOMS.body.length} LESSONS`, 'The human body', 'See what’s inside you, one part at a time', '009-hand'],
   ['wild', `${ROOMS.wild.length} APPS`, 'Nature', 'A coral reef, a koi pond, a beehive, an old tree', '031-tide-pool'],
   ['sky', `${ROOMS.sky.length} APPS`, 'Stars, music & games', 'Your birthday sky, five easy tunes, pinball', '003-aries'],
 ];
@@ -806,10 +809,10 @@ if (progress.any) {
   const r = $('#resume'); r.hidden = false;
   r.innerHTML = p
     ? `<span class="rs">Your course</span><span class="rt">${progress.finished ? `<b class="num">${progress.finished}</b> of ${COURSE.length} lessons finished` : `You’ve started ${esc(p.title)}`}</span><a class="go" href="${p.slug}/">${progress.n(at) ? 'CONTINUE' : 'NEXT'}: ${i}. ${esc(p.title).toUpperCase()} <span aria-hidden="true">→</span></a>`
-    : `<span class="rs">Your course</span><span class="rt">All ${COURSE.length} lessons finished. Well done.</span><a class="go" href="020-body/?review">TRY THE QUIZ <span aria-hidden="true">→</span></a>`;
-  $('#bodyGo').href = p ? `${p.slug}/` : '020-body/';
+    : `<span class="rs">Your course</span><span class="rt">All ${COURSE.length} lessons finished. Well done.</span><a class="go" href="009-hand/?review">TRY THE HAND QUIZ <span aria-hidden="true">→</span></a>`;
+  $('#bodyGo').href = p ? `${p.slug}/` : '009-hand/?review';
   if (p) $('#fl-note').innerHTML = `<span id="fl-today"></span><a href="${p.slug}/">${progress.n(at) ? 'Continue with' : 'Your next lesson is'} ${esc(p.title)}</a>`;          // somebody who has been here goes on from the first picture
-  $('#bodyGo').innerHTML = p ? `${progress.n(at) ? 'CONTINUE WITH' : 'NEXT:'} ${esc(p.title).toUpperCase()} <span aria-hidden="true">→</span>` : 'ALL FINISHED: TRY THE QUIZ <span aria-hidden="true">→</span>';
+  $('#bodyGo').innerHTML = p ? `${progress.n(at) ? 'CONTINUE WITH' : 'NEXT:'} ${esc(p.title).toUpperCase()} <span aria-hidden="true">→</span>` : 'ALL FINISHED: TRY THE HAND QUIZ <span aria-hidden="true">→</span>';
 }
 
 // today's pick: a different work each day, the same for everyone that day (New Life is for adults, so not on the front wall)
