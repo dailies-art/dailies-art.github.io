@@ -9,13 +9,13 @@ const STOPS = [
   { z: 1, s: '032-hive', w: 'Fly a bee over a whole valley', size: 'A bee may fly a mile or more to a good flower' },
   { z: 1.97, s: '007-heartwood', size: 'As tall as a ten-story building' },
   { z: 3, s: '004-koi', size: 'About ten steps across' },
-  { z: 4, s: '020-body', size: 'As tall as you', or: { s: '028-nerves', size: 'The longest nerve cells reach from your back to your big toe' } },
+  { z: 4, s: '020-body', size: 'As tall as you', or: { s: '028-nerves', size: 'Some reach from your back to your big toe' } },
   { z: 5, s: '011-heart', size: 'About as big as your fist' },
   { z: 6, s: '009-hand', size: 'About as long as a pencil' },
   { z: 6.36, s: '019-skin', size: 'About 17,000 touch sensors in one hand' },
   { z: 7, s: '040-atoms', w: 'Go into the drop, all the way to one atom', size: 'The drop is as small as a lentil' },
   { z: 9, s: '025-cell', size: 'Three of these are about as wide as a hair' },
-  { z: 10, s: '040-atoms', t: 'One atom', w: 'Deep inside that cell. Keep going for all apps.', size: 'About a million side by side are as thick as a sheet of paper' }]
+  { z: 10, s: '040-atoms', t: 'One atom', w: 'Deep inside a living cell. Keep going for all apps.', size: 'About a million side by side are as thick as a sheet of paper' }]
   .map(q => BY[q.s] || !q.or ? q : { ...q, ...q.or }).filter(q => BY[q.s]);
 // the world: which picture, where it lies in the one before (a), how wide it is there (r), and how it comes out of it (k)
 // g, h: what lies behind it. L: there is a wide one, too (L in front of its name)
@@ -150,7 +150,7 @@ function hangUp() {
   { const [, , w, h] = ram, spot = (x, y) => { const a = [x - w, y, w, h], b = [x - sw, y + h + 8, sw, sh]; return free.some(q => hits(a, q, 4) || hits(b, q, 4)) ? null : [a, b]; }; let s = null; for (let y = big ? 84 : 62; !s && y < H * .5; y += 3) s = spot(big ? W * .86 : W - 9, y);          /* the darkest free piece of sky: high up at the right */
     if (!s) s = [ram, [W - sw - 12, ram[1] + h + 10]]; ST.ram = [(s[0][0] - ram[0]) / v0.fw, (s[0][1] - ram[1]) / v0.fh]; ST.ramAt = s[0]; ST.star = [s[1][0], s[1][1]]; }
   const top = [...document.querySelectorAll('#fl-top a')].map(e => boxOf(e, SKY)), rail = $('#fl-rail'), dots = [W - 32, rail.offsetTop - rail.offsetHeight / 2, 30, rail.offsetHeight];
-  for (const Q of PLACES) { const i = STOPS.reduce((b, q, i) => i && Math.abs(q.z - Q.k) < Math.abs(STOPS[b].z - Q.k) ? i : b, 1), C = CARDS[i], M = view(STOPS[i].z, 1).maps[Q.k], fw = W / M[2], taken = [...top, dots, ...[...C.children].map(e => e.tagName === 'EM' ? boxOf(e, C) : inkOf(e, C)).filter(Boolean), ...Q.keep.map(q => onScreen(M, q))], floor = C.offsetTop + C.offsetHeight, hung = [], wide = x => big ? .5 + (x - .5) * 1.55 : x;
+  for (const Q of PLACES) { if (!DROPS.some(D => D[1] === Q.k)) continue;          /* nothing hangs here, and its picture may not be near any stop */ const i = STOPS.reduce((b, q, i) => i && Math.abs(q.z - Q.k) < Math.abs(STOPS[b].z - Q.k) ? i : b, 1), C = CARDS[i], M = view(STOPS[i].z, 1).maps[Q.k], fw = W / M[2], taken = [...top, dots, ...[...C.children].map(e => e.tagName === 'EM' ? boxOf(e, C) : inkOf(e, C)).filter(Boolean), ...Q.keep.map(q => onScreen(M, q))], floor = C.offsetTop + C.offsetHeight, hung = [], wide = x => big ? .5 + (x - .5) * 1.55 : x;
     const good = Q.at.map(([x, y, w]) => [(wide(x) - M[0]) / M[2] * W, (y - M[1]) / M[3] * H, w * fw / 2]), more = []; for (let y = 84; y < H * .8; y += 14) for (let x = 40; x < W - 60; x += 14) more.push([x, y, .13 * fw / 2]);
     DROPS.forEach((D, n) => { if (D[1] !== Q.k) return; D.off = 1; if (hung.length >= (H < 600 ? 3 : 5)) return; const T = TAGS[n], tw = T.offsetWidth, th = T.offsetHeight; D.off = 1; let best = null, top = -1e9;
       [...good, ...more].forEach(([x, y, R], c) => { R = Math.max(R, 21); const lx = clamp(x, tw / 2 + 8, W - tw / 2 - (big ? 8 : 40)), a = [x - R, y - R, 2 * R, 2 * R], b = [lx - tw / 2, y + R + 7, tw, th]; if (a[0] < 5 || a[0] + a[2] > W - 5 || b[1] + b[3] > floor || taken.some(q => hits(a, q, 7) || hits(b, q, 6))) return;
