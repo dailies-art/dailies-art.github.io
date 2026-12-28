@@ -6628,7 +6628,7 @@ function boot() {
   addEventListener('pageshow', () => { last = performance.now(); if (sound.ctx && sound.on && !document.hidden) sound.ctx.resume().catch(() => {}); });   // back from another page or the app switcher: sound comes back (still only while you touch)
   document.addEventListener('visibilitychange', () => { if (!document.hidden) last = performance.now(); if (sound.ctx) { if (document.hidden) sound.ctx.suspend().catch(() => {}); else if (sound.on) sound.ctx.resume().catch(() => {}); } });
   if (glOK) view.addEventListener('webglcontextlost', e => { e.preventDefault(); HV.gone = 1; why('hive: surface LOST'); if (LIFE && !HV.off) { Object.assign(HV, { off: 1, up: 0, wake: 0, t: performance.now() }); HV.gx = HV.gx || gl.getExtension('WEBGL_lose_context'); HV.wake = 1; hiveWatch(); } }, false);
-  if (glOK) view.addEventListener('webglcontextrestored', () => { if (LIFE) return hiveNew(); initGL(); genComb(); uploadPal(); mapDirty = true; combFB = null; });
+  if (glOK) view.addEventListener('webglcontextrestored', () => { if (LIFE) { if (!HV.off || HV.wake) hiveNew(); return; } initGL(); genComb(); uploadPal(); mapDirty = true; combFB = null; });
   setTimeout(() => { if (!started && !EMBED && !HO.hold) start(); }, 9000);
   if (params.has('dance')) { start(); startRead(); }
   if (params.has('warm')) { if (!winterMode()) setPhase('winter'); populate(); start(); startWarm(); WARM.t = +params.get('warm') || 0; }
