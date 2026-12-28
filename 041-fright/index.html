@@ -43,6 +43,11 @@ button:focus-visible,#strip:focus-visible{outline:2px solid #fff;outline-offset:
 #app.sm #say{font-size:21px;line-height:1.12}#app.sm #strip{height:66px}#app.sm #row{margin:3px 0 0}#app.sm .end{top:54px}#app.sm #panel{padding-bottom:calc(2px + env(safe-area-inset-bottom))}
 #app.sm #rate{display:flex;align-items:baseline;gap:5px;padding:5px 10px;top:calc(62px + env(safe-area-inset-top))}#app.sm #rate b{font-size:23px}
 #app.sm #slow{left:16px;transform:none;top:calc(62px + env(safe-area-inset-top))}#app.sm div#slow.side{top:calc(106px + env(safe-area-inset-top))}
+#app.wide #shade{inset:0 0 0 auto;width:54%;height:auto;background:linear-gradient(90deg,transparent,rgba(7,9,13,.72) 34%,rgba(7,9,13,.86))}
+#app.wide #panel{left:auto;right:3.5%;top:0;bottom:0;width:36%;height:auto;padding:0;justify-content:center}#app.wide #say{flex:none;min-height:3.6em;font-size:clamp(30px,2.9vw,46px);line-height:1.12;max-width:none;align-items:flex-end}
+#app.wide #row{margin:26px 0 18px}#app.wide .pill{font-size:16px;padding:0 20px;cursor:pointer}#app.wide #strip,#app.wide .rb,#app.wide #knob{cursor:pointer}#app.wide #strip{max-width:460px}
+#app.wide #slow{left:32%}#app.wide #slow.side{left:16px;transform:none}#app.wide #top{left:22px;right:22px;top:18px}#app.wide #rate{left:22px!important;top:76px}#app.wide #slow.side{left:22px;top:150px}
+#app.wide #card{left:auto;right:3.5%;width:36%;bottom:auto;top:50%;transform:translateY(-44%);opacity:0;transition:transform .3s,opacity .3s,visibility .3s;max-height:84%}#app.wide #card.on{transform:translateY(-50%);opacity:1}#app.wide #card h2{font-size:32px}
 @media(max-width:350px){#no{display:none}#app.sm #rate{padding:5px 8px;gap:4px;left:12px}#rate span{font-size:11px!important}#slow{font-size:12px!important;padding:7px 10px!important}.pill{padding:0 12px;font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){#knob.glow::after{animation:none;transform:scale(1.3);opacity:.5}}
 </style></head><body><div id="app">
@@ -77,22 +82,23 @@ const TAGS=[{p:1,n:'The alarm',x:.615,y:.155,tx:.612,ty:.405},{p:3,n:'The brake'
 const app=$('app'),gl=$('gl').getContext('webgl2',{alpha:false,antialias:false}),fx=$('fx'),c2=fx.getContext('2d');
 let W,H,D,PH,top0,started=false,u=NOW,goal=NOW,drag=null,shown='',auto=0,tauto=0,moved=false,touchAt=performance.now();
 const place=G.map(()=>({}));
-function layout(){H=app.clientHeight;app.style.maxWidth=EMBED?'none':innerWidth>560?Math.max(330,Math.min(520,(H-282)/1.1))+'px':'';W=app.clientWidth;D=Math.min(devicePixelRatio||1,EMBED?1.25:Q.has('hd')?3:2);PH=CLEAN?0:H<640||W<360?188:H<700?202:220;app.style.setProperty('--p',PH+'px');app.classList.toggle('sm',H<700||W<360);for(const c of[$('gl'),fx]){c.width=W*D;c.height=H*D}
- top0=CLEAN?0:H<600?50:58;const use=H-PH-4;G.forEach((g,i)=>{const ih=1456/856;let w=Math.max(W,(H-PH+50)/ih);let h=w*ih,tp=i===6?12:top0,room=use-(i>2&&i<6?0:tp);if((g.b-g.t)*h>room){w*=room/((g.b-g.t)*h);if(w<W&&w>W*.93)w=W;h=w*ih}
+let WIDE=false;
+function layout(){H=app.clientHeight;WIDE=!EMBED&&!CLEAN&&innerWidth>=900&&innerWidth>H*1.2;app.classList.toggle('wide',WIDE);app.style.maxWidth=EMBED||WIDE?'none':innerWidth>560?Math.max(330,Math.min(520,(H-282)/1.1))+'px':'';W=app.clientWidth;D=Math.min(devicePixelRatio||1,EMBED?1.25:Q.has('hd')?3:2);PH=CLEAN?0:H<640||W<360?188:H<700?202:220;app.style.setProperty('--p',PH+'px');app.classList.toggle('sm',!WIDE&&(H<700||W<360));for(const c of[$('gl'),fx]){c.width=W*D;c.height=H*D}
+ top0=CLEAN?0:H<600?50:58;const use=H-PH-4;G.forEach((g,i)=>{const ih=1456/856;if(WIDE){const t=Math.max(0,g.t-.03),w=Math.min(W*.62,H/((g.b-t)*ih)),h=w*ih;place[i]={x:W*.32-w/2,y:Math.min(0,(H-(g.b-t)*h)/2-t*h),w,h};return}let w=Math.max(W,(H-PH+50)/ih);let h=w*ih,tp=i===6?12:top0,room=use-(i>2&&i<6?0:tp);if((g.b-g.t)*h>room){w*=room/((g.b-g.t)*h);if(w<W&&w>W*.93)w=W;h=w*ih}
   let y=0;if(g.b*h>use)y=use-g.b*h;if(i<3||i===6)y=Math.max(y,tp-g.t*h);y=Math.min(y,use-g.b*h);y=Math.min(y,h>use+40?0:y);if(i>2&&i<6)y=Math.min(0,y);place[i]={x:(W-w)/2,y,w,h}});marks()}
 const at=(i,x,y)=>[place[i].x+x*place[i].w,place[i].y+y*place[i].h];
 const VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0,1);}`,FS=`#version 300 es
-precision highp float;uniform sampler2D A,B;uniform vec4 ra,rb,ha,hb;uniform vec2 R;uniform float f,ka,kb,za,zb,ba,bb,dim;out vec4 o;
+precision highp float;uniform sampler2D A,B;uniform vec4 ra,rb,ha,hb;uniform vec2 R;uniform float E,f,ka,kb,za,zb,ba,bb,dim;out vec4 o;
 vec3 get(sampler2D T,vec4 r,vec4 h,float k,float z,float br,vec2 px){vec2 v=(px-r.xy)/r.zw;v=(v-vec2(.5,.42))/z+vec2(.5,.42);
  if(br!=0.){float m=1.-smoothstep(.30,.80,v.y);float side=smoothstep(.02,.2,v.x)*(1.-smoothstep(.8,.98,v.x));v.y+=br*m*side;}
  if(h.z>0.){vec2 d=(v-h.xy)/h.zw;float q=length(d);v=h.xy+(v-h.xy)*(1.+k*(1.-smoothstep(.75,1.5,q)));}
- vec2 e=max(-v,v-1.);float out_=max(e.x*r.z,e.y*r.w);float a=smoothstep(-26.,0.,out_);vec3 c=texture(T,clamp(v,.002,.998)).rgb;if(a>0.)c=mix(c,textureLod(T,abs(mod(v+1.,2.)-1.),7.).rgb*.42,a);return c;}
+ vec2 e=max(-v,v-1.);float out_=max(e.x*r.z,e.y*r.w);float a=smoothstep(-E,0.,out_);vec3 c=texture(T,clamp(v,.002,.998)).rgb;if(a>0.)c=mix(c,textureLod(T,abs(mod(v+1.,2.)-1.),7.).rgb*.42,a);return c;}
 void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec3 a=get(A,ra,ha,ka,za,ba,px),b=f>0.?get(B,rb,hb,kb,zb,bb,px):a;o=vec4(mix(a,b,f)*dim,1);}`;
 let U={},tex=[];
 function init(){const pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
- for(const n of['A','B','ra','rb','ha','hb','R','f','ka','kb','za','zb','ba','bb','dim'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
+ for(const n of['E','A','B','ra','rb','ha','hb','R','f','ka','kb','za','zb','ba','bb','dim'])U[n]=gl.getUniformLocation(pr,n);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
  tex=PICS.map((s,i)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([7,9,13]));const im=imgs[i];if(im){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t})}
 const imgs=[];
 // what is on screen at time u: two pictures and how far one has turned into the other
@@ -108,13 +114,13 @@ function frame(n){requestAnimationFrame(frame);let dt=Math.min((n-last)/1000,.05
  if(auto){tauto-=dt;if(tauto<0){if(!started){goal=0;tauto=5.4}else if(goal<6){goal=Math.round(goal)+1;tauto=goal>4?7.2:5.6;say()}else if(EMBED){started=false;u=goal=NOW;tauto=4}else stopAuto()}}
  const st=started?S[clamp(Math.round(u),0,6)]:START;let want=st.r||0;if(st.br){if(!frozen)bt+=dt;const c=bt%7.6;breath=c<3?ss(0,3,c):1-ss(3,7.6,c);want=c<3?67:62;slow(c<3?'She breathes in':'She breathes out',1)}else{breath*=1-Math.min(1,dt*2);bt=0;slow(st.slow?'Slow motion':'')}
  if(want){bpm+=(want-bpm)*Math.min(1,dt*(want<bpm?.45:1.3));const o=ph;ph+=dt*bpm/60;if(Math.floor(ph)>Math.floor(o)&&moved)beat(st===S[4]||!started?1:.62)}else bpm=mix(bpm,75,dt);
- const lf=started&&u>1.5;$('rate').style.opacity=want&&(!started||u>1.62)?1:0;$('rate').style.left=lf?'16px':'auto';$('rate').style.right=lf?'auto':'16px';$('rate').style.textAlign=lf?'left':'right';const nb=Math.round(bpm)+'';if($('rate').firstChild.textContent!==nb)$('rate').firstChild.textContent=nb;
+ const lf=WIDE||started&&u>1.5;$('rate').style.opacity=want&&(!started||u>1.62)?1:0;$('rate').style.left=lf?'16px':'auto';$('rate').style.right=lf?'auto':'16px';$('rate').style.textAlign=lf?'left':'right';const nb=Math.round(bpm)+'';if($('rate').firstChild.textContent!==nb)$('rate').firstChild.textContent=nb;
  const c=ph%1;lub=want?Math.pow(Math.sin(Math.PI*clamp(c/.42)),2)*((!started||u>3.5&&u<4.6)?.085:.05):0;
  const v=view(t);draw(v,t);
  if(!drag&&!auto&&n-touchAt>1500)$('knob').classList.add('glow')}
 let slowT='';function slow(s,side){if(s===slowT)return;slowT=s;const e=$('slow');if(s){e.textContent=s;e.className=side?'side':''}e.style.opacity=s?1:0}
 function rect(l,i){const p=place[i];gl.uniform4f(l,p.x*D,p.y*D,p.w*D,p.h*D)}
-function draw(v,t){gl.viewport(0,0,W*D,H*D);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[v.a]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[v.b]);rect(U.ra,v.a);rect(U.rb,v.b);const ha=G[v.a].h||[0,0,0,0],hb=G[v.b].h||[0,0,0,0];gl.uniform4f(U.ha,...ha);gl.uniform4f(U.hb,...hb);gl.uniform2f(U.R,W*D,H*D);gl.uniform1f(U.f,v.f);gl.uniform1f(U.ka,lub);gl.uniform1f(U.kb,lub);gl.uniform1f(U.za,1+.1*v.z*v.f);gl.uniform1f(U.zb,1+.1*v.z*(1-v.f));gl.uniform1f(U.ba,v.a===6?breath*.015:0);gl.uniform1f(U.bb,v.b===6?breath*.015:0);gl.uniform1f(U.dim,v.dim);gl.drawArrays(gl.TRIANGLES,0,3);
+function draw(v,t){gl.viewport(0,0,W*D,H*D);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[v.a]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[v.b]);rect(U.ra,v.a);rect(U.rb,v.b);const ha=G[v.a].h||[0,0,0,0],hb=G[v.b].h||[0,0,0,0];gl.uniform4f(U.ha,...ha);gl.uniform4f(U.hb,...hb);gl.uniform2f(U.R,W*D,H*D);gl.uniform1f(U.f,v.f);gl.uniform1f(U.E,WIDE?110*D:26);gl.uniform1f(U.ka,lub);gl.uniform1f(U.kb,lub);gl.uniform1f(U.za,1+.1*v.z*v.f);gl.uniform1f(U.zb,1+.1*v.z*(1-v.f));gl.uniform1f(U.ba,v.a===6?breath*.015:0);gl.uniform1f(U.bb,v.b===6?breath*.015:0);gl.uniform1f(U.dim,v.dim);gl.drawArrays(gl.TRIANGLES,0,3);
  c2.setTransform(D,0,0,D,0,0);c2.clearRect(0,0,W,H);
  const on=i=>v.a===i?1-v.f:v.b===i?v.f:0;const n3=on(2);if(n3>.6)pulses(t,(n3-.6)/.4);
  const n6=on(6);if(n6>.9&&started&&u>5.5&&bt>0){const c=bt%7.6,o=c>3?ss(3,4,c)*(1-ss(6.4,7.6,c)):0;if(o>.01)nerve(o,(c-3)/4.6)}
