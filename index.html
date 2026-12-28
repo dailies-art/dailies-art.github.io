@@ -365,7 +365,7 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 
 <script>
 // ── Add each new piece to the top of this list. room: 'body', 'wild' or 'sky' (a body lesson also goes in COURSE below, in
-//    course order); line: one plain sentence on what it is, for its card; medium: what it's made of, for the wall label's
+//    course order; a body piece that isn't a lesson gets apart: true); line: one plain sentence on what it is, for its card; medium: what it's made of, for the wall label's
 //    How it's made; how: one line on playing it.
 //    size: how big the thing is in real life, in meters (a tapir 2, a kidney .11). With room it hangs the app in the flight at the
 //    top, as a drop of glass with its thumbnail: wild things at the pond and in the clearing, music and games around the hand,
@@ -377,6 +377,14 @@ html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:
 //    over it as you scroll past; both are made by plans/gallery-capture/cap.sh (private).
 const INSTAGRAM = ''; // e.g. 'https://instagram.com/dailies.web'
 const PIECES = [
+  {
+    no: '041', slug: '041-fright', title: 'A Fright', date: '2027-01-14', v: 1, size: 1.7,
+    room: 'body', apart: true, line: 'A tennis ball comes out of nowhere, and she jumps. Slide back in time to see what made her heart pound.',
+    medium: 'Seven pictures made in Blender on one slider, joined by a WebGL 2 shader that also makes her heart beat and her chest rise and fall; sparks drawn along the nerves in Canvas 2D, a heartbeat made live with Web Audio',
+    how: 'Drag the gold knob to the left to go back to when the alarm goes off in her brain, then to the right until she’s calm again. At every step there’s a question you can tap. Or press Just watch.',
+    blurb: 'Your heart has a kind of brake and gas pedal, and both are nerves. When the ball startles her, her brain eases off the brake. Then the gas kicks in, and her heart pounds. Once she sees it’s only a ball, she calms down.',
+    tags: ['Anatomy', 'WebGL2', 'Learning', 'Heart', 'Nerves', 'Web Audio'],
+  },
   {
     no: '040', slug: '040-atoms', title: 'Atoms', date: '2027-01-13', v: 3,
     room: 'sky', line: 'What are you made of? Go into a drop of water on your finger, and keep going.',
@@ -679,10 +687,12 @@ const PIECES = [
 // 013-blood, 023-defence, 012-lungs, 026-mouth, 014-gut, 015-filter, 028-nerves, 010-brain, 016-eye, 017-ear, 027-smell, 021-hormones, 029-sleep, 022-new-life,
 // 030-growth), and it's back in the list, the flight and What's new. A lesson counts as finished at 5 scenes, as in the lessons' course map; progress is read
 // from dailies.course.v1, kept on this device only.
+// apart: true on a body piece above: it isn't a lesson. It hangs beside them in the same room, after the last one, with no stars and no part in the course.
 const COURSE = ['016-eye', '010-brain', '028-nerves', '011-heart', '009-hand'];
-for (let i = PIECES.length; i--;) if (PIECES[i].room === 'body' && !COURSE.includes(PIECES[i].slug)) PIECES.splice(i, 1);
+for (let i = PIECES.length; i--;) if (PIECES[i].room === 'body' && !PIECES[i].apart && !COURSE.includes(PIECES[i].slug)) PIECES.splice(i, 1);
 // WHAT: the plain name under each title. Names such as Shards or Filter tell a stranger nothing (readers, 23 Dec 2026): add one for each new piece.
 const WHAT = {
+  '041-fright': 'Why your heart pounds',
   '040-atoms': 'What you’re made of', '039-tuner': 'A guitar tuner', '038-first-tunes': 'Piano and guitar', '034-silk': 'Spiders and their webs',
   '033-seed': 'How plants start', '032-hive': 'Honey bees', '031-tide-pool': 'Life on the shore', '030-growth': 'Growing up',
   '029-sleep': 'Your brain at night', '028-nerves': 'Reflexes and pain', '027-smell': 'Your nose and your memories', '026-mouth': 'Eating and talking',
@@ -698,6 +708,7 @@ const WHAT = {
 // new: true for a work's first hanging (its card says NEW; others carry no badge); title: a heading other than the work's own;
 // badge: false keeps the card unmarked (for a change across many works).
 const LATELY = [
+  { date: '2026-12-28', slug: '041-fright', new: true, text: 'A tennis ball startles a woman. Rewind, and see what made her heart pound.' },
   { date: '2026-12-27', slug: '011-heart', text: 'Tap the doors in a heart, and hear where the lub-dub comes from.' },
   { date: '2026-12-27', slug: '010-brain', text: 'A woman catches a ball, and you ride the spark from her eye to her hand.' },
   { date: '2026-12-27', slug: '032-hive', text: 'Fly a bee to a garden, a pond, a hedge or a field of sunflowers. She keeps flying when you let go.' },
@@ -739,9 +750,10 @@ const LATELY = [
 // very scene. Each needs assets/scenes/<pic>.jpg (4:5) and <pic>.mp4 (a short loop, no sound). v: raise it when either is replaced.
 // off: true keeps one back. Five or six look best.
 const EXPLORE = [
+  { slug: '041-fright', pic: 'fright', v: 1, text: 'A ball startles her. Rewind to see why her heart pounds.' },
   { slug: '032-hive', pic: 'hive', v: 1, text: 'Fly a bee over a whole valley.' },
   { slug: '004-koi', pic: 'koi', v: 1, go: '?scene=firefly', text: 'See the pond by lantern light.' },
-  { slug: '034-silk', pic: 'silk', v: 1, text: 'Build a web with a garden spider.' },
+  { slug: '034-silk', pic: 'silk', v: 1, off: true, text: 'Build a web with a garden spider.' },
   { slug: '031-tide-pool', pic: 'tide', v: 1, go: '?shore=neah', text: 'Move the octopus and watch it change color.' },
   { slug: '003-aries', pic: 'aries', v: 1, text: 'Fly in among the stars of your sign.' },
   { slug: '010-brain', pic: 'brain', v: 1, text: 'Catch a ball, and follow a spark through your brain.' },
@@ -757,7 +769,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STILL = REDUCED || !('IntersectionObserver' in window) || !!navigator.connection && (navigator.connection.saveData || /2g|3g/.test(navigator.connection.effectiveType || ''));          // no moving pictures: asked for, or the line is slow
 const BY = Object.fromEntries(PIECES.map(p => [p.slug, p]));
 const ROOMS = {
-  body: COURSE.map(s => BY[s]).filter(Boolean),
+  body: [...COURSE.map(s => BY[s]).filter(Boolean), ...PIECES.filter(p => p.room === 'body' && p.apart)],
   wild: PIECES.filter(p => p.room === 'wild'),
   sky: PIECES.filter(p => p.room === 'sky'),
 };
@@ -780,7 +792,7 @@ $('#issue').innerHTML = `<span class="num">${now.toLocaleDateString('en-US', { w
 // at a glance
 $('#facts').innerHTML = [
   [PIECES.length, 'apps to play with'],
-  [ROOMS.body.length, 'lessons about your body'],
+  [COURSE.length, 'lessons about your body'],
   ['Free', 'no sign-up, no ads'],
   ['Any screen', 'phone, tablet or computer'],
 ].map(([b, s]) => `<li><b class="num">${b}</b><span>${s}</span></li>`).join('');
@@ -795,7 +807,7 @@ $('#facts').innerHTML = [
 
 // three doors, one per room
 const DOORS = [
-  ['body', `${ROOMS.body.length} LESSONS`, 'The human body', 'See what’s inside you, one part at a time', '009-hand'],
+  ['body', `${COURSE.length} LESSONS`, 'The human body', 'See what’s inside you, one part at a time', '009-hand'],
   ['wild', `${ROOMS.wild.length} APPS`, 'Nature', 'A coral reef, a koi pond, a beehive, an old tree', '031-tide-pool'],
   ['sky', `${ROOMS.sky.length} APPS`, 'Stars, music & games', 'Your birthday sky, five easy tunes, pinball', '003-aries'],
 ];
@@ -820,7 +832,7 @@ const pickable = PIECES.filter(p => p.slug !== '022-new-life');
 const dayNo = Math.floor(D(todayKey).getTime() / 864e5);
 const today = pickable[((dayNo * 7) % pickable.length + pickable.length) % pickable.length];
 window.__today = today.slug; $('#fl-today').innerHTML = `<a href="${today.slug}/">Today’s pick: ${esc(today.title)}</a>`;
-const roomOf = p => p.room === 'body' ? `Lesson ${COURSE.indexOf(p.slug) + 1} of ${COURSE.length} on the human body` : p.room === 'wild' ? 'Nature' : 'Stars, music & games';
+const roomOf = p => p.apart ? 'The human body' : p.room === 'body' ? `Lesson ${COURSE.indexOf(p.slug) + 1} of ${COURSE.length} on the human body` : p.room === 'wild' ? 'Nature' : 'Stars, music & games';
 const firstSentences = (t, max) => { const ss = t.split(/(?<=[.!?])\s+/); let o = ''; for (const s of ss) { if (o && (o + ' ' + s).length > max) break; o = o ? o + ' ' + s : s; } return o; };
 $('#hero').innerHTML = `
   <div class="hangwrap rv">
@@ -844,16 +856,16 @@ $('#hero').innerHTML = `
 
 // the rooms: small framed works with a plain line each
 const card = (p, i, room) => {
-  const k = room === 'body' ? progress.n(p.slug) : 0, f = fresh.get(p.slug);
+  const k = room === 'body' && !p.apart ? progress.n(p.slug) : 0, f = fresh.get(p.slug);
   const tick = k >= 5 ? '<span class="tick" title="Finished on this device">✓</span>' : k ? `<span class="tick some" title="Started on this device">${k} of 5</span>` : '';
   return `
   <a class="hang work rv" href="${p.slug}/">
     <div class="frame"><div class="mount"><div class="art" data-pv="${preview(p)}"><img src="${thumb(p)}" alt="" loading="lazy">${f && f.new ? `<span class="new">NEW · ${f.date === todayKey ? 'TODAY' : dayMonth(f.date).toUpperCase()}</span>` : ''}<span class="enter">OPEN ↗</span></div></div></div>
-    <div class="cap"><span class="n">${room === 'body' ? i + 1 : p.no}</span><h3>${esc(p.title)}${tick}</h3><b class="what">${esc(WHAT[p.slug] || '')}</b><p>${esc(p.line)}</p></div>
+    <div class="cap"><span class="n">${room === 'body' && !p.apart ? i + 1 : p.no}</span><h3>${esc(p.title)}${tick}</h3><b class="what">${esc(WHAT[p.slug] || '')}</b><p>${esc(p.line)}</p></div>
   </a>`;
 };
 for (const r of Object.keys(ROOMS)) $(`#g-${r}`).innerHTML = ROOMS[r].map((p, i) => card(p, i, r)).join('');
-$('#bodyCount').textContent = progress.any ? `${progress.finished} of ${ROOMS.body.length} finished on this device` : `${ROOMS.body.length} lessons, in order`;
+$('#bodyCount').textContent = progress.any ? `${progress.finished} of ${COURSE.length} finished on this device` : `${COURSE.length} lessons, in order`;
 $('#wildCount').textContent = `${ROOMS.wild.length} apps`;
 $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
 
