@@ -972,9 +972,11 @@ function initAudio() {
   { const w = audio.nb.getChannelData(0), p = audio.pink.getChannelData(0), b = audio.brown.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, br = 0;
     for (let i = 0; i < len; i++) { const x = Math.random() * 2 - 1; w[i] = x; b0 = .99765 * b0 + x * .099046; b1 = .963 * b1 + x * .2965164; b2 = .57 * b2 + x * 1.0526913; p[i] = (b0 + b1 + b2 + x * .1848) * .18; br = (br + x * .02) / 1.02; b[i] = br * 3.2; } }
   // a reverb for a small warm room
-  const ir = A.createBuffer(2, A.sampleRate * 2.4, A.sampleRate);
-  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 3) * (t < .012 ? t / .012 : 1); } }
-  audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .55; audio.verb.connect(wet); wet.connect(audio.m);
+  const ir = A.createBuffer(2, A.sampleRate * 1.3, A.sampleRate);          // it faded to nothing at 2.4 s; the last second was too soft to hear and took 8 MB in Safari (28 December 2026)
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / A.sampleRate; lp = lp * .86 + (Math.random() * 2 - 1) * .22; d[i] = lp * Math.exp(-t * 3) * (t < .012 ? t / .012 : t > .9 ? Math.cos((t - .9) / .4 * Math.PI / 2) ** 2 : 1); } }
+  audio.verb = A.createConvolver(); audio.verb.buffer = ir; const wet = A.createGain(); wet.gain.value = .747; audio.verb.connect(wet); wet.connect(audio.m);
+  // what an ear does to every sound that comes close, the same for all places (see near)
+  audio.near = A.createGain(); audio.near.gain.value = .413; audio.near.channelCount = 2; audio.near.channelCountMode = 'explicit'; let q = audio.near; for (const a of [['lowshelf', 145, -.5], ['peaking', 151, 9.51, .436], ['peaking', 2069, 5.89, .323]]) { const b = biq(...a); q.connect(b); q = b; } q.connect(audio.m);
   audio.gs = A.createGain(); audio.gs.gain.value = .3; audio.gs.connect(audio.verb);
   startBeds();
   setInterval(schedule, 50);
@@ -982,13 +984,17 @@ function initAudio() {
 }
 const snd = () => audio.on && audio.A;
 function src(buf, loop = true) { const s = audio.A.createBufferSource(); s.buffer = buf; s.loop = loop; return s; }
-function near(x = 0, y = 0, z = -.7, send = .12) {                // a sound right beside you, placed in 3D (HRTF) for headphones
-  const A = audio.A, g = A.createGain(), sd = A.createGain(); let p = null;
-  if (A.createPanner) { p = A.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 1;
-    if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); g.connect(p); p.connect(audio.m); }
-  else g.connect(audio.m);
+const biq = (t, f, g, q) => { const b = audio.A.createBiquadFilter(); b.type = t; b.frequency.value = f; b.gain.value = g; if (q) b.Q.value = q; return b; };
+// for heights from -45 to 45 degrees in steps of 15, rounded as Safari does: the two places where the outer ear takes away or adds (Hz, dB, width)
+const EAR = [[3438,-2.37,.51,828,.86,2.28],[2237,-2.9,1.38,512,1.78,1.56],[1635,-5.12,2.39,371,1.95,1.14],[1296,-6.77,3.28,279,2.06,1.08],[1028,-6.17,1.98,314,1.59,.51],[863,-6.57,2.21,165,1.29,.5],[817,-5.22,1.43,395,1.18,1.33]];
+function near(x = 0, y = 0, z = -.7, send = .12) {                // a sound right beside you. Each ear hears it a little sooner or later, louder or darker, fitted to Safari's own 3D placement (HRTF), whose table took 16 MB on an iPhone (28 December 2026)
+  const A = audio.A, g = A.createGain(), sd = A.createGain(), d = Math.hypot(x, y, z) || 1, e = Math.max(-1.5, Math.min(1.5, Math.asin(y / d) / .5236)), v = Math.sin(Math.atan2(x, -z)), late = 2.8e-4 * Math.asin(v) * (1 + .09 * e - .18 * e * e), k = EAR[Math.max(0, Math.min(6, Math.floor(e * 2 + 3 + 1e-6)))], up = biq('peaking', ...k.slice(0, 3)), u2 = biq('peaking', ...k.slice(3)); let M;
+  if (d > 1) { const far = A.createGain(); far.gain.value = 1 / d; g.connect(far); far.connect(up); } else g.connect(up); up.connect(u2);
+  if (Math.abs(v) < .001) { M = A.createDelay(.02); M.delayTime.value = .00634; u2.connect(M); }          // straight ahead both ears hear the same: nothing to work out twice
+  else { M = A.createChannelMerger(2); [-v, v].forEach((w, c) => { const D = A.createDelay(.02), G = A.createGain(), a = biq('highshelf', 477, 2.65 * w + 3.68 * w * w), b = biq('highshelf', 1066, 3.78 * w - 9.65 * w * w); D.delayTime.value = .00634 + (c ? -late : late); G.gain.value = 10 ** (1.24 * w / 20); u2.connect(D); D.connect(G); G.connect(a); a.connect(b); b.connect(M, 0, c); }); }
+  M.connect(audio.near);
   sd.gain.value = send; g.connect(sd); sd.connect(audio.verb);
-  setTimeout(() => { try { g.disconnect(); if (p) p.disconnect(); sd.disconnect(); } catch (e) {} }, 7000);
+  setTimeout(() => { try { g.disconnect(); M.disconnect(); sd.disconnect(); } catch (e) {} }, 3200);          // the longest is over after 2.6 s; keeping them for 7 made the sound a fifth slower to work out
   return g;
 }
 function tone(out, t, f, d, o = {}) {
@@ -1490,7 +1496,7 @@ const SC = [
     // the ending: your time and the brain's, and something to try
     ending() { const n = JN.tc, t = n ? n < 9.95 ? n.toFixed(1) : Math.round(n) : 0, nx = nextLesson();
       say('Ask someone to toss you a sock', `${t ? `<span class="kn"><span><small>You</small><em>${t} s</em></span><span><small>Your brain</small><em>0.2 s</em></span></span>` : `<span class="kn"><span><small>Your brain</small><em>0.2 s</em></span></span>`}<span class="kb">about a fifth of a second, from eye to hand</span><span class="kg">When something comes flying without warning, your hand is on its way before you know it.${WATCH ? '' : ' <b>Sleep</b> helps you keep what you practice.'}</span>`,
-        { ...(WATCH || !nx ? { btn: 'Explore the brain', go: toFree } : { btn: 'Next lesson: ' + nx[1], go: () => { location.href = '../' + nx[0] + '/'; }, alt: ['Explore the brain', toFree] }), ch: WATCH ? null : [['Find the parts', () => { starT = 0; document.body.classList.remove('done'); quizStart(); }], ['Sleep lesson', () => { location.href = '../029-sleep/'; }]] }); sayEl.classList.add('kend'); },
+        { ...(WATCH || !nx ? { btn: 'Explore the brain', go: toFree } : { btn: 'Next lesson: ' + nx[1], go: () => { location.href = '../' + nx[0] + '/'; }, alt: ['Explore the brain', toFree] }), ch: WATCH ? null : [['Find the parts', () => { starT = 0; document.body.classList.remove('done'); quizStart(); }], ...(dzSlug('029') ? [['Sleep lesson', () => { location.href = '../029-sleep/'; }]] : [])] }); sayEl.classList.add('kend'); },
     paint() { const sh = KS.sh, run = ST.st === 1 && ST.rv > .3 && ST.rv < .5;
       const k = Math.min(1.4, sh); for (const Q of CATCH) { glow(Q.id, Q.c, .18 + .3 * Math.min(1, sh)); for (let i = 1; i < Q.cv.length; i++) lineTo(Q.cv[i - 1], Q.cv[i], Q.c, .2 + .45 * k, .2 + .45 * k); for (let s = 0; s < Q.cv.L; s += 2.6) dotAt(at(Q.cv, s), 3 + 5 * k, Q.c, .14 + .4 * k); }          // the path you used: thin the first time, brighter and thicker once used again
       { const A = OLDCATCH.arm(); for (let i = 1; i < A.length; i++) { lineTo(A[i - 1], A[i], [1, .95, .86], .12 + .3 * k, .12 + .3 * k); if (i % 2) dotAt(A[i], 2.6 + 4 * k, [1, .95, .86], .1 + .3 * k); } }
@@ -1785,12 +1791,18 @@ requestAnimationFrame(() => setTimeout(() => {
 const VIEWOF = () => null, QHOOK = { todo: k => todo(null, k) };          // Brain's bar takes no words
 // ───────────────────────────────────────────── the course: twenty-two lessons in order, which scenes you finished (kept on this device only), and a quiz to find the parts
 // A visit still begins at the beginning. Only the ticks are kept, so the course map can show how far you are, and the title card can offer to go on.
-const CRS = [['020-body', 'Body'], ['025-cell', 'Cell'], ['019-skin', 'Skin'], ['018-step', 'Step'], ['024-joints', 'Joints'], ['009-hand', 'Hand'], ['011-heart', 'Heart'], ['013-blood', 'Blood'], ['023-defence', 'Defense'], ['012-lungs', 'Lungs'], ['026-mouth', 'Mouth'], ['014-gut', 'Gut'], ['015-filter', 'Filter'], ['028-nerves', 'Nerves'], ['010-brain', 'Brain'], ['016-eye', 'Eye'], ['017-ear', 'Ear'], ['027-smell', 'Smell'], ['021-hormones', 'Hormones'], ['029-sleep', 'Sleep'], ['022-new-life', 'New Life'], ['030-growth', 'Growth']];
+const CRSALL = [['020-body', 'Body'], ['025-cell', 'Cell'], ['019-skin', 'Skin'], ['018-step', 'Step'], ['024-joints', 'Joints'], ['009-hand', 'Hand'], ['011-heart', 'Heart'], ['013-blood', 'Blood'], ['023-defence', 'Defense'], ['012-lungs', 'Lungs'], ['026-mouth', 'Mouth'], ['014-gut', 'Gut'], ['015-filter', 'Filter'], ['028-nerves', 'Nerves'], ['010-brain', 'Brain'], ['016-eye', 'Eye'], ['017-ear', 'Ear'], ['027-smell', 'Smell'], ['021-hormones', 'Hormones'], ['029-sleep', 'Sleep'], ['022-new-life', 'New Life'], ['030-growth', 'Growth']];
+// which lessons are linked for now, in this order (27 December 2026). A lesson that isn't in the list is still at its address and keeps its ticks; put it back in the list and it is linked again everywhere on this page
+const LINKED = ['016-eye', '010-brain', '028-nerves', '011-heart', '009-hand'];
+const CRS = LINKED.map(s => CRSALL.find(c => c[0] === s)).filter(Boolean), LSOFF = CRSALL.map(c => c[0]).filter(s => !LINKED.includes(s));
+{ const off = t => LSOFF.some(s => t.includes('../' + s + '/'));          // a sentence in a card that sends you to a lesson that isn't linked, and the same in About
+  for (const k in NAMES) if (Array.isArray(NAMES[k])) NAMES[k].forEach((t, i) => { if (typeof t === 'string' && off(t)) NAMES[k][i] = t.replace(/\s*[^.!?<>]*<a href="\.\.\/[^"]*"[^>]*>[^<]*<\/a>\./g, m => off(m) ? '' : m); });
+  for (const e of document.querySelectorAll('[data-les]')) if (LSOFF.includes(e.dataset.les)) e.remove(); }
 const LSN = (() => { const n = ((($('#title .dater b') || $('#title .no') || {}).textContent || '').match(/\d{3}/) || [''])[0], c = n && CRS.find(c => c[0].startsWith(n + '-')); return c ? c[0] : ''; })();
 const CKEEP = (() => { const K = 'dailies.course.v1'; let d = {}; try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (_) {} const obj = v => v && typeof v === 'object' && !Array.isArray(v); if (!obj(d)) d = {}; for (const k of ['done', 'quiz', 'review']) if (!obj(d[k])) d[k] = {}; for (const l in d.quiz) { if (!obj(d.quiz[l])) { delete d.quiz[l]; continue; } for (const i in d.quiz[l]) if (!Array.isArray(d.quiz[l][i])) delete d.quiz[l][i]; }          // whatever is stored, of whatever type, the page starts
   return { d, save() { if (EMBED) return; d.at = Date.now(); try { localStorage.setItem(K, JSON.stringify(d)); } catch (_) {} } }; })();
 const doneOf = slug => Array.isArray(CKEEP.d.done[slug]) ? CKEEP.d.done[slug].filter(v => typeof v === 'string') : [], courseHas = id => doneOf(LSN).includes(id), wait1 = ms => new Promise(r => setTimeout(r, ms));
-const nextLesson = () => { const i = CRS.findIndex(c => c[0] === LSN); return i >= 0 && i < CRS.length - 1 ? CRS[i + 1] : null; };
+const nextLesson = () => { const i = CRS.findIndex(c => c[0] === LSN); const open = c => doneOf(c[0]).length < 5; return i < 0 ? null : CRS.slice(i + 1).find(open) || CRS.slice(0, i).find(open) || CRS[i + 1] || null; };          // the next one you haven't finished, then one before it, then simply the next
 function courseScene(id) { if (EMBED || !LSN || courseHas(id)) return; (CKEEP.d.done[LSN] = doneOf(LSN)).push(id); CKEEP.save(); }
 // the title card offers to go on where you stopped, or, once every scene is done, the quiz
 function courseTitle() { const t = $('#title'); if (!t || !LSN || EMBED || CLEAN) return; const left = SC.slice(0, JRN).findIndex(s => !courseHas(s.id)); let b = null;
