@@ -884,9 +884,11 @@ function geometry() {
 }
 const SAFE = { t: 0, b: 0, l: 0, r: 0 };
 function readSafe() { const s = getComputedStyle(document.documentElement); SAFE.t = parseFloat(s.getPropertyValue('--sat')) || 0; SAFE.b = parseFloat(s.getPropertyValue('--sab')) || 0; SAFE.l = parseFloat(s.getPropertyValue('--sal')) || 0; SAFE.r = parseFloat(s.getPropertyValue('--sar')) || 0; }
+let sizeT = 0; function sizeWait() { clearTimeout(sizeT); sizeT = setTimeout(() => innerWidth && innerHeight ? layout() : sizeWait(), 150); }
 function layout() {
   readSafe();
-  let w = innerWidth, h = innerHeight;
+  let w = innerWidth || screen.width || 390, h = innerHeight || screen.height || 844;      // Safari can start a page before it has a size (a tab in the background): draw for the screen, and again once the size is there
+  if (!innerWidth || !innerHeight) sizeWait();
   const m = FRAME && /^(\d+)x(\d+)$/.exec(FRAME);
   if (m) { const r = +m[1] / +m[2]; if (w / h > r) w = Math.round(h * r); else h = Math.round(w / r); }
   const fr = $('#frame'); fr.style.width = w + 'px'; fr.style.height = h + 'px';
