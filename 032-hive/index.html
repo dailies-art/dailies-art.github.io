@@ -43,9 +43,8 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #brand span{color:rgba(245,238,226,.94)}#brand:hover span{color:var(--ink)}#brand::before{content:'';position:absolute;z-index:-1;inset:-36px -84px -28px -52px;background:radial-gradient(closest-side,rgba(14,8,4,.78),rgba(14,8,4,.6) 50%,rgba(14,8,4,.22) 78%,rgba(14,8,4,0));pointer-events:none}
 #title{position:fixed;left:clamp(22px,5vw,80px);bottom:clamp(110px,16vh,180px);pointer-events:none;transition:opacity 1.8s ease,transform 1.8s ease;text-shadow:0 2px 30px rgba(0,0,0,.6);z-index:2}
 :is(#title,#oneT) .dater{--c:rgba(245,238,226,.95);--tilt:-5deg;display:inline-grid;justify-items:center;gap:.22em;padding:.5em 1.05em .46em;margin:0 0 10px -4px;font-size:16px;color:var(--c);border:.15em solid;border-radius:.4em;outline:.055em solid;outline-offset:-.36em;font-family:var(--fell);line-height:1;letter-spacing:.18em;text-shadow:none;transform:rotate(var(--tilt));-webkit-mask:radial-gradient(circle at 30% 40%,#000 62%,rgba(0,0,0,.82) 63%,#000 70%) ;mask:radial-gradient(circle at 30% 40%,#000 62%,rgba(0,0,0,.82) 63%,#000 70%)}
-:is(#title,#oneT) .dater b{font:400 2.7em/.82 var(--serif);letter-spacing:.02em}
+:is(#title,#oneT) .dater b{font:400 3.9em/.82 var(--serif);letter-spacing:.02em}
 :is(#title,#oneT) .dater small{font-size:.8em;letter-spacing:.24em;padding-left:.24em}
-:is(#title,#oneT) .dater small:last-child{font:400 .86em/1 var(--serif);text-transform:uppercase;letter-spacing:.2em}
 :is(#title,#oneT) .dater.thump{animation:thump .55s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes thump{0%{opacity:0;transform:rotate(var(--tilt)) scale(1.9)}55%{opacity:1}100%{transform:rotate(var(--tilt)) scale(1)}}
 #title h1{font-family:var(--serif);font-weight:400;font-size:clamp(76px,12vw,156px);line-height:.88;letter-spacing:-.01em;margin:.14em 0 .16em}
@@ -411,7 +410,7 @@ body.oneshow>*:not(#oneB):not(#oneF){visibility:hidden!important}body.oneshow #o
   const idle = () => H.s.ready && H.s.quiet > .6; let shot = false; H.step = () => { const s = shot; shot = false; return s; };          // now and then the resting hive may draw one picture, to be ready
   (async () => { const t = performance.now(); await until(() => boot, 90000); await until(() => !boot || !can || idle() || H.s.ready && performance.now() - t > 6000 || performance.now() - t > 20000, 60000); H.go(); for (let i = 0; i < 300 && H.rest; i++) { await wait(140); if (H.hive && H.hive.ready()) break; if (idle() || !can) shot = true; } if (H.f && H.rest && !H.busy) H.cover(H.f); if (H.f) tell('hold', { v: 0 }); note('hive ready', !!(H.hive && H.hive.ready())); })();
   const b = document.createElement('div'); b.id = 'oneB'; b.innerHTML = `<img alt="" src="${POSTER}">`; const im = b.firstChild, fit = () => { im.style.width = scale(17) * 40 + 'px'; }; fit(); addEventListener('resize', fit); document.body.append(b);
-  const t = document.createElement('section'); t.id = 'oneT'; t.innerHTML = '<div class="dater thump" aria-label="No. 032, January 5, 2027"><small>No.</small><b>032</b><small>5 Jan 2027</small></div><h1>Hive</h1><p>Get up close to a honey bee. Then go into her hive and be one.</p>'; document.body.append(t);
+  const t = document.createElement('section'); t.id = 'oneT'; t.innerHTML = '<div class="dater thump" aria-label="No. 032"><small>No.</small><b>032</b></div><h1>Hive</h1><p>Get up close to a honey bee. Then go into her hive and be one.</p>'; document.body.append(t);
     // a tap on her before her page is there is kept and handed on
   if (can) { const go = () => { open(); const f = H.f; f.classList.add('on'); H.cover(f); let at = null; const down = e => { at = [e.clientX, e.clientY]; }, up = e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) < 12) H.early = at; at = null; }; f.style.pointerEvents = 'none'; addEventListener('pointerdown', down, true); const gone = () => { at = null; }; addEventListener('pointerup', up, true); addEventListener('pointercancel', gone, true); until(() => H.here || H.f !== f, 60000).then(() => until(() => !at, 3000)).then(() => { removeEventListener('pointerdown', down, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', gone, true); if (H.f !== f || H.busy) return; f.style.pointerEvents = ''; if (H.early) { tell('tap', { v: H.early }); title(false); } H.early = null; }); }; H.pages ? H.pages.then(go) : go(); return; }
   // a browser that can't play her pictures: one still of her, and the way in
@@ -426,7 +425,7 @@ body.oneshow>*:not(#oneB):not(#oneF){visibility:hidden!important}body.oneshow #o
 <a id="brand" class="ui auto" href="../"><b>Dailies</b><span>No. 032 — Hive</span></a>
 
 <section id="title" class="ui">
-  <div class="dater thump" aria-label="No. 032, January 5, 2027"><small>No.</small><b>032</b><small>5 Jan 2027</small></div>
+  <div class="dater thump" aria-label="No. 032"><small>No.</small><b>032</b></div>
   <h1>Hive</h1>
   <p>Look after a honey bee colony for a year. Can you get it through the winter?</p>
   <div class="hint"><i></i><span id="hintT">Tap the glowing bee to begin</span></div>
@@ -473,7 +472,7 @@ body.oneshow>*:not(#oneB):not(#oneF){visibility:hidden!important}body.oneshow #o
 
 <aside id="info" data-panel="moment" role="dialog" aria-label="About this piece" aria-hidden="true">
   <button class="close" aria-label="Close">×</button>
-  <div class="no">No. 032 · January 5, 2027</div>
+  <div class="no">No. 032</div>
   <h2>Hive</h2>
   <p class="lede">Get up close to a honey bee, then go into her hive and be one. You can fly out to a flower, or look after a whole colony for a year.</p>
   <h3>How to play</h3>
