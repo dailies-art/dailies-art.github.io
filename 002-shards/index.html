@@ -253,7 +253,7 @@ body:has(#info.open) #toast{opacity:0}
     <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Forensic_glass_analysis">Forensic glass analysis</a>: radial and concentric fractures.</li>
     <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Mirror">Mirror</a>.</li>
   </ol>
-  <p style="margin-top:26px">Made for <a href="../">Dailies</a>, a new web artwork every day.</p>
+  <p style="margin-top:26px">Made for <a href="../">Dailies</a>.</p>
 </aside>
 
 <script>
@@ -1376,7 +1376,7 @@ const snap = v => uq16(q16(v));                              // round to what th
 let cracks = 0, saidLead = false, saidMirrors = false, eatTap = null;
 function userStrike(x, y) {
   x = snap(x); y = snap(y);
-  if (shards.length > MAXS - 60) { toastMsg('This part is full · slide to fresh glass, or tap New window in Design', false, 3200); return; }
+  if (shards.length > MAXS - 60) { toastMsg('Too many pieces here · drag to fresh glass', false, 3200); return; }
   const a = { t: 's', v: 2, x, y, m: SYM, cx: snap(view.x + A / 2), cy: snap(view.y + .5) };
   const r = strike2(x, y, SYM, true, [a.cx, a.cy]);
   if (r.n) {
@@ -1469,7 +1469,7 @@ function setTime(k, quiet) { if (!TIMES[k]) return; TIME = k; syncURL(); if (!qu
 const cycleTime = () => setTime(TIME_ORDER[(TIME_ORDER.indexOf(TIME) + 1) % TIME_ORDER.length]);
 function setSym(n, quiet) {
   SYM = n; $('#symBadge').textContent = n > 1 ? n : ''; $('#bSym').setAttribute('aria-pressed', n > 1); syncURL();
-  if (!quiet) toastMsg(n > 1 ? `Symmetry ×${n} · each strike repeats around the center` : 'Symmetry off');
+  if (!quiet) toastMsg(n > 1 ? `Symmetry ×${n} · each crack repeats around the center` : 'Symmetry off');
 }
 const cycleSym = () => setSym(SYMS[(SYMS.indexOf(SYM) + 1) % SYMS.length]);
 function setRays(on) { RAYS = on; $('#bRays').setAttribute('aria-pressed', on); toastMsg(on ? 'Light rays on' : 'Light rays off', true); }
@@ -1668,7 +1668,7 @@ function glLine() {
   if (CLEAN || PLAY.gone) return;
   const g = nextGoal(); PLAY.cur = g; glUnglow(); glChips.innerHTML = ''; glNote.hidden = true;
   if (!g) {                                                // all four done: free play, said once, then the line steps away
-    glEl.classList.add('free'); glH.textContent = 'That’s your own window · Save a photo is in the Menu'; glN.textContent = '';
+    glEl.classList.add('free'); glH.textContent = 'That’s your own window · You can save a photo of it'; glN.textContent = '';
     if (!PLAY.freeT) PLAY.freeT = setTimeout(() => { PLAY.gone = true; glEl.classList.add('gone'); placeRing(gRing, null); }, 4000);
     return;
   }
@@ -1676,7 +1676,7 @@ function glLine() {
   let h = typeof g.h === 'function' ? g.h() : g.h;
   if (g.id === 'light') {
     const L = lightGoal(); h = L.h; g.el = L.el;
-    if (L.chip) { glChips.innerHTML = '<button class="qc go" id="glTilt">Allow tilt</button>'; glNote.textContent = 'Not now: Time of day in Design'; glNote.hidden = false; }
+    if (L.chip) { glChips.innerHTML = '<button class="qc go" id="glTilt">Allow tilt</button>'; glNote.textContent = 'Or tap Design, then Time of day'; glNote.hidden = false; }
   }
   glH.textContent = h; glN.innerHTML = `<b>${PLAY.done.size + 1}</b> of ${GOALS.length}`;
   PLAY.tipT = 1.2;
