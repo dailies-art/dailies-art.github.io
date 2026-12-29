@@ -349,7 +349,7 @@ body.reef-free .nx-n{display:none}
   <button class="close" aria-label="Close">×</button>
   <div class="no">No. 001 · December 5, 2026</div>
   <h2>Reef</h2>
-  <p class="lede">This aquarium never needs cleaning. Every fish is drawn from nothing, sixty times a second. There are no images and no 3D models, just a flexing spine, a few curves and a lot of small decisions.</p>
+  <p class="lede">This aquarium never needs cleaning. Every fish is drawn from nothing, sixty times a second. There are no images and no 3D models, just a flexing spine and a few curves, all drawn in code.</p>
   <span class="region" id="iRegion"></span>
   <h3>Logbook</h3>
   <div id="iLog"></div>
@@ -360,7 +360,7 @@ body.reef-free .nx-n{display:none}
   <h3>How it's made</h3>
   <ul>
     <li><b>Flexing spines.</b> Each fish is a chain of sixteen vertebrae swept by a traveling wave, then projected from 3D, so a fish turning toward you gets shorter the way a real one does. The faster it swims, the faster its tail beats.</li>
-    <li><b>Boids.</b> The shoal (chromis, anthias, sergeant majors or convict tangs, depending on the reef) runs on Craig Reynolds' three rules: separation, alignment and cohesion.</li>
+    <li><b>Boids.</b> The school (chromis, anthias, sergeant majors or convict tangs, depending on the reef) runs on Craig Reynolds' three rules: separation, alignment and cohesion.</li>
     <li><b>Steering.</b> Wander, seek, arrive and flee behaviors decide where everyone wants to go. If you hold still, curious fish come to the glass.</li>
     <li><b>Caustics.</b> A WebGL fragment shader layers animated Voronoi cells to paint sunlight on the sand and rock, brightest where two lines of light cross, in slow patches as the surface swells.</li>
     <li><b>The anemone's rock.</b> Grown pixel by pixel once: an irregular outline, facets that each lean their own way, wandering cracks and pits, and pink coralline algae and turf where the light falls. It’s re-lit a few times a second, and its foot fades under sand heaped against it.</li>
@@ -373,7 +373,7 @@ body.reef-free .nx-n{display:none}
     <li><b>Depth and heat.</b> The depth slider takes light away color by color, reds first, as water does. Below about 20 m the surface, sun rays and dancing caustics fade out, and the dive light brings color back wherever you point it. Heat stress is measured in degree heating weeks and follows NOAA Coral Reef Watch’s alert levels: corals bleach from about 4 and die from 8, and the fish leave as their reef goes.</li>
     <li><b>The deep reef.</b> Below 25 m the corals flatten into plates to catch the dim light, and deep-water fish turn up too: swallowtail angelfish, firefish, basslets and, in the Galápagos, the red-lipped batfish walking on its fins.</li>
     <li><b>Feeding.</b> Five foods sink in different ways. Flakes drift down, pellets drop to the sand, mysis shrimp hang in mid-water, nori is clipped on for the grazers, and krill is for the hunters. Each fish has its own favorites, so what you drop decides who comes.</li>
-    <li><b>Keep the coral alive.</b> The piece opens with a short path. You meet a coral, shade its sun, guess, warm the sea and cool it, say it back, and plant a piece. The lens draws one polyp with the algae living in it. They make its food while the light is on, leave when the water stays too warm, and drift back as it cools. The coral turns white through the same heat model as Depth and heat. Just watch (W) plays it hands-free.</li>
+    <li><b>Keep the coral alive.</b> The piece opens with a short path. You meet a coral, shade its sun, guess, warm the sea and cool it, answer a question, and plant a piece. The lens draws one polyp with the algae living in it. They make its food while the light is on, leave when the water stays too warm, and drift back as it cools. The coral turns white through the same heat model as Depth and heat. Just watch (W) plays it hands-free.</li>
     <li><b>Learning.</b> Every creature and coral has a field-guide card, and the card draws the food web around it. Your logbook keeps what you’ve found, on this device only, and Spot it asks you questions that you answer by tapping. If you tap the wrong one, you get a clue.</li>
     <li><b>Synthesized sound.</b> Slow water with a swell passing overhead, bubbles beside your ear, the tiny ticks of snapping shrimp, damselfish pops and, in Hawaiʻi from December to April, humpback song a long way off, all kept soft and generated live with the Web Audio API. Best with headphones. No recordings are used.</li>
     <li><b>Seeded and shareable.</b> Each reef grows from a seed. Share this reef copies a link that regrows the same one, and grow a new reef rolls another.</li>
@@ -4848,7 +4848,7 @@ function attractOf(k) {
   if (k === 'lobster') return none('It scavenges at night. Switch to night (N) to see it walk out of its den.');
   const sp = SPECIES[k]; if (!sp) return none('');
   const fav = favFoods(k), drop = 'drop ' + orList(fav.map(f => FOODWHERE[f])), pre = [];
-  if (sp.deep && !DIVE.deep) pre.push('It lives on the deeper reef. Open Dive (D) and go below 25 m');
+  if (sp.deep && !DIVE.deep) pre.push('It lives deeper. Open Depth and heat (D) and go below 25 m');
   if (sp.nightOnly && NIGHT < .5) pre.push('It hides in the rocks by day. Switch to night (N)');
   let t = pre.length ? pre.join('. ') + ', then ' + drop + '.' : cap(drop) + '.';
   if (k === 'mandarin') t = (sp.nightOnly ? 'Switch to night (N) first. ' : '') + 'It almost never takes prepared food. It spends its time picking tiny copepods off the rock. Mysis might tempt it.';
@@ -5207,15 +5207,15 @@ const FACTS = {
       'It was first bred in captivity in 2016, at the University of Florida.'],
     here: 'It cruises in wide loops around the middle of the tank.' },
   yellowtang: { sy: 2010, src: ['s20', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Algae (a grazer)', home: 'Pacific islands, mostly Hawaiʻi',
-    facts: ['It grazes turf algae all day, and that stops the algae smothering corals.',
+    facts: ['It grazes turf algae all day, and that keeps the algae off the corals.',
       'At night it turns duller and browner and shows a pale stripe along its side. Turn the lights off to see it change.',
       'The white mark near its tail is a cover for its sharp spine.'],
     here: 'It visits the rock to graze, pecking at algae with short mouth movements.' },
   chromis: { sy: 2021, src: ['s21', 'iucn'], status: 'LC', size: 'Up to 10 cm', diet: 'Zooplankton', home: 'Indo-Pacific reefs',
-    facts: ['It lives in shoals that hover over branching corals and drops into the branches when danger comes.',
+    facts: ['It lives in schools that hover over branching corals and drops into the branches when danger comes.',
       'Males clear a patch of sand or rubble for a nest, mate with several females and guard the eggs.',
       'During spawning the males turn yellowish.'],
-    here: 'The shoal follows boids rules. Each fish keeps its distance, matches its neighbors and stays with the group.' },
+    here: 'Each fish keeps its distance, matches its neighbors and stays with the group.' },
   bannerfish: { sy: 2009, src: ['s22', 'iucn'], status: 'LC', size: 'Up to 18 cm', diet: 'Plankton & small invertebrates', home: 'Red Sea & Gulf of Aden only',
     facts: ['It only lives in the Red Sea and the Gulf of Aden. Many reef fish there don’t live anywhere else.',
       'It looks like a Moorish idol but it’s a butterflyfish, a separate family. Look for its shorter snout and yellow tail.',
@@ -5250,7 +5250,7 @@ const FACTS = {
     facts: ['In shallow lagoons its black-tipped dorsal fin often cuts through the surface.',
       'It’s timid and rarely dangerous to people. Bites usually happen when someone wades over one.',
       'Females give birth to two to five live pups after a pregnancy of between 7 and 16 months, depending on where they live.'],
-    here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
+    here: 'When it passes, the school tightens and the porcupinefish puffs up.' },
   turtle: { sy: 2025, src: ['s30', 'wallace25', 'iucn25', 'noaa-turtle'], status: 'LC', size: 'Shell up to 1.2 m', diet: 'Seagrass & algae', home: 'Tropical & subtropical oceans',
     facts: ['It’s named after the green color of its body fat, which comes from the plants it eats. The shell is olive-brown.',
       'Females return to the beach where they hatched to lay their eggs, sometimes after crossing thousands of kilometers.',
@@ -5298,7 +5298,7 @@ Object.assign(FACTS, {
     facts: ['In Hawaiʻi it’s called manini.',
       'It feeds in big schools. Damselfish guard their algae gardens, but there are too many of these to chase off.',
       'Its black bars look like an old-fashioned prison uniform, which is where the name comes from.'],
-    here: 'The school follows boids rules and sweeps low over the reef.' },
+    here: 'The school sweeps low over the reef.' },
   milletseed: { sy: 2009, src: ['s39', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Plankton & small invertebrates', home: 'Hawaiʻi & Johnston Atoll',
     facts: ['It only lives in Hawaiʻi and nearby Johnston Atoll.',
       'Unlike most butterflyfish it often feeds on plankton in large groups well above the reef.',
@@ -5318,12 +5318,12 @@ Object.assign(FACTS, {
     facts: ['Its five black bars look like the stripes on a sergeant major’s sleeve, which is where the name comes from.',
       'Females lay purple-red egg patches on rock. The male guards them and turns bluish while he does.',
       'It’s bold and often gathers around snorkelers.'],
-    here: 'The school follows boids rules: separation, alignment and cohesion.' },
+    here: 'Each fish keeps its distance but stays with the school.' },
   sergeantP: { sy: 2007, src: ['s43', 'iucn'], status: 'LC', size: 'Up to 20 cm', diet: 'Plankton, algae', home: 'Eastern Pacific',
     facts: ['Its Atlantic twin, the sergeant major, became a separate species after the Isthmus of Panama closed about three million years ago.',
       'Males guard egg patches on rock and turn darker while they do.',
       'Big schools gather in mid-water to feed on plankton.'],
-    here: 'The school follows boids rules: separation, alignment and cohesion.' },
+    here: 'Each fish keeps its distance but stays with the school.' },
   foureye: { sy: 2009, src: ['s44', 'iucn'], status: 'LC', size: 'Up to 15 cm', diet: 'Worms, coral polyps, small crustaceans', home: 'Caribbean & W. Atlantic',
     facts: ['The big false eye near its tail draws attacks away from its head, and a black bar hides its real eye.',
       'It’s usually seen in pairs.',
@@ -5348,12 +5348,12 @@ Object.assign(FACTS, {
     facts: ['It spends the day resting in caves. Unlike many sharks, it can pump water over its gills while lying still.',
       'At night groups hunt together, wriggling deep into crevices after fish.',
       'The white tips on its dorsal fin and tail give it its name.'],
-    here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
+    here: 'When it passes, the school tightens and the porcupinefish puffs up.' },
   reefshark: { sy: 2019, src: ['s49', 'iucn'], status: 'EN', size: 'Up to ~3 m', diet: 'Fish & rays', home: 'Caribbean & W. Atlantic',
     facts: ['It’s the most common reef shark in the Caribbean.',
       'People sometimes find it lying still on the bottom or in caves, apparently resting.',
       'Females give birth to live pups.'],
-    here: 'When it passes, the shoal tightens and the porcupinefish puffs up.' },
+    here: 'When it passes, the school tightens and the porcupinefish puffs up.' },
   rayO: { sy: 2023, src: ['s50', 'iucn'], status: 'EN', size: 'Wingspan up to 3 m', diet: 'Clams, snails, crabs', home: 'Indo-Pacific & Red Sea',
     facts: ['People used to think it was the same species as the Atlantic spotted eagle ray. Its spots often have pale rings.',
       'It digs prey out of the sand with its snout and crushes shells with plate-like teeth.',
@@ -5443,7 +5443,7 @@ Object.assign(FACTS, {
     here: 'It grazes the rock with a crunch you can hear, and sleeps in a mucus cocoon at night.' },
   stoplight: { sy: 2009, src: ['s67', 'iucn'], status: 'LC', size: 'Up to 64 cm', diet: 'Algae scraped off rock and coral', home: 'Caribbean & W. Atlantic',
     facts: ['It’s named after the yellow spot on the gill cover of the big green males.',
-      'It’s one of the Caribbean’s most important grazers. It stops seaweed smothering the reef.',
+      'It’s one of the Caribbean’s most important grazers. It keeps seaweed off the reef.',
       'Young fish and females are mottled red and brown, and they can change into males later in life.'],
     here: 'It grazes the rock with a crunch you can hear, and sleeps in a mucus cocoon at night.' },
   picasso: { sy: 2022, src: ['s68', 'iucn'], status: 'LC', size: 'Up to 30 cm', diet: 'Crabs, urchins, worms and algae', home: 'Indo-Pacific reefs',
@@ -5506,7 +5506,7 @@ Object.assign(FACTS, {
       'Each male lives with several females. If he dies, the largest female changes sex and takes his place.',
       'Males court by sprinting up and down through the group in a U-shaped display.'],
     here: 'Now and then a male shoots up and down in a U-shaped display.' },
-  squirrel: { sy: 2015, src: ['s79', 'iucn'], status: 'LC', size: 'Up to 17–61 cm, by species', diet: 'Crabs and shrimp', home: 'Tropical reefs worldwide',
+  squirrel: { sy: 2015, src: ['s79', 'iucn'], status: 'LC', size: '17–61 cm, by species', diet: 'Crabs and shrimp', home: 'Tropical reefs worldwide',
     facts: ['Its huge eyes catch what little light there is at night, when it leaves its cave to hunt.',
       'Red is the first color that water swallows, so in the dark a red fish is almost invisible.',
       'It clicks and grunts with its swim bladder to warn off rivals.'],
@@ -5516,12 +5516,12 @@ Object.assign(FACTS, {
       'At night they rise into open water to feed on larger plankton, such as crab larvae.',
       'Like a squirrelfish, it has big eyes and a red color, and both help it at night.'],
     here: 'It hides in a cave by day. Switch to night to see it out.' },
-  cardinal: { sy: 2021, src: ['s81', 'iucn'], status: 'LC', size: 'Up to 10–15 cm, by species', diet: 'Zooplankton', home: 'Tropical reefs worldwide',
+  cardinal: { sy: 2021, src: ['s81', 'iucn'], status: 'LC', size: '10–15 cm, by species', diet: 'Zooplankton', home: 'Tropical reefs worldwide',
     facts: ['The male carries the eggs in his mouth until they hatch, and goes without food while he does.',
       'By day many shelter among coral branches. At night they spread out to feed.',
       'There are more than 350 kinds of cardinalfish.'],
     here: 'It hides in the coral by day. Switch to night to see it feed.' },
-  moray: { sy: 2011, src: ['s82', 'iucn'], status: 'LC', size: 'Up to 2–3 m, by species', diet: 'Fish, octopus and crabs', home: 'Tropical reefs worldwide',
+  moray: { sy: 2011, src: ['s82', 'iucn'], status: 'LC', size: '2–3 m, by species', diet: 'Fish, octopus and crabs', home: 'Tropical reefs worldwide',
     facts: ['A second set of jaws in its throat shoots forward to grab prey and pull it down.',
       'It opens and closes its mouth all the time to pump water over its gills. It’s only breathing. It isn’t threatening you.',
       'Some morays hunt with groupers, which show them where the food is hiding.'],
@@ -5837,7 +5837,7 @@ let askedOnce = false;
 function maybeAsk() {
   if (askedOnce) return; askedOnce = true;
   if (store.get('reef.region') || store.get('reef.asked') || params.has('region') || params.has('clean') || params.has('frame')) return;
-  setTimeout(() => { if (!cardOpen() && !infoEl.classList.contains('open') && !document.body.classList.contains('clean') && !rec) { store.set('reef.asked', '1'); toastMsg(innerWidth > 820 && innerHeight > 560 ? 'Local reef, bottom left, fills it from your nearest reef' : 'Tap Reef, then Local reef, to choose your nearest'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 5000); } }, 3200);
+  setTimeout(() => { if (!cardOpen() && !infoEl.classList.contains('open') && !document.body.classList.contains('clean') && !rec) { store.set('reef.asked', '1'); toastMsg(innerWidth > 820 && innerHeight > 560 ? 'Tap Local reef, bottom left, to choose your nearest' : 'Tap Reef, then Local reef, to choose your nearest'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 5000); } }, 3200);
 }
 function renderInfoLists() {
   const L = logged(), got = ORDER.filter(k => L.includes(k)).length;
@@ -6125,7 +6125,7 @@ function webText(k) {
 // ── spot-it challenges
 const QUESTS = [
   { q: 'Find a fish that can change from female to male', a: ['anthias', 'anthiasM', 'parrot', 'rusty', 'stoplight', 'saddle', 'cleaner', 'cleanerH', 'rainbow', 'lamarck', 'zebraangel', 'maskedangel'], clue: 'Wrasses and parrotfish start life as females.' },
-  { q: 'Find a fish from the twilight zone, below 25 m', a: ['firefish', 'lamarck', 'zebraangel', 'maskedangel', 'bandit', 'candy', 'blackcap', 'batfish'], hint: 'open Depth and heat (D) and go deeper', clue: 'Open Depth and heat and dive below 25 m.' },
+  { q: 'Find a fish from the deeper reef, below 25 m', a: ['firefish', 'lamarck', 'zebraangel', 'maskedangel', 'bandit', 'candy', 'blackcap', 'batfish'], hint: 'open Depth and heat (D) and go deeper', clue: 'Open Depth and heat and dive below 25 m.' },
   { q: 'Find a fish that changes from male to female', a: ['clown', 'redclown'], clue: 'It lives in the anemone.' },
   { q: 'Who cleans the other fish?', a: ['cleaner', 'cleanerH', 'goby', 'barber'], clue: 'Look for a small fish picking at a bigger one.' },
   { q: 'Find a fish that sleeps in a bubble of mucus', a: ['parrot', 'rusty', 'stoplight'], hint: 'try night', clue: 'Parrotfish do this.' },
@@ -6348,8 +6348,8 @@ const STEPS = [
     leave: () => { if (NX) NX.status(''); },
     say: () => 'The water cooled in time, so it takes its algae back and its color returns.',
     info: () => `<h4>Recovery</h4><p>Here it takes seconds. On a real reef it takes weeks to months, and only if the heat ends in time.</p><p>If the sea stays too warm for too long, the coral starves and dies. After a big die-off, even the fastest-growing corals need ten years or more to grow back.</p>${srcLine(['noaa-bleach', 'hughes18'])}` },
-  { h: 'Say it back: why did the coral turn white?', ask: true,
-    enter: () => { if (NX) NX.ask('Why did the coral turn white?', SAY, k => { P.say = k; }, 'Say it back: why did the coral turn white?'); },
+  { h: 'So why did the coral turn white?', ask: true,
+    enter: () => { if (NX) NX.ask('Why did the coral turn white?', SAY, k => { P.say = k; }, 'So why did the coral turn white?'); },
     done: () => P.say !== null,
     say: () => (P.say === 0 ? 'Yes. ' : P.say > 0 ? 'Not quite. ' : '') + 'The warm water made it push out its algae, and with them its color and its food.',
     info: () => `<h4>The one idea</h4><p>A coral is an animal that lives on food its tiny algae make from sunlight. When the water stays too warm it pushes them out and turns white. If the water cools in time, it can take them back.</p>` },
