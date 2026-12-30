@@ -3,7 +3,7 @@
 // SITE is the counter's address. While it's empty, nothing is ever sent.
 // A page says what happened by putting a fixed word in a list, and never needs this file to be there:
 //     (window.dailiesCount ||= []).push('step-1')
-// touch: touched inside a page of its own that lies over this one (Hive) · ready: the first picture is drawn · step-1 to step-9: this far · end: finished · watch: "Just watch" was pressed
+// touch: touched inside a page of its own that lies over this one (Hive) · ready: the first picture is drawn · step-1 to step-9: this far · end: finished · watch: "Just watch" was pressed · share: the share sheet was opened, or a link copied; never what was shared
 // ['end', box]: finished, and "Did you enjoy this?" may stand in that box · away: the end screen is left, so the question goes
 // Any other word is thrown away, so nothing a visitor types, draws, plays or picks can get in.
 // By itself it adds: opened, second (came here from another app of ours), first touch, and broke (an error, lost graphics, or no first picture within 10 seconds).
@@ -54,7 +54,7 @@
     if (w === 'ready') ready = true;
     else if (w === 'touch') send(w);
     else if (w === 'away') { if (box) box.remove(); box = null; }
-    else if (/^(step-[1-9]|end|watch)$/.test(w)) { send(w); if (w === 'end' && where) ask(where); }
+    else if (/^(step-[1-9]|end|watch|share)$/.test(w)) { send(w); if (w === 'end' && where) ask(where); }
   };
 
   const go = () => {
