@@ -350,6 +350,7 @@ body.named #jch,body.named #jal{display:none!important}#places .lh{margin:12px 0
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
+const dCount = w => (window.dailiesCount = window.dailiesCount || []).push(w);          // a fixed word for the visit counter (assets/count.js); without the counter nothing happens
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed'), FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED, HD = params.has('hd');
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1076,7 +1077,7 @@ function told(h, p, o) {
 }
 function keepAwake(on) { if (lockW) { lockW.release().catch(() => {}); lockW = null; } if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { if (WATCH && !WATCH.hold) lockW = l; else l.release(); }).catch(() => {}); }
 function watchUI() { const on = !!WATCH, h = on && WATCH.hold; document.body.classList.toggle('watch', on); $('#bWatch').setAttribute('aria-pressed', on); $('#bWatch span').textContent = on ? 'Play it myself' : 'Just watch'; $('#bHold').classList.toggle('on', h); $('#bHold span').textContent = h ? 'Play' : 'Pause'; $('#bHold').setAttribute('aria-label', h ? 'Go on' : 'Pause'); }
-function watchOn() { if (WATCH) return; PT.forEach(p => { p.mode = 'none'; }); document.body.classList.remove('first'); WATCH = { k: '', t: 0, a: 0, need: 4, hold: false, quick: false, owe: false }; GH.a = 0; hideHint(); interact(); closePops(); closeList(); closeInfo(); watchUI(); keepAwake(true); if (!SC[ST.i]) { J.stars = {}; go(0); } else if (SAID) { ST.p = null; say(...SAID); } }
+function watchOn() { if (WATCH) return; dCount('watch'); PT.forEach(p => { p.mode = 'none'; }); document.body.classList.remove('first'); WATCH = { k: '', t: 0, a: 0, need: 4, hold: false, quick: false, owe: false }; GH.a = 0; hideHint(); interact(); closePops(); closeList(); closeInfo(); watchUI(); keepAwake(true); if (!SC[ST.i]) { J.stars = {}; go(0); } else if (SAID) { ST.p = null; say(...SAID); } }
 function watchOff() { if (!WATCH) return; const owe = WATCH.owe; act(SC[ST.i], false, 0, true); WATCH = null; keepAwake(false); hideHint(); GH.a = 0; hintEl.style.opacity = ''; watchUI(); if (SC[ST.i] && SAID) { ST.p = null; say(...SAID); ST.idle = 0; } if (owe) win(); }
 function watchHold(v = !WATCH.hold) { if (!WATCH) return; if (!v && CARD) { CARD.paused = false; unname(); } WATCH.hold = v; watchUI(); keepAwake(!v); sfx.close('tap', -.5, -.3, -.4, .05, v ? 380 : 560); if (!v && WATCH.owe) { WATCH.owe = false; win(); } }
 function watchNext() { if (!WATCH) return; if (WATCH.hold) watchHold(false); if (trans) return; if (!goB.hidden) return goB.click(); WATCH.t = Math.max(WATCH.t, WATCH.need); WATCH.quick = true; sfx.close('tap', -.4, -.3, -.4, .05, 520); }
@@ -1282,8 +1283,8 @@ function ask(h, p, L, then, w = 0) { say(h, p, { tell: 1 }); todo(null); hideHin
 function answer(i) { const A = ASK; if (!A) return; ASK = null; jchEl.hidden = true; feel('tap'); sfx.close('tap', -.3, 0, -.4, .05, 520); A.then(i); }
 function askStep(dt) { if (!ASK) return; jchEl.classList.toggle('nudge', ASK.t > 5 && !WATCH); if (!WATCH) { ASK.t += dt; return; } if (WATCH.hold || trans) return; ASK.t += dt; if (ASK.t > WATCH.need + 1.2) answer(ASK.w); }
 function sayAlt(o) { jalEl.innerHTML = ''; jalEl.hidden = !o.alts; for (const [t, f] of o.alts || []) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = e => { e.stopPropagation(); if (trans) return; interact(); sfx.close('tap', -.3, 0, -.4, .05, 520); f(); }; jalEl.appendChild(b); } }
-function starNow() { const s = SC[ST.i]; if (!s || ST.star || !story()) return; const was = J.stars[s.id]; J.stars[s.id] = 1; if (kOf(s)) courseScene(kOf(s)); ST.star = !was && starN() === SC.length ? 5 : 1; starGo(ST.i, false); }
-function storyStar(s) { if (ST.star) { if (ST.star === 5) STARS.pend = 1; ST.star = 1; return; } ST.star = 1; const was = J.stars[s.id]; J.stars[s.id] = 1; if (kOf(s)) courseScene(kOf(s)); starGo(SC.indexOf(s), !was && starN() === SC.length); }
+function starNow() { const s = SC[ST.i]; if (!s || ST.star || !story()) return; const was = J.stars[s.id]; J.stars[s.id] = 1; dCount('step-' + starN()); if (kOf(s)) courseScene(kOf(s)); ST.star = !was && starN() === SC.length ? 5 : 1; starGo(ST.i, false); }
+function storyStar(s) { if (ST.star) { if (ST.star === 5) STARS.pend = 1; ST.star = 1; return; } ST.star = 1; const was = J.stars[s.id]; J.stars[s.id] = 1; dCount('step-' + starN()); if (kOf(s)) courseScene(kOf(s)); starGo(SC.indexOf(s), !was && starN() === SC.length); }
 function storyWin(s) { if (SC.includes(s)) return storyStar(s); hud(); sfx.up(W / 2); tryEnd(s.end[0], s.end[1]); }
 const onTo = i => ({ btn: 'Go on', go: () => go(i) }), idleTap = (x, y) => goB.hidden ? 0 : performance.now() - goT < 1200 || name(x, y) || 1;
 const storyMore = (t = 'In Explore') => `<p class="lh">${t}</p>` + TRY.map(k => `<button data-i="${k}"${ST.i === k ? ' aria-current="true"' : ''}><svg viewBox="0 0 24 24"><path d="${SC[k].icon}"/></svg><span><b>${SC[k].n}</b><small>${SC[k].line}</small></span><i></i></button>`).join('');
@@ -1733,7 +1734,7 @@ requestAnimationFrame(() => setTimeout(() => {
   lsHand();
   { const t = performance.now(), d = (fitNails(), learnFist()); perf.fist = [performance.now() - t | 0, +d.toFixed(1)]; } poseHand(); layout(); camera(0); try { glOK = !params.has('nogl') && initGL(); } catch (e) { console.error(e); glOK = false; } if (!glOK) document.body.classList.add('nogl');
   const q = params.get('scene'), i0 = LOOP ? 'loop' : story() && q && SC[q] ? q : q ? Math.max(0, SC.findIndex(s => s.id === q)) : AUTO ? 9 : 0; enter(q === 'free' ? 9 : i0); if (params.has('layer')) setLayer(params.get('layer'), 1); if (AUTO) { ST.side = 1; } Object.assign(CAM, { ...CT, s: CAM.s, tx: CAM.tx, ty: CAM.ty }); if (CLEAN) { clearW = CLEAR; for (const k in LAYER) LW[k] = LAYER[k]; }
-  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); }); wake(); if (params.has('watch') && glOK) setTimeout(watchOn, CLEAN ? 600 : 3200);
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); }); if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 120); requestAnimationFrame(t => { last = t; frame(t); if (glOK) dCount('ready'); }); wake(); if (params.has('watch') && glOK) setTimeout(watchOn, CLEAN ? 600 : 3200);
 }, 30));
 const VIEWOF = k => story() ? quizView(k) : null, inView = k => !story() || BEHIND.has(k) === facing() < 0;
 const QHOOK = { ids: () => story() ? QUIZP : Object.keys(NAMES).filter(k => MESH[k]), at: (x, y) => { const q = partOf(x, y); return q ? q.k : 0; }, label: k => NAMES[k] ? NAMES[k][0].replace(/ of the \{f\}/, '').replace('{f}', 'finger') : '', show: (k, x, y) => { show(k, 0, x, y); return true; } };
@@ -1943,7 +1944,7 @@ function mapStart(quick) { mapPick(); const nx = nextLesson(); Object.assign(MAP
 const V2 = (a, b) => { const p = MAP.f.P[a], q = MAP.f.P[b]; return [(p[0] - q[0]) * MAP.f.ar, p[1] - q[1]]; };
 function mapSkip() { if (MAP.on !== 1 || MAP.q) return; if (MAP.back) mapBack(); MAP.q = 1; MAP.t = MBIG; }
 function mapBack() { const b = MAP.back; MAP.back = null; if (b) b(); }
-function mapOff(now) { if (!MAP.on) return; if (MAP.back) mapBack(); document.body.classList.remove('fin'); finEl.hidden = true; mapEl.hidden = true; if (MAP.show) MAP.show(false); MAP.on = now ? 0 : 3; if (now) MAP.a = 0; }
+function mapOff(now) { if (!MAP.on) return; dCount('away'); if (MAP.back) mapBack(); document.body.classList.remove('fin'); finEl.hidden = true; mapEl.hidden = true; if (MAP.show) MAP.show(false); MAP.on = now ? 0 : 3; if (now) MAP.a = 0; }
 const mapGo = () => { if (MAP.on === 2 && MAP.nx) { interact(); sfx.close('tap', 0, 0, -.4, .05, 520); location.href = '../' + MAP.nx[0] + '/'; } };
 mapTag.onclick = e => { e.stopPropagation(); mapGo(); };
 mapEl.addEventListener('pointerup', e => { if (MAP.on !== 2 || !MAP.nx || !MAP.r || e.target === mapTag) return; const r = canvas.getBoundingClientRect(), p = mapPt(MAP.nx[0]); if (Math.hypot(e.clientX - r.left - p[0], e.clientY - r.top - p[1]) < 30) mapGo(); });
@@ -1956,7 +1957,7 @@ function mapStep(dt) {
   if (!M.on) return; if (M.on === 3) { M.a = Math.max(0, M.a - dt / .35); if (!M.a) M.on = 0; return; }
   M.t += dt; M.a = Math.min(1, M.a + dt / (M.q ? .3 : .55)); if (M.back && M.a >= 1 && M.t > .85) mapBack();
   if (M.on === 1) { if (!M.q) { const n = clamp(Math.floor((M.t - .8) / Math.max(.03, .7 / M.done.length)) + 1, 0, M.done.length); while (M.n < n) { const p = M.r ? mapPt(M.done[M.n]) : [W / 2]; sfx.close('tap', (p[0] / W - .5) * 1.6, .1, -.45, M.n ? .06 : .10, 420 + M.n * 26); M.n++; } } else M.n = M.done.length;
-    M.k = M.q ? Math.min(1, M.k + dt / .25) : sm01((M.t - MBIG) / MSTEP); if (M.k >= 1 && M.a >= 1 && !finDown) { document.body.classList.remove('fin'); finEl.hidden = true;          /* the words come only now, when the body stands still above them */ if (M.back) mapBack(); M.on = 2; M.k = 1; if (M.nx) mapTag.classList.add('on'); if (WATCH) WATCH.t = 0; } }
+    M.k = M.q ? Math.min(1, M.k + dt / .25) : sm01((M.t - MBIG) / MSTEP); if (M.k >= 1 && M.a >= 1 && !finDown) { document.body.classList.remove('fin'); finEl.hidden = true;          /* the words come only now, when the body stands still above them */ if (M.back) mapBack(); M.on = 2; M.k = 1; if (starN() === SC.length) dCount(['end', sayEl]); if (M.nx) mapTag.classList.add('on'); if (WATCH) WATCH.t = 0; } }
 }
 const MAPS = `#version 300 es
 precision highp float; in vec2 q; flat in vec4 m; out vec4 o; uniform sampler2D uT; uniform float uK;
@@ -1978,5 +1979,6 @@ function mapDraw() {
 window.__hand = { ev: x => eval(x), HP, feel, get CARD() { return CARD; }, NAMES, show, follow, canGo, shutCard, homeView, held, groupOf, SEL, partOf, get WATCH() { return WATCH; }, watchOn, watchOff, watchNext, watchHold, brush, MASK, ST, SC, FG, CAM, CT, LW, LAYER, OBJV, TH, SP, PINCH, THP, MESH, perf, audio, sfx, J, BANDS, ANG, SPR, GR, KEYS, enter, go, win, setLayer, look, layout, render, poseHand, solve, scr, bonePt, lineScr, FLEX, EXT, DEEP, segOf, loc, wld, TIPS, JT, FB, cordAt, pick, V3, get W() { return W; }, get H() { return H; }, get DPR() { return DPR; }, get LAY() { return LAY; }, get bpm() { return bpm; }, get brushed() { return brushed; }, get trans() { return trans; }, get WRIST() { return WRIST; }, get time() { return time; }, set paused(v) { paused = v; }, set tone(v) { TN.t = v; }, SKR, WF, TN, PAGE, get WR() { return typeof WR === 'undefined' ? null : WR; }, SEND, CUTMAX, userTurn, HOLD, letBe, zoomNow, facing };
 })();
 </script>
+<script src="../assets/count.js" defer></script>
 </body>
 </html>
