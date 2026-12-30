@@ -1673,9 +1673,12 @@ function realPut(tA, tN, G, k, small3) {
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb); if (sc) gl.enable(gl.SCISSOR_TEST); if (bl) gl.enable(gl.BLEND); gl.viewport(0, 0, canvas.width, canvas.height);
 }
+function realUp() {   // the pictures onto the graphics chip. On a phone the opened files go first and the new sheets wait a few frames: all of it at once was the highest moment of the whole page, 376 MB (29 December 2026)
+  if (REAL.tex) return ++REAL.wait > 4; try { REAL.tex = REAL.pic.map(realTex); } catch (e) { console.warn('bees', e); REAL.st = 9; return false; } picsDrop(REAL.pic); REAL.pic = []; REAL.wait = 0; if (!LIFE || !lifeSmall()) return true; gl.finish(); return false;
+}
 function realOn() {   // the files are here: a sheet of their own size, and everything that isn't a bee in it as before
   try {
-    P.put = P.put || program(VS_FULL, FS_PUT, ['aP']); if (!P.put) throw 0; REAL.tex = REAL.pic.map(realTex); picsDrop(REAL.pic); const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), px = GL2 && max >= ATL2.cols * REAL.LAY.px ? REAL.LAY.px : 256; if (max < ATL2.cols * px) throw 0;
+    P.put = P.put || program(VS_FULL, FS_PUT, ['aP']); if (!P.put) throw 0; const max = gl.getParameter(gl.MAX_TEXTURE_SIZE), px = GL2 && max >= ATL2.cols * REAL.LAY.px ? REAL.LAY.px : 256; if (max < ATL2.cols * px) throw 0;
     for (const t of [atlasA2, atlasN2]) if (t) gl.deleteTexture(t); ATL2.px = px; ATL2.pn = px / 2; ATL2.rows = GL2 ? 5 : 8; atlasA2 = realSheet(ATL2.cols * px, ATL2.rows * px); atlasN2 = realSheet(ATL2.cols * px / 2, ATL2.rows * px / 2);
     const own = new Set(REAL.P.map(p => p[0])), sc = gl.isEnabled(gl.SCISSOR_TEST), bl = gl.isEnabled(gl.BLEND); gl.disable(gl.SCISSOR_TEST); bakeCells(POSES.filter(p => p[0] < FR.wild && !own.has(p[0])), atlasA2, atlasN2, ATL2); if (sc) gl.enable(gl.SCISSOR_TEST); if (bl) gl.enable(gl.BLEND);
     HI = true; REAL.on = 1; return true;
@@ -1693,7 +1696,7 @@ function realRead() { if (REAL.on && REAL.k >= 1 && !REAL.read && atlasA2) { REA
 function realStep(dt) {
   if (!REAL.t0) REAL.t0 = performance.now(); const late = performance.now() - REAL.t0 > 900;
   if (REAL.qp && !REAL.quick && !REAL.on && REAL.st !== 2) { realQuick(); if (REAL.next) requestAnimationFrame(REAL.next); }
-  if (REAL.st === 2 && !REAL.on && REAL.pic && realOn()) { if (REAL.show < .02) realDone(); else { REAL.k = 0; realPut(atlasA2, atlasN2, ATL2, 0); } }
+  if (REAL.st === 2 && !REAL.on && REAL.pic && realUp() && realOn()) { if (REAL.show < .02) realDone(); else { REAL.k = 0; realPut(atlasA2, atlasN2, ATL2, 0); } }
   if (REAL.show < 1 && (REAL.quick || REAL.k >= 1 || REAL.st === 9 || late || !REAL.st)) REAL.show = Math.min(1, REAL.show + dt / .35);
   if (REAL.st > 1 || late) woodLoad(); if (REAL.wood && REAL.woodK < 1) { REAL.woodK = Math.min(1, REAL.woodK + dt / .5); combDirty = true; }
   if (REAL.on && REAL.k < 1) { const a = REAL.k; REAL.k = Math.min(1, REAL.k + dt / 1.4); if (REAL.k >= 1) realDone(); else if (Math.floor(a * 24) !== Math.floor(REAL.k * 24)) realPut(atlasA2, atlasN2, ATL2, REAL.k * REAL.k * (3 - 2 * REAL.k)); }
