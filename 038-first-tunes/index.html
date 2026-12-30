@@ -1664,7 +1664,7 @@ function whyFor(id) {
   const T = TUNEDEF, k = UNIT.ph ? UNIT.ph[0] : 0, G = GTR();
   if (G && GWHY[id]) return GWHY[id];
   if (G && (id === 'hear' || id === 'same') && GSTORY[T.id] && GSTORY[T.id][k]) return GSTORY[T.id][k];
-  if (G && id === 'find') return ['Same color, same shape', 'Every note has one color and one shape, on the page and on the neck. E is a yellow triangle in both places. The numbers over the neck are your fingers. In first position, fret 1 is your first finger, fret 2 your second, fret 3 your third. 0 is an open string, with no finger.'];
+  if (G && id === 'find') return ['Same color, same shape', 'Every note has one color and one shape, on the page and on the neck. E is a yellow triangle in both places. The numbers over the neck are your fingers. Fret 1 is your first finger, fret 2 your second, fret 3 your third. 0 is an open string, with no finger.'];
   if (G && id === 'read') return UNIT.kind === 'print' ? ['From plain print', 'This is how the tune looks in any book of music, with black notes, no colors, no letters and no TAB. The neck stays dark. Play it all the way through, and you know the tune.'] :
     ['Reading', `The neck stays dark now, and only the page shows what comes next.${LY.tab ? ' The TAB under the staff says the string and the fret, until the print goes plain.' : ''} If you play another note, a pale note shows on the page where you played, with an arrow to the right one.`];
   if (G && id === 'thru') return ['Play it through', ['This is the whole tune, from the first note to the last. The music waits for each right note, then moves on. A wrong note sounds softly and changes nothing. There’s no clock, and you can’t fail.',
@@ -2211,6 +2211,8 @@ canvas.addEventListener('touchstart', e => {
   e.preventDefault(); for (const t of e.changedTouches) { const m = keyFromXY(t.clientX, t.clientY); if (m >= 0) downKey(m, e.timeStamp, 't' + t.identifier); else { start(); sound.unlock(); } }
 }, { passive: false });
 for (const ty of ['touchend', 'touchcancel']) canvas.addEventListener(ty, e => { if (INPUT.mode !== 'touch') return; for (const t of e.changedTouches) upKey('t' + t.identifier); }, { passive: true });
+// iPhones start sound on the finger's lift, not its landing: if a key was the first touch, try again then. It only wakes the sound; it plays nothing and leaves Sound off alone
+for (const n of ['touchend', 'click']) addEventListener(n, () => { if (started && sound.ctx && sound.ctx.state !== 'running') sound.unlock(); }, { capture: true, passive: true });
 
 // ── Just watch: the whole lesson plays itself, through the same moves a finger makes
 const WATCH = { on: false, gen: 0, lock: null };
