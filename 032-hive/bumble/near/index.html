@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1006">
+<title>Hive: the bumblebee</title>
+<link rel="stylesheet" href="../../flight/fonts/fonts.css">
+<style>
+:root{--ink:#f7f0dd;--mute:rgba(247,240,221,.78);--gold:#f2b544;--line:rgba(247,240,221,.26);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC',Georgia,serif;--sans:Inter,system-ui,sans-serif;--sb:max(16px,env(safe-area-inset-bottom));--st:max(16px,env(safe-area-inset-top))}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1006;color:var(--ink);font:400 16px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .5s}body.on canvas{opacity:1}
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:330px;pointer-events:none;background:linear-gradient(transparent,rgba(9,14,5,.72) 48%,rgba(9,14,5,.94))}
+button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}button:focus-visible,#knob:focus-visible{outline:2px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
+#back{position:fixed;z-index:3;top:var(--st);left:max(16px,env(safe-area-inset-left));min-height:46px;padding:0 17px 0 13px;display:flex;align-items:center;gap:7px;border-radius:999px;background:rgba(16,22,9,.66);border:1px solid var(--line);font-size:15px}#back svg,.mn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#dots{position:fixed;z-index:3;top:var(--st);right:max(18px,env(safe-area-inset-right));height:46px;display:flex;align-items:center;gap:9px}#dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid rgba(247,240,221,.8);background:rgba(16,22,9,.4);transition:background .4s,border-color .4s}#dots i.on{background:var(--gold);border-color:var(--gold)}#dots i.now{box-shadow:0 0 0 4px rgba(242,181,68,.30)}
+#foot{position:fixed;z-index:2;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));bottom:var(--sb);max-width:560px;margin:auto}
+#words{padding-right:0;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:16px;transition:opacity .3s}#words.off{opacity:0}
+#words .k{font:400 13px/1.2 var(--fell);letter-spacing:.14em;color:#f6cf86;margin-bottom:5px}#words h1{font:400 34px/1.04 var(--serif);margin:0;text-wrap:balance;text-shadow:0 1px 10px rgba(9,14,5,.8)}#words p{margin:7px 0 0;color:rgba(247,240,221,.95);text-shadow:0 1px 8px rgba(9,14,5,.9);text-wrap:pretty}
+#row{display:flex;gap:10px;align-items:center;min-height:62px}#row>.sp{flex:1}
+.go{min-height:58px;padding:0 24px;border-radius:999px;background:var(--gold);color:#2a1806;font:600 17px/1.15 var(--sans);display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}.go.soft{background:rgba(247,240,221,.12);border:1px solid var(--line);color:var(--ink);font-weight:500}
+#hold{position:relative;flex:1;overflow:hidden;touch-action:none;background:rgba(242,181,68,.30);border:1.5px solid var(--gold);color:#fff8e6;isolation:isolate;transition:transform .12s}#hold{padding:0 12px}#skip,#again{padding:0 18px}@media(max-width:401px){#next:not([hidden])+#skip+#again:not([hidden]){padding:0 13px}#next:not([hidden]):has(+#skip+#again:not([hidden])){padding:0 16px}#again:not([hidden])+.sp{display:none}#row>.go{font-size:16px;white-space:nowrap}}#hold i{position:absolute;inset:0;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);z-index:-1}#hold.in{transform:scale(.97)}#hold.dark{color:#2a1806}#hold:not(.in):not(.dark){animation:glow 1.9s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 7px rgba(242,181,68,.20),0 0 26px rgba(242,181,68,.45)}}
+#slide{position:relative;flex:1;height:62px;touch-action:none;cursor:grab}#slide .t{position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;border-radius:9px;background:rgba(247,240,221,.20);border:1px solid var(--line);overflow:hidden}#slide .t i{position:absolute;inset:0;background:linear-gradient(90deg,#f2c94a,#8fae33 32%,#7da42c 58%,#e8842c 78%,#d93a1e);transform-origin:0 50%;clip-path:inset(0 100% 0 0)}
+#knob{position:absolute;top:50%;left:0;width:56px;height:56px;margin:-28px 0 0;border-radius:50%;background:var(--gold);display:grid;place-items:center;box-shadow:0 3px 14px rgba(0,0,0,.45)}#knob svg{width:24px;height:24px;fill:none;stroke:#2a1806;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#slide.hint #knob{animation:nudge 1.9s ease-in-out infinite}@keyframes nudge{0%,55%,100%{transform:none}28%{transform:translateX(20px)}}
+.mn{position:relative}#menu{width:58px;height:58px;border-radius:19px;background:rgba(16,22,9,.74);border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:11px;line-height:1}
+#pan{position:absolute;right:0;bottom:68px;padding:5px;border-radius:18px;background:rgba(16,22,9,.95);border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,0,0,.45);display:none;min-width:196px}.mn.open #pan{display:block}#pan button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:13px;font-size:15px}#pan button:active{background:rgba(255,255,255,.12)}
+#about{position:fixed;z-index:9;inset:0;background:rgba(9,14,5,.95);overflow-y:auto;padding:calc(var(--st) + 6px) 22px calc(var(--sb) + 20px);-webkit-overflow-scrolling:touch}#about>div{max-width:560px;margin:auto}#about h2{font:400 32px/1.1 var(--serif);margin:0 0 12px}#about p,#about li{color:rgba(247,240,221,.92);margin:0 0 12px}#about ul{padding-left:19px;margin:0}#about a{color:#f6cf86}
+#sorry{position:fixed;z-index:8;inset:0;background:#0b1006;display:grid;place-content:center;gap:16px;text-align:center;padding:30px;font:400 24px/1.25 var(--serif)}
+@media (max-width:360px),(max-height:640px){#words h1{font-size:28px}#words{min-height:84px;margin-bottom:11px}#words p{font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){body::after{height:100%;width:62%;background:linear-gradient(90deg,rgba(9,14,5,.88),transparent)}#foot{margin:0;max-width:46%}}
+@media (prefers-reduced-motion:reduce){#hold,#slide.hint #knob{animation:none!important}}
+#temp{position:fixed;z-index:2;left:0;right:0;top:calc(var(--st) + 64px);text-align:center;font:400 46px/1 var(--serif);text-shadow:0 2px 16px rgba(9,6,2,.95),0 0 40px rgba(9,6,2,.8);pointer-events:none;transition:opacity .4s}#temp small{display:block;font:400 13px/1.3 var(--fell);letter-spacing:.12em;color:#f6cf86;margin-top:3px}
+.wk #slide .t i{background:linear-gradient(90deg,#f4ecd6,#e9d9ad 45%,#e6a645 66%,#c9782a 82%,#d9d4c8)}
+#dots,#bWatch,#bNest,#bOver{display:none!important}</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A bumblebee hangs under a yellow tomato flower and holds on to it with her jaws and legs."></canvas>
+<button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Garden</span></button>
+<div id="dots" role="img" aria-label="No flowers done yet"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="temp" hidden><span>74 °F</span><small>Where the young bees grow</small></div>
+<div id="foot">
+  <div id="words" aria-live="polite"><div class="k"></div><h1></h1><p></p></div>
+  <div id="row">
+    <button id="hold" class="go"><i></i><span>Hold to buzz</span></button>
+    <div id="slide" class="hint" hidden><div class="t"><i></i></div><div id="knob" role="slider" tabindex="0" aria-label="Weeks after the buzz" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+    <button id="next" class="go" hidden></button><button id="skip" class="go soft" hidden>Skip</button><button id="again" class="go soft" hidden>See it again</button><span class="sp" hidden></span>
+    <div class="mn"><button id="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <nav id="pan" aria-label="Menu"><button id="bWatch">Just watch</button><button id="bNest">Go to her nest</button><button id="bOver">Start over</button><button id="bSound" aria-pressed="true">Sound is on</button><button id="bAbout">About her</button></nav></div>
+  </div>
+</div>
+<div id="about" hidden><div>
+  <h2>About her</h2>
+  <p>She’s a common eastern bumblebee, <i>Bombus impatiens</i>, a wild bee of eastern North America. Growers also bring her kind into greenhouses to work on tomatoes.</p>
+  <p>A tomato flower keeps its pollen inside a cone with small openings at the tip. She bites the cone, curls around it and shakes it with her flight muscles, while her wings stay folded. The pollen falls out onto her belly. A honey bee can’t do that.</p>
+  <p>Outdoors, wind can shake tomato pollen loose, too. A bumblebee does it better.</p>
+  <p>The brown marks on a flower are her bites. Growers look for them to see which flowers a bee has visited.</p>
+  <p>Once pollen reaches the tip of the flower, a tomato starts to grow. It’s ripe in about six to eight weeks.</p>
+  <p>Her kind nests underground, often in an old mouse nest. The bees shiver with their flight muscles to keep the young warm, and their wings stay still. A bee presses her body onto a cocoon to pass the heat on. We took the temperatures from a study of a closely related bumblebee.</p>
+  <p>A young bee takes about 25 to 35 days to grow up. She starts as an egg, eats pollen as a larva, spins a silk cocoon and bites her way out. The queen lays the eggs, so the new bee is a sister. Her fur is silvery at first.</p>
+  <p>In a real nest you couldn’t look into a wax cell like this, because the bees keep the wax closed. The cocoons don’t glow, either. We did that to show the heat.</p>
+  <p>What we guessed: how much pollen you’d see, and its exact color. The buzz is softer here than in real life. We also made her shaking slower and bigger, so you can see it.</p>
+  <ul><li><a href="https://en.wikipedia.org/wiki/Bombus_impatiens">The common eastern bumblebee</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11006549">How a bumblebee holds on and shakes</a></li><li><a href="https://en.wikipedia.org/wiki/Buzz_pollination">Buzz pollination, and why honey bees can’t</a></li><li><a href="https://ipm.cahnr.uconn.edu/pollination-of-greenhouse-tomatoes/">Bumblebees in tomato greenhouses</a></li><li><a href="https://extension.umd.edu/resource/tomato-pollination-and-bumblebee-visits">The bite marks growers look for</a></li><li><a href="https://cvp.cce.cornell.edu/submission.php?id=91">Six to eight weeks until it’s ripe</a></li><li><a href="https://animaldiversity.org/accounts/Bombus_impatiens">25 to 35 days from egg to bee</a></li><li><a href="https://sicb.org/?p=38517">How her kind keeps the young warm</a></li><li><a href="https://www.life.illinois.edu/scameron/pdfs/Brood%20Care%20by%20Male%20Bumble%20Bees.pdf">How a bee holds a cocoon, and how warm it gets</a></li><li><a href="https://www.bumblebeeconservation.org/wp-content/uploads/2024/07/Look_Inside_Bumblebee_Nest_08.23.pdf">Inside a bumblebee nest</a></li></ul>
+  <p style="margin-top:18px">We made her on a computer. She isn’t a photo.</p>
+  <button class="go" id="aClose">Close</button>
+</div></div>
+<div id="sorry" hidden><div>The picture didn’t load this time.</div><button class="go" id="retry">Try again</button></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = q => q * q * (3 - 2 * q), lerp = (a, b, k) => a + (b - a) * k;
+const post = m => { return m.t === 'hum' && parent !== window && tellUp(m); }, tick = n => { if (S.feel) try { navigator.vibrate(n); } catch (e) {} };
+{ const f = document.createElement('style'); document.head.append(f); window.__hiveText = n => { n = Math.min(115, n); f.textContent = n > 100 ? `html{-webkit-text-size-adjust:${n}%!important;text-size-adjust:${n}%!important}` : ''; }; window.__hiveText((window.__hiveAppInit || {}).text || 100); }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, N = 49, IW = 1008, IH = 2184, HOLD = 4.2;          // seconds of buzzing until all the pollen is out
+// at: what you see. buzz (hold her), fell (the pollen is out), off (she lets go), fly (you fly her), land, grow (slide the weeks), ripe
+const S = { at: 'buzz', cur: 0, done: [0, 0, 0, 0, 0], k: 0, mix: 1, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, got: 0, heat: 0, amp: 0, hum: 0, held: 0, s: 0, want: 0, auto: 0, feel: 1, sound: 1, t: 0 };
+window.__bumble = S; S.has = () => Object.keys(TX); const PART = new URLSearchParams(location.search).get('part') || 'buzz', tellUp = m => { try { parent.__near(m); return true; } catch (e) { return false; } }; S.done = [0, 1, 1, 1, 1]; if (/sound=0/.test(location.search)) S.sound = 0;
+
+// ───────────────────────── words
+const W = {
+  buzz: ['Bumblebee', 'Why does this flower need a good shake?', 'Its pollen is shut inside the yellow cone.'],
+  fell: ['', 'You got the pollen out', 'She bit into the flower and shook it with her flight muscles. Honey bees can’t do that.'],
+  fly1: ['', 'Fly her to the next flower', 'Drag anywhere to steer her. She lands by herself.'],
+  fly2: ['', 'On to the next one', 'She left brown bite marks. Tomato growers look for them to see if bees have been there.'],
+  fly3: ['', 'Two more to go', 'She has pollen in her fur now. Some of it can end up on the next flower.'],
+  fly4: ['', 'Just one left', 'It’s the one at the end of the stem.'],
+  more: ['Tomato flower', 'Why does this flower need a good shake?', 'Its pollen is shut inside the yellow cone.'],
+  all: ['', 'You got the pollen out', 'She bit into the flower and shook it with her flight muscles. Honey bees can’t do that.'],
+  grow: ['', 'Slide to watch it grow', 'This is the flower she shook. Its own pollen landed on it, so now it can make a tomato.'],
+  ripe: ['', 'That’s your tomato', 'It grew from the flower she shook.'],
+  nest: ['Her nest', 'Keep the young bees warm', 'She lives underground in an old mouse nest. Young bees grow in these yellow cocoons.'],
+  warm: ['', 'Now it’s warm enough', 'She made that heat by shivering, with the same muscles she uses to fly.'],
+  weeks: ['', 'Slide through the weeks', 'Every bee here starts as an egg the queen laid. Watch the one in front.'],
+  born: ['', 'Meet her new sister', 'Her fur is silvery at first. She grew up on pollen the bees brought home.']
+};
+let wt = 0; function words(k, now) { const el = $('#words'), set = () => { const w = W[k]; el.children[0].textContent = w[0]; el.children[0].hidden = !w[0]; el.children[1].textContent = w[1]; el.children[2].textContent = w[2]; el.classList.remove('off'); }; clearTimeout(wt); if (now) return set(); el.classList.add('off'); wt = setTimeout(set, 280); }
+const NEST = ['nest', 'warm', 'in', 'weeks', 'born'], nst = () => NEST.includes(S.at), WK = [0.0,0.03,0.06,0.09,0.12,0.136,0.152,0.167,0.183,0.199,0.215,0.231,0.247,0.263,0.278,0.294,0.31,0.326,0.342,0.358,0.373,0.389,0.405,0.421,0.437,0.453,0.468,0.484,0.5,0.512,0.525,0.537,0.549,0.562,0.574,0.586,0.598,0.611,0.623,0.635,0.648,0.66,0.707,0.753,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0], wkAt = u => { const x = clamp(u) * (WK.length - 1), i = Math.min(WK.length - 2, Math.floor(x)); return lerp(WK[i], WK[i + 1], x - i); };
+const left = () => FL - S.done.reduce((a, b) => a + b, 0);
+function show(k) {
+  const end = !left(); S.at = k; if (k !== 'off' && k !== 'land' && k !== 'in') words(k === 'fly' ? 'fly' + (FL - left()) : k === 'buzz' && left() < FL ? 'more' : k === 'fell' && end ? 'all' : k);
+  $('#hold').hidden = k !== 'buzz' && k !== 'nest'; $('#hold span').textContent = k === 'nest' ? 'Hold to warm them' : 'Hold to buzz'; $('#slide').hidden = k !== 'grow' && k !== 'weeks'; $('#next').hidden = !['fell', 'ripe', 'warm', 'born'].includes(k); $('#again').hidden = k !== 'born'; $('#skip').hidden = k !== 'nest'; $('#row>.sp').hidden = ['buzz', 'grow', 'nest', 'weeks'].includes(k); $('#next').textContent = k === 'fell' ? 'Keep flying' : k === 'ripe' ? 'Follow her home' : k === 'warm' ? 'See how a bee grows up' : 'Keep flying'; $('#dots').hidden = k === 'grow' || k === 'ripe' || nst(); $('#temp').hidden = k !== 'nest' && k !== 'warm'; $('#bNest').hidden = nst(); document.body.classList.toggle('wk', nst()); $('#knob').setAttribute('aria-valuemax', nst() ? 4 : 7); $('#knob').setAttribute('aria-label', nst() ? 'Weeks after the eggs were laid' : 'Weeks after the buzz');
+  [...$('#dots').children].forEach((e, i) => { e.className = S.done[i] ? 'on' : i === S.cur && (k === 'buzz' || k === 'land') ? 'now' : ''; }); $('#dots').setAttribute('aria-label', `${FL - left()} of ${FL} flowers done`);
+  $('#c').setAttribute('aria-label', { buzz: 'A bumblebee hangs under a yellow tomato flower and holds on to it with her jaws and legs.', fell: 'The bumblebee under the flower, with pollen all over her belly and legs.', off: 'The bumblebee lets go and flies.', fly: 'The bumblebee flies along a stem with five tomato flowers. Drag to move her, or press the left arrow key.', land: 'The bumblebee grabs the next flower.', grow: 'A flower alone. As you slide, it dries up and a tomato grows.', ripe: 'A ripe red cherry tomato on its stem.', nest: 'The bumblebee lies on a yellow silk cocoon in a nest of dry grass, with wax pots around her. Hold to warm the young bees.', warm: 'The cocoon under her glows with heat.', in: 'We move closer to an open wax cell.', weeks: 'An open wax cell with eggs on a lump of pollen. As you slide, one becomes a larva, spins a cocoon and turns into a bee.', born: 'A silvery new bumblebee climbs out of her cocoon.' }[k]);
+}
+
+// ───────────────────────── sound: her buzz, close and soft; a grain or two; one low bell at the end
+let ac = null, out, bz; function wakeSound() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} ac = new A(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination); bz = makeBuzz(ac, out); }
+  if (ac.state !== 'running') ac.resume().catch(() => {});
+}
+for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => { if (S.sound && !(ac && ac.state === 'running')) wakeSound(); }, { capture: true, passive: true });          // an iPhone lets sound start only when the finger lifts
+function hum(v, t) { if (bz) bz.set(S.sound ? v : 0, t, nst()); }
+// The bumblebee's buzz under a tomato flower. One bee, one note: every overtone is an exact multiple, so nothing beats or throbs.
+//   const bz = makeBuzz(ac, out);            once, when the audio context is made
+//   bz.set(S.sound ? v : 0, S.t, nst());          every frame, v 0..1
+//   if (S.sound) bz.grain(q.r, pan);              for every grain that starts to fall; it picks which ones you hear. pan -1..1
+// "Soft petal", picked December 29.
+function makeBuzz(ac, out) {
+  // f: note in Hz. wave: overtones 1, 2, 3... lp: top of the tone. sway: slow random drift, cents. flut: random flutter [Hz, Hz, depth]. seed: grains [level, lowest Hz, highest Hz, decay s, shortest gap s, share heard]
+  const K = { f: 250, wave: [.40, .42, .17, .05], lp: 950, level: .052, sway: 9, flut: [.4, 3, .05], seed: [.025, 850, 1450, .030, .055, .045] };
+  // a slow random curve (never a sound itself), 9 s long and joined without a seam
+  const curve = (lo, hi) => {
+    const sr = 8000, s = 9, n = sr * s, k = 40, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), m = 7;
+    for (let i = 0; i < m; i++) { const w = 2 * Math.PI * Math.round((lo + (hi - lo) * (i + Math.random() * .8) / m) * s) / n, p = Math.random() * 6.283; for (let j = 0; j < n; j += k) d[j] += Math.sin(w * j + p) * Math.sqrt(2 / m); }
+    for (let j = 0; j < n; j += k) { const p = d[j], q = d[(j + k) % n]; for (let i = 1; i < k; i++) d[j + i] = p + (q - p) * i / k; }
+    const x = ac.createBufferSource(); x.buffer = b; x.loop = true; x.start(); return x;
+  };
+  const amp = v => { const g = ac.createGain(); g.gain.value = v; return g; };
+  const im = new Float32Array(K.wave.length + 1); K.wave.forEach((v, i) => { im[i + 1] = v; });
+  const o = ac.createOscillator(), body = amp(1), lp = ac.createBiquadFilter(), env = amp(0), cents = amp(K.sway), flut = amp(K.flut[2]);
+  o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(im.length), im, { disableNormalization: true })); o.frequency.value = K.f;
+  lp.type = 'lowpass'; lp.frequency.value = K.lp; lp.Q.value = -3;          // Q is in dB here: flat, no peak
+  o.connect(body); body.connect(lp); lp.connect(env); env.connect(out);
+  curve(.4, 4).connect(cents); cents.connect(o.detune); curve(K.flut[0], K.flut[1]).connect(flut); flut.connect(body.gain); o.start();
+  let was = 0, low = null, heard = -9;
+  return {
+    set(v, t, nest) {
+      const n = ac.currentTime; v = Math.min(1, Math.max(0, v || 0)); nest = !!nest;
+      if (nest !== low && v > 0) { if (low === null || was === 0) { o.frequency.setValueAtTime(K.f * (nest ? .66 : 1), n); lp.frequency.setValueAtTime(K.lp * (nest ? .75 : 1), n); } else { o.frequency.setTargetAtTime(K.f * (nest ? .66 : 1), n, .08); lp.frequency.setTargetAtTime(K.lp * (nest ? .75 : 1), n, .08); } low = nest; }
+      if (Math.abs(v - was) < .003 && !(v === 0 && was > 0) && !(v === 1 && was < 1)) return;          // steady: nothing to schedule
+      env.gain.setTargetAtTime(K.level * (nest ? .85 : 1) * Math.pow(v, .75), n, v > was ? .08 : .035); was = v;          // eased once more than the picture: no hard start
+    },
+    grain(size, pan) {
+      const n = ac.currentTime, [lv, f0, f1, dec, gap, share] = K.seed, first = n - heard > .4;
+      if (n - heard < gap * (1 + Math.random() * .8) || !first && size < 10 && Math.random() > share) return false;
+      heard = n; const big = Math.min(1, Math.max(0, (size - 2) / 20)), f = (f0 + (f1 - f0) * Math.random()) * (1 - .25 * big), v = lv * (.45 + .55 * Math.random()), at = n + .004, x = ac.createOscillator(), g = amp(0);
+      x.frequency.setValueAtTime(f * 1.06, at); x.frequency.exponentialRampToValueAtTime(f * .94, at + .05);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .008); g.gain.setTargetAtTime(0, at + .008, dec / 2);
+      x.connect(g); let end = g; if (ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = Math.min(.7, Math.max(-.7, pan || 0)); g.connect(end); } end.connect(out);
+      x.start(at); x.stop(at + .012 + dec * 5); x.onended = () => { x.disconnect(); g.disconnect(); if (end !== g) end.disconnect(); }; return true;
+    }
+  };
+}
+function note(f, v, d, at = 0) { if (!ac || !S.sound) return; const n = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g); g.connect(out); o.start(n); o.stop(n + d + .05); }
+
+// ───────────────────────── pictures
+const cv = $('#c'), gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}';
+const HEAD = 'precision highp float;varying vec2 v;uniform vec2 px;uniform vec4 bgr;uniform sampler2D bg;uniform float lift,T;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n' +
+  'vec3 back(){vec2 q=bgr.xy+v*bgr.zw;q.x=clamp((q.x+.85)/1.85,0.,1.);vec2 e=vec2(5.,2.)/932.,f=vec2(-2.,5.)/1092.;vec3 c=(texture2D(bg,q).rgb+texture2D(bg,q+e).rgb+texture2D(bg,q-e).rgb+texture2D(bg,q+f).rgb+texture2D(bg,q-f).rgb)*.2;vec2 n=mod(gl_FragCoord.xy,289.);c+=(fract(52.9829189*fract(dot(n,vec2(.06711056,.00583715))))+fract(sin(dot(n,vec2(12.9898,78.233)))*43758.5453)-1.)*.007;float s=exp(-dot((v-vec2(.88,.10))*vec2(1.15,1.5),(v-vec2(.88,.10))*vec2(1.15,1.5))*2.6);return c*(1.02+lift*.25)+vec3(.30,.25,.09)*s*(.55+.35*lift);}\n' +
+  'vec3 end(vec3 c){vec2 d=v-.5;c*=1.-.30*clamp((d.x*d.x*1.4+d.y*d.y*1.2)*2.,0.,1.);return c+(h(v*px+fract(T)*61.)-.5)*.020;}\n';
+const FS1 = HEAD + `uniform vec4 fr;uniform vec2 sway;uniform sampler2D clean,dust,shake,wings;uniform float amp,got,ph,breath;
+vec2 IM=vec2(1008.,2184.);
+vec4 at(sampler2D s,vec2 p){vec2 u=p/IM;if(u.x<0.||u.y<0.||u.y>1.||u.x>1.)return vec4(0.);return texture2D(s,u);}
+vec4 her(vec2 p){vec4 a=at(clean,p);if(got<=.001)return a;vec4 b=at(dust,p);float n=h(floor(p/3.));return mix(a,b,smoothstep(n*.92,n*.92+.08,got));}
+vec4 wing(vec2 p,float a){vec2 o=vec2(640.,1055.),d=p-o;float c=cos(a),s=sin(a);p=o+vec2(d.x*c-d.y*s,d.x*s+d.y*c);vec2 u=(p-vec2(340.,1040.))/vec2(340.,500.);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return vec4(0.);return texture2D(wings,u);}
+vec4 on(vec4 a,vec4 b){return a*(1.-b.a)+b;}
+void main(){vec2 p=fr.xy+v*fr.zw;vec2 s0=vec2(1020.,250.),d=p-s0;p=s0+vec2(d.x+sway.x*d.y,d.y-sway.x*d.x);
+ vec4 k=texture2D(shake,clamp(p/IM,0.,1.));vec2 dir=normalize(vec2(.62,.78));p+=vec2(-.35,.94)*breath*k.g*5.;
+ vec4 c=vec4(0.);float A=amp*k.r*11.;
+ // one picture shows a third of a shake, not all of it, or she'd look frozen. The shake starts in her chest and reaches her tail a moment later
+ float lag=length(p-vec2(600.,960.))/330.;if(amp<.01)c=on(her(p),wing(p,0.));else{for(int i=0;i<6;i++){float e=(float(i)+.5)/6.-.5,f=ph+e*2.1-lag;
+  vec2 m=dir*A*sin(f)+vec2(-dir.y,dir.x)*A*.35*sin(f*2.+.6);float w=amp*(.075*sin(ph*1.31+e*3.4)+.028*sin(ph*2.7+e*5.));vec2 mw=dir*amp*9.*sin(ph+e*2.1-.6);c+=on(her(p+m),wing(p+mw,w));}c/=6.;}
+ gl_FragColor=vec4(end(back()*(1.-c.a)+c.rgb),1.);}`;
+const FS2 = HEAD + `uniform vec4 fr;uniform vec2 sway;uniform vec4 A,B;uniform sampler2D ga,gb;uniform float f;vec2 IM=vec2(1008.,2184.);
+vec4 at(sampler2D s,vec2 q){vec2 u=vec2(q.x,q.y/2.166667);if(u.x<0.||u.y<0.||u.y>1.)return vec4(0.);return texture2D(s,vec2(min(u.x,.999),u.y));}
+void main(){vec2 p=fr.xy+v*fr.zw;vec2 s0=vec2(1020.,250.),d=p-s0;p=s0+vec2(d.x+sway.x*d.y,d.y-sway.x*d.x);p/=1008.;vec4 c=mix(at(ga,p*A.z+A.xy),at(gb,p*B.z+B.xy),f);gl_FragColor=vec4(end(back()*(1.-c.a)+c.rgb),1.);}`;
+const FS0 = HEAD + 'void main(){gl_FragColor=vec4(end(back()),1.);}';
+// one picture of its own, anywhere in the garden: a flower with its stem, or she. glow: the soft light behind the flower that waits
+const VS3 = 'attribute vec2 a;uniform vec4 fr,box;uniform vec3 rt;varying vec2 v,g;void main(){v=a*.5+.5;vec2 p=box.xy+v*box.zw-rt.xy;float c=cos(rt.z),s=sin(rt.z);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c)+rt.xy;g=(p-fr.xy)/fr.zw;gl_Position=vec4(g.x*2.-1.,1.-g.y*2.,0.,1.);}';
+const FS3 = 'precision highp float;varying vec2 v,g;uniform sampler2D s;uniform float al,glow;uniform vec2 soft;void main(){if(glow>0.){float r=length(v-.5)*2.;float q=max(0.,1.-r);gl_FragColor=vec4(vec3(1.,.74,.26)*q*q*glow,0.);return;}vec2 d=g-.5;vec4 c=texture2D(s,v);c.rgb*=1.-.30*clamp((d.x*d.x*1.4+d.y*d.y*1.2)*2.,0.,1.);if(soft.x>0.)c*=smoothstep(0.,soft.x,v.x);if(soft.y>0.)c*=smoothstep(0.,soft.y,1.-v.x);gl_FragColor=c*al;}';
+const PV = 'attribute vec4 a;uniform vec4 fr;uniform vec2 px;varying float o;varying float r;void main(){vec2 u=(a.xy-fr.xy)/fr.zw;gl_Position=vec4(u.x*2.-1.,1.-u.y*2.,0.,1.);gl_PointSize=max(1.6,a.z/fr.z*px.x);r=gl_PointSize;o=a.w;}';
+const PF = 'precision mediump float;varying float o;varying float r;void main(){float d=length(gl_PointCoord-.5)*2.;float e=smoothstep(1.,1.-min(.9,3./r),d);gl_FragColor=vec4(vec3(1.,.90,.58)*(1.-.16*d),1.)*e*o;}';
+// her nest. win: which part of the picture the screen shows. Two pictures of the same moment, cool and warm; she shivers in her chest and pumps the heat into her belly
+const NH = 'precision highp float;varying vec2 v;uniform vec2 px;uniform vec4 win;uniform float T;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}vec3 end(vec3 c,vec2 u){vec2 d=v-.5;c*=1.-.26*clamp((d.x*d.x*1.4+d.y*d.y*1.2)*2.,0.,1.);c*=smoothstep(-.10,.02,u.x)*smoothstep(1.10,.98,u.x);return c+(h(v*px+fract(T)*61.)-.5)*.020;}\n';
+const FS4 = NH + `uniform sampler2D cool,hot;uniform float heat,amp,ph,breath;
+void main(){vec2 u=win.xy+v*win.zw,q=u*vec2(1.,2.166667);float ch=exp(-pow(length((q-vec2(.430,.845))/vec2(.175,.130)),4.)),ab=exp(-pow(length((q-vec2(.775,.985))/vec2(.185,.150)),4.));
+ vec3 c=vec3(0.);for(int i=0;i<4;i++){float e=(float(i)+.5)/4.-.5,f=ph+e*2.4;vec2 m=ch*amp*vec2(.0021*sin(f),.0013*sin(f*1.7+.8))+ab*(amp*vec2(.0008*sin(f-.9),0.)+vec2(.0034,.0020)*breath);vec2 p=clamp(u+m*vec2(1.,.4615),0.,1.);c+=mix(texture2D(cool,p).rgb,texture2D(hot,p).rgb,heat);}
+ gl_FragColor=vec4(end(c*.25,u),1.);}`;
+const FS5 = NH + `uniform sampler2D base,ga,gb;uniform float f;void main(){vec2 u=win.xy+v*win.zw,p=clamp(u,0.,1.);vec3 c=texture2D(base,p).rgb;float y=(p.y-.17)/.49;float k=smoothstep(0.,.05,y)*smoothstep(1.,.95,y);if(k>0.){vec2 b=vec2(p.x,y);c=mix(c,mix(texture2D(ga,b).rgb,texture2D(gb,b).rgb,f),k);}gl_FragColor=vec4(end(c,u),1.);}`;
+let P4, P5, P0, P1, P2, P3, PP, quad, pts, dead = 0; const TX = {};
+function prog(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); } return { p, u, a: gl.getAttribLocation(p, 'a') }; }
+function build() { P0 = prog(VS, FS0); P1 = prog(VS, FS1); P3 = prog(VS3, FS3); P2 = prog(VS, FS2); PP = prog(PV, PF); P4 = prog(VS, FS4); P5 = prog(VS, FS5); quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); pts = gl.createBuffer(); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+const blobs = {}; const file = n => blobs[n] || (blobs[n] = fetch('p/' + n + '.webp').then(r => { if (!r.ok) throw Error(n); return r.blob(); }).catch(e => { delete blobs[n]; throw e; }));
+// unpacked, put into the graphics, handed back at once: Safari itself frees such copies late, and they pile up in the first minute
+const picture = async n => { const b = await file(n === 'bg' ? 'garden' : n); if (window.createImageBitmap) try { return await createImageBitmap(b); } catch (e) {} const u = URL.createObjectURL(b), i = new Image(); i.src = u; try { await i.decode(); } finally { URL.revokeObjectURL(u); } return i; };
+const back2 = i => { if (i.close) i.close(); else i.src = ''; }, POOL = {}, SIZE = new Map(), free = t => { if (!t) return; const k = SIZE.get(t), P = POOL[k] = POOL[k] || []; if (k && P.length < 2) P.push(t); else { gl.deleteTexture(t); SIZE.delete(t); } }, empty = k0 => { for (const k in POOL) if (!k0 || k0(k)) { POOL[k].forEach(t => { gl.deleteTexture(t); SIZE.delete(t); }); delete POOL[k]; } };
+function put(i) { const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height, k = w + 'x' + h, old = (POOL[k] || []).pop(), t = old || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); if (old) { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, i); return t; } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); SIZE.set(t, k); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); taken(t); return t; }
+// WebKit holds a new picture twice until something uses it: one pixel read lets the second copy go at once (383 MB for a moment without it, December 29)
+const taken = t => { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(f); };
+const drop = n => { if (TX[n]) { free(TX[n]); delete TX[n]; } }, need = async n => { if (TX[n]) return; const i = await picture(n); if (!TX[n] && !gl.isContextLost()) TX[n] = put(i); back2(i); };
+// what has to be unpacked right now; everything else is let go. One picture after another: no peak
+const FL = 5, KS = [0, 3, 8, 14, 20, 27, 34, 42, 50, 60, 70, 80, 90, 100], HERS = i => ['c', 'd', 'k', 'w'].map(n => n + (i + 1)), ready = i => TX.bg && HERS(i).every(n => TX[n]), FLYS = [...KS.map(k => 'f' + String(k).padStart(3, '0') + (k === 100 ? 'a' : '')), 'f100b'], tile = i => 't' + (i + 1) + (S.done[i] ? 'b' : 'n'), nearF = () => { let b = -1, d = 1e9; for (let i = 0; i < FL; i++) if (!S.done[i]) { const q = Math.abs(S.x - 565 - OX(i)); if (q < d - (i === S.aim ? 300 : 0)) { d = q; b = i; } } return S.aim = b; };
+function wants() {
+  if (nst()) return S.at === 'nest' ? ['nc', 'nh'] : S.at === 'warm' || S.at === 'in' ? ['nc', 'nh', 'n0'] : ['n0']; if (S.at === 'grow' || S.at === 'ripe') return ['bg']; const air = S.at === 'off' || S.at === 'fly' || S.at === 'land', L = ['bg'], c = S.cur; if (!air || S.mix > 0) L.push(...HERS(c)); const mid = air ? fr[0] + fr[2] / 2 - 504 : OX(c); if (S.at === 'fell' && !left()) return PART === 'buzz' ? [...L, tile(c)] : [...L, ...FLYS, tile(c)];
+  const T = [0, 1, 2, 3, 4].filter(i => Math.abs(OX(i) - mid) < (air ? fr[2] / 2 + 1900 : 2100)).sort((a, b) => Math.abs(OX(a) - mid) - Math.abs(OX(b) - mid)); L.push(...T.map(tile), ...(PART === 'buzz' ? [] : FLYS)); if (S.at === 'fly' && nearF() >= 0) L.splice(1 + T.length, 0, ...HERS(S.aim)); return [...new Set(L)];
+}
+let stocking = 0, miss = 0; async function stock() {
+  if (stocking || dead) return; stocking = 1; empty(k => nst() ? k !== '1008x1070' : S.at === 'grow' || S.at === 'ripe' ? k !== '864x1872' : k === '864x1872' || k === '1008x1070'); try { for (;;) { const L = wants(); for (const n in TX) if (!L.includes(n) && !(n[0] === 't' && L.includes(n.slice(0, 2) + 'b') && !TX[n.slice(0, 2) + 'b'])) drop(n); const n = L.find(n => !TX[n]); if (!n || dead) break; try { await need(n); miss = 0; } catch (e) { if (++miss > 4) throw e; await new Promise(r => setTimeout(r, 300)); } } } catch (e) { if (n0() || nst()) lost(); } stocking = 0;
+}
+const n0 = () => S.at !== 'grow' && S.at !== 'ripe' && !nst();
+async function loadHer() { for (const n of ['bg', ...HERS(0)]) await need(n); }
+
+// the growing: only the pictures around your finger stay unpacked
+const G = {}, GN = () => nst() ? WK.length : N, gn = k => nst() ? 'y' + String(k).padStart(2, '0') : 'g' + String(k).padStart(3, '0'), clearG = () => { for (const k in G) { free(G[k]); delete G[k]; } }; let busy = 0;
+async function feed() {
+  if (busy || dead || PART === 'buzz') return; busy = 1; try { for (;;) { const N = GN(), on = ['grow', 'ripe', 'fell', 'warm', 'in', 'weeks', 'born'].includes(S.at), c = clamp(Math.round(S.s * (N - 1)), 0, N - 1), w = S.at === 'fell' || S.at === 'warm' ? 1 : 3, dir = Math.sign(S.want - S.s) || 1, L = []; if (on) for (let r = 0; r <= w; r++) for (const k of r ? [c + r * dir, c - r * dir] : [c]) if (k >= 0 && k < N) L.push(k);
+    for (const k in G) if (!on || Math.abs(k - c) > w + 1) { free(G[k]); delete G[k]; }
+    const k = L.find(k => !G[k]); if (k === undefined) break; const nm = gn(k), i = await picture(nm); if (nm !== gn(k)) { back2(i); continue; } if (!G[k] && !gl.isContextLost()) G[k] = put(i); back2(i); } } catch (e) { if (S.at === 'grow' || S.at === 'weeks') lost(); } busy = 0;
+}
+const near = x => { let a = -1, b = -1; for (let k = Math.floor(x); k >= 0; k--) if (G[k]) { a = k; break; } for (let k = Math.floor(x) + 1; k < GN(); k++) if (G[k]) { b = k; break; } return [a, b]; };
+// the camera steps back while the tomato grows (grow.py): each picture laid where it belongs at this moment
+const ip = (s, k, v) => { let i = 1; while (i < k.length - 1 && s > k[i]) i++; return lerp(v[i - 1], v[i], clamp((s - k[i - 1]) / (k[i] - k[i - 1]))); }, zoom = s => ease(ip(s, [0, .18, .60, 1], [0, .05, 1, 1])), span = z => 18.6 + 21 * z, AR = IH / IW;
+const lay = (s, k) => { const z = zoom(s), y = zoom(k / (N - 1)), q = span(z) / span(y); return [.5 - .5 * q + 4.6 * (z - y) / span(y), .5 * AR - .5 * AR * q + 2.5 * (z - y) / span(y), q, 0]; };
+
+// ───────────────────────── where things lie
+let CW = 0, CH = 0, D = 1, fr = [0, 0, 1, 1], FR = fr, WF = 2100, HF = 4600, YF = -750, look = 0;
+// five flowers on one stem, 36 mm apart, their stalks of different length. All in the points of her first picture: 54.19 to a millimeter
+const PX = 54.19, LIFT = [27, 24, 30, 26, 28], OX = i => -i * 36 * PX, OY = i => (LIFT[i] - LIFT[0]) * PX, DOCK = [565, 1021];
+function size() {
+  const w = innerWidth, h = innerHeight; D = Math.min(2.5, devicePixelRatio || 1, 1290 / Math.min(w, h)); CW = Math.round(w * D); CH = Math.round(h * D); if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; }
+  // she hangs from the right edge, between the button above and the words below
+  const side = w > h && h < 520, top = side ? 6 : (parseFloat(getComputedStyle($('#back')).top) || 16) + 52, bot = side ? 8 : (h < 640 || w <= 360 ? 172 : 200) + (parseFloat(getComputedStyle($('#foot')).bottom) || 16) - 14, sc = Math.min((w + 10) / IW, (h - top - bot) / 1440, side ? 9 : 1.1); const X = IW - 10 / sc - w / sc, Y = Math.max(-h / sc, 52 - top / sc); FR = [X, Y, w / sc, h / sc]; if (!S.t) fr = FR.slice(); const sf = Math.min(w / 2450, (h - bot) / 3500); WF = w / sf; HF = h / sf; YF = 960 - (h - bot) / sf / 2;          // the words' place is counted at its largest, so nothing jumps from step to step
+}
+addEventListener('resize', size); S.next = dt => { step(dt); draw(); }; S.all = () => !!(ready(S.cur) && FLYS.every(n => TX[n])); S.top = () => (92 + OY(S.cur) - fr[1]) / fr[3] * innerHeight;          // where the highest petal ends; both for the tests
+
+// ───────────────────────── pollen: it pours out of the tip, some lands on her, the rest falls past
+const Q = [], MAXP = 800, buf = new Float32Array(MAXP * 4); let owe = 0;
+function pollen(dt) {
+  if (S.at === 'buzz' && S.amp > .15) { S.pf = S.cur; owe += dt * S.amp * (130 + 260 * Math.sin(Math.PI * clamp(S.got * .9 + .1))); while (owe > 1) { owe--; if (Q.length < MAXP) { const big = Math.random() < .035, a = Math.PI * (.60 + (Math.random() - .5) * .42), v = 190 + Math.random() * 520; Q.push({ x: 304 + (Math.random() - .5) * 26, y: 1002 + (Math.random() - .5) * 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: big ? 11 + Math.random() * 16 : 2.4 + Math.random() * 2.6, o: big ? .16 : .75 + Math.random() * .25, p: Math.random() * 6, front: Math.random() < .42, t: 0 }); if (bz && S.sound) bz.grain(Q[Q.length - 1].r, Math.cos(a) * .5); } } }
+  for (let i = Q.length; i--;) { const q = Q[i]; q.t += dt; q.vy += (1050 - q.vy * 1.9) * dt; q.vx += (-30 - q.vx * 1.7 + 150 * Math.sin(q.t * 5 + q.p) + 60 * Math.sin(q.t * 11 + q.p * 3)) * dt; q.x += q.vx * dt; q.y += q.vy * dt; const top = 1092 + 30 * Math.sin((q.x - 110) / 80); if (q.y > IH + 60 || q.t > 6 || (!q.front && q.x > 104 && q.x < 420 && q.y > top)) { Q[i] = Q[Q.length - 1]; Q.pop(); } }
+}
+
+// ───────────────────────── one picture
+function bind(P, list, loc) { gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 0, 0); list.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u[n], i); }); const u = P.u, t = S.t, z = S.at === 'grow' || S.at === 'ripe' ? zoom(S.s) : 0, w = innerWidth / innerHeight, k = 1.12 - .10 * z, bw = Math.min(1, w / (IW / IH)) / k, bh = Math.min(1, (IW / IH) / w) / k; gl.uniform2f(u.px, CW, CH); gl.uniform4f(u.bgr, (1 - bw) / 2 + .006 * Math.sin(t * .31) + (loc ? 0 : .105 * (fr[0] + fr[2] / 2 - 504) / 1000), (1 - bh) / 2 + .004 * Math.sin(t * .23), bw, bh); gl.uniform1f(u.lift, z); gl.uniform1f(u.T, t % 97); const o = loc ? [0, 0] : [OX(S.cur), OY(S.cur)]; gl.uniform4f(u.fr, fr[0] - o[0], fr[1] - o[1], fr[2], fr[3]); gl.uniform2f(u.sway, wind() + S.nod, 0); }
+const wind = () => calm ? 0 : .0032 * Math.sin(S.t * .83) + .0018 * Math.sin(S.t * 1.9 + 1);
+S.nod = 0; let nv = 0, flip = 0;
+function sprite(tex, box, rt, al, glow, s0, s1) { const u = P3.u; gl.uniform2f(u.soft, s0 || 0, s1 || 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform4f(u.box, ...box); gl.uniform3f(u.rt, ...rt); gl.uniform1f(u.al, al); gl.uniform1f(u.glow, glow || 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+function quad3() { gl.useProgram(P3.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(P3.a); gl.vertexAttribPointer(P3.a, 2, gl.FLOAT, false, 0, 0); gl.uniform1i(P3.u.s, 0); gl.uniform4f(P3.u.fr, ...fr); }
+function hold(al) { bind(P1, [['bg', TX.bg], ...HERS(S.cur).map((n, i) => [['clean', 'dust', 'shake', 'wings'][i], TX[n]])]); const u = P1.u; gl.uniform1f(u.amp, S.amp); gl.uniform1f(u.got, S.got); gl.uniform1f(u.ph, (S.t * (calm ? 30 : 62)) % 628.3185); gl.uniform1f(u.breath, calm ? 0 : (.5 + .5 * Math.sin(S.t * 4.6)) * (1 - S.amp) * S.rest); if (al < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, al); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (al < 1) { gl.disable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } }
+const ANG = k => 52 + 110 * ease(clamp(k)), TB = [830 - 1108.8, 826 - 1663.2, 2217.6, 3326.4];
+function garden() {
+  bind(P0, [['bg', TX.bg]]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.BLEND); quad3(); const a = S.at === 'fly' ? S.aim : -1;
+  if (a >= 0) { const q = (.30 + .16 * Math.sin(S.t * 3.4)) * clamp(S.ft * 1.6); sprite(TX.bg, [OX(a) + 470 - 900, OY(a) + 720 - 900, 1800, 1800], [0, 0, 0], 1, q); }
+  for (let i = FL; i--;) { const t = TX[tile(i)] || TX['t' + (i + 1) + 'n']; if (t) sprite(t, [OX(i) + TB[0], OY(i) + TB[1], TB[2], TB[3]], [OX(i) + 1020, OY(i) + 250, wind() + (i === S.cur ? S.nod : 0)], 1, 0, .05, i ? 0 : .05); }          // each lies on its neighbor with a soft edge, so the stem has no seam
+  let j = 0; for (let i = 1; i < KS.length; i++) if (Math.abs(KS[i] / 100 - S.k) < Math.abs(KS[j] / 100 - S.k)) j = i; flip = 1 - flip; const n = j === KS.length - 1 ? 'f100' + 'ab'[flip] : FLYS[j], t = TX[n] || TX.f100a; if (t) sprite(t, [S.x - 572.3, S.y - 572.3, 1144.6, 1144.6], [S.x, S.y, -(ANG(S.k) - ANG(KS[j] / 100) + (S.tilt || 0) * clamp(S.k * 1.5)) * Math.PI / 180], 1);
+  gl.disable(gl.BLEND);
+}
+// the part of her nest the screen shows. The cell (weeks) is a part of the same picture: left 0, top .427, two thirds as wide
+const CELL = [0, .4270, .66667, .66667]; function nwin() {
+  const a = innerWidth / innerHeight * 2.166667; let w = 1, h = 1 / a; if (a > 1.62) { h = .62; w = h * a; } if (h > 1) { h = 1; w = a; } const hy = (1 - h) * .30; return [(1 - w) / 2, hy, w, h];
+}
+function nest() {
+  gl.disable(gl.BLEND); const at = S.at, w = nwin(), q = at === 'in' ? clamp(S.ft / 1.9) : at === 'weeks' || at === 'born' ? 1 : 0, e = calm ? +(q >= .5) : ease(q), sm = Math.pow(CELL[2], e), z = (1 - sm) / (1 - CELL[2]), W0 = [lerp(w[0], CELL[0] + w[0] * CELL[2], z), lerp(w[1], CELL[1] + w[1] * CELL[3], z), w[2] * sm, w[3] * sm], mix = calm ? +(q >= .5) : clamp((q - .45) / .5);
+  if (mix < 1 && TX.nc && TX.nh) { quads(P4, [['cool', TX.nc], ['hot', TX.nh]]); const u = P4.u; gl.uniform4f(u.win, ...W0); gl.uniform1f(u.heat, ease(S.heat) * (1 - .05 * S.amp * (.5 + .5 * Math.sin(S.t * 9)))); gl.uniform1f(u.amp, S.amp * (calm ? .4 : 1)); gl.uniform1f(u.ph, (S.t * (calm ? 30 : 74)) % 628.3185); gl.uniform1f(u.breath, calm ? 0 : Math.sin(S.t * (2.6 + 0 * S.amp)) * (.55 + .45 * S.amp)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  if (mix > 0 && TX.n0) {
+    const x = S.s * (WK.length - 1), [a, b] = near(x); if (a < 0 && b < 0) return; const A = a < 0 ? b : a, B = b < 0 ? a : b; quads(P5, [['base', TX.n0], ['ga', G[A]], ['gb', G[B]]]); const u = P5.u; gl.uniform4f(u.win, (W0[0] - CELL[0]) / CELL[2], (W0[1] - CELL[1]) / CELL[3], W0[2] / CELL[2], W0[3] / CELL[3]); gl.uniform1f(u.f, A === B ? 0 : clamp((x - A) / (B - A)));
+    if (mix < 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, mix); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (mix < 1) { gl.disable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+  }
+}
+function quads(P, list) { gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(P.a); gl.vertexAttribPointer(P.a, 2, gl.FLOAT, false, 0, 0); list.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(P.u[n], i); }); gl.uniform2f(P.u.px, CW, CH); gl.uniform1f(P.u.T, S.t % 97); }
+function draw() {
+  gl.viewport(0, 0, CW, CH); if (nst()) return nest(); if (!TX.bg) return;
+  if (S.at === 'buzz' || S.at === 'fell') { if (!ready(S.cur)) return; hold(1); }
+  else if (S.at !== 'grow' && S.at !== 'ripe') { garden(); if (S.mix > 0 && ready(S.cur)) hold(S.mix); }
+  else { const x = S.s * (N - 1), [a, b] = near(x); if (a < 0 && b < 0) return; const A = a < 0 ? b : a, B = b < 0 ? a : b; bind(P2, [['bg', TX.bg], ['ga', G[A]], ['gb', G[B]]], 1); gl.uniform4f(P2.u.A, ...lay(S.s, A)); gl.uniform4f(P2.u.B, ...lay(S.s, B)); gl.uniform1f(P2.u.f, A === B ? 0 : clamp((x - A) / (B - A))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  if (Q.length) { let n = 0; for (const q of Q) { buf[n++] = q.x; buf[n++] = q.y; buf[n++] = q.r * 2; buf[n++] = q.o * clamp(q.t * 14); } gl.useProgram(PP.p); gl.uniform4f(PP.u.fr, fr[0] - OX(S.pf), fr[1] - OY(S.pf), fr[2], fr[3]); gl.uniform2f(PP.u.px, CW, CH); gl.bindBuffer(gl.ARRAY_BUFFER, pts); gl.bufferData(gl.ARRAY_BUFFER, buf.subarray(0, n), gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(PP.a); gl.vertexAttribPointer(PP.a, 4, gl.FLOAT, false, 0, 0); gl.enable(gl.BLEND); gl.drawArrays(gl.POINTS, 0, n / 4); gl.disable(gl.BLEND); }
+}
+
+// ───────────────────────── what happens
+let last = 0, felt = -1, knob = 0, f0 = null, p0 = null;
+const at = i => [OX(i) + DOCK[0], OY(i) + DOCK[1]], FRO = i => [FR[0] + OX(i), FR[1] + OY(i), FR[2], FR[3]], view = () => [Math.max(S.x - .79 * WF, Math.min(OX(FL - 1) - 130, OX(FL - 1) + 900 - WF / 2)), YF + .10 * (S.y - 1000), WF, HF];
+const mixf = (a, b, e) => { const w = a[2] * Math.pow(b[2] / a[2], e), q = Math.abs(b[2] - a[2]) < 1 ? e : (w - a[2]) / (b[2] - a[2]); return [lerp(a[0], b[0], q), lerp(a[1], b[1], q), w, lerp(a[3], b[3], q)]; };
+// where she is and where we look from: holding, letting go, flying after your finger, coming in
+function move(dt) {
+  S.rest = clamp((S.rest === undefined ? 1 : S.rest) + dt / .6); S.ft = (S.ft || 0) + dt; let to = null;
+  if (S.at === 'buzz' || S.at === 'fell') { [S.x, S.y] = at(S.cur); S.k = 0; S.mix = 1; to = FRO(S.cur); }
+  else if (S.at === 'off') {          // she opens her wings, drops back a little and turns into the air
+    const q = clamp(S.ft / 1.15), [x, y] = at(S.cur), e = ease(clamp(q * 1.05)); S.k = ease(clamp((q - .02) / .80)); S.mix = 1 - clamp(S.ft / .10); if (S.mix <= 0 && !S.let) { S.let = 1; nv = -.06; stock(); }
+    const px = S.x, py = S.y; S.x = x + 210 * Math.sin(Math.min(1, q * 1.25) * Math.PI * .5) - 760 * q * q * q; S.y = y + 330 * ease(clamp(q * 1.15)) - 120 * q * q; S.vx = (S.x - px) / Math.max(dt, .004); S.vy = (S.y - py) / Math.max(dt, .004); if (S.end) { S.x -= 1500 * q * q * q; S.y -= 700 * q * q * q; }
+    fr = S.end ? FRO(S.cur) : mixf(FRO(S.cur), view(), e); if (q >= 1 && !S.end) { S.tx = S.x - 330; S.ty = S.y - 40; S.ft = 0; f0 = null; show('fly'); stock(); }
+    return;
+  } else if (S.at === 'fly') {
+    const lo = OX(FL - 1) - 250; if (S.auto) { const i = nearF(); if (i >= 0) { S.tx = at(i)[0] + 160; S.ty = at(i)[1] + 170; } } S.tx = clamp(S.tx, lo, 1150); S.ty = clamp(S.ty, 250, 2050); let ax = (S.tx - S.x) * 20, ay = (S.ty + (calm ? 0 : 20 * Math.sin(S.t * 2.7)) - S.y) * 20; const m = Math.hypot(ax, ay), M = 9000; if (m > M) { ax *= M / m; ay *= M / m; } S.vx += (ax - S.vx * 7.6) * dt; S.vy += (ay - S.vy * 7.6) * dt; S.x += S.vx * dt; S.y += S.vy * dt; S.k = 1; S.mix = 0;
+    S.tilt = (S.tilt || 0) + (clamp(-S.vx / 1500, -1, 1) * 13 + clamp(S.vy / 1200, -1, 1) * 9 - (S.tilt || 0)) * (1 - Math.exp(-dt / .14)); to = view(); if (look % 6 === 0) stock();
+    const i = nearF(); if (i >= 0 && S.ft > .35) { const [x, y] = at(i); if (Math.abs(S.x - x - 60) < 430 && Math.abs(S.y - y - 40) < 560 && ready(i)) { S.cur = i; S.got = 0; S.grab = 0; S.ft = 0; S.t0 = S.tilt; p0 = [S.x, S.y, S.vx, S.vy]; f0 = fr.slice(); tick(10); show('land'); return; } }
+  } else if (S.at === 'land') {          // up from below on its right side, belly to the cone
+    const Tn = 1.10, q = clamp(S.ft / Tn), qp = clamp(q / .84), [x, y] = at(S.cur), h = qp * qp * (3 - 2 * qp), g = qp * (1 - qp) * (1 - qp) * Tn * .84, gg = qp * qp * (qp - 1) * Tn * .84, px = S.x, py = S.y; S.x = p0[0] * (1 - h) + x * h + p0[2] * g + 420 * gg * -1; S.y = p0[1] * (1 - h) + y * h + p0[3] * g - 700 * gg; S.y += 150 * Math.sin(Math.PI * qp) * (1 - qp); S.x += 170 * Math.sin(Math.PI * qp) * (1 - qp); S.vx = (S.x - px) / Math.max(dt, .004); S.vy = (S.y - py) / Math.max(dt, .004);
+    S.k = 1 - ease(clamp((q - .16) / .82)); S.tilt = S.t0 * (1 - q); fr = mixf(f0, FRO(S.cur), ease(q)); S.mix = clamp((S.ft - Tn) / .14); S.rest = 0; if (S.mix >= 1) { S.k = 0; S.vx = S.vy = 0; nv = .035; tick(16); note(196, .05, .35); show('buzz'); stock(); if (S.auto) later(500, () => { S.auto = 1; S.held = 1; }); }
+    return;
+  } else to = FR;
+  for (let i = 0; i < 4; i++) fr[i] += (to[i] - fr[i]) * (S.t < .3 ? 1 : 1 - Math.exp(-dt / (S.at === 'fly' ? .22 : .12)));
+}
+function step(dt) {
+  if (++look % 20 === 0) size(); if (nst()) S.ft = (S.ft || 0) + dt; else move(dt);          // the iPhone tells how high its notch is only after the start
+  S.t += dt; const on = S.at === 'buzz' && S.held, onN = S.at === 'nest' && (S.held || S.skip) && S.heat < 1;
+  S.amp += ((on || onN ? 1 : 0) - S.amp) * (1 - Math.exp(-dt / (on || onN ? .09 : .13))); if (S.amp < .004) S.amp = 0;
+  hum(Math.max(S.amp, S.k > 0 && n0() ? (.20 + .22 * clamp(Math.hypot(S.vx, S.vy) / 2600)) * clamp(S.k * 3) * (S.end ? 1 - clamp(S.ft / .8) : 1) : 0), S.t); const f = Math.round(S.amp * 10) / 10; if (f !== felt) { felt = f; if (S.feel) post({ t: 'hum', v: nst() ? Math.round(f * 6) / 10 : f }); }
+  if (on) { S.got = Math.min(1, S.got + dt / (S.cur || S.done[0] ? 2 : HOLD)); if (S.got >= 1) { S.held = 0; $('#hold').classList.remove('in'); tick(40); note(392, .07, 1.2); note(588, .05, 1.4, .09); const first = left() === FL; S.done[S.cur] = 1; show('fell'); stock(); if (first || !left()) { } else { $('#next').hidden = true; words('fly' + (FL - left())); later(700, leave); } } }
+  if (onN) { S.heat = Math.min(1, S.heat + dt / (S.skip ? .9 : 3.2)); if (S.heat >= 1) { S.held = S.skip = 0; $('#hold').classList.remove('in'); tick(40); note(294, .07, 1.4); note(440, .05, 1.6, .1); show('warm'); stock(); feed(); if (S.watch) later(3600, into); } }
+  if (nst()) { const d = Math.round(74 + 16 * ease(S.heat)); if (d !== S.deg) { S.deg = d; $('#temp span').textContent = d + ' °F'; } if (S.at === 'in' && S.ft > 1.9) { show('weeks'); stock(); S.moved = 0; S.wk = -1; place(); $('#slide').classList.toggle('hint', !S.watch); if (S.watch) later(1600, () => { S.moved = 1; S.auto = 2; }); } }
+  { const q = S.at === 'nest' ? S.heat : S.got; $('#hold i').style.transform = `scaleX(${q})`; $('#hold').classList.toggle('dark', q > .5); }
+  nv += (-S.nod * 60 - nv * 3.4) * dt; S.nod += nv * dt; pollen(dt);
+  if (S.at === 'grow' || S.at === 'ripe' || S.at === 'weeks' || S.at === 'born') {
+    const N = GN(), sl = S.at === 'grow' || S.at === 'weeks'; if (S.auto === 2 && sl) S.want = Math.min(1, S.want + dt / (nst() ? 13 : 8));
+    const d = S.want - S.s, v = d * (1 - Math.exp(-dt / .11)), m = dt * (nst() ? .30 : .42); let to = S.s + clamp(v, -m, m); if (!S.grab && Math.abs(d) < .012) { const near = Math.round(S.want * (N - 1)) / (N - 1); to = S.s + (near - S.s) * (1 - Math.exp(-dt / .12)); } if (Math.abs(to - S.s) > 1e-6) { S.s = clamp(to); feed(); }
+    const wk = nst() ? Math.round(wkAt(S.s) * 4) : Math.round(S.s * 7), first = nst() ? 'Slide through the weeks' : 'Slide to watch it grow'; if (wk !== S.wk) { S.wk = wk; if (sl && (S.grab || S.auto)) tick(9); const kn = $('#knob'); kn.setAttribute('aria-valuenow', wk); kn.setAttribute('aria-valuetext', wk ? `about ${wk} week${wk > 1 ? 's' : ''} later` : nst() ? 'the day the eggs were laid' : 'the day of the buzz'); if (sl && S.moved) $('#words h1').textContent = wk ? `About ${wk} week${wk > 1 ? 's' : ''} later` : first; }
+    if (S.at === 'weeks') { place(); if (S.s > .985) { S.want = 1; S.grab = 0; S.auto = 0; S.watch = 0; tick(40); note(392, .08, 1.6); note(494, .06, 1.6, .12); note(588, .06, 2.1, .24); show('born'); } }
+    if (S.at === 'grow') { place(); if (S.s > .985) { S.want = 1; S.grab = 0; S.auto = 0; tick(40); note(392, .08, 1.6); note(494, .06, 1.6, .12); note(588, .06, 2.1, .24); show('ripe'); ['nc', 'nh', 'n0'].forEach(n => file(n).catch(() => {})); if (S.watch) later(3400, goHome); } }
+  }
+}
+function place() { const w = $('#slide').offsetWidth - 56; knob = (S.grab ? S.want : Math.max(S.s, S.want)) * w; $('#knob').style.left = knob + 'px'; $('#slide .t i').style.clipPath = `inset(0 ${100 - 100 * (knob + 28) / (w + 56)}% 0 0)`; if (S.moved && S.at === 'weeks') { const w = wkAt(S.s); $('#words p').textContent = w < .125 ? 'The egg lies on a lump of pollen.' : w < .48 ? 'She’s a larva now. All she does is eat pollen and grow.' : w < .65 ? 'She spins herself a cocoon out of silk.' : w < .81 ? 'In there, she’s turning into a bee.' : 'She bites the cocoon open.'; } if (S.moved && S.at === 'grow') $('#words p').textContent = S.s < .10 ? 'The petals dry up. Their job is done.' : S.s < .24 ? 'The old flower falls off.' : S.s < .58 ? 'That pollen started a tiny tomato.' : S.s < .86 ? 'Full size. Now it changes color.' : 'Almost ripe.'; }
+let lt = 0; const later = (ms, f) => { clearTimeout(lt); lt = setTimeout(f, ms); };
+async function leave() {
+  if (S.at !== 'fell') return; clearTimeout(lt); tick(12); if (left() && !FLYS.every(n => TX[n])) { stock(); return later(150, leave); }          // her flying isn't unpacked yet
+  S.end = left() ? 0 : 1; S.ft = 0; S.let = 0; S.tilt = 0; S.vx = S.vy = 0; $('#next').hidden = true; note(294, .035, .5); show('off'); if (!S.end) return;
+  try { S.s = S.want = 0; document.body.classList.remove('on'); await new Promise(r => setTimeout(r, calm ? 200 : 850)); if (S.at !== 'off') return; S.end = 0; S.moved = 0; S.wk = -1; S.nod = 0; Q.length = 0; show('grow'); fr = FR.slice(); stock(); feed(); for (let i = 0; i < 80 && !G[0]; i++) await new Promise(r => setTimeout(r, 50)); if (!G[0]) throw 0; } catch (e) { return lost(); }
+  document.body.classList.add('on'); place(); $('#slide').classList.toggle('hint', !S.auto); if (S.auto) { S.auto = 0; later(1500, () => { S.moved = 1; S.auto = 2; }); }
+}
+async function over(auto) { clearTimeout(lt); S.watch = auto ? 1 : 0; const fromNest = nst(); S.held = S.grab = 0; S.auto = 0; S.end = 0; Q.length = 0; $('#hold').classList.remove('in'); document.body.classList.remove('on'); await new Promise(r => setTimeout(r, calm ? 0 : 450)); if (fromNest) { clearG(); S.at = 'buzz'; } S.cur = 0; S.done = [0, 0, 0, 0, 0]; S.got = 0; S.amp = 0; S.s = S.want = 0; S.moved = 0; S.k = 0; S.mix = 1; S.tilt = 0; S.aim = -1; S.vx = S.vy = 0; show('buzz'); feed(); stock(); for (let i = 0; i < 120 && !ready(0); i++) await new Promise(r => setTimeout(r, 50)); if (!ready(0)) return lost(); fr = FR.slice(); document.body.classList.add('on'); if (auto) later(1700, () => { S.auto = 1; S.held = 1; }); }
+// home: everything from the garden is let go before her nest is unpacked
+async function goHome(again) {
+  if ((nst() && !again) || S.going) return; S.going = 1; S.skip = 0; clearTimeout(lt); who = null; S.held = S.grab = 0; S.auto = 0; S.end = 0; Q.length = 0; $('#hold').classList.remove('in'); tick(12); note(220, .04, .8); document.body.classList.remove('on'); await new Promise(r => setTimeout(r, calm ? 200 : 600));
+  clearG(); S.k = 0; S.vx = S.vy = 0; S.heat = 0; S.deg = 0; S.amp = 0; S.s = S.want = 0; S.moved = 0; S.wk = -1; S.ft = 0; show('nest'); for (const n in TX) drop(n); empty(); stock(); S.going = 0; for (let i = 0; i < 600 && !(TX.nc && TX.nh); i++) { if (i % 8 === 7) stock(); await new Promise(r => setTimeout(r, 50)); } if (S.at !== 'nest') return; if (!TX.nc || !TX.nh) return lost();
+  document.body.classList.add('on'); if (S.watch) later(2600, () => { S.held = 1; }); for (let k = 0; k < WK.length; k++) { if (!nst()) break; await file('y' + String(k).padStart(2, '0')).catch(() => {}); }
+}
+async function into() { if (S.at !== 'warm') return; clearTimeout(lt); if (!TX.n0 || !G[0]) { stock(); feed(); return later(120, into); } tick(12); note(330, .04, .6); S.ft = 0; show('in'); $('#words').classList.add('off'); feed(); }
+function lost() { $('#sorry').hidden = false; tellUp({ near: 'on' }); }
+function shut(done) { if (S.shut) return; S.shut = 1; up(); S.held = 0; S.amp = 0; hum(0, S.t); post({ t: 'hum', v: 0 }); setTimeout(() => tellUp({ near: 'close', done }), 60); }
+window.__rest = () => { dead = 1; }; window.__letgo = () => { dead = 1; clearG(); empty(); for (const n in TX) drop(n); const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
+async function growOnly() { S.at = 'off'; S.s = S.want = 0; S.moved = 0; S.wk = -1; show('grow'); fr = FR.slice(); stock(); feed(); for (let i = 0; i < 200 && !G[0]; i++) await new Promise(r => setTimeout(r, 50)); for (let i = 0; i < 200 && !TX.bg; i++) await new Promise(r => setTimeout(r, 50)); if (!G[0] || !TX.bg) return lost(); document.body.classList.add('on'); place(); $('#slide').classList.add('hint'); }
+function home() { S.held = 0; S.amp = 0; hum(0, S.t); post({ t: 'hum', v: 0 }); document.body.classList.remove('on'); if (!post({ t: 'home' })) shut(true); }
+
+// ───────────────────────── your finger
+const hb = $('#hold'); let who = null;
+const down = e => { wakeSound(); if ((S.at !== 'buzz' && S.at !== 'nest') || S.auto || who !== null || (S.at === 'buzz' ? !ready(S.cur) : !TX.nc)) return; S.watch = 0; clearTimeout(lt); who = e.pointerId === undefined ? 'key' : e.pointerId; S.held = 1; hb.classList.add('in'); tick(12); }, up = e => { if (who === null || (e && e.pointerId !== undefined && e.pointerId !== who)) return; who = null; S.held = 0; hb.classList.remove('in'); };
+hb.addEventListener('pointerdown', e => { e.preventDefault(); down(e); }); cv.addEventListener('pointerdown', e => { e.preventDefault(); menu(false); const x = fr[0] + e.clientX / innerWidth * fr[2], y = fr[1] + e.clientY / innerHeight * fr[3]; if (S.at === 'buzz') { if (x - OX(S.cur) > 20 && y - OY(S.cur) > 560 && y - OY(S.cur) < 1600) down(e); } else if (S.at === 'nest') { const w = nwin(), x = w[0] + e.clientX / innerWidth * w[2], y = w[1] + e.clientY / innerHeight * w[3]; if (x > .06 && x < .94 && y > .29 && y < .66) down(e); } else if (n0()) { wakeSound(); S.auto = 0; S.watch = 0; dr = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, t: performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} } });
+// drag anywhere: she goes where your finger goes, so it never has to cover her. A tap sends her there
+let dr = null; cv.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.id) return; const k = fr[2] / innerWidth * 1.35, dx = e.clientX - dr.x, dy = e.clientY - dr.y; dr.far += Math.hypot(dx, dy); dr.x = e.clientX; dr.y = e.clientY; if (S.at === 'fly') { S.tx = clamp(S.tx + dx * k, S.x - 1500, S.x + 1500); S.ty = clamp(S.ty + dy * k, S.y - 1100, S.y + 1100); } }); cv.addEventListener('pointerup', e => { if (!dr || e.pointerId !== dr.id) return; if (dr.far < 9 && performance.now() - dr.t < 400 && S.at === 'fly') { S.tx = fr[0] + e.clientX / innerWidth * fr[2]; S.ty = fr[1] + e.clientY / innerHeight * fr[3]; const i = nearF(); if (i >= 0 && Math.abs(S.tx - at(i)[0] + 60) < 700 && Math.abs(S.ty - at(i)[1] + 200) < 900) { S.tx = at(i)[0] + 150; S.ty = at(i)[1] + 160; } tick(8); } dr = null; }); cv.addEventListener('pointercancel', () => { dr = null; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, up); addEventListener('blur', () => up()); hb.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && (S.at === 'buzz' || S.at === 'nest') && (document.activeElement === hb || document.activeElement === document.body)) { e.preventDefault(); if (!e.repeat) down({}); } if (S.at === 'fly' && /^Arrow/.test(e.key)) { e.preventDefault(); S.tx += { ArrowLeft: -420, ArrowRight: 420 }[e.key] || 0; S.ty += { ArrowUp: -260, ArrowDown: 260 }[e.key] || 0; } if (e.key === 'Escape') { menu(false); $('#about').hidden = true; } }); addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+const sl = $('#slide'); let off = 0; const slideTo = e => { const r = sl.getBoundingClientRect(); S.want = clamp((e.clientX - off - r.left - 28) / (r.width - 56)); S.moved = 1; };
+sl.addEventListener('pointerdown', e => { if (S.at !== 'grow' && S.at !== 'weeks') return; e.preventDefault(); wakeSound(); S.auto = 0; S.watch = 0; clearTimeout(lt); S.grab = 1; sl.classList.remove('hint'); try { sl.setPointerCapture(e.pointerId); } catch (x) {} const r = sl.getBoundingClientRect(), k = r.left + 28 + knob; off = Math.abs(e.clientX - k) < 44 ? e.clientX - k : 0; slideTo(e); tick(8); }); sl.addEventListener('pointermove', e => { if (S.grab) slideTo(e); }); for (const n of ['pointerup', 'pointercancel']) sl.addEventListener(n, () => { S.grab = 0; if (S.want > .93) S.want = 1; });
+$('#knob').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); S.moved = 1; S.want = clamp(S.want + d / 14); } });
+let dn = null; addEventListener('pointerdown', e => { dn = e.target; }, true); $('#next').onclick = e => { if (e.detail && dn && !$('#next').contains(dn)) return; wakeSound(); if (S.at === 'fell' || S.at === 'born') shut(true); else if (S.at === 'ripe') { S.watch = 0; goHome(); } else if (S.at === 'warm') { S.watch = 0; into(); } else home(); }; $('#skip').onclick = () => { wakeSound(); tick(10); S.skip = 1; }; $('#again').onclick = () => { tick(10); goHome(true); }; $('#back').onclick = () => { tick(10); shut(S.at === 'fell' || S.at === 'ripe' || nst()); };
+const mn = $('.mn'), menu = on => { mn.classList.toggle('open', on); $('#menu').setAttribute('aria-expanded', on); }; $('#menu').onclick = () => menu(!mn.classList.contains('open')); document.addEventListener('pointerdown', e => { if (!mn.contains(e.target)) menu(false); });
+$('#bWatch').onclick = () => { menu(false); wakeSound(); over(true); }; $('#bNest').onclick = () => { menu(false); wakeSound(); S.watch = 0; goHome(); }; $('#bOver').onclick = () => { menu(false); over(); }; $('#bSound').onclick = () => { S.sound = 1 - S.sound; tellUp({ near: 'sound', on: S.sound }); wakeSound(); $('#bSound').textContent = 'Sound is ' + (S.sound ? 'on' : 'off'); $('#bSound').setAttribute('aria-pressed', !!S.sound); }; $('#bAbout').onclick = () => { menu(false); $('#about').hidden = false; $('#about').scrollTop = 0; }; $('#aClose').onclick = () => { $('#about').hidden = true; }; $('#retry').onclick = () => location.reload();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { up(); S.amp = 0; hum(0, 0); post({ t: 'hum', v: 0 }); felt = 0; } last = 0; });
+
+// ───────────────────────── start, and calmly on when the graphics are taken away
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = 1; up(); cv.style.visibility = 'hidden'; for (const k in TX) delete TX[k]; for (const k in G) delete G[k]; for (const k in POOL) delete POOL[k]; SIZE.clear(); });
+cv.addEventListener('webglcontextrestored', async () => { try { build(); dead = 0; await stock(); await feed(); cv.style.visibility = ''; } catch (e) { lost(); } });
+function frame(n) { requestAnimationFrame(frame); if (document.hidden || dead || !gl) return; const dt = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; step(S.pause ? 0 : dt); draw(); }
+(async () => { S.done = [0, 1, 1, 1, 1]; if (!gl) return lost(); try { build(); size(); if (PART === 'grow') { requestAnimationFrame(frame); await growOnly(); } else if (PART === 'nest') { S.at = 'ripe'; requestAnimationFrame(frame); goHome(); for (let i = 0; i < 400 && !(S.at === 'nest' && document.body.classList.contains('on')) && $('#sorry').hidden; i++) await new Promise(r => setTimeout(r, 50)); } else { show('buzz'); words('more', true); await loadHer(); document.body.classList.add('on'); requestAnimationFrame(frame); } window.__bumbleReady = 1; tellUp({ near: 'on' }); if (PART === 'grow') for (let k = 0; k < N; k++) await file(gn(k)); } catch (e) { console.error(e); lost(); } })();
+})();
+</script>
+</body>
+</html>
