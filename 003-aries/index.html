@@ -187,6 +187,7 @@ body.chipping #strip,body:not(.popside):has(#sign.on) #strip,body:not(.popside):
 #goal .n b{width:6px;height:6px;border-radius:50%;background:rgba(246,239,228,.28)}#goal .n b.d{background:#f3c97a}#goal .n b.c{background:#ffe2a8;box-shadow:0 0 6px #ffcf8a}
 #goal .t b{font-weight:600;color:#ffd99a}
 #goal .skip[hidden]{display:none!important}#goal .skip{all:unset;flex:none;cursor:pointer;font-size:12.5px;color:var(--mute);padding:12px 4px 12px 8px;margin:-12px -6px -12px 0}
+body.popside #goal .dailies-ask{position:absolute;top:calc(100vh - 94px)}@media (max-height:640px){#goal .dailies-ask{display:none}}
 #goal .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:auto}#goal .chips:empty{display:none}
 #goal .chips button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:0 18px;border-radius:22px;display:inline-flex;align-items:center;font-size:15px;color:var(--ink);background:rgba(20,12,8,.86);border:1px solid rgba(255,207,138,.55);box-shadow:0 6px 22px rgba(30,18,8,.18);touch-action:manipulation;transition:transform .15s}
 #goal .chips button.p{background:#ffcf8a;color:#1a0f08;border-color:#ffcf8a;font-weight:600}
@@ -604,6 +605,7 @@ body.popside #title{left:calc(var(--popL,30px) + 12px)}body:not(.popside) #title
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
+const dCount = w => (window.dailiesCount = window.dailiesCount || []).push(w);          // a fixed word for the visit counter (assets/count.js); without the counter nothing happens. Never a word about a birthday or a chart
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');
 const FRAME = params.get('frame'), CLEAN = params.has('clean') || EMBED;
@@ -3171,14 +3173,14 @@ function pathBegin() {
 }
 function pathEnd(skipped) {
   if (!PATH.on) return;
-  PATH.on = false; PATH.i = -1; PATH.mark = ''; opts.pl = PATH.pl; pathGlow(null);
+  PATH.on = false; PATH.i = -1; PATH.mark = ''; dCount('away'); opts.pl = PATH.pl; pathGlow(null);
   document.body.classList.remove('pathing', 'chipping'); stripMode();
   try { localStorage.setItem('dailies-003-path', '1'); } catch (e) {} PATH.done = true;
   if (skipped) quest.on = !!bday && !quest.found;
   goalFree();
 }
 function step(i, sub = '') {
-  PATH.i = i; PATH.sub = sub; PATH.t0 = performance.now(); PATH.mark = ''; pathGlow(null); stripMode();
+  PATH.i = i; PATH.sub = sub; dCount('step-' + (i + 1)); PATH.t0 = performance.now(); PATH.mark = ''; pathGlow(null); stripMode();
   const c = ownC(), cn = c ? c.n : 'your stars';
   if (i === 0) {
     say('Tap the cake for your birthday'); pathGlow($('#bBday')); tipAt('bday', () => mid($('#bBday')));
@@ -3213,7 +3215,7 @@ function pathArrived() { if (PATH.on && PATH.i === 0) { closeBday(); step(1); } 
 function finish() {
   say('<b>Yes.</b> On your birthday your stars are hidden in the Sun’s glare. About half a year later they’re up all night.',
     [{ t: 'Look up tonight', p: true, on: () => { pathEnd(); openUp(); } }, { t: 'Then and now', on: () => { pathEnd(); openLab(); } }, { t: 'Explore', on: () => pathEnd() }]);
-  PATH.i = 5; dots(); skipEl.hidden = true;
+  PATH.i = 5; dots(); skipEl.hidden = true; dCount(['end', goalEl]);
   try { localStorage.setItem('dailies-003-path', '1'); } catch (e) {} PATH.done = true;
 }
 function pathFrame() {                                           // each frame: is the swipe there yet?
@@ -4770,7 +4772,7 @@ if (bday) questOnce(false);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { drawPrint(); drawWheel(); });
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
-requestAnimationFrame(t => { last = t; frame(t); });
+requestAnimationFrame(t => { last = t; frame(t); if (glOK) dCount('ready'); });
 wake();
 
 window.__aries = {
@@ -4807,5 +4809,6 @@ window.__aries = {
   window.__zoomGuard = { check, unzoom };
 })();
 </script>
+<script src="../assets/count.js" defer></script>
 </body>
 </html>
