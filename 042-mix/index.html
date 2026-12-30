@@ -787,13 +787,13 @@ cv.onpointerdown=e=>{if(!cur()||mode==='one'&&(demo.view!=='turn'||demo.busy))re
  if(ptr.size===2){pinch=two();last=null;pour=null;way=[];queue.length=0;hand.on=false;hand.up=0;if(down&&now()-down.t<400&&!down.gone){undo(true);if(down.b)Object.assign(B,down.b);buttons()}down=null;return}if(ptr.size>2)return;
  const p=at(q.x,q.y),keep=copyB();mark();down={t:now(),q,b:keep,p};last=p;press=0;if(mode!=='one'){inHand(e);hand.on=true;hand.lx=hand.x;hand.ly=hand.y}
  if(mode==='mix'){B.tissue=false;clearGlow();const u=B.fresh?null:under(p);if(B.idle&&u?.w<.012){}else if(B.fresh||u.w<.012)pour={n:0,moved:false,few:mode==='mix'&&ph.on&&B.fresh&&B.few,load:load(B.parts,has()?B.s*power():0)};else pick(p);way=[p]}
- else{if(B.tissue&&mode==='paint')damp(p);else if(mode==='paint'&&has())spot=p;queue.push([p,p,tool()]);note();if(dabs())setTimeout(()=>{if(ptr.size<2)snd('tissue',.4)},40)}}; // a moment later, so that two fingers stay silent
+ else{if(B.tissue&&mode==='paint')damp(p);else if(mode==='paint'&&has())spot=p;queue.push([p,p,tool()]);note();if(dabs())setTimeout(()=>{if(ptr.size<2)snd('tissue',.2)},40)}}; // a moment later, so that two fingers stay silent
 const dabs=()=>mode==='one'?!!demo.tool().lift:mode==='paint'&&B.tissue; // is it the tissue that touches the paper?
 function damp(p){const b=paper,s=E.read(b,p[0]/b.inch[0]*b.w,p[1]/b.inch[1]*b.h,1,1),wetNow=s[1][3]>.01||s[4][1]>.25,some=s[2][0]+s[2][1]+s[2][2]+s[2][3]+s[3][0]+s[3][1]+s[3][2]>.08;say(some&&!wetNow?L.dryPaint:L.tissue)}
 function note(){if(mode!=='paint')return;if(!mine)count('step-2');mine=unsaved=true;ever.add(B.tissue?'tissue':B.id);if(paper.split)[0,1,2].forEach(k=>ever.add(PAPERS[k].id));else ever.add(PAPERS[paper.kind].id);if(B.tissue)return;const t=tidy(B.parts);for(const k in t){used.add(k);ever.add(k)}if(Object.keys(t).length>1){const w=words(B.parts,true);everMix.add(w);if(!mixes.some(m=>m.w===w))mixes.push({w,parts:{...B.parts}})}}
 const every=e=>{const a=e.getCoalescedEvents?.();return a&&a.length?a:[e]};
 cv.onpointermove=e=>{if(!ptr.has(e.pointerId)){if(e.pointerType==='mouse'&&(mode==='mix'||mode==='paint')){inHand(e);hand.up=now();wake()}return}const q=xy(e),was_=ptr.get(e.pointerId);ptr.set(e.pointerId,q);wake();
- if(last&&ptr.size===1&&!dabs())rub(mode==='mix'?'dish':'paper',was_,q,1,mode==='one'?.5:B.w);
+ if(last&&ptr.size===1&&!dabs())rub(mode==='mix'?'dish':'paper',was_,q,mode==='mix'?1:.24 /* very quiet on paper: Matt, December 30 */,mode==='one'?.5:B.w);
  if(ptr.size===2&&pinch){const n=two(),b=cur(),v=view(),p=ppi(b);v.x-=(n.x-pinch.x)/p/b.inch[0];v.y+=(n.y-pinch.y)/p/b.inch[1];zoomAt(n.x,n.y,v.z*n.d/Math.max(20,pinch.d));pinch=n}
  else if(last&&ptr.size===1){moved=now();if(mode!=='one')inHand(e);if(down&&Math.hypot(q.x-down.q.x,q.y-down.q.y)>9){down.gone=true;if(pour&&!pour.moved&&pour.n>8)pour.moved=true}
   for(const c of every(e)){const z=xy(c),p=at(z.x,z.y),d=Math.hypot(p[0]-last[0],p[1]-last[1]);if(mode==='mix'){if(pour&&pour.moved&&pour.n>=14)pour=null;way.push(p)}else{if(d<.004)continue;steer(last,p);press=Math.min(1,press+d/(brushBy(B.id).r*1.5));if(mode==='paint'&&!B.tissue)spend(d,paper.inch[0]);queue.push([last,p,tool()]);if(mode==='paint'&&has()&&!B.tissue)spot=p}last=p}}};
@@ -991,7 +991,7 @@ function selfMix(d){if(calm||!dish)return;alive=now();em.t+=d;const S0=1.6,S1=26
  if(em.t>30.5&&!em.f){em.f=1;cv.style.opacity=0}
  if(em.t>31.7){em={t:0,a:0,n:(em.n+1)%PAIRS.length,k:0};E.wipe(dish);Object.assign(B,{parts:{},c:0,s:1,old:null});opening(...PAIRS[em.n]);draw();cv.style.opacity=1}}
 const again=(f,n=1)=>fetch(f).then(r=>r.ok?r:Promise.reject(r)).catch(e=>n<4?new Promise(r=>setTimeout(r,500*n)).then(()=>again(f,n+1)):Promise.reject(e)); // a sound file that doesn't come is asked for again
-const LASTS={paper:{lo:1700,hi:4200},dish:{lo:3000,hi:3000}},SAME={towel:'tissue'},Au={A:null,on:true,got:{},run:{},one:{},v:0,t:0,w:0},hasSnd=Object.keys(SNDS).length>0&&!CLEAN;
+const LASTS={paper:{lo:1100,hi:2300},dish:{lo:3000,hi:3000}},SAME={towel:'tissue'},Au={A:null,on:true,got:{},run:{},one:{},v:0,t:0,w:0},hasSnd=Object.keys(SNDS).length>0&&!CLEAN;
 const CURVE=up=>Float32Array.from({length:33},(_,i)=>Math.sin((up?i:32-i)/32*Math.PI/2)); // two of these at once are as loud as one stretch alone
 const UP=CURVE(true),DOWN=CURVE(false),MELT=.55; // seconds in which one stretch melts into the next
 function stretch(r,at){const A=Au.A,l=r.l,i=l.length>1?(r.i+1+(Math.random()*(l.length-1)|0))%l.length:0,b=l[i],room=b.duration-.12,len=Math.min(room,1.5+.9*Math.random());let o=0;for(let n=0;n<8;n++){o=.06+Math.random()*Math.max(0,room-len);if(i!==r.i||Math.abs(o-r.o)>.35)break}
