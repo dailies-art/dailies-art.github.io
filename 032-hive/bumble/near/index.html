@@ -30,6 +30,7 @@ button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
 @media (prefers-reduced-motion:reduce){#hold,#slide.hint #knob{animation:none!important}}
 #temp{position:fixed;z-index:2;left:0;right:0;top:calc(var(--st) + 64px);text-align:center;font:400 46px/1 var(--serif);text-shadow:0 2px 16px rgba(9,6,2,.95),0 0 40px rgba(9,6,2,.8);pointer-events:none;transition:opacity .4s}#temp small{display:block;font:400 13px/1.3 var(--fell);letter-spacing:.12em;color:#f6cf86;margin-top:3px}
 .wk #slide .t i{background:linear-gradient(90deg,#f4ecd6,#e9d9ad 45%,#e6a645 66%,#c9782a 82%,#d9d4c8)}
+@media (min-aspect-ratio:1/1){#temp{left:max(18px,env(safe-area-inset-left));right:auto;text-align:left}}@media (orientation:landscape) and (max-height:520px){#temp{top:calc(var(--st) + 56px);font-size:38px}}
 #dots,#bWatch,#bNest,#bOver{display:none!important}</style>
 </head>
 <body>
@@ -180,12 +181,14 @@ const FS3 = 'precision highp float;varying vec2 v,g;uniform sampler2D s;uniform 
 const PV = 'attribute vec4 a;uniform vec4 fr;uniform vec2 px;varying float o;varying float r;void main(){vec2 u=(a.xy-fr.xy)/fr.zw;gl_Position=vec4(u.x*2.-1.,1.-u.y*2.,0.,1.);gl_PointSize=max(1.6,a.z/fr.z*px.x);r=gl_PointSize;o=a.w;}';
 const PF = 'precision mediump float;varying float o;varying float r;void main(){float d=length(gl_PointCoord-.5)*2.;float e=smoothstep(1.,1.-min(.9,3./r),d);gl_FragColor=vec4(vec3(1.,.90,.58)*(1.-.16*d),1.)*e*o;}';
 // her nest. win: which part of the picture the screen shows. Two pictures of the same moment, cool and warm; she shivers in her chest and pumps the heat into her belly
-const NH = 'precision highp float;varying vec2 v;uniform vec2 px;uniform vec4 win;uniform float T;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}vec3 end(vec3 c,vec2 u){vec2 d=v-.5;c*=1.-.26*clamp((d.x*d.x*1.4+d.y*d.y*1.2)*2.,0.,1.);c*=smoothstep(-.10,.02,u.x)*smoothstep(1.10,.98,u.x);return c+(h(v*px+fract(T)*61.)-.5)*.020;}\n';
+const NH = 'precision highp float;varying vec2 v;uniform vec2 px;uniform vec4 win;uniform float T;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}vec3 end(vec3 c,vec2 u){vec2 d=v-.5;c*=1.-.26*clamp((d.x*d.x*1.4+d.y*d.y*1.2)*2.,0.,1.);return c+(h(v*px+fract(T)*61.)-.5)*.020;}\nfloat past(vec2 u){return max(-u.x,u.x-1.);}vec2 fold(vec2 u,float i,float d){float g=i*2.399963+6.2832*h(v*px),r=.11*smoothstep(0.,.20,d)*sqrt((i+.5)/14.);return clamp(vec2(u.x<0.?-u.x:2.-u.x,u.y)+r*vec2(cos(g),.4615*sin(g)),0.,1.);}float dusk(float d){return 1.-.66*smoothstep(0.,.42,d);}\n';
 const FS4 = NH + `uniform sampler2D cool,hot;uniform float heat,amp,ph,breath;
 void main(){vec2 u=win.xy+v*win.zw,q=u*vec2(1.,2.166667);float ch=exp(-pow(length((q-vec2(.430,.845))/vec2(.175,.130)),4.)),ab=exp(-pow(length((q-vec2(.775,.985))/vec2(.185,.150)),4.));
- vec3 c=vec3(0.);for(int i=0;i<4;i++){float e=(float(i)+.5)/4.-.5,f=ph+e*2.4;vec2 m=ch*amp*vec2(.0021*sin(f),.0013*sin(f*1.7+.8))+ab*(amp*vec2(.0008*sin(f-.9),0.)+vec2(.0034,.0020)*breath);vec2 p=clamp(u+m*vec2(1.,.4615),0.,1.);c+=mix(texture2D(cool,p).rgb,texture2D(hot,p).rgb,heat);}
+ vec3 c=vec3(0.);float d=past(u);if(d>0.){for(int i=0;i<14;i++){vec2 p=fold(u,float(i),d);c+=mix(texture2D(cool,p).rgb,texture2D(hot,p).rgb,heat);}gl_FragColor=vec4(end(c/14.*dusk(d),u),1.);return;}
+ for(int i=0;i<4;i++){float e=(float(i)+.5)/4.-.5,f=ph+e*2.4;vec2 m=ch*amp*vec2(.0021*sin(f),.0013*sin(f*1.7+.8))+ab*(amp*vec2(.0008*sin(f-.9),0.)+vec2(.0034,.0020)*breath);vec2 p=clamp(u+m*vec2(1.,.4615),0.,1.);c+=mix(texture2D(cool,p).rgb,texture2D(hot,p).rgb,heat);}
  gl_FragColor=vec4(end(c*.25,u),1.);}`;
-const FS5 = NH + `uniform sampler2D base,ga,gb;uniform float f;void main(){vec2 u=win.xy+v*win.zw,p=clamp(u,0.,1.);vec3 c=texture2D(base,p).rgb;float y=(p.y-.17)/.49;float k=smoothstep(0.,.05,y)*smoothstep(1.,.95,y);if(k>0.){vec2 b=vec2(p.x,y);c=mix(c,mix(texture2D(ga,b).rgb,texture2D(gb,b).rgb,f),k);}gl_FragColor=vec4(end(c,u),1.);}`;
+const FS5 = NH + `uniform sampler2D base,ga,gb;uniform float f;vec3 at(vec2 p){vec3 c=texture2D(base,p).rgb;float y=(p.y-.17)/.49;float k=smoothstep(0.,.05,y)*smoothstep(1.,.95,y);if(k>0.){vec2 b=vec2(p.x,y);c=mix(c,mix(texture2D(ga,b).rgb,texture2D(gb,b).rgb,f),k);}return c;}
+void main(){vec2 u=win.xy+v*win.zw;float d=past(u);vec3 c=vec3(0.);if(d>0.){for(int i=0;i<14;i++)c+=at(fold(u,float(i),d));c*=dusk(d)/14.;}else c=at(clamp(u,0.,1.));gl_FragColor=vec4(end(c,u),1.);}`;
 let P4, P5, P0, P1, P2, P3, PP, quad, pts, dead = 0; const TX = {};
 function prog(vs, fs) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const q = gl.getActiveUniform(p, i); u[q.name] = gl.getUniformLocation(p, q.name); } return { p, u, a: gl.getAttribLocation(p, 'a') }; }
 function build() { P0 = prog(VS, FS0); P1 = prog(VS, FS1); P3 = prog(VS3, FS3); P2 = prog(VS, FS2); PP = prog(PV, PF); P4 = prog(VS, FS4); P5 = prog(VS, FS5); quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); pts = gl.createBuffer(); gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
@@ -257,11 +260,11 @@ function garden() {
   gl.disable(gl.BLEND);
 }
 // the part of her nest the screen shows. The cell (weeks) is a part of the same picture: left 0, top .427, two thirds as wide
-const CELL = [0, .4270, .66667, .66667]; function nwin() {
-  const a = innerWidth / innerHeight * 2.166667; let w = 1, h = 1 / a; if (a > 1.62) { h = .62; w = h * a; } if (h > 1) { h = 1; w = a; } const hy = (1 - h) * .30; return [(1 - w) / 2, hy, w, h];
+const CELL = [0, .4270, .66667, .66667]; function nwin(z = 0) {
+  const a = innerWidth / innerHeight * 2.166667; let w = 1, h = 1 / a; const side = innerWidth > innerHeight && innerHeight <= 520; if (a > 1.62) { h = Math.max(.42, .62 * Math.pow(1.62 / a, .42)); w = h * a; } if (h > 1) { h = 1; w = a; } let hy = (1 - h) * .30; if (a > 1.62) hy = lerp(.114, clamp(lerp(.49, .415, z) - h * (side ? .5 : .43), 0, 1 - h), clamp((a - 1.62) / .8)); return [side ? 1 - w : (1 - w) / 2, hy, w, h];
 }
 function nest() {
-  gl.disable(gl.BLEND); const at = S.at, w = nwin(), q = at === 'in' ? clamp(S.ft / 1.9) : at === 'weeks' || at === 'born' ? 1 : 0, e = calm ? +(q >= .5) : ease(q), sm = Math.pow(CELL[2], e), z = (1 - sm) / (1 - CELL[2]), W0 = [lerp(w[0], CELL[0] + w[0] * CELL[2], z), lerp(w[1], CELL[1] + w[1] * CELL[3], z), w[2] * sm, w[3] * sm], mix = calm ? +(q >= .5) : clamp((q - .45) / .5);
+  gl.disable(gl.BLEND); const at = S.at, q = at === 'in' ? clamp(S.ft / 1.9) : at === 'weeks' || at === 'born' ? 1 : 0, e = calm ? +(q >= .5) : ease(q), sm = Math.pow(CELL[2], e), z = (1 - sm) / (1 - CELL[2]), w = nwin(z), W0 = [lerp(w[0], CELL[0] + w[0] * CELL[2], z), lerp(w[1], CELL[1] + w[1] * CELL[3], z), w[2] * sm, w[3] * sm], mix = calm ? +(q >= .5) : clamp((q - .45) / .5);
   if (mix < 1 && TX.nc && TX.nh) { quads(P4, [['cool', TX.nc], ['hot', TX.nh]]); const u = P4.u; gl.uniform4f(u.win, ...W0); gl.uniform1f(u.heat, ease(S.heat) * (1 - .05 * S.amp * (.5 + .5 * Math.sin(S.t * 9)))); gl.uniform1f(u.amp, S.amp * (calm ? .4 : 1)); gl.uniform1f(u.ph, (S.t * (calm ? 30 : 74)) % 628.3185); gl.uniform1f(u.breath, calm ? 0 : Math.sin(S.t * (2.6 + 0 * S.amp)) * (.55 + .45 * S.amp)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   if (mix > 0 && TX.n0) {
     const x = S.s * (WK.length - 1), [a, b] = near(x); if (a < 0 && b < 0) return; const A = a < 0 ? b : a, B = b < 0 ? a : b; quads(P5, [['base', TX.n0], ['ga', G[A]], ['gb', G[B]]]); const u = P5.u; gl.uniform4f(u.win, (W0[0] - CELL[0]) / CELL[2], (W0[1] - CELL[1]) / CELL[3], W0[2] / CELL[2], W0[3] / CELL[3]); gl.uniform1f(u.f, A === B ? 0 : clamp((x - A) / (B - A)));
