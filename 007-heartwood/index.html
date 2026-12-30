@@ -272,7 +272,7 @@ body.wxon #disc{pointer-events:none}body.wxon #ctl .sb{opacity:0;pointer-events:
 <div id="hud" class="ui"><small>Year</small><b id="hYear">0</b><div class="line" id="hLine"></div><button id="bGuests" aria-label="Guests of this age: open the guest book"><span id="gCount"></span></button></div>
 
 <section id="title" class="ui">
-  <div class="dater thump" aria-label="No. 007, December 11, 2026"><small>No.</small><b>007</b><small>11 Dec 2026</small></div>
+  <div class="dater thump" aria-label="No. 007"><small>No.</small><b>007</b></div>
   <h1>Heartwood</h1>
   <p>Plant a Douglas fir and follow it for 950 years. Long after it dies, it’s still full of life.</p>
   <div class="hint"><i></i><span>Click an animal to meet it · turn the rings to move time</span></div>
@@ -320,7 +320,7 @@ body.wxon #disc{pointer-events:none}body.wxon #ctl .sb{opacity:0;pointer-events:
 
 <aside id="info" role="dialog" aria-label="About this piece" aria-hidden="true">
   <button class="close" aria-label="Close">×</button>
-  <div class="no">No. 007 · December 11, 2026</div>
+  <div class="no">No. 007</div>
   <h2>Heartwood</h2>
   <p class="lede">A Douglas fir can live for centuries, and be a home for centuries more after it dies. This is one tree, in the Hoh Rainforest on the coast of Washington. You see its whole life, from the seed to the row of young hemlocks growing on its back.</p>
   <h3>How to play</h3>
@@ -1636,7 +1636,8 @@ function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
-  audio.m = A.createGain(); audio.m.gain.value = 1.1; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 2200; soft.gain.value = -12; const hush = A.createBiquadFilter(); hush.type = 'lowpass'; hush.frequency.value = 5200; hush.Q.value = .5; audio.m.connect(soft); soft.connect(hush); hush.connect(comp);          // quieter and rounder (18 Dec 2026, Matt: think ASMR, not overstimulated) comp.connect(A.destination);
+  audio.m = A.createGain(); audio.m.gain.value = 1.1; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 2200; soft.gain.value = -12; const hush = A.createBiquadFilter(); hush.type = 'lowpass'; hush.frequency.value = 5200; hush.Q.value = .5; audio.m.connect(soft); soft.connect(hush); hush.connect(comp);          // quieter and rounder (18 Dec 2026, think ASMR, not overstimulated)
+  comp.connect(A.destination);
   try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
   audio.nb = mk(); audio.pink = mk(); audio.brown = mk();
