@@ -372,7 +372,7 @@ body.oneshow>*:not(#oneB):not(#oneF){visibility:hidden!important}body.oneshow #o
   // to the bumblebee's garden: a new page, so that nothing of the hive stays in the phone's memory. Everything drawn here goes first
   function bumble() {
     if (H.gone) return; H.gone = 1; note('to the bumblebee'); const c = document.createElement('div'); c.style.cssText = 'position:fixed;inset:0;z-index:98;background:#120a05;opacity:0;transition:opacity .3s'; document.body.append(c); void c.offsetWidth; c.style.opacity = 1;
-    setTimeout(() => { const f = H.f; tell('free'); try { H.hive.let(); } catch (e) {} setTimeout(() => { if (f) { bare(f); f.remove(); } setTimeout(() => { location.href = 'bumble/index.html'; }, 450); }, 60); }, 340);          // Safari keeps a page that was left, with all its pictures: the bee's page goes first, then a moment to let go
+    setTimeout(() => { const f = H.f; tell('free'); try { H.hive.let(); } catch (e) {} setTimeout(() => { if (f) { bare(f); f.remove(); } setTimeout(() => { try { history.pushState(null, '', location.href); } catch (e) {} location.replace('bumble/index.html'); }, 450); }, 60); }, 340);          // Safari keeps every page that was left, with all its pictures, but not one that is replaced. So this page adds a second entry for itself and replaces that one: nothing is kept, and Back still finds the hive
   }
   addEventListener('pageshow', e => { if (e.persisted && H.gone) location.reload(); });          // the browser's own back button: the hive starts anew, its pictures are gone
   function shut() { const f = H.f; if (!f) return; tell('free'); H.f = null; H.s = { ready: 0 }; f.style.pointerEvents = 'none'; setTimeout(() => f.remove(), 60); }
