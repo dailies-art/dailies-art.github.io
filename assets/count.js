@@ -1,0 +1,65 @@
+// Counts visits to the website, without knowing who anyone is. The whole thing is described in plain words on privacy/.
+//
+// SITE is the counter's address. While it's empty, nothing is ever sent.
+// A page says what happened by putting a fixed word in a list, and never needs this file to be there:
+//     (window.dailiesCount ||= []).push('step-1')
+// ready: the first picture is drawn · step-1 to step-9: this far · end: finished · watch: "Just watch" was pressed
+// ['end', box]: finished, and "Did you enjoy this?" may stand in that box · away: the end screen is left, so the question goes
+// Any other word is thrown away, so nothing a visitor types, draws, plays or picks can get in.
+// By itself it adds: opened, first touch, and broke (an error, lost graphics, or no first picture within 10 seconds).
+(() => {
+  'use strict';
+  const SITE = '', HOSTS = ['dailies-art.github.io'];
+  const N = navigator, L = location, D = document, KEY = 'dailies.count', ASKED = 'dailies.count.asked';
+  const keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : (localStorage.setItem(k, v), v); } catch (_) { return null; } };
+  const app = (L.pathname.match(/\/(\d{3}-[a-z-]+)\/(?:index\.html)?$/) || [])[1] || (/^\/(index\.html)?$/.test(L.pathname) ? 'main' : '');
+  const off = !SITE || !app || !HOSTS.includes(L.hostname)          // only the public website, so never a store app, a preview or a test
+    || window.top !== window || /[?&](embed|clean|class|frame|hd|pot)\b/.test(L.search)                                                // pictures of an app, and the classroom
+    || N.webdriver || N.globalPrivacyControl || N.doNotTrack === '1' || window.doNotTrack === '1' || keep(KEY) === 'off';               // robots, and whoever doesn't want to be counted
+
+  const said = window.dailiesCount || [], sent = new Set();
+  if (off) { window.dailiesCount = { push() {} }; return; }
+
+  const send = (name, more) => {
+    if (sent.has(name)) return; sent.add(name);
+    const w = Math.min(screen.width, screen.height), q = new URLSearchParams({ s: w < 600 ? 400 : w < 1000 ? 800 : 1600, ...more });        // a phone, a tablet or a computer; not the exact size
+    if (name === 'open') q.set('p', app === 'main' ? '/' : '/' + app); else { q.set('p', app + '/' + name); q.set('e', 'true'); }
+    try { fetch(SITE + '?' + q, { method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }).catch(() => {}); } catch (_) {}
+  };
+
+  // where the visit comes from: the name of the other website, never the page there; one of our own pages by its name; or the two words a link of ours carries
+  const from = () => {
+    const o = {}, P = new URLSearchParams(L.search), ok = k => /^[a-z0-9-]{1,30}$/.test(P.get(k) || '') ? P.get(k) : '';
+    try { const u = new URL(D.referrer); if (u.hostname !== L.hostname) { if (/^https?:$/.test(u.protocol)) o.r = u.origin; } else { const m = u.pathname.match(/^\/(\d{3}-[a-z-]+)\//); o.r = 'from-' + (m ? m[1] : 'main'); } } catch (_) {}
+    if (ok('utm_campaign')) o.q = '?utm_campaign=' + ok('utm_campaign') + (ok('utm_source') ? '&utm_source=' + ok('utm_source') : ''); else if (ok('utm_source')) o.r = ok('utm_source');
+    return o;
+  };
+
+  let ready = false, box = null;
+  const ask = where => {
+    if (box && box.isConnected || !(where instanceof Element) || (keep(ASKED) || '').split(' ').includes(app)) return;
+    box = D.createElement('div'); box.className = 'dailies-ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Did you enjoy this?');
+    box.innerHTML = '<style>.dailies-ask{display:flex;align-items:center;gap:8px;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#fff;order:9;pointer-events:auto;min-height:44px}.dailies-ask button{all:unset;box-sizing:border-box;min-width:52px;height:44px;padding:0 14px;text-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(16,14,14,.72);color:#fff;cursor:pointer;touch-action:manipulation}.dailies-ask button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style><span>Did you enjoy this?</span><button type="button">Yes</button><button type="button">No</button>';
+    for (const e of ['pointerdown', 'pointerup', 'click']) box.addEventListener(e, x => x.stopPropagation());
+    box.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { send(i ? 'not-liked' : 'liked'); keep(ASKED, ((keep(ASKED) || '') + ' ' + app).trim()); box.innerHTML = '<span role="status">Thank you!</span>'; const g = box; setTimeout(() => { g.remove(); }, 1800); }; });
+    where.append(box);
+  };
+  const hear = x => {
+    const [w, where] = Array.isArray(x) ? x : [x];
+    if (w === 'ready') ready = true;
+    else if (w === 'away') { if (box) box.remove(); box = null; }
+    else if (/^(step-[1-9]|end|watch)$/.test(w)) { send(w); if (w === 'end' && where) ask(where); }
+  };
+
+  const go = () => {
+    send('open', from());
+    window.dailiesCount = { push: (...a) => { for (const x of a) try { hear(x); } catch (_) {} } }; window.dailiesCount.push(...said);
+    const touch = e => { if (!e.isTrusted) return; send('touch'); for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, touch, true); };
+    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, touch, { capture: true, passive: true });
+    addEventListener('error', e => { if (e.message && e.filename && e.filename.startsWith(L.origin) && !/ResizeObserver/.test(e.message)) send('broke-error'); });
+    D.addEventListener('webglcontextlost', e => { if (!D.hidden && e.target.isConnected) send('broke-graphics'); }, true);
+    let t = 0; const clock = setInterval(() => { if (ready) return clearInterval(clock); if (!D.hidden && ++t >= 10) { clearInterval(clock); send('broke-start'); } }, 1000);          // ten seconds of looking, not of a hidden tab
+  };
+  // a page that's only prepared in the background isn't a visit yet
+  if (D.visibilityState === 'visible') go(); else D.addEventListener('visibilitychange', function f() { if (D.visibilityState === 'visible') { D.removeEventListener('visibilitychange', f); go(); } });
+})();
