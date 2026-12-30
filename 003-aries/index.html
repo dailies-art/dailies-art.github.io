@@ -359,6 +359,8 @@ body.popside #chSheet{left:auto;right:0;width:min(430px,46vw);border-left:1px so
 /* a phone on its side: the hint stands in the empty column on the left, clear of the Sun and its words */
 @media (max-height:500px) and (min-aspect-ratio:10/11){#brand{left:max(22px,env(safe-area-inset-left))}body.popside>#bChart{left:max(20px,env(safe-area-inset-left))}body.popside #goal{left:var(--popL,22px);top:128px;transform:none;width:var(--popW,220px);align-items:flex-start}body.popside #goal .ln{text-align:left}body.popside #goal .chips{justify-content:flex-start}body.popside:has(#sign.on) #goal,body.popside:has(#bday.on) #goal{opacity:0!important;pointer-events:none!important}body.popside #chSheet{padding-right:max(16px,env(safe-area-inset-right))}#fcard,#fback{left:max(24px,env(safe-area-inset-left))}#fsay{left:max(28px,env(safe-area-inset-left))}#title{top:calc(max(10px,env(safe-area-inset-top)) + 64px)!important}}
 @media (max-height:500px) and (min-aspect-ratio:10/11) and (max-width:780px){body.popside #strip{left:calc(max(16px,env(safe-area-inset-left)) + 242px);right:calc(max(16px,env(safe-area-inset-right)) + 64px);width:auto;min-width:0;transform:none}}
+/* a phone on its side: the words keep clear of the planet buttons, and the birthday panel fits the screen or scrolls */
+@media (max-height:500px) and (min-aspect-ratio:10/11){body.popside #chWords{top:60px;bottom:80px}body.popside #chart #chX{top:0}body.popside #chTray{bottom:77px}body.popside #chPanel:has(#chTray:not([hidden])) #chWords{top:58px;bottom:177px}#bday{gap:6px;padding:9px 14px 9px;max-height:calc(100vh - var(--eb) - 64px - max(8px,env(safe-area-inset-top)));max-height:calc(100dvh - var(--eb) - 64px - max(8px,env(safe-area-inset-top)));overflow-y:auto}#bday .extra{gap:6px}#bday small{max-width:none}}
 /* a form while the keyboard is up */
 html.keys #chForm,html.keys body.popside #chForm,html.keys #bday{bottom:var(--kbd);max-height:calc(var(--seen) - max(8px,env(safe-area-inset-top)));overflow-y:auto;transition:none}html.keys #chForm.on,html.keys body.popside #chForm.on{transform:translate(-50%,0);padding-bottom:18px}html.keys #chForm .why{display:none}
 /* a tablet or a computer: the mark and the corners stand clear of the plate's line and of the bar with the clock */
@@ -858,6 +860,7 @@ function geometry() {
   g.LS = portrait ? clamp(SW / 560, .66, .85) : clamp(Math.min(SW / 1500, 1), .8, 1.05);
   g.C = portrait ? [SW * .5, SH * .5] : [SW * .5, SH * .505];
   g.R = portrait ? Math.min(SW * .4, SH * .27) : Math.min(SH * .334, SW * .285) * (PAD() ? clamp((H - 166) / (H * .825), .85, 1) : 1);   // a tablet on its side: the words round the wheel stay clear of the line above and the year strip below
+  if (!portrait && H < 500 && !CLEAN) { g.R = Math.min(g.R, (H - SB() - 74) * U1 / 2.47); g.C[1] = 14 * U1 + g.R * 1.27; }   // a phone on its side: the wheel and the words round it end above the year strip
   if (!portrait && H < 500) { const l = Math.max(22, SAFE.l + 6); g.C[0] = Math.max(SW * .5, Math.min((l + (l > 30 ? 200 : 220) + 10) * U1 + g.R + 44, SW - g.R - 60)); }   // a phone on its side: the words need the left side to themselves
   g.f = clamp(g.R / 430, .55, 1.1);
   g.wf = portrait ? Math.max(g.f, .62) : g.f;                     // the size of the words round the wheel
@@ -1960,16 +1963,18 @@ function realTex(unit, w, h, mips, fmt) { gl.activeTexture(gl.TEXTURE0 + unit); 
 const plainPix = () => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); };
 const imgOf = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tick_ = () => new Promise(r => requestAnimationFrame(r));
-// a big picture goes to the graphics chip in slices, one a frame, so nothing stumbles
-async function bigTex(unit, file, w, h, mips, one) { let im; const n0 = REAL.n, still = () => { if (n0 !== REAL.n) { if (im.close) im.close(); throw 'the graphics were set up again'; } }; try { im = await createImageBitmap(await (await fetch(file)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch (e) { im = await imgOf(file); if (im.decode) await im.decode(); }
-  still(); const F = one ? gl.R8 : gl.RGBA8, f = one ? gl.RED : gl.RGBA, t = realTex(unit, w, h, mips, F), n = 256, cut = im instanceof Image ? null : 1;
-  for (let y = 0; y < h; y += n) { const hh = Math.min(n, h - y), s = cut ? await createImageBitmap(im, 0, y, w, hh, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) : null; await tick_(); still(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); plainPix(); if (s) { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, f, gl.UNSIGNED_BYTE, s); s.close(); } else { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, f, gl.UNSIGNED_BYTE, im); y = h; } gl.activeTexture(gl.TEXTURE0); }
-  if (mips > 1) { await tick_(); still(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); } if (im.close) im.close(); return t; }
+// The big pictures lie in strips of 4 MB (cut with strips.sh, beside src/): each is unpacked, handed to the graphics chip and let go before the next, so a phone never holds a whole one twice, and nothing stumbles
+async function bigTex(unit, file, w, h, mips, one, k) { const n0 = REAL.n, o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, on = () => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }; let t = null, im = null; const still = () => { if (n0 !== REAL.n) throw 'the graphics were set up again'; };
+  try { const B = await Promise.all(Array.from({ length: k }, (_, i) => fetch(`sky/${file}-${i}.webp`).then(r => r.ok ? r.blob() : Promise.reject(r.status))));
+    for (let i = 0; i < k; i++) { try { im = await createImageBitmap(B[i], o); } catch (e) { im = await imgOf(`sky/${file}-${i}.webp`); if (im.decode) await im.decode(); }
+      B[i] = null; await tick_(); still(); if (!t) t = realTex(unit, w, h, mips, one ? gl.R8 : gl.RGBA8); on(); plainPix(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i * h / k, one ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.activeTexture(gl.TEXTURE0); if (im.close) im.close(); im = null; }
+    if (mips > 1) { await tick_(); still(); on(); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); } return t;
+  } catch (e) { if (im && im.close) im.close(); if (t && n0 === REAL.n) gl.deleteTexture(t); throw e; } }
 function realInit() { if (!glOK) return; const n = REAL.n = (REAL.n || 0) + 1; REAL.hi = 0; REAL.on = false; REAL.moon = REAL.relief = REAL.mwB = null; plainPix(); REAL.mw = realTex(3, 512, 256, 1); gl.activeTexture(gl.TEXTURE0 + 4); gl.bindTexture(gl.TEXTURE_2D, REAL.mw); gl.activeTexture(gl.TEXTURE0);
   imgOf(REAL.S).then(i => { gl.activeTexture(gl.TEXTURE0 + 3); gl.bindTexture(gl.TEXTURE_2D, REAL.mw); plainPix(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.activeTexture(gl.TEXTURE0); }).catch(() => {});
-  if (EMBED) return; const go = async () => { if (n !== REAL.n) return; try { REAL.mwB = await bigTex(4, 'sky/milkyway.webp', 4096, 2048, 13); REAL.on = true; } catch (e) { if (n !== REAL.n) return; console.warn('sky', e); }
+  if (EMBED) return; const go = async () => { if (n !== REAL.n) return; try { REAL.mwB = await bigTex(4, 'milkyway', 4096, 2048, 13, false, 8); REAL.on = true; } catch (e) { if (n !== REAL.n) return; console.warn('sky', e); }
     try { const st = await (await fetch('sky/stars.json')).json(); if (n !== REAL.n) return; REAL.stars = Uint8Array.from(atob(st), c => c.charCodeAt(0)); } catch (e) {}
-    try { REAL.moon = await bigTex(6, 'sky/moon.webp', 1536, 1408, 11); REAL.relief = await bigTex(7, 'sky/relief.webp', 1536, 2816, 4, true); REAL.mk = 0; REAL.moonOn = true; } catch (e) { if (n === REAL.n) console.warn('moon', e); } };
+    try { REAL.moon = await bigTex(6, 'moon', 1536, 1408, 11, false, 2); REAL.relief = await bigTex(7, 'relief', 1536, 2816, 4, true, 4); REAL.mk = 0; REAL.moonOn = true; } catch (e) { if (n === REAL.n) console.warn('moon', e); } };
   if (document.readyState === 'complete') setTimeout(go, 60); else addEventListener('load', () => setTimeout(go, 60)); }
 function realStep(dt) { if (REAL.on && REAL.hi < 1) REAL.hi = Math.min(1, REAL.hi + dt / 1.4); if (REAL.moonOn && REAL.mk < 1) REAL.mk = Math.min(1, REAL.mk + dt / .8); }
 
@@ -4575,7 +4580,7 @@ function chSay() {
   chFade = setTimeout(() => {
     if (!CH.on) return; const s = chName(), o = CH.step < 2 ? { t: 'Going back to the day you were born', d: CH.d.date, b: '' } : CH.sel ? chCard(CH.sel) : chStop(s);
     chT.textContent = o.t; chK.innerHTML = o.d ? `<em>${o.d}</em>` : o.k || ''; chK.hidden = !(o.k || o.d); chB.textContent = o.b; chX.hidden = !(CH.sel && !CH.sel.auto);
-    const tray = CH.step === 2 && s === 'planets' && (!CH.sel || CH.sel.t === 'planet' && !chTiny()); chHint(); chTray.hidden = !tray; for (const b of chTray.children) b.setAttribute('aria-pressed', !!(CH.sel && CH.sel.k === b.dataset.k));
+    const tray = CH.step === 2 && s === 'planets' && (!CH.sel || CH.sel.t === 'planet' && !chTiny() && (portrait || H >= 500)); chHint(); chTray.hidden = !tray; for (const b of chTray.children) b.setAttribute('aria-pressed', !!(CH.sel && CH.sel.k === b.dataset.k));
     $('#chMore').hidden = $('#chShare').hidden = $('#chNote').hidden = !o.btn; $('#chAdd').hidden = !(o.btn && !CH.d.H); $('#chAdd').textContent = BI.kind === 'exact' ? 'Add your birth town' : 'Add your birth time'; chEl.classList.toggle('ready', CH.step === 2);
     chFit(); { const w = $('#chWords'); if (o.btn && !CH.d.H && w.scrollHeight > w.clientHeight + 1) { $('#chMore').hidden = true; chFit(); } }   // three buttons don't fit a small phone: List is at the top too
     chEl.classList.remove('swap');
@@ -4698,7 +4703,8 @@ function chFill() {
 const chWhy = () => BI.kind === 'exact' ? 'To find your rising sign and houses, we need the town you were born in.' : 'To find your rising sign and houses, we need your birth time and town.';
 function chOpenSheet() { if (CH.step < 2) return; chStopPlay(); chFill(); chSheet.classList.add('on'); document.body.classList.add('chlist'); chSheet.inert = false; $('#chList').setAttribute('aria-expanded', 'true'); hush('tap', 0, .7); $('#chSheet .x').focus({ preventScroll: true }); }
 function chCloseSheet() { chSheet.classList.remove('on'); document.body.classList.remove('chlist'); chSheet.inert = true; $('#chList').setAttribute('aria-expanded', 'false'); }
-$('#chList').onclick = () => chSheet.classList.contains('on') ? chCloseSheet() : chOpenSheet(); $('#chMore').onclick = chOpenSheet; $('#chAdd').onclick = () => { openChForm(); if (!bday[3]) { cfN.checked = false; cfT.disabled = false; } };   // whoever comes this way has the time to add: the box is ready for it $('#chSheet .x').onclick = chCloseSheet;
+$('#chList').onclick = () => chSheet.classList.contains('on') ? chCloseSheet() : chOpenSheet(); $('#chMore').onclick = chOpenSheet; $('#chAdd').onclick = () => { openChForm(); if (!bday[3]) { cfN.checked = false; cfT.disabled = false; } };   // whoever comes this way has the time to add: the box is ready for it
+$('#chSheet .x').onclick = chCloseSheet;
 $('#chTabs').onclick = e => { const t = e.target.closest('button'); if (!t) return; chTab = t.dataset.t; hush('tap', 0, .5); chFill(); };
 $('#chRows').onclick = e => { if (e.target.closest('#chEdit')) return openChForm(); const r = e.target.closest('button.r'); if (!r || CH.step < 2) return; if (portrait) chCloseSheet(); const S = { t: r.dataset.t, k: r.dataset.t === 'planet' ? r.dataset.k : +r.dataset.k }; CH.p = CH.goal = CH.stops.length - 1; CH.sel = null; chPick(S); };
 
