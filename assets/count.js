@@ -44,9 +44,9 @@
   const ask = where => {
     if (box && box.isConnected || !(where instanceof Element) || (keep(ASKED) || '').split(' ').includes(app)) return;
     box = D.createElement('div'); box.className = 'dailies-ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Did you enjoy this?');
-    box.innerHTML = '<style>.dailies-ask{display:flex;align-items:center;gap:8px;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#fff;order:9;pointer-events:auto;min-height:44px}.dailies-ask button{all:unset;box-sizing:border-box;min-width:52px;height:44px;padding:0 14px;text-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(16,14,14,.72);color:#fff;cursor:pointer;touch-action:manipulation}.dailies-ask button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style><span>Did you enjoy this?</span><button type="button">Yes</button><button type="button">No</button>';
+    box.innerHTML = '<style>.dailies-ask{display:flex;align-items:center;gap:8px;font:500 14px/1.2 Inter,system-ui,sans-serif;color:#fff;order:9;pointer-events:auto;box-sizing:border-box;width:fit-content;max-width:100%;min-height:52px;padding:4px 4px 4px 17px;border-radius:26px;background:rgba(20,14,12,.86)}.dailies-ask button{all:unset;box-sizing:border-box;min-width:52px;height:44px;padding:0 14px;text-align:center;border-radius:22px;border:1px solid rgba(255,255,255,.42);color:#fff;cursor:pointer;touch-action:manipulation}.dailies-ask button:focus-visible{outline:2px solid #fff;outline-offset:2px}</style><span>Did you enjoy this?</span><button type="button">Yes</button><button type="button">No</button>';
     for (const e of ['pointerdown', 'pointerup', 'click']) box.addEventListener(e, x => x.stopPropagation());
-    box.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { send(i ? 'not-liked' : 'liked'); keep(ASKED, ((keep(ASKED) || '') + ' ' + app).trim()); box.innerHTML = '<span role="status">Thank you!</span>'; const g = box; setTimeout(() => { g.remove(); }, 1800); }; });
+    box.querySelectorAll('button').forEach((b, i) => { b.onclick = () => { send(i ? 'not-liked' : 'liked'); keep(ASKED, ((keep(ASKED) || '') + ' ' + app).trim()); box.innerHTML = '<span role="status" style="padding-right:13px">Thank you!</span>'; const g = box; setTimeout(() => { g.remove(); }, 1800); }; });
     where.append(box);
   };
   const hear = x => {
@@ -59,8 +59,8 @@
   const go = () => {
     send('open'); if (second) send('second');
     window.dailiesCount = { push: (...a) => { for (const x of a) try { hear(x); } catch (_) {} } }; window.dailiesCount.push(...said);
-    const touch = e => { if (!e.isTrusted) return; send('touch'); for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, touch, true); };
-    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, touch, { capture: true, passive: true });
+    const touch = e => { if (e && !e.isTrusted) return; send('touch'); for (const k of ['pointerdown', 'keydown', 'wheel']) removeEventListener(k, touch, true); };
+    for (const k of ['pointerdown', 'keydown', 'wheel']) addEventListener(k, touch, { capture: true, passive: true }); if (N.userActivation && N.userActivation.hasBeenActive) touch();          // touched before this file came
     addEventListener('error', e => { if (e.message && e.filename && e.filename.startsWith(L.origin) && !/ResizeObserver/.test(e.message)) send('broke-error'); });
     D.addEventListener('webglcontextlost', e => { if (!D.hidden && e.target.isConnected) send('broke-graphics'); }, true);
     let t = 0; const clock = setInterval(() => { if (ready) return clearInterval(clock); if (!D.hidden && ++t >= 10) { clearInterval(clock); send('broke-start'); } }, 1000);          // ten seconds of looking, not of a hidden tab
