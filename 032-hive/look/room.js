@@ -143,7 +143,8 @@ const sharp = { k: '', t: null, x: 0, ask: '' }; function sharpen(dt, L) {
 }
 function pump() { const t0 = performance.now(), ms = M.ready ? (st.quiet > .3 ? 7 : 3.5) : 14; let n = !M.ready ? 99 : st.quiet > .3 ? 6 : 2; while (line.length && n-- > 0 && performance.now() - t0 < ms) { let b = 0, m = 1e9; if (M.ready) for (let i = 0; i < line.length; i++) { const r = line[i][3] ? line[i][3]() : 20; if (r < m) { m = r; b = i; } } line.splice(b, 1)[0][0](); } }
 // ── the comb, and whoever stands on it
-const MB = 1048576, ROOM = { bee: 120 * MB, comb: 60 * MB }, BEES = ['worker', 'queen', 'drone']; let comb = null, bee = null, J = { places: {}, cards: {}, parts: {}, shows: {}, go: {} };
+// an iPhone keeps 100 MB of her instead of 120: its pictures arrive so fast now that she's just as sharp in a spin (counted in Safari, December 30), and it has the least memory
+const MB = 1048576, ROOM = { bee: ('GestureEvent' in window && Math.min(screen.width, screen.height) < 600 ? 100 : 120) * MB, comb: 60 * MB }, BEES = ['worker', 'queen', 'drone']; let comb = null, bee = null, J = { places: {}, cards: {}, parts: {}, shows: {}, go: {} };
 async function open(dir, name, room, l) { const [L, shape] = await Promise.all([get(dir + 'list.json', 'json'), get(dir + 'shape.bin', 'arrayBuffer').then(b => T.shape(b))]); const s = { name, L, shape, pics: new Pics(dir, L.pictures, name, room), l }; if (L.small) { s.pics.small = new Pics(dir, L.small, name + 's', 1e9); } if (l === 'c') { s.sets = { n: s.pics }; if (wide() && L.wide && !LIGHT) s.pics = wideSet(s); s.is = s.pics === s.sets.n ? 'n' : 'w'; lay(s); } return s; }
 // the comb has a second set, wider to the sides, for wide screens only. A turned tablet changes over once the other set is there
 const LIGHT = new URLSearchParams(location.search).get('light') === '1';          // ?light=1, for a small frame on another page: never the wide comb, however wide the window is
