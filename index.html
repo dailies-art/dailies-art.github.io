@@ -842,7 +842,7 @@ if (progress.any) {
 // today's pick: a different work each day, the same for everyone that day (New Life is for adults, so not on the front wall)
 const pickable = PIECES.filter(p => p.slug !== '022-new-life');
 const dayNo = Math.floor(D(todayKey).getTime() / 864e5);
-const today = pickable[((dayNo * 7) % pickable.length + pickable.length) % pickable.length];
+const today = pickable[(dayNo * (pickable.length % 7 ? 7 : 11)) % pickable.length];          // 7 further each day, or 11 when 7 would keep landing on the same few (21, 28, 35 apps)
 window.__today = today.slug; $('#fl-today').innerHTML = `<a href="${today.slug}/">Today’s pick: ${esc(today.title)}</a>`;
 const roomOf = p => p.apart ? 'The human body' : p.room === 'body' ? `Lesson ${COURSE.indexOf(p.slug) + 1} of ${COURSE.length} on the human body` : p.room === 'wild' ? 'Nature' : 'Stars, music & games';
 const firstSentences = (t, max) => { const ss = t.split(/(?<=[.!?])\s+/); let o = ''; for (const s of ss) { if (o && (o + ' ' + s).length > max) break; o = o ? o + ' ' + s : s; } return o; };
