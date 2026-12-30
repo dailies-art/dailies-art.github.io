@@ -1965,7 +1965,7 @@ const imgOf = src => new Promise((ok, no) => { const i = new Image(); i.onload =
 const tick_ = () => new Promise(r => requestAnimationFrame(r));
 // The big pictures lie in strips of 4 MB (cut with strips.sh, beside src/): each is unpacked, handed to the graphics chip and let go before the next, so a phone never holds a whole one twice, and nothing stumbles
 async function bigTex(unit, file, w, h, mips, one, k) { const n0 = REAL.n, o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }, on = () => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); }; let t = null, im = null; const still = () => { if (n0 !== REAL.n) throw 'the graphics were set up again'; };
-  try { const B = await Promise.all(Array.from({ length: k }, (_, i) => fetch(`sky/${file}-${i}.webp`).then(r => r.ok ? r.blob() : Promise.reject(r.status))));
+  try { const get = i => fetch(`sky/${file}-${i}.webp`).then(r => r.ok ? r.blob() : Promise.reject(r.status)), B = await Promise.all(Array.from({ length: k }, (_, i) => get(i).catch(() => new Promise(r => setTimeout(r, 600)).then(() => get(i)))));   // a strip lost on the way gets a second try
     for (let i = 0; i < k; i++) { try { im = await createImageBitmap(B[i], o); } catch (e) { im = await imgOf(`sky/${file}-${i}.webp`); if (im.decode) await im.decode(); }
       B[i] = null; await tick_(); still(); if (!t) t = realTex(unit, w, h, mips, one ? gl.R8 : gl.RGBA8); on(); plainPix(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i * h / k, one ? gl.RED : gl.RGBA, gl.UNSIGNED_BYTE, im); gl.activeTexture(gl.TEXTURE0); if (im.close) im.close(); im = null; }
     if (mips > 1) { await tick_(); still(); on(); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0); } return t;
