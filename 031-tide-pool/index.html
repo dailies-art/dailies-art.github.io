@@ -3361,7 +3361,7 @@ const conG = n => { const c = SH.st.con.find(x => x[0] === n); return c ? c[2] :
 // the range from high to low the gauge's two biggest waves give at a Moon angle φ from the Sun: M2 and S2 add at new and full Moon, and part at the quarters
 const rangeAt = phi => 2 * Math.sqrt(Math.max(0, conAmp('M2') ** 2 + conAmp('S2') ** 2 + 2 * conAmp('M2') * conAmp('S2') * Math.cos(2 * phi)));
 const tideAge = () => wrapA((conG('S2') - conG('M2')) * Math.PI / 180) * 180 / Math.PI / (30 - 28.9841042);   // hours spring tides come after new and full Moon here
-function skyGeo() { const g = LG(), R = Math.min(W * .98, g.h - 70), RE = R * .215, RM = RE * .273; return { ...g, cy: g.top + (g.h - 70) / 2 + 8, RE, RO: Math.min(R * .5 - RM - 4, W / 2 - RM - 10), RM }; }
+function skyGeo() { const g = LG(), hh = g.h - 88, R = Math.min(W * .98, hh),   /* 88: under the Moon's path there is always a line free for its label, above the gauge's */ RE = R * .215, RM = RE * .273; return { ...g, cy: g.top + hh / 2 + 8, RE, RO: Math.min(R * .5 - RM - 4, W / 2 - RM - 10), RM }; }
 let EARTH = null, MOONS = null;
 function sphereSprite(R, kind) {
   const k = Math.max(8, Math.round(R * DPR)), c = mk(k * 2 + 2, k * 2 + 2), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = im.data;
@@ -3414,14 +3414,14 @@ function drawSpace() {
   // the Moon, lit from the right as the Earth is
   if (z > .15) { const mx = cx + Math.cos(SKY.ma) * G.RO, my = cy - Math.sin(SKY.ma) * G.RO; if (!MOONS || MOONS.R !== Math.round(G.RM)) { MOONS = sphereSprite(G.RM, 'moon'); MOONS.R = Math.round(G.RM); }
     g.save(); g.globalAlpha *= smst(.15, .7, z); g.drawImage(MOONS.c, mx - G.RM - 1, my - G.RM - 1, G.RM * 2 + 2, G.RM * 2 + 2); sunLight(g, mx, my, G.RM);
-    lbl(g, `THE MOON · ${phaseName((SKY.ma / TAU % 1 + 1) % 1).toUpperCase()}`, cx, cy + G.RO + G.RM + 20, 'center', .85); g.restore(); }
+    lbl(g, `THE MOON · ${phaseName((SKY.ma / TAU % 1 + 1) % 1).toUpperCase()}`, cx, cy + G.RO + G.RM + 15, 'center', .85); g.restore(); }
   if (z > .6) { lbl(g, 'SEEN FROM ABOVE THE NORTH POLE · NOT TO SCALE', 14, G.top + 4, 'left', .55, 10); lbl(g, 'THE SEA’S BULGES DRAWN ABOUT A MILLION TIMES TALLER', 14, G.top + 18, 'left', .55, 10); }
   // the gauge: this shore's range from high to low at this Moon, from its two biggest waves
   if (z > .6 && !CLEAN) { const lo = rangeAt(Math.PI / 2), hi = rangeAt(0), r = rangeAt(SKY.ma), x0 = 18, x1 = W - 18, y = G.bot - 30, k = hi > lo ? (r - lo) / (hi - lo) : 1;
     serif(g, `${SH.n}: ${ht(r)} from high to low`, x0, y - 14, 18);
     g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x0, y - 3, x1 - x0, 6); const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#5f8fb0'); gr.addColorStop(1, '#ffd88a'); g.fillStyle = gr; g.fillRect(x0, y - 3, (x1 - x0) * k, 6);
     g.fillStyle = '#fff'; g.beginPath(); g.arc(x0 + (x1 - x0) * k, y, 6, 0, TAU); g.fill();
-    lbl(g, `NEAP ${lo.toFixed(2)} M`, x0, y + 18, 'left', .7, 10); lbl(g, `SPRING ${hi.toFixed(2)} M`, x1, y + 18, 'right', .7, 10); lbl(g, 'M2 + S2 AT THE GAUGE', (x0 + x1) / 2, y + 18, 'center', .5, 10); }
+    const c = 'rgba(238,244,240,.8)'; serif(g, `Smallest ${ht(lo)}`, x0, y + 19, 13, 'left', c); serif(g, `Biggest ${ht(hi)}`, x1, y + 19, 13, 'right', c); if (W > 480) lbl(g, 'M2 + S2 AT THE GAUGE', (x0 + x1) / 2, y + 18, 'center', .5, 10); }
 }
 function moonScr() { const G = skyGeo(); return { x: G.cx + Math.cos(SKY.ma) * G.RO, y: G.cy - Math.sin(SKY.ma) * G.RO, r: G.RM * 2.2 + 14 }; }
 function moonTurn(d) { SKY.ma = (SKY.ma + d) % TAU; if (SKY.ma < 0) SKY.ma += TAU; SKY.turned += Math.abs(d); }
@@ -3695,7 +3695,22 @@ function ftEnter() { const X = LAB.test; FX.m = 0; FX.run = 0; FX.hist = [[fracs
 function testTick(dt) { const X = LAB.test; if (!X) return; if (FX.run === 1) { const d = X.mo / 22; FX.m = Math.min(X.mo, FX.m + dt * d); const n = FX.hist[0].length; if (FX.m / X.mo * 60 > n) { FX.hist[0].push(fracs('A', FX.m)); FX.hist[1].push(fracs('B', FX.m)); }
   if ((FX.m | 0) !== (FX.mi | 0)) { feel('soft'); if (audio.on) houseTick(audio.A, audio.m, 0, .6); } FX.mi = FX.m; if (FX.m >= X.mo) { FX.run = 2; } }
   for (const M of FX.mob) { M.a += (Math.random() - .5) * dt * 2; M.u = clamp(M.u + Math.cos(M.a) * dt * .02, .08, .92); M.v = clamp(M.v + Math.sin(M.a) * dt * .02, .08, .92); if (M.u <= .08 || M.u >= .92 || M.v <= .08 || M.v >= .92) M.a += Math.PI * .7; } }
-function testGeo() { const g = LG(), port = W < g.h * 1.1, gap = 14, pw = Math.min((W - gap * 3) / 2, g.h - 150, 300), x0 = (W - pw * 2 - gap) / 2; return { ...g, pw, gap, x0, y0: g.top + 44, ch: clamp(g.h - pw - 150, 50, 140) }; }
+function testGeo() {
+  const g = LG(), gap = 14, X = LAB.test; let pw = Math.min((W - gap * 3) / 2, g.h - 150, 300), ch = clamp(g.h - pw - 150, 50, 140);
+  // the key fits on one line, a little tighter on a narrow phone, or wraps; it and the line under it stay above the answers
+  if (!chipsEl.hidden && LAB.view === 'test') { const t = chipsEl.getBoundingClientRect().top; if (t > 0) FX.top = { t, W, H }; }
+  const key = X ? testKey(X) : { rows: 1 }, end = Math.min(g.bot - 22, FX.top && FX.top.W === W && FX.top.H === H ? FX.top.t - 12 : 1e9), fix = 44 + 16 + 12 + 36 + 20 + (key.rows - 1) * 16, room = end - g.top - fix;
+  if (pw + ch > room) { ch = clamp(room - pw, 36, 140); pw = Math.max(90, Math.min(pw, room - ch)); }
+  return { ...g, pw, gap, x0: (W - pw * 2 - gap) / 2, y0: g.top + 44, ch, key };
+}
+let TKEY = null;
+function testKey(X) {
+  if (TKEY && TKEY.X === X && TKEY.W === W) return TKEY; const g = ctx, x0 = 15, x1 = W - 12; let sz = 11, sp = 26, w; g.save();
+  const wide = () => { g.font = `400 ${sz}px Inter, system-ui, sans-serif`; w = X.sp.map(s => g.measureText(SPN[s]).width); return w.reduce((a, b) => a + b + sp, 0) - sp + 13 <= x1 - x0; };
+  if (!wide()) { sp = 21; if (!wide()) { sz = 10.5; sp = 20; if (!wide()) { sz = 11; sp = 26; wide(); } } }
+  let x = 0, row = 0; const at = w.map(q => { if (x && x + 13 + q > x1 - x0) { x = 0; row++; } const p = [x, row]; x += q + sp; return p; });
+  g.restore(); return TKEY = { X, W, sz, at, rows: row + 1, w: Math.max(...at.map((p, i) => p[0] + 13 + w[i])) };
+}
 const PLOTBG = {};
 function plotBg(sz, p) { const k = SH.id + sz + p; if (PLOTBG[k]) return PLOTBG[k]; const C = ROCK[SH.id] || ROCK.neah, s = Math.round(sz * DPR), c = mk(s, s), g = c.getContext('2d'), im = g.createImageData(s, s), D = im.data, b1 = hex(C.base), b2 = hex(C.b2);
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const n = fbm(x / s * 5 + p * 9, y / s * 5, 4), f = fbm(x / s * 22, y / s * 22 + p, 2), col = shade(mixc(b1, b2, n), (f - .5) * .5), o = (y * s + x) * 4; D[o] = col[0]; D[o + 1] = col[1]; D[o + 2] = col[2]; D[o + 3] = 255; }
@@ -3734,10 +3749,11 @@ function drawTest() {
     if (X.kinds) { const k = Math.round(curveAt(X.kinds[p], FX.m)); serif(g, `${k} kinds on the rock`, px, cy0 + ch + 18, 14); } }
   }
   // the key and the clock
-  const ky = G.y0 + 16 + G.pw + 12 + G.ch + (X.kinds ? 36 : 18); let kx = G.x0; g.font = '400 11px Inter, system-ui, sans-serif';
-  for (const s of X.sp) { g.fillStyle = SPC[s]; g.fillRect(kx, ky - 8, 9, 9); g.fillStyle = 'rgba(238,244,240,.8)'; g.fillText(SPN[s], kx + 13, ky); kx += g.measureText(SPN[s]).width + 26; }
+  const ky = G.y0 + 16 + G.pw + 12 + G.ch + (X.kinds ? 36 : 18); const K = G.key, kx = Math.min(G.x0, Math.max(15, W - 12 - K.w));   // under the pictures where it fits
+  g.font = `400 ${K.sz}px Inter, system-ui, sans-serif`;
+  X.sp.forEach((s, i) => { const x = kx + K.at[i][0], y = ky + K.at[i][1] * 16; g.fillStyle = SPC[s]; g.fillRect(x, y - 8, 9, 9); g.fillStyle = 'rgba(238,244,240,.8)'; g.fillText(SPN[s], x + 13, y); });
   serif(g, `${X.unit === 'months' ? 'Month' : ''} ${Math.floor(FX.m)} of ${X.mo}`, W - 16, G.top + 10, 18, 'right');
-  lbl(g, 'START AND END AS FOUND · CURVES BETWEEN: ESTIMATE', G.x0, ky + 20, 'left', .55, 9.5);
+  lbl(g, 'START AND END AS FOUND · CURVES BETWEEN: ESTIMATE', kx, ky + 20 + (K.rows - 1) * 16, 'left', .55, 9.5);
 }
 function noteTest() { const X = LAB.test; if (FX.noted) return; FX.noted = 1; J.lab.note.unshift({ k: LAB.key, g: FX.guess, ok: FX.guess === X.ans, t: Date.now(), s: SH.id }); J.lab.note.length = Math.min(J.lab.note.length, 60); saveJ(); goalCheck(); }
 
