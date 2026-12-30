@@ -220,7 +220,7 @@ const G = {}, GN = () => nst() ? WK.length : N, gn = k => nst() ? 'y' + String(k
 async function feed() {
   if (busy || dead || PART === 'buzz') return; busy = 1; try { for (;;) { const N = GN(), on = ['grow', 'ripe', 'fell', 'warm', 'in', 'weeks', 'born'].includes(S.at), c = clamp(Math.round(S.s * (N - 1)), 0, N - 1), w = S.at === 'fell' || S.at === 'warm' ? 1 : 3, dir = Math.sign(S.want - S.s) || 1, L = []; if (on) for (let r = 0; r <= w; r++) for (const k of r ? [c + r * dir, c - r * dir] : [c]) if (k >= 0 && k < N) L.push(k);
     for (const k in G) if (!on || Math.abs(k - c) > w + 1) { free(G[k]); delete G[k]; }
-    const k = L.find(k => !G[k]); if (k === undefined) break; const nm = gn(k), i = await moving(nm); if (nm !== gn(k)) { back2(i); continue; } if (!G[k] && !gl.isContextLost()) G[k] = put(i); back2(i); } } catch (e) { if (S.at === 'grow' || S.at === 'weeks') lost(); } busy = 0;
+    const k = L.find(k => !G[k]); if (k === undefined || dead) break; const nm = gn(k), i = await moving(nm); if (nm !== gn(k)) { back2(i); continue; } if (!G[k] && !gl.isContextLost()) G[k] = put(i); back2(i); } } catch (e) { if (S.at === 'grow' || S.at === 'weeks') lost(); } busy = 0;
 }
 const near = x => { let a = -1, b = -1; for (let k = Math.floor(x); k >= 0; k--) if (G[k]) { a = k; break; } for (let k = Math.floor(x) + 1; k < GN(); k++) if (G[k]) { b = k; break; } return [a, b]; };
 // the camera steps back while the tomato grows (grow.py): each picture laid where it belongs at this moment
