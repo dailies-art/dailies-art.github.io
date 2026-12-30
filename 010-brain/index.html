@@ -41,7 +41,7 @@ body.clean .ui{opacity:0!important;pointer-events:none!important}
 #title .hint{margin-top:16px;display:inline-flex;gap:10px;align-items:center;font-size:13px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:none;max-width:100%}
 #title .hint i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--warm);box-shadow:0 0 12px var(--warm);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-body.started #title{opacity:0;transform:translateY(12px)}
+body.started #title{opacity:0;transform:translateY(12px);visibility:hidden;transition:opacity 1.8s ease,transform 1.8s ease,visibility 0s 1.8s}
 #title::before{content:'';position:absolute;z-index:-1;left:-18vw;right:-18vw;top:-12vh;bottom:-10vh;background:radial-gradient(closest-side,rgba(7,6,13,.7),rgba(7,6,13,.42) 58%,rgba(7,6,13,0));pointer-events:none}
 @media (max-width:600px){#title{top:calc(max(18px,env(safe-area-inset-top)) + 74px);left:22px}#title h1{font-size:72px}#title .dater{font-size:13px}#title p{font-size:14.5px;max-width:32ch;line-height:1.5;color:#f6f2e2;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.7)}#title .hint{margin-top:24px}}
 /* toast */
@@ -111,7 +111,7 @@ body:not(.started) #say{opacity:0}body.started #title{transition-duration:.6s}bo
 #say b{color:#ffd88a;font-weight:500}#say.off{opacity:0}#say{max-width:min(350px,calc(100vw - 128px))}
 #say.fresh p,#say.fresh h2{animation:fresh .7s ease both}@keyframes fresh{from{opacity:0;transform:translateY(5px)}}
 #places svg{width:26px;height:26px;fill:none;stroke:#ffd9b8;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:0 6px}#places i svg{fill:#ffd88a;stroke:none;width:16px;height:16px}#places button{min-height:52px}
-#mark{position:fixed;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:2px solid #8fe0ee;z-index:2;pointer-events:none;opacity:0;transform:translate(var(--x,0),var(--y,0))}#mark.on{animation:mark .9s ease-out}@keyframes mark{0%{opacity:1;transform:translate(var(--x,0),var(--y,0)) scale(.35)}100%{opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(1.3)}}
+#mark{position:fixed;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:2px solid #8fe0ee;z-index:2;pointer-events:none;opacity:0;visibility:hidden;transform:translate(var(--x,0),var(--y,0))}#mark.on{animation:mark .9s ease-out}@keyframes mark{0%{visibility:visible;opacity:1;transform:translate(var(--x,0),var(--y,0)) scale(.35)}100%{opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(1.3)}}
 #dot{position:fixed;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;z-index:2;pointer-events:none;display:none;border:2px solid #ffe7b8;background:radial-gradient(closest-side,rgba(255,226,160,.6),rgba(255,226,160,.1));box-shadow:0 0 18px rgba(255,206,120,.6)}#dot.on{display:block}body.clean #dot,body.clean #end,body.clean #goal{display:none}#end,#goal{position:fixed;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;z-index:2;pointer-events:none;display:none;border:2px solid #ffb04a;box-shadow:0 0 16px rgba(255,160,60,.7)}#end.on,#goal.on{display:block}#goal{border-style:dashed;border-width:3px;left:-23px;top:-23px;width:46px;height:46px;border-color:#fff1d6;box-shadow:0 0 0 2px rgba(16,10,26,.55),inset 0 0 0 2px rgba(16,10,26,.45),0 0 14px rgba(0,0,0,.45)}
 #bTap[hidden]{display:none}#bTap b{font:400 40px/1 var(--serif)}#bTap span{font-size:13px}#bTap.hit{animation:hit .45s ease}@keyframes hit{0%{transform:scale(.9);box-shadow:0 0 0 0 rgba(255,120,90,.7)}100%{transform:none;box-shadow:0 0 0 34px rgba(255,120,90,0)}}
 #dim{position:fixed;inset:0;background:#07060d;opacity:calc(var(--dim,0)*.42);pointer-events:none;z-index:1}
@@ -965,7 +965,7 @@ function initAudio() {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const A = audio.A = new AC(), comp = A.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .012; comp.release.value = .35;
   audio.m = A.createGain(); audio.m.gain.value = 1.7; const soft = A.createBiquadFilter(); soft.type = 'highshelf'; soft.frequency.value = 3000; soft.gain.value = -7; audio.m.connect(soft); soft.connect(comp); comp.connect(A.destination);
-  try { audio.dest = A.createMediaStreamDestination(); comp.connect(audio.dest); } catch (e) {}
+  audio.comp = comp;          // clips take the sound from here (startRec)
   const len = A.sampleRate * 3, mk = () => A.createBuffer(1, len, A.sampleRate);
   audio.nb = mk(); audio.pink = mk(); audio.brown = mk();
   { const w = audio.nb.getChannelData(0), p = audio.pink.getChannelData(0), b = audio.brown.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0, br = 0;
@@ -981,7 +981,8 @@ function initAudio() {
   setInterval(schedule, 50);
   return true;
 }
-const snd = () => audio.on && audio.A;
+// while the sound isn't running (an iPhone holds it back until a tap, or during a call) no sounds are made: they would pile up unplayed, 28 MB in the scene at the gap, and then all come at once. The first second and a half may wait for it to start
+const snd = () => { if (!audio.on || !audio.A) return false; if (audio.A.state === 'running') { audio.late = 0; return true; } const n = performance.now(); return n - (audio.late = audio.late || n) < 1500; };
 function src(buf, loop = true) { const s = audio.A.createBufferSource(); s.buffer = buf; s.loop = loop; return s; }
 const biq = (t, f, g, q) => { const b = audio.A.createBiquadFilter(); b.type = t; b.frequency.value = f; b.gain.value = g; if (q) b.Q.value = q; return b; };
 // for heights from -45 to 45 degrees in steps of 15, rounded as Safari does: the two places where the outer ear takes away or adds (Hz, dB, width)
@@ -1022,14 +1023,15 @@ function startBeds() {                                              // what neve
   B.hum = hum([[65.4, .10], [98.2, .075], [131, .05], [196.6, .022]]);          // millions of cells in step: one deep, round note
   B.sp = hum([[1, .020], [1.5, .009], [2.005, .005]], .35); B.rise = hum([[1, .026], [1.498, .015], [2.01, .007]], .4);          // a spark on its way, and a chemical spreading: soft notes that rise a little
 }
-const tune = (h, f, t, tc) => h.o.forEach(([o, r]) => o.frequency.setTargetAtTime(f * r, t, tc));
+const AIMED = new Map(), aim = (p, v, t, tc) => { if (Math.abs((AIMED.get(p) ?? 1e9) - v) < 1e-6) return; AIMED.set(p, v); p.setTargetAtTime(v, t, tc); };          // on its way there already: nothing to say again
+const tune = (h, f, t, tc) => h.o.forEach(([o, r]) => aim(o.frequency, f * r, t, tc));
 function bedLevels() {
-  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on && !document.hidden ? 1 : 0, lvl = (b, v, tc = .5) => b.out.gain.setTargetAtTime(v * k, t, tc);
+  const A = audio.A; if (!A) return; const t = A.currentTime, B = audio.beds, k = audio.on && !document.hidden ? 1 : 0, lvl = (b, v, tc = .5) => aim(b.out.gain, v * k, t, tc);
   lvl(B.skin, 0, .08);
   if (k && HBEAT.on && t > (audio.hb || 0)) { audio.hb = t + (night > .5 ? 60 / 50 : 60 / 62); CALL.heart(near(-.12, -.6, -.5, .1), t + .03, night > .5 ? .3 : .37); }          // the heartbeat, when it is chosen in the Menu: it slows down in sleep, as yours does
-  lvl(B.sp, 0, .14); for (const b of [B.skin, B.sp]) if (b.pn) b.pn.pan.setTargetAtTime(clamp(audio.px || 0, -.8, .8), t, .06);
+  lvl(B.sp, 0, .14); for (const b of [B.skin, B.sp]) if (b.pn) aim(b.pn.pan, clamp(audio.px || 0, -.8, .8), t, .06);
   const r = clamp(riseV, 0, 1); lvl(B.rise, r, .4); tune(B.rise, clamp(riseF * .3, 110, 260) * (.92 + .14 * r), t, .3);
-  let w = 0, x = 0; for (const q of WAVES) { w = Math.max(w, q.a); x = clamp((q.y + 80) / 90, -1, 1); } lvl(B.hum, w * .4, .22); if (B.hum.pn) B.hum.pn.pan.setTargetAtTime(x * .5, t, .25); if (k && w > .12) if (Math.random() < w * .6) sfx.grain(clamp(x * .8 + Math.random() * .5 - .25, -1, 1), 0, 1300 - 350 * x + Math.random() * 900, .012 + .03 * w * Math.random());          // a slow wave: a deep hum, and a sweep of tiny ticks that travels with it
+  let w = 0, x = 0; for (const q of WAVES) { w = Math.max(w, q.a); x = clamp((q.y + 80) / 90, -1, 1); } lvl(B.hum, w * .4, .22); if (B.hum.pn) aim(B.hum.pn.pan, x * .5, t, .25); if (k && w > .12) if (Math.random() < w * .6) sfx.grain(clamp(x * .8 + Math.random() * .5 - .25, -1, 1), 0, 1300 - 350 * x + Math.random() * 900, .012 + .03 * w * Math.random());          // a slow wave: a deep hum, and a sweep of tiny ticks that travels with it
   /* no ticks on a timer: the surface's flicker is seen, not heard. Sound comes with touch, and with one-off moments */
 }
 const CALL = {
@@ -1063,7 +1065,7 @@ const sfx = {
 };
 function schedule() { if (snd() && !paused) bedLevels(); }
 function toggleSound(on, msg) {
-  if (on && !audio.A && !initAudio()) return; audio.on = on; if (audio.A) on ? audio.A.resume() : audio.A.suspend();
+  if (on && !audio.A && !initAudio()) return; audio.on = on; audio.late = 0; if (audio.A) on ? audio.A.resume() : audio.A.suspend();
   try { localStorage.setItem('dailies-sound', on ? 'on' : 'off'); } catch (e) {}
   soundPref = on; bedLevels(); $('#bSound').setAttribute('aria-pressed', on); $('#bSound .x').style.display = on ? 'none' : ''; $('#bSound .w').style.display = on ? '' : 'none'; if (msg !== false) toastMsg(on ? 'Sound on · best with headphones' : 'Sound off');
 }
@@ -1735,7 +1737,7 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
 function startRec() {
-  if (rec) return stopRec(); if (!window.MediaRecorder || !canvas.captureStream) { toastMsg('Recording isn’t supported in this browser'); return; } const stream = (RIDE.on ? RIDE.cv : canvas).captureStream(30); if (audio.on && audio.dest) audio.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  if (rec) return stopRec(); if (!window.MediaRecorder || !canvas.captureStream) { toastMsg('Recording isn’t supported in this browser'); return; } const stream = (RIDE.on ? RIDE.cv : canvas).captureStream(30); if (audio.on && audio.A && !audio.dest) try { audio.dest = audio.A.createMediaStreamDestination(); audio.comp.connect(audio.dest); } catch (e) {} if (audio.on && audio.dest) audio.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
   const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9', 'video/webm'], mime = types.find(t => MediaRecorder.isTypeSupported(t)); if (!mime) { toastMsg('Recording isn’t supported in this browser'); return; } const chunks = [], mr = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 14e6 }); mr.ondataavailable = e => e.data.size && chunks.push(e.data);
   mr.onstop = () => { download(new Blob(chunks, { type: mime.split(';')[0] }), `dailies-010-brain-${stamp()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`); toastMsg('Clip saved'); }; mr.start(250); rec = { mr, t: 0, dur: 15 }; $('#bRec').classList.add('on'); $('#bRec').setAttribute('aria-pressed', 'true'); toastMsg('<span class="dot"></span>Recording 15 seconds'); }
 function stopRec() { if (!rec) return; rec.mr.stop(); rec = null; $('#bRec').classList.remove('on'); $('#bRec').setAttribute('aria-pressed', 'false'); }
@@ -1772,7 +1774,7 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) retur
 addEventListener('keyup', e => { if (e.key === ' ') KSP = false; }); addEventListener('blur', () => { KSP = false; });
 let soundPref = (() => { try { return localStorage.getItem('dailies-sound') !== 'off'; } catch (e) { return true; } })();
 // a phone can stop the sound by itself (a call, Siri, the lock screen, another app): the next touch brings it back
-for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') A.resume().catch(() => {}); }, true);
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, () => { const A = audio.A; if (A && audio.on && A.state !== 'running') { audio.late = 0; A.resume().catch(() => {}); } }, true);
 const soundStartEvents = ['pointerup', 'touchend', 'click', 'keydown'];
 function soundFirstGesture(e) { if (EMBED) return; if (e.target && e.target.closest && e.target.closest('#bSound')) return; for (const ev of soundStartEvents) removeEventListener(ev, soundFirstGesture, true); if (soundPref && !audio.on) toggleSound(true, false); }
 for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true);
