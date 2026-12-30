@@ -3,13 +3,13 @@
 // SITE is the counter's address. While it's empty, nothing is ever sent.
 // A page says what happened by putting a fixed word in a list, and never needs this file to be there:
 //     (window.dailiesCount ||= []).push('step-1')
-// ready: the first picture is drawn · step-1 to step-9: this far · end: finished · watch: "Just watch" was pressed
+// touch: touched inside a page of its own that lies over this one (Hive) · ready: the first picture is drawn · step-1 to step-9: this far · end: finished · watch: "Just watch" was pressed
 // ['end', box]: finished, and "Did you enjoy this?" may stand in that box · away: the end screen is left, so the question goes
 // Any other word is thrown away, so nothing a visitor types, draws, plays or picks can get in.
 // By itself it adds: opened, second (came here from another app of ours), first touch, and broke (an error, lost graphics, or no first picture within 10 seconds).
 (() => {
   'use strict';
-  const SITE = '', HOSTS = ['dailies-art.github.io'];
+  const SITE = 'https://dailies-art.goatcounter.com/count', HOSTS = ['dailies-art.github.io'];
   const N = navigator, L = location, D = document, KEY = 'dailies.count', ASKED = 'dailies.count.asked';
   const ADDRESS = (() => { try { return new URL(performance.getEntriesByType('navigation')[0].name); } catch (_) { return new URL(L.href); } })();          // as it was opened: a page may have tidied it since
   const keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : (localStorage.setItem(k, v), v); } catch (_) { return null; } };
@@ -52,6 +52,7 @@
   const hear = x => {
     const [w, where] = Array.isArray(x) ? x : [x];
     if (w === 'ready') ready = true;
+    else if (w === 'touch') send(w);
     else if (w === 'away') { if (box) box.remove(); box = null; }
     else if (/^(step-[1-9]|end|watch)$/.test(w)) { send(w); if (w === 'end' && where) ask(where); }
   };
