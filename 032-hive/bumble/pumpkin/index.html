@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1006">
+<title>Hive: a pumpkin and a bee</title>
+<link rel="stylesheet" href="../../flight/fonts/fonts.css">
+<style>
+:root{--ink:#f7f0dd;--mute:rgba(247,240,221,.78);--gold:#f2b544;--line:rgba(247,240,221,.26);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC',Georgia,serif;--sans:Inter,system-ui,sans-serif;--sb:max(16px,env(safe-area-inset-bottom));--st:max(16px,env(safe-area-inset-top))}
+*{box-sizing:border-box}html,body{touch-action:none;margin:0;height:100%;background:#0b1006;color:var(--ink);font:400 16px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .5s}body.on canvas{opacity:1}
+body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:330px;pointer-events:none;background:linear-gradient(transparent,rgba(9,14,5,.72) 48%,rgba(9,14,5,.94))}
+button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}button:focus-visible,#knob:focus-visible{outline:2px solid var(--gold);outline-offset:3px}[hidden]{display:none!important}
+#back{position:fixed;z-index:3;top:var(--st);left:max(16px,env(safe-area-inset-left));min-height:46px;padding:0 17px 0 13px;display:flex;align-items:center;gap:7px;border-radius:999px;background:rgba(16,22,9,.66);border:1px solid var(--line);font-size:15px}#back svg,.mn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#foot{position:fixed;z-index:2;left:max(18px,env(safe-area-inset-left));right:max(18px,env(safe-area-inset-right));bottom:var(--sb);max-width:560px;margin:auto}
+#words{padding-right:0;min-height:104px;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:16px;transition:opacity .3s}#words.off{opacity:0}
+#words .k{font:400 13px/1.2 var(--fell);letter-spacing:.14em;color:#f6cf86;margin-bottom:5px}#words h1{font:400 34px/1.04 var(--serif);margin:0;text-wrap:balance;text-shadow:0 1px 10px rgba(9,14,5,.8)}#words p{margin:7px 0 0;color:rgba(247,240,221,.95);text-shadow:0 1px 8px rgba(9,14,5,.9);text-wrap:pretty}
+#row{display:flex;gap:10px;align-items:center;min-height:62px}#row>.sp{flex:1}
+.go{min-height:58px;padding:0 24px;border-radius:999px;background:var(--gold);color:#2a1806;font:600 17px/1.15 var(--sans);display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}.go.soft{background:rgba(247,240,221,.12);border:1px solid var(--line);color:var(--ink);font-weight:500}
+#hold{position:relative;flex:1;overflow:hidden;touch-action:none;background:rgba(242,181,68,.30);border:1.5px solid var(--gold);color:#fff8e6;isolation:isolate;transition:transform .12s}#hold{padding:0 12px}#skip,#again{padding:0 18px}@media(max-width:401px){#next:not([hidden])+#skip+#again:not([hidden]){padding:0 13px}#next:not([hidden]):has(+#skip+#again:not([hidden])){padding:0 16px}#again:not([hidden])+.sp{display:none}#row>.go{font-size:16px;white-space:nowrap}}#hold i{position:absolute;inset:0;background:var(--gold);transform-origin:0 50%;transform:scaleX(0);z-index:-1}#hold.in{transform:scale(.97)}#hold.dark{color:#2a1806}#hold:not(.in):not(.dark){animation:glow 1.9s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 7px rgba(242,181,68,.20),0 0 26px rgba(242,181,68,.45)}}
+#slide{position:relative;flex:1;height:62px;touch-action:none;cursor:grab}#slide .t{position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;border-radius:9px;background:rgba(247,240,221,.20);border:1px solid var(--line);overflow:hidden}#slide .t i{position:absolute;inset:0;background:linear-gradient(90deg,#f2c94a,#8fae33 32%,#7da42c 58%,#e8842c 78%,#d93a1e);transform-origin:0 50%;clip-path:inset(0 100% 0 0)}
+#knob{position:absolute;top:50%;left:0;width:56px;height:56px;margin:-28px 0 0;border-radius:50%;background:var(--gold);display:grid;place-items:center;box-shadow:0 3px 14px rgba(0,0,0,.45)}#knob svg{width:24px;height:24px;fill:none;stroke:#2a1806;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#slide.hint #knob{animation:nudge 1.9s ease-in-out infinite}@keyframes nudge{0%,55%,100%{transform:none}28%{transform:translateX(20px)}}
+.mn{position:relative}#menu{width:58px;height:58px;border-radius:19px;background:rgba(16,22,9,.74);border:1px solid var(--line);display:grid;place-items:center;align-content:center;gap:3px;font-size:11px;line-height:1}
+#pan{position:absolute;right:0;bottom:68px;padding:5px;border-radius:18px;background:rgba(16,22,9,.95);border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,0,0,.45);display:none;min-width:196px}.mn.open #pan{display:block}#pan button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 14px;border-radius:13px;font-size:15px}#pan button:active{background:rgba(255,255,255,.12)}
+#about{touch-action:pan-y;position:fixed;z-index:9;inset:0;background:rgba(9,14,5,.95);overflow-y:auto;padding:calc(var(--st) + 6px) 22px calc(var(--sb) + 20px);-webkit-overflow-scrolling:touch}#about>div{max-width:560px;margin:auto}#about h2{font:400 32px/1.1 var(--serif);margin:0 0 12px}#about p,#about li{color:rgba(247,240,221,.92);margin:0 0 12px}#about ul{padding-left:19px;margin:0}#about a{color:#f6cf86}
+#sorry{position:fixed;z-index:8;inset:0;background:#0b1006;display:grid;place-content:center;gap:16px;text-align:center;padding:30px;font:400 24px/1.25 var(--serif)}
+@media (max-width:360px),(max-height:640px){#words h1{font-size:28px}#words{min-height:84px;margin-bottom:11px}#words p{font-size:15px}}
+@media (orientation:landscape) and (max-height:520px){body::after{height:100%;width:62%;background:linear-gradient(90deg,rgba(9,14,5,.88),transparent)}#foot{margin:0;max-width:46%}}
+@media (prefers-reduced-motion:reduce){#hold,#slide.hint #knob{animation:none!important}}
+#sorry small{font:400 12px/1.4 var(--sans);opacity:.6}#sorry [hidden]{display:none}#sTxt{max-width:300px;margin:0 auto}#c2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#slide .t i{background:linear-gradient(90deg,#f2b52a 40%,#e98f22 62%,#5d8a36 74%,#7f9a34 84%,#e07a1c 96%)}
+#play{flex:none;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(255,250,235,.5);background:rgba(18,20,8,.55);display:grid;place-items:center;color:#fffaf0}#play[hidden]{display:none}#play svg{width:26px;height:26px;fill:currentColor;stroke:none}#play .b,#play.on .a{display:none}#play.on .b{display:inline}
+</style>
+</head>
+<body>
+<canvas id="c" role="img"></canvas>
+<button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Garden</span></button>
+<div id="foot">
+  <div id="words" aria-live="polite"><div class="k"></div><h1></h1><p></p></div>
+  <div id="row">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5.5v13l11-6.5z"/><path class="b" d="M7 5.5h3.6v13H7zM13.4 5.5H17v13h-3.6z"/></svg></button>
+    <div id="slide" class="hint"><div class="t"><i></i></div><div id="knob" role="slider" tabindex="0" aria-label="From the bee in the flower to a ripe pumpkin" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div>
+    <button id="next" class="go" hidden></button><button id="again" class="go soft" hidden>See it again</button><span class="sp" hidden></span>
+    <div class="mn"><button id="menu" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+      <nav id="pan" aria-label="Menu"><button id="mWatch">Just watch</button><button id="mOver">Start over</button><button id="bSound" aria-pressed="true">Sound is on</button><button id="bAbout">About this pumpkin</button></nav></div>
+  </div>
+</div>
+<div id="about" hidden><div>
+  <h2>About this pumpkin</h2>
+  <p>The bee is a common eastern bumblebee, <i>Bombus impatiens</i>. Her kind really does bring pollen to pumpkin flowers.</p>
+  <p><b>Two kinds of flowers.</b> A pumpkin plant has both. One kind makes pollen. Gardeners call it the male flower. The other, the female flower, has a small green ball under it that can become a pumpkin. Bees carry the pollen from one to the other. One visit usually isn’t enough.</p>
+  <p><b>What we changed.</b> A real pumpkin takes weeks to grow. Ours takes seconds. Our grains of pollen are bigger than real ones, so you can see them on a phone.</p>
+  <p><b>How it’s made.</b> We built the bee, the plant and the soil on a computer. It isn’t a photo or a video.</p>
+  <ul><li><a href="https://extension.illinois.edu/pumpkins/growing-pumpkins">Growing pumpkins</a></li><li><a href="https://sites.udel.edu/weeklycropupdate/?p=10749">Open for one morning</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3722171">Her kind on pumpkins</a></li></ul>
+  <p style="margin-top:18px">© 2026 Werth Design. All rights reserved.</p>
+  <button class="go" id="aClose">Close</button>
+</div></div>
+<div id="sorry" hidden><div id="sTxt">Loading the film…</div><button class="go" id="retry" hidden>Try again</button><button class="go soft" id="home">Back to the garden</button><small id="sWhy" hidden></small></div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = q => q * q * (3 - 2 * q), lerp = (a, b, k) => a + (b - a) * k;
+const tellUp = m => { try { parent.__near(m); return true; } catch (e) { return false; } }, tick = n => { if (S.feel) try { navigator.vibrate(n); } catch (e) {} };
+{ const f = document.createElement('style'); document.head.append(f); window.__hiveText = n => { n = Math.min(115, n); f.textContent = n > 100 ? `html{-webkit-text-size-adjust:${n}%!important;text-size-adjust:${n}%!important}` : ''; }; window.__hiveText((window.__hiveAppInit || {}).text || 100); }
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// M: one line per picture: [where the one seed is, across and down, 0..1]. A picture's number is its place in the film, T0 the film's own time of the first one
+const M = [[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5],[0.5,0.5]], N = M.length, T0 = 0, NP = 2 * N - 1;          // two pictures for every step: number n is the moment n / 2
+// one slide from her first step to the new flower. Every part of the story: the picture it starts at, its share of the slide (by how much there is to see), pictures a second when it plays by itself
+const PART = [[0.0, 0.14, 11.0], [34.0, 0.15, 13.0], [58.0, 0.17, 10.0], [76.0, 0.12, 8.0], [92.0, 0.1, 12.0], [103.0, 0.13, 11.0], [119.0, 0.11, 9.0], [140.0, 0.08, 13.0]];
+const KN = PART.reduce((l, [, w], i) => { l.push([l[i][0] + w, i < PART.length - 1 ? PART[i + 1][0] : N - 1]); return l; }, [[0, 0]]), along = (v, a, b) => { let i = 1; while (i < KN.length - 1 && v > KN[i][a]) i++; const p = KN[i - 1], q = KN[i]; return lerp(p[b], q[b], clamp((v - p[a]) / (q[a] - p[a]))); }, xOf = u => along(u, 0, 1), uOf = x => along(x, 1, 0), partAt = x => { let i = 0; while (i < PART.length - 1 && x >= PART[i + 1][0]) i++; return i; };
+// playing by itself, it moves at the pace things happen, and rests on these pictures for so many seconds: time to read, and nothing blurred
+const REST = [[30.0, 1.0], [70.0, 2.2], [88.0, 1.6], [100.0, 2.5], [116.0, 1.8], [144.0, 0.8]];
+// at: life (the slide), end
+const S = { at: '', x: 0, want: 0, grab: 0, moved: 0, auto: 0, rate: 0, hold: 0, tip: 0, tips: 0, amp: 0, gold: 0, feel: 1, sound: 1, t: 0, v: 0, lab: '' };
+window.__life = S; S.has = () => POOL.filter(p => p.n >= 0).map(p => p.n); if (/sound=0/.test(location.search)) S.sound = 0;
+const W = {"life": ["Pumpkin", "Why does a pumpkin need a bee?", "This bee’s in a pumpkin flower. Slide the arrow, or tap play to watch."], "end": ["", "That’s your pumpkin", "It grew because bees brought pollen from another flower."]};
+let wt = 0; function words(w, now) { const el = $('#words'), set = () => { el.children[0].textContent = w[0]; el.children[0].hidden = !w[0]; el.children[1].textContent = w[1]; el.children[2].textContent = w[2]; el.classList.remove('off'); }; clearTimeout(wt); if (now) return set(); el.classList.add('off'); wt = setTimeout(set, 240); }
+const LAB = [[0.0, "She’s covered in pollen", "This kind of flower makes pollen, but it can’t grow a pumpkin."], [34.0, "Off to another flower", "The pollen rides along in her fur."], [65.0, "Look under this one", "See the little green ball? It only grows into a pumpkin if it gets pollen."], [76.0, "She leaves some pollen", "It sticks to the middle of the flower."], [92.0, "Off she goes", "Other bees will stop by and leave more pollen."], [103.0, "The flower closes", "It was only open for one morning."], [128.0, "The little ball grows", "It got enough pollen. The flower just dries up."], [148.0, "It turns orange", "It’s almost ripe."]];          // the film's time a line starts at, its headline, its words
+const GOLD = 3, labAt = t => { let i = 0; while (i < LAB.length - 1 && t >= LAB[i + 1][0]) i++; return i; };
+function show(k, now) {
+  S.at = k; words(W[k], now); $('#slide').hidden = $('#play').hidden = k !== 'life'; $('#next').hidden = $('#again').hidden = k !== 'end'; $('#row>.sp').hidden = k === 'life'; $('#next').textContent = 'Keep flying';
+  cv.setAttribute('aria-label', { life: 'A bumblebee covered in gold pollen, in a yellow pumpkin flower. As you slide, she flies to a second flower with a tiny green pumpkin under it and leaves pollen in its middle. Then the flower closes, and the tiny pumpkin grows and turns orange.', end: 'A ripe orange pumpkin on the soil, still on its vine.' }[k]);
+}
+
+// ───────────────────────── sound: her hum while she flies, and one soft sound for each thing that lands or breaks
+let ac = null, out, bz; function wakeSound() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} ac = new A(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination); bz = makeBuzz(ac, out); } if (ac.state !== 'running') ac.resume().catch(() => {}); }
+let felt = 0; function hum(v) { if (bz) bz.set(S.sound ? v : 0, S.t, false); const f = Math.round(v * 5) / 10; if (f !== felt) { felt = f; if (S.feel) tellUp({ t: 'hum', v: f }); } }
+function makeBuzz(ac, out) {
+  // f: note in Hz. wave: overtones 1, 2, 3... lp: top of the tone. sway: slow random drift, cents. flut: random flutter [Hz, Hz, depth]. seed: grains [level, lowest Hz, highest Hz, decay s, shortest gap s, share heard]
+  const K = { f: 250, wave: [.40, .42, .17, .05], lp: 950, level: .052, sway: 9, flut: [.4, 3, .05], seed: [.025, 850, 1450, .030, .055, .045] };
+  // a slow random curve (never a sound itself), 9 s long and joined without a seam
+  const curve = (lo, hi) => {
+    const sr = 8000, s = 9, n = sr * s, k = 40, b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), m = 7;
+    for (let i = 0; i < m; i++) { const w = 2 * Math.PI * Math.round((lo + (hi - lo) * (i + Math.random() * .8) / m) * s) / n, p = Math.random() * 6.283; for (let j = 0; j < n; j += k) d[j] += Math.sin(w * j + p) * Math.sqrt(2 / m); }
+    for (let j = 0; j < n; j += k) { const p = d[j], q = d[(j + k) % n]; for (let i = 1; i < k; i++) d[j + i] = p + (q - p) * i / k; }
+    const x = ac.createBufferSource(); x.buffer = b; x.loop = true; x.start(); return x;
+  };
+  const amp = v => { const g = ac.createGain(); g.gain.value = v; return g; };
+  const im = new Float32Array(K.wave.length + 1); K.wave.forEach((v, i) => { im[i + 1] = v; });
+  const o = ac.createOscillator(), body = amp(1), lp = ac.createBiquadFilter(), env = amp(0), cents = amp(K.sway), flut = amp(K.flut[2]);
+  o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(im.length), im, { disableNormalization: true })); o.frequency.value = K.f;
+  lp.type = 'lowpass'; lp.frequency.value = K.lp; lp.Q.value = -3;          // Q is in dB here: flat, no peak
+  o.connect(body); body.connect(lp); lp.connect(env); env.connect(out);
+  curve(.4, 4).connect(cents); cents.connect(o.detune); curve(K.flut[0], K.flut[1]).connect(flut); flut.connect(body.gain); o.start();
+  let was = 0, low = null, heard = -9;
+  return {
+    set(v, t, nest) {
+      const n = ac.currentTime; v = Math.min(1, Math.max(0, v || 0)); nest = !!nest;
+      if (nest !== low && v > 0) { if (low === null || was === 0) { o.frequency.setValueAtTime(K.f * (nest ? .66 : 1), n); lp.frequency.setValueAtTime(K.lp * (nest ? .75 : 1), n); } else { o.frequency.setTargetAtTime(K.f * (nest ? .66 : 1), n, .08); lp.frequency.setTargetAtTime(K.lp * (nest ? .75 : 1), n, .08); } low = nest; }
+      if (Math.abs(v - was) < .003 && !(v === 0 && was > 0) && !(v === 1 && was < 1)) return;          // steady: nothing to schedule
+      env.gain.setTargetAtTime(K.level * (nest ? .85 : 1) * Math.pow(v, .75), n, v > was ? .08 : .035); was = v;          // eased once more than the picture: no hard start
+    },
+    grain(size, pan) {
+      const n = ac.currentTime, [lv, f0, f1, dec, gap, share] = K.seed, first = n - heard > .4;
+      if (n - heard < gap * (1 + Math.random() * .8) || !first && size < 10 && Math.random() > share) return false;
+      heard = n; const big = Math.min(1, Math.max(0, (size - 2) / 20)), f = (f0 + (f1 - f0) * Math.random()) * (1 - .25 * big), v = lv * (.45 + .55 * Math.random()), at = n + .004, x = ac.createOscillator(), g = amp(0);
+      x.frequency.setValueAtTime(f * 1.06, at); x.frequency.exponentialRampToValueAtTime(f * .94, at + .05);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + .008); g.gain.setTargetAtTime(0, at + .008, dec / 2);
+      x.connect(g); let end = g; if (ac.createStereoPanner) { end = ac.createStereoPanner(); end.pan.value = Math.min(.7, Math.max(-.7, pan || 0)); g.connect(end); } end.connect(out);
+      x.start(at); x.stop(at + .012 + dec * 5); x.onended = () => { x.disconnect(); g.disconnect(); if (end !== g) end.disconnect(); }; return true;
+    }
+  };
+}
+function note(f, v, d, at = 0) { if (!ac || !S.sound) return; const n = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g); g.connect(out); o.start(n); o.stop(n + d + .05); }
+const THINGS = [[62.0, () => { tick(8); note(196, .03, .16); }], [156.0, () => { tick(14); note(98, .06, .22); }]];
+
+// ───────────────────────── pictures. Only nine are ever unpacked: the ones around the finger, farther apart the faster it goes
+const cv = $('#c'), gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+// WHY: what went wrong and when, for the small line on the waiting page. PL: without a graphics surface the pictures are drawn the plain way, so there's always a film
+const BORN = performance.now(), WHY = window.__why = [], why = m => { WHY.push(((performance.now() - BORN) / 1000).toFixed(1) + ' s: ' + m); if (WHY.length > 30) WHY.shift(); }; let PL = null; const gone = () => !PL && (!gl || gl.isContextLost());
+function plain(m) { if (PL || dead) return; why('graphics: ' + m); const c = document.createElement('canvas'); c.id = 'c2'; cv.after(c); PL = c.getContext('2d', { alpha: false }); POOL.length = 0; S.A = S.B = null; P = {}; CW = CH = 0; size(); feed(); }
+const VS = 'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}';
+const FS = `precision highp float;varying vec2 v;uniform vec4 win;uniform sampler2D A,B;uniform float f,T,gold;uniform vec2 seed,px;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){vec2 u=win.xy+v*win.zw,p=clamp(u,.001,.999);vec3 c=mix(texture2D(A,p).rgb,texture2D(B,p).rgb,f);float e=win.x<0.?smoothstep(0.,.16,u.x)*(1.-smoothstep(.84,1.,u.x)):1.;c=mix(vec3(.043,.063,.024),c,e);
+ if(gold>.002){vec2 d=(u-seed)/win.zw*px;float r=length(d)/px.y;c+=vec3(1.,.72,.22)*gold*(.85*exp(-r*r*26000.)+.42*exp(-r*r*2600.)+.13*exp(-r*r*330.));}
+ vec2 q=v-.5;c*=1.-.24*clamp((q.x*q.x*1.4+q.y*q.y*1.2)*2.,0.,1.);gl_FragColor=vec4(c+(h(v*px+fract(T)*61.)-.5)*.016,1.);}`;
+const LATE = 2, MANY = 9, POOL = []; let P = null, dead = 0, quad;
+function build() {
+  const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); gl.useProgram(p);
+  P = {}; for (const n of ['win', 'A', 'B', 'f', 'T', 'gold', 'seed', 'px']) P[n] = gl.getUniformLocation(p, n); quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.uniform1i(P.A, 0); gl.uniform1i(P.B, 1); gl.disable(gl.DEPTH_TEST); POOL.length = 0;
+}
+const name = n => 'u/k' + String(n).padStart(3, '0') + '.webp', busy = new Set(), bad = {}, rest = {}, soon = (p, ms, m) => { let t; return Promise.race([p, new Promise((k, x) => { t = setTimeout(() => x(Error(m)), ms); })]).finally(() => clearTimeout(t)); };
+const SPARE = [];          // an image element that decodes away from the page, and four-channel textures: anything else makes Safari stand still for a tenth of a second at every picture (measured December 29, 2026: 10 frames a second against 60)
+const picture = async n => { const r = await fetch(name(n)); if (!r.ok) throw Error(name(n) + ' ' + r.status); const b = await r.blob(), u = URL.createObjectURL(b), i = SPARE.pop() || new Image(); try { i.src = u; await soon(i.decode(), 6000, name(n) + ' was not unpacked in 6 s'); i.done = () => { i.removeAttribute('src'); URL.revokeObjectURL(u); SPARE.push(i); }; return i; } catch (e) { URL.revokeObjectURL(u); if (!window.createImageBitmap) throw e; const m = await createImageBitmap(b); return { bitmap: m, done: () => m.close() }; } };
+function wants() {          // the picture under the finger first, then ahead of it, then a few behind
+  const v = S.v, k = Math.abs(v) > 150 ? 16 : Math.abs(v) > 75 ? 8 : Math.abs(v) > 36 ? 4 : Math.abs(v) > 18 ? 2 : 1, dir = v < 0 ? -1 : 1, x = S.x * 2, L = [], add = n => { n = clamp(n, 0, NP - 1); if (!L.includes(n)) L.push(n); }, o = dir > 0 ? Math.floor(x / k) * k : Math.ceil(x / k) * k;
+  for (let i = 0; i < 9 && L.length < MANY; i++) { add(o + i * k * dir); if (i === 3) add(o - k * dir); } for (let i = 2; L.length < MANY - 1 && i < 14; i++) add(o - i * k * dir); return L;
+}
+function feed() {
+  if (dead || !P) return; const L = wants(), now = performance.now();
+  for (const n of L) {
+    if (busy.size >= 3) return; if (busy.has(n) || (rest[n] || 0) > now || POOL.some(p => p.n === n)) continue;
+    busy.add(n); picture(n).then(i => { bad[n] = 0; if (!dead && !gone()) { const W2 = wants(); if (W2.includes(n) || !POOL.length) put(n, i.bitmap || i, W2); } i.done(); }, e => { bad[n] = (bad[n] || 0) + 1; rest[n] = performance.now() + Math.min(3000, 200 << Math.min(bad[n], 5)); why(e && e.message || String(e)); }).then(() => { busy.delete(n); if (!rest[n] || rest[n] < performance.now()) feed(); });
+  }
+}
+function put(n, i, L) {          // a picture nobody needs anymore gives its place to the new one, so the memory never grows
+  let p = null; if (PL) { if (POOL.length < MANY) { p = { c: document.createElement('canvas'), n: -1 }; POOL.push(p); } else { let far = -1; for (const q of POOL) { if (q === S.A || q === S.B) continue; const d = L.includes(q.n) ? -1 : Math.abs(q.n - S.x * 2); if (d > far) { far = d; p = q; } } } if (!p) return; const w = i.naturalWidth || i.width, h = i.naturalHeight || i.height; if (p.c.width !== w || p.c.height !== h) { p.c.width = w; p.c.height = h; } p.c.getContext('2d').drawImage(i, 0, 0); p.n = n; return; }
+  if (POOL.length < MANY) { p = { t: gl.createTexture(), n: -1 }; POOL.push(p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, p.t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); p.n = n; return; }
+  let far = -1; for (const q of POOL) { if (q === S.A || q === S.B) continue; const d = L.includes(q.n) ? -1 : Math.abs(q.n - S.x * 2); if (d > far) { far = d; p = q; } } if (!p) return; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, p.t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, i); p.n = n;
+}
+let CW = 0, CH = 0, look = 0; function size() { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (w === CW && h === CH) return; CW = w; CH = h; const c = PL ? PL.canvas : cv; c.width = w; c.height = h; }
+const PAN = [[0, 0]], UP = 0;          // the picture goes a little to the side so the queen is in it on a narrow phone, and up, away from the words
+const pan = t => { if (t <= PAN[0][0]) return 0; for (let i = 1; i < PAN.length; i++) if (t < PAN[i][0]) return lerp(PAN[i - 1][1], PAN[i][1], ease((t - PAN[i - 1][0]) / (PAN[i][0] - PAN[i - 1][0]))); return 0; };
+function win() { const a = CW / CH / (390 / 846), t = S.x + T0; if (a <= 1) { const m = (1 - a) / 2; return [m + clamp(pan(t), -m, m), UP, a, 1]; } const wide = a > 1.35; return wide ? [(1 - a) / 2, UP, a, 1] : [0, (1 - 1 / a) * .5 + UP * .5, 1, 1 / a]; }
+function draw() {
+  const X = S.x * 2;
+  if (!P || !POOL.length) return; let a = null, b = null; for (const p of POOL) { if (p.n <= X + 1e-3 && (!a || p.n > a.n)) a = p; if (p.n >= X - 1e-3 && (!b || p.n < b.n)) b = p; } if (!a) a = b; if (!b) b = a; let f = 0; if (b.n - a.n === 1) f = X - a.n; else if (b !== a) { if (X - a.n > b.n - X) a = b; else b = a; } S.A = a; S.B = b; S.seen = (f > .5 ? b.n : a.n) / 2;
+  if (PL) { const q = win(), r = p => PL.drawImage(p.c, -q[0] / q[2] * CW, -q[1] / q[3] * CH, CW / q[2], CH / q[3]); PL.globalAlpha = 1; PL.fillStyle = '#0b1006'; PL.fillRect(0, 0, CW, CH); r(a); if (f > .004) { PL.globalAlpha = clamp(f); r(b); } return; }
+  gl.viewport(0, 0, CW, CH); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, b.t); gl.uniform4f(P.win, ...win()); gl.uniform1f(P.f, clamp(f)); gl.uniform1f(P.T, S.t); gl.uniform2f(P.px, CW, CH); const i = clamp((a.n + f) / 2, 0, N - 1), j = Math.floor(i), m = M[j], q = M[Math.min(N - 1, j + 1)], k = i - j; gl.uniform2f(P.seed, lerp(m[0], q[0], k), lerp(m[1], q[1], k)); gl.uniform1f(P.gold, S.gold * (calm ? 1 : .86 + .14 * Math.sin(S.t * 3.1))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+// ───────────────────────── time
+let knob = 0, lt = 0; const later = (ms, f) => { clearTimeout(lt); lt = setTimeout(f, ms); }, SPAN = N - 1;
+function place() { const w = $('#slide').offsetWidth - 56; knob = uOf(S.auto ? S.x : S.want) * w; $('#knob').style.left = knob + 'px'; $('#slide .t i').style.clipPath = `inset(0 ${100 - 100 * (uOf(S.x) * w + 28) / (w + 56)}% 0 0)`; }          // the knob stays under the thumb; the color shows how far the picture is
+function play(on) { rest1(0); S.late = 0; S.auto = on ? 2 : 0; S.rate = S.hold = 0; S.want = S.x; if (on) { S.moved = 1; S.grab = 0; $('#slide').classList.remove('hint'); } $('#play').classList.toggle('on', !!on); $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+let said = 0; function rest1(on) { if (said === on) return; said = on; const e = $('#words').children[0]; if (on) { e.textContent = 'Loading the rest…'; e.hidden = false; } else if (S.moved) e.hidden = true; }
+function byItself(dt) {
+  if (S.hold > 0) { S.hold -= dt; return; } { const X = S.x * 2; if (X < NP - 1.5 && !POOL.some(p => p.n > X && p.n <= X + (S.late > 12 ? 16 : LATE))) { S.late = (S.late || 0) + dt; S.rate = 0; if (S.late > 1.5) rest1(1); return; } if (S.late <= 12) S.late = 0; rest1(0); }          /* on a slow line she waits for the next picture instead of jumping */
+  const next = REST.find(q => q[0] > S.x + .001), far = (next ? next[0] : N + 20) - S.x; S.rate += (Math.min(PART[partAt(S.x)][2], Math.max(3.000, far * 3.2)) - S.rate) * (1 - Math.exp(-dt / .22)); S.x += S.rate * dt; if (next && S.x > next[0] - .03) { S.x = next[0]; S.hold = next[1]; S.rate = 0; } S.x = S.want = clamp(S.x, 0, N - 1);
+}
+const TIP = 'Swipe right on the picture for small steps', line = l => words([S.tip === 1 ? TIP : '', l[1], l[2]]);          // said once, after the first big slide
+function step(dt) {
+  if (++look % 20 === 0) size(); S.t += dt; const x0 = S.x;
+  if (S.at === 'life') {
+    if (S.auto) byItself(dt); else {          // however fast the thumb goes, every part of the story takes most of a second, and the moment she leaves the pollen, which everything after it depends on, a little more than two
+      S.want = clamp(S.want, 0, N - 1); const d = S.want - S.x, v = d * (1 - Math.exp(-dt / .11)), k = partAt(S.x - (d < 0 ? .01 : 0)), m = dt * ((PART[k + 1] || [N - 1])[0] - PART[k][0]) / (k === 1 && d > 0 ? 2.2 : .9); let to = S.x + clamp(v, -m, m); S.quiet = (S.quiet || 0) + dt;
+      if ((!S.grab || S.quiet > .15) && Math.abs(d) < .4) { const n = Math.round(S.want * 2) / 2; to = S.x + (n - S.x) * (1 - Math.exp(-dt / .12)); }          // a finger that rests gets one whole picture, never two on top of each other
+      S.x = clamp(to, 0, N - 1);
+    } place();
+    if (S.moved && S.at === 'life') { const i = labAt(S.x + T0); if (i !== S.lab) { if (S.lab !== '' && (S.grab || S.auto)) tick(9); S.lab = i; const l = LAB[i]; if (S.tip === 1 && ++S.tips > 3) S.tip = 2; line(l); if (i === GOLD && x0 < S.x) { tick(40); note(392, .07, 1.2); note(588, .05, 1.4, .09); } $('#knob').setAttribute('aria-valuetext', l[1]); } $('#knob').setAttribute('aria-valuenow', Math.round(uOf(S.x) * 100)); }
+    if (S.x > N - 1.02) { S.want = S.x = N - 1; S.grab = 0; play(false); tick(40); note(392, .08, 1.6); note(494, .06, 1.6, .12); note(588, .06, 2.1, .24); show('end'); }
+  }
+  S.v += ((S.x - x0) / Math.max(dt, .004) - S.v) * (1 - Math.exp(-dt / .12)); const t = S.x + T0;
+  for (const [a, f] of THINGS) if (x0 + T0 < a && t >= a && S.v < 260) f();
+  S.gold = 0;
+  { const a0 = 33.0, a1 = 62.0, b0 = 90.0, b1 = 103.0, fly = t > a0 && t < a1 ? clamp((t - a0) / .5) * clamp((a1 - t) / .5) : t > b0 && t < b1 ? clamp((t - b0) / .5) * clamp((b1 - t) / 2) : 0; S.amp += (fly * clamp(Math.abs(S.v) / 1.4) * .55 - S.amp) * (1 - Math.exp(-dt / .08)); if (S.amp < .004) S.amp = 0; hum(S.amp); }
+  if (look % 3 === 0 || S.x !== x0) feed();
+}
+async function over(watch) { clearTimeout(lt); S.grab = 0; play(false); hum(0); document.body.classList.remove('on'); await new Promise(r => setTimeout(r, calm ? 0 : 420)); S.x = S.want = S.v = S.gold = 0; S.moved = 0; S.lab = ''; show('life'); place(); $('#slide').classList.toggle('hint', !watch); feed(); for (let i = 0; i < 100 && !POOL.some(p => p.n === 0); i++) await new Promise(r => setTimeout(r, 40)); document.body.classList.add('on'); if (watch) later(1600, () => play(true)); }
+// the waiting page: words after two and a half seconds, a way back at once, and a button to try again after ten. It goes away by itself when the picture comes
+function waiting(k) { const s = $('#sorry'); if (!k) { s.hidden = true; return; } if (s.hidden) { s.hidden = false; tellUp({ near: 'on' }); } $('#sTxt').textContent = k > 1 ? 'This is taking a while. The film will start by itself, or you can try again.' : 'Loading the film…'; $('#retry').hidden = k < 2; $('#sWhy').hidden = k < 2; if (k > 1) $('#sWhy').textContent = 'Technical details: ' + (WHY.length ? WHY[WHY.length - 1] : 'no answer after ' + Math.round((performance.now() - BORN) / 1000) + ' s') + (PL ? ' (plain)' : ''); }
+async function first() { let t0 = performance.now(); first.again = () => { t0 = performance.now(); waiting(1); }; for (let i = 0; !dead && !S.shut; i++) { if (POOL.some(p => p.n === 0)) { draw(); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 400))]); waiting(0); return true; } if (i % 10 === 0) feed(); const t = performance.now() - t0; if (t > 10000) waiting(2); else if (t > 2500) waiting(1); await new Promise(r => setTimeout(r, 50)); } return false; }
+function lost() { plain('lost'); if (!POOL.some(p => p.n === 0)) first(); }
+function shut(done) { if (S.shut) return; S.shut = 1; S.amp = 0; hum(0); tellUp({ t: 'hum', v: 0 }); setTimeout(() => { if (!tellUp({ near: 'close', done })) location.href = '../index.html'; }, 60); }
+window.__rest = () => { dead = 1; }; window.__letgo = () => { dead = 1; for (const p of POOL) if (p.t) gl.deleteTexture(p.t); else p.c.width = p.c.height = 1; POOL.length = 0; const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
+
+// ───────────────────────── your finger
+// on the picture a finger goes slowly: a long swipe is about one part of the story, either way
+for (const n of ['touchend', 'pointerup', 'click']) addEventListener(n, () => { if (S.sound && !dead && !(ac && ac.state === 'running')) wakeSound(); }, { capture: true, passive: true });          // an iPhone lets sound start only when the finger lifts
+let sw = null; cv.addEventListener('pointerdown', e => { e.preventDefault(); menu(false); if (S.at === '' || sw) return; wakeSound(); clearTimeout(lt); sw = { id: e.pointerId, x: e.clientX, on: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
+cv.addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id || S.at !== 'life' && sw.on) return; const dx = e.clientX - sw.x; if (!sw.on) { if (Math.abs(dx) < 7) return; if (S.at === 'end') { if (dx > 0) return; S.x = S.want = N - 1 - 16.0; S.lab = ''; show('life'); } sw.on = 1; sw.x = e.clientX; play(false); S.grab = 1; S.moved = 1; S.tip = 2; sl.classList.remove('hint'); return; } sw.x = e.clientX; const x = xOf(clamp(uOf(S.want) + dx / Math.min(innerWidth, 480) * .16)); if (Math.abs(x - S.want) > .02) S.quiet = 0; S.want = x; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (sw && e.pointerId === sw.id) { if (sw.on) S.grab = 0; sw = null; } });
+ addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); $('#about').hidden = true; } });
+const sl = $('#slide'); let off = 0; const slideTo = e => { const r = sl.getBoundingClientRect(); const x = xOf(clamp((e.clientX - off - r.left - 28) / (r.width - 56))); if (Math.abs(x - S.want) > .3) S.quiet = 0; S.want = x; S.moved = 1; };
+sl.addEventListener('pointerdown', e => { if (S.at !== 'life') return; e.preventDefault(); wakeSound(); play(false); clearTimeout(lt); S.grab = 1; sl.classList.remove('hint'); try { sl.setPointerCapture(e.pointerId); } catch (x) {} const r = sl.getBoundingClientRect(), k = r.left + 28 + knob; off = Math.abs(e.clientX - k) < 44 ? e.clientX - k : 0; slideTo(e); tick(8); }); sl.addEventListener('pointermove', e => { if (S.grab) slideTo(e); }); for (const n of ['pointerup', 'pointercancel']) sl.addEventListener(n, () => { if (!S.grab) return; S.grab = 0; if (uOf(S.want) > .985) S.want = N - 1; if (!S.tip && S.at === 'life') { S.tip = 1; S.tips = 0; if (S.lab !== '') line(LAB[S.lab]); } });
+$('#knob').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); play(false); S.moved = 1; S.want = xOf(uOf(S.want) + d / 80); } });
+let dn = null; addEventListener('pointerdown', e => { dn = e.target; }, true); $('#next').onclick = e => { if (e.detail && dn && !$('#next').contains(dn)) return; wakeSound(); if (S.at === 'end') shut(true); }; $('#again').onclick = () => { tick(10); over(); }; $('#back').onclick = () => { tick(10); shut(S.at === 'end'); };          // lifting the finger after the slide isn't a tap on the button that has come under it
+$('#play').onclick = () => { if (S.at !== 'life') return; wakeSound(); clearTimeout(lt); tick(10); play(!S.auto); };
+const mn = $('.mn'), menu = on => { mn.classList.toggle('open', on); $('#menu').setAttribute('aria-expanded', on); }; $('#menu').onclick = () => menu(!mn.classList.contains('open')); document.addEventListener('pointerdown', e => { if (!mn.contains(e.target)) menu(false); });
+$('#mWatch').onclick = () => { menu(false); wakeSound(); over(true); }; $('#mOver').onclick = () => { menu(false); over(); }; $('#bSound').onclick = () => { S.sound = 1 - S.sound; tellUp({ near: 'sound', on: S.sound }); wakeSound(); $('#bSound').textContent = 'Sound is ' + (S.sound ? 'on' : 'off'); $('#bSound').setAttribute('aria-pressed', !!S.sound); }; if (!S.sound) { $('#bSound').textContent = 'Sound is off'; $('#bSound').setAttribute('aria-pressed', false); } $('#bAbout').onclick = () => { menu(false); $('#about').hidden = false; $('#about').scrollTop = 0; }; $('#aClose').onclick = () => { $('#about').hidden = true; }; $('#retry').onclick = () => { why('tried again'); for (const n in rest) rest[n] = 0; tellUp({ near: 'again' }); if (gone()) plain('gone'); first.again(); feed(); }; $('#home').onclick = () => shut(false);
+let last = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { S.grab = 0; S.amp = 0; hum(0); } last = 0; });
+
+// ───────────────────────── start, and calmly on when the graphics are taken away
+if (gl) { cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (PL || dead) return; why('graphics taken away'); P = null; POOL.length = 0; S.A = S.B = null; cv.style.visibility = 'hidden'; setTimeout(() => { if (gone() && !dead) plain('not given back'); }, 2500); }); cv.addEventListener('webglcontextrestored', async () => { if (dead || PL) return; try { build(); feed(); for (let i = 0; i < 100 && !POOL.length; i++) await new Promise(r => setTimeout(r, 40)); cv.style.visibility = ''; } catch (e) { plain(e.message); } }); }
+function frame(n) { requestAnimationFrame(frame); if (document.hidden || dead || !P) return; const dt = last ? Math.min(.05, (n - last) / 1000) : .016; last = n; step(S.pause ? 0 : dt); draw(); }
+(async () => {
+  try { if (!gl) throw Error('no surface'); build(); if (gl.isContextLost() || !gl.getParameter(gl.VERSION)) throw Error('lost at the start'); } catch (e) { plain(e.message); } size(); show('life', true); place(); requestAnimationFrame(frame); if (!await first()) return;
+  document.body.classList.add('on'); window.__lifeReady = 1; tellUp({ near: 'on' }); if (/play=1/.test(location.search)) later(4800, () => { if (!S.moved) play(true); });          // asked for with a tap already: it plays by itself
+})();
+})();
+</script>
+</body>
+</html>
