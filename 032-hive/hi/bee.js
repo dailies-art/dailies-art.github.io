@@ -6,5 +6,5 @@
   const code = b => `1.${b.kind}.${b.did}.${encodeURIComponent(clean(b.name)).replace(/\./g, '%2E')}`;
   const read = h => { const m = /^#bee=1\.([hbn])\.([bcser0-5])\.([^&]*)$/.exec(h || ''); if (!m) return null; let n = ''; try { n = clean(decodeURIComponent(m[3])); } catch (e) {} const [, kind] = m, did = kind === 'n' ? '0' : kind === 'b' ? (/[0-5]/.test(m[2]) ? m[2] : '0') : /[bcser]/.test(m[2]) ? m[2] : '0'; return { kind, did, name: n }; };
   const dir = b => (FLOWER[b.did] || FLOWER.e)[1];
-  window.Bee = { clean, line, code, read, dir, NAMES: ['Maple', 'Clover', 'Honey', 'Poppy', 'Sunny', 'Hazel'] };
+  window.Bee = { clean, line, code, read, dir, NAMES: ['Maple', 'Clover', 'Daisy', 'Poppy', 'Sunny', 'Hazel'] };
 })();
