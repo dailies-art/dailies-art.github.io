@@ -1,8 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#120a05">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script>
+// The page itself never zooms: Safari enlarges it on two quick taps, and the bee, which keeps every touch, would leave no way back (the shared guard)
+(()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!big())e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],near=e.changedTouches.length===1&&!e.touches.length&&Math.hypot(t.clientX-x0,t.clientY-y0)<80;
+if(near&&e.timeStamp-t0<500&&!(e.target.closest&&e.target.closest('button,a,input,label,select,textarea,summary,[role=button]')))e.preventDefault();
+t0=e.timeStamp;x0=t.clientX;y0=t.clientY},{passive:false,capture:true});
+const see=()=>document.documentElement.classList.toggle('big',big());if(v)v.addEventListener('resize',see);addEventListener('pageshow',see)})();
+</script><meta name="robots" content="noindex"><meta name="theme-color" content="#120a05">
 <title>Hive: a bee up close</title>
+<script>if (/[?&]bee=(bumble|young)\b/.test(location.search)) document.documentElement.classList.add('nest')</script><style>.nest:not(.up) #mark,.nest:not(.up) #foot{visibility:hidden}</style>
 <link rel="stylesheet" href="../../assets/fonts/fonts.css">
 <style>
 :root{--ink:#f5eee2;--mute:rgba(245,238,226,.72);--gold:#f2b544;--line:rgba(255,236,200,.24);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC',Georgia,serif;--sans:Inter,system-ui,sans-serif}
@@ -30,6 +40,7 @@ body.card #foot{opacity:0;pointer-events:none}
 <div id="foot"><div id="hint" class="off" aria-live="polite"></div><div id="row"><div id="who" role="group" aria-label="Which bee"><button aria-pressed="true" data-bee="worker">Worker</button><button aria-pressed="false" data-bee="queen">Queen</button><button aria-pressed="false" data-bee="drone">Drone</button></div><a id="in" class="b" href="../">Go into the hive</a></div></div>
 <div id="card" aria-live="polite"><div></div></div>
 <script>if (parent !== window && !/[?&](light|plain)=1/.test(location.search + window.name)) { document.body.classList.add('soon'); setTimeout(() => document.body.classList.remove('soon'), 4000); } addEventListener('click', e => { const b = !window.whoOn && e.target.closest && e.target.closest('#who [data-bee]'); if (b) { window.earlyBee = b.dataset.bee; document.querySelectorAll('#who button').forEach(q => q.setAttribute('aria-pressed', q === b)); } }, true)</script>
-<script src="room.js?v=9f6d2ff8"></script>
+<script>if (/[?&]bee=(bumble|young)\b/.test(location.search)) document.write('<script src="nest.js?v=ae858eb4"><\/script>')</script>
+<script src="room.js?v=ae858eb4"></script>
 </body>
 </html>
