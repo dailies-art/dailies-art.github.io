@@ -2,17 +2,17 @@
 // Three quiet sounds, each at one moment you can see. Nothing goes on by itself, and nothing gets louder when you hurry.
 // touch: your tap lands on the mushroom (a hand patting cloth) · veil: the veil lets go of the cap (an orange being peeled) · jingle: you've found all eight (the Dailies jingle, the reward for a finished set; once a visit, never over another sound)
 const sound=(()=>{
-const FILES={touch:['touch-1','touch-2','touch-3'],veil:['veil-1','veil-2'],jingle:['jingle']},LEVEL={touch:.8,veil:1,jingle:.1};
+const FILES={touch:['touch-1','touch-2','touch-3'],veil:['veil-1','veil-2'],jingle:['jingle']},LEVEL={touch:.8,veil:1,jingle:.18};
 const Au={A:null,out:null,got:{},on:true,last:{},veil:{n:0,t:-9,armed:true},now:null},quietPage=/[?&](clean|embed)\b/.test(location.search);
 try{Au.on=localStorage.getItem('dailies-sound')!=='off'}catch{}
 const db=x=>10**(x/20),live=new Set(),drop=(p,c=.04)=>{const t=Au.A.currentTime;live.delete(p);if(Au.now===p)Au.now=null;p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,c);try{p.s.stop(t+c*7)}catch{}},still=()=>Au.now&&drop(Au.now);
 const nap=()=>{const A=Au.A;if(!A)return;for(const p of live){try{p.s.stop()}catch{}}live.clear();Au.now=null;A.suspend().then(()=>{if(Au.A===A)sndWake()}).catch(()=>{})};
 function go(what,b,g,wait){const A=Au.A;if(live.size>1){const p=[...live].find(p=>p.what!=='jingle');if(p)drop(p,.015)}const s=A.createBufferSource(),q=A.createGain(),p={s,g:q,what};s.buffer=b;q.gain.value=g*LEVEL[what];s.connect(q).connect(Au.out);s.start(A.currentTime+wait);live.add(p);s.onended=()=>{q.disconnect();live.delete(p);if(Au.now===p)Au.now=null};if(what==='veil')Au.now=p;return true}
-function play(what,i,g,wait=0){const A=Au.A,b=Au.got[what]?.[i];if(quietPage||!Au.on||!A||!b||document.hidden||[...live].some(p=>p.what==='jingle'))return false;if(A.state==='running')return go(what,b,g,wait);if(what==='veil')return false;const t0=performance.now();A.resume().then(()=>{if(Au.A===A&&Au.on&&!document.hidden&&performance.now()-t0<400)go(what,b,g,wait)}).catch(()=>{});return true}
+function play(what,i,g,wait=0){const A=Au.A,b=Au.got[what]?.[i];if(quietPage||!Au.on||!A||!b||document.hidden||[...live].some(p=>p.what==='jingle'))return false;if(A.state==='running')return go(what,b,g,wait);if(what!=='touch')return false;const t0=performance.now();A.resume().then(()=>{if(Au.A===A&&Au.on&&!document.hidden&&performance.now()-t0<400)go(what,b,g,wait)}).catch(()=>{});return true}
 // a tap: the recordings take turns. Quick taps get softer, and very quick ones stay silent
 function sndTap(what){const t=performance.now()/1000,p=Au.last[what]||{t:-9,i:-1},gap=t-p.t;if(gap<.15)return;const l=(Au.got[what]||[]).map((b,i)=>i).filter(()=>true),i=l.find(i=>i>p.i)??l[0];if(play(what,i,gap<1?db(-6):1))Au.last[what]={t,i}}
 // the card's own sound. You can't hear a spore, and the threads are in the ground, not on the mushroom: both stay silent
-function sndCard(id,all){if(all){for(const p of[...live])drop(p);play('jingle',0,1,.35);return}if(id!=='spores'&&id!=='threads')sndTap('touch')}
+function sndCard(id,all){if(all){for(const p of[...live])drop(p);play('jingle',0,1,.3);return}if(id!=='spores'&&id!=='threads')sndTap('touch')}
 // the veil lets go once, as the slider passes that moment on the way to old age. Back and forth again, it gets softer
 function sndLife(from,to,dt,card){const V=Au.veil;if(to<.36)V.armed=true;if(from>=.40&&to<.40)still();if(!(from<.41&&to>=.41)||!V.armed||!Au.A)return;const t=Au.A.currentTime;if(V.n&&t-V.t<3)return;V.armed=false;/* the second file is the short, softer one */const fast=(to-from)/Math.max(dt,.008)>.35;if(play('veil',fast?1:0,db((card?-6:0)-Math.min(8,V.n*4)))){V.n++;V.t=t}}
 function sndMake(){const C=window.AudioContext||window.webkitAudioContext;if(quietPage||!C||Au.A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}/* before the engine is made, or the iPhone's silent switch mutes the page */
