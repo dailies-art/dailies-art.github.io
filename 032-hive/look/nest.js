@@ -25,6 +25,6 @@ body:has(#reset:not(.off)) #hey{opacity:0}
     main.onclick = () => { if (A.now() !== 'young' || friend !== null) { if (LIVE) leave('../bumble/index.html'); else open('https://dailies-art.github.io/032-hive/bumble/', '_blank', 'noopener'); return; }
       const go = () => window.shareBee({ kind: 'n', did: '0', name: mine.get() }, n => { mine.set(n); put('young'); }); if (window.shareBee) return go(); main.disabled = true; add('../hi/share.js', ok => { main.disabled = false; if (ok) go(); else A.hint('This didn’t load. Try again in a moment.', 4000); }); };
     if (/^#bee=1\.n\./.test(location.hash)) { const read = () => { const b = window.Bee && Bee.read(location.hash); if (b) { friend = b.name; put(A.now()); } }; if (window.Bee) read(); else add('../hi/bee.js', read); }
-    put(A.now()); return { put, seen: () => { const p = pic; pic = null; if (p) setTimeout(() => p.remove(), 900); } };
+    put(A.now()); document.documentElement.classList.add('up'); return { put, seen: () => { const p = pic; pic = null; if (p) setTimeout(() => p.remove(), 900); } };
   };
 })();
