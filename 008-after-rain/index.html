@@ -1547,7 +1547,8 @@ for (const ev of soundStartEvents) addEventListener(ev, soundFirstGesture, true)
 // ───────────────────────────────────────────── boot
 if (CLEAN) { document.body.classList.add('clean', 'started', 'said'); $('#loader').classList.add('off'); }
 function boot() { GL.ok = !params.has('nogl') && initGL(); const q = n => params.has(n) ? +params.get(n) : null; const show = EMBED && !params.has('grown'); enter(P.id, { day: q('day') ?? (show ? 196 : undefined), grown: show ? 1 : q('grown'), joined: show || params.has('joined'), night, now: CLEAN }); if (CLEAN) FADE = 0; if (params.has('wet')) WX.m = +params.get('wet'); }
-requestAnimationFrame(() => setTimeout(() => {
+requestAnimationFrame(() => setTimeout(function go() {
+  if (!(innerWidth > 0 && innerHeight > 0)) return void setTimeout(go, 60);                      // Safari opened by a link is 0 × 0 for a moment, and nothing can be painted at that size
   boot(); let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 2) return; relay(); }, 160); }); let lastW = innerWidth, lastH = innerHeight;
   function relay() { lastW = innerWidth; lastH = innerHeight; const st = COL.map(c => ({ ph: c.ph, p: c.p, g: c.g, j: c.joined, old: c.old, d: c.day0, u: c.up1 })), m = WX.m, d = day, o2 = P.open2; LEAD.on = false; load(true); quiet = true; RESTING = false; if (o2) { P.open2 = false; open2(true); } COL.forEach((c, i) => { const s = st[i]; if (s && s.j) { forward(c); Object.assign(c, { ph: s.ph, p: s.p, g: s.g, old: s.old, day0: s.d, up1: s.u, popd: 1 }); if (s.ph === 'grow' || s.ph === 'up') { makeKnot(c, sites(c)); growKnot(c, 1); } } }); quiet = false; WX.m = m; day = d; yearDirty = true; lastLine = ''; rdK = ''; }
   if (!CLEAN) setTimeout(() => $('#loader').classList.add('off'), 150); requestAnimationFrame(t => { last = t; frame(t); }); wake();
