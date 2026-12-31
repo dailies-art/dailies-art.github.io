@@ -124,7 +124,7 @@ function draw(){size();const W=fb.w,Hh=fb.h,as=W/Hh;let i=0;while(i<keys.length-
  place();const cm=top/10;$('size').textContent=`${(cm/2.54).toFixed(1)} in tall (${cm.toFixed(1)} cm)`}
 // ── the words
 const SAY=[[0,'It starts out looking like an egg, in a bumpy coat.'],[.09,'As it grows, the coat breaks apart. The pieces are its white spots.'],[.27,'Under the cap, a skin called the veil still covers the gills.'],[.41,'The cap opens, and the veil tears.'],[.55,'What’s left of the veil hangs on the stem as a ring.'],[.70,'It’s full grown. Spores fall from its gills.'],[.90,'It’s old. The cap is flat, and some of its spots are gone.']];let said=-1;
-function words(){let i=0;while(i<SAY.length-1&&life>=SAY[i+1][0])i++;if(i!==said){said=i;$('say').textContent=SAY[i][1];$('life').setAttribute('aria-valuetext',SAY[i][1])}}
+const CAP=.2;/* before this it's still an egg, with nothing to look under */function words(){$('under').classList.toggle('egg',life<CAP);if(life<CAP&&goal.un)setUnder(false);let i=0;while(i<SAY.length-1&&life>=SAY[i+1][0])i++;if(i!==said){said=i;$('say').textContent=SAY[i][1];$('life').setAttribute('aria-valuetext',SAY[i][1])}}
 function frame(T){requestAnimationFrame(frame);if(!ready)return;const dt=Math.min(.05,(T-lastT)/1000||.016);lastT=T;if(playing){lifeGoal=Math.min(1,lifeGoal+dt/14);$('life').value=lifeGoal*1000;if(lifeGoal>=1){stop();tell('end')}}
  const e=1-Math.exp(-dt*9),l0=life;life+=(lifeGoal-life)*(1-Math.exp(-dt*(playing?30:12)));if(Math.abs(lifeGoal-life)<2e-4)life=lifeGoal;if(life!==l0){still=0;settled=false;sound.life(l0,life,dt,!!open)}if(!hands.size&&Math.abs(spin)>.5){goal.turn+=spin*dt;spin*=Math.exp(-dt*2.6)}
  let mv=Math.abs(life-l0);for(const k of['turn','high','zoom','un','roll','px','py']){const g=goal[k]||0,v=view[k]||0,d=(g-v)*(REDUCED?1:k==='un'||fly>0?1-Math.exp(-dt*5):e*1.6>1?1:e*1.6);view[k]=v+d;mv+=Math.abs(d)}for(const k in rv){const g=room[k],d=(g-rv[k])*(REDUCED||!rv.h||!seen&&!open?1:1-Math.exp(-dt*7));rv[k]=Math.abs(g-rv[k])<(k==='f'?.001:.2)?g:rv[k]+d;mv+=Math.abs(d)>.05?1:0}
@@ -136,7 +136,7 @@ const moved=()=>{const d=((goal.turn+90)%360+540)%360-180;return Math.abs(d)>2||
 const stop=()=>{playing=false;$('play').innerHTML=ICON.play;$('play').setAttribute('aria-label','Play')};
 $('life').addEventListener('input',e=>{document.body.classList.add('touched','slid');stop();lifeGoal=e.target.value/1000});
 $('play').onclick=()=>{document.body.classList.add('touched','slid');if(playing)return stop();shut();/* the open card would cover the words about each age */if(lifeGoal>=.999)lifeGoal=life=0;playing=true;$('play').innerHTML=ICON.pause;$('play').setAttribute('aria-label','Pause')};
-const setUnder=on=>{goal.un=on?1:0;goal.high=on?-32:7;goal.zoom=1;goal.px=goal.py=0;goal.roll=0;fly=1;$('under').textContent=on?'Look from the side':'Look under the cap'};$('under').onclick=()=>setUnder(!goal.un);
+const setUnder=on=>{goal.un=on?1:0;goal.high=on?-32:7;goal.zoom=1;goal.px=goal.py=0;goal.roll=0;fly=1;$('under').textContent=on?'Look from the side':'Look under the cap'};$('under').onclick=()=>life>=CAP&&setUnder(!goal.un);
 const reset=()=>{spin=0;const n=Math.round((goal.turn+90)/360);goal.turn=-90+n*360;goal.zoom=1;goal.px=goal.py=0;goal.roll=0;goal.high=goal.un?-32:7;fly=1};$('reset').onclick=reset;
 // ── one finger never turns it; two fingers do. A mouse drags
 const hands=new Map();let two=null,tipT=0,down=null,lastTap=0;
