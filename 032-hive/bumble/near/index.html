@@ -103,7 +103,7 @@ const W = {
   weeks: ['', 'Slide through the weeks', 'Every bee here starts as an egg the queen laid. Watch the one in front.'],
   born: ['', 'Meet her new sister', 'Her fur is silvery at first. She grew up on pollen the bees brought home.']
 };
-let wt = 0; function words(k, now) { const el = $('#words'), set = () => { const w = W[k]; el.children[0].textContent = w[0]; el.children[0].hidden = !w[0]; el.children[1].textContent = w[1]; el.children[2].textContent = w[2]; el.classList.remove('off'); }; clearTimeout(wt); if (now) return set(); el.classList.add('off'); wt = setTimeout(set, 280); }
+let wt = 0; function words(k, now) { const el = $('#words'), set = () => { const w = W[k].slice(); if (k === 'born' && UPCLOSE) try { const n = localStorage.getItem('hive.sister.v1'); if (n) w[1] = 'Meet ' + n; } catch (e) {} el.children[0].textContent = w[0]; el.children[0].hidden = !w[0]; el.children[1].textContent = w[1]; el.children[2].textContent = w[2]; el.classList.remove('off'); }; clearTimeout(wt); if (now) return set(); el.classList.add('off'); wt = setTimeout(set, 280); }
 const NEST = ['nest', 'warm', 'in', 'weeks', 'born'], nst = () => NEST.includes(S.at), WK = [0.0,0.03,0.06,0.09,0.12,0.136,0.152,0.167,0.183,0.199,0.215,0.231,0.247,0.263,0.278,0.294,0.31,0.326,0.342,0.358,0.373,0.389,0.405,0.421,0.437,0.453,0.468,0.484,0.5,0.512,0.525,0.537,0.549,0.562,0.574,0.586,0.598,0.611,0.623,0.635,0.648,0.66,0.707,0.753,0.8,0.81,0.82,0.83,0.84,0.85,0.86,0.87,0.88,0.89,0.9,0.91,0.92,0.93,0.94,0.95,0.96,0.97,0.98,0.99,1.0], wkAt = u => { const x = clamp(u) * (WK.length - 1), i = Math.min(WK.length - 2, Math.floor(x)); return lerp(WK[i], WK[i + 1], x - i); };
 const left = () => FL - S.done.reduce((a, b) => a + b, 0);
 function show(k) {
