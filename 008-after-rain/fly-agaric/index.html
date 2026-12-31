@@ -41,7 +41,7 @@ input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(
 #wait{position:fixed;inset:0;z-index:2;display:grid;place-items:center;text-align:center;padding:24px;font:400 22px/1.3 var(--serif);background:#12160d;transition:opacity .6s}#wait[hidden]{display:none}#wait button{margin-top:16px}
 #wait i{display:block;width:220px;height:4px;border-radius:2px;background:#f3eee026;margin:14px auto 0;overflow:hidden}#bar{display:block;height:4px;width:0;background:#f0c25a}
 #about{position:fixed;z-index:5;inset:0 0 0 auto;width:min(440px,100%);overflow-y:auto;overscroll-behavior:contain;background:#12140eF7;border-left:1px solid #f3eee022;padding:20px 24px calc(28px + env(safe-area-inset-bottom));padding-top:max(20px,env(safe-area-inset-top));font-size:15px;line-height:1.5;visibility:hidden;opacity:0;transform:translateX(20px);transition:.25s;-webkit-user-select:text;user-select:text}
-#about.open{visibility:visible;opacity:1;transform:none}#about h2{font:400 34px/1.05 var(--serif);margin:2px 56px 10px 0}#about h3{font:400 21px/1.2 var(--serif);margin:22px 0 6px}#about p{margin:0 0 10px}#about ul{margin:0;padding-left:18px}#about li{margin:0 0 6px}#about a{color:#f0c98a}#about .x{position:sticky;float:right;top:0;width:44px;padding:0;font-size:22px}
+#about.open{visibility:visible;opacity:1;transform:none}#about h2{font:400 34px/1.05 var(--serif);margin:2px 56px 10px 0}#about h3{font:400 21px/1.2 var(--serif);margin:22px 0 6px}#about p{margin:0 0 10px}#about ul{margin:0;padding-left:18px}#about li{margin:0 0 6px}#about a{color:#f0c98a}#about .x{position:sticky;float:right;top:0;width:44px;padding:0;font-size:22px;background:#1b2014}
 kbd{font:500 13px var(--sans);border:1px solid #f3eee040;border-radius:5px;padding:1px 6px}
 .clean .top,.clean .low,.clean .nav,.clean #tip,.clean #dots,.clean #card{display:none}
 @media(max-width:359px),(max-height:600px){#card{padding:9px 13px 10px}#card h2{font-size:22px;margin-bottom:3px}#card p{font-size:14px;line-height:1.36}#card .foot{font-size:12px;margin-top:5px}}
@@ -49,6 +49,7 @@ kbd{font:500 13px var(--sans);border:1px solid #f3eee040;border-radius:5px;paddi
 @media(max-width:359px),(max-height:600px) and (max-width:699px){h1{font-size:28px}#say{font-size:15px;min-height:42px}#size{font-size:16px}.ends{font-size:12px}.low{padding-bottom:calc(8px + env(safe-area-inset-bottom))}.b2{margin-bottom:0}}
 @media(max-height:500px){h1{font-size:26px}#say{max-width:200px;font-size:14px}.b2{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:flex-end;margin:0;max-width:none}.ends{margin-top:-10px;padding-right:4px}.low{padding-top:8px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.low .row:not(.b2),.ends{max-width:calc(100vw - 232px);margin-left:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.dot.first::before{animation:none;opacity:.8}body:not(.touched) input::-webkit-slider-thumb{animation:none;box-shadow:0 0 0 8px #f0c25a66}}
+html.big,html.big *{touch-action:auto!important}
 </style></head><body>
 <canvas id="c" tabindex="-1" role="img" aria-label="A fly agaric mushroom on a forest floor"></canvas>
 <div class="nav"><a class="pill" id="back" href="../?card=flyagaric"><span aria-hidden="true">‹</span>After Rain</a><button id="bAbout">About</button></div>
@@ -69,11 +70,14 @@ kbd{font:500 13px var(--sans);border:1px solid #f3eee040;border-radius:5px;paddi
 <h3>Keys</h3><p><kbd>Space</kbd> play · <kbd>U</kbd> under the cap · <kbd>←</kbd> <kbd>→</kbd> turn · <kbd>0</kbd> reset view · <kbd>H</kbd> hide the words and buttons</p>
 <h3>Made with</h3><p>One model with 158,544 points, built in Blender by our own script. Its light and color are stored on the points, and WebGL draws it live.</p>
 <p>The fly agaric is poisonous, so never use this page to decide what to eat.</p><p>© 2026 Werth Design. All rights reserved.</p></aside>
-<script src="cards.js?v=2"></script><script src="fly.js?v=2"></script><script>
+<script src="cards.js?v=2"></script><script src="fly.js?v=2"></script><script src="../../assets/count.js" defer></script><script>
 // The page itself never zooms. Two quick taps or a pinch used to enlarge all of it, and the mushroom, which keeps every touch for turning, left no way back.
-// If a zoom slips through anyway, the page goes back to its own size.
-(()=>{const m=document.querySelector('meta[name=viewport]'),own=m.content,v=window.visualViewport;let busy=0;
-for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
-const back=()=>{if(!v||v.scale<1.02||busy)return;busy=1;m.content=own+',minimum-scale=1,user-scalable=no';setTimeout(()=>{m.content=own;busy=0},320)};
-if(v)v.addEventListener('resize',back);addEventListener('pageshow',()=>setTimeout(back,150))})();
-</script><script src="../../assets/count.js" defer></script></body></html>
+// Safari ignores maximum-scale for fingers and zooms on two quick taps wherever there is no button, so the second tap is caught here.
+// If a zoom slips through anyway (class big), every part of the page lets a pinch through until it is back to its own size.
+(()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!big())e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],near=e.changedTouches.length===1&&!e.touches.length&&Math.hypot(t.clientX-x0,t.clientY-y0)<80;
+if(near&&e.timeStamp-t0<500&&!(e.target.closest&&e.target.closest('button,a,input,label,select,textarea,summary,[role=button]')))e.preventDefault();
+t0=e.timeStamp;x0=t.clientX;y0=t.clientY},{passive:false,capture:true});
+const see=()=>document.documentElement.classList.toggle('big',big());if(v)v.addEventListener('resize',see);addEventListener('pageshow',see)})();
+</script></body></html>
