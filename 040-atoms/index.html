@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0b0a08">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<script>/* A link that opens Safari shows the page with no size for a moment: start again once it has one. Must stand after the viewport line: before it Safari still names a size */
+(function(){function no(){var v=window.visualViewport;return!(innerWidth&&innerHeight)||v&&!v.width}if(no())(function w(){if(no())return setTimeout(w,40);try{var n=+sessionStorage.nosize||0;if(n>2)return;sessionStorage.nosize=n+1}catch(e){}location.reload()})()})()</script>
+<meta name="theme-color" content="#0b0a08">
 <title>Atoms — Dailies No. 040</title>
 <meta name="description" content="What are you made of? Hold your finger down and go into a drop of water, past the bacteria and the molecules, to the middle of one atom. Then find out which other atoms are in you, and how they hold on to each other.">
 <meta property="og:type" content="website">
@@ -60,7 +63,7 @@ body.fr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overfl
 @media (max-width:384px){#nums{column-gap:10px}#nums em{font-size:12.5px}#nums b{font-size:20px}}
 @media (max-height:560px){#title h1{font-size:46px;margin:6px 0 2px}#title{top:52px}.dater{display:none}#say{bottom:80px}#say h2{font-size:24px}#say p{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){.dater,#say.new>*{animation:none}}
-</style></head><body>
+html.big,html.big *{touch-action:auto!important}</style></head><body>
 <canvas id="c" role="img" aria-label="A drop of water on a fingertip in a sunny garden. Hold a finger or the space bar down to travel into it, through its molecules, into one atom."></canvas>
 <div id="load"><span>Just a moment…</span></div><div id="no"><p>This piece needs WebGL 2, which is off or missing in this browser.</p></div>
 <a id="brand" class="ui" href="../"><b>Dailies</b><span>No. 040 — Atoms</span></a><div id="hud" class="ui"><small id="hS"></small><div id="stars" role="img"></div></div>
@@ -836,4 +839,15 @@ if (gl) requestAnimationFrame(frame); else $('#no').style.display = 'grid';
 window.__dive = { LOOK, goTo, freely, nums: () => numKey, trip, hold2, scene, CARDS, things, openCard, ATOMS, EL, build, Q, SEEN, S, TR, HO, HT, TONE, V: () => view(), ev: s => eval(s), G, gl, LEN, STOPS, STEP, GOT, audio };
 
 })();
-</script></body></html>
+</script><script>
+// The page itself never zooms. Two quick taps or a pinch used to enlarge all of it, and the painting, which keeps every touch for the brush, left no way back.
+// Safari ignores maximum-scale for fingers and zooms on two quick taps wherever there is no button, so the second tap is caught here.
+// If a zoom slips through anyway (class big), every part of the page lets a pinch through until it is back to its own size.
+(()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!big())e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],near=e.changedTouches.length===1&&!e.touches.length&&Math.hypot(t.clientX-x0,t.clientY-y0)<80;
+if(near&&e.timeStamp-t0<500&&!(e.target.closest&&e.target.closest('button,a,input,label,select,textarea,summary,[role=button]')))e.preventDefault();
+t0=e.timeStamp;x0=t.clientX;y0=t.clientY},{passive:false,capture:true});
+const see=()=>document.documentElement.classList.toggle('big',big());if(v)v.addEventListener('resize',see);addEventListener('pageshow',see)})();
+</script>
+</body></html>
