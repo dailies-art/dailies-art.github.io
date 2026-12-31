@@ -1,7 +1,16 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1006">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script>
+// The page itself never zooms: Safari enlarges it on two quick taps, and the bee, which keeps every touch, would leave no way back (the shared guard)
+(()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!big())e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],near=e.changedTouches.length===1&&!e.touches.length&&Math.hypot(t.clientX-x0,t.clientY-y0)<80;
+if(near&&e.timeStamp-t0<500&&!(e.target.closest&&e.target.closest('button,a,input,label,select,textarea,summary,[role=button]')))e.preventDefault();
+t0=e.timeStamp;x0=t.clientX;y0=t.clientY},{passive:false,capture:true});
+const see=()=>document.documentElement.classList.toggle('big',big());if(v)v.addEventListener('resize',see);addEventListener('pageshow',see)})();
+</script><meta name="theme-color" content="#0b1006">
 <title>Hive: the bumblebee</title>
 <link rel="stylesheet" href="../../flight/fonts/fonts.css">
 <style>
