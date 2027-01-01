@@ -1,12 +1,21 @@
 <!doctype html>
 <html lang="en" style="background:#1a0f07">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>try{(parent!==window&&parent.HiveStand||{page(){}}).page(window)}catch(e){}</script><meta name="robots" content="noindex"><meta name="theme-color" content="#120a05">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><script>try{(parent!==window&&parent.HiveStand||{page(){}}).page(window)}catch(e){}</script>
+<script>
+// The page itself never zooms: Safari enlarges it on two quick taps, and the meadow, which keeps every touch, would leave no way back (the shared guard)
+(()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!big())e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{const t=e.changedTouches[0],near=e.changedTouches.length===1&&!e.touches.length&&Math.hypot(t.clientX-x0,t.clientY-y0)<80;
+if(near&&e.timeStamp-t0<500&&!(e.target.closest&&e.target.closest('button,a,input,label,select,textarea,summary,[role=button]')))e.preventDefault();
+t0=e.timeStamp;x0=t.clientX;y0=t.clientY},{passive:false,capture:true});
+const see=()=>document.documentElement.classList.toggle('big',big());if(v)v.addEventListener('resize',see);addEventListener('pageshow',see)})();
+</script><meta name="robots" content="noindex"><meta name="theme-color" content="#120a05">
 <title>Hive: fly to a flower</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--ink:#f5eee2;--gold:#f2b544;--line:rgba(255,236,200,.24);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC',Georgia,serif;--sans:Inter,system-ui,sans-serif}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#120a05;color:var(--ink);font:400 15px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.big,html.big *{touch-action:auto!important}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#120a05;color:var(--ink);font:400 15px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;opacity:0;transition:opacity .6s}.on canvas{opacity:1}
 #dim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 68%,rgba(18,10,5,.66)),radial-gradient(120% 90% at 50% 48%,transparent 55%,rgba(18,10,5,.34))}
 button,a.b{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;font:500 15px/1.2 var(--sans)}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
