@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* A link that opens Safari shows the page with no size for a moment: start again once it has one. Must stand after the viewport line: before it Safari still names a size */
+(function(){function no(){var v=window.visualViewport;return!(innerWidth&&innerHeight)||v&&!v.width}if(no())(function w(){if(no())return setTimeout(w,40);try{var n=+sessionStorage.nosize||0;if(n>2)return;sessionStorage.nosize=n+1}catch(e){}location.reload()})()})()</script>
 <title>Dailies: small apps you can play with</title>
+<meta name="apple-mobile-web-app-title" content="Dailies">
 <meta name="description" content="Small apps you can play with, to find out how things work. Look inside the human body, grow mushrooms, paint a koi or tune your guitar. Free, with nothing to install, on a phone or a computer.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dailies">
@@ -263,7 +266,7 @@ html.fly #flight{height:1250vh;height:calc(1250svh + var(--bar))}
 .fl-tag{position:absolute;left:0;top:0;z-index:2;text-align:center;font:400 11.5px/1.2 var(--sans);color:#fff8ea;text-shadow:0 1px 6px rgba(0,0,0,.8);width:max-content;max-width:112px;text-wrap:balance;pointer-events:none;opacity:0}
 @media (min-width:700px),(min-aspect-ratio:1/1){.fl-tag{font-size:14px;max-width:170px}.fl-tag b{font-size:16px}}
 #fl-white{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff6dc,#ffdf9c);opacity:0;pointer-events:none;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px}#fl-white b{font:400 56px/1 var(--serif)}#fl-white span{font:500 15px/1 var(--sans);opacity:.8;animation:flup 1.2s ease-in-out infinite}
-html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:not(.fly) #fl-go{bottom:50px}html:not(.fly) #flight :is(canvas,#fl-go button,#fl-rail){display:none}html:not(.fly) #fl-first{top:56%}html:not(.fly) #list .up{display:none}
+#flight.bare #fl-first{display:none}html:not(.fly) #flight .sky{position:relative;height:66vh;min-height:420px}html:not(.fly) #fl-go{bottom:50px}html:not(.fly) #flight :is(canvas,#fl-go button,#fl-rail){display:none}html:not(.fly) #fl-first{top:56%}html:not(.fly) #list .up{display:none}
 /* the list takes over as a sheet of paper that slides over the light */
 #list{position:relative;z-index:6;background:var(--b-grain),#f6efe1;border-radius:26px 26px 0 0;margin-top:-26px;box-shadow:0 -18px 60px rgba(120,80,20,.28);}
 #list>.grab{width:44px;height:5px;border-radius:9px;background:rgba(31,26,21,.2);margin:0 auto;position:relative;top:12px}
@@ -719,8 +722,8 @@ const WHAT = {
 // new: true for a work's first hanging (its card says NEW; others carry no badge); title: a heading other than the work's own;
 // badge: false keeps the card unmarked (for a change across many works).
 const LATELY = [
+  { date: '2026-12-31', slug: '032-hive', text: 'Fly a bumblebee around a garden, name her new sister in the nest, and watch a pumpkin grow.' },
   { date: '2026-12-30', slug: '042-mix', new: true, text: 'Swipe a brush across dry, damp and wet paper and watch what the water does. Or mix two colors and paint with them.' },
-  { date: '2026-12-30', slug: '032-hive', text: 'Be a bumblebee. Find all five kinds of flowers in her garden, then watch a tomato grow.' },
   { date: '2026-12-29', slug: '007-heartwood', text: 'Turn your sound on and send your tree a storm. You can hear the rain and the creaking wood.' },
   { date: '2026-12-29', slug: '003-aries', text: 'Put in when and where you were born, and read your birth chart one step at a time.' },
   { date: '2026-12-28', slug: '041-fright', new: true, text: 'A tennis ball startles a woman. Rewind, and see what made her heart pound.' },
@@ -916,7 +919,8 @@ $('#skyCount').textContent = `${ROOMS.sky.length} apps`;
 function previews(arts, most, turn = 3600) {
   if (!arts.length || STILL) return;
   const st = new Map(arts.map(a => [a, { v: null, near: false, ratio: 0, hover: false, failed: false, turns: 0 }]));
-  let blocked = false, queued = 0, turnT = 0;
+  let blocked = false, queued = 0, turnT = 0, rush = 0, y0 = scrollY, t0 = 0;
+  addEventListener('scroll', () => { const t = performance.now(), y = scrollY; if (t - t0 < 200 && Math.abs(y - y0) > 1.6 * Math.max(8, t - t0)) rush = t; y0 = y; t0 = t; }, { passive: true });
   const drop = s => { const v = s.v; if (!v) return; s.v = null; v.pause(); v.removeAttribute('src'); try { v.load(); } catch (e) {} v.remove(); };
   const make = (a, s) => {
     const v = document.createElement('video');
@@ -935,6 +939,7 @@ function previews(arts, most, turn = 3600) {
   // ones that have had fewest turns first. When more than two are in view (a row of three), they take turns, a loop each.
   const pick = () => {
     queued = 0; clearTimeout(turnT);
+    if (performance.now() - rush < 160) { turnT = setTimeout(schedule, 170); return; }          // racing past: a film that would play for a blink never starts
     const mid = innerHeight / 2, want = [];
     for (const [a, s] of st) if (!s.failed && (s.hover || s.ratio >= .6)) {
       const r = a.getBoundingClientRect(); want.push([a, s.hover ? -1 : Math.round(Math.abs(r.top + r.height / 2 - mid) / 160), s.turns]);
