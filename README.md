@@ -6,6 +6,7 @@ Small apps you can play with: the human body, nature, stars, music and games. Th
 
 | No. | App |
 | --- | --- |
+| 043 | [Clockwork](043-clockwork/) — a sundial and a watch, and you can turn both of them over: drag the sun and the shadow shows the time, or drag the Earth and see how its turning moves the shadow; drag a wheel or a hand of the watch and the others turn with it; and take the watch's face off to see why the short hand is 12 times slower than the long one |
 | 042 | [Mix](042-mix/) — mix any of twelve watercolors on a dish and paint with the color you get, touch a color in your own photo and see which paints to mix, and learn six watercolor techniques by watching them or doing them yourself |
 | 041 | [A Fright](041-fright/) — why your heart pounds when something startles you: a tennis ball comes out of nowhere, and you slide back in time to see the alarm go off in a woman's brain, her brain ease off the nerve that works like a brake on her heart, and other nerves step on the gas, then on until she finds it was only a ball and calms down; at every step there's a question you can tap |
 | 040 | [Atoms](040-atoms/) — what are you made of? Hold your finger down and go into a drop of water, past the bacteria and the molecules to the middle of one atom, then back out to the star where it was made; see which atoms are in you, and how atoms hold on to each other in water and in salt; build any of the 118 elements with one slide; and look around freely, tapping things for a card |
