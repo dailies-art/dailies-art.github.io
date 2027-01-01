@@ -15,5 +15,6 @@ async function piece(q, r) {
 }
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (!/^(GET|HEAD)$/.test(q.method) || u.origin !== location.origin || u.searchParams.has('sh') || u.pathname.endsWith('/stand-files.json')) return;          // stand.html itself asks for these two, straight from the internet
-  e.respondWith((async () => { if (!await stands(u)) return fetch(q); const m = await list(), h = u.origin + u.pathname + (u.pathname.endsWith('/') ? 'index.html' : ''), k = m && m.get(h); if (k) { const r = await (await caches.open(C)).match(S + '__s/' + k); if (r) return q.method === 'HEAD' ? new Response(null, { headers: r.headers }) : piece(q, r); } return fetch(q); })());
+  // a file that is gone means a new version has just come in: look at the list once more
+  e.respondWith((async () => { if (!await stands(u)) return fetch(q); const h = u.origin + u.pathname + (u.pathname.endsWith('/') ? 'index.html' : ''); for (let n = 0; n < 2; n++) { const m = await list(), k = m && m.get(h); if (!k) break; const r = await (await caches.open(C)).match(S + '__s/' + k); if (r) return q.method === 'HEAD' ? new Response(null, { headers: r.headers }) : piece(q, r); L = null; } return fetch(q); })());
 });
