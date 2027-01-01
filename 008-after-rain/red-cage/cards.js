@@ -2,7 +2,7 @@
 // what each gold dot tells. `from` and `to` are the age, 0 (egg) to 1 (flat); the last one that has begun is shown. inside: only while you look inside. Sources: the About panel
 const CARDS=[
 {id:'egg',at:[
- {from:0,name:'The egg',text:'It grows for two to four weeks, half in the ground. Before it opens, lines show on its skin. They follow the bars of the cage folded up inside.',size:'1.2 to 2 in across (3 to 5 cm)'},
+ {from:0,name:'The egg',text:'It grows for two to four weeks, partly in the ground. Before it opens, lines show on its skin. They follow the bars of the cage folded up inside.',size:'Usually 1.2 to 2 in across (3 to 5 cm)'},
  {from:.115,name:'The skin tears',text:'The cage inside swells with water and pushes until the skin rips at the top.'},
  {from:.36,name:'The torn egg',text:'This is what’s left of the skin. It stays behind as a cup, and the cage isn’t attached to it.'}]},
 {id:'bars',at:[
