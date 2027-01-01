@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#120a05"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Hive">
+<title>Hive on a stand</title>
+<link rel="apple-touch-icon" href="stand-icon.png">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<style>
+:root{--ink:#f5eee2;--gold:#f2b544;--line:rgba(255,236,200,.24);--serif:'Instrument Serif',Georgia,serif;--fell:'IM Fell English SC',Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#120a05;color:var(--ink);font:400 18px/1.45 var(--sans);overflow:hidden;overscroll-behavior:none;touch-action:none}
+iframe{position:fixed;left:0;top:0;width:calc(100%/var(--z,1));height:calc(100%/var(--z,1));transform:scale(var(--z,1));transform-origin:0 0;border:0;background:#120a05}
+#veil{position:fixed;inset:0;z-index:8;background:#120a05;opacity:0;pointer-events:none;transition:opacity .5s}#veil.on{opacity:1;pointer-events:auto}
+#place{position:fixed;z-index:3;top:0;left:50%;transform:translateX(-50%);padding:22px 30px 26px;max-width:56vw;text-align:center;touch-action:none;transition:opacity .5s;text-shadow:0 1px 10px #120a05,0 0 26px #120a05}#place small{display:block;font:400 19px/1.1 var(--fell);letter-spacing:.05em;color:#ffd58a}#place b{display:block;font:400 38px/1.05 var(--serif);text-wrap:balance}#place.off{opacity:0;pointer-events:none}#place:empty{width:300px;height:100px;padding:0}
+#still{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;background:rgba(18,10,5,.72);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}#still.on{opacity:1;visibility:visible}#still b{font:400 64px/1 var(--serif)}#still span{font:400 30px/1.2 var(--serif)}#still i{margin-top:18px;min-height:68px;padding:0 38px;display:grid;place-items:center;border-radius:999px;background:var(--gold);color:#2a1806;font:500 22px/1 var(--sans)}
+#staff{position:fixed;inset:0;z-index:9;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#120a05;padding:34px 24px 40px}#staff[hidden]{display:none}#staff>div{max-width:640px;margin:auto;display:grid;gap:26px}
+#staff h1{font:400 46px/1 var(--serif);margin:0}#staff h2{font:400 27px/1.1 var(--serif);margin:0 0 10px}#staff p{margin:0 0 8px}#staff .q{color:rgba(245,238,226,.74)}
+#staff input{all:unset;box-sizing:border-box;width:100%;min-height:56px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);font:400 24px/1.2 var(--serif);-webkit-user-select:text;user-select:text}
+#staff .r{display:flex;flex-wrap:wrap;gap:10px}#staff button{all:unset;box-sizing:border-box;cursor:pointer;min-height:54px;padding:0 24px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);font:500 18px/54px var(--sans)}#staff button[aria-pressed=true]{background:rgba(242,181,68,.22);border-color:var(--gold)}#staff button.go{background:var(--gold);border-color:transparent;color:#2a1806;justify-self:start;padding:0 40px}#staff :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#bar{height:8px;border-radius:4px;background:rgba(255,236,200,.18);overflow:hidden;margin:4px 0 10px}#bar i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 0}
+#nums{display:flex;gap:34px;margin:0 0 10px}#nums div{font-size:16px;color:rgba(245,238,226,.74)}#nums b{display:block;font:400 46px/1 var(--serif);color:var(--ink)}#days{columns:2;column-gap:34px;font-size:16px;margin:0;padding:0;list-style:none}#days li{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,236,200,.12);padding:3px 0;break-inside:avoid}#days b{font:400 20px/1.2 var(--serif)}
+#staff .first{border:1px solid var(--gold);border-radius:18px;padding:18px 20px 12px}#staff ol{margin:0;padding-left:24px}#staff li{margin:0 0 7px}#days li{margin:0}
+@media(max-width:700px){#place{max-width:none;width:100%;top:190px;padding:6px 20px}#place b{font-size:28px}#place small{font-size:16px}#still b{font-size:46px}#still span{font-size:24px}#staff h1{font-size:38px}}
+</style>
+</head>
+<body>
+<div id="place" class="off"></div>
+<div id="still" role="alertdialog" aria-label="Still there?"><b>Still there?</b><span></span><i>Keep going</i></div>
+<div id="staff" hidden></div>
+<div id="veil" class="on"></div>
+<script>
+// stand.html : Hive for a table at a nature center. This page holds the same Hive everybody knows in a frame and looks after it: it starts over for the next visitor, closes every way out,
+// keeps a copy on the iPad, sets the volume, shows the place's name and counts plays. Nothing about a visitor is ever kept: what Hive would remember lies in MEMORY below and goes with every new start.
+// Every page of Hive has one line in its head that says hello here (HiveStand.page). Without this page around them, that line does nothing.
+//   stand.html?stand=Pine%20Hill%20Nature%20Center     the place's name; 032-hive/?stand=... leads here too
+//   for tests: &idle=8 (seconds without a touch), &nocopy (no copy on the iPad)
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search), KEY = 'hive.stand.v1', now = () => Date.now(), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const IDLE = Math.max(5, +Q.get('idle') || 60) * 1000, WARN = Math.min(10000, IDLE * .4), AFTER = Math.min(20000, IDLE / 2), VOL = { silent: 0, low: .3, medium: .6, full: 1 }, COPY = !Q.has('nocopy') && 'serviceWorker' in navigator && 'caches' in window;
+// ── what this iPad keeps: the name, the volume, and how many plays each day had. Nothing else
+let K = {}; try { K = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {} if (!K.days || typeof K.days !== 'object') K.days = {}; if (!(K.vol in VOL)) K.vol = 'medium';
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(K)); } catch (e) {} }, clean = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+if (clean(Q.get('stand')) && Q.get('stand') !== '1' && !K.named) K.name = clean(Q.get('stand'));
+// ── what Hive remembers during one visit, in the page's own memory only
+const store = () => { const m = new Map(); return { getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; }, LOCAL = store(), SESSION = store(); if (K.vol === 'silent') LOCAL.setItem('dailies-sound', 'off');
+// ── the clock: when somebody last touched anything, on any page
+const T = { last: now(), touched: 0, down: new Set(), busy: 0, ended: 0, beat: now(), page: 0, going: false, lost: 0, err: [] }; let staff = false;
+function touch(kind, id) {
+  if (kind === 'down') T.down.add(id); else if (kind === 'up') T.down.delete(id); T.last = now(); if (kind !== 'down' && kind !== 'key') return;
+  $('#place').classList.add('off'); if (++T.touched === 2) { const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; K.days[k] = (K.days[k] || 0) + 1; keep(); }          // one play: from one new start to the next, if somebody touched at least twice
+}
+const CSS = `*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important}
+a[href]:not(.b){pointer-events:none!important;color:inherit!important;text-decoration:none!important}
+#info ol a,#wildSrc a,#info h3:has(+p>a[href*="033-seed"]),#info p:has(>a[href*="033-seed"]),#gl a.door,#gl h3:has(+a.door),#glLnk,#gl [data-a=send],#gl [data-a=loc],#gl [data-a=cols],#gl #glName,#bPhoto,#bRec,#bFull,#bFeel,#bName,#steer,#oneT .dater,.dailies-ask,.dater{display:none!important}
+`;
+function page(w) {          // called by every page of Hive as the first thing in its head
+  const d = w.document, first = w.parent === window, def = (o, k, v) => { try { Object.defineProperty(o, k, { configurable: true, writable: true, value: v }); } catch (e) { T.err.push(k + ': ' + e); } }; w.HiveStand = HiveStand; if (first) { T.page = now(); T.lost = 0; try { w.parent = w; } catch (e) { T.err.push('parent: ' + e); } }          // the outermost page of Hive believes it's alone, as it always is on the web
+  for (const [k, s] of [['localStorage', LOCAL], ['sessionStorage', SESSION]]) try { Object.defineProperty(w, k, { configurable: true, get: () => s }); } catch (e) { T.err.push(k + ': ' + e); }
+  // no step back in the browser's own history, so a swipe from the edge finds nothing. Hive's own steps back go on working
+  const H = w.history, st = [null]; def(H, 'pushState', s => { st.push(s); }); def(H, 'replaceState', s => { st[st.length - 1] = s; }); try { Object.defineProperty(H, 'state', { configurable: true, get: () => st[st.length - 1] }); } catch (e) {} def(H, 'back', () => { if (st.length > 1) { st.pop(); w.setTimeout(() => w.dispatchEvent(new w.PopStateEvent('popstate', { state: st[st.length - 1] })), 0); } }); def(H, 'go', () => {}); def(H, 'forward', () => {});
+  // no way out, no sharing, no location, no tilting
+  w.open = () => null; def(w.navigator, 'share', undefined); def(w.navigator, 'geolocation', undefined); def(w, 'DeviceOrientationEvent', undefined); def(w, 'DeviceMotionEvent', undefined);
+  for (const n of ['click', 'auxclick']) w.addEventListener(n, e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (a) e.preventDefault(); }, true); for (const n of ['contextmenu', 'dragstart', 'selectstart', 'gesturestart', 'gesturechange', 'submit']) w.addEventListener(n, e => { if (!(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName))) e.preventDefault(); }, { capture: true, passive: false });
+  w.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });          // two fingers never zoom the page itself
+  // one volume for everything
+  for (const k of ['AudioContext', 'webkitAudioContext']) { const A = w[k]; if (!A) continue; const B = function (...a) { const c = new A(...a), g = c.createGain(); g.gain.value = VOL[K.vol]; g.connect(c.destination); Object.defineProperty(c, 'destination', { configurable: true, value: g }); return c; }; B.prototype = A.prototype; w[k] = B; }
+  const s = d.createElement('style'); s.textContent = CSS ; (d.head || d.documentElement).append(s); if (K.vol === 'silent') { const q = d.createElement('style'); q.textContent = '#bSound,#snd,#sound{display:none!important}'; d.head.append(q); }
+  // somebody is there
+  const on = (n, f) => w.addEventListener(n, f, { capture: true, passive: true }); on('pointerdown', e => touch('down', e.pointerId)); for (const n of ['pointerup', 'pointercancel']) on(n, e => touch('up', e.pointerId)); on('pointermove', e => { if (e.buttons || e.pointerType === 'touch') touch('move'); }); on('wheel', () => touch('move')); on('scroll', () => { if (T.touched && !T.going) T.last = Math.max(T.last, now() - 1000); }); on('keydown', () => touch('key'));
+  if (first) { const beat = () => { T.beat = now(); w.requestAnimationFrame(beat); }; beat(); }
+  d.addEventListener('webglcontextlost', e => { const c = e.target, t = now(); w.setTimeout(() => { try { if (c.isConnected && c.width > 1 && (c.getContext('webgl2') || c.getContext('webgl')).isContextLost()) T.lost = t; } catch (x) {} }, 9000); }, true);          // the iPad took the graphics away and Hive hasn't got them back: start over
+}
+const HiveStand = window.HiveStand = { page, get place() { return K.name || ''; }, T };
+// is a film playing that nobody has to touch? The tomato, the nest and the pumpkin say so themselves; the year on "Just watch" counts as long as its words go on
+let said = '', saidAt = 0; function film() {
+  const look = w => { try { const B = w.__bumble, L = w.__life, b = w.document.body; if (B && (B.auto || B.watch) || L && L.auto) return true; if (b && b.classList.contains('watch')) { const e = w.document.querySelector('#say'), t = e ? e.textContent : ''; if (t !== said) { said = t; saidAt = now(); } if (now() - saidAt < 45000) return true; } for (const f of w.document.querySelectorAll('iframe')) if (f.contentWindow && look(f.contentWindow)) return true; } catch (e) {} return false; }; return look(F.contentWindow);
+}
+// ── start over: everything is loaded anew, so nothing is left of the last visitor, not in the page and not in the iPad's memory
+function over(why) { if (T.going) return; T.going = true; try { sessionStorage.setItem('hive.stand.why', why); } catch (e) {} const quiet = w => { try { if (w.__soundAway) w.__soundAway(true); for (const f of w.document.querySelectorAll('iframe')) quiet(f.contentWindow); } catch (e) {} }; quiet(F.contentWindow); $('#veil').classList.add('on'); setTimeout(() => location.reload(), 620); }
+const still = on => { $('#still').classList.toggle('on', on); }; $('#still').addEventListener('pointerdown', e => { e.preventDefault(); T.last = now(); still(false); });
+setInterval(() => {
+  if (document.hidden || T.going || staff) { if (staff && now() - T.last > 240000 && K.ready) shut(); return; } const t = now(); if (T.last > t + 1000) T.last = t;          // the clock was set back
+  if (t - T.beat > 30000) { T.beat = t; return over(T.page ? 'stood still' : 'did not load'); } if (T.lost) return over('lost its graphics'); if (!T.touched && !$('#still').classList.contains('on')) return;
+  if (T.down.size) { if (t - T.last < 90000) { still(false); return; } T.down.clear(); }          // a finger that stays: holding to warm the nest. Longer than that, its lift got lost
+  if (film()) { T.busy = t; still(false); return; } const q = Math.max(T.last, T.busy ? T.busy + AFTER - IDLE : 0), left = IDLE - (t - q);
+  if (left <= 0) return over('nobody there'); still(left <= WARN); if (left <= WARN) $('#still span').textContent = (n => `Hive starts over in ${n} second${n === 1 ? '' : 's'}.`)(Math.max(1, Math.ceil(left / 1000)));
+}, 250);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) T.beat = now(); });
+// a swipe back on this page itself stays here
+try { history.replaceState({ stand: 1 }, ''); } catch (e) {} for (const n of ['contextmenu', 'dragstart', 'gesturestart', 'gesturechange']) document.addEventListener(n, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// ── the copy on this iPad
+const NO = 'The download didn’t work. Check the Wi-Fi, then open this page again.', COP = { why: '', have: 0, all: 0, n: 0, of: 0, on: false, ready: false, say: '' }, BASE = new URL('.', location.href).href, blobKey = h => BASE + '__s/' + h, hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16);
+async function copy() {
+  if (!COPY || COP.on) return; COP.on = true; let changed = false; try {
+    const c = await caches.open('hive-stand'), old = await c.match(BASE + '__list').then(r => r ? r.json() : null).catch(() => null); COP.ready = !!old; draw(); let L; try { const r = await fetch('stand-files.json', { cache: 'no-store' }); if (!r.ok) throw Error(r.status); L = await r.json(); } catch (e) { COP.say = old ? '' : 'No internet. Connect this iPad to Wi-Fi and the download will start by itself.'; return; }
+    if (old && old.v === L.v) { COP.have = COP.all = 1; return; } const have = new Set((await c.keys()).map(r => r.url)), todo = L.files.filter(f => !have.has(blobKey(f[2]))); COP.all = L.files.reduce((a, f) => a + f[1], 0); COP.have = COP.all - todo.reduce((a, f) => a + f[1], 0); COP.say = ''; draw(); let bad = 0;
+    const one = async () => { for (let f; (f = todo.shift());) { while (T.touched && old && !staff) await new Promise(r => setTimeout(r, 3000)); let ok = false; for (let n = 0; n < 4 && !ok; n++) try { const r = await fetch(new URL(f[0], BASE).href + '?sh=' + f[2]); if (!r.ok) throw Error(r.status); const b = await r.arrayBuffer(); if (b.byteLength !== f[1] || crypto.subtle && hex(await crypto.subtle.digest('SHA-256', b)) !== f[2]) throw Error('not the file on the list'); await c.put(blobKey(f[2]), new Response(b, { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } })); ok = true; } catch (e) { if (/quota/i.test(e.name + e.message)) COP.say = 'This iPad is full. Delete something you don’t need, then open this page again.'; await new Promise(r => setTimeout(r, 1200 * (n + 1))); } if (ok) { COP.have += f[1]; draw(); } else { bad++; T.err.push('copy ' + f[0]); } } };
+    await Promise.all([1, 2, 3, 4, 5, 6].map(one)); if (bad) { COP.say = COP.say || 'Lost the internet. The download will continue when it’s back.'; return; }
+    await c.put(BASE + '__list', new Response(JSON.stringify(L), { headers: { 'content-type': 'application/json' } })); const now1 = new Set(L.files.map(f => blobKey(f[2]))); now1.add(BASE + '__list'); for (const r of await c.keys()) if (!now1.has(r.url)) await c.delete(r); COP.ready = true; changed = !!old; const g = await navigator.serviceWorker.ready; if (g.active) g.active.postMessage('list');
+  } catch (e) { COP.say = NO; COP.why = String(e.message || e); T.err.push('copy: ' + e); } finally { COP.on = false; draw(); } if (changed && !T.touched && !staff) over('new version');
+}
+if (COPY) { navigator.serviceWorker.register('stand-sw.js', { updateViaCache: 'none' }).catch(e => { COP.say = NO; COP.why = String(e.message || e); draw(); }); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} setInterval(() => { if (!COP.ready || now() - (copy.t || 0) > 216e5) { copy.t = now(); copy(); } }, 60000); addEventListener('online', () => { if (!COP.ready) copy(); }); }
+// ── for the staff: hold the place's name for five seconds
+let hold = 0; { const p = $('#place'); p.addEventListener('pointerdown', e => { e.preventDefault(); clearTimeout(hold); hold = setTimeout(open, 5000); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) p.addEventListener(n, () => clearTimeout(hold)); }
+const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }, sum = n => { let s = 0; const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - n + 1); for (const k in K.days) { const [y, m, q] = k.split('-').map(Number); if (new Date(y, m - 1, q) >= d) s += K.days[k]; } return s; };
+function open() {
+  staff = true; T.last = now(); const s = $('#staff'), inp = el('input', { value: K.name || '', maxLength: 48, placeholder: 'Pine Hill Nature Center', autocomplete: 'off', spellcheck: false }); inp.setAttribute('aria-label', 'Your center’s name'); inp.oninput = () => { K.name = clean(inp.value); K.named = 1; keep(); };
+  const vol = el('div', { className: 'r' }); for (const [k, n] of [['silent', 'Silent'], ['low', 'Low'], ['medium', 'Medium'], ['full', 'Full']]) { const b = el('button', { type: 'button', textContent: n }); b.setAttribute('aria-pressed', K.vol === k); b.onclick = () => { K.vol = k; keep(); for (const o of vol.children) o.setAttribute('aria-pressed', o === b); }; vol.append(b); }
+  const all = Object.values(K.days).reduce((a, b) => a + b, 0), days = Object.keys(K.days).sort().reverse().slice(0, 60), num = (n, t) => el('div', {}, el('b', { textContent: n.toLocaleString('en-US') }), t), go = el('button', { type: 'button', className: 'go', textContent: 'Start Hive' }); go.onclick = shut;
+  s.replaceChildren(el('div', {}, el('div', {}, el('h1', { textContent: 'Set up Hive' }), el('p', { className: 'q', textContent: 'This page is for staff only. To get back here, hold the top middle of the first screen for five seconds, where your center’s name is.' })),
+    ...(navigator.standalone || matchMedia('(display-mode: standalone)').matches ? [] : [el('div', { className: 'first' }, el('h2', { textContent: 'Start here' }), el('p', { textContent: 'In Safari, tap Share, then Add to Home Screen. Open Hive with its new icon and set it up there. Stay on Wi-Fi until the page says Ready.' }))]),          // the icon keeps its own storage: what is set up in Safari doesn't come along
+    el('div', {}, el('h2', { textContent: 'Your center’s name' }), inp), el('div', {}, el('h2', { textContent: 'Sound' }), vol), el('div', { id: 'cop' }),
+    el('div', {}, el('h2', { textContent: 'Plays' }), el('div', { id: 'nums' }, num(sum(1), 'today'), num(sum(7), 'last 7 days'), num(all, 'in all')), el('p', { className: 'q', textContent: 'These numbers stay on this iPad. They don’t show who played.' }), el('ul', { id: 'days' }, ...days.map(k => { const [y, m, d] = k.split('-').map(Number); return el('li', {}, new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), el('b', { textContent: K.days[k] })); }))),
+    el('div', {}, el('h2', { textContent: 'Set up the iPad (just once)' }), el('ol', {}, ...['In Settings, go to Display & Brightness, then Auto-Lock, and choose Never.', 'In Settings, go to Accessibility, then Guided Access. Turn it on, set a passcode and write it down.', 'Open Hive, press the top button three times (the Home button on older iPads) and tap Start. Now nobody can leave Hive without the passcode.', 'Leave it plugged in, standing upright.', 'If the iPad ever turns off, open Hive again and press that button three times.'].map(t => el('li', { textContent: t })))), go));
+  s.hidden = false; draw(); s.scrollTop = 0; copy();
+}
+function shut() { K.ready = 1; if (document.activeElement) document.activeElement.blur(); keep(); staff = false; over('set up'); }
+$('#staff').addEventListener('pointerdown', () => { T.last = now(); }); $('#staff').addEventListener('input', () => { T.last = now(); });
+function draw() { const c = $('#cop'); if (!c) return; const k = COP.all ? clamp(COP.have / COP.all, 0, 1) : 0, mb = n => Math.round(n / 1048576), done = COP.ready && !(COP.on && COP.all > 1); c.replaceChildren(el('h2', { textContent: 'Playing without internet' }), ...(!COPY ? [el('p', { textContent: 'This browser can’t save Hive, so the iPad has to stay online.' })] : done ? [el('p', { textContent: 'Ready. Hive now works without internet.' })] : [el('div', { id: 'bar' }, el('i')), COP.say && COP.all <= 1 ? '' : el('p', { textContent: COP.all > 1 ? `Downloaded ${mb(COP.have)} of ${mb(COP.all)} MB. Keep this page open until it’s done.` : 'Starting the download…' })]), ...(COP.say ? [el('p', { textContent: COP.say }), ...(COP.say === NO && COP.why ? [el('p', { className: 'q', style: 'font-size:14px', textContent: COP.why })] : [])] : [])); const i = c.querySelector('#bar i'); if (i) i.style.transform = `scaleX(${k})`; }
+// ── and Hive itself, a good deal larger on an iPad: it has to be readable for somebody who stands in front of the table. Everything in it grows alike, so every finger still lands where it should
+const big = () => document.documentElement.style.setProperty('--z', clamp(Math.min(innerWidth, innerHeight) / 620, 1, 1.5).toFixed(3)); big(); addEventListener('resize', big);
+const F = el('iframe', { title: 'Hive', allow: 'autoplay' }); if (K.ready || COPY === false && !Q.has('setup')) { F.src = 'index.html?stand=1'; document.body.prepend(F); { if (K.name) $('#place').append(el('small', { textContent: 'Welcome to' }), el('b', { textContent: K.name })); setTimeout(() => { if (!T.touched) $('#place').classList.remove('off'); }, 900); } setTimeout(() => $('#veil').classList.remove('on'), 350); setTimeout(() => { if (COPY) { copy.t = now(); copy(); } }, 20000); } else { $('#veil').classList.remove('on'); open(); }
+})();
+</script>
+</body>
+</html>

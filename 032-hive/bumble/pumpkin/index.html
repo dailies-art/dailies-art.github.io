@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1006">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><script>try{(parent!==window&&parent.HiveStand||{page(){}}).page(window)}catch(e){}</script><meta name="theme-color" content="#0b1006">
 <title>Hive: a pumpkin and a bee</title>
 <link rel="stylesheet" href="../../flight/fonts/fonts.css">
 <style>
@@ -29,6 +29,7 @@ button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
 #sorry small{font:400 12px/1.4 var(--sans);opacity:.6}#sorry [hidden]{display:none}#sTxt{max-width:300px;margin:0 auto}#c2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #slide .t i{background:linear-gradient(90deg,#f2b52a 40%,#e98f22 62%,#5d8a36 74%,#7f9a34 84%,#e07a1c 96%)}
 #play{flex:none;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(255,250,235,.5);background:rgba(18,20,8,.55);display:grid;place-items:center;color:#fffaf0}#play[hidden]{display:none}#play svg{width:26px;height:26px;fill:currentColor;stroke:none}#play .b,#play.on .a{display:none}#play.on .b{display:inline}
+@media(max-width:374px){#row{gap:8px}#row>#next:not([hidden]),#row>#again:not([hidden]){font-size:15px!important;padding:0 9px!important;white-space:nowrap}#row>#again+.sp{display:none}}
 </style>
 </head>
 <body>
@@ -55,6 +56,24 @@ button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
   <button class="go" id="aClose">Close</button>
 </div></div>
 <div id="sorry" hidden><div id="sTxt">Loading the film…</div><button class="go" id="retry" hidden>Try again</button><button class="go soft" id="home">Back to the garden</button><small id="sWhy" hidden></small></div>
+<script>
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -160,7 +179,7 @@ function put(n, i, L) {          // a picture nobody needs anymore gives its pla
 let CW = 0, CH = 0, look = 0; function size() { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(innerWidth * d), h = Math.round(innerHeight * d); if (w === CW && h === CH) return; CW = w; CH = h; const c = PL ? PL.canvas : cv; c.width = w; c.height = h; }
 const PAN = [[0, 0]], UP = 0;          // the picture goes a little to the side so the queen is in it on a narrow phone, and up, away from the words
 const pan = t => { if (t <= PAN[0][0]) return 0; for (let i = 1; i < PAN.length; i++) if (t < PAN[i][0]) return lerp(PAN[i - 1][1], PAN[i][1], ease((t - PAN[i - 1][0]) / (PAN[i][0] - PAN[i - 1][0]))); return 0; };
-function win() { const a = CW / CH / (390 / 846), t = S.x + T0; if (a <= 1) { const m = (1 - a) / 2; return [m + clamp(pan(t), -m, m), UP, a, 1]; } const wide = a > 1.35; return wide ? [(1 - a) / 2, UP, a, 1] : [0, (1 - 1 / a) * .5 + UP * .5, 1, 1 / a]; }
+function win() { const a = CW / CH / (390 / 846), t = S.x + T0; if (a <= 1) { const m = (1 - a) / 2; return [m + clamp(pan(t), -m, m), UP, a, 1]; } const wide = a > (window.HiveStand ? 1.8 : 1.35); return wide ? [(1 - a) / 2, UP, a, 1] : [0, (1 - 1 / a) * (window.HiveStand ? .36 : .5) + UP * .5, 1, 1 / a]; }          // on a stand an upright iPad is filled from side to side, a little more from the top, where the bee comes in
 function draw() {
   const X = S.x * 2;
   if (!P || !POOL.length) return; let a = null, b = null; for (const p of POOL) { if (p.n <= X + 1e-3 && (!a || p.n > a.n)) a = p; if (p.n >= X - 1e-3 && (!b || p.n < b.n)) b = p; } if (!a) a = b; if (!b) b = a; let f = 0; if (b.n - a.n === 1) f = X - a.n; else if (b !== a) { if (X - a.n > b.n - X) a = b; else b = a; } S.A = a; S.B = b; S.seen = (f > .5 ? b.n : a.n) / 2;
@@ -201,7 +220,7 @@ function waiting(k) { const s = $('#sorry'); if (!k) { s.hidden = true; return; 
 async function first() { let t0 = performance.now(); first.again = () => { t0 = performance.now(); waiting(1); }; for (let i = 0; !dead && !S.shut; i++) { if (POOL.some(p => p.n === 0)) { draw(); await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise(r => setTimeout(r, 400))]); waiting(0); return true; } if (i % 10 === 0) feed(); const t = performance.now() - t0; if (t > 10000) waiting(2); else if (t > 2500) waiting(1); await new Promise(r => setTimeout(r, 50)); } return false; }
 function lost() { plain('lost'); if (!POOL.some(p => p.n === 0)) first(); }
 function shut(done) { if (S.shut) return; S.shut = 1; S.amp = 0; hum(0); tellUp({ t: 'hum', v: 0 }); setTimeout(() => { if (!tellUp({ near: 'close', done })) location.href = '../index.html'; }, 60); }
-window.__rest = () => { dead = 1; }; window.__letgo = () => { dead = 1; for (const p of POOL) if (p.t) gl.deleteTexture(p.t); else p.c.width = p.c.height = 1; POOL.length = 0; const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
+window.__rest = () => { dead = 1; if (window.__soundAway) window.__soundAway(true); }; window.__letgo = () => { dead = 1; for (const p of POOL) if (p.t) gl.deleteTexture(p.t); else p.c.width = p.c.height = 1; POOL.length = 0; const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
 
 // ───────────────────────── your finger
 // on the picture a finger goes slowly: a long swipe is about one part of the story, either way

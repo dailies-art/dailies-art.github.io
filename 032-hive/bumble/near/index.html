@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><script>try{(parent!==window&&parent.HiveStand||{page(){}}).page(window)}catch(e){}</script>
 <script>
 // The page itself never zooms: Safari enlarges it on two quick taps, and the bee, which keeps every touch, would leave no way back (the shared guard)
 (()=>{const v=window.visualViewport,big=()=>!!v&&v.scale>1.02;let t0=0,x0=0,y0=0;
@@ -75,6 +75,24 @@ button{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;
 </div></div>
 <div id="wait"><i></i></div>
 <div id="sorry" hidden><div>The picture didn’t load this time.</div><button class="go" id="retry">Try again</button></div>
+<script>
+// ───────────────────────────────────────────── leaving quietly (13 Dec 2026). A sound stopped mid-note clicks, and an iPhone app could replay its last few milliseconds as a beep while the page froze.
+// Every AudioContext gets one last volume before the speakers. Stopping it (suspend) first fades that to silence over 60 ms; starting it again (resume) fades back in. Hiding or leaving the page fades it at once.
+(() => {
+  const L = [], fade = (c, to, s) => { const g = c.__q; if (!g) return; try { const t = c.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(to, t + s); } catch (e) {} };
+  for (const K of ['AudioContext', 'webkitAudioContext']) {
+    const A = window[K]; if (!A || A.__quiet) continue;
+    const P = A.prototype, Q = function (...a) { const c = new A(...a), g = c.createGain(); g.connect(c.destination); Object.defineProperty(c, 'destination', { value: g, configurable: true }); c.__q = g; c.__n = 0; L.push(c); return c; };
+    Q.prototype = P; Q.__quiet = 1; window[K] = Q;
+    if (P.__quiet) continue; P.__quiet = 1; const sus = P.suspend, res = P.resume;
+    P.suspend = function () { if (!this.__q || this.state !== 'running') return sus.call(this); const n = ++this.__n; this.__down = 1; fade(this, 0, .06); return new Promise(r => setTimeout(r, 90)).then(() => n === this.__n && this.__down ? sus.call(this) : undefined); };
+    P.resume = function () { if (!this.__q) return res.call(this); this.__n++; const up = this.__down || this.state !== 'running'; this.__down = 0; return res.call(this).then(v => { if (up) fade(this, 1, .12); return v; }); };
+  }
+  const away = on => { for (const c of L) if (on && c.state === 'running') { c.__down = 1; fade(c, 0, .06); } else if (!on && c.__down && c.state === 'running' && !document.hidden) { c.__down = 0; fade(c, 1, .12); } };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) away(true); }); addEventListener('pagehide', () => away(true));
+  window.__soundAway = away;          // the iPhone apps call it as they lose and regain the screen
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -352,7 +370,7 @@ addEventListener('online', () => { if (!$('#sorry').hidden) location.reload(); }
 function lost() { $('#sorry').hidden = false; $('#back').style.zIndex = 9; tellUp({ near: 'on' }); }
 const UPCLOSE = (() => { try { return parent !== window && !!parent.__near && !(parent.webkit && parent.webkit.messageHandlers && parent.webkit.messageHandlers.dailies); } catch (e) { return false; } })();          // on the web the new sister has a page of her own; the app hasn't yet
 function shut(done) { if (S.shut) return; S.shut = 1; up(); S.held = 0; S.amp = 0; hum(0, S.t); post({ t: 'hum', v: 0 }); setTimeout(() => tellUp({ near: 'close', done }), 60); }
-window.__rest = () => { dead = 1; }; window.__letgo = () => { dead = 1; clearG(); empty(); for (const n in TX) drop(n); const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
+window.__rest = () => { dead = 1; if (window.__soundAway) window.__soundAway(true); }; window.__letgo = () => { dead = 1; clearG(); empty(); for (const n in TX) drop(n); const e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.width = cv.height = 1; };          // the garden needs the room for itself
 async function growOnly() { S.at = 'off'; S.s = S.want = 0; S.moved = 0; S.wk = -1; show('grow'); fr = FR.slice(); stock(); feed(); for (let i = 0; i < 600 && !G[0] && $('#sorry').hidden; i++) await new Promise(r => setTimeout(r, 50)); for (let i = 0; i < 600 && !TX.bg && $('#sorry').hidden; i++) await new Promise(r => setTimeout(r, 50)); if (!G[0] || !TX.bg) return lost(); document.body.classList.add('on'); place(); $('#slide').classList.add('hint'); }
 function home() { S.held = 0; S.amp = 0; hum(0, S.t); post({ t: 'hum', v: 0 }); document.body.classList.remove('on'); if (!post({ t: 'home' })) shut(true); }
 
